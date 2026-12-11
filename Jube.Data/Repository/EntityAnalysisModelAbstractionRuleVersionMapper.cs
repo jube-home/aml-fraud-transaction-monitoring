@@ -51,7 +51,9 @@ namespace Jube.Data.Repository
                 Guid = source.Guid,
                 IterationOrderId = source.IterationOrderId,
                 SearchFunctionParameters = source.SearchFunctionParameters,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -88,7 +90,9 @@ namespace Jube.Data.Repository
                 Guid = version.Guid,
                 IterationOrderId = version.IterationOrderId,
                 SearchFunctionParameters = version.SearchFunctionParameters,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

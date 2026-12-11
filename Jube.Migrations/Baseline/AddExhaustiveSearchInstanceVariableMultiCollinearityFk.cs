@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220430125451)]
-    public class AddExhaustiveSearchInstanceVariableMultiCollinearityFk : Migration
+    public class AddExhaustiveSearchInstanceVariableMultiCollinearityFk : AnnouncedMigration
     {
         public override void Up()
         {

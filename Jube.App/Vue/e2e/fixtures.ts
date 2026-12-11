@@ -10,9 +10,21 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { test as base } from '@playwright/test'
 import { wireSchema } from './svirfdStub'
+
+const chartingStylesheet = readFileSync(
+  new URL('../../wwwroot/css/jube-charting.css', import.meta.url),
+  'utf8',
+)
+
+async function stubChartingStylesheet(page: Page) {
+  await page.route('**/css/jube-charting.css', (route) =>
+    route.fulfill({ contentType: 'text/css', body: chartingStylesheet }),
+  )
+}
 
 async function stubWireSchema(page: Page) {
   await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
@@ -35,7 +47,7 @@ async function stubUserPreferences(page: Page) {
             json: route.request().postDataJSON()?.json ?? '',
           },
         })
-      : route.fulfill({ status: 204 }),
+      : route.fulfill({ status: 404 }),
   )
 }
 
@@ -46,6 +58,7 @@ export const test = base.extend({
     await stubUserNotifications(page)
     await stubUserPreferences(page)
     await stubWireSchema(page)
+    await stubChartingStylesheet(page)
 
     page.route = (async (url, handler, options) => {
       await route(url, handler, options)
@@ -54,6 +67,7 @@ export const test = base.extend({
         await stubUserNotifications(page)
         await stubUserPreferences(page)
         await stubWireSchema(page)
+        await stubChartingStylesheet(page)
       }
     }) as Page['route']
 
@@ -64,6 +78,7 @@ export const test = base.extend({
       await stubUserNotifications(page)
       await stubUserPreferences(page)
       await stubWireSchema(page)
+      await stubChartingStylesheet(page)
     }) as Page['unrouteAll']
 
     await use(page)

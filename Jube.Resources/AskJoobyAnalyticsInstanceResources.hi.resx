@@ -75,4 +75,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>निगरानी सीमा एक संख्या होनी चाहिए।</value>
+  </data>
 </root>

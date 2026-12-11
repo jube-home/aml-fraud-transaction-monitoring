@@ -15,6 +15,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { ListChecks, Search } from 'lucide-vue-next'
 import { ApiError } from '../api/useApi'
 import { queryKeys } from '../api/queryKeys'
 import { directionFor } from '../i18n'
@@ -24,7 +25,7 @@ import { findingRows } from './model'
 import type { Severity } from './types'
 import { categoriesLabel, entityKindLabel } from './labels'
 import DataGrid from '../components/DataGrid.vue'
-import GridFilter from '../components/GridFilter.vue'
+import PanelCard from '../components/PanelCard.vue'
 import type { GridBadge, GridColumn, GridTone } from '../components/dataGridTypes'
 import IntegrityChecksDetail from './IntegrityChecksDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
@@ -109,42 +110,58 @@ const columns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-testid="integrity-findings">
-    <GridFilter
-      v-if="!forbidden && !report.isError.value"
-      key="filter"
-      v-model="search"
-      testid="findings-filter"
-    />
-    <ProblemAlert
-      v-if="forbidden"
-      key="forbidden"
-      :reasons="[t('integrity.forbidden')]"
-      data-testid="integrity-error"
-    />
-    <ProblemAlert
-      v-else-if="report.isError.value"
-      key="failed"
-      :reasons="[t('integrity.failed')]"
-      data-testid="integrity-error"
-    />
-    <DataGrid
-      v-else
-      key="grid"
-      :columns="columns"
-      :rows="rows"
-      :direction="direction"
-      :empty-text="t('integrity.findings.none')"
-      :label="t('integrity.findings.label')"
-      row-key="id"
-      filter-field="name"
-      :filter-text="search"
-      auto-height
-      :expand-labels="expandLabels"
-    >
-      <template #summary="{ id: id }">
-        <IntegrityChecksDetail :checks="rows.find((row) => row.id === id)?.checks ?? []" />
-      </template>
-    </DataGrid>
-  </div>
+  <PanelCard
+    class="min-w-0"
+    :level="2"
+    :title="t('integrity.section.findings')"
+    flush
+    data-testid="integrity-section-findings"
+  >
+    <template #icon><ListChecks class="size-4" aria-hidden="true" /></template>
+    <template #actions>
+      <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
+      <label class="input input-sm ms-auto w-56">
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <input
+          v-model="search"
+          type="search"
+          class="grow"
+          :aria-label="t('grid.filter')"
+          :placeholder="t('crud.searchPlaceholder')"
+          data-testid="findings-filter"
+        />
+      </label>
+    </template>
+    <div class="flex min-w-0 flex-col" data-testid="integrity-findings">
+      <ProblemAlert
+        v-if="forbidden"
+        key="forbidden"
+        :reasons="[t('integrity.forbidden')]"
+        data-testid="integrity-error"
+      />
+      <ProblemAlert
+        v-else-if="report.isError.value"
+        key="failed"
+        :reasons="[t('integrity.failed')]"
+        data-testid="integrity-error"
+      />
+      <DataGrid
+        v-else
+        key="grid"
+        :columns="columns"
+        :rows="rows"
+        :direction="direction"
+        :empty-text="t('integrity.findings.none')"
+        :label="t('integrity.findings.label')"
+        row-key="id"
+        filter-field="name"
+        :filter-text="search"
+        :expand-labels="expandLabels"
+      >
+        <template #summary="{ id: id }">
+          <IntegrityChecksDetail :checks="rows.find((row) => row.id === id)?.checks ?? []" />
+        </template>
+      </DataGrid>
+    </div>
+  </PanelCard>
 </template>

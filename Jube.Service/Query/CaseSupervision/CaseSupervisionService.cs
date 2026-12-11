@@ -30,8 +30,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Query.CaseSupervision;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Newtonsoft.Json;
 using Microsoft.Extensions.Localization;
@@ -249,7 +247,7 @@ namespace Jube.Service.Query.CaseSupervision
 
                 op.Rows(stuck.Count);
 
-                return stuck.Select(s =>
+                return [..stuck.Select(s =>
                 {
                     var assessment = assessments.GetValueOrDefault(s.Row.Id);
 
@@ -268,7 +266,7 @@ namespace Jube.Service.Query.CaseSupervision
                         Priority = assessment?.Priority ?? 0,
                         Lane = assessment?.LaneId ?? 0
                     };
-                }).ToList();
+                })];
             }
             catch (Exception ex) when (Classify(op, ex))
             {
@@ -288,7 +286,7 @@ namespace Jube.Service.Query.CaseSupervision
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(new CaseBreakLockDtoValidator(strings).Validate(model));
+                Validate(await new CaseBreakLockDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -323,6 +321,7 @@ namespace Jube.Service.Query.CaseSupervision
                 }, token).ConfigureAwait(false);
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
             }
             catch (Exception ex) when (Classify(op, ex))
@@ -354,7 +353,7 @@ namespace Jube.Service.Query.CaseSupervision
                         permissions);
                 }
 
-                Validate(new CaseTakeOverDtoValidator(strings).Validate(model));
+                Validate(await new CaseTakeOverDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -431,6 +430,7 @@ namespace Jube.Service.Query.CaseSupervision
                 }
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
 
                 return new CaseTakeOverResultDto { PreviousHolder = holder };
@@ -455,7 +455,7 @@ namespace Jube.Service.Query.CaseSupervision
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(new CaseReassignDtoValidator(strings).Validate(model));
+                Validate(await new CaseReassignDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -501,6 +501,7 @@ namespace Jube.Service.Query.CaseSupervision
                 }, token).ConfigureAwait(false);
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
             }
             catch (Exception ex) when (Classify(op, ex))
@@ -526,7 +527,7 @@ namespace Jube.Service.Query.CaseSupervision
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(new CaseLegalHoldDtoValidator(strings).Validate(model));
+                Validate(await new CaseLegalHoldDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -548,7 +549,7 @@ namespace Jube.Service.Query.CaseSupervision
                     throw new ConflictException(strings[CaseSupervisionResources.CaseChanged]);
                 }
 
-                await new CaseEventRepository(dbContext, userName).InsertAsync(new Jube.Data.Poco.CaseEvent
+                await new CaseEventRepository(dbContext, userName).InsertAsync(new CaseEvent
                 {
                     CaseId = existing.Id,
                     CaseKey = existing.CaseKey,
@@ -560,6 +561,7 @@ namespace Jube.Service.Query.CaseSupervision
                 }, token).ConfigureAwait(false);
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
             }
             catch (Exception ex) when (Classify(op, ex))
@@ -612,12 +614,7 @@ namespace Jube.Service.Query.CaseSupervision
             var existing = await new CaseRepository(dbContext, userName).GetByIdActiveOnlyAsync(caseId, token)
                 .ConfigureAwait(false);
 
-            if (existing == null)
-            {
-                throw new NotFoundException(strings[CaseSupervisionResources.NotFound]);
-            }
-
-            return existing;
+            return existing ?? throw new NotFoundException(strings[CaseSupervisionResources.NotFound]);
         }
 
         private Task<List<string>> EligibleAsync(Guid caseWorkflowGuid, Guid? statusGuid,
@@ -673,7 +670,7 @@ namespace Jube.Service.Query.CaseSupervision
 
         private static bool IsFilingHold(Jube.Data.Poco.Case existing)
         {
-            return string.Equals(existing.LegalHoldReason, Jube.Service.Repository.CaseReport.CaseReportService.HoldReason,
+            return string.Equals(existing.LegalHoldReason, Repository.CaseReport.CaseReportService.HoldReason,
                 StringComparison.Ordinal);
         }
 

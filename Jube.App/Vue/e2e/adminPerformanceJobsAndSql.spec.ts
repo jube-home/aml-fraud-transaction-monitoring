@@ -194,11 +194,11 @@ async function stub(page: Page, mode: Mode = 'rows', landlord = true) {
 test.describe('Performance hub: background jobs and dynamic SQL', () => {
   test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('both counters appear under Engine and the family holds seventeen', async ({ page }) => {
+  test('both counters appear under Engine and the family holds eighteen', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:Engine')
 
-    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(17)
+    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(18)
     await expect(page.getByTestId('hub-open-BackgroundJobPerformanceCounter')).toContainText(
       'Background job performance counter',
     )
@@ -213,7 +213,9 @@ test.describe('Performance hub: background jobs and dynamic SQL', () => {
 
     await page.getByTestId('hub-open-BackgroundJobPerformanceCounter').click()
 
-    await expect(page).toHaveURL(/path=family:Engine,area:BackgroundJobPerformanceCounter$/)
+    await expect(page).toHaveURL(
+      /path=section:performance~family:Engine,area:BackgroundJobPerformanceCounter$/,
+    )
     const grid = page.getByTestId('payload-grid-BackgroundJobPerformanceCounter')
     await expect(grid).toBeVisible()
     await expect(grid.getByRole('columnheader', { name: /Alive/ })).toBeVisible()

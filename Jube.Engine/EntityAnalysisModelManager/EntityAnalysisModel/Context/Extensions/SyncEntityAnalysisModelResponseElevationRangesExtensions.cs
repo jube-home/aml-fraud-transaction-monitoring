@@ -40,7 +40,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         new EntityAnalysisModelResponseElevationRangeRepository(context.Services.DbContext);
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowRanges = new List<EntityAnalysisModelResponseElevationRange>();
@@ -67,6 +66,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 Maximum = record.Maximum.Value,
                                 Decline = decline,
                                 Hold = !decline && record.Hold == 1,
+                                HoldPeriodHours = record.HoldPeriodHours,
                                 Content = record.Content,
                                 Redirect = record.Redirect,
                                 ForeColor = record.ForeColor,
@@ -80,9 +80,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 NotificationTypeId = record.NotificationTypeId ?? 1,
                                 NotificationDestination = record.NotificationDestination,
                                 NotificationSubject = record.NotificationSubject,
-                                NotificationBody = record.NotificationBody == null
-                                    ? null
-                                    : HttpUtility.HtmlDecode(record.NotificationBody)
+                                NotificationBody = HttpUtility.HtmlDecode(record.NotificationBody)
                             });
 
                             if (context.Services.Log.IsDebugEnabled)

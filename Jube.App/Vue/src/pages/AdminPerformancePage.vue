@@ -14,10 +14,10 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
+import { useStoryPath } from '../composables/useStoryPath'
 import HubDeck from '../components/HubDeck.vue'
 import PayloadGrid from '../components/PayloadGrid.vue'
 import PerformanceCard from '../components/PerformanceCard.vue'
@@ -26,9 +26,9 @@ import {
   encodeAddress,
   levelOf,
   levelsOf,
-  readAddress,
   reopen,
   sameAddress,
+  decodeAddress,
   type PerformanceAddress,
 } from '../performance/address'
 import { areaById, familyById, performanceFamilies } from '../performance/families'
@@ -36,11 +36,10 @@ import type { Beat } from '../story/model'
 import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
 const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
 const me = useQuery(meQueryOptions)
+const { start, generation, remember } = useStoryPath()
 
-const address = ref<PerformanceAddress>(readAddress(route.query))
+const address = ref<PerformanceAddress>(decodeAddress(start.value))
 let written = address.value
 
 const level = computed(() => levelOf(address.value))
@@ -90,9 +89,7 @@ function go(next: PerformanceAddress): void {
 
   written = next
   address.value = next
-  const path = encodeAddress(next)
-
-  void router.push({ query: { ...route.query, path: path || undefined } })
+  remember(encodeAddress(next))
 }
 
 function openFamily(id: string): void {
@@ -107,17 +104,14 @@ function onReopen(index: number): void {
   go(reopen(written, index))
 }
 
-watch(
-  () => route.query,
-  (query) => {
-    const now = readAddress(query)
+watch(generation, () => {
+  const now = decodeAddress(start.value)
 
-    if (sameAddress(now, written)) return
+  if (sameAddress(now, written)) return
 
-    written = now
-    address.value = now
-  },
-)
+  written = now
+  address.value = now
+})
 
 useJoobyPageContext(() => ({ pageName: 'Performance', state: 'readonly', record: undefined }))
 </script>

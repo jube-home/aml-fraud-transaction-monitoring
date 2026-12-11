@@ -23,10 +23,12 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
+using Jube.Dto.Options;
 using Jube.Engine.Sanctions;
 using Jube.Engine.Sanctions.Models;
-using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
+using Jube.UploadScan;
+using Jube.UploadScan.Exceptions;
 using Microsoft.VisualBasic.FileIO;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
@@ -49,6 +51,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("SanctionsTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -185,6 +189,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 var remaining = wait - (int)stopwatch.ElapsedMilliseconds;
                 await Task.Delay(Math.Min(poll, Math.Max(remaining, 0)), token).ConfigureAwait(false);
+
+                await PlatformHoldGate.WaitAsync("SanctionsTask:ChangePoll", token).ConfigureAwait(false);
 
                 lastMarker = await RefreshWhenChangedAsync(lastMarker).ConfigureAwait(false);
             }
@@ -361,6 +367,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                             context.Services.TaskCoordinator.CancellationToken)
                                         .ConfigureAwait(false);
 
+                                    await SanctionFileScan.EnsureDownloadCleanAsync(UploadScanGateProvider.Current,
+                                            stream, context.Services.TaskCoordinator.CancellationToken)
+                                        .ConfigureAwait(false);
+
                                     if (context.Services.Log.IsInfoEnabled)
                                     {
                                         context.Services.Log.Info(
@@ -444,10 +454,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                                             "Sanctions Loader: Has loaded the database connection. Will now try and open it using the Text Field Parser.");
                                                     }
 
-                                                    var tfp = new TextFieldParser(fileWithinLoop)
-                                                    {
-                                                        Delimiters = [processSanctionEntriesSource.Delimiter]
-                                                    };
+                                                    await using var scanned = await SanctionFileScan
+                                                        .OpenCleanAsync(UploadScanGateProvider.Current, fileWithinLoop,
+                                                            context.Services.TaskCoordinator.CancellationToken)
+                                                        .ConfigureAwait(false);
+
+                                                    using var tfp = new TextFieldParser(scanned);
+
+                                                    tfp.Delimiters = [processSanctionEntriesSource.Delimiter];
 
                                                     var (result, fileInserted, fileRevived, fileUnchanged) =
                                                         await ProcessTextFieldParserAsync(context, dbContext, tfp,
@@ -477,6 +491,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                                                     if (result.Completed)
                                                     {
+                                                        tfp.Close();
                                                         File.Delete(fileWithinLoop);
                                                     }
 
@@ -713,24 +728,19 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 var changed = (await entryRepository.GetIdsByLastImportIdAfterAsync(watermark, token).ConfigureAwait(false))
                     .ToHashSet();
 
-                var checks = new List<RescreenCheck>();
-
-                foreach (var model in context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
-                             .ActiveEntityAnalysisModels.Values)
-                {
-                    foreach (var check in model.Snapshot.EntityAnalysisModelSanctions)
-                    {
-                        checks.Add(new RescreenCheck(model.Instance.TenantRegistryId, model.Instance.Id,
+                var checks = context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
+                    .ActiveEntityAnalysisModels.Values
+                    .SelectMany(model => model.Snapshot.EntityAnalysisModelSanctions,
+                        (model, check) => new RescreenCheck(model.Instance.TenantRegistryId, model.Instance.Id,
                             check.MultipartStringDataName, check.Distance, check.MaxDistanceRatio,
                             check.MaxCoverageRatio, check.MatchAlgorithmId, check.MinimumSimilarity,
-                            check.Transliterate));
-                    }
-                }
+                            check.Transliterate))
+                    .ToList();
 
-                var run = await SanctionRescreen.RunAsync(dbContext, checks.Distinct().ToList(),
+                var run = await SanctionRescreen.RunAsync(dbContext, [.. checks.Distinct()],
                     context.Sanctions.SanctionsEntries, changed, context.Sanctions.SanctionsStopTokens,
-                    int.Parse(environment.AppSettings("SanctionRescreenDays")),
-                    int.Parse(environment.AppSettings("SanctionRescreenMaximumNames")), DateTime.UtcNow, latest, token)
+                    Parse(environment.AppSettings("SanctionRescreenDays")),
+                    Parse(environment.AppSettings("SanctionRescreenMaximumNames")), DateTime.UtcNow, latest, token)
                     .ConfigureAwait(false);
 
                 context.Services.Log.Info(
@@ -839,6 +849,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             return repository.InsertAsync(new SanctionEntryImport
             {
                 SanctionEntrySourceId = sanctionEntrySourceId,
+                Guid = Guid.NewGuid(),
+                StatusId = (short)SanctionEntryImportStatus.Running,
                 StartDate = DateTime.UtcNow,
                 CreatedUser = "Sanctions Loader",
                 CreatedDate = DateTime.UtcNow
@@ -858,6 +870,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             import.RejectedCount = result.RejectedRows;
             import.Successful = (byte)(result.Completed ? 1 : 0);
 
+            import.StatusId = (short)(result.Completed
+                ? SanctionEntryImportStatus.Succeeded
+                : SanctionEntryImportStatus.Failed);
+
             if (!result.Completed)
             {
                 import.ErrorMessage = "The list could not be read to the end; nothing was delisted.";
@@ -871,7 +887,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
         {
             import.EndDate = DateTime.UtcNow;
             import.Successful = 0;
-            import.ErrorMessage = ex.Message;
+            import.StatusId = (short)SanctionEntryImportStatus.Failed;
+            import.ErrorMessage = ex is UploadScanRefusedException
+                ? "The list was not accepted by the malware scan."
+                : ex.Message;
 
             return new SanctionEntryImportRepository(dbContext).UpdateAsync(import, token);
         }
@@ -902,7 +921,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         SanctionEntryHash = record.Hash
                     };
 
-                    var (persisted, outcome) = await repository.UpsertAsync(insert, token, sanctionEntryImportId)
+                    var (persisted, outcome) = await repository.UpsertAsync(insert, sanctionEntryImportId, token)
                         .ConfigureAwait(false);
 
                     switch (outcome)

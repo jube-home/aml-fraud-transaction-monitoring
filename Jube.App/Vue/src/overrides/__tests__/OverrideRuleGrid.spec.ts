@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { queryKeys } from '../../api/queryKeys'
 import {
   installDialogStubs,
   mountWith,
@@ -33,39 +33,27 @@ vi.mock('../../components/DataGrid.vue', async () => {
   return {
     default: define({
       props: ['columns', 'rows', 'rowKey', 'emptyText', 'label'],
-      emits: ['action'],
+      emits: ['action', 'input'],
       setup:
         (props, { emit }) =>
         () =>
           render('div', [
             render(inner, props as never),
+            ...['approve', 'reject', 'resubmit', 'retract'].map((id) =>
+              render('button', {
+                'data-testid': `act-${id}`,
+                onClick: () => emit('action', { id, row: props.rows[0] }),
+              }),
+            ),
             render('button', {
-              'data-testid': 'act-review',
-              onClick: () => emit('action', { id: 'review', row: props.rows[0] }),
+              'data-testid': 'act-note',
+              onClick: () =>
+                emit('input', { field: 'note', value: 'Looks right', row: props.rows[0] }),
             }),
           ]),
     }),
   }
 })
-
-vi.mock('../OverrideApprovalReview.vue', () => ({
-  default: defineComponent({
-    props: ['area', 'entityId', 'name'],
-    emits: ['changed', 'close'],
-    setup:
-      (props, { emit }) =>
-      () =>
-        h(
-          'div',
-          {
-            'data-testid': 'review',
-            'data-entity': String(props.entityId),
-            'data-name': props.name,
-          },
-          [h('button', { 'data-testid': 'review-close', onClick: () => emit('close') })],
-        ),
-  }),
-}))
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -107,7 +95,11 @@ function actions(): OverrideActions {
   } as unknown as OverrideActions
 }
 
-async function mount(rules: OverrideRule[] | null, extra: Record<string, unknown> = {}) {
+async function mount(
+  rules: OverrideRule[] | null,
+  extra: Record<string, unknown> = {},
+  status: Record<string, unknown> = {},
+) {
   installDialogStubs()
   api = stubApi([
     [
@@ -115,6 +107,29 @@ async function mount(rules: OverrideRule[] | null, extra: Record<string, unknown
       /^\/api\/GetEntityAnalysisModelActivationRuleOverrideQuery/,
       () => (rules === null ? { status: 500 } : { status: 200, body: rules }),
     ],
+    [
+      'GET',
+      /^\/api\/EntityApproval\/Status/,
+      () => ({
+        status: 200,
+        body: {
+          kind: 23,
+          entityId: 8,
+          name: 'Velocity',
+          currentVersion: 3,
+          effectiveVersion: null,
+          deleted: false,
+          pending: false,
+          rejected: false,
+          makerUser: 'Lena',
+          approvalsRecorded: 0,
+          approvalsRequired: 2,
+          canApprove: false,
+          ...status,
+        },
+      }),
+    ],
+    ['POST', /^\/api\/EntityApproval\/(Approve|Reject)/, () => ({ status: 200, body: {} })],
   ])
 
   const given = actions()
@@ -142,7 +157,7 @@ describe('OverrideRuleGrid', () => {
     expect(harness!.byTestId('override-rules-m-1')).not.toBeNull()
   })
 
-  it('lists the rules with override, kind, expiry, name, approval and review columns', async () => {
+  it('lists the rules with override, kind, expiry, name and the approval columns', async () => {
     await mount([rule()])
 
     expect(grids[0]!.label).toBe('Activation rule overrides')
@@ -151,8 +166,10 @@ describe('OverrideRuleGrid', () => {
       'overrideKind',
       'deleteExpiryDate',
       'name',
-      'approvalState',
-      'review',
+      'approvalLabel',
+      'progress',
+      'maker',
+      'approvalActions',
     ])
   })
 
@@ -215,29 +232,58 @@ describe('OverrideRuleGrid', () => {
     expect(column('name').format!('Velocity')).toBe('⁨Velocity⁩')
   })
 
-  it('offers review only for a governed force override, and opens the approval review for it', async () => {
-    await mount([rule({ overrideKind: 1, overrideId: 8 })])
+  it('shows the state, progress and maker, and offers approve and reject with a checker note, for a change waiting on this user', async () => {
+    await mount([rule({ overrideId: 8 })], {}, { pending: true, canApprove: true })
 
-    expect(column('review').actions!(grids[0]!.rows[0]!).map((action) => action.id)).toEqual([
-      'review',
-    ])
-
-    harness!.byTestId('act-review')!.click()
-    await harness!.settle()
-
-    expect(harness!.byTestId('review')!.dataset.entity).toBe('8')
-    expect(harness!.byTestId('review')!.dataset.name).toBe('Velocity')
-
-    harness!.byTestId('review-close')!.click()
-    await harness!.settle()
-
-    expect(harness!.byTestId('review')).toBeNull()
+    expect(grids[0]!.rows[0]).toMatchObject({
+      approvalLabel: 'Awaiting approval',
+      progress: '0 of 2',
+      maker: 'Lena',
+    })
+    expect(
+      column('approvalActions').actions!(grids[0]!.rows[0]!).map((action) => action.id),
+    ).toEqual(['approve', 'reject'])
+    expect(column('note').input!(grids[0]!.rows[0]!)).toMatchObject({ value: '' })
   })
 
-  it('offers no review for a suppress override', async () => {
-    await mount([rule()])
+  it('sends the approval with the current version and the checker note, then marks every pending list as stale', async () => {
+    await mount([rule({ overrideId: 8 })], {}, { pending: true, canApprove: true })
+    harness!.client.setQueryData(queryKeys.integrityPending(12), [])
 
-    expect(column('review').actions!(grids[0]!.rows[0]!)).toEqual([])
+    harness!.byTestId('act-note')!.click()
+    await harness!.settle()
+    harness!.byTestId('act-approve')!.click()
+    await harness!.settle()
+
+    const sent = api!.calls.find((call) => call.path.startsWith('/api/EntityApproval/Approve'))!
+
+    expect(sent.body).toEqual({
+      kind: 23,
+      entityId: 8,
+      version: 3,
+      note: 'Looks right',
+    })
+    expect(harness!.client.getQueryState(queryKeys.integrityPending(12))?.isInvalidated).toBe(true)
+  })
+
+  it('offers resubmit, and retract where a baseline exists, for a rejected change', async () => {
+    await mount([rule({ overrideId: 8 })], {}, { rejected: true, effectiveVersion: 2 })
+
+    expect(
+      column('approvalActions').actions!(grids[0]!.rows[0]!).map((action) => action.id),
+    ).toEqual(['resubmit', 'retract'])
+  })
+
+  it('adds no approval columns where no override exists to approve', async () => {
+    await mount([rule({ hasOverride: false, overrideId: 0 })])
+
+    expect(grids[0]!.columns.map((entry) => entry.field)).toEqual([
+      'hasOverride',
+      'overrideKind',
+      'deleteExpiryDate',
+      'name',
+    ])
+    expect(grids[0]!.rows[0]).toMatchObject({ approvalLabel: '', progress: '' })
   })
 
   it('shows only override and kind, from the selection, when choosing for a new override', async () => {

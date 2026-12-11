@@ -23,16 +23,17 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.ModelGovernance;
 using Jube.Service.Exceptions.Query.ModelGovernance;
 using Jube.Service.Query.ModelGovernance;
-using Jube.Service.Query.ModelGovernance.Models;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using ExhaustiveInstancePoco = Jube.Data.Poco.ExhaustiveSearchInstance;
 
 namespace Jube.Test.Service.Query.ModelGovernance
 {
@@ -46,6 +47,10 @@ namespace Jube.Test.Service.Query.ModelGovernance
 
         private readonly List<int> models = [];
         private readonly List<Guid> guids = [];
+        private readonly List<Guid> tagged = [];
+
+        private readonly List<string> userNames = [];
+        private readonly List<int> roleIds = [];
 
         private string User => fx.Seed.UserWithPermission;
 
@@ -54,9 +59,57 @@ namespace Jube.Test.Service.Query.ModelGovernance
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
+            await dbContext.ArchiveTag.Where(w => tagged.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntryKeyValue\" = 'ZzActivity'");
+            await dbContext.ExecuteAsync(
+                "DELETE FROM \"EntityAnalysisModelResponseElevationRange\" WHERE \"EntityAnalysisModelId\" = ANY(@m)",
+                new DataParameter("m", models.ToArray()));
             await dbContext.ModelDriftObservation.Where(w => models.Contains(w.EntityAnalysisModelId)).DeleteAsync();
             await dbContext.ModelGovernanceRecord.Where(w => guids.Contains(w.ModelGuid)).DeleteAsync();
+            await dbContext.GetTable<ExhaustiveInstancePoco>()
+                .Where(w => models.Contains(w.EntityAnalysisModelId!.Value)).DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => models.Contains(w.Id)).DeleteAsync();
+            await dbContext.UserInTenant.Where(w => userNames.Contains(w.User)).DeleteAsync();
+            await dbContext.UserRegistry.Where(w => userNames.Contains(w.Name)).DeleteAsync();
+            await dbContext.RoleRegistryPermission
+                .Where(w => roleIds.Contains(w.RoleRegistryId!.Value)).DeleteAsync();
+            await dbContext.RoleRegistry.Where(w => roleIds.Contains(w.Id)).DeleteAsync();
+        }
+
+        private async Task<string> UserAsync(DbContext dbContext, string tenantOf, int? specification,
+            bool active = true, bool deleted = false)
+        {
+            var tenant = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, tenantOf))!.Value;
+            var name = $"{DatabaseFixture.Prefix}Gov{Guid.NewGuid():N}"[..40];
+            var roleGuid = Guid.NewGuid();
+            var roleId = await dbContext.InsertWithInt32IdentityAsync(new RoleRegistry
+            {
+                Guid = roleGuid, Name = name, Active = 1, Locked = 0, Deleted = 0, TenantRegistryId = tenant,
+                Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
+            });
+            roleIds.Add(roleId);
+
+            if (specification is { } granted)
+            {
+                await dbContext.InsertAsync(new RoleRegistryPermission
+                {
+                    Guid = Guid.NewGuid(), PermissionSpecificationId = granted, RoleRegistryId = roleId, Active = 1,
+                    Locked = 0, Deleted = 0, Version = 1, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                });
+            }
+
+            await dbContext.InsertAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(), RoleRegistryGuid = roleGuid, Name = name, Email = $"{name}@example.invalid",
+                Password = "not-used-by-permission-checks", Active = (byte)(active ? 1 : 0), PasswordLocked = 0,
+                Deleted = (byte)(deleted ? 1 : 0), Version = 1, CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+            await dbContext.InsertAsync(new UserInTenant { User = name, TenantRegistryId = tenant });
+            userNames.Add(name);
+
+            return name;
         }
 
         private static Task<ModelGovernanceService> BuildAsync(DbContext dbContext, string user) =>
@@ -76,11 +129,11 @@ namespace Jube.Test.Service.Query.ModelGovernance
             return (id, guid);
         }
 
-        private static ModelGovernanceRecordDto Statement(Guid guid, string owner = "Head of Fraud",
+        private ModelGovernanceRecordDto Statement(Guid guid, string? owner = null,
             DateTime? review = null, int tier = 2) =>
             new()
             {
-                KindId = 1, ModelGuid = guid, OwnerUser = owner, IntendedPurpose = "Score card payments for fraud.",
+                KindId = 1, ModelGuid = guid, OwnerUser = owner ?? User, IntendedPurpose = "Score card payments for fraud.",
                 RiskTierId = tier, HumanOversight = "Analysts review every alert.", NextReviewDate = review
             };
 
@@ -92,9 +145,9 @@ namespace Jube.Test.Service.Query.ModelGovernance
             var service = await BuildAsync(dbContext, User);
 
             var first = await service.SetAsync(Statement(guid));
-            var second = await service.SetAsync(Statement(guid, "  New owner  ", tier: 3));
+            var second = await service.SetAsync(Statement(guid, $"  {User.ToUpperInvariant()}  ", tier: 3));
 
-            (first.Version, second.Version, second.OwnerUser, second.CreatedUser).Should().Be((1, 2, "New owner", User));
+            (first.Version, second.Version, second.OwnerUser, second.CreatedUser).Should().Be((1, 2, User, User));
 
             var history = await service.GetAsync(1, guid);
             history.Current!.RiskTierId.Should().Be(3);
@@ -135,7 +188,6 @@ namespace Jube.Test.Service.Query.ModelGovernance
 
             await FluentActions.Awaiting(() => without.InventoryAsync()).Should().ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => without.GetAsync(1, guid)).Should().ThrowAsync<ForbiddenException>();
-            await FluentActions.Awaiting(() => without.CardAsync(1, guid)).Should().ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => without.SetAsync(Statement(guid))).Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
@@ -164,35 +216,149 @@ namespace Jube.Test.Service.Query.ModelGovernance
             rows[current].ReviewStatusId.Should().Be((int)ModelReviewStatus.Current);
             rows[soon].ReviewStatusId.Should().Be((int)ModelReviewStatus.DueSoon);
             rows[overdue].ReviewStatusId.Should().Be((int)ModelReviewStatus.Overdue);
-            rows[current].OwnerUser.Should().Be("Head of Fraud");
+            rows[current].OwnerUser.Should().Be(User);
         }
 
-        [Fact]
-        public async Task TheCardIsOneEscapedHtmlDocumentWithTheStatementAndDriftHistoryAsync()
+        private async Task<Guid> TransactionAsync(DbContext dbContext, int model, DateTime when, string json = "{}",
+            bool hold = false, bool decline = false, params string[] tags)
         {
-            await using var dbContext = fx.GetDbContext();
-            var (id, guid) = await ModelAsync(dbContext);
-            var tenant = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, User))!.Value;
-            var service = await BuildAsync(dbContext, User);
-            await service.SetAsync(Statement(guid, "Owner <script>x</script>"));
+            var guid = Guid.NewGuid();
 
-            foreach (var (days, psi, status) in new[] { (3, 0.05, 1), (2, 0.15, 2), (1, 0.31, 3) })
+            await dbContext.ExecuteAsync(
+                "INSERT INTO \"Archive\" (\"Json\",\"EntityAnalysisModelInstanceEntryGuid\",\"EntryKeyValue\",\"EntityAnalysisModelId\",\"CreatedDate\",\"ReferenceDate\",\"ResponseElevationOutcomeId\") VALUES (@j::jsonb,@g,@k,@m,@d,@d,@o)",
+                new DataParameter("j", json),
+                new DataParameter("g", guid), new DataParameter("k", "ZzActivity"),
+                new DataParameter("m", model), new DataParameter("d", when),
+                new DataParameter("o", (short)(decline ? 2 : hold ? 1 : 0)));
+
+            foreach (var tag in tags)
             {
-                await dbContext.InsertAsync(new ModelDriftObservation
+                await dbContext.InsertAsync(new ArchiveTag
                 {
-                    TenantRegistryId = tenant, EntityAnalysisModelId = id, SourceId = 1, ScoreName = "Score<1>",
-                    ObservedDate = DateTime.UtcNow.AddDays(-days), BaselineCount = 500, CurrentCount = 500, Psi = psi,
-                    StatusId = (short)status
+                    EntityAnalysisModelInstanceEntryGuid = guid, Name = tag, Version = 1, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = User
                 });
             }
 
-            var (html, name) = await service.CardAsync(1, guid);
+            tagged.Add(guid);
 
-            name.Should().Be($"model-card-{guid:N}.html");
-            html.Should().StartWith("<!doctype html>").And.Contain("&lt;b&gt;Governed&lt;/b&gt; model");
-            html.Should().Contain("Owner &lt;script&gt;x&lt;/script&gt;").And.NotContain("<script>");
-            html.Should().Contain("Score&lt;1&gt;").And.Contain("<svg").And.Contain("Significant drift");
-            html.Should().Contain("0.310").And.Contain("Risk tier");
+            return guid;
+        }
+
+        private const string Fired = "{\"activation\":{\"ZzVelocity\":{\"visible\":true}}}";
+
+        [Fact]
+        public async Task SignalsCountWhatEachRuleFiredOnByMonthAndByEveryTagAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (id, guid) = await ModelAsync(dbContext);
+            var recent = DateTime.UtcNow.AddDays(-2);
+            var earlier = DateTime.UtcNow.AddDays(-40);
+
+            await TransactionAsync(dbContext, id, recent, Fired, true, false, "ZzFraud", "ZzVerified");
+            await TransactionAsync(dbContext, id, recent, Fired, false, true, "ZzFraud");
+            await TransactionAsync(dbContext, id, recent, Fired);
+            await TransactionAsync(dbContext, id, recent, "{}", false, false, "ZzVerified");
+            await TransactionAsync(dbContext, id, earlier, Fired);
+            await TransactionAsync(dbContext, id, DateTime.UtcNow.AddDays(-200), Fired, true);
+
+            var analysis = await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(guid, 90);
+
+            analysis.Days.Should().Be(90);
+            analysis.Tags.Should().Equal("ZzFraud", "ZzVerified");
+
+            var all = analysis.Rows.Single(r => r.SourceId == 0 && r.Month == "");
+            (all.Transactions, all.Held, all.Declined, all.Untagged).Should().Be((5, 1, 1, 2));
+            all.TagCounts.Should().Equal(2, 2);
+
+            var rule = analysis.Rows.Single(r => r.SourceId == 5 && r.Name == "ZzVelocity" && r.Month == "");
+            (rule.Transactions, rule.Observed, rule.Fired, rule.Held, rule.Declined, rule.Untagged)
+                .Should().Be((5, 5, 4, 1, 1, 2));
+            rule.TagCounts.Should().Equal(2, 1);
+
+            var month = analysis.Rows.Single(r =>
+                r.SourceId == 5 && r.Name == "ZzVelocity" && r.Month == recent.ToString("yyyy-MM"));
+            month.Fired.Should().BeGreaterThanOrEqualTo(3);
+
+            (await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(guid, 5000)).Days.Should().Be(366);
+            (await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(guid, -4)).Days.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task SignalsNeedThePermissionAndAnotherTenantSeesNothingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (id, guid) = await ModelAsync(dbContext);
+            await TransactionAsync(dbContext, id, DateTime.UtcNow.AddDays(-1), Fired, true);
+
+            await FluentActions.Awaiting(async () =>
+                    await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).SignalAnalysisAsync(guid, 90))
+                .Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(async () =>
+                    await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).SignalAnalysisAsync(guid, 90))
+                .Should().ThrowAsync<NotFoundException>();
+            await FluentActions.Awaiting(async () =>
+                    await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(Guid.NewGuid(), 90))
+                .Should().ThrowAsync<NotFoundException>();
+        }
+
+        [Fact]
+        public async Task AnOwnerWhoIsNotAnActiveHolderIsRefusedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (_, guid) = await ModelAsync(dbContext);
+            var inactive = await UserAsync(dbContext, User, ModelGovernanceService.ModelPermission, false);
+            var service = await BuildAsync(dbContext, User);
+
+            foreach (var owner in new[] { "Head of Fraud", inactive, fx.Seed.UserWithoutPermission })
+            {
+                var refused = await FluentActions.Awaiting(() => service.SetAsync(Statement(guid, owner)))
+                    .Should().ThrowAsync<DtoValidationException>();
+
+                refused.Which.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "OwnerUserNotAUser");
+            }
+
+            (await service.GetAsync(1, guid)).History.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task TheOwnerListHoldsOnlyActiveHoldersOfTheCallersTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var holder = await UserAsync(dbContext, User, ModelGovernanceService.ModelPermission);
+            var inactive = await UserAsync(dbContext, User, ModelGovernanceService.ModelPermission, false);
+            var deleted = await UserAsync(dbContext, User, ModelGovernanceService.ModelPermission, deleted: true);
+            var unpermitted = await UserAsync(dbContext, User, null);
+            var foreign = await UserAsync(dbContext, fx.Seed.UserTenantB, ModelGovernanceService.ModelPermission);
+
+            var owners = await (await BuildAsync(dbContext, User)).ListOwnersAsync();
+
+            owners.Should().Contain([User, holder]).And.NotContain([inactive, deleted, unpermitted, foreign]);
+            owners.Should().BeInAscendingOrder(StringComparer.OrdinalIgnoreCase);
+            await FluentActions.Awaiting(async () =>
+                    await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).ListOwnersAsync())
+                .Should().ThrowAsync<ForbiddenException>();
+        }
+
+        [Fact]
+        public async Task SavingAStatementLeavesTheThresholdOfTheScoreUntouchedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (id, _) = await ModelAsync(dbContext);
+            var score = Guid.NewGuid();
+            guids.Add(score);
+            var instanceId = await dbContext.InsertWithInt32IdentityAsync(new ExhaustiveInstancePoco
+            {
+                EntityAnalysisModelId = id, Guid = score, Name = "ZzTestScore", Active = 1, Locked = 0, Deleted = 0,
+                Version = 1, MonitoringThreshold = 0.7, CreatedDate = DateTime.UtcNow, CreatedUser = User
+            });
+            var statement = Statement(score);
+            statement.KindId = (int)ModelGovernanceKind.ExhaustiveAdaptation;
+
+            await (await BuildAsync(dbContext, User)).SetAsync(statement);
+
+            var row = await dbContext.GetTable<ExhaustiveInstancePoco>().FirstAsync(w => w.Id == instanceId);
+            (row.MonitoringThreshold, row.Version).Should().Be((0.7, 1));
         }
 
         [Fact]
@@ -205,15 +371,6 @@ namespace Jube.Test.Service.Query.ModelGovernance
             ModelGovernanceService.ReviewStatus(true, now.AddDays(-1), now).Should().Be(ModelReviewStatus.Overdue);
             ModelGovernanceService.ReviewStatus(true, now.AddDays(29), now).Should().Be(ModelReviewStatus.DueSoon);
             ModelGovernanceService.ReviewStatus(true, now.AddDays(31), now).Should().Be(ModelReviewStatus.Current);
-        }
-
-        [Fact]
-        public void ACardWithNoStatementOrDriftSaysSoAndStillRenders()
-        {
-            var html = ModelCardBuilder.Build(new ModelCardInput("M", 1, Guid.Empty, DateTime.UtcNow, "u", null, 0, [],
-                null));
-
-            html.Should().Contain("No governance statement has been recorded").And.Contain("No drift checks");
         }
     }
 }

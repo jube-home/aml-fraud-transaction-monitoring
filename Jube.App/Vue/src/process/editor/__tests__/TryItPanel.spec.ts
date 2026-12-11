@@ -20,6 +20,7 @@ import {
   type StubRoute,
 } from '../../../cases/checklist/__tests__/support'
 import TryItPanel from '../TryItPanel.vue'
+import type { TryItTarget } from '../tryItApi'
 
 vi.mock('../tryIt.css', () => ({}))
 
@@ -63,6 +64,7 @@ afterEach(() => {
   harness = undefined
   api?.restore()
   api = undefined
+  target = { versionId: 9, dirty: false, blocked: null, save }
   vi.clearAllMocks()
 })
 
@@ -154,14 +156,17 @@ const scopes = [
   { guid: 'w2', name: 'Fraud', statuses: [{ guid: 's3', name: 'Review' }] },
 ]
 
+const save = vi.fn()
+let target: TryItTarget = { versionId: 9, dirty: false, blocked: null, save }
+
 async function mount(extra: StubRoute[] = []): Promise<void> {
   api = stubApi([
     ...extra,
-    ['POST', /^\/api\/ProcessDryRun$/, () => ({ status: 200, body: walked })],
-    ['POST', /^\/api\/ProcessBacktest$/, () => ({ status: 200, body: backtested })],
+    ['POST', /^\/api\/ProcessDryRun\/Version\/\d+$/, () => ({ status: 200, body: walked })],
+    ['POST', /^\/api\/ProcessBacktest\/Version\/\d+$/, () => ({ status: 200, body: backtested })],
     ['GET', /^\/api\/ProcessBacktest\/Scopes$/, () => ({ status: 200, body: scopes })],
   ])
-  harness = await mountWith(TryItPanel, { handle }, ['close'])
+  harness = await mountWith(TryItPanel, { handle, target }, ['close'])
 }
 
 async function set(testId: string, value: string): Promise<void> {
@@ -188,16 +193,15 @@ function posts(path: string): { body: Record<string, unknown> }[] {
 }
 
 describe('TryItPanel dry run', () => {
-  it('sends the draft as it is now with the start variables and walks it', async () => {
+  it('runs the saved version by its id with the start variables and sends no document', async () => {
     await mount()
     await click('try-dry-variables-add')
     await set('try-dry-variables-name-0', 'priority')
     await set('try-dry-variables-value-0', '4')
     await click('try-dry-run')
 
-    expect(exportXml).toHaveBeenCalled()
-    expect(posts('/api/ProcessDryRun')[0]!.body).toEqual({
-      content: '<bpmn:definitions id="draft"/>',
+    expect(save).not.toHaveBeenCalled()
+    expect(posts('/api/ProcessDryRun/Version/9')[0]!.body).toEqual({
       variables: [{ name: 'priority', value: '4' }],
       choices: [],
       results: [],
@@ -223,9 +227,9 @@ describe('TryItPanel dry run', () => {
 
     await set('try-decision-review', 'reject')
 
-    const last = posts('/api/ProcessDryRun').at(-1)!.body
+    const last = posts('/api/ProcessDryRun/Version/9').at(-1)!.body
 
-    expect(posts('/api/ProcessDryRun')).toHaveLength(2)
+    expect(posts('/api/ProcessDryRun/Version/9')).toHaveLength(2)
     expect(last.choices).toEqual([{ name: 'review', value: 'reject' }])
   })
 
@@ -241,7 +245,7 @@ describe('TryItPanel dry run', () => {
     await set('try-result-note', '{"id":9}')
     await click('try-fail-note')
 
-    const last = posts('/api/ProcessDryRun').at(-1)!.body
+    const last = posts('/api/ProcessDryRun/Version/9').at(-1)!.body
 
     expect(last.results).toEqual([{ name: 'note', value: '{"id":9}' }])
     expect(last.failingSteps).toEqual(['note'])
@@ -259,7 +263,7 @@ describe('TryItPanel dry run', () => {
     await mount([
       [
         'POST',
-        /^\/api\/ProcessDryRun$/,
+        /^\/api\/ProcessDryRun\/Version\/9$/,
         () => ({
           status: 200,
           body: {
@@ -291,7 +295,7 @@ describe('TryItPanel dry run', () => {
     await mount([
       [
         'POST',
-        /^\/api\/ProcessDryRun$/,
+        /^\/api\/ProcessDryRun\/Version\/9$/,
         () => ({
           status: 200,
           body: {
@@ -324,12 +328,41 @@ describe('TryItPanel dry run', () => {
     expect(removeMarker).not.toHaveBeenCalled()
   })
 
-  it('tells the person when the drawing could not be exported and calls nothing', async () => {
-    exportXml.mockResolvedValueOnce(null as never)
+  it('saves unsaved changes first and runs the version the save returns', async () => {
+    target = { versionId: 9, dirty: true, blocked: null, save }
+    save.mockResolvedValueOnce({ versionId: 12, findings: [] })
+    await mount()
+
+    expect(harness!.byTestId('try-dry-run')!.textContent).toContain('Save draft and run')
+
+    await click('try-dry-run')
+
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(posts('/api/ProcessDryRun/Version/12')).toHaveLength(1)
+    expect(posts('/api/ProcessDryRun/Version/9')).toHaveLength(0)
+  })
+
+  it('shows the findings of a refused save and does not run', async () => {
+    target = { versionId: null, dirty: true, blocked: null, save }
+    save.mockResolvedValueOnce({
+      versionId: null,
+      findings: [{ code: 'ElementNotAllowed', message: 'Not allowed', elementId: null }],
+    })
     await mount()
     await click('try-dry-run')
 
-    expect(posts('/api/ProcessDryRun')).toHaveLength(0)
+    expect(harness!.byTestId('try-dry-refused')!.textContent).toContain('ElementNotAllowed')
+    expect(api!.calls.filter((call) => call.method === 'POST')).toHaveLength(0)
+  })
+
+  it('cannot save and run while the process cannot be saved, and says why', async () => {
+    target = { versionId: null, dirty: true, blocked: 'Name it first.', save }
+    await mount()
+
+    const button = harness!.byTestId('try-dry-run') as HTMLButtonElement
+
+    expect(button.disabled).toBe(true)
+    expect(button.title).toBe('Name it first.')
   })
 })
 
@@ -367,8 +400,7 @@ describe('TryItPanel backtest', () => {
     await set('try-back-weight-value-0', '2')
     await click('try-back-run')
 
-    expect(posts('/api/ProcessBacktest')[0]!.body).toEqual({
-      content: '<bpmn:definitions id="draft"/>',
+    expect(posts('/api/ProcessBacktest/Version/9')[0]!.body).toEqual({
       caseWorkflowGuid: 'w1',
       caseWorkflowStatusGuid: 's2',
       sampleSize: 50,
@@ -416,7 +448,7 @@ describe('TryItPanel backtest', () => {
     await mount([
       [
         'POST',
-        /^\/api\/ProcessBacktest$/,
+        /^\/api\/ProcessBacktest\/Version\/9$/,
         () => ({
           status: 200,
           body: {
@@ -443,7 +475,7 @@ describe('TryItPanel backtest', () => {
     await mount([
       [
         'POST',
-        /^\/api\/ProcessBacktest$/,
+        /^\/api\/ProcessBacktest\/Version\/9$/,
         () => ({
           status: 200,
           body: {

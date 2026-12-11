@@ -49,9 +49,7 @@ const result = useQuery({
 })
 
 const data = computed(() => result.data.value)
-const body = computed(() =>
-  data.value ? chartBody(data.value, ui.resolvedTheme === 'jube-dark') : undefined,
-)
+const body = computed(() => chartBody(props.instanceId, ui.resolvedTheme === 'jube-dark'))
 const rates = computed(() => (data.value ? figures(data.value) : undefined))
 const base = '/api/Chart/Backtest'
 
@@ -79,7 +77,7 @@ const groups = computed(() => {
       key="failed"
       :reasons="[t('ruleTools.result.failed')]"
     />
-    <template v-else-if="data && body">
+    <template v-else-if="data">
       <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary" data-testid="backtest-range">
         <span
           v-if="data.earliestReferenceDate && data.latestReferenceDate"

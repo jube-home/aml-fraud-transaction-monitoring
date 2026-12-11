@@ -22,6 +22,7 @@ import router from './router'
 import { createI18nInstance, loadLocale } from './i18n'
 import { queryClient } from './api/queryClient'
 import { setApiHandlers } from './api/useApi'
+import { createPlatformHoldHandler } from './platformHold/platformHoldState'
 import { useUiStore } from './stores/ui'
 import { registerServiceWorker } from './serviceWorker/register'
 
@@ -45,6 +46,7 @@ setApiHandlers({
       query: { redirect: router.currentRoute.value.fullPath },
     })
   },
+  onPlatformHold: createPlatformHoldHandler(router, queryClient),
 })
 
 app.mount('#app')

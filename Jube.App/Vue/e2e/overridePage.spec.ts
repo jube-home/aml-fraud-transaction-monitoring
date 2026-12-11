@@ -39,6 +39,7 @@ interface Options {
   puts?: Put[]
   keysStatus?: number
   emptyKeys?: boolean
+  awaiting?: boolean
 }
 
 async function stub(page: Page, options: Options = {}) {
@@ -78,6 +79,26 @@ async function stub(page: Page, options: Options = {}) {
   await page.route('**/api/AntiforgeryToken', (route) => route.fulfill({ json: { token: 't' } }))
   await page.route('**/api/EntityAnalysisModelRequestXPath/ByOverrideKey', (route) =>
     route.fulfill({ json: [{ name: 'AccountId' }] }),
+  )
+  await page.route('**/api/EntityApproval/PendingByKind?kind=*', (route) =>
+    route.fulfill({
+      json:
+        options.awaiting && route.request().url().endsWith('kind=22')
+          ? [
+              {
+                kind: 22,
+                entityId: 1,
+                name: 'AccountId = A1',
+                version: 1,
+                deleted: false,
+                makerUser: 'maker',
+                parentId: null,
+                scopeKey: 'AccountId',
+                scopeValue: 'A1',
+              },
+            ]
+          : [],
+    }),
   )
   await page.route('**/api/GetEntityAnalysisModelOverrideQuery/Keys', (route) =>
     options.keysStatus
@@ -157,24 +178,38 @@ const modes = {
 test.describe('Override page', () => {
   test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('is the Override entry in the menu and opens the keys', async ({ page }) => {
+  test('is the Overrides tab of Models, and the old address lands there', async ({ page }) => {
     await stub(page)
-    await page.goto('/ask-jooby')
+    await page.goto('/override')
 
-    await page
-      .getByRole('navigation', { name: 'Main navigation' })
-      .getByRole('link', { name: 'Override' })
-      .click()
-
-    await expect(page).toHaveURL(/\/override$/)
-    await expect(page).toHaveTitle(/Override/)
+    await expect(page).toHaveURL(/\/models\?tab=overrides$/)
+    await expect(page).toHaveTitle(/Models/)
+    await expect(page.getByTestId('override-page')).toBeVisible()
     await expect(page.getByTestId('beat-keys')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('override-page')).toContainText('AccountId')
   })
 
+  test('marks the key that holds changes awaiting the checker, and not one without', async ({
+    page,
+  }) => {
+    await stub(page, { permissions: [2, 44, 45], awaiting: true })
+    await page.goto('/models?tab=overrides')
+
+    const row = page.getByRole('row', { name: /AccountId/ })
+
+    await expect(row).toContainText('1 awaiting approval')
+
+    await stub(page, { permissions: [2], awaiting: true })
+    await page.goto('/models?tab=overrides')
+
+    await expect(page.getByRole('row', { name: /AccountId/ })).not.toContainText(
+      'awaiting approval',
+    )
+  })
+
   test('drills by clicking and the address follows each step', async ({ page }) => {
     await stub(page)
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
 
     await page.getByTestId('grid-action-open').click()
 
@@ -194,7 +229,7 @@ test.describe('Override page', () => {
 
   test('a deep link rebuilds the drill and expands the named model', async ({ page }) => {
     await stub(page)
-    await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
+    await page.goto(`/models?tab=overrides&key=AccountId&value=ACC-1&model=${guid}`)
 
     await expect(page.getByTestId('beat-value:ACC-1')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('receipt-keys')).toBeVisible()
@@ -206,7 +241,7 @@ test.describe('Override page', () => {
 
   test('expanding a model is written to the address without a history entry', async ({ page }) => {
     await stub(page)
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
     await page.getByTestId('grid-action-open').click()
     await page.getByTestId('grid-action-open').click()
     await page.getByTestId('grid-expand').click()
@@ -220,7 +255,7 @@ test.describe('Override page', () => {
 
   test('the browser Back and Forward buttons climb and descend the trail', async ({ page }) => {
     await stub(page)
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
     await page.getByTestId('grid-action-open').click()
     await page.getByTestId('grid-action-open').click()
 
@@ -246,7 +281,7 @@ test.describe('Override page', () => {
     page,
   }) => {
     await stub(page)
-    await page.goto('/override?key=AccountId&value=ACC-1')
+    await page.goto('/models?tab=overrides&key=AccountId&value=ACC-1')
 
     await page.getByTestId('receipt-key:AccountId').click()
 
@@ -255,13 +290,13 @@ test.describe('Override page', () => {
 
     await page.getByTestId('receipt-keys').click()
 
-    await expect(page).toHaveURL(/\/override$/)
+    await expect(page).toHaveURL(/\/models\?tab=overrides$/)
     await expect(page.getByTestId('beat-keys')).toHaveAttribute('data-state', 'working')
   })
 
   test('the selector looks a value up exactly', async ({ page }) => {
     await stub(page)
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
     await page.getByTestId('override-key').selectOption('AccountId')
     await page.getByTestId('override-value').fill('NEW-9')
     await page.getByTestId('override-fetch').click()
@@ -276,7 +311,7 @@ test.describe('Override page', () => {
     const puts: Put[] = []
 
     await stub(page, { puts, putStatus: 400 })
-    await page.goto('/override?key=AccountId&value=ACC-1')
+    await page.goto('/models?tab=overrides&key=AccountId&value=ACC-1')
 
     const toggle = page.locator('[aria-label="Models"] .tabulator-row input[type=checkbox]').first()
 
@@ -292,7 +327,7 @@ test.describe('Override page', () => {
     page,
   }) => {
     await stub(page, { permissions: [2] })
-    await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
+    await page.goto(`/models?tab=overrides&key=AccountId&value=ACC-1&model=${guid}`)
 
     await expect(page.getByTestId('override-no-force')).toBeVisible()
     await expect(
@@ -302,7 +337,7 @@ test.describe('Override page', () => {
 
   test('with the Force permission Force is offered where the rule allows it', async ({ page }) => {
     await stub(page, { permissions: [2, 62] })
-    await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
+    await page.goto(`/models?tab=overrides&key=AccountId&value=ACC-1&model=${guid}`)
 
     await expect(page.getByTestId('override-no-force')).toHaveCount(0)
     await expect(
@@ -310,24 +345,28 @@ test.describe('Override page', () => {
     ).toHaveText(['Suppress', 'Force'])
   })
 
-  test('says so when the person may not manage overrides', async ({ page }) => {
-    await stub(page, { permissions: [] })
-    await page.goto('/override')
+  test('offers no Overrides tab, and no override page, to a person who may not manage overrides', async ({
+    page,
+  }) => {
+    await stub(page, { permissions: [3] })
+    await page.goto('/models?tab=overrides')
 
-    await expect(page.getByTestId('override-denied')).toContainText('do not have permission')
+    await expect(page.getByTestId('models-page')).toBeVisible()
+    await expect(page.getByRole('tab')).toHaveCount(0)
+    await expect(page.getByTestId('override-page')).toHaveCount(0)
     await expect(page.getByTestId('override-manager')).toHaveCount(0)
   })
 
   test('shows the empty state when no key offers overrides', async ({ page }) => {
     await stub(page, { emptyKeys: true })
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
 
     await expect(page.getByTestId('override-page')).toContainText('No Request XPath')
   })
 
   test('shows the error state when the keys cannot be loaded', async ({ page }) => {
     await stub(page, { keysStatus: 500 })
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
 
     await expect(page.getByRole('alert').first()).toContainText('could not be loaded')
   })
@@ -337,7 +376,7 @@ test.describe('Override page', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
-    await page.goto('/override')
+    await page.goto('/models?tab=overrides')
 
     const header = page.getByRole('columnheader', { name: 'Actions' })
 
@@ -364,7 +403,7 @@ test.describe('Override page', () => {
     }) => {
       await page.setViewportSize({ width: 390, height: 800 })
       await stub(page)
-      await page.goto('/override')
+      await page.goto('/models?tab=overrides')
       await page.getByTestId('account-button').click()
       await setLanguage(page, language)
       await page.keyboard.press('Escape')
@@ -403,7 +442,7 @@ test.describe('Override page', () => {
   test('has no page-level horizontal scroll on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await stub(page)
-    await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
+    await page.goto(`/models?tab=overrides&key=AccountId&value=ACC-1&model=${guid}`)
     await expect(page.getByTestId('beat-value:ACC-1')).toBeVisible()
     await settleAnimations(page)
 
@@ -417,7 +456,7 @@ test.describe('Override page', () => {
   for (const mode of ['light', 'dark', 'arabic'] as const) {
     test(`has no accessibility violations in ${mode}`, async ({ page }) => {
       await stub(page, { permissions: [2, 62] })
-      await page.goto(`/override?key=AccountId&value=ACC-1&model=${guid}`)
+      await page.goto(`/models?tab=overrides&key=AccountId&value=ACC-1&model=${guid}`)
       await expect(page.getByTestId(`override-rules-${guid}`)).toBeVisible()
       await page.getByTestId('account-button').click()
 

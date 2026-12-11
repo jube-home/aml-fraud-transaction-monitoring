@@ -74,11 +74,29 @@ const tones = {
       @click="emit('open')"
     >
       <span class="block truncate text-sm font-medium" :title="label">{{ label }}</span>
-      <span class="block min-h-4 truncate text-xs text-secondary" :title="meta">{{ meta }}</span>
+      <span class="flex min-h-4 min-w-0 items-center gap-1.5">
+        <span
+          v-if="pill"
+          class="badge badge-xs shrink-0 font-mono"
+          :class="tones[tone ?? 'neutral']"
+          :data-testid="`hub-pill-${id}`"
+          >{{ pill }}</span
+        >
+        <span class="block min-w-0 truncate text-xs text-secondary" :title="meta">{{ meta }}</span>
+      </span>
     </button>
     <div v-else key="static" class="min-w-0 flex-1">
       <span class="block truncate text-sm font-medium">{{ label }}</span>
-      <span class="block min-h-4 truncate text-xs text-secondary">{{ meta }}</span>
+      <span class="flex min-h-4 min-w-0 items-center gap-1.5">
+        <span
+          v-if="pill"
+          class="badge badge-xs shrink-0 font-mono"
+          :class="tones[tone ?? 'neutral']"
+          :data-testid="`hub-pill-${id}`"
+          >{{ pill }}</span
+        >
+        <span class="block min-w-0 truncate text-xs text-secondary" :title="meta">{{ meta }}</span>
+      </span>
     </div>
     <span
       v-if="pending"
@@ -96,14 +114,6 @@ const tones = {
       class="badge badge-sm badge-ghost shrink-0 font-mono tabular-nums"
       :data-testid="`hub-total-${id}`"
       >{{ count }}</span
-    >
-    <span
-      v-if="pill"
-      key="pill"
-      class="badge badge-sm shrink-0 font-mono"
-      :class="tones[tone ?? 'neutral']"
-      :data-testid="`hub-pill-${id}`"
-      >{{ pill }}</span
     >
     <slot />
     <button

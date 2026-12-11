@@ -15,11 +15,14 @@ import {
   buildRows,
   draftOf,
   draftProblems,
+  expiryColumnWidth,
   isVisible,
+  layoutOf,
   matches,
   payloadOf,
   readPath,
   stateOf,
+  valueColumnMinWidth,
   valueConfigOf,
   type ValueRecord,
   type ValueStatus,
@@ -231,5 +234,34 @@ describe('matches and readPath', () => {
 
   it('names the read endpoint from the parent parameter', () => {
     expect(readPath(list)).toBe('/api/EntityAnalysisModelListValue/ByEntityAnalysisModelListId')
+  })
+})
+
+describe('column layout', () => {
+  it('gives every input column room for its whole input', () => {
+    expect(valueColumnMinWidth('string')).toBeGreaterThanOrEqual(240)
+    expect(valueColumnMinWidth('number')).toBeGreaterThanOrEqual(200)
+    expect(expiryColumnWidth).toBeGreaterThanOrEqual(240)
+  })
+
+  it('leaves out the note columns when nothing is under approval', () => {
+    expect(layoutOf([status({})])).toEqual({
+      checkerNote: false,
+      returnNote: false,
+      actionsWidth: 170,
+    })
+  })
+
+  it('brings in each note column when a row needs it', () => {
+    expect(layoutOf([status({ pending: true, canApprove: true })])).toEqual({
+      checkerNote: true,
+      returnNote: false,
+      actionsWidth: 200,
+    })
+    expect(layoutOf([status({ rejected: true })])).toEqual({
+      checkerNote: false,
+      returnNote: true,
+      actionsWidth: 330,
+    })
   })
 })

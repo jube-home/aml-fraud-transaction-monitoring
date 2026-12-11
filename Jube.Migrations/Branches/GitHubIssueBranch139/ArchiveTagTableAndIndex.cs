@@ -13,11 +13,12 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
     using FluentMigrator.Postgres;
 
     [Migration(20260528121500)]
-    public class ArchiveTagTableAndIndex : Migration
+    public class ArchiveTagTableAndIndex : AnnouncedMigration
     {
         public override void Up()
         {

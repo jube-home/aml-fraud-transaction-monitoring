@@ -119,7 +119,7 @@ watch(
         v-if="tile && !(card.display && card.display.markupKindId === markupKind.svg)"
         key="title"
         dir="auto"
-        class="text-sm font-semibold"
+        class="text-sm heading-title"
       >
         {{ card.name }}
       </h3>
@@ -127,6 +127,7 @@ watch(
       <JubeChart
         v-if="card.display && card.display.markupKindId === markupKind.svg"
         key="chart"
+        :class="tile ? '[&>svg]:w-full' : ''"
         :svg="card.display.markup"
         :label="t('datasource.card.chartLabel', { name: card.name })"
       />
@@ -147,7 +148,6 @@ watch(
         :label="t('datasource.card.gridLabel', { name: card.name })"
         :page-size="10"
         :pager-labels="pagerLabels"
-        auto-height
       />
     </template>
   </div>

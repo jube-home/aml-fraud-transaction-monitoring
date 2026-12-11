@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>Filtr używa pola, operatora lub wartości niedostępnej dla tych danych treningowych. Zbuduj filtr ponownie i zapisz jeszcze raz.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>Próg monitorowania musi być liczbą.</value>
+  </data>
 </root>

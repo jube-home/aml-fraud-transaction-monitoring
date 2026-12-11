@@ -28,5 +28,5 @@ export const notificationKeys = { all: ['notifications'] as const }
 export const notificationApi = {
   list: () => useApi<ServerNotification[]>('/api/UserNotification'),
   markRead: (guid: string) => useApi<void>(`/api/UserNotification/Read/${guid}`, { method: 'PUT' }),
-  markAllRead: () => useApi<void>('/api/UserNotification/ReadAll', { method: 'PUT' }),
+  markAllRead: () => useApi<number>('/api/UserNotification/ReadAll', { method: 'PUT' }),
 }

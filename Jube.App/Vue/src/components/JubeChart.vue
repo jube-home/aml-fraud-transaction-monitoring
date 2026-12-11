@@ -31,6 +31,8 @@ const emit = defineEmits<{ pick: [id: string | null]; pickEdge: [id: string | nu
 const host = useTemplateRef<HTMLDivElement>('host')
 const ui = useUiStore()
 
+const customProperty = /^(--[a-z0-9-]+):(#[0-9a-f]{3,6})$/
+
 const blocked = new Set([
   'script',
   'foreignobject',
@@ -77,12 +79,24 @@ function mount(): void {
 
   clean(root)
   target.replaceChildren(document.importNode(root, true))
+  customise()
   theme()
   reach()
   mark()
   markEdges()
   hide()
   emphasise()
+}
+
+function customise(): void {
+  for (const element of host.value?.querySelectorAll<SVGElement>('[data-custom-properties]') ??
+    []) {
+    for (const declaration of element.dataset.customProperties?.split(';') ?? []) {
+      const match = customProperty.exec(declaration)
+
+      if (match) element.style.setProperty(match[1]!, match[2]!)
+    }
+  }
 }
 
 function reach(): void {

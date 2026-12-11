@@ -62,7 +62,7 @@ A map plots points or countries, not both, and the builder states as much when t
 The map is drawn to the width of the tile and its height follows the proportions of the world map. When the grid is switched on as well, the rows are listed beneath, so the same query shows where and how much.
 
 {% comment %}SHOT id=visualisations-map-points-tile
-     route=/administration/visualisations
+     route=/visualisation
      steps=open-row:ExampleVisualisation, open-hub:Datasources, open-row:ExampleMap, scroll-to:Preview
      frame=record
      state=the Preview step of the builder for a Datasource over the ExampleGeoCoded table with Map as the Chart kind, drawing the world map of country outlines with bubbles sized by value at each latitude and longitude

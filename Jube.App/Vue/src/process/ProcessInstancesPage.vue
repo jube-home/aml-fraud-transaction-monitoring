@@ -16,20 +16,16 @@ import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useInfiniteQuery, useQuery } from '@tanstack/vue-query'
-import {
-  ArrowDownWideNarrow,
-  ArrowUpNarrowWide,
-  ChevronDown,
-  GitBranch,
-  Search,
-  ShieldAlert,
-  X,
-} from 'lucide-vue-next'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, GitBranch, X } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
+import ApiAlert from '../components/ApiAlert.vue'
+import LoadMoreButton from '../components/LoadMoreButton.vue'
 import DataGrid from '../components/DataGrid.vue'
-import FieldHelp from '../components/FieldHelp.vue'
+import EmptyState from '../components/EmptyState.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import PanelCard from '../components/PanelCard.vue'
+import SearchCard from '../components/SearchCard.vue'
 import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { exportCap, saveText, toCsv } from '../cases/exportRows'
@@ -67,6 +63,10 @@ const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, searchPermission))
+
+function spinePath(): Record<string, string> {
+  return typeof route.query.path === 'string' ? { path: route.query.path } : {}
+}
 
 const filters = computed(() => filtersFromQuery(route.query))
 
@@ -144,7 +144,9 @@ const asOf = computed(() => {
 const waitNeedsName = computed(() => draft.waitMode === 'role' || draft.waitMode === 'user')
 
 function apply(patch: Partial<SearchFilters>): void {
-  void router.replace({ query: queryFromFilters({ ...filters.value, ...patch }) })
+  void router.replace({
+    query: { ...spinePath(), ...queryFromFilters({ ...filters.value, ...patch }) },
+  })
 }
 
 function waitingValue(): string {
@@ -194,7 +196,7 @@ function pickSort(event: Event): void {
 }
 
 function clear(): void {
-  void router.replace({ query: {} })
+  void router.replace({ query: spinePath() })
 }
 
 const states: SearchState[] = ['running', 'completed', 'all']
@@ -296,73 +298,32 @@ async function exportExcel(): Promise<void> {
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcessInstances-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <GitBranch class="size-4" aria-hidden="true" />
-      {{ t('processSearch.title') }}
-      <FieldHelp :label="t('processSearch.title')" :text="t('processSearch.hint')" />
-    </h1>
+    <h1 class="sr-only">{{ t('processSearch.title') }}</h1>
 
-    <div
+    <ApiAlert
       v-if="me.isSuccess.value && !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="search-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('processSearch.denied') }}</span>
-    </div>
+      {{ t('processSearch.denied') }}
+    </ApiAlert>
 
-    <div v-else-if="me.isPending.value" key="checking" class="flex flex-col gap-3" role="status">
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-10 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    <LoadingBlock v-else-if="me.isPending.value" key="checking" :blocks="['h-10', 'h-48']" />
 
-    <PanelCard v-else-if="allowed" key="search" :title="t('processSearch.sheet')" :level="2">
-      <template #icon>
-        <GitBranch class="size-4" />
-      </template>
-      <template #actions>
-        <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ total }}</span>
-        <div
-          class="join"
-          role="group"
-          :aria-label="t('processSearch.stateGroup')"
-          data-testid="search-states"
-        >
-          <button
-            v-for="state in states"
-            :key="state"
-            type="button"
-            class="btn btn-sm join-item"
-            :class="{ 'btn-active btn-primary': filters.state === state }"
-            :aria-pressed="filters.state === state"
-            :data-testid="`search-state-${state}`"
-            @click="apply({ state })"
-          >
-            {{ t(`processSearch.state.${state}`) }}
-            <span
-              class="badge badge-sm font-mono tabular-nums"
-              :data-testid="`search-count-${state}`"
-              >{{ counts[state] }}</span
-            >
-          </button>
-        </div>
-        <div class="ms-auto flex flex-wrap items-center gap-2">
-          <GridExportButtons :disabled="rows.length === 0" @csv="exportCsv" @excel="exportExcel" />
-        </div>
-      </template>
-
-      <form
-        class="flex flex-wrap items-end gap-3"
-        data-testid="search-filter"
-        @submit.prevent="submit"
+    <template v-else-if="allowed">
+      <SearchCard
+        key="filter"
+        :title="t('payloadGrid.filters')"
+        :submit-label="t('processSearch.search')"
+        submit-testid="search-submit"
+        form-testid="search-filter"
+        @search="submit"
       >
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.process') }}</span>
           <select
-            class="select select-sm"
+            class="select select-sm w-full"
             :value="filters.definitionKey"
             data-testid="search-definition"
             @change="pick('definitionKey')($event)"
@@ -372,10 +333,10 @@ async function exportExcel(): Promise<void> {
           </select>
         </label>
 
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.step') }}</span>
           <select
-            class="select select-sm"
+            class="select select-sm w-full"
             :value="filters.stepKey"
             data-testid="search-step"
             @change="pick('stepKey')($event)"
@@ -385,10 +346,10 @@ async function exportExcel(): Promise<void> {
           </select>
         </label>
 
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.waitingOn') }}</span>
           <select
-            class="select select-sm"
+            class="select select-sm w-full"
             :value="draft.waitMode"
             data-testid="search-waiting"
             @change="pickWaiting"
@@ -401,93 +362,93 @@ async function exportExcel(): Promise<void> {
             <option value="user">{{ t('processSearch.waitingPerson') }}</option>
           </select>
         </label>
-        <label v-if="waitNeedsName" class="flex flex-col gap-1">
+        <label v-if="waitNeedsName" class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.waitingName') }}</span>
           <input
             v-model="draft.waitName"
             type="text"
-            class="input input-sm"
+            class="input input-sm w-full"
             maxlength="100"
             data-testid="search-waiting-name"
           />
         </label>
 
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.businessKey') }}</span>
           <input
             v-model="draft.businessKey"
             type="text"
-            class="input input-sm"
+            class="input input-sm w-full"
             maxlength="100"
             data-testid="search-business-key"
           />
         </label>
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.caseKey') }}</span>
           <input
             v-model="draft.caseKeyValue"
             type="text"
-            class="input input-sm"
+            class="input input-sm w-full"
             maxlength="100"
             data-testid="search-case-key"
           />
         </label>
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.startedBy') }}</span>
           <input
             v-model="draft.startedUser"
             type="text"
-            class="input input-sm"
+            class="input input-sm w-full"
             maxlength="100"
             data-testid="search-started-by"
           />
         </label>
 
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.startedFrom') }}</span>
           <input
             type="date"
-            class="input input-sm"
+            class="input input-sm w-full"
             :value="filters.startedFrom"
             data-testid="search-started-from"
             @change="pick('startedFrom')($event)"
           />
         </label>
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.startedTo') }}</span>
           <input
             type="date"
-            class="input input-sm"
+            class="input input-sm w-full"
             :value="filters.startedTo"
             data-testid="search-started-to"
             @change="pick('startedTo')($event)"
           />
         </label>
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.endedFrom') }}</span>
           <input
             type="date"
-            class="input input-sm"
+            class="input input-sm w-full"
             :value="filters.endedFrom"
             data-testid="search-ended-from"
             @change="pick('endedFrom')($event)"
           />
         </label>
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.endedTo') }}</span>
           <input
             type="date"
-            class="input input-sm"
+            class="input input-sm w-full"
             :value="filters.endedTo"
             data-testid="search-ended-to"
             @change="pick('endedTo')($event)"
           />
         </label>
 
-        <label class="flex flex-col gap-1">
+        <label class="flex min-w-0 flex-col gap-1">
           <span class="label text-xs">{{ t('processSearch.sort') }}</span>
           <select
-            class="select select-sm"
+            class="select select-sm w-full"
             :value="filters.sort"
             data-testid="search-sort"
             @change="pickSort"
@@ -500,7 +461,7 @@ async function exportExcel(): Promise<void> {
         </label>
         <button
           type="button"
-          class="btn btn-sm"
+          class="btn btn-sm self-end"
           data-testid="search-direction"
           @click="apply({ desc: !filters.desc })"
         >
@@ -509,7 +470,7 @@ async function exportExcel(): Promise<void> {
           {{ filters.desc ? t('processSearch.descending') : t('processSearch.ascending') }}
         </button>
 
-        <label class="flex h-8 items-center gap-2">
+        <label class="flex h-8 items-center gap-2 self-end">
           <input
             type="checkbox"
             class="toggle toggle-sm"
@@ -519,7 +480,7 @@ async function exportExcel(): Promise<void> {
           />
           <span class="label text-xs">{{ t('processSearch.overdueOnly') }}</span>
         </label>
-        <label class="flex h-8 items-center gap-2">
+        <label class="flex h-8 items-center gap-2 self-end">
           <input
             type="checkbox"
             class="toggle toggle-sm"
@@ -530,11 +491,7 @@ async function exportExcel(): Promise<void> {
           <span class="label text-xs">{{ t('processSearch.incidentOnly') }}</span>
         </label>
 
-        <div class="ms-auto flex flex-wrap items-center gap-2">
-          <button type="submit" class="btn btn-sm btn-primary" data-testid="search-submit">
-            <Search class="size-4" aria-hidden="true" />
-            {{ t('processSearch.search') }}
-          </button>
+        <template #secondary>
           <button
             type="button"
             class="btn btn-sm btn-ghost"
@@ -545,71 +502,94 @@ async function exportExcel(): Promise<void> {
             <X class="size-4" aria-hidden="true" />
             {{ t('processSearch.clear') }}
           </button>
-        </div>
-      </form>
+        </template>
+      </SearchCard>
 
-      <p
-        v-if="result.isError.value"
-        key="failed"
-        role="alert"
-        class="alert alert-error text-sm"
-        data-testid="search-failed"
+      <PanelCard
+        key="search"
+        :title="t('processSearch.sheet')"
+        :hint="t('processSearch.hint')"
+        :level="2"
       >
-        {{ t('processSearch.failed') }}
-      </p>
+        <template #icon>
+          <GitBranch class="size-4" />
+        </template>
+        <template #actions>
+          <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ total }}</span>
+          <div
+            class="join"
+            role="group"
+            :aria-label="t('processSearch.stateGroup')"
+            data-testid="search-states"
+          >
+            <button
+              v-for="state in states"
+              :key="state"
+              type="button"
+              class="btn btn-sm join-item"
+              :class="{ 'btn-active btn-primary': filters.state === state }"
+              :aria-pressed="filters.state === state"
+              :data-testid="`search-state-${state}`"
+              @click="apply({ state })"
+            >
+              {{ t(`processSearch.state.${state}`) }}
+              <span
+                class="badge badge-ghost badge-xs font-mono tabular-nums"
+                :data-testid="`search-count-${state}`"
+                >{{ counts[state] }}</span
+              >
+            </button>
+          </div>
+          <div class="ms-auto flex flex-wrap items-center gap-2">
+            <GridExportButtons
+              :disabled="rows.length === 0"
+              @csv="exportCsv"
+              @excel="exportExcel"
+            />
+          </div>
+        </template>
 
-      <div
-        v-else-if="result.isPending.value"
-        key="loading"
-        class="skeleton h-48 w-full"
-        role="status"
-        :aria-label="t('crud.loading')"
-      ></div>
+        <ApiAlert v-if="result.isError.value" key="failed" data-testid="search-failed">
+          {{ t('processSearch.failed') }}
+        </ApiAlert>
 
-      <p
-        v-else-if="rows.length === 0"
-        key="empty"
-        class="text-sm text-secondary"
-        data-testid="search-empty"
-      >
-        {{ t('processSearch.none') }}
-      </p>
+        <LoadingBlock v-else-if="result.isPending.value" key="loading" :blocks="['h-48']" />
 
-      <template v-if="rows.length > 0">
-        <p class="text-xs text-secondary" data-testid="search-shown">
-          {{ t('processSearch.shown', { shown: rows.length, total }) }}
-          <span v-if="asOf !== null" data-testid="search-as-of">
-            {{ t('processSearch.asOf', { when: formatWhen(asOf, locale) }) }}
-          </span>
-        </p>
+        <EmptyState v-else-if="rows.length === 0" key="empty" data-testid="search-empty">
+          {{ t('processSearch.none') }}
+        </EmptyState>
 
-        <div class="min-w-0" data-testid="search-table">
-          <DataGrid
-            auto-height
-            :columns="gridColumns"
-            :rows="gridRows"
-            :direction="direction"
-            :page-size="25"
-            :pager-labels="pagerLabels"
-            :empty-text="t('processSearch.none')"
-            :label="t('nav.adminProcessInstances')"
-            row-key="instanceId"
-            @action="onAction"
+        <template v-if="rows.length > 0">
+          <p class="text-xs text-secondary" data-testid="search-shown">
+            {{ t('processSearch.shown', { shown: rows.length, total }) }}
+            <span v-if="asOf !== null" data-testid="search-as-of">
+              {{ t('processSearch.asOf', { when: formatWhen(asOf, locale) }) }}
+            </span>
+          </p>
+
+          <div class="min-w-0" data-testid="search-table">
+            <DataGrid
+              :columns="gridColumns"
+              :rows="gridRows"
+              :direction="direction"
+              :page-size="25"
+              :pager-labels="pagerLabels"
+              :empty-text="t('processSearch.none')"
+              :label="t('nav.adminProcessInstances')"
+              row-key="instanceId"
+              @action="onAction"
+            />
+          </div>
+
+          <LoadMoreButton
+            v-if="result.hasNextPage.value"
+            :label="t('processSearch.loadMore')"
+            :busy="result.isFetchingNextPage.value"
+            testid="search-more"
+            @more="result.fetchNextPage()"
           />
-        </div>
-
-        <button
-          v-if="result.hasNextPage.value"
-          type="button"
-          class="btn btn-sm self-start"
-          :disabled="result.isFetchingNextPage.value"
-          data-testid="search-more"
-          @click="result.fetchNextPage()"
-        >
-          <ChevronDown class="size-4" aria-hidden="true" />
-          {{ t('processSearch.loadMore') }}
-        </button>
-      </template>
-    </PanelCard>
+        </template>
+      </PanelCard>
+    </template>
   </section>
 </template>

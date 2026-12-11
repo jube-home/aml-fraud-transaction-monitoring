@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>Rasio cakupan maksimum harus berupa angka antara 0 dan 100.</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>Algoritma pencocokan harus 1 (Levenshtein), 2 (Jaro-Winkler) atau 3 (himpunan token).</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>Kemiripan minimum harus berupa angka antara 0 dan 1.</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>Transliterasi harus true atau false.</value>
+  </data>
 </root>

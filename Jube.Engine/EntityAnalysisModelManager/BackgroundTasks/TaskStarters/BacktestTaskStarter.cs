@@ -24,7 +24,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Data.Context;
     using Data.Repository;
     using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using EntityAnalysisModelInvoke.Simulation;
     using Newtonsoft.Json;
     using Jube.Data.Query.GetNextEntityAnalysisModelBacktestInstanceQuery;
@@ -47,6 +47,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             while (!token.IsCancellationRequested)
             {
+                await PlatformHoldGate.WaitAsync("EntityBacktestTask", token).ConfigureAwait(false);
+
                 using var run = job.Start();
 
                 try
@@ -62,7 +64,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         run.Skipped();
                         run.Dispose();
 
-                        await Task.Delay(pollDelay, token).ConfigureAwait(false);
+                        await JobWakeSignal.WaitAsync(JobWakeNames.Backtest, pollDelay, token).ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -99,15 +101,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     $"Entity Backtest: thread {thread} has claimed backtest instance {instanceId}.");
             }
 
-            await RunAsync(dbContext, instanceId.Value, token, run).ConfigureAwait(false);
+            await RunAsync(dbContext, instanceId.Value, run, token).ConfigureAwait(false);
 
             run?.Items(1);
 
             return true;
         }
 
-        private async Task RunAsync(DbContext dbContext, int instanceId, CancellationToken shutdown,
-            BackgroundJobRun run)
+        private async Task RunAsync(DbContext dbContext, int instanceId,
+            BackgroundJobRun run, CancellationToken shutdown)
         {
             var instance = await EntityAnalysisModelBacktestInstanceRepository
                 .GetClaimedAsync(dbContext, instanceId, shutdown)
@@ -136,7 +138,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             try
             {
                 var execution = await BacktestExecutor.ExecuteAsync(dbContext, instance.TenantRegistryId, specification,
-                    Setting("BacktestPageSize", 5000), heartbeat.OnPageAsync, runToken, archive).ConfigureAwait(false);
+                    Setting("BacktestPageSize", 5000), heartbeat.OnPageAsync, archive, runToken).ConfigureAwait(false);
 
                 if (!execution.Valid)
                 {

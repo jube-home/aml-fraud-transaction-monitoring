@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelOverrideService.RequiredPermissions)
                 .WithTags("EntityAnalysisModelOverride");
 
             group.MapGet("", GetAsync)

@@ -23,7 +23,7 @@ using Newtonsoft.Json;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphPatternJob(string connectionString, ILog log, int windowDays, int maximumEvents,
+    public sealed class GraphPatternJob(ConnectionStringSource connectionString, ILog log, int windowDays, int maximumEvents,
         double structuringThreshold)
     {
         public const int MaximumStoredArchiveIds = 1000;
@@ -98,12 +98,13 @@ namespace Jube.Service.Query.Graph.Jobs
                     WindowFrom = instance.Window.From.UtcDateTime,
                     WindowTo = instance.Window.To.UtcDateTime,
                     Parameters = JsonConvert.SerializeObject(instance.Parameters),
-                    ArchiveIds = instance.ArchiveIds.TakeLast(MaximumStoredArchiveIds).ToArray(),
+                    ArchiveIds = [.. instance.ArchiveIds.TakeLast(MaximumStoredArchiveIds)],
                     MemberCount = instance.Members.Count,
                     StateId = 1,
                     FirstDetectedDate = now,
                     LastDetectedDate = now
-                }, instance.Members.Take(MaximumStoredMembers).Select(m => (m.NodeId, m.Role)).ToList(), token).ConfigureAwait(false);
+                }, [.. instance.Members.Take(MaximumStoredMembers).Select(m => (m.NodeId, m.Role))], token)
+                    .ConfigureAwait(false);
                 written++;
             }
 
@@ -112,18 +113,18 @@ namespace Jube.Service.Query.Graph.Jobs
 
         public List<PatternInstance> Detect(IReadOnlyList<GraphEvent> events)
         {
-            var found = new List<PatternInstance>();
-            found.AddRange(FanDetector.Detect(events));
-            found.AddRange(GatherScatterDetector.Detect(events));
-            found.AddRange(ScatterGatherDetector.Detect(events));
-            found.AddRange(TemporalCycleDetector.Detect(events));
-            found.AddRange(PassThroughDetector.Detect(events));
-            found.AddRange(SmurfDetector.Detect(events));
-            found.AddRange(StructuringWindowDetector.Detect(events,
-                new StructuringWindowParameters(structuringThreshold, 0.1, TimeSpan.FromDays(7), 3)));
-            found.AddRange(DenseBlockDetector.Detect(events));
-
-            return found;
+            return
+            [
+                .. FanDetector.Detect(events),
+                .. GatherScatterDetector.Detect(events),
+                .. ScatterGatherDetector.Detect(events),
+                .. TemporalCycleDetector.Detect(events),
+                .. PassThroughDetector.Detect(events),
+                .. SmurfDetector.Detect(events),
+                .. StructuringWindowDetector.Detect(events,
+                    new StructuringWindowParameters(structuringThreshold, 0.1, TimeSpan.FromDays(7), 3)),
+                .. DenseBlockDetector.Detect(events)
+            ];
         }
     }
 }

@@ -18,7 +18,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -42,7 +41,6 @@ namespace Jube.Test.InboundQueue
         private Guid modelGuid;
         private int modelId;
         private int keyId;
-        private int roleId;
         private string User => fx.Seed.UserWithPermission;
 
         public async Task InitializeAsync()
@@ -85,7 +83,7 @@ namespace Jube.Test.InboundQueue
                 CreatedDate = DateTime.UtcNow, CreatedUser = User
             });
 
-            roleId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelRole
+            await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelRole
             {
                 EntityAnalysisModelGuid = modelGuid, Guid = Guid.NewGuid(), RoleRegistryGuid = user.RoleRegistryGuid,
                 Deleted = 0, CreatedDate = DateTime.UtcNow, CreatedUser = User
@@ -94,14 +92,14 @@ namespace Jube.Test.InboundQueue
 
         private InboundQueueService Service(string? user = null, bool enabled = true, int maximum = 100000)
         {
-            var environment = TestDynamicEnvironment.Create(new System.Collections.Generic.Dictionary<string, string>
+            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
             {
                 ["EnablePublicInvokeController"] = enabled ? "True" : "False",
                 ["MaxInvokeControllerRequestBytes"] = "1000",
                 ["InboundQueueMaximumDepth"] = maximum.ToString()
             });
 
-            return new InboundQueueService(environment, TestLog.NoOp, user ?? User, () => fx.GetDbContext());
+            return new InboundQueueService(environment, TestLog.NoOp, user ?? User, fx.GetDbContext);
         }
 
         private static Func<int, Task<MemoryStream>> Body(string text) =>
@@ -114,12 +112,9 @@ namespace Jube.Test.InboundQueue
                     throw new ZeroBytesException();
                 }
 
-                if (bytes.Length > max)
-                {
-                    throw new ExceededBytesException();
-                }
-
-                return Task.FromResult(new MemoryStream(bytes));
+                return bytes.Length > max
+                    ? throw new ExceededBytesException()
+                    : Task.FromResult(new MemoryStream(bytes));
             };
 
         [Fact]
@@ -163,8 +158,8 @@ namespace Jube.Test.InboundQueue
 
             await GrantApiAccessAsync();
 
-            (await Service(user: fx.Seed.UserTenantB).EnqueueAsync(modelGuid.ToString(), Body("{}"))).StatusCode
-                .Should().Be(404);
+            (await Service(user: fx.Seed.UserTenantB).EnqueueAsync(modelGuid.ToString(), Body("{}"))).IsForbid
+                .Should().BeTrue();
             (await Service(user: fx.Seed.UserWithoutPermission).EnqueueAsync(modelGuid.ToString(), Body("{}")))
                 .IsForbid.Should().BeTrue();
         }

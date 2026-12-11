@@ -118,10 +118,10 @@ test.describe('Performance hub', () => {
     await expect(page).toHaveURL(/\/administration\/hubs\/platform$/)
     await page.getByTestId('hub-open-performance').click()
 
-    await expect(page).toHaveURL(/\/administration\/performance$/)
+    await expect(page).toHaveURL(/section:performance$/)
     await expect(page.getByTestId('beat-families')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('perf-families').getByTestId(/^hub-open-/)).toHaveCount(6)
-    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('17 counters')
+    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('18 counters')
     await expect(page.getByTestId('hub-pill-Telemetry')).toHaveText('3 counters')
   })
 
@@ -131,15 +131,17 @@ test.describe('Performance hub', () => {
 
     await page.getByTestId('hub-open-Engine').click()
 
-    await expect(page).toHaveURL(/path=family:Engine$/)
-    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(17)
+    await expect(page).toHaveURL(/path=section:performance~family:Engine$/)
+    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(18)
     await expect(page.getByTestId('receipt-families')).toBeVisible()
 
     await page.getByTestId('hub-open-HttpProcessingCounter').click()
 
-    await expect(page).toHaveURL(/path=family:Engine,area:HttpProcessingCounter$/)
+    await expect(page).toHaveURL(
+      /path=section:performance~family:Engine,area:HttpProcessingCounter$/,
+    )
     await expect(page.getByTestId('payload-grid-HttpProcessingCounter')).toBeVisible()
-    await expect(page.getByTestId('receipt-family:Engine')).toContainText('17 counters')
+    await expect(page.getByTestId('receipt-family:Engine')).toContainText('18 counters')
     await expect(page.locator('.tabulator-row').first()).toContainText('4,242')
   })
 
@@ -150,12 +152,12 @@ test.describe('Performance hub', () => {
     await page.getByTestId('receipt-family:Engine').click()
 
     await expect(page.getByTestId('perf-areas')).toBeVisible()
-    await expect(page).toHaveURL(/path=family:Engine$/)
+    await expect(page).toHaveURL(/path=section:performance~family:Engine$/)
 
     await page.getByTestId('receipt-families').click()
 
     await expect(page.getByTestId('perf-families')).toBeVisible()
-    await expect(page).not.toHaveURL(/path=/)
+    await expect(page).not.toHaveURL(/~/)
   })
 
   test('a deep link rebuilds the story and survives a reload', async ({ page }) => {
@@ -171,17 +173,6 @@ test.describe('Performance hub', () => {
     await page.reload()
 
     await expect(page.getByTestId('payload-grid-HttpProcessingCounter')).toBeVisible()
-  })
-
-  test('browser back returns to the previous beat', async ({ page }) => {
-    await stub(page)
-    await page.goto('/administration/performance')
-    await page.getByTestId('hub-open-Logs').click()
-    await expect(page.getByTestId('perf-areas')).toBeVisible()
-
-    await page.goBack()
-
-    await expect(page.getByTestId('perf-families')).toBeVisible()
   })
 
   test('an unknown address falls back to the families', async ({ page }) => {

@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.EntityAnalysisModelSvirfd;
@@ -28,8 +29,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Repository.EntityAnalysisModelSvirfd;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using SvirfdRepository = Jube.Data.Repository.EntityAnalysisModelSvirfdRepository;
@@ -445,6 +444,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelSvirfd.Insert", writePermissions);
+                EscapeTokens(model);
                 using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -513,6 +513,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelSvirfd.Validate", writePermissions);
+                EscapeTokens(model);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
 
@@ -548,6 +549,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelSvirfd.Update", writePermissions);
+                EscapeTokens(model);
                 using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelSvirfd|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -816,6 +818,12 @@ namespace Jube.Service.Repository.EntityAnalysisModelSvirfd
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelSvirfdDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+            model.RequestXPathName = TokenName.Escape(model.RequestXPathName);
         }
 
         private void EnsurePermitted(string op, int[] specs)

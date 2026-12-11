@@ -106,6 +106,8 @@ describe('fromServer', () => {
     )
 
     expect(waiting.caseId).toBe(77)
+    expect(waiting.caseAction).toBe('step')
+    expect(waiting.caseRef).toBe('t1')
     expect(waiting.route).toBeUndefined()
     expect(overdue.caseId).toBe(5)
     expect(overdue.route).toBeUndefined()

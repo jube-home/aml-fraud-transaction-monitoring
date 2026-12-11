@@ -217,13 +217,22 @@ export function metaHtml(options: {
 
 export function attachmentsHtml(
   attachments: Attachment[],
-  fileUrl: (id: number) => string,
+  fileUrl?: (id: number) => string,
 ): string {
   return attachments
-    .map(
-      (attachment) =>
-        `<a class="jooby-chip" href="${escapeHtml(fileUrl(attachment.id))}" target="_blank" rel="noopener">${paperclip}${escapeHtml(attachment.name)}</a>`,
-    )
+    .map((attachment) => {
+      const label = `${paperclip}${escapeHtml(attachment.name)}`
+
+      if (fileUrl && attachment.kind === 'Image') {
+        const url = escapeHtml(fileUrl(attachment.id))
+
+        return `<a class="jooby-attachment" href="${url}" target="_blank" rel="noopener"><img class="jooby-attachment-image" src="${url}" alt="${escapeHtml(attachment.name)}" loading="lazy"></a>`
+      }
+
+      return fileUrl
+        ? `<a class="jooby-chip" href="${escapeHtml(fileUrl(attachment.id))}" target="_blank" rel="noopener">${label}</a>`
+        : `<span class="jooby-chip">${label}</span>`
+    })
     .join('')
 }
 
@@ -279,6 +288,58 @@ export function neutraliseMarkdownImages(
       return alt.trim() ? `[image removed: ${alt.trim()}]` : '[image removed]'
     },
   )
+}
+
+const validationNote =
+  /\uE001ASKJOOBY_VALIDATION_NOTE\uE001([\s\S]*?)\uE001\/ASKJOOBY_VALIDATION_NOTE\uE001/g
+const openValidationNote = /\uE001ASKJOOBY_VALIDATION_NOTE\uE001[\s\S]*$/
+
+export function extractValidationNotes(text: string): string[] {
+  return Array.from(text.matchAll(validationNote), (match) => match[1]!.trim()).filter(Boolean)
+}
+
+export function withoutValidationNotes(text: string): string {
+  return text.replace(validationNote, '').replace(openValidationNote, '').trimEnd()
+}
+
+const listItem = /^\s*(?:[-*]|\d+\.)\s+/
+
+function inlineHtml(text: string): string {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+}
+
+function blockHtml(block: string): string {
+  const lines = block.split('\n')
+  const first = lines.findIndex((line) => listItem.test(line))
+
+  if (first === -1) return `<p>${lines.map(inlineHtml).join('<br>')}</p>`
+
+  const lead = first > 0 ? blockHtml(lines.slice(0, first).join('\n')) : ''
+  const items = lines
+    .slice(first)
+    .reduce<string[]>((all, line) => {
+      if (listItem.test(line)) all.push(line.replace(listItem, ''))
+      else all[all.length - 1] += ` ${line.trim()}`
+
+      return all
+    }, [])
+    .map((item) => `<li>${inlineHtml(item)}</li>`)
+    .join('')
+
+  return `${lead}<ul>${items}</ul>`
+}
+
+export function validationNoteHtml(note: string, title: string): string {
+  const body = note
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map(blockHtml)
+    .join('')
+
+  return `<div class="jooby-note" role="note"><div class="jooby-note-head">${bannerGlyphs.Validation}<span>${escapeHtml(title)}</span></div><div class="jooby-note-body">${body}</div></div>`
 }
 
 export function thinkingLabel(agentLabel: string | undefined): string | undefined {

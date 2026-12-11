@@ -19,7 +19,7 @@ namespace Jube.Test.RuleParser
         {
             var docs = Path.Combine(RepositoryRoot(), "docs");
 
-            foreach (var path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories).OrderBy(p => p))
+            foreach (var path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
             {
                 var lines = File.ReadAllLines(path);
 
@@ -99,7 +99,7 @@ namespace Jube.Test.RuleParser
             }
 
             return Regex.IsMatch(text,
-                @"TTLCounter\.|Abstraction\.|AbstractionCalculation\.|Sanction\.|Dictionary\.|List\.|Activation\.|HTTPAdaptation\.|ExhaustiveAdaptation\.")
+                @"TTLCounter\.|Abstraction\.|AbstractionCalculation\.|Sanction\.|Dictionary\.|List\.|Activation\.|ThresholdBreach\.|HTTPAdaptation\.|ExhaustiveAdaptation\.")
                 ? RuleParse.ActivationRule
                 : RuleParse.GatewayRule;
         }
@@ -118,6 +118,7 @@ namespace Jube.Test.RuleParser
                 Dictionaries = Names(text, "Dictionary"),
                 Lists = Names(text, "List"),
                 ActivationRules = Names(text, "Activation"),
+                ThresholdBreaches = Names(text, "ThresholdBreach"),
                 HttpAdaptations = Names(text, "HTTPAdaptation"),
                 ExhaustiveAdaptations = Names(text, "ExhaustiveAdaptation")
             };
@@ -146,12 +147,7 @@ namespace Jube.Test.RuleParser
                 return 3;
             }
 
-            if (Regex.IsMatch(name, "^Is|Flag|Has|Enabled"))
-            {
-                return 5;
-            }
-
-            return 1;
+            return Regex.IsMatch(name, "^Is|Flag|Has|Enabled") ? 5 : 1;
         }
     }
 }

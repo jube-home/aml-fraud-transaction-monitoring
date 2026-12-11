@@ -84,6 +84,23 @@ describe('ChildHubs', () => {
     expect(order('Beta')).toBe('2')
   })
 
+  it('draws the referenced areas in their own card, titled by their group', async () => {
+    const tag = { ...child('Tag', 2), hub: 'References' }
+    const parent = model('Parent', { children: [child('Alpha', 1), tag] })
+
+    harness = await mountWith(ChildHubsHost, {
+      model: parent,
+      record,
+      models: [model('Alpha'), model('Tag')],
+      references: ['Tag'],
+    })
+
+    expect(harness.byTestId('references-card')?.textContent).toContain('References')
+    expect(harness.byTestId('reference-hubs')?.children).toHaveLength(1)
+    expect(harness.byTestId('pipeline-hubs')?.children).toHaveLength(1)
+    expect(harness.byTestId('pipeline-hubs')?.querySelector('[data-testid="hub-Tag"]')).toBeNull()
+  })
+
   it('leaves out the hidden areas', async () => {
     const parent = model('Parent', { children: [child('Alpha', 1), child('Beta', 2)] })
 

@@ -44,7 +44,8 @@ namespace Jube.Data.Repository
             ActivationRuleOverride = 18,
             ApiUsers = 19,
             AskJoobyAnalyticsInstances = 20,
-            ResponseElevationRanges = 21
+            ResponseElevationRanges = 21,
+            MonitoringThresholds = 22
         }
 
         public Task InsertAsync(EntityAnalysisModelSynchronisationErrorStepEnum synchronisationStepId,

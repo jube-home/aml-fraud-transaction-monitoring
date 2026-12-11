@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -30,6 +31,32 @@ namespace Jube.Data.Repository
             return dbContext.ModelDriftObservation
                 .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.SourceId == sourceId
                             && w.ScoreName == scoreName)
+                .OrderByDescending(o => o.ObservedDate).ThenByDescending(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
+
+        public Task<List<string>> GetScoreNamesByModelGuidSourceIdAsync(Guid modelGuid, short sourceId,
+            CancellationToken token = default)
+        {
+            return dbContext.ModelDriftObservation
+                .Where(w => w.ModelGuid == modelGuid && w.SourceId == sourceId)
+                .Select(s => s.ScoreName).Distinct()
+                .ToListAsync(token);
+        }
+
+        public Task<bool> ExistsByEntityAnalysisModelIdSourceIdScoreNameIdentifiedAsync(int entityAnalysisModelId,
+            short sourceId, string scoreName, CancellationToken token = default)
+        {
+            return dbContext.ModelDriftObservation
+                .AnyAsync(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.SourceId == sourceId
+                    && w.ScoreName == scoreName && w.ModelGuid != null, token);
+        }
+
+        public Task<ModelDriftObservation> GetLastByModelGuidSourceIdAsync(Guid modelGuid, short sourceId,
+            CancellationToken token = default)
+        {
+            return dbContext.ModelDriftObservation
+                .Where(w => w.ModelGuid == modelGuid && w.SourceId == sourceId)
                 .OrderByDescending(o => o.ObservedDate).ThenByDescending(o => o.Id)
                 .FirstOrDefaultAsync(token);
         }

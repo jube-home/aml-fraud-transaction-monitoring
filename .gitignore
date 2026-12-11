@@ -370,3 +370,8 @@ MigrationBackup/
 Jube.App/wwwroot/*
 !Jube.App/wwwroot/css/
 !Jube.App/wwwroot/icons/
+
+# CI harness state (ci/local.sh, ci/build.sh): build outputs, shard plans, snapshots, results
+.ci/
+
+http-client.private.env.json

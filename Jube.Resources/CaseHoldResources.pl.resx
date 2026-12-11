@@ -64,7 +64,7 @@
     <value>Sprawa jest zablokowana przez innego użytkownika.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>Żaden aktywny hak zwolnienia przepływu pracy sprawy nie obsługuje tej płatności, więc nie można jej zwolnić.</value>
+    <value>Żaden zatwierdzony, aktywny hak zwolnienia modelu nie obsługuje tej płatności, więc nie można jej zwolnić.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>Hak zwolnienia nie został wywołany, ponieważ jego adres został odrzucony: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Hak zwolnienia odpowiedział statusem {0} zamiast 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>Powiadomienia są wyłączone na tej platformie, więc nic nie wysłano.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>Z miejsca docelowego nie wynika adres ani numer, więc nic nie wysłano.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>Nie udało się wysłać wiadomości. Decyzja pozostaje w mocy.</value>
   </data>
 </root>

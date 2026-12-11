@@ -16,10 +16,10 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Dto.Repository.AskJoobySetting;
-using Jube.Resources;
 using Jube.Service.Repository.AskJoobySetting;
 using Jube.Service.Exceptions.Repository.AskJoobySetting;
 using Jube.Service.Reactivity.Interfaces;
@@ -44,28 +44,20 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("AskJoobySetting");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(AskJoobySettingService.RequiredPermissions)
                 .Produces<AskJoobySettingListDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobySettingList");
 
-            group.MapGet("ByTenantRegistryId/{tenantRegistryId:int}", ListByTenantRegistryIdAsync)
-                .Produces<AskJoobySettingListDto>()
-                .Produces((int)HttpStatusCode.Forbidden)
-                .WithName("AskJoobySettingListByTenantRegistryId");
-
             group.MapGet("{key}/Versions", VersionsAsync)
+                .RequirePermission(AskJoobySettingService.RequiredPermissions)
                 .Produces<System.Collections.Generic.List<AskJoobySettingVersionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobySettingVersions");
 
-            group.MapGet("{key}/Versions/ByTenantRegistryId/{tenantRegistryId:int}", VersionsByTenantRegistryIdAsync)
-                .Produces<System.Collections.Generic.List<AskJoobySettingVersionDto>>()
-                .Produces((int)HttpStatusCode.Forbidden)
-                .Produces((int)HttpStatusCode.NotFound)
-                .WithName("AskJoobySettingVersionsByTenantRegistryId");
-
             group.MapPut("{key}", SetAsync)
+                .RequirePermission(AskJoobySettingService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobySettingViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -75,6 +67,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobySettingSet");
 
             group.MapPost("{key}/Reset", ResetAsync)
+                .RequirePermission(AskJoobySettingService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobySettingViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -84,6 +77,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobySettingReset");
 
             group.MapPost("{key}/Revert", RevertAsync)
+                .RequirePermission(AskJoobySettingService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobySettingViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -97,31 +91,14 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
         {
             return ExecuteAsync("GET", Base, context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(null, token)), token);
-        }
-
-        private static Task<IResult> ListByTenantRegistryIdAsync(int tenantRegistryId, HttpContext context, ILog log,
-            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
-        {
-            return ExecuteAsync("GET", $"{Base}/ByTenantRegistryId/{tenantRegistryId}", context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(tenantRegistryId, token)), token);
+                async service => TypedResults.Ok(await service.ListAsync(token)), token);
         }
 
         private static Task<IResult> VersionsAsync(string key, HttpContext context,
             ILog log, DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
         {
             return ExecuteAsync("GET", $"{Base}/{key}/Versions", context, log, environment,
-                async service => TypedResults.Ok(await service.VersionsAsync(key, null, token)),
-                token);
-        }
-
-        private static Task<IResult> VersionsByTenantRegistryIdAsync(string key, int tenantRegistryId,
-            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-            CancellationToken token)
-        {
-            return ExecuteAsync("GET", $"{Base}/{key}/Versions/ByTenantRegistryId/{tenantRegistryId}", context, log,
-                environment,
-                async service => TypedResults.Ok(await service.VersionsAsync(key, tenantRegistryId, token)),
+                async service => TypedResults.Ok(await service.VersionsAsync(key, token)),
                 token);
         }
 
@@ -130,7 +107,7 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
         {
             return ExecuteAsync("PUT", $"{Base}/{key}", context, log, environment,
-                async service => TypedResults.Ok(await service.SetAsync(key, request.TenantRegistryId, request, token)),
+                async service => TypedResults.Ok(await service.SetAsync(key, request, token)),
                 token);
         }
 
@@ -140,7 +117,7 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("POST", $"{Base}/{key}/Reset", context, log, environment,
                 async service =>
-                    TypedResults.Ok(await service.ResetAsync(key, request.TenantRegistryId, request, token)), token);
+                    TypedResults.Ok(await service.ResetAsync(key, request, token)), token);
         }
 
         private static Task<IResult> RevertAsync(string key,
@@ -149,7 +126,7 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("POST", $"{Base}/{key}/Revert", context, log, environment,
                 async service =>
-                    TypedResults.Ok(await service.RevertAsync(key, request.TenantRegistryId, request, token)), token);
+                    TypedResults.Ok(await service.RevertAsync(key, request, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,

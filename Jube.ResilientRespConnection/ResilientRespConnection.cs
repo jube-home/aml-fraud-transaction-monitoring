@@ -18,30 +18,62 @@ namespace Jube.ResilientRespConnection
     using Polly;
     using StackExchange.Redis;
 
-    public class ResilientRespConnection(
-        IConnectionMultiplexer multiplexer,
-        string connectionString,
-        bool hsetOffload,
-        ILog log)
-        : IDisposable
+    public class ResilientRespConnection : IDisposable
     {
         private static readonly IAsyncPolicy noOpPolicy = Policy.NoOpAsync();
 
-        private readonly string connectionString =
-            connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+        private readonly Func<string> connectionString;
+        private readonly bool hsetOffload;
+        private readonly RespConnectionHolder? holder;
+        private readonly ILog log;
+        private readonly IConnectionMultiplexer? multiplexer;
 
-        private readonly IConnectionMultiplexer multiplexer =
-            multiplexer ?? throw new ArgumentNullException(nameof(multiplexer));
+        public ResilientRespConnection(
+            IConnectionMultiplexer multiplexer,
+            Func<string> connectionString,
+            bool hsetOffload,
+            ILog log)
+        {
+            this.multiplexer = multiplexer ?? throw new ArgumentNullException(nameof(multiplexer));
+            this.connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+            this.hsetOffload = hsetOffload;
+            this.log = log;
+        }
+
+        public ResilientRespConnection(
+            RespConnectionHolder holder,
+            Func<string> connectionString,
+            bool hsetOffload,
+            ILog log)
+        {
+            this.holder = holder ?? throw new ArgumentNullException(nameof(holder));
+            this.connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+            this.hsetOffload = hsetOffload;
+            this.log = log;
+        }
 
         public void Dispose()
         {
-            multiplexer.Dispose();
+            multiplexer?.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         public IHybridResilientRespDatabase GetDatabase(int db = -1)
         {
-            return new ResilientRespDatabase(multiplexer.GetDatabase(db), noOpPolicy, noOpPolicy, connectionString,
-                log, hsetOffload);
+            if (holder != null && db == -1)
+            {
+                return new ResilientRespDatabase(() => holder.Database, noOpPolicy, noOpPolicy, connectionString,
+                    log, hsetOffload);
+            }
+
+            if (holder != null)
+            {
+                return new ResilientRespDatabase(() => holder.Current.Multiplexer.GetDatabase(db), noOpPolicy,
+                    noOpPolicy, connectionString, log, hsetOffload);
+            }
+
+            return new ResilientRespDatabase(multiplexer!.GetDatabase(db), noOpPolicy, noOpPolicy,
+                connectionString, log, hsetOffload);
         }
     }
 }

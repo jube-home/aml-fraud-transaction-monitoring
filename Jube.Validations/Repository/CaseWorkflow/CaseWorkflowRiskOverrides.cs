@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.CaseRisk;
 using Jube.CaseRisk.Models;
+using Jube.Data.Helpers;
 using Jube.Dto.Repository.CaseWorkflow;
 
 namespace Jube.Validations.Repository.CaseWorkflow
@@ -25,8 +25,9 @@ namespace Jube.Validations.Repository.CaseWorkflow
             Rho = dto.RiskRho,
             PriorStrength = dto.RiskPriorStrength,
             BaseRatePrior = dto.RiskBaseRatePrior,
-            DeadlineLaneDays = dto.RiskDeadlineLaneDays,
-            KeyHistoryHalfLifeDays = dto.RiskKeyHistoryHalfLifeDays,
+            DeadlineLaneDays = IntervalDuration.WholeDays(dto.RiskDeadlineLaneInterval, dto.RiskDeadlineLaneValue),
+            KeyHistoryHalfLifeDays =
+                IntervalDuration.Days(dto.RiskKeyHistoryHalfLifeInterval, dto.RiskKeyHistoryHalfLifeValue),
             ImpactWeights = dto.RiskImpactWeights,
             MoneyBands = dto.RiskMoneyBands,
             QaSampleRate = dto.RiskQaSampleRate

@@ -138,6 +138,7 @@ export const triggerKeys: Record<number, string> = {
   8: 'cases.trigger.typology',
   9: 'cases.trigger.model',
   10: 'cases.trigger.sweep',
+  11: 'cases.trigger.entityRating',
 }
 
 export const diaryTypeKeys: Record<number, string> = {

@@ -185,6 +185,23 @@ namespace Jube.Test.CaseRisk
         }
 
         [Fact]
+        public async Task APeekIsRecordedOnceForRepeatsAndRefreshesButNeverSkippedForAFirstLookAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var workflow = await WorkflowAsync(dbContext);
+            var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
+            var service = await BuildAsync(dbContext, Me);
+
+            await service.GetAsync(caseId, true);
+            await service.GetAsync(caseId);
+            await service.GetAsync(caseId, true);
+
+            var events = await new CaseEventRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, 20);
+
+            events.Count(e => e.CaseEventTypeId == 16).Should().Be(1);
+        }
+
+        [Fact]
         public async Task TheWaterfallChartsTheEvidenceWithoutRecordingALookAndRefusesWhatTheCallerCannotSeeAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -297,7 +314,7 @@ namespace Jube.Test.CaseRisk
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(int.MaxValue, token: cancellation.Token));
         }
     }
 }

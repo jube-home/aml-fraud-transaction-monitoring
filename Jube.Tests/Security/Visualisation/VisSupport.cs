@@ -184,21 +184,11 @@ internal static class VisSupport
         var datasourceIds = db.GetTable<VisualisationRegistryDatasource>()
             .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => (int?)w.Id);
 
-        var datasourceGuids = db.GetTable<VisualisationRegistryDatasource>()
-            .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => w.Guid);
-
         var parameterIds = db.GetTable<VisualisationRegistryParameter>()
             .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => (int?)w.Id);
 
-        var parameterGuids = db.GetTable<VisualisationRegistryParameter>()
-            .Where(w => registryIds.Contains(w.VisualisationRegistryId)).Select(w => w.Guid);
-
         await db.GetTable<VisualisationRegistryDatasourceSeries>()
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId)).DeleteAsync();
-        await db.GetTable<VisualisationRegistryDatasourceRole>()
-            .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
-        await db.GetTable<VisualisationRegistryParameterRole>()
-            .Where(w => parameterGuids.Contains(w.VisualisationRegistryParameterGuid)).DeleteAsync();
         await db.GetTable<VisualisationRegistryDatasourceVersion>()
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId)).DeleteAsync();
         await db.GetTable<VisualisationRegistryParameterVersion>()
@@ -247,12 +237,10 @@ internal static class VisSupport
             return null;
         }
 
-        foreach (var property in element.EnumerateObject())
+        foreach (var property in element.EnumerateObject()
+                     .Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-            {
-                return property.Value;
-            }
+            return property.Value;
         }
 
         return null;

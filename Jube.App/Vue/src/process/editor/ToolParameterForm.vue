@@ -19,7 +19,8 @@ import type { NameValue } from './moddleAccess'
 import {
   bindingsFrom,
   inputsFor,
-  rawOf,
+  inputOf,
+  isBlank,
   resultVariable,
   variablePattern,
   type ParameterBinding,
@@ -104,7 +105,7 @@ function variableInvalid(parameter: ToolParameter): boolean {
 }
 
 function missing(parameter: ToolParameter): boolean {
-  return parameter.required && rawOf(binding(parameter)).trim() === ''
+  return parameter.required && isBlank(inputOf(parameter.name, binding(parameter)))
 }
 
 const resultInvalid = computed(
@@ -163,8 +164,18 @@ const booleanChoices = ['true', 'false']
         </select>
 
         <template v-if="binding(parameter).source === 'value'">
+          <textarea
+            v-if="parameter.multiline"
+            class="textarea textarea-sm w-full"
+            rows="6"
+            :value="binding(parameter).value"
+            :placeholder="parameter.placeholder ?? ''"
+            :aria-label="parameter.name"
+            :data-testid="`editor-param-value-${parameter.name}`"
+            @change="setValue(parameter, ($event.target as HTMLTextAreaElement).value)"
+          ></textarea>
           <select
-            v-if="parameter.values.length > 0"
+            v-else-if="parameter.values.length > 0"
             class="select select-xs w-40"
             :value="binding(parameter).value"
             :aria-label="parameter.name"

@@ -245,5 +245,5 @@ The product does not use `ggplot2`, base R graphics, or any JavaScript charting 
 
 For the AskJooby agent tool specifically -- `RenderChart`, its chart types, how a cached table's columns map
 onto a chart specification, and exactly how the finished SVG reaches the person's screen (a backend-rendered file
-attached to the turn's reply, not anything the model itself sees or draws) -- see `docs/AskJooby/RenderChart.md`,
+attached to the turn's reply, not anything the model itself sees or draws) -- see `docs/AskJooby/Tools/RenderChart.md`,
 which deliberately does not repeat this page's own material.

@@ -25,6 +25,7 @@ import {
   defaultPathsK,
   defaultPathsMaxHops,
   isCombo,
+  patternStates,
   timeStripBins,
 } from './state'
 import type {
@@ -41,6 +42,7 @@ import type {
 export const skeletonDelayMilliseconds = 150
 
 export const discoveryLimit = 50
+export const maximumPatternLimit = 500
 
 export function useDelayedPending(
   pending: Ref<boolean>,
@@ -319,13 +321,40 @@ export function useGraphQueries(input: GraphQueryInput) {
 export interface GraphDiscoveryInput {
   enabled: Ref<boolean>
   patternState: Ref<number | null>
+  patternKind?: Ref<number | null>
+  patternDays?: Ref<number>
+  patternLimit?: Ref<number>
+}
+
+export function patternsFrom(
+  stateId: number | null,
+  days: number,
+  now = new Date(),
+): string | undefined {
+  if (stateId === patternStates.new || days <= 0) return undefined
+
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days),
+  ).toISOString()
 }
 
 export function useGraphDiscoveryQueries(input: GraphDiscoveryInput) {
   const patternRequest = computed(() => ({
     stateId: input.patternState.value ?? undefined,
-    limit: discoveryLimit,
+    kindId: input.patternKind?.value ?? undefined,
+    limit: input.patternLimit?.value ?? discoveryLimit,
+    from: patternsFrom(input.patternState.value, input.patternDays?.value ?? 0),
   }))
+
+  const toReviewRequest = { stateId: patternStates.new, kindId: undefined, limit: discoveryLimit }
+
+  const toReview = useQuery({
+    queryKey: queryKeys.graphPatterns(toReviewRequest),
+    queryFn: () => graphApi.patterns(toReviewRequest),
+    enabled: input.enabled,
+    staleTime: 30_000,
+    retry: false,
+  })
 
   const patterns = useQuery({
     queryKey: computed(() => queryKeys.graphPatterns(patternRequest.value)),
@@ -352,5 +381,5 @@ export function useGraphDiscoveryQueries(input: GraphDiscoveryInput) {
     retry: false,
   })
 
-  return { patterns, communities, hubs }
+  return { patterns, toReview, communities, hubs }
 }

@@ -28,7 +28,7 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklist
     [FormEndpoint("CaseWorkflowChecklist")]
     [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowStatusId), NaturalKey = nameof(Name))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowChecklistDto : IUpdated, IActivatable
     {

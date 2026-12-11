@@ -16,6 +16,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown, ArrowUp, ListOrdered, Save, X } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { useToasts } from '../stores/toasts'
@@ -65,6 +66,16 @@ interface Entry {
 
 const entries = ref<Entry[]>([])
 const adding = ref('')
+const loaded = ref('[]')
+
+function snapshot(keys: string[]): string {
+  return JSON.stringify(keys)
+}
+
+useDirtyGuard(
+  computed(() => snapshot(entries.value.map((entry) => entry.key)) !== loaded.value),
+  () => t('crud.leave'),
+)
 
 function entryOf(offer: Offer): Entry {
   return {
@@ -79,6 +90,7 @@ watch(
     entries.value = (Array.isArray(offers) ? [...offers] : [])
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map(entryOf)
+    loaded.value = snapshot(entries.value.map((entry) => entry.key))
   },
   { immediate: true },
 )
@@ -108,13 +120,9 @@ function move(index: number, by: number): void {
 const exclude = computed(() => entries.value.map((entry) => entry.key))
 
 const save = useMutation({
-  mutationFn: () =>
-    offerApi.save(
-      props.kind,
-      props.guid,
-      entries.value.map((entry) => entry.key),
-    ),
-  onSuccess: () => {
+  mutationFn: (keys: string[]) => offerApi.save(props.kind, props.guid, keys),
+  onSuccess: (_offers, keys) => {
+    loaded.value = snapshot(keys)
     toasts.success(t('processOffer.saved'))
     void client.invalidateQueries({ queryKey: offerKey })
   },
@@ -125,7 +133,7 @@ const save = useMutation({
 <template>
   <PanelCard
     v-if="allowed && present"
-    :title="workflow ? t('processOffer.workflowTitle') : t('processOffer.title')"
+    :title="t('processOffer.title')"
     compact
     data-testid="offer-panel"
   >
@@ -140,14 +148,14 @@ const save = useMutation({
       {{ workflow ? t('processOffer.workflowHint') : t('processOffer.hint') }}
     </p>
 
-    <form class="flex max-w-xl flex-col gap-3" @submit.prevent="save.mutate()">
+    <form class="flex max-w-xl flex-col gap-3" @submit.prevent="save.mutate(exclude)">
       <p v-if="entries.length === 0" class="text-sm text-secondary" data-testid="offer-empty">
         {{ t('processOffer.empty') }}
       </p>
       <ol
         v-else
         class="flex flex-col gap-1"
-        :aria-label="workflow ? t('processOffer.workflowTitle') : t('processOffer.title')"
+        :aria-label="t('processOffer.title')"
         data-testid="offer-list"
       >
         <li

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -45,40 +46,48 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelResponseElevationRange");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelResponseElevationRangeDto>>()
                 .WithName("EntityAnalysisModelResponseElevationRangeGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.ListByModelPermissions)
                 .Produces<List<EntityAnalysisModelResponseElevationRangeDto>>()
                 .WithName("EntityAnalysisModelResponseElevationRangeGetByEntityAnalysisModelId");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces<EntityAnalysisModelResponseElevationRangeDto>()
                 .WithName("EntityAnalysisModelResponseElevationRangeGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelResponseElevationRangeCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelResponseElevationRangeUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelResponseElevationRangeDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelResponseElevationRangeResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelResponseElevationRangeService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

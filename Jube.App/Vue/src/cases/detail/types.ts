@@ -61,6 +61,7 @@ export interface CaseStatusChoice {
   name: string | null
   priority?: number
   escalationTargetCaseWorkflowStatusGuid?: string | null
+  escalationTriggerId?: number | null
 }
 
 export interface CaseKeyCase {

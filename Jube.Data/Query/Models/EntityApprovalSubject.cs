@@ -30,7 +30,9 @@ namespace Jube.Data.Query.Models
         string CreatedUser,
         string DeletedUser,
         int ModelId,
-        int? ParentId = null)
+        int? ParentId = null,
+        string ScopeKey = null,
+        string ScopeValue = null)
     {
         public string MakerUser => Deleted ? DeletedUser : CreatedUser;
     }

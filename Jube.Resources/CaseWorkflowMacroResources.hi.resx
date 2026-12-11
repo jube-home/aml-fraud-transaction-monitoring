@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>छवि का स्थान आइकन की फ़ाइल का नाम होना चाहिए और उसमें पाथ सेपरेटर नहीं हो सकते।</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>सफलता संदेश {0} वर्णों से अधिक नहीं हो सकता।</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>विफलता संदेश {0} वर्णों से अधिक नहीं हो सकता।</value>
+  </data>
 </root>

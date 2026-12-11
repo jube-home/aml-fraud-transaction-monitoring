@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.RoleRegistryPermission
     [FormKeys(Id = nameof(Id), Parent = nameof(RoleRegistryId), NaturalKey = nameof(PermissionSpecificationId))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class RoleRegistryPermissionDto : IUpdated, IActivatable, ILockable, ITreeChild
     {

@@ -21,13 +21,11 @@ using Jube.Data.Query.GetGraphConfirmedSeedsQuery;
 using Jube.Data.Repository;
 using Jube.Graph.Algorithms;
 using Jube.Service.Query.Graph.Jobs.Models;
-using LinqToDB;
-using LinqToDB.Data;
 using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphCommunityJob(string connectionString, ILog log, double resolution, int maximumEdges)
+    public sealed class GraphCommunityJob(ConnectionStringSource connectionString, ILog log, double resolution, int maximumEdges)
     {
         public const int MinimumCommunitySize = 3;
         private const string Cycle = "Communities";
@@ -194,15 +192,15 @@ namespace Jube.Service.Query.Graph.Jobs
                 await new UpdateGraphNodeCommunityMetricsQuery(dbContext).ExecuteAsync(
                     tenant,
                     now,
-                    slice.Select(i => graph.NodeIds[i]).ToArray(),
-                    slice.Select(i => componentRoot[component[i]]).ToArray(),
-                    slice.Select(i => componentSizes[component[i]]).ToArray(),
-                    slice.Select(i => communityRows.TryGetValue(community[i], out var c) ? c : (long?)null).ToArray(),
-                    slice.Select(i => cores[i]).ToArray(),
-                    slice.Select(i => pageRank[i]).ToArray(),
-                    slice.Select(i => hub[i]).ToArray(),
-                    slice.Select(i => authority[i]).ToArray(),
-                    slice.Select(i => clustering[i]).ToArray(),
+                    [.. slice.Select(i => graph.NodeIds[i])],
+                    [.. slice.Select(i => componentRoot[component[i]])],
+                    [.. slice.Select(i => componentSizes[component[i]])],
+                    [.. slice.Select(i => communityRows.TryGetValue(community[i], out var c) ? c : (long?)null)],
+                    [.. slice.Select(i => cores[i])],
+                    [.. slice.Select(i => pageRank[i])],
+                    [.. slice.Select(i => hub[i])],
+                    [.. slice.Select(i => authority[i])],
+                    [.. slice.Select(i => clustering[i])],
                     token).ConfigureAwait(false);
             }
 

@@ -12,6 +12,8 @@
  */
 
 using System;
+using System.IO.Compression;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -146,7 +148,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
             var own = (await OwnAsync(tenant, user)).Select(s => s.Id).ToList();
 
             own.Should().BeEquivalentTo([asked, before]);
-            own.Should().NotContain(new[] { narrative, triage, step, gone });
+            own.Should().NotContain([narrative, triage, step, gone]);
         }
 
         [Fact]
@@ -211,7 +213,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
             var found = (await OwnAsync(tenant, user, marker)).Select(s => s.Id).ToList();
 
             found.Should().BeEquivalentTo([byTitle, byMessage]);
-            found.Should().NotContain(new[] { neither, notMine });
+            found.Should().NotContain([neither, notMine]);
 
             (await OwnAsync(tenant, user, marker[..8])).Select(s => s.Id).Should()
                 .BeEquivalentTo([byTitle, byMessage], "the last word matches as it is being typed");
@@ -300,7 +302,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
         public async Task WithoutThePermissionEveryOperationIsForbiddenAndAnAnonymousCallerIsNotAuthenticatedAsync()
         {
             var tenant = await seed.TenantAsync();
-            var none = await seed.UserAsync(tenant, AskJoobyPermissions.Access, 89, 90);
+            var none = await seed.UserAsync(tenant, AskJoobyPermissions.Access);
             var id = await ConversationAsync(tenant, none, "mine");
 
             var denied = await ServiceAsync(none);
@@ -308,6 +310,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
             await ((Func<Task>)(() => denied.ListAsync(null))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => denied.GetAsync(id))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => denied.GetTranscriptAsync(id))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => denied.GetAuditAsync(id, localizers, new NullServiceChangeBus())))
+                .Should().ThrowAsync<ForbiddenException>();
 
             var anonymous = () => ServiceAsync("");
 
@@ -315,7 +319,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
         }
 
         [Fact]
-        public async Task AUserSearchesOnlyTheirOwnTenantAndALandlordSearchesEveryTenantAsync()
+        public async Task AUserAndALandlordSearchOnlyTheTenantSwitchedIntoAsync()
         {
             var a = await seed.TenantAsync();
             var b = await seed.TenantAsync();
@@ -337,23 +341,83 @@ namespace Jube.Test.AskJooby.ConversationSearch
             own.Rows[0].Origin.Should().Be("User");
             own.Rows[0].Excerpt.Should().Be("question");
 
-            var all = await (await ServiceAsync(landlord)).ListAsync(new AskJoobyConversationSearchFilter(PageSize: 100));
-
-            all.Landlord.Should().BeTrue();
-            all.Rows.Select(s => s.Id).Should().Contain(new[] { inA, inB });
-            all.Rows.Single(s => s.Id == inB).TenantName.Should().StartWith(DatabaseFixture.Prefix);
-
-            (await (await ServiceAsync(landlord)).ListAsync(new AskJoobyConversationSearchFilter(TenantRegistryId: b)))
-                .Rows.Select(s => s.Id).Should().Equal(inB);
+            (await (await ServiceAsync(landlord)).ListAsync(null)).Rows.Should().BeEmpty();
 
             var service = await ServiceAsync(adminA);
 
-            await ((Func<Task>)(() => service.ListAsync(new AskJoobyConversationSearchFilter(TenantRegistryId: b))))
-                .Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => service.GetAsync(inB))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => service.GetTranscriptAsync(inB))).Should().ThrowAsync<NotFoundException>();
 
+            await ((Func<Task>)(async () => await (await ServiceAsync(landlord)).GetAsync(inB)))
+                .Should().ThrowAsync<NotFoundException>();
+
+            await using (var switching = fx.GetDbContext())
+            {
+                await switching.UserInTenant.Where(w => w.User == landlord)
+                    .Set(s => s.TenantRegistryId, b).UpdateAsync();
+            }
+
             (await (await ServiceAsync(landlord)).GetAsync(inB)).Summary.Id.Should().Be(inB);
+        }
+
+        [Fact]
+        public async Task OnlyALandlordDownloadsTheTechnicalAuditOfAnotherUsersConversationEvenWhenDeletedAsync()
+        {
+            var tenant = await seed.TenantAsync();
+            var l = await seed.TenantAsync(true);
+            var admin = await seed.UserAsync(tenant, Read);
+            var alice = await seed.UserAsync(tenant, AskJoobyPermissions.Access);
+            var landlord = await seed.UserAsync(l, Read);
+
+            var id = await ConversationAsync(tenant, alice, "Audited chat", deleted: true,
+                messages: ["Audit question", "Audit answer"]);
+
+            var service = await ServiceAsync(admin);
+
+            await ((Func<Task>)(() => service.GetAuditAsync(id, localizers, new NullServiceChangeBus())))
+                .Should().ThrowAsync<ForbiddenException>();
+
+            var audit = new TestLog();
+
+            await using (var switching = fx.GetDbContext())
+            {
+                await switching.UserInTenant.Where(w => w.User == landlord)
+                    .Set(s => s.TenantRegistryId, tenant).UpdateAsync();
+            }
+
+            var (zip, fileName) = await (await ServiceAsync(landlord, audit))
+                .GetAuditAsync(id, localizers, new NullServiceChangeBus());
+
+            fileName.Should().EndWith(".zip");
+
+            await using var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
+            using var reader = new StreamReader(await archive.GetEntry("technical-log.md")!.OpenAsync());
+
+            (await reader.ReadToEndAsync()).Should().Contain("Audit question").And.Contain("Audit answer");
+            audit.Entries.Select(s => s.Message).Should().Contain(m => m.Contains("op=Audit"));
+        }
+
+        [Fact]
+        public async Task AUserReadsTheSummaryOfTheirOwnConversationAndNobodyElsesAsync()
+        {
+            var tenant = await seed.TenantAsync();
+            var alice = await seed.UserAsync(tenant, AskJoobyPermissions.Access);
+            var bob = await seed.UserAsync(tenant, AskJoobyPermissions.Access);
+
+            var id = await ConversationAsync(tenant, alice, "Mine", messages: ["question", "answer"]);
+
+            var own = await ChatAsync(alice);
+            var summary = await own.GetSummaryAsync(id);
+
+            summary.Id.Should().Be(id);
+            summary.Messages.Should().Be(2);
+            summary.Origin.Should().Be("User");
+
+            var colleague = await ChatAsync(bob);
+
+
+            await ((Func<Task>)(() => colleague.GetSummaryAsync(id))).Should()
+                .ThrowAsync<Jube.Service.Exceptions.AskJoobyConversation.NotFoundException>();
         }
 
         [Fact]
@@ -503,7 +567,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
             detail.Entries.Select(s => s.Text).Should().Equal("First question", "First answer", "Second question");
             detail.Entries.Select(s => s.Role).Should().Equal("User", "Assistant", "User");
 
-            (string markdown, string fileName) = await service.GetTranscriptAsync(id);
+            var (markdown, fileName) = await service.GetTranscriptAsync(id);
 
             markdown.Should().Contain("First question").And.Contain("First answer");
             fileName.Should().EndWith(".md");

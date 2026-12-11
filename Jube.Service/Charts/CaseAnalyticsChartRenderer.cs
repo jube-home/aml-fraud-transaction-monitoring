@@ -102,7 +102,7 @@ namespace Jube.Service.Charts
 
             var unassessed = matrix.Cells.Where(c => c.LikelihoodBand == 0).Sum(c => c.Cases);
 
-            return Chart.Heatmap()
+            return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RiskMatrixTitle, "Risk matrix"))
                 .Subtitle(unassessed > 0
                     ? T(strings, CaseAnalyticsChartResources.RiskMatrixAssessed, "{0} assessed cases; {1} not yet assessed", matrix.Total - unassessed, unassessed)
@@ -133,7 +133,7 @@ namespace Jube.Service.Charts
         {
             Require(report.Flow.Count > 0, strings);
 
-            return Chart.Combo()
+            return Chart.Combo().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.FlowTitle, "Opened, closed and backlog"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.FlowSubtitle, "Cases opened and closed each day, and the cases still open at the end of it"))
                 .Size(760, 340)
@@ -150,7 +150,7 @@ namespace Jube.Service.Charts
         {
             Require(buckets.Sum(b => b.Count) > 0, strings);
 
-            return Chart.Column()
+            return Chart.Column().ExternalStyles()
                 .Title(title)
                 .Subtitle(subtitle)
                 .Size(680, 320)
@@ -173,7 +173,7 @@ namespace Jube.Service.Charts
                 T(strings, CaseAnalyticsChartResources.LaneDeadlineNear, "Deadline near"), T(strings, CaseAnalyticsChartResources.LaneStandard, "Standard")
             ];
 
-            var chart = Chart.Column()
+            var chart = Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.AgingTitle, "Open cases by age"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.AgingSubtitle, "How long the open cases have waited, by urgency lane"))
                 .Size(720, 340)
@@ -200,7 +200,7 @@ namespace Jube.Service.Charts
 
             string Name(Guid guid) => report.StatusNames.GetValueOrDefault(guid, T(strings, CaseAnalyticsChartResources.Unknown, "Unknown"));
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.StatusDwellTitle, "Time in each status"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.StatusDwellSubtitle, "Median and slowest tenth of completed stays, in hours"))
                 .Size(720, 120 + rows.Count * 36)
@@ -219,7 +219,7 @@ namespace Jube.Service.Charts
             var rows = report.Rules.Where(r => r.WastedMinutes > 0).Take(12).ToList();
             Require(rows.Count > 0, strings);
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RuleEffortTitle, "Analyst time lost to false positives"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.RuleEffortSubtitle, "Hours spent on cases the rule raised that turned out not to be real"))
                 .Size(720, 120 + rows.Count * 36)
@@ -238,7 +238,7 @@ namespace Jube.Service.Charts
             var rows = report.Rules.Where(r => r.Precision.HasValue).Take(12).ToList();
             Require(rows.Count > 0, strings);
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RulePrecisionTitle, "Rule precision"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.RulePrecisionSubtitle, "Share of decided cases the rule raised that were confirmed"))
                 .Size(720, 120 + rows.Count * 36)
@@ -260,7 +260,7 @@ namespace Jube.Service.Charts
             double[] Xs(List<GainsPoint> points) => points.Select(p => p.Worked * 100).ToArray();
             double[] Ys(List<GainsPoint> points) => points.Select(p => p.Found * 100).ToArray();
 
-            var chart = Chart.Line()
+            var chart = Chart.Line().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.GainsTitle, "Confirmed cases found as cases are worked"))
                 .Subtitle(ranking.Sufficient
                     ? T(strings, CaseAnalyticsChartResources.DecidedCases, "{0} decided cases", ranking.Outcomes)
@@ -289,7 +289,7 @@ namespace Jube.Service.Charts
             var bins = report.Ranking.Calibration;
             Require(bins.Count > 0, strings);
 
-            return Chart.Calibration()
+            return Chart.Calibration().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.CalibrationTitle, "Predicted likelihood against what happened"))
                 .Subtitle(report.Ranking.Sufficient
                     ? T(strings, CaseAnalyticsChartResources.DecidedCases, "{0} decided cases", report.Ranking.Outcomes)
@@ -305,7 +305,7 @@ namespace Jube.Service.Charts
         {
             Require(report.Rhythm.ArrivalsByWeekdayAndHour.Sum(d => d.Sum()) > 0, strings);
 
-            return Chart.Heatmap()
+            return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.ArrivalsTitle, "When cases arrive"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.ArrivalsSubtitle, "Cases created by weekday and hour (UTC)"))
                 .XAxisTitle(T(strings, CaseAnalyticsChartResources.Hour, "Hour"))
@@ -324,7 +324,7 @@ namespace Jube.Service.Charts
         {
             Require(report.Rhythm.MedianFirstViewMinutesByHour.Any(m => m.HasValue), strings);
 
-            return Chart.Column()
+            return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.FirstViewByHourTitle, "Median time to first look by hour of arrival"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.FirstViewByHourSubtitle, "Minutes a case waited before anyone looked at it, by the hour it arrived (UTC)"))
                 .Size(760, 320)
@@ -343,7 +343,7 @@ namespace Jube.Service.Charts
 
             var starts = weeks.Select(w => w.WeekStart).Distinct().OrderBy(w => w).ToList();
 
-            var chart = Chart.Line()
+            var chart = Chart.Line().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.ServiceLevelTitle, "Service level attainment by week"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.ServiceLevelSubtitle, "Share of cases created that week which met each target"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.MetPercent, "Met (%)"))
@@ -377,7 +377,7 @@ namespace Jube.Service.Charts
         {
             Require(report.Handoffs.Distribution.Sum(d => d.Cases) > 0, strings);
 
-            return Chart.Column()
+            return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.HandoffsTitle, "How often cases change hands"))
                 .Subtitle(T(strings, CaseAnalyticsChartResources.HandoffsSubtitle, "{0} cases were reopened after closing", report.Handoffs.ReopenedCases))
                 .Size(560, 300)

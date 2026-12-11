@@ -126,19 +126,19 @@ namespace Jube.Test.AskJooby
             try
             {
                 await foreach (var item in service.SendMessageAsync(
-                                   conversationId, "What is the answer?", null, null, CancellationToken.None))
+                                   conversationId, "What is the answer?", token: CancellationToken.None))
                 {
-                    if (item.Kind == "Step")
+                    switch (item.Kind)
                     {
-                        stepTexts.Add(item.Text);
-                    }
-                    else if (item.Kind == "Validation")
-                    {
-                        outcomeTexts.Add(item.Text);
-                    }
-                    else if (item.Kind == "Revision")
-                    {
-                        revisionTexts.Add(item.Text);
+                        case "Step":
+                            stepTexts.Add(item.Text);
+                            break;
+                        case "Validation":
+                            outcomeTexts.Add(item.Text);
+                            break;
+                        case "Revision":
+                            revisionTexts.Add(item.Text);
+                            break;
                     }
                 }
             }

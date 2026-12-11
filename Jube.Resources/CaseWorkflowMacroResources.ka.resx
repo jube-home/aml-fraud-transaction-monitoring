@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>სურათის მდებარეობა უნდა იყოს ხატულის ფაილის სახელი და არ უნდა შეიცავდეს გზის გამყოფებს.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>წარმატების შეტყობინება არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>წარუმატებლობის შეტყობინება არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
 </root>

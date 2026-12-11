@@ -75,7 +75,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
 
         public async Task<List<GetCaseKeyJournalRowsQueryDto>> ExecuteAsync(int entityAnalysisModelId, string user,
             ArchiveKeyPredicate key, DateTime from, DateTime to, double responseElevation, int activationRuleCount,
-            int limit, CancellationToken token = default, Func<List<object>, string> filter = null)
+            int limit, Func<List<object>, string> filter = null, CancellationToken token = default)
         {
             var tokens = new List<object>();
             var sql = Statement(entityAnalysisModelId, user, key, from, to, responseElevation, activationRuleCount,
@@ -87,7 +87,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalRowsQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(Map).ToList();
+            return [..records.Select(Map)];
         }
     }
 }

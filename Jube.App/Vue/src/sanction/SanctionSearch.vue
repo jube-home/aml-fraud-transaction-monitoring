@@ -23,11 +23,17 @@ import { useFormat } from '../composables/useFormat'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { sanctionApi } from './api'
 import { canSearch, paramsOf } from './state'
-import { sanctionLimits, type SanctionParams, type SanctionResult } from './types'
+import {
+  sanctionLimits,
+  sanctionMatchAlgorithms,
+  type SanctionParams,
+  type SanctionResult,
+} from './types'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridColumn } from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import SearchCard from '../components/SearchCard.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -35,6 +41,9 @@ const props = withDefaults(
     distance?: number
     maxDistanceRatio?: number
     maxCoverageRatio?: number
+    matchAlgorithmId?: number
+    minimumSimilarity?: number
+    transliterate?: boolean
     showForm?: boolean
     autoRun?: boolean
   }>(),
@@ -71,7 +80,15 @@ function commit(): void {
 }
 
 watch(
-  () => [props.multiPartString, props.distance, props.maxDistanceRatio, props.maxCoverageRatio],
+  () => [
+    props.multiPartString,
+    props.distance,
+    props.maxDistanceRatio,
+    props.maxCoverageRatio,
+    props.matchAlgorithmId,
+    props.minimumSimilarity,
+    props.transliterate,
+  ],
   () => {
     draft.value = paramsOf(props)
 
@@ -162,6 +179,10 @@ const sourceColumns = computed<GridColumn[]>(() => [
   ...aggregationColumns(),
 ])
 
+const similarityIgnored = computed(
+  () => draft.value.matchAlgorithmId === sanctionMatchAlgorithms[0].id,
+)
+
 const sliders = computed(() => [
   { key: 'distance' as const, label: t('sanction.distance'), limits: sanctionLimits.distance },
   {
@@ -178,59 +199,110 @@ const sliders = computed(() => [
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-4" data-testid="sanction-search">
-    <PanelCard v-if="showForm" key="form" :title="t('sanction.title')" :level="2">
-      <form class="flex flex-col gap-4" @submit.prevent="commit">
-        <fieldset class="fieldset">
-          <label class="label" :for="`${uid}-text`">{{ t('sanction.multiPartString') }}</label>
-          <input
-            :id="`${uid}-text`"
-            v-model="draft.multiPartString"
-            type="search"
-            class="input input-sm w-full max-w-xl"
-            autocomplete="off"
-            data-testid="sanction-text"
-          />
-          <p class="label">{{ t('sanction.multiPartHint') }}</p>
-        </fieldset>
+  <div class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]" data-testid="sanction-search">
+    <SearchCard
+      v-if="showForm"
+      key="form"
+      :title="t('sanction.title')"
+      :submit-label="running ? t('sanction.checking') : t('sanction.check')"
+      submit-testid="sanction-check"
+      form-testid="sanction-form"
+      :busy="running"
+      :disabled="!canSearch(draft)"
+      :disabled-reason="t('sanction.prompt')"
+      @search="commit"
+    >
+      <label class="col-span-full flex min-w-0 flex-col gap-1" :for="`${uid}-text`">
+        <span class="label text-xs">{{ t('sanction.multiPartString') }}</span>
+        <input
+          :id="`${uid}-text`"
+          v-model="draft.multiPartString"
+          type="search"
+          class="input input-sm w-full"
+          autocomplete="off"
+          data-testid="sanction-text"
+        />
+      </label>
 
-        <div class="grid gap-4 md:grid-cols-3">
-          <div v-for="slider in sliders" :key="slider.key" class="flex flex-col gap-1">
-            <div class="flex items-baseline justify-between gap-2">
-              <label class="label" :for="`${uid}-${slider.key}`">{{ slider.label }}</label>
-              <output
-                class="badge badge-sm font-mono"
-                :for="`${uid}-${slider.key}`"
-                :data-testid="`sanction-${slider.key}-value`"
-                >{{ draft[slider.key] }}
-              </output>
-            </div>
-            <input
-              :id="`${uid}-${slider.key}`"
-              v-model.number="draft[slider.key]"
-              type="range"
-              class="range range-sm"
-              :min="slider.limits.min"
-              :max="slider.limits.max"
-              :step="slider.limits.step"
-              :data-testid="`sanction-${slider.key}`"
-            />
+      <div class="col-span-full grid gap-4 md:grid-cols-3">
+        <div v-for="slider in sliders" :key="slider.key" class="flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <label class="label text-xs" :for="`${uid}-${slider.key}`">{{ slider.label }}</label>
+            <output
+              class="badge badge-sm font-mono"
+              :for="`${uid}-${slider.key}`"
+              :data-testid="`sanction-${slider.key}-value`"
+              >{{ draft[slider.key] }}
+            </output>
           </div>
+          <input
+            :id="`${uid}-${slider.key}`"
+            v-model.number="draft[slider.key]"
+            type="range"
+            class="range range-sm w-full"
+            :min="slider.limits.min"
+            :max="slider.limits.max"
+            :step="slider.limits.step"
+            :data-testid="`sanction-${slider.key}`"
+          />
+        </div>
+      </div>
+
+      <div class="col-span-full grid items-end gap-4 md:grid-cols-3">
+        <label class="flex min-w-0 flex-col gap-1" :for="`${uid}-algorithm`">
+          <span class="label text-xs">{{ t('sanction.matchAlgorithm') }}</span>
+          <select
+            :id="`${uid}-algorithm`"
+            v-model.number="draft.matchAlgorithmId"
+            class="select select-sm w-full"
+            data-testid="sanction-matchAlgorithmId"
+          >
+            <option
+              v-for="algorithm in sanctionMatchAlgorithms"
+              :key="algorithm.id"
+              :value="algorithm.id"
+            >
+              {{ t(algorithm.labelKey) }}
+            </option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <label class="label text-xs" :for="`${uid}-similarity`">{{
+              t('sanction.minimumSimilarity')
+            }}</label>
+            <output
+              class="badge badge-sm font-mono"
+              :for="`${uid}-similarity`"
+              data-testid="sanction-minimumSimilarity-value"
+              >{{ draft.minimumSimilarity }}
+            </output>
+          </div>
+          <input
+            :id="`${uid}-similarity`"
+            v-model.number="draft.minimumSimilarity"
+            type="range"
+            class="range range-sm w-full"
+            :min="sanctionLimits.minimumSimilarity.min"
+            :max="sanctionLimits.minimumSimilarity.max"
+            :step="sanctionLimits.minimumSimilarity.step"
+            :disabled="similarityIgnored"
+            data-testid="sanction-minimumSimilarity"
+          />
         </div>
 
-        <div>
-          <button
-            type="submit"
-            class="btn btn-sm btn-primary"
-            :disabled="!canSearch(draft) || running"
-            data-testid="sanction-check"
-          >
-            <span v-if="running" key="busy" class="loading loading-spinner loading-xs"></span>
-            {{ running ? t('sanction.checking') : t('sanction.check') }}
-          </button>
-        </div>
-      </form>
-    </PanelCard>
+        <label class="label cursor-pointer justify-start gap-2 text-xs">
+          <input
+            v-model="draft.transliterate"
+            type="checkbox"
+            class="toggle toggle-sm"
+            data-testid="sanction-transliterate"
+          />
+          <span>{{ t('sanction.transliterate') }}</span>
+        </label>
+      </div>
+    </SearchCard>
 
     <div class="flex min-w-0 flex-col gap-4" aria-live="polite" data-testid="sanction-results">
       <ProblemAlert
@@ -240,15 +312,6 @@ const sliders = computed(() => [
         :title="refused ? t('sanction.validation') : undefined"
         data-testid="sanction-error"
       />
-
-      <p
-        v-else-if="!result && !running"
-        key="prompt"
-        class="text-sm text-secondary"
-        data-testid="sanction-prompt"
-      >
-        {{ t('sanction.prompt') }}
-      </p>
 
       <template v-else-if="result">
         <p
@@ -274,7 +337,6 @@ const sliders = computed(() => [
             :label="t('sanction.entries')"
             :page-size="20"
             :pager-labels="pagerLabels"
-            auto-height
           />
         </PanelCard>
 
@@ -285,7 +347,6 @@ const sliders = computed(() => [
             :direction="direction"
             :empty-text="t('sanction.empty')"
             :label="t('sanction.total')"
-            auto-height
           />
         </PanelCard>
 
@@ -296,7 +357,6 @@ const sliders = computed(() => [
             :direction="direction"
             :empty-text="t('sanction.empty')"
             :label="t('sanction.bySource')"
-            auto-height
           />
         </PanelCard>
       </template>

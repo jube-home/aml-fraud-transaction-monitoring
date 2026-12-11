@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Middlewares
 {
@@ -31,9 +32,12 @@ namespace Jube.App.Middlewares
             "/api/Invoke/EntityAnalysisModel/Callback", "/api/Session/Extend"
         ];
 
+        private static readonly string[] rewriteHeaders = ["X-Original-URL", "X-Rewrite-URL"];
+
         public async Task InvokeAsync(HttpContext context)
         {
             var request = context.Request;
+            var api = request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
 
             context.Response.OnStarting(() =>
             {
@@ -42,10 +46,16 @@ namespace Jube.App.Middlewares
                     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
                 }
 
+                if (api && !context.Response.Headers.ContainsKey(HeaderNames.CacheControl))
+                {
+                    context.Response.Headers.CacheControl = "no-store";
+                }
+
                 return Task.CompletedTask;
             });
 
-            if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value))
+            if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value)
+                || rewriteHeaders.Any(name => RedirectsToAnotherApiPath(request, name)))
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
@@ -264,6 +274,21 @@ namespace Jube.App.Middlewares
         {
             return HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method)
                    || HttpMethods.IsDelete(method);
+        }
+
+        private static bool RedirectsToAnotherApiPath(HttpRequest request, string headerName)
+        {
+            var value = request.Headers[headerName].ToString();
+
+            if (string.IsNullOrEmpty(value))
+            {
+                return false;
+            }
+
+            var target = value.Split('?', 2)[0];
+
+            return Code.ClientShellPath.NamesApi(target)
+                   && !string.Equals(target, request.PathBase.Add(request.Path).Value, StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool ContainsNul(string value)

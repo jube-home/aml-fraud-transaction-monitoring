@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
@@ -42,16 +43,19 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("SanctionExemption");
 
             group.MapGet(string.Empty, ListAsync)
+                .RequirePermission(SanctionExemptionService.RequiredPermissions)
                 .Produces<List<SanctionExemptionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("SanctionExemptionList");
 
             group.MapGet("ByStateId/{stateId:int}", ListByStateIdAsync)
+                .RequirePermission(SanctionExemptionService.RequiredPermissions)
                 .Produces<List<SanctionExemptionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("SanctionExemptionListByStateId");
 
             group.MapPost("Request", RequestAsync)
+                .RequirePermission(SanctionExemptionService.RequestPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<SanctionExemptionDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -60,6 +64,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("SanctionExemptionRequest");
 
             group.MapPost("Approve", ApproveAsync)
+                .RequirePermission(SanctionExemptionService.DecisionPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -68,6 +73,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("SanctionExemptionApprove");
 
             group.MapPost("Reject", RejectAsync)
+                .RequirePermission(SanctionExemptionService.DecisionPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -76,6 +82,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("SanctionExemptionReject");
 
             group.MapPost("Retract/{id:int}", RetractAsync)
+                .RequirePermission(SanctionExemptionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)

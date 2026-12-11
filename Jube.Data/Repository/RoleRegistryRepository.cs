@@ -11,16 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
+using Jube.Data.Seeding;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 
 namespace Jube.Data.Repository
 {
@@ -91,51 +95,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<RoleRegistry> UpdateAsync(RoleRegistry model, CancellationToken token = default)
+        public Task<RoleRegistry> UpdateAsync(RoleRegistry model, CancellationToken token = default)
         {
-            var existing = await dbContext.RoleRegistry
-                .FirstOrDefaultAsync(u => u.TenantRegistryId == tenantRegistryId
-                                          && u.Id == model.Id
-                                          && (u.Deleted == 0 || u.Deleted == null)
-                                          && (u.Locked == 0 || u.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.TenantRegistryId = tenantRegistryId;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new RoleRegistryVersion
-            {
-                RoleRegistryId = existing.Id,
-                Name = existing.Name,
-                Description = existing.Description,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                Deleted = existing.Deleted,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version,
-                TenantRegistryId = existing.TenantRegistryId
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -166,6 +128,82 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        public Task<DefaultProvisionOutcome> InsertDefaultsAsync(string createdUser, string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_role_provision(@tenant, @user, @names::jsonb, @generation)::text",
+                createdUser, namesJson, generation, token);
+        }
+
+        public Task<DefaultProvisionOutcome> ResetDefaultsAsync(string createdUser, string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_role_reset(@tenant, @user, @names::jsonb, @generation)::text",
+                createdUser, namesJson, generation, token);
+        }
+
+        private async Task<RoleRegistry> UpdateVersionedAsync(RoleRegistry model, CancellationToken token)
+        {
+            var existing = await dbContext.RoleRegistry
+                .FirstOrDefaultAsync(u => u.TenantRegistryId == tenantRegistryId
+                                          && u.Id == model.Id
+                                          && (u.Deleted == 0 || u.Deleted == null)
+                                          && (u.Locked == 0 || u.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<RoleRegistry>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.TenantRegistryId = tenantRegistryId;
+            model.ImportId = existing.ImportId;
+            model.DefaultTemplateGuid = existing.DefaultTemplateGuid;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new RoleRegistryVersion
+            {
+                RoleRegistryId = existing.Id,
+                Name = existing.Name,
+                Description = existing.Description,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                Deleted = existing.Deleted,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version,
+                TenantRegistryId = existing.TenantRegistryId,
+                DefaultTemplateGuid = existing.DefaultTemplateGuid
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
+        }
+
+        private Task<DefaultProvisionOutcome> CopyDefaultsAsync(string statement, string createdUser, string namesJson,
+            int generation, CancellationToken token)
+        {
+            return DefaultProvisionCopy.CopyAsync(dbContext, DefaultProvisionSql.Role, statement, token,
+                new DataParameter("tenant", tenantRegistryId, DataType.Int32),
+                new DataParameter("user", createdUser, DataType.NVarChar),
+                new DataParameter("names", namesJson, DataType.NVarChar),
+                new DataParameter("generation", generation, DataType.Int32));
         }
     }
 }

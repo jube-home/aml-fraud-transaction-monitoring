@@ -101,7 +101,6 @@ describe('feature layout', () => {
     const only = {
       path: 'Notification',
       label: 'Notification',
-      collapsed: false,
       children: [],
       fields: [field('enable', 'boolean'), field('to', 'string', { visible: 'enable' })],
     } as GroupNode

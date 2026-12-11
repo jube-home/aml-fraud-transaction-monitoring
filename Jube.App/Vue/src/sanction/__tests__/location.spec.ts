@@ -21,11 +21,16 @@ describe('paramsFromLocation', () => {
   })
 
   it('reads every setting, including a zero', () => {
-    expect(paramsFromLocation({ q: 'Ivan', d: '0', r: '0.5', c: '4' })).toEqual({
+    expect(
+      paramsFromLocation({ q: 'Ivan', d: '0', r: '0.5', c: '4', a: '2', s: '0.8', t: '1' }),
+    ).toEqual({
       multiPartString: 'Ivan',
       distance: 0,
       maxDistanceRatio: 0.5,
       maxCoverageRatio: 4,
+      matchAlgorithmId: 2,
+      minimumSimilarity: 0.8,
+      transliterate: true,
     })
   })
 
@@ -34,6 +39,17 @@ describe('paramsFromLocation', () => {
       distance: 5,
       maxDistanceRatio: 0,
       maxCoverageRatio: 2,
+    })
+  })
+
+  it('keeps the match algorithm to one of the three and the similarity within zero to one', () => {
+    expect(paramsFromLocation({ a: '9', s: '4' })).toMatchObject({
+      matchAlgorithmId: 3,
+      minimumSimilarity: 1,
+    })
+    expect(paramsFromLocation({ a: '1.6', t: 'maybe' })).toMatchObject({
+      matchAlgorithmId: 2,
+      transliterate: false,
     })
   })
 
@@ -57,6 +73,9 @@ describe('locationFromParams', () => {
       distance: 3,
       maxDistanceRatio: 0.5,
       maxCoverageRatio: 0,
+      matchAlgorithmId: 3,
+      minimumSimilarity: 0.5,
+      transliterate: true,
     })
 
     expect(paramsFromLocation(locationFromParams(params))).toEqual(params)

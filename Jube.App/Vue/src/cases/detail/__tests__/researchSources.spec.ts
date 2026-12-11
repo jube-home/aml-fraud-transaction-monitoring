@@ -17,6 +17,7 @@ import {
   isBlank,
   isValidAddress,
   maximumSources,
+  sourceProblem,
   sourcesValid,
   toCitations,
   today,
@@ -70,7 +71,20 @@ describe('researchSources', () => {
     ])
   })
 
-  it('allows ten sources', () => {
-    expect(maximumSources).toBe(10)
+  it('allows fifty sources', () => {
+    expect(maximumSources).toBe(50)
+  })
+
+  it('gives the reason for each shape of unusable source', () => {
+    const row = { key: 1, title: '', url: '', retrieved: '2026-11-01' }
+
+    expect(sourceProblem(row)).toBeNull()
+    expect(sourceProblem({ ...row, title: 'Registry' })).toBe('addressMissing')
+    expect(sourceProblem({ ...row, url: 'www.example.com' })).toBe('scheme')
+    expect(sourceProblem({ ...row, url: 'https://exa mple.org/' })).toBe('invalid')
+    expect(sourceProblem({ ...row, url: 'https://example.org/', title: 'a'.repeat(301) })).toBe(
+      'titleLong',
+    )
+    expect(sourceProblem({ ...row, url: 'https://example.org/' })).toBeNull()
   })
 })

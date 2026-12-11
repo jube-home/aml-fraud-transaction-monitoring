@@ -22,25 +22,39 @@ using StackExchange.Redis;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class RespMetricSampler(string connectionString) : IAsyncDisposable
+    public sealed class RespMetricSampler(Func<string> connectionString) : IAsyncDisposable
     {
+        private string connectedConnectionString;
         private long? lastAofRewrites;
         private DateTime? lastKnownAofRewriteDate;
         private (long Hits, long Misses)? lastSample;
         private long lastSeenSlowLogId = -1;
         private IConnectionMultiplexer multiplexer;
 
+        public RespMetricSampler(string connectionString) : this(() => connectionString)
+        {
+        }
+
         public async ValueTask DisposeAsync()
         {
-            if (multiplexer != null)
+            await DropMultiplexerAsync().ConfigureAwait(false);
+        }
+
+        private async Task DropMultiplexerAsync()
+        {
+            var dropped = multiplexer;
+            multiplexer = null;
+            connectedConnectionString = null;
+
+            if (dropped != null)
             {
                 try
                 {
-                    await multiplexer.CloseAsync().ConfigureAwait(false);
+                    await dropped.CloseAsync().ConfigureAwait(false);
                 }
                 finally
                 {
-                    multiplexer.Dispose();
+                    dropped.Dispose();
                 }
             }
         }
@@ -60,22 +74,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             foreach (var pair in sections.SelectMany(section => section))
             {
                 values[pair.Key] = pair.Value;
-            }
-
-            long GetLong(string key)
-            {
-                return values.TryGetValue(key, out var raw) &&
-                       long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
-                    ? value
-                    : 0;
-            }
-
-            double? GetDouble(string key)
-            {
-                return values.TryGetValue(key, out var raw) &&
-                       double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-                    ? value
-                    : null;
             }
 
             long totalKeys = 0;
@@ -111,7 +109,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
             var aofRewrites = GetLong("aof_rewrites");
 
-            if (lastAofRewrites.HasValue && aofRewrites > lastAofRewrites.Value)
+            if (aofRewrites > lastAofRewrites)
             {
                 lastKnownAofRewriteDate = DateTime.UtcNow;
             }
@@ -158,6 +156,22 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 LastAofRewriteDate = lastKnownAofRewriteDate,
                 LastBgSaveDate = lastBgSaveDate
             };
+
+            double? GetDouble(string key)
+            {
+                return values.TryGetValue(key, out var raw) &&
+                       double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                    ? value
+                    : null;
+            }
+
+            long GetLong(string key)
+            {
+                return values.TryGetValue(key, out var raw) &&
+                       long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                    ? value
+                    : 0;
+            }
         }
 
         public async Task<List<RespSlowOperation>> SampleSlowOperationsAsync()
@@ -282,12 +296,25 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
         private async Task<IServer> GetServerAsync()
         {
-            multiplexer ??= await ConnectionMultiplexer.ConnectAsync(BuildOptions()).ConfigureAwait(false);
+            var current = connectionString();
+
+            if (multiplexer != null && !string.Equals(connectedConnectionString, current, StringComparison.Ordinal))
+            {
+                await DropMultiplexerAsync().ConfigureAwait(false);
+            }
+
+            if (multiplexer != null)
+            {
+                return multiplexer.GetServers().FirstOrDefault(s => s.IsConnected);
+            }
+
+            multiplexer = await ConnectionMultiplexer.ConnectAsync(BuildOptions(current)).ConfigureAwait(false);
+            connectedConnectionString = current;
 
             return multiplexer.GetServers().FirstOrDefault(s => s.IsConnected);
         }
 
-        private ConfigurationOptions BuildOptions()
+        private static ConfigurationOptions BuildOptions(string connectionString)
         {
             var options = ConfigurationOptions.Parse(connectionString);
             options.AllowAdmin = true;

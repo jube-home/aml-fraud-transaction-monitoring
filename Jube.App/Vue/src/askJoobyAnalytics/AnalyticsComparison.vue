@@ -135,7 +135,7 @@ const columns = computed<GridColumn[]>(() => [
       :reasons="[t('analytics.compare.failed')]"
     />
     <template v-else-if="data">
-      <h4 class="text-sm font-semibold">
+      <h4 class="text-sm heading-title">
         {{
           t('analytics.compare.title', {
             live: data.versionA.versionNumber,
@@ -182,7 +182,6 @@ const columns = computed<GridColumn[]>(() => [
           })
         "
         row-key="name"
-        auto-height
       />
 
       <p v-if="data.warningsOnlyInA.length > 0" key="only-live" class="text-sm">

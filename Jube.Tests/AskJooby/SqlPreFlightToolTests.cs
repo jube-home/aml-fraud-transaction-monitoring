@@ -192,6 +192,21 @@ namespace Jube.Test.AskJooby
                 return ["Case", "CaseWorkflow", "Archive"];
             }
 
+            public string DescribeSchemaTable(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaRelations(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaJoinPath(string from, string to)
+            {
+                return string.Empty;
+            }
+
             public Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,
                 CancellationToken token = default)
             {

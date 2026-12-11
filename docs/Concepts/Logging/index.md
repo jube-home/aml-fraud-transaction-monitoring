@@ -1,8 +1,9 @@
 ---
 layout: default
 title: Logging
-nav_order: 6
-parent: Concepts
+nav_order: 1
+parent: Monitoring and Observability
+grand_parent: Concepts
 ---
 
 # Logging
@@ -134,4 +135,3 @@ Every create, update and delete writes an audit line (`Jube.Audit`) naming the l
 
 An exclusion stops the named instrument being exported to the external OpenTelemetry backend. It does not affect the audit log, the application logs or the locally stored per-minute metric table. Exclusions are refreshed every 60 seconds, yet the exporter decides whether to drop an instrument only when it first sees it, so adding or removing an exclusion for an instrument that is already exporting takes effect after a restart. A log counter whose name is excluded stops counting at the next refresh.
 
-{% comment %}TODO(verify): confirm against a live collector that an exclusion added for an instrument already exporting takes effect only after a restart{% endcomment %}

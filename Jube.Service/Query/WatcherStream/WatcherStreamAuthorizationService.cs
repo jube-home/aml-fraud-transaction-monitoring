@@ -34,6 +34,8 @@ namespace Jube.Service.Query.WatcherStream
         public string UserName { get; }
         public int TenantRegistryId { get; }
 
+        public static IReadOnlyList<int> StreamPermissions => permissions;
+
         public static async Task<bool> StillAuthorisedAsync(DbContext dbContext, string? userName,
             int tenantRegistryId, ILog log, IStringLocalizerFactory stringLocalizerFactory,
             CancellationToken token = default)

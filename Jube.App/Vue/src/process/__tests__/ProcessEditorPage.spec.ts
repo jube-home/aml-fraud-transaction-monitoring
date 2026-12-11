@@ -19,6 +19,7 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
+import { useConfirmStore } from '../../stores/confirm'
 
 const me = vi.fn()
 const saved = vi.fn()
@@ -28,6 +29,7 @@ const handlers = new Map<string, (event: unknown) => void>()
 const importXML = vi.fn(async (_xml: string) => undefined)
 const saveXML = vi.fn(async () => ({ xml: '<bpmn:definitions/>' }))
 const select = vi.fn()
+const stepZoom = vi.fn()
 const zoom = vi.fn()
 const viewbox = vi.fn((box?: unknown) => ({
   x: 0,
@@ -98,6 +100,8 @@ vi.mock('bpmn-js/lib/Modeler', () => ({
           }
         case 'selection':
           return { select }
+        case 'zoomScroll':
+          return { zoom: vi.fn(), stepZoom }
         default:
           return {
             updateProperties: vi.fn(),
@@ -225,7 +229,7 @@ describe('ProcessEditorPage', () => {
     await ready()
 
     expect(created).toBe(1)
-    expect(Object.keys(options.moddleExtensions as object)).toEqual(['camunda'])
+    expect(Object.keys(options.moddleExtensions as object)).toEqual(['camunda', 'jube'])
     expect(options.additionalModules).toHaveLength(1)
     expect(options.container).toBe(harness.byTestId('editor-canvas'))
     expect(String(importXML.mock.calls[0]![0])).toContain('camunda:historyTimeToLive="30"')
@@ -280,8 +284,71 @@ describe('ProcessEditorPage', () => {
       kind: 1,
       name: 'Review a change',
       content: '<bpmn:definitions/>',
+      processTypeId: 1,
     })
     expect(saved).toHaveBeenCalledWith(9, 12)
+  })
+
+  it('asks a new process for its type, a case by default, and sends the one chosen', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    api = stubApi(
+      routes([
+        [
+          'POST',
+          /\/api\/ProcessDefinition\/Upload$/,
+          () => ({ status: 200, body: { accepted: false, version: null, findings: [] } }),
+        ],
+      ]),
+    )
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
+    await ready()
+
+    expect((harness.byTestId('editor-type-1') as HTMLInputElement).checked).toBe(true)
+    ;(harness.byTestId('editor-type-3') as HTMLInputElement).click()
+    await type('editor-name', 'Review a change')
+    ;(harness.byTestId('editor-save') as HTMLElement).click()
+    await vi.waitFor(() =>
+      expect(api!.calls.some((call) => call.path.endsWith('/Upload'))).toBe(true),
+    )
+
+    expect(api.calls.find((call) => call.path.endsWith('/Upload'))?.body).toMatchObject({
+      processTypeId: 3,
+    })
+  })
+
+  it('shows a stored type as a fact with no control to change it', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
+    api = stubApi(
+      routes([
+        [
+          'GET',
+          /\/api\/ProcessDefinition$/,
+          () => ({ status: 200, body: [{ ...definition, processTypeId: 2 }] }),
+        ],
+      ]),
+    )
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
+    await ready()
+    await vi.waitFor(() => expect(harness!.byTestId('editor-type-fact')).not.toBeNull())
+
+    expect(harness.byTestId('editor-type')).toBeNull()
+  })
+
+  it('lets a process with no type be given one and says that the choice is permanent', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
+    await ready()
+    await vi.waitFor(() => expect(harness!.byTestId('editor-type')).not.toBeNull())
+
+    expect(harness.byTestId('editor-type-permanent')).not.toBeNull()
+    expect(
+      [1, 2, 3, 4].some(
+        (id) => (harness!.byTestId(`editor-type-${id}`) as HTMLInputElement).checked,
+      ),
+    ).toBe(false)
   })
 
   it('will not save a key the guard would refuse or one that is already a process', async () => {
@@ -405,7 +472,7 @@ describe('ProcessEditorPage', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('opens and closes the Try it panel from the toolbar, which can try the drawing before it is saved', async () => {
+  it('opens and closes the Try it panel from the toolbar, which can try a drawing that is not yet saved', async () => {
     me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
@@ -456,7 +523,58 @@ describe('ProcessEditorPage', () => {
       kind: 1,
       name: 'Review',
       content: '<bpmn:definitions/>',
+      processTypeId: null,
     })
+  })
+
+  it('zooms the diagram from the toolbar', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
+    await ready()
+
+    harness.byTestId('editor-zoom-in')!.click()
+    harness.byTestId('editor-zoom-out')!.click()
+
+    expect(stepZoom.mock.calls).toEqual([[1], [-1]])
+  })
+
+  it('saves the draft before it runs it and holds the editor until the panel closes', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    const hold = vi.fn()
+    api = stubApi(
+      routes([
+        [
+          'POST',
+          /\/api\/ProcessDefinition\/Upload$/,
+          () => ({
+            status: 200,
+            body: { accepted: true, version: version({ id: 12 }), findings: [] },
+          }),
+        ],
+        [
+          'POST',
+          /\/api\/ProcessDryRun\/Version\/12$/,
+          () => ({ status: 200, body: { ran: false, findings: [] } }),
+        ],
+      ]),
+    )
+    harness = await mountWith(ProcessEditorPage, { onSaved: saved, onHold: hold })
+    await ready()
+    await type('editor-name', 'Review a change')
+    harness.byTestId('editor-try-it-open')!.click()
+    await harness.settle()
+    harness.byTestId('try-dry-run')!.click()
+
+    await vi.waitFor(() =>
+      expect(api!.calls.some((call) => call.path.endsWith('/ProcessDryRun/Version/12'))).toBe(true),
+    )
+
+    expect(saved).not.toHaveBeenCalled()
+    expect(hold).toHaveBeenLastCalledWith(true)
+
+    harness.byTestId('editor-try-it-open')!.click()
+    await vi.waitFor(() => expect(hold).toHaveBeenLastCalledWith(false))
   })
 
   it('does not draw a decision table', async () => {
@@ -512,5 +630,44 @@ describe('ProcessEditorPage', () => {
       URL.createObjectURL = original.create
       URL.revokeObjectURL = original.revoke
     }
+  })
+})
+
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+
+  return event.defaultPrevented
+}
+
+describe('ProcessEditorPage unsaved drawing', () => {
+  it('asks before closing a new process that has been named and stays on a no', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    api = stubApi(routes())
+    harness = await mountWith(ProcessEditorPage, {}, ['close'])
+    await ready()
+
+    expect(unloadBlocked()).toBe(false)
+
+    await type('editor-name', 'Review a change')
+
+    expect(unloadBlocked()).toBe(true)
+
+    const confirm = useConfirmStore(harness.pinia)
+
+    ;(harness.byTestId('editor-close') as HTMLElement).click()
+    await harness.settle()
+    confirm.answer(false)
+    await harness.settle()
+
+    expect(harness.mounted.emitted.close ?? []).toHaveLength(0)
+
+    ;(harness.byTestId('editor-close') as HTMLElement).click()
+    await harness.settle()
+    confirm.answer(true)
+    await harness.settle()
+
+    expect(harness.mounted.emitted.close).toHaveLength(1)
+    expect(unloadBlocked()).toBe(false)
   })
 })

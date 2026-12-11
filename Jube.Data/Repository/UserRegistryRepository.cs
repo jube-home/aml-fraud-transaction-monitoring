@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
@@ -69,7 +70,7 @@ namespace Jube.Data.Repository
 
         public async Task<bool> NameTakenOutsideTenantAsync(string name, CancellationToken token = default)
         {
-            var lower = name.ToLower();
+            var lower = name.ToLowerInvariant();
             var tenant = tenantRegistryId.GetValueOrDefault();
 
             var heldByUser = await dbContext.UserRegistry.AnyAsync(w =>
@@ -92,12 +93,6 @@ namespace Jube.Data.Repository
                 .Where(w => (w.RoleRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && (w.Deleted == 0 || w.Deleted == null))
                 .ToListAsync(token);
-        }
-
-        public Task<bool> AnyAsync(CancellationToken token = default)
-        {
-            return dbContext.UserRegistry.AnyAsync(
-                w => w.RoleRegistry.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue, token);
         }
 
         public async Task<IEnumerable<UserRegistry>> GetByRoleRegistryGuidAsync(Guid roleRegistryGuid,
@@ -165,51 +160,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<UserRegistry> UpdateAsync(UserRegistry model, CancellationToken token = default)
+        public Task<UserRegistry> UpdateAsync(UserRegistry model, CancellationToken token = default)
         {
-            var existing = dbContext.UserRegistry
-                .FirstOrDefault(w => w.Id == model.Id
-                                     && (w.RoleRegistry.TenantRegistryId == tenantRegistryId
-                                         || !tenantRegistryId.HasValue)
-                                     && (w.Deleted == 0 || w.Deleted == null));
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.Password = existing.Password;
-            model.PasswordExpiryDate = existing.PasswordExpiryDate;
-            model.PasswordCreatedDate = existing.PasswordCreatedDate;
-            model.InheritedId = existing.InheritedId;
-
-            var unlocking = existing.PasswordLocked == 1 && model.PasswordLocked != 1;
-            model.FailedPasswordCount = unlocking ? 0 : existing.FailedPasswordCount;
-            model.LastLoginDate = existing.LastLoginDate;
-            model.PasswordLockedDate = model.PasswordLocked == 1 ? existing.PasswordLockedDate : null;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            if (!string.Equals(existing.Name, model.Name, StringComparison.Ordinal))
-            {
-                await dbContext.UserInTenant
-                    .Where(w => w.User == existing.Name)
-                    .Set(s => s.User, model.Name)
-                    .UpdateAsync(token);
-            }
-
-            var audit = UserRegistryVersionMapper.ToVersion(existing);
-            audit.UserRegistryId = existing.Id;
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task ResetFailedPasswordCountAsync(int id, CancellationToken token = default)
@@ -266,11 +219,11 @@ namespace Jube.Data.Repository
 
         public async Task<int?> ReserveLoginAttemptAsync(int id, CancellationToken token = default)
         {
-            var counts = await DataContextExtensions.QueryToListAsync<int>(dbContext,
+            var counts = await dbContext.QueryToListAsync<int>(
                 "UPDATE \"UserRegistry\" SET \"FailedPasswordCount\" = COALESCE(\"FailedPasswordCount\", 0) + 1 " +
                 "WHERE \"Id\" = @id AND (\"Deleted\" = 0 OR \"Deleted\" IS NULL) " +
                 "AND COALESCE(\"PasswordLocked\", 0) <> 1 RETURNING \"FailedPasswordCount\"",
-                new DataParameter("id", id));
+                new DataParameter("id", id), token);
 
             return counts.Count == 0 ? null : counts[0];
         }
@@ -362,6 +315,54 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+        }
+
+        private async Task<UserRegistry> UpdateVersionedAsync(UserRegistry model, CancellationToken token)
+        {
+            var existing = dbContext.UserRegistry
+                .FirstOrDefault(w => w.Id == model.Id
+                                     && (w.RoleRegistry.TenantRegistryId == tenantRegistryId
+                                         || !tenantRegistryId.HasValue)
+                                     && (w.Deleted == 0 || w.Deleted == null));
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<UserRegistry>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.Password = existing.Password;
+            model.PasswordExpiryDate = existing.PasswordExpiryDate;
+            model.PasswordCreatedDate = existing.PasswordCreatedDate;
+            model.InheritedId = existing.InheritedId;
+
+            var unlocking = existing.PasswordLocked == 1 && model.PasswordLocked != 1;
+            model.FailedPasswordCount = unlocking ? 0 : existing.FailedPasswordCount;
+            model.LastLoginDate = existing.LastLoginDate;
+            model.PasswordLockedDate = model.PasswordLocked == 1 ? existing.PasswordLockedDate : null;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            if (!string.Equals(existing.Name, model.Name, StringComparison.Ordinal))
+            {
+                await dbContext.UserInTenant
+                    .Where(w => w.User == existing.Name)
+                    .Set(s => s.User, model.Name)
+                    .UpdateAsync(token);
+            }
+
+            var audit = UserRegistryVersionMapper.ToVersion(existing);
+            audit.UserRegistryId = existing.Id;
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

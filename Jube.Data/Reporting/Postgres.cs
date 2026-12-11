@@ -24,7 +24,6 @@ using System.Threading.Tasks;
 using Jube.Data.Extensions;
 using Jube.Data.Reporting.Models;
 using Jube.Data.Repository.Exceptions;
-using Jube.Dictionary;
 using Jube.ResilientNpgsqlConnection;
 using Jube.ResilientNpgsqlConnection.Extensions.Jube.ResilientNpgsqlConnection;
 using log4net;
@@ -128,10 +127,8 @@ namespace Jube.Data.Reporting
 
                 var schema = reader.GetColumnSchema();
 
-                foreach (var col in schema)
-                {
-                    columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
-                }
+                columns.AddRange(schema.Select(col =>
+                    new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown")));
 
                 guard.Complete(columns.Count);
                 return columns;
@@ -173,10 +170,8 @@ namespace Jube.Data.Reporting
 
                 var schema = reader.GetColumnSchema();
 
-                foreach (var col in schema)
-                {
-                    columns.Add(new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown"));
-                }
+                columns.AddRange(schema.Select(col =>
+                    new PostgresColumn(col.ColumnName, col.DataTypeName ?? "unknown")));
 
                 guard.Complete(columns.Count);
                 return columns;
@@ -419,7 +414,7 @@ namespace Jube.Data.Reporting
             }
         }
 
-        public async Task<List<DictionaryNoBoxing<string>>> ExecuteReturnPayloadFromArchiveAfterAsync(
+        public async Task<List<ArchivedTransactionRow>> ExecuteReturnArchivedTransactionsAfterAsync(
             string sql,
             DateTime adjustedStartDate,
             DateTime lastReferenceDate,
@@ -454,58 +449,33 @@ namespace Jube.Data.Reporting
 
                 await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
 
-                var value = new List<DictionaryNoBoxing<string>>();
+                var value = new List<ArchivedTransactionRow>();
 
                 while (await reader.ReadAsync(token).ConfigureAwait(false))
                 {
-                    var dictionaryNoBoxing = new DictionaryNoBoxing<string>();
+                    value.Add(new ArchivedTransactionRow(
+                        reader.GetGuid(0),
+                        reader.GetDateTime(1),
+                        await reader.IsDBNullAsync(2, token).ConfigureAwait(false) ? null : reader.GetDateTime(2),
+                        await reader.IsDBNullAsync(3, token).ConfigureAwait(false) ? null : reader.GetString(3),
+                        reader.FieldCount > 4 && !await reader.IsDBNullAsync(4, token).ConfigureAwait(false)
+                            ? reader.GetDouble(4)
+                            : null,
+                        reader.FieldCount > 5 && !await reader.IsDBNullAsync(5, token).ConfigureAwait(false)
+                            ? reader.GetInt32(5)
+                            : null,
+                        reader.FieldCount > 6 && !await reader.IsDBNullAsync(6, token).ConfigureAwait(false)
+                            ? reader.GetInt32(6)
+                            : null));
 
-                    for (var index = 0; index < reader.FieldCount; index++)
+                    if (value.Count <= MaximumRows)
                     {
-                        if (!dictionaryNoBoxing.ContainsKey(reader.GetName(index)))
-                        {
-                            var clrType = reader.GetFieldType(index);
-
-                            if (await reader.IsDBNullAsync(index, token))
-                            {
-                                continue;
-                            }
-
-                            if (clrType == typeof(int))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsInt());
-                            }
-                            else if (clrType == typeof(decimal) || clrType == typeof(float) || clrType == typeof(double))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDouble());
-                            }
-                            else if (clrType == typeof(bool))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetBoolean(index));
-                            }
-                            else if (clrType == typeof(string))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsString());
-                            }
-                            else if (clrType == typeof(DateTime))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsDateTime());
-                            }
-                            else if (clrType == typeof(Guid))
-                            {
-                                dictionaryNoBoxing.TryAdd(reader.GetName(index), reader.GetValue(index).AsGuid());
-                            }
-                        }
+                        continue;
                     }
 
-                    value.Add(dictionaryNoBoxing);
+                    guard.RowLimitHit();
 
-                    if (value.Count > MaximumRows)
-                    {
-                        guard.RowLimitHit();
-
-                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
-                    }
+                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                 }
 
                 guard.Complete(value.Count);
@@ -555,12 +525,14 @@ namespace Jube.Data.Reporting
 
                     value.Add(eo);
 
-                    if (value.Count > MaximumRows)
+                    if (value.Count <= MaximumRows)
                     {
-                        guard.RowLimitHit();
-
-                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
+                        continue;
                     }
+
+                    guard.RowLimitHit();
+
+                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                 }
 
                 guard.Complete(value.Count);
@@ -614,12 +586,14 @@ namespace Jube.Data.Reporting
 
                     value.Add(eo);
 
-                    if (value.Count > MaximumRows)
+                    if (value.Count <= MaximumRows)
                     {
-                        guard.RowLimitHit();
-
-                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
+                        continue;
                     }
+
+                    guard.RowLimitHit();
+
+                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                 }
 
                 guard.Complete(value.Count);
@@ -758,24 +732,26 @@ namespace Jube.Data.Reporting
 
                     for (var index = 0; index < reader.FieldCount; index++)
                     {
-                        if (!eo.ContainsKey(reader.GetName(index)))
+                        if (eo.ContainsKey(reader.GetName(index)))
                         {
-                            var cell = await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index);
-                            var cellBytes = ApproximateBytes(cell, limits.MaximumCellBytes);
-
-                            if (cellBytes > limits.MaximumCellBytes)
-                            {
-                                guard.RowLimitHit();
-
-                                throw new InvalidOperationException(
-                                    $"The column '{reader.GetName(index)}' holds a value over the " +
-                                    $"{limits.MaximumCellBytes} byte limit. Select less of it, for example a JSON key " +
-                                    "or a substring, rather than the whole value.");
-                            }
-
-                            resultBytes += cellBytes;
-                            eo.Add(reader.GetName(index), cell);
+                            continue;
                         }
+
+                        var cell = await reader.IsDBNullAsync(index, token) ? null : reader.GetValue(index);
+                        var cellBytes = ApproximateBytes(cell, limits.MaximumCellBytes);
+
+                        if (cellBytes > limits.MaximumCellBytes)
+                        {
+                            guard.RowLimitHit();
+
+                            throw new InvalidOperationException(
+                                $"The column '{reader.GetName(index)}' holds a value over the " +
+                                $"{limits.MaximumCellBytes} byte limit. Select less of it, for example a JSON key " +
+                                "or a substring, rather than the whole value.");
+                        }
+
+                        resultBytes += cellBytes;
+                        eo.Add(reader.GetName(index), cell);
                     }
 
                     if (resultBytes > limits.MaximumResultBytes)
@@ -789,12 +765,14 @@ namespace Jube.Data.Reporting
 
                     value.Add(eo);
 
-                    if (value.Count > MaximumRows)
+                    if (value.Count <= MaximumRows)
                     {
-                        guard.RowLimitHit();
-
-                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
+                        continue;
                     }
+
+                    guard.RowLimitHit();
+
+                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                 }
 
                 guard.Complete(value.Count);
@@ -879,12 +857,14 @@ namespace Jube.Data.Reporting
 
                     value.Add(eo);
 
-                    if (value.Count > MaximumRows)
+                    if (value.Count <= MaximumRows)
                     {
-                        guard.RowLimitHit();
-
-                        throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
+                        continue;
                     }
+
+                    guard.RowLimitHit();
+
+                    throw new InvalidOperationException("The result exceeds the maximum number of rows permitted.");
                 }
 
                 guard.Complete(value.Count);

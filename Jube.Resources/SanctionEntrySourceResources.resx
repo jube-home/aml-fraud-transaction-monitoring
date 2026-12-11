@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>The file could not be read to the end, so the import was recorded as unsuccessful and no entries were removed.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>An import of a file is already waiting or running for this source. Wait for it to finish.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>The import was not found.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>The file is larger than the maximum permitted size of {0} MiB.</value>
   </data>

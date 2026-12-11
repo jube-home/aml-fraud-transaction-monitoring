@@ -12,7 +12,7 @@ At the point a case is created a copy of the event is stored alongside the case 
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Activations tab of earlier versions no longer exists, as the activations have moved under the Journal section of the case page, where they are presented as the Activations band of the [Case Key Journal](../WorkingCaseKeyJournal/index.html), above the grid of transactions.
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The activations are found under the Journal section of the case page, where they are presented as the Activations band of the [Case Key Journal](../WorkingCaseKeyJournal/index.html), above the grid of transactions.
 
 The move brings with it a widening of what is shown. Whereas the tab wrote out only the activations of the event that created the case, the Activations band presents a card for each rule or model that fired across the whole of the history in the scope of the journal, taken from the payload of each transaction in the Archive. The activations of the case itself remain the reason the case is in the queue, and the band can be narrowed to them with This case's activations.
 
@@ -26,7 +26,7 @@ The move brings with it a widening of what is shown. Whereas the tab wrote out o
 
 ## Behaviour
 
-The cards of the band, the What fired and Model facts drawers, and the Rules lens of the grid are described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html). The band can be sorted by Score, Times fired, Most recent or Name.
+The cards of the band, the What fired and Model facts tabs of the transaction panel, and the Rules lens of the grid are described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html). The band can be sorted by Score, Times fired, Most recent or Name.
 
 An activation, put simply, is one rule or one model having matched one transaction, and the question the band answers is which rules and models have been reacting to this key, how often, and how strongly. Each card stands for one rule or one model and is read as follows:
 
@@ -41,7 +41,7 @@ An activation, put simply, is one rule or one model having matched one transacti
 | Forced                   | The match was recorded as forced, as described in [Working Case Suppression](../WorkingCaseSuppression/index.html).                                       |
 | Shadow                   | The match was recorded as a shadow activation, which is to say it was noted without taking effect.                                                        |
 | 2 inputs hidden          | Inputs that the roles of the user are not permitted to see, counted and not named.                                                                        |
-| Details, and Model facts | Open the What fired and Model facts drawers for the anchor transaction, Model facts being offered on a card for a model only.                             |
+| Details, and Model facts | Open the anchor transaction on its What fired or Model facts tab, Model facts being offered on a card for a model only.                                  |
 
 The band opens sorted by Score, and neither the order chosen nor This case's activations outlasts the visit to the case, other than as part of the address of the page. While the cards are being read placeholders are drawn. Where nothing fired, the band states Nothing fired in this view, and with This case's activations on, None of this case's activations fired in this view. Where the cards cannot be read it states The activations could not be loaded, with Try again beside it. Where the scope holds more transactions than were read, the band states The view holds more transactions than were read, so the cards cover the newest ones only.
 

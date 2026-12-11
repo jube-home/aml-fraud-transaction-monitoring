@@ -199,6 +199,8 @@ These are documented values, not a closed set. An endpoint may emit a value not 
 
 A response body that is neither a bare number nor a parseable `Adaptation` object, be that malformed JSON, an empty body or a non-JSON error page, is treated identically to an explicit `Error`: `Value` is null and the failure reason is recorded.
 
+A transaction replayed by reprocessing does not call the endpoint, so an endpoint receives no historic transactions and none more than once. See [Reprocessing](../../Reprocessing/index.html).
+
 ## 5. Consumption inside Jube
 
 ### 5.1 Payload storage
@@ -225,9 +227,9 @@ Adaptations on a model run in ascending `Priority` order (a `double`, default `0
 
 `Jube.App/Endpoints/Mocks/MockHttpAdaptationEndpoints.cs` exposes a series of unauthenticated endpoints under `/api/MockHttpAdaptation/*`, one per family and edge case (bare number, suppressed, the legacy error shape, malformed and empty bodies, a stale-calibration example, and so on), such that the Http endpoint of an HTTP Adaptation can be pointed at a worked example of the protocol without standing up an R or Python sandbox. `GET /api/MockHttpAdaptation` lists every scenario.
 
-These endpoints are mapped only when the `EnableMockEndpoints` environment variable is not `False`. It defaults to True, so they are available unless a deployment opts out, and the seeded example model relies on that default. It is to be set to False on a deployment that does not need them: they are unauthenticated by design, and `ServerError` returns an HTTP 500 on purpose, which a security scanner will quite correctly report as a server error and an application error disclosure for as long as the route is mapped.
+These endpoints are mapped only when the `EnableMockEndpoints` environment variable is not `False`. It defaults to True, so they are available unless a deployment opts out, and the demonstration example model relies on that default. It is to be set to False on a deployment that does not need them: they are unauthenticated by design, and `ServerError` returns an HTTP 500 on purpose, which a security scanner will quite correctly report as a server error and an application error disclosure for as long as the route is mapped.
 
-The quickstart compose file at the repository root leaves the default in place, so the seeded example model works out of the box. The production-shaped Jube Cluster compose files set `EnableMockEndpoints=False` on every Jube service, so on a cluster the adaptation is to be pointed at a real endpoint. The mock RSA MFA verifier is not part of this family, needing the separate `EnableMockMfaEndpoint` setting (default False) as well.
+The quickstart compose file at the repository root leaves the default in place, so the demonstration example model works out of the box. The production-shaped Jube Cluster compose files set `EnableMockEndpoints=False` on every Jube service, so on a cluster the adaptation is to be pointed at a real endpoint. The mock RSA MFA verifier is not part of this family, needing the separate `EnableMockMfaEndpoint` setting (default False) as well.
 
 ## 6. Source of record
 

@@ -122,7 +122,7 @@ namespace Jube.Test.AskJooby
             var sawClarification = false;
 
             await foreach (var item in service.SendMessageAsync(
-                               conversationId, "How many rules do I have?", null, null, CancellationToken.None))
+                               conversationId, "How many rules do I have?", token: CancellationToken.None))
             {
                 if (item.Kind == "Clarification")
                 {
@@ -227,7 +227,7 @@ namespace Jube.Test.AskJooby
                 [EnumeratorCancellation] CancellationToken cancellationToken = default)
             {
                 var messageList = messages.ToList();
-                var allText = string.Join("\n", messageList.Select(m => m.Text ?? string.Empty));
+                var allText = string.Join("\n", messageList.Select(m => m.Text));
                 await Task.Delay(10, cancellationToken);
 
                 if (allText.Contains("Generated reply to check:"))

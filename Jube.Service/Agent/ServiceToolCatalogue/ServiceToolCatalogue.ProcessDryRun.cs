@@ -27,6 +27,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Runs a process document in simulation, with the variables, choices and results given, and " +
                     "reports the path it takes and the guard findings, without starting an instance, calling a " +
                     "tool or changing anything.",
+                    ProcessDryRunService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessDryRunRunVersion", OperationKind.Read, true, false,
+                    "Runs a stored version of a process in simulation, with the variables, choices and results " +
+                    "given, and reports the path it takes and the guard findings, without starting an instance, " +
+                    "calling a tool or changing anything. No document is sent.",
                     ProcessDryRunService.RequiredPermissions)
             ]);
         }

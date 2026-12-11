@@ -25,6 +25,15 @@ export interface GraphFlow {
   direction: FlowDirection
 }
 
+export type GraphFindingsTab = 'patterns' | 'communities' | 'hubs' | 'explorations'
+
+export const graphFindingsTabs: readonly GraphFindingsTab[] = [
+  'patterns',
+  'communities',
+  'hubs',
+  'explorations',
+]
+
 export interface GraphAddress {
   view: GraphView
   hops: GraphHops | null
@@ -44,6 +53,10 @@ export interface GraphAddress {
   flowArchiveId: number | null
   pathsTo: string | null
   community: string | null
+  tab: GraphFindingsTab
+  patternState: number | null
+  patternKind: number | null
+  patternDays: number
 }
 
 export const graphAddressKeys = [
@@ -65,7 +78,18 @@ export const graphAddressKeys = [
   'ga',
   'gy',
   'gc',
+  'gb',
+  'gs',
+  'gi',
+  'gm',
 ] as const
+
+export const maximumPatternState = 4
+const defaultPatternState = 1
+export const patternDayChoices = [7, 30, 90, 365, 0] as const
+const defaultPatternDays = 30
+
+export const maximumPatternKind = 10
 
 export const maximumExpanded = 20
 
@@ -94,6 +118,10 @@ export const defaultGraphAddress: GraphAddress = {
   flowArchiveId: null,
   pathsTo: null,
   community: null,
+  tab: 'patterns',
+  patternState: defaultPatternState,
+  patternKind: null,
+  patternDays: defaultPatternDays,
 }
 
 type Query = Record<string, unknown>
@@ -179,6 +207,37 @@ function nonEmpty(text: string | undefined): string | null {
   return text !== undefined && text !== '' ? text : null
 }
 
+function tabOf(text: string | undefined): GraphFindingsTab {
+  return graphFindingsTabs.find((tab) => tab === text) ?? 'patterns'
+}
+
+function patternDaysOf(text: string | undefined): number {
+  const value = Number(text)
+
+  return text !== undefined && text !== '' && patternDayChoices.some((days) => days === value)
+    ? value
+    : defaultPatternDays
+}
+
+function patternStateOf(text: string | undefined): number | null {
+  if (text === undefined || text === '') return defaultPatternState
+  if (text === '0') return null
+
+  return boundedOf(text, maximumPatternState) ?? defaultPatternState
+}
+
+function boundedOf(text: string | undefined, maximum: number): number | null {
+  const value = Number(text)
+
+  return text !== undefined &&
+    text !== '' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= maximum
+    ? value
+    : null
+}
+
 function viewOf(text: string | undefined): GraphView {
   if (text === 'r') return 'relevance'
   if (text === 'f') return 'flow'
@@ -206,6 +265,10 @@ export function parseGraphAddress(query: Query): GraphAddress {
     flowArchiveId: cursorOf(first(query.ga)),
     pathsTo: nonEmpty(first(query.gy)),
     community: nonEmpty(first(query.gc)),
+    tab: tabOf(first(query.gb)),
+    patternState: patternStateOf(first(query.gs)),
+    patternKind: boundedOf(first(query.gi), maximumPatternKind),
+    patternDays: patternDaysOf(first(query.gm)),
   }
 }
 
@@ -233,6 +296,10 @@ export function serialiseGraphAddress(address: GraphAddress): Record<string, str
   if (address.flowArchiveId !== null) query.ga = String(address.flowArchiveId)
   if (address.pathsTo !== null) query.gy = address.pathsTo
   if (address.community !== null) query.gc = address.community
+  if (address.tab !== 'patterns') query.gb = address.tab
+  if (address.patternState !== defaultPatternState) query.gs = String(address.patternState ?? 0)
+  if (address.patternKind !== null) query.gi = String(address.patternKind)
+  if (address.patternDays !== defaultPatternDays) query.gm = String(address.patternDays)
 
   return query
 }

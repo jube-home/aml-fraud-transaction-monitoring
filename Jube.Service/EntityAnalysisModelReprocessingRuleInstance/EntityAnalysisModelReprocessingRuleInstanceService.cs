@@ -11,18 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs;
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelReprocessingRuleInstance;
 using Jube.Dto.Filter;
+using Jube.Dto.Options;
 using Jube.Dto.Validation;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.EntityAnalysisModelReprocessingRuleInstance;
 using Jube.Service.Observability;
+using Jube.Service.Query.JobAwait;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.EntityAnalysisModelReprocessingRuleInstance;
@@ -42,6 +45,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         private readonly ILog auditLog;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
+        private readonly EntityAnalysisModelReprocessingRuleRepository ruleRepository;
         private readonly EntityAnalysisModelReprocessingRuleInstanceRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
@@ -62,8 +66,9 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             this.permissionValidation = permissionValidation;
             repository = new EntityAnalysisModelReprocessingRuleInstanceRepository(dbContext, userName);
 
-            validator = new EntityAnalysisModelReprocessingRuleInstanceDtoValidator(
-                new EntityAnalysisModelReprocessingRuleRepository(dbContext, userName), strings);
+            ruleRepository = new EntityAnalysisModelReprocessingRuleRepository(dbContext, userName);
+            validator = new EntityAnalysisModelReprocessingRuleInstanceDtoValidator(ruleRepository, strings,
+                new EntityAnalysisModelRepository(dbContext, userName));
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -135,8 +140,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             {
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.List");
 
-                var dtos = EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(await repository.GetAsync(token)
-                    .ConfigureAwait(false));
+                var dtos = ToDtos(await repository.GetAsync(token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -174,7 +178,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Description("Lists Reprocessing Rule instances belonging to the given Reprocessing Rule, scoped to the " +
-                     "calling user's tenant, newest first.")]
+                     "calling user's tenant, newest first; the newest 200 are returned.")]
         [ServiceOperation("EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId",
             OperationKind.Read, Idempotent = true)]
         public async Task<List<EntityAnalysisModelReprocessingRuleInstanceDto>>
@@ -197,7 +201,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             {
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.ListByEntityAnalysisModelReprocessingId");
 
-                var dtos = EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(await repository
+                var dtos = ToDtos(await repository
                     .GetByEntityAnalysisModelsReprocessingRuleIdAsync(entityAnalysisModelReprocessingId, token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
@@ -240,11 +244,18 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Description("Returns one Reprocessing Rule instance by its numeric identifier, scoped to the calling " +
-                     "user's tenant. Returns null when the row does not exist or is not visible to the caller.")]
+                     "user's tenant. Returns null when the row does not exist or is not visible to the caller. " +
+                     "To wait for the reprocessing to end, pass waitSeconds: the call then answers when the " +
+                     "StatusId is final (4 Completed, 5 Failed) or when the wait is over, whichever is first, so " +
+                     "there is no need to read it again and again. Reprocessing can take many minutes; an " +
+                     "instance returned with another StatusId is still running, not failed.")]
         [ServiceOperation("EntityAnalysisModelReprocessingRuleInstanceGet", OperationKind.Read, Idempotent = true)]
         public async Task<EntityAnalysisModelReprocessingRuleInstanceDto?> GetByIdAsync(
             [Description("Numeric identifier of the Reprocessing Rule instance.")]
             int id,
+            [Description("How many seconds to wait for the reprocessing to reach a final StatusId before answering; " +
+                         "0, the default, answers at once. At most 150.")]
+            int waitSeconds = 0,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelReprocessingRuleInstance", "Get", userName,
@@ -258,7 +269,11 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             try
             {
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.Get");
-                var reprocessingRuleInstance = await repository.GetByIdAsync(id, token).ConfigureAwait(false);
+
+                var reprocessingRuleInstance = await JobAwaiter.WaitAsync(
+                    read => repository.GetByIdAsync(id, read),
+                    instance => instance is null || instance.StatusId is 4 or 5, waitSeconds, token)
+                    .ConfigureAwait(false);
 
                 if (reprocessingRuleInstance == null)
                 {
@@ -273,7 +288,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
 
                 op.Entity(reprocessingRuleInstance.Id);
 
-                return EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(reprocessingRuleInstance);
+                return ToDto(reprocessingRuleInstance);
             }
             catch (ForbiddenException)
             {
@@ -339,7 +354,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                 op.Rows(page.Count);
 
                 return new PagedResult<EntityAnalysisModelReprocessingRuleInstanceDto>(
-                    EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(page));
+                    ToDtos(page));
             }
             catch (ForbiddenException)
             {
@@ -449,8 +464,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             {
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.Filter");
 
-                var rows = EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(await repository.GetAsync(token)
-                    .ConfigureAwait(false));
+                var rows = ToDtos(await repository.GetAsync(token).ConfigureAwait(false));
 
                 var result = DtoFilter.Filter(rows, builderJson, take, afterId, d => d.Id);
                 op.Rows(result.Items.Count);
@@ -507,8 +521,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
             {
                 EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.Count");
 
-                var rows = EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(await repository.GetAsync(token)
-                    .ConfigureAwait(false));
+                var rows = ToDtos(await repository.GetAsync(token).ConfigureAwait(false));
 
                 var result = DtoFilter.Count(rows, builderJson, groupBy);
                 op.Rows(result.Count);
@@ -534,8 +547,10 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Description("Registers a new Reprocessing Rule instance under a Reprocessing Rule in the caller's " +
-                     "tenant. Queues the run: status and counts are server-assigned, and a Reprocessing Rule with an " +
-                     "uncompleted instance refuses a second one (conflict). Not idempotent.")]
+                     "tenant, which queues a run that rewrites the archive records it matches. Status and counts are " +
+                     "server-assigned. Refused while any run on the same Model is unfinished (conflict) and when the " +
+                     "Reprocessing Rule or its Model is inactive. A run requested while the platform is held waits " +
+                     "until the hold is released. Not idempotent.")]
         [ServiceOperation("EntityAnalysisModelReprocessingRuleInstanceCreate", OperationKind.Write,
             Idempotent = false)]
         public async Task<EntityAnalysisModelReprocessingRuleInstanceDto> InsertAsync(
@@ -579,17 +594,19 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                         .InsertByExistingUpdateUncompletedAsync(
                             EntityAnalysisModelReprocessingRuleInstanceMapper.ToPoco(model), token)
                         .ConfigureAwait(false);
+
+                    JobWakeSignal.Signal(JobWakeNames.Reprocessing);
                 }
-                catch (KeyNotFoundException ex)
+                catch (ReprocessingRunActiveException ex)
                 {
                     if (log.IsWarnEnabled)
                     {
                         log.Warn(
-                            $"EntityAnalysisModelReprocessingRuleInstance.Create: entityAnalysisModelReprocessingRuleId={model.EntityAnalysisModelReprocessingRuleId} already has an uncompleted instance user={userName}");
+                            $"EntityAnalysisModelReprocessingRuleInstance.Create: entityAnalysisModelReprocessingRuleId={model.EntityAnalysisModelReprocessingRuleId} refused, the model has an uncompleted instance of rule {ex.EntityAnalysisModelReprocessingRuleId} user={userName}");
                     }
 
-                    throw new ConflictException(
-                        strings[EntityAnalysisModelReprocessingRuleInstanceResources.AlreadyHasActiveInstance], ex);
+                    throw await ConflictAsync(model.EntityAnalysisModelReprocessingRuleId, ex, token)
+                        .ConfigureAwait(false);
                 }
 
                 op.Entity(saved.Id);
@@ -603,7 +620,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                         $"entityAnalysisModelReprocessingRuleId={saved.EntityAnalysisModelReprocessingRuleId} user={userName}");
                 }
 
-                return EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(saved);
+                return ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -692,8 +709,10 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Description("Triggers a new reprocessing run for a Reprocessing Rule in the caller's tenant: creates a " +
-                     "new instance at StatusId 0 (Not Allocated). Fails if the Reprocessing Rule already has an " +
-                     "uncompleted instance (StatusId not 4 Completed or 5 Failed).")]
+                     "new instance at StatusId 0 (Not Allocated). The run rewrites the archive records it matches. " +
+                     "Refused while any run on the same Model is unfinished (StatusId not 4 Completed or 5 Failed) " +
+                     "and when the Reprocessing Rule or its Model is inactive. A run requested while the platform is " +
+                     "held waits until the hold is released.")]
         [ServiceOperation("EntityAnalysisModelReprocessingRuleInstanceInsertByExistingUpdateUncompleted",
             OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelReprocessingRuleInstanceDto> InsertByExistingUpdateUncompletedAsync(
@@ -738,17 +757,19 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                         .InsertByExistingUpdateUncompletedAsync(
                             EntityAnalysisModelReprocessingRuleInstanceMapper.ToPoco(model), token)
                         .ConfigureAwait(false);
+
+                    JobWakeSignal.Signal(JobWakeNames.Reprocessing);
                 }
-                catch (KeyNotFoundException ex)
+                catch (ReprocessingRunActiveException ex)
                 {
                     if (log.IsWarnEnabled)
                     {
                         log.Warn(
-                            $"EntityAnalysisModelReprocessingRuleInstance.CreateByExistingUpdateUncompleted: entityAnalysisModelReprocessingRuleId={model.EntityAnalysisModelReprocessingRuleId} already has an uncompleted instance user={userName}");
+                            $"EntityAnalysisModelReprocessingRuleInstance.CreateByExistingUpdateUncompleted: entityAnalysisModelReprocessingRuleId={model.EntityAnalysisModelReprocessingRuleId} refused, the model has an uncompleted instance of rule {ex.EntityAnalysisModelReprocessingRuleId} user={userName}");
                     }
 
-                    throw new ConflictException(
-                        strings[EntityAnalysisModelReprocessingRuleInstanceResources.AlreadyHasActiveInstance], ex);
+                    throw await ConflictAsync(model.EntityAnalysisModelReprocessingRuleId, ex, token)
+                        .ConfigureAwait(false);
                 }
 
                 op.Entity(saved.Id);
@@ -762,7 +783,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
                         $"entityAnalysisModelReprocessingRuleId={saved.EntityAnalysisModelReprocessingRuleId} user={userName}");
                 }
 
-                return EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(saved);
+                return ToDto(saved);
             }
             catch (ForbiddenException)
             {
@@ -797,122 +818,6 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
 
                 log.Error(
                     $"EntityAnalysisModelReprocessingRuleInstance.CreateByExistingUpdateUncompleted: unexpected failure user={userName}",
-                    ex);
-
-                throw;
-            }
-        }
-
-        [Description("Updates an existing Reprocessing Rule instance in the caller's tenant, identified by its " +
-                     "Id. NOT idempotent in the usual sense -- the row is superseded rather than updated in " +
-                     "place: a new Id is assigned, the old row is soft-deleted, and CreatedUser/CreatedDate are " +
-                     "reset to the caller/now. See the migration report.")]
-        [ServiceOperation("EntityAnalysisModelReprocessingRuleInstanceUpdate", OperationKind.Write,
-            Idempotent = false)]
-        public async Task<EntityAnalysisModelReprocessingRuleInstanceDto> UpdateAsync(
-            [Description("The Reprocessing Rule instance to update. Id selects the row; identity/tenant/audit " +
-                         "fields are server-owned and ignored.")]
-            EntityAnalysisModelReprocessingRuleInstanceDto? model,
-            CancellationToken token = default)
-        {
-            using var op = OperationScope.Start("EntityAnalysisModelReprocessingRuleInstance", "Update", userName,
-                tenantRegistryId, auditLog, log, serviceChangeBus);
-
-            if (log.IsDebugEnabled)
-            {
-                log.Debug(
-                    $"EntityAnalysisModelReprocessingRuleInstance.Update: entry id={model?.Id} user={userName}");
-            }
-
-            try
-            {
-                ArgumentNullException.ThrowIfNull(model);
-                EnsurePermitted("EntityAnalysisModelReprocessingRuleInstance.Update", triggerPermissions);
-
-                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-
-                if (!results.IsValid)
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn(
-                            $"EntityAnalysisModelReprocessingRuleInstance.Update: validation failed id={model.Id} " +
-                            $"user={userName} props=[{string.Join(",", results.Errors.Select(e => e.PropertyName).Distinct())}]");
-                    }
-
-                    throw new DtoValidationException(results);
-                }
-
-                ReprocessingRuleInstancePoco saved;
-
-                try
-                {
-                    saved = await repository
-                        .UpdateAsync(EntityAnalysisModelReprocessingRuleInstanceMapper.ToPoco(model), token)
-                        .ConfigureAwait(false);
-                }
-                catch (KeyNotFoundException ex)
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn(
-                            $"EntityAnalysisModelReprocessingRuleInstance.Update: id={model.Id} not found, deleted, or not visible to tenant user={userName}");
-                    }
-
-                    throw new NotFoundException("The Reprocessing Rule instance was not found.", ex);
-                }
-
-                op.Entity(saved.Id);
-                op.Version(saved.Version);
-                op.Updated();
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info(
-                        $"EntityAnalysisModelReprocessingRuleInstance.Update: superseded Id={model.Id} with new Id={saved.Id} version->{saved.Version} user={userName}");
-                }
-
-                return EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(saved);
-            }
-            catch (ForbiddenException)
-            {
-                op.Outcome("forbidden");
-                throw;
-            }
-            catch (DtoValidationException)
-            {
-                op.Outcome("invalid");
-                throw;
-            }
-            catch (NotFoundException)
-            {
-                op.Outcome("notfound");
-                throw;
-            }
-            catch (VersionConflictException)
-            {
-                op.Outcome("conflict");
-                throw;
-            }
-
-            catch (OperationCanceledException)
-            {
-                op.Outcome("cancelled");
-
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"EntityAnalysisModelReprocessingRuleInstance.Update: cancelled id={model?.Id} user={userName}");
-                }
-
-                throw;
-            }
-            catch (Exception ex)
-            {
-                op.Error(ex);
-
-                log.Error(
-                    $"EntityAnalysisModelReprocessingRuleInstance.Update: unexpected failure id={model?.Id} user={userName}",
                     ex);
 
                 throw;
@@ -994,6 +899,61 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRuleInstance
 
                 throw;
             }
+        }
+
+        private EntityAnalysisModelReprocessingRuleInstanceDto ToDto(ReprocessingRuleInstancePoco poco)
+        {
+            var dto = EntityAnalysisModelReprocessingRuleInstanceMapper.ToDto(poco);
+            dto.FailureReason = FailureReason(dto.FailureCategoryId);
+
+            return dto;
+        }
+
+        private List<EntityAnalysisModelReprocessingRuleInstanceDto> ToDtos(
+            IEnumerable<ReprocessingRuleInstancePoco> source)
+        {
+            return [..source.Select(ToDto)];
+        }
+
+        private string? FailureReason(int? failureCategoryId)
+        {
+            var key = (ReprocessingFailureCategory?)failureCategoryId switch
+            {
+                ReprocessingFailureCategory.Unexpected =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureUnexpected,
+                ReprocessingFailureCategory.RuleNotLoaded =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureRuleNotLoaded,
+                ReprocessingFailureCategory.RuleEmptyOrUnparsed =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureRuleEmptyOrUnparsed,
+                ReprocessingFailureCategory.RuleNotCompiled =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureRuleNotCompiled,
+                ReprocessingFailureCategory.RuleHasNoMatch =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureRuleHasNoMatch,
+                ReprocessingFailureCategory.IntervalNotValid =>
+                    EntityAnalysisModelReprocessingRuleInstanceResources.FailureIntervalNotValid,
+                _ => null
+            };
+
+            return key is null ? null : strings[key].Value;
+        }
+
+        private async Task<ConflictException> ConflictAsync(int requestedRuleId, ReprocessingRunActiveException ex,
+            CancellationToken token)
+        {
+            if (ex.EntityAnalysisModelReprocessingRuleId == requestedRuleId)
+            {
+                return new ConflictException(
+                    strings[EntityAnalysisModelReprocessingRuleInstanceResources.AlreadyHasActiveInstance], ex);
+            }
+
+            var blocking = await ruleRepository.GetByIdAsync(ex.EntityAnalysisModelReprocessingRuleId, token)
+                .ConfigureAwait(false);
+
+            return new ConflictException(blocking?.Name is { } name
+                ? string.Format(
+                    strings[EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstance], name)
+                : strings[EntityAnalysisModelReprocessingRuleInstanceResources.ModelAlreadyHasActiveInstanceUnnamed],
+                ex);
         }
 
         private void EnsurePermitted(string op)

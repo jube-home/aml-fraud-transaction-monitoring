@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>Filter menggunakan bidang, operator, atau nilai yang tidak tersedia untuk data pelatihan ini. Susun ulang filter lalu simpan kembali.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>Ambang pemantauan harus berupa angka.</value>
+  </data>
 </root>

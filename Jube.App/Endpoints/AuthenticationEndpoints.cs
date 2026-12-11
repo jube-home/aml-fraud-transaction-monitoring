@@ -37,6 +37,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -48,6 +49,7 @@ namespace Jube.App.Endpoints
         public static void MapAuthenticationEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base).WithTags("Authentication")
+                .AllowDuringPlatformHold()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
             group.MapPost("WirePasswordHash", WirePasswordHashAsync)
@@ -141,7 +143,7 @@ namespace Jube.App.Endpoints
                 var outcome = await service.LogoutAsync(new AuthenticationLogoutRequest(presented,
                     httpContext.Connection.RemoteIpAddress?.ToString(),
                     httpContext.Connection.LocalIpAddress?.ToString(),
-                    httpContext.Request.Headers["User-Agent"].ToString(), sessionStart)).ConfigureAwait(false);
+                    httpContext.Request.Headers.UserAgent.ToString(), sessionStart)).ConfigureAwait(false);
 
                 if (outcome == LogoutOutcome.RevokeFailed)
                 {
@@ -251,17 +253,19 @@ namespace Jube.App.Endpoints
                     var started = timeProvider.GetUtcNow();
                     var outcome = await service.ByUserNamePasswordAsync(model, context, token).ConfigureAwait(false);
 
-                    if (outcome.Kind == AuthenticationOutcomeKind.Ok && !string.IsNullOrEmpty(model?.NewPassword))
+                    if (outcome.Kind != AuthenticationOutcomeKind.Ok || string.IsNullOrEmpty(model?.NewPassword))
                     {
-                        await using var revokeContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-                        await TokenValidity.RevokeUserBeforeAsync(revokeContext, model.UserName, started, token)
-                            .ConfigureAwait(false);
-
-                        await RecordPasswordChangeAsync(httpContext, revokeContext, model.UserName)
-                            .ConfigureAwait(false);
+                        return outcome;
                     }
+
+                    await using var revokeContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                        dynamicEnvironment.AppSettings("ConnectionString"), log);
+
+                    await TokenValidity.RevokeUserBeforeAsync(revokeContext, model.UserName, started, token)
+                        .ConfigureAwait(false);
+
+                    await RecordPasswordChangeAsync(httpContext, revokeContext, model.UserName)
+                        .ConfigureAwait(false);
 
                     return outcome;
                 });
@@ -271,7 +275,7 @@ namespace Jube.App.Endpoints
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token)
         {
             return RunAsync("ChangePassword", httpContext, log, dynamicEnvironment,
-                (service, context) => service.ChangePasswordAsync(model, context.Identity, token),
+                (service, context) => service.ChangePasswordAsync(model, context, token),
                 RotateSessionAfterPasswordChangeAsync);
         }
 
@@ -303,7 +307,7 @@ namespace Jube.App.Endpoints
                     callerIdentityApplies
                         ? new NegotiateIdentity(identity?.IsAuthenticated ?? false, identity?.Name)
                         : NegotiateIdentity.Anonymous,
-                    httpContext.Request.Headers["User-Agent"].ToString(),
+                    httpContext.Request.Headers.UserAgent.ToString(),
                     httpContext.Connection.LocalIpAddress?.ToString(),
                     httpContext.Connection.RemoteIpAddress?.ToString());
 
@@ -362,7 +366,7 @@ namespace Jube.App.Endpoints
                 UserLogoutReason.PasswordChange, UserLogoutOutcome.Revoked,
                 httpContext.Connection.RemoteIpAddress?.ToString(),
                 httpContext.Connection.LocalIpAddress?.ToString(),
-                httpContext.Request.Headers["User-Agent"].ToString()));
+                httpContext.Request.Headers.UserAgent.ToString()));
         }
 
         private static IMfaVerifier SelectVerifier(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)

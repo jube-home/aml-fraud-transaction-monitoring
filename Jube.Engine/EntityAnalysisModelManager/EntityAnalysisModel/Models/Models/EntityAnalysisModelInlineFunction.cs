@@ -20,6 +20,7 @@ using Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
 {
+    using System;
     using System.Collections.Generic;
     using System.Reflection;
     using Dictionary;
@@ -32,6 +33,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
         public int Id { get; init; }
         public string Name { get; set; }
+        public Guid Guid { get; set; }
         public bool ResponsePayload { get; set; }
         public int ReturnDataTypeId { get; set; }
         public bool ReportTable { get; set; }

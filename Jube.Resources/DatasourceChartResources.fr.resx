@@ -572,6 +572,10 @@
         <value>Le mappage nomme la colonne « {0} », que la commande SQL ne renvoie pas.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>La grille masque la colonne « {0} », que la commande SQL ne renvoie pas.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>Une entrée du mappage est vide.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>Le résultat dépasse la limite de {0} octets. Agrégez-le ou filtrez-le en SQL.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>Ce modèle a été écrit en balisage de version 1. Il est toujours lu tel quel et peut être enregistré sans modification, mais toute modification doit être écrite dans le langage de modèle actuel : {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

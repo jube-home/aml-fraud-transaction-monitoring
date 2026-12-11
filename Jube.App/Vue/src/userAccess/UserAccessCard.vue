@@ -21,8 +21,8 @@ import { queryKeys } from '../api/queryKeys'
 import { useToasts } from '../stores/toasts'
 import { userAccessApi } from './api'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import EnrolmentCodeDialog from './EnrolmentCodeDialog.vue'
-import TemporaryPasswordDialog from './TemporaryPasswordDialog.vue'
+import EnrolmentCodePanel from './EnrolmentCodePanel.vue'
+import TemporaryPasswordPanel from './TemporaryPasswordPanel.vue'
 
 const props = defineProps<{
   userRegistryId: number
@@ -144,16 +144,20 @@ function confirmRevoke(): void {
         <ShieldOff aria-hidden="true" class="size-4" />
       </button>
     </HubTile>
-    <TemporaryPasswordDialog
-      :open="askingPassword"
+    <TemporaryPasswordPanel
+      v-if="askingPassword"
+      key="password"
+      return-to="[data-testid='hub-access-password']"
       :user-registry-id="userRegistryId"
       :user-name="userName"
       :wire-password-hash="wirePasswordHash"
       @issued="issued"
       @close="askingPassword = false"
     />
-    <EnrolmentCodeDialog
-      :open="showingCode"
+    <EnrolmentCodePanel
+      v-if="showingCode"
+      key="code"
+      return-to="[data-testid='hub-access-reset-authenticator']"
       :user-name="userName"
       :enrolment-code="enrolmentCode"
       @close="closeCode"

@@ -118,7 +118,6 @@ const rows = computed(() => props.rows.map((row) => ({ ...row, id: row.archiveId
       :empty-text="t('suppression.evidence.empty')"
       :label="t('suppression.evidence.label')"
       row-key="archiveId"
-      auto-height
     />
   </div>
 </template>

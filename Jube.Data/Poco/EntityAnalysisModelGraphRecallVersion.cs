@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,34 +20,158 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Version history of EntityAnalysisModelGraphRecall, one row per saved change.")]
+    [PrimaryKeyConstraint("EntityAnalysisModelGraphRecallVersion_pkey")]
+    [TableIndex("IX_EntityAnalysisModelGraphRecallVersion_Parent", ["EntityAnalysisModelGraphRecallId"])]
     public class EntityAnalysisModelGraphRecallVersion
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelGraphRecallId { get; set; }
-        [Column] [Nullable] [Key(2)] public int? EntityAnalysisModelId { get; set; }
-        [Column] [Nullable] [Key(3)] public string Name { get; set; }
-        [Column] [Nullable] [Key(4)] public string RequestXPathName { get; set; }
-        [Column] [Nullable] [Key(5)] public string NodeKey { get; set; }
-        [Column] [Nullable] [Key(6)] public Guid? GraphRegistryGuid { get; set; }
-        [Column] [Nullable] [Key(7)] public string CounterpartName { get; set; }
-        [Column] [Nullable] [Key(8)] public byte? ResponsePayload { get; set; }
-        [Column] [Nullable] [Key(9)] public byte? ReportTable { get; set; }
-        [Column] [Nullable] [Key(10)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(11)] public byte? Locked { get; set; }
-        [Column] [Nullable] [Key(12)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(13)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(14)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(15)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(16)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(17)] public string UpdatedUser { get; set; }
-        [Column] [Nullable] [Key(18)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(19)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(20)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(21)] public string Description { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The row this earlier state belongs to, matching EntityAnalysisModelGraphRecall.Id.")]
+        [Key(1)]
+        public int? EntityAnalysisModelGraphRecallId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The model the graph recall belongs to, matching EntityAnalysisModel.Id.")]
+        [Key(2)]
+        public int? EntityAnalysisModelId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [NotNull]
+        [ColumnComment("The entity name used in rules as Graph.{Name}; unique within the model, identifier-safe.")]
+        [Key(3)]
+        public string Name { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("text")]
+        [NotNull]
+        [ColumnComment("The model request XPath (flagged Report Table) whose value identifies the entity.")]
+        [Key(4)]
+        public string RequestXPathName { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [ColumnComment("The graph node key the value is filed under when it differs from the field name, as GraphRegistryEdge.ToNodeKey; null means the field name.")]
+        [Key(5)]
+        public string NodeKey { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [ColumnComment("The Graph Registry whose edge definitions scope the edge facts against the counterpart; null uses every active definition of the tenant.")]
+        [Key(6)]
+        public Guid? GraphRegistryGuid { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [ColumnComment("The name of another entity of the same model this one is paired with for edge facts and bridge detection; joins are explicit, never guessed.")]
+        [Key(7)]
+        public string CounterpartName { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [ColumnComment("When 1 the entity object is returned in the response JSON under Graph.")]
+        [Key(8)]
+        public byte? ResponsePayload { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("1")]
+        [ColumnComment("When 1 the entity object is written into the archive JSON for reporting and training.")]
+        [Key(9)]
+        public byte? ReportTable { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [Key(10)]
+        public byte? Active { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [Key(11)]
+        public byte? Locked { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(12)]
+        public int? Version { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(13)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(14)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 16)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(15)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 17)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(16)]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(Order = 18)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(17)]
+        public string UpdatedUser { get; set; }
+
+        [Column(Order = 19)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(18)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 20)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(19)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 21)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(20)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 22)]
+        [ColumnType("character varying(500)")]
+        [Nullable]
+        [ColumnComment("The Description the Graph Recall carried at the moment this superseded version was copied out of the live row in EntityAnalysisModelGraphRecall.")]
+        [Key(21)]
+        public string Description { get; set; }
     }
 }

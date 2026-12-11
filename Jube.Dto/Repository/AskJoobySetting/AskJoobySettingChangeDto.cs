@@ -35,9 +35,5 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Description("The latest version the editor saw. When another change has been made since, the save is refused so nothing is overwritten unseen. Optional.")]
         [Key(2)]
         public int? ExpectedVersion { get; set; }
-
-        [Description("Numeric identifier of the tenant the change applies to; honoured for a landlord only, the caller's own tenant when omitted.")]
-        [Key(3)]
-        public int? TenantRegistryId { get; set; }
     }
 }

@@ -68,8 +68,8 @@ watch(
 )
 
 const { opened, pick } = useCanvasSections<SectionId>(
+  'analyticsModel',
   sectionIds,
-  { versions: true, says: true, performs: true, looks: false, evidence: false },
   computed(() => model.isSuccess.value),
 )
 

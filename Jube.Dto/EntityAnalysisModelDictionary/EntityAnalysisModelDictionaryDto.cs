@@ -32,7 +32,7 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Lookup", Order = 20)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelDictionaryDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -41,8 +41,10 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
         [Key(0)]
         public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Description("Display name of this Dictionary. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High risk countries")]
+        [Description("Name of this Dictionary. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so High risk countries is stored as High_risk_countries. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High_risk_countries", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -54,7 +56,7 @@ namespace Jube.Dto.EntityAnalysisModelDictionary
 
         [Description("Name of the data element on the parent Model supplying the key to pair against this " +
                      "Dictionary's Key Value Pairs during model invocation.")]
-        [FormField(Group = "Lookup", Order = 10, Widget = "select")]
+        [FormField(Group = "Lookup", Order = 10, Widget = "select", Token = true)]
         [Lookup("/api/GetEntityAnalysisPotentialMultiPartStringNames", TextField = "value", ValueField = "value",
             ParentField = nameof(EntityAnalysisModelGuid))]
         [ListColumn(Order = 30, Title = "Data Name")]

@@ -36,5 +36,9 @@ namespace Jube.Dto.Query.CaseSearch
         [Description("Name of the model the workflow belongs to.")]
         [Key(2)]
         public string ModelName { get; set; } = string.Empty;
+
+        [Description("Guid of the model the workflow belongs to.")]
+        [Key(3)]
+        public Guid ModelGuid { get; set; }
     }
 }

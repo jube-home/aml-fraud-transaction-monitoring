@@ -202,7 +202,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
 
         [Description("Renames an AskJooby Analytics instance or changes its output flags. It never changes which " +
                      "Model the instance is allocated to; use the allocate and deallocate operations for that. " +
-                     "Turning the instance live or changing the output flags needs the Promote Model permission.")]
+                     "Turning the instance live or changing the output flags or the monitoring threshold needs the Promote Model permission.")]
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.Analytics)]
         [ServiceOperation("AskJoobyAnalyticsInstanceUpdate", OperationKind.Write, Idempotent = true)]
         public Task<AskJoobyAnalyticsInstanceDto> UpdateAsync(
@@ -222,7 +222,8 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
 
                 var liveChange = model.Active != (existing.Active == 1)
                                  || model.ResponsePayload != (existing.ResponsePayload == 1)
-                                 || model.ReportTable != (existing.ReportTable == 1);
+                                 || model.ReportTable != (existing.ReportTable == 1)
+                                 || model.MonitoringThreshold != existing.MonitoringThreshold;
 
                 if (liveChange && !runner.Has(AdvancedAnalyticsPermissionSpecifications.promoteModelOnly))
                 {
@@ -421,7 +422,6 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                      "instance that is not allocated to a Model cannot be switched on. Needs the Promote Model " +
                      "permission.")]
         [AdvancedAnalyticsRequiresPermission(AdvancedAnalyticsPermissions.PromoteModel)]
-        [ServiceOperation("AskJoobyAnalyticsInstanceSetActive", OperationKind.Write, Idempotent = true)]
         public Task<AskJoobyAnalyticsInstanceDto> SetActiveAsync(
             [Description("Numeric identifier of the instance to switch.")]
             int instanceId,

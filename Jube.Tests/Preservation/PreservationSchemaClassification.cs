@@ -28,7 +28,8 @@ namespace Jube.Test.Preservation
                      "ApplicationLog|OpenTelemetryMetric|OpenTelemetryLogCounter|OtlpDispatch|HttpProcessingCounter|" +
                      "ArchiverStage|ArchiverWarning|CaseCreation|ModelInvokeWarning|EntityAnalysisAsynchronous|" +
                      "EntityAnalysisInstance|SessionCase|DynamicSqlQueryLog|UserLog|UserInTenantSwitchLog|" +
-                     "BackgroundJobPerformanceCounter|BackgroundQueuePerformanceCounter|DynamicSqlPerformanceCounter)",
+                     "BackgroundJobPerformanceCounter|BackgroundQueuePerformanceCounter|DynamicSqlPerformanceCounter|RespMessageQueuePerformanceCounter|" +
+                     "FirstResponder|EnvironmentSetting|PlatformHold|RagHash|DefaultProvision$)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Telemetry, logs and sessions of one running environment; meaningless in another environment."),
                 Rule("^(Cache|HashCache|LocalCache|GraphEdgeEvent|GraphBuildState|GraphCommunity|GraphEdge$|GraphNode|" +
@@ -40,7 +41,7 @@ namespace Jube.Test.Preservation
                 Rule("^(Archive|MockArchive|Example)", PreservationSchemaDisposition.NotConfiguration,
                     "Transaction archive or demonstration data; the export is configuration, never transactions."),
                 Rule("^(Case(?!ReportProfile|SearchFilter|Workflow)|ErasureRequest|EntityRiskRating|Export$|Import$|" +
-                     "PreservationDiff|PreservationSnapshot|DatasetReference)",
+                     "PreservationDiff|PreservationSnapshot|PreservationOperation|PreservationPackage|DatasetReference)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Case data, business data supplied by the institution, or the audit of a governed operation; " +
                     "never carried by a configuration export."),
@@ -51,11 +52,17 @@ namespace Jube.Test.Preservation
                     "Conversation, run, cost and memory data of Ask Jooby, its generated retrieval corpus, or the " +
                     "overrides of its operational limits and their history, which tune one running environment and " +
                     "are not carried to another; not configuration."),
+                Rule("^AskJooby(ModelProfile|Benchmark)", PreservationSchemaDisposition.NotConfiguration,
+                    "Candidate model profiles and their compatibility and benchmark runs, platform wide and runtime. " +
+                    "A profile holds an api key bound to the server secret of one environment, so it is not portable " +
+                    "and is never carried by a configuration export."),
+                Rule("^UploadScanEvent$", PreservationSchemaDisposition.NotConfiguration,
+                    "The record of uploads one environment refused and of its scanner not answering; not configuration."),
                 Rule("^SeedProvenance$", PreservationSchemaDisposition.NotConfiguration,
                     "Bookkeeping of what the seeds of one database did, and where; it records the state of one environment " +
                     "and is meaningless in another, so a configuration export does not carry it."),
                 Rule("^(Country|Currency|Language|PermissionSpecification|RuleScriptToken|DictionaryEvalExpression|" +
-                     "DynamicSqlTokens|VersionInfo)",
+                     "DynamicSqlTokens|VersionInfo|DefaultVisualisationRegistry|DefaultProcessDefinition|DefaultRoleRegistry|DefaultWorkingCalendar)",
                     PreservationSchemaDisposition.NotConfiguration,
                     "Static platform data shipped by migrations, identical in every environment of one version."),
                 Rule("^(TenantRegistry|UserRegistry|UserInTenant|UserNotification|RoleRegistryPermission$)",
@@ -80,7 +87,7 @@ namespace Jube.Test.Preservation
                 "that suppress a sanction match stay with the analysts of each environment.",
             ["ModelGovernanceRecord"] =
                 "Per environment pending a uniform environment policy (owner, 2026-11-19): the append only " +
-                "governance statement of each model, which feeds the model inventory and model card, stays with " +
+                "governance statement of each model, which feeds the model inventory, stays with " +
                 "each environment.",
             ["CaseReportProfile"] =
                 "Per environment pending a uniform environment policy (owner, 2026-11-19): how a regulatory report " +

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -46,6 +47,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseSearch");
 
             group.MapPost("Run", RunAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSearchPageDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -55,12 +57,14 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSearchRun");
 
             group.MapGet("Workflows", WorkflowsAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .Produces<List<CaseWorkflowChoiceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSearchWorkflows");
 
             group.MapGet("Counts/{caseWorkflowGuid:Guid}", CountsAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .Produces<List<CaseSearchCountDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -68,6 +72,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSearchCounts");
 
             group.MapPost("RiskMatrix", RiskMatrixAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseRiskMatrixDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -77,6 +82,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSearchRiskMatrix");
 
             group.MapPost("RiskMatrixChart", RiskMatrixChartAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces<string>(contentType: "text/plain")
@@ -87,6 +93,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSearchRiskMatrixChart");
 
             group.MapPost("Skim", SkimAsync)
+                .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSkimDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -143,10 +150,9 @@ namespace Jube.App.Endpoints.Query
                 {
                     var matrix = await service.RiskMatrixAsync(request.Request, token);
 
-                    return Results.Content(
+                    return ChartResponse.Svg(httpContext,
                         CaseAnalyticsChartRenderer.RiskMatrix(matrix, request.Dark,
-                            stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))),
-                        "image/svg+xml");
+                            stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))));
                 }, token);
         }
 

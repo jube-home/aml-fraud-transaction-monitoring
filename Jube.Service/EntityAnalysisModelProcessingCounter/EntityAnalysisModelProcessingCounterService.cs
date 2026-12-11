@@ -109,7 +109,7 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                      "capped at 'take' rows (max 50000, default 50000). Each row is a roughly one-minute " +
                      "interval's counts for one Entity Analysis Model -- synchronous invocations, Gateway " +
                      "Rule matches, response-elevation triggers and their summed value, activation-watcher " +
-                     "triggers, response times, and pending archive WAL entries. Each of from/to defaults " +
+                     "triggers and response times. Each of from/to defaults " +
                      "independently to the last hour when omitted. Optionally restrict to a case-insensitive " +
                      "substring match on the Model's name. Landlord only: every other caller is refused with a 403 (permission denied). Optionally apply samplePercentage " +
                      "on top of every other filter to draw a random subset instead of the most recent rows -- " +
@@ -118,8 +118,8 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                      "carries the true Total row count (ignoring 'take') and summary Statistics for this " +
                      "DTO's continuous measured columns (ModelInvoke, GatewayMatch, ResponseElevation, " +
                      "ResponseElevationSum, ActivationWatcher, ResponseElevationLimit, " +
-                     "ModelTotalResponseTime, MinResponseTimeMicroseconds, MaxResponseTimeMicroseconds, " +
-                     "ArchiveWalPendingCount) over the full filtered set. Id is always 0 -- a pre-existing " +
+                     "ModelTotalResponseTime, MinResponseTimeMicroseconds, and " +
+                     "MaxResponseTimeMicroseconds) over the full filtered set. Id is always 0 -- a pre-existing " +
                      "gap in the legacy read path, which never selected a row identifier, carried forward " +
                      "unchanged.")]
         [ServiceOperation("EntityAnalysisModelProcessingCounterList", OperationKind.Read, Idempotent = true)]
@@ -181,7 +181,7 @@ namespace Jube.Service.EntityAnalysisModelProcessingCounter
                     r.ResponseElevation.GetValueOrDefault(), r.ResponseElevationSum.GetValueOrDefault(),
                     r.ActivationWatcher.GetValueOrDefault(), r.ResponseElevationLimit.GetValueOrDefault(),
                     r.ModelTotalResponseTime, r.MinResponseTimeMicroseconds, r.MaxResponseTimeMicroseconds,
-                    r.ArchiveWalPendingCount, r.EntityAnalysisModelGuid)).ToList();
+                    r.EntityAnalysisModelGuid)).ToList();
 
                 var total = result.Total;
 

@@ -14,8 +14,14 @@
 import { ref } from 'vue'
 import type { QueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
+import { affectedByCaseChange, isCaseScopedArea } from '../cases/caseKeys'
 import { applyTarget } from './clientVersion'
-import { firstRetryMilliseconds, maximumRetryMilliseconds } from '../watcher/stream'
+import { openSharedStream } from './sharedStream'
+import {
+  firstRetryMilliseconds,
+  maximumRetryMilliseconds,
+  type StreamSource,
+} from '../watcher/stream'
 
 export const eventStreamPath = '/api/ServiceChange/Stream'
 
@@ -29,6 +35,7 @@ export interface ServiceChange {
   operation: ServiceOperation
   at: string | null
   entityId: number | null
+  subjectId: number | null
   version: number | null
   actor: string
   correlationId: string
@@ -52,6 +59,26 @@ export function onServiceChange(listener: ServiceChangeListener): () => void {
   listeners.add(listener)
 
   return () => listeners.delete(listener)
+}
+
+const alsoChanged: Record<string, string[]> = { CaseSupervision: ['Case'] }
+
+const familyPrefixes: [prefix: string, family: string][] = [
+  ['Visualisation', 'visualisation'],
+  ['Graph', 'graph'],
+  ['Preservation', 'preservation'],
+  ['Sanction', 'sanctions'],
+  ['Svirfd', 'svirfd'],
+  ['Exhaustive', 'exhaustive'],
+  ['AdvancedAnalytics', 'analytics'],
+  ['EntityAnalysisModelOverride', 'override'],
+  ['RoleRegistry', 'permissions'],
+  ['PermissionSpecification', 'permissions'],
+  ['Dataset', 'datasets'],
+]
+
+export function familiesOf(area: string): string[] {
+  return familyPrefixes.filter(([prefix]) => area.startsWith(prefix)).map(([, family]) => family)
 }
 
 const operations: ServiceOperation[] = ['created', 'updated', 'deleted']
@@ -87,6 +114,7 @@ export function parseServiceChange(payload: unknown): ServiceChange | undefined 
     operation: operationOf(kind),
     at: typeof at === 'string' ? at : null,
     entityId: field<number>(value, 'entityId') ?? null,
+    subjectId: field<number>(value, 'subjectId') ?? null,
     version: field<number>(value, 'version') ?? null,
     actor: String(field(value, 'actor') ?? ''),
     correlationId: String(field(value, 'correlationId') ?? ''),
@@ -101,16 +129,23 @@ function parse(data: string): unknown {
   }
 }
 
-let source: EventSource | undefined
+let source: StreamSource | undefined
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 let retry = firstRetryMilliseconds
+let running: AppEventHandlers | undefined
 
 export function startAppEvents(handlers: AppEventHandlers): void {
   if (source || typeof EventSource === 'undefined') return
 
+  running = handlers
   eventStreamStatus.value = 'connecting'
 
-  const stream = new EventSource(eventStreamPath, { withCredentials: true })
+  const stream = openSharedStream(eventStreamPath, [
+    'serviceChange',
+    'build',
+    'notification',
+    'revoked',
+  ]) as StreamSource & { onmessage: ((event: MessageEvent<string>) => void) | null }
 
   source = stream
 
@@ -142,7 +177,19 @@ export function startAppEvents(handlers: AppEventHandlers): void {
 
     if (!change) return
 
-    void handlers.client.invalidateQueries({ queryKey: queryKeys.service(change.area) })
+    if (change.subjectId !== null && isCaseScopedArea(change.area)) {
+      void handlers.client.invalidateQueries({
+        predicate: affectedByCaseChange(change.area, change.subjectId),
+      })
+    } else {
+      for (const area of [change.area, ...(alsoChanged[change.area] ?? [])])
+        void handlers.client.invalidateQueries({ queryKey: queryKeys.service(area) })
+    }
+
+    for (const family of familiesOf(change.area))
+      void handlers.client.invalidateQueries({ queryKey: [family] })
+
+    void handlers.client.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() })
 
     for (const listener of listeners) listener(change)
   })
@@ -168,7 +215,18 @@ export function startAppEvents(handlers: AppEventHandlers): void {
   }
 }
 
+export function pauseAppEvents(): () => void {
+  const handlers = running
+
+  stopAppEvents()
+
+  return () => {
+    if (handlers) startAppEvents(handlers)
+  }
+}
+
 export function stopAppEvents(): void {
+  running = undefined
   clearTimeout(retryTimer)
   retry = firstRetryMilliseconds
   source?.close()

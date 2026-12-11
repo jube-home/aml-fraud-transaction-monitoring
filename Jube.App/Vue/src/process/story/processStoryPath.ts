@@ -13,11 +13,16 @@
 
 export type ProcessBranch = 'versions' | 'instances'
 
+export type ProcessSection = 'definitions' | 'search' | 'hours' | 'status' | 'map'
+
+export const processSections: ProcessSection[] = ['definitions', 'search', 'hours', 'status', 'map']
+
 export interface ProcessAddress {
   definitionId: number | undefined
   branch: ProcessBranch | undefined
   versionId: number | undefined
   instanceId: number | undefined
+  section?: ProcessSection | undefined
 }
 
 const branches: ProcessBranch[] = ['versions', 'instances']
@@ -28,7 +33,8 @@ function identifierOf(text: string | undefined): number | undefined {
 }
 
 export function encodeProcessAddress(address: ProcessAddress): string {
-  if (address.definitionId === undefined) return ''
+  if (address.definitionId === undefined)
+    return address.section === undefined ? '' : `section:${address.section}`
 
   const parts = [`definition:${address.definitionId}`]
 
@@ -57,6 +63,12 @@ export function decodeProcessAddress(text: string | undefined): ProcessAddress {
   const parts = text.split(',')
   const [head, id] = (parts[0] ?? '').split(':')
   const definitionId = identifierOf(id)
+
+  if (head === 'section') {
+    const section = processSections.find((candidate) => candidate === id)
+
+    return section === undefined ? empty : { ...empty, section }
+  }
 
   if (head !== 'definition' || definitionId === undefined) return empty
 

@@ -69,4 +69,13 @@
     <data name="FailingStepsInvalid" xml:space="preserve">
     <value>Trop d'étapes en échec, ou un nom d'étape est trop long.</value>
   </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>La version est introuvable.</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>Seul un processus peut être exécuté, pas une table de décision.</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>Le document enregistré ne correspond pas à l’empreinte notée lors de son enregistrement, il n’a donc pas été exécuté.</value>
+  </data>
 </root>

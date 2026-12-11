@@ -14,8 +14,10 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { CheckCheck, Download, Plus } from 'lucide-vue-next'
+import { CheckCheck, Download, Plus, Search } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { ApiError } from '../api/useApi'
 import { directionFor } from '../i18n'
@@ -28,14 +30,18 @@ import {
   buildRows,
   draftOf,
   draftProblems,
+  expiryColumnWidth,
+  layoutOf,
   matches,
   payloadOf,
+  valueColumnMinWidth,
   type Draft,
   type Editing,
   type ValueConfig,
   type ValueRow,
   type ValueState,
 } from '../valueGrid/model'
+import ConfirmDialog from './ConfirmDialog.vue'
 import DataGrid from './DataGrid.vue'
 import FileUpload from './FileUpload.vue'
 import ProblemAlert from './ProblemAlert.vue'
@@ -68,14 +74,35 @@ const statuses = useQuery({
 
 const search = ref('')
 const editing = ref<Editing>(null)
+const gridGeneration = ref(0)
 const draft = ref<Draft>({})
+const pristine = ref<Draft>({})
 const approvalNotes = ref<Record<number, string>>({})
 const returnNotes = ref<Record<number, string>>({})
 const reasons = ref<string[]>([])
 const pendingDelete = ref<ValueRow>()
-const dialog = ref<HTMLDialogElement>()
 
 const unavailable = computed(() => statuses.isError.value)
+
+const discard = useDiscardAsk()
+const draftDirty = computed(
+  () =>
+    editing.value !== null &&
+    Object.entries(draft.value).some(
+      ([field, value]) => value !== (pristine.value as Record<string, unknown>)[field],
+    ),
+)
+const approvalNoted = computed(() =>
+  Object.values(approvalNotes.value).some((note) => note.trim() !== ''),
+)
+const returnNoted = computed(() =>
+  Object.values(returnNotes.value).some((note) => note.trim() !== ''),
+)
+
+useDirtyGuard(
+  computed(() => draftDirty.value || approvalNoted.value || returnNoted.value),
+  () => t('crud.leave'),
+)
 
 const rows = computed<ValueRow[]>(() =>
   buildRows(
@@ -90,6 +117,10 @@ const rows = computed<ValueRow[]>(() =>
 const hasPending = computed(() =>
   (statuses.data.value ?? []).some((status) => status.canApprove && status.pending),
 )
+
+const showCheckerNote = computed(() => layoutOf(statuses.data.value ?? []).checkerNote)
+const showReturnNote = computed(() => layoutOf(statuses.data.value ?? []).returnNote)
+const actionsWidth = computed(() => layoutOf(statuses.data.value ?? []).actionsWidth)
 
 const stateLabels: Record<ValueState, string> = {
   approved: t('valueGrid.state.approved'),
@@ -115,7 +146,7 @@ const columns = computed<GridColumn[]>(() => [
   ...props.config.valueFields.map((field): GridColumn => ({
     field: field.field,
     title: field.title,
-    minWidth: 160,
+    minWidth: valueColumnMinWidth(field.type),
     input: (row) =>
       (row as ValueRow).editing
         ? {
@@ -129,7 +160,7 @@ const columns = computed<GridColumn[]>(() => [
   {
     field: 'deleteExpiryDate',
     title: t('valueGrid.col.expiry'),
-    width: 190,
+    width: expiryColumnWidth,
     mono: true,
     format: (value) => (value ? dateTime(String(value)) : ''),
     input: (row) =>
@@ -153,43 +184,51 @@ const columns = computed<GridColumn[]>(() => [
   },
   { field: 'progress', title: t('valueGrid.col.approvals'), width: 110, mono: true },
   { field: 'maker', title: t('valueGrid.col.madeBy'), width: 130 },
-  {
-    field: 'note',
-    title: t('valueGrid.col.checkerNote'),
-    minWidth: 200,
-    input: (row) => {
-      const value = row as ValueRow
+  ...(showCheckerNote.value
+    ? ([
+        {
+          field: 'note',
+          title: t('valueGrid.col.checkerNote'),
+          minWidth: 200,
+          input: (row) => {
+            const value = row as ValueRow
 
-      return value.pending && value.canApprove && !value.editing
-        ? {
-            placeholder: t('valueGrid.notePlaceholder'),
-            label: t('valueGrid.col.checkerNote'),
-            value: approvalNotes.value[value.id] ?? '',
-          }
-        : null
-    },
-  },
-  {
-    field: 'returnNote',
-    title: t('valueGrid.col.returnNote'),
-    minWidth: 200,
-    input: (row) => {
-      const value = row as ValueRow
+            return value.pending && value.canApprove && !value.editing
+              ? {
+                  placeholder: t('valueGrid.notePlaceholder'),
+                  label: t('valueGrid.col.checkerNote'),
+                  value: approvalNotes.value[value.id] ?? '',
+                }
+              : null
+          },
+        },
+      ] satisfies GridColumn[])
+    : []),
+  ...(showReturnNote.value
+    ? ([
+        {
+          field: 'returnNote',
+          title: t('valueGrid.col.returnNote'),
+          minWidth: 200,
+          input: (row) => {
+            const value = row as ValueRow
 
-      return value.rejected && !value.editing
-        ? {
-            placeholder: t('valueGrid.notePlaceholder'),
-            label: t('valueGrid.col.returnNote'),
-            value: returnNotes.value[value.id] ?? '',
-            prefix: value.returnNote || undefined,
-          }
-        : null
-    },
-  },
+            return value.rejected && !value.editing
+              ? {
+                  placeholder: t('valueGrid.notePlaceholder'),
+                  label: t('valueGrid.col.returnNote'),
+                  value: returnNotes.value[value.id] ?? '',
+                  prefix: value.returnNote || undefined,
+                }
+              : null
+          },
+        },
+      ] satisfies GridColumn[])
+    : []),
   {
     field: '',
     title: t('valueGrid.col.actions'),
-    width: 330,
+    width: actionsWidth.value,
     pinned: true,
     actions: (row) => {
       const value = row as ValueRow
@@ -210,10 +249,10 @@ const columns = computed<GridColumn[]>(() => [
       }[] = []
 
       if (value.pending && value.canApprove) {
-        buttons.push(
+        return [
           { id: 'approve', label: t('valueGrid.approve') },
           { id: 'reject', label: t('valueGrid.reject') },
-        )
+        ]
       }
 
       if (value.rejected) {
@@ -237,13 +276,10 @@ watch(
   () => {
     editing.value = null
     search.value = ''
+    approvalNotes.value = {}
+    returnNotes.value = {}
   },
 )
-
-watch(pendingDelete, (row) => {
-  if (row) dialog.value?.showModal()
-  else dialog.value?.close()
-})
 
 function failure(error: unknown): void {
   if (error instanceof ApiError && error.kind === 'validation') {
@@ -304,6 +340,7 @@ const decide = useMutation({
   },
   onSuccess: async (_result, variables) => {
     reasons.value = []
+    delete approvalNotes.value[variables.row.id]
     toasts.success(
       variables.action === 'Approve' ? t('valueGrid.approved') : t('valueGrid.rejected'),
     )
@@ -322,6 +359,7 @@ const act = useMutation({
     ),
   onSuccess: async (_result, variables) => {
     reasons.value = []
+    delete returnNotes.value[variables.row.id]
     toasts.success(
       variables.action === 'Resubmit' ? t('valueGrid.resubmitted') : t('valueGrid.retracted'),
     )
@@ -341,14 +379,29 @@ const approveAll = useMutation({
   mutationFn: () => valueGridApi.approveAll(props.config, props.parentId),
   onSuccess: async (result) => {
     reasons.value = result.refusals ?? []
+    approvalNotes.value = {}
     await refresh()
   },
   onError: failure,
 })
 
+async function approveEverything(): Promise<void> {
+  if (approvalNoted.value && !(await discard())) return
+
+  approveAll.mutate()
+}
+
+async function cancelEdit(): Promise<void> {
+  if (draftDirty.value && !(await discard())) return
+
+  reasons.value = []
+  editing.value = null
+}
+
 function startEdit(row: ValueRow): void {
   reasons.value = []
   draft.value = draftOf(row, props.config.valueFields)
+  pristine.value = draft.value
   editing.value = { id: row.id }
 }
 
@@ -358,7 +411,9 @@ function startAdd(): void {
     buildRows([], [], false, { id: 'new' }, props.config.valueFields)[0]!,
     props.config.valueFields,
   )
+  pristine.value = draft.value
   editing.value = { id: 'new' }
+  gridGeneration.value += 1
 }
 
 function commit(): void {
@@ -389,10 +444,8 @@ function onAction(event: GridActionEvent): void {
   if (event.id === 'edit') startEdit(row)
   else if (event.id === 'delete') pendingDelete.value = row
   else if (event.id === 'save') commit()
-  else if (event.id === 'cancel') {
-    reasons.value = []
-    editing.value = null
-  } else if (event.id === 'approve' && !sent) decide.mutate({ row, action: 'Approve' })
+  else if (event.id === 'cancel') void cancelEdit()
+  else if (event.id === 'approve' && !sent) decide.mutate({ row, action: 'Approve' })
   else if (event.id === 'reject' && !sent) decide.mutate({ row, action: 'Reject' })
   else if (event.id === 'resubmit' && !sent) act.mutate({ row, action: 'Resubmit' })
   else if (event.id === 'retract' && !sent) act.mutate({ row, action: 'Retract' })
@@ -416,39 +469,7 @@ function confirmDelete(): void {
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col gap-3" data-testid="value-grid">
-    <div class="flex flex-wrap items-end gap-3">
-      <label class="flex flex-col gap-1 text-sm">
-        <span class="label">{{ t('valueGrid.search') }}</span>
-        <input
-          v-model="search"
-          type="search"
-          class="input input-sm w-64"
-          data-testid="value-search"
-        />
-      </label>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :disabled="editing !== null"
-        data-testid="value-add"
-        @click="startAdd"
-      >
-        <Plus aria-hidden="true" class="size-4" />
-        {{ t('valueGrid.add') }}
-      </button>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :disabled="!hasPending || approveAll.isPending.value"
-        data-testid="value-approve-all"
-        @click="approveAll.mutate()"
-      >
-        <CheckCheck aria-hidden="true" class="size-4" />
-        {{ t('valueGrid.approveAll') }}
-      </button>
-    </div>
-
+  <section class="flex min-h-0 min-w-0 flex-1 flex-col gap-3" data-testid="value-grid">
     <div v-if="config.csv" key="csv" class="flex flex-wrap items-end gap-3" data-testid="value-csv">
       <FileUpload
         :label="t('valueGrid.csv.file')"
@@ -467,6 +488,44 @@ function confirmDelete(): void {
       </a>
     </div>
 
+    <div class="flex flex-wrap items-center gap-3" data-testid="value-toolbar">
+      <label class="input input-sm w-full sm:w-64">
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <input
+          v-model="search"
+          type="search"
+          class="grow"
+          :aria-label="t('valueGrid.search')"
+          :placeholder="t('valueGrid.search')"
+          data-testid="value-search"
+        />
+      </label>
+      <span class="ms-auto" :title="hasPending ? undefined : t('valueGrid.nothingToApprove')">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="!hasPending || approveAll.isPending.value"
+          data-testid="value-approve-all"
+          @click="approveEverything"
+        >
+          <CheckCheck aria-hidden="true" class="size-4" />
+          {{ t('valueGrid.approveAll') }}
+        </button>
+      </span>
+      <span :title="editing === null ? undefined : t('valueGrid.addBlocked')">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          :disabled="editing !== null"
+          data-testid="value-add"
+          @click="startAdd"
+        >
+          <Plus aria-hidden="true" class="size-4" />
+          {{ t('crud.new') }}
+        </button>
+      </span>
+    </div>
+
     <p v-if="unavailable" role="status" class="text-sm" data-testid="value-status-unavailable">
       {{ t('valueGrid.statusUnavailable') }}
     </p>
@@ -481,6 +540,7 @@ function confirmDelete(): void {
     </p>
     <DataGrid
       v-else
+      :key="gridGeneration"
       :columns="columns"
       :rows="rows"
       :direction="direction"
@@ -492,37 +552,15 @@ function confirmDelete(): void {
       @input="onInput"
     />
 
-    <dialog
-      ref="dialog"
-      class="modal"
-      data-testid="value-confirm"
-      @close="pendingDelete = undefined"
-    >
-      <div class="modal-box">
-        <h3 class="text-lg font-bold">{{ t('valueGrid.confirmTitle') }}</h3>
-        <p class="py-4">{{ t('valueGrid.confirmBody') }}</p>
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-testid="value-confirm-no"
-            @click="pendingDelete = undefined"
-          >
-            {{ t('valueGrid.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-error"
-            data-testid="value-confirm-yes"
-            @click="confirmDelete"
-          >
-            {{ t('valueGrid.delete') }}
-          </button>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button type="submit">{{ t('valueGrid.cancel') }}</button>
-      </form>
-    </dialog>
+    <ConfirmDialog
+      id="value-delete"
+      :open="pendingDelete !== undefined"
+      :title="t('valueGrid.confirmTitle')"
+      :body="t('valueGrid.confirmBody')"
+      :confirm-label="t('valueGrid.delete')"
+      :cancel-label="t('valueGrid.cancel')"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = undefined"
+    />
   </section>
 </template>

@@ -211,7 +211,7 @@ async function open(page: Page) {
 test.describe('BuilderCoder', () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('writes the code live as the rule is built, and locks the builder once the code is edited', async ({
+  test('writes the code live as the rule is built, and hides the builder once the code is edited', async ({
     page,
   }) => {
     await stub(page)
@@ -233,12 +233,14 @@ test.describe('BuilderCoder', () => {
     await page.keyboard.type('x')
 
     await expect(page.getByTestId('builder-locked')).toBeVisible()
-    await expect(page.getByTestId('builder-pane')).toHaveAttribute('inert', '')
+    await expect(page.getByTestId('builder-pane')).toBeHidden()
 
     await page.getByTestId('builder-reset').click()
+    await expect(page.getByTestId('builder-locked')).toBeVisible()
+    await page.getByTestId('confirm-host-confirm').click()
 
     await expect(page.getByTestId('builder-locked')).toHaveCount(0)
-    await expect(page.getByTestId('builder-pane')).not.toHaveAttribute('inert')
+    await expect(page.getByTestId('builder-pane')).toBeVisible()
     await expect(page.getByTestId('rule-coder')).not.toContainText('x')
     await expect(page.getByTestId('compile-status')).toContainText('Compiled')
   })
@@ -770,12 +772,11 @@ test.describe('BuilderCoder', () => {
     await expect(word('Amount')).toHaveCSS('color', 'rgb(26, 107, 97)')
     await expect(word('Between')).toHaveCSS('color', 'rgb(107, 63, 160)')
     await expect(word('1000')).toHaveCSS('color', 'rgb(138, 75, 8)')
-    await expect(word("' the first three large payments")).toHaveCSS('color', 'rgb(95, 92, 84)')
-    await expect(word("' the first three large payments")).toHaveCSS('font-style', 'italic')
+    await expect(word("' the first three large payments")).toHaveClass(/cm-lintRange-warning/)
     await expect(word('Matched')).toHaveCSS('background-color', 'rgb(230, 239, 242)')
     await expect(word('Exit For')).toHaveCSS('text-decoration-line', 'underline')
     await expect(word('Exit For')).toHaveCSS('text-decoration-style', 'dotted')
-    await expect(coder.locator('.cm-lintRange')).toHaveCount(0)
+    await expect(coder.locator('.cm-lintRange')).toHaveCount(1)
   })
 
   test('marks in the gutter the lines that answer, skip a record or end the scan', async ({
@@ -848,7 +849,7 @@ test.describe('BuilderCoder', () => {
     await page.mouse.move(0, 0)
     await warnings.last().hover()
     await expect(page.locator('.cm-tooltip-lint')).toContainText(
-      'While is not allowed in this kind of rule.',
+      'While is not allowed: the rule already runs once per record; write Exit For to end the scan or Continue For to go on to the next record.',
     )
   })
 
@@ -1026,7 +1027,9 @@ test.describe('BuilderCoder', () => {
     await expect(page.getByTestId('rule-coder').locator('.cm-lintRange-warning')).toHaveCount(1)
     await settleAnimations(page)
 
-    const results = await new AxeBuilder({ page }).analyze()
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="builder-coder"]')
+      .analyze()
 
     expect(results.violations).toEqual([])
   })

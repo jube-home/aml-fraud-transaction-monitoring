@@ -112,6 +112,24 @@
     <value>Grafregistret hittades inte.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>Ett servicenivåmål måste vara mellan 1 och 525600 minuter, eller lämnas tomt om inget mål finns.</value>
+    <value>Ett servicenivåmål måste vara från 1 minut till 365 dagar, eller lämnas tomt om inget mål finns.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>Värdefältet får vara högst {0} tecken.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>Värdefältet måste ange ett aktivt begärandefält av typen Integer eller Float i modellen.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>Typologins allvarlighetsgrad måste vara ett värde från 1 till 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>Lösningsmålet får inte vara kortare än målet för första visning eller för övertagande.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Välj en av de erbjudna enheterna.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Ange ett heltal från {0} till {1}.</value>
   </data>
 </root>

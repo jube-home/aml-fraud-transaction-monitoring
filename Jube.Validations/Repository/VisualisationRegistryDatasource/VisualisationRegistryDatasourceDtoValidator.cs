@@ -26,6 +26,7 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
         private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 256;
         public const int MaxCommandLength = 65536;
+        public const int MaxPlacement = 1000;
         private const int MaxTemplateTextLength = 65536;
         private const int MaxMappingColumnNameLength = 128;
 
@@ -34,9 +35,9 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
             return value;
         }
 
-        private static List<DatasourceMappingEntryDto> Entries(List<DatasourceMappingEntryDto>? mapping)
+        private static List<VisualisationRegistryDatasourceMappingEntryDto> Entries(List<VisualisationRegistryDatasourceMappingEntryDto>? mapping)
         {
-            return (mapping ?? []).Where(e => Maybe(e) is not null).ToList();
+            return [..(mapping ?? []).Where(e => Maybe(e) is not null)];
         }
 
         public VisualisationRegistryDatasourceDtoValidator(
@@ -109,6 +110,16 @@ namespace Jube.Validations.Repository.VisualisationRegistryDatasource
                 .GreaterThanOrEqualTo(0)
                 .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.RowSpanRange])
                 .WithErrorCode("RowSpanRange");
+
+            RuleFor(p => p.ColumnStart)
+                .InclusiveBetween(0, MaxPlacement)
+                .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.ColumnStartRange])
+                .WithErrorCode("ColumnStartRange");
+
+            RuleFor(p => p.RowStart)
+                .InclusiveBetween(0, MaxPlacement)
+                .WithMessage(_ => localiser[VisualisationRegistryDatasourceResources.RowStartRange])
+                .WithErrorCode("RowStartRange");
 
             RuleFor(p => p.DisplayKindId)
                 .Must(m => m == 0 || Enum.IsDefined(typeof(DatasourceDisplayKind), m))

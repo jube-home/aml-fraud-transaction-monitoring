@@ -21,11 +21,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
     public static class SyncEntityAnalysisModelApiUsersExtensions
     {
-        public static async Task<Context> SyncEntityAnalysisModelApiUsersAsync(this Context context)
+        public static async Task<Context> SyncEntityAnalysisModelApiUsersAsync(this Context context,
+            int tenantRegistryId)
         {
             try
             {
-                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
+                foreach (var (key, value) in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Where(w =>
+                             w.Value.Instance.TenantRegistryId == tenantRegistryId))
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 

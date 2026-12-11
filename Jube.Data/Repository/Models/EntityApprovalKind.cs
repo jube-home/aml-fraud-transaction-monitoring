@@ -37,6 +37,8 @@ namespace Jube.Data.Repository.Models
         EntityAnalysisModelGraphRecall = 20,
         EntityAnalysisModelSvirfd = 21,
         EntityAnalysisModelOverride = 22,
-        EntityAnalysisModelActivationRuleOverride = 23
+        EntityAnalysisModelActivationRuleOverride = 23,
+        EntityAnalysisModelHoldDecision = 24,
+        EntityAnalysisModelReleaseHook = 25
     }
 }

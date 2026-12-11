@@ -193,18 +193,17 @@ export function waitingColumns(
       width: 170,
       format: (value) => (value ? String(value) : ''),
     },
-    {
-      field: 'actions',
-      title: t('cases.needsAction.column.actions'),
-      hiddenTitle: t('cases.needsAction.column.actions'),
-      width: 110,
-      pinned: true,
-      actions: () => [
-        {
-          id: 'open',
-          label: models ? t('models.waiting.review') : t('cases.needsAction.open'),
-        },
-      ],
-    },
+    ...(models
+      ? []
+      : [
+          {
+            field: 'actions',
+            title: t('cases.needsAction.column.actions'),
+            hiddenTitle: t('cases.needsAction.column.actions'),
+            width: 110,
+            pinned: true,
+            actions: () => [{ id: 'open', label: t('cases.needsAction.open') }],
+          },
+        ]),
   ]
 }

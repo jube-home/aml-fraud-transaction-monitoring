@@ -28,6 +28,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                     Id = instance.Id,
                     Guid = instance.Guid,
                     Name = instance.Name,
+                    MonitoringThreshold = instance.MonitoringThreshold,
                     Description = instance.Description,
                     Active = instance.Active == 1,
                     EntityAnalysisModelId = instance.EntityAnalysisModelId,
@@ -46,7 +47,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
         public static List<AskJoobyAnalyticsInstanceDto> ToDto(
             IEnumerable<Jube.Data.Poco.AskJoobyAnalyticsInstance>? source)
         {
-            return (source ?? []).Select(p => ToDto(p)).ToList();
+            return [..(source ?? []).Select(p => ToDto(p))];
         }
 
         public static Jube.Data.Poco.AskJoobyAnalyticsInstance ToPoco(AskJoobyAnalyticsInstanceDto dto,
@@ -56,6 +57,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
             {
                 Id = dto.Id,
                 Name = dto.Name!,
+                MonitoringThreshold = dto.MonitoringThreshold,
                 Description = dto.Description,
                 EntityAnalysisModelId = entityAnalysisModelId,
                 Active = (byte)(dto.Active ? 1 : 0),

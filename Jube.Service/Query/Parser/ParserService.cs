@@ -60,16 +60,17 @@ namespace Jube.Service.Query.Parser
 
         public static Task<ParserService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token = default, DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, token);
         }
 
         internal static async Task<ParserService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IServiceChangeBus serviceChangeBus, ILog auditLog,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ParserResources));
 
@@ -156,7 +157,11 @@ namespace Jube.Service.Query.Parser
         {
             if (request.RuleText is { Length: > RuleParse.MaximumRuleTextLength })
             {
-                return new ParseRuleResultDto { Message = "Error" };
+                return new ParseRuleResultDto
+                {
+                    Message = "Error",
+                    ErrorSpans = ParserMapper.ToDto([RuleParse.TooLong()])
+                };
             }
 
             var environment = await new GetRuleParseEnvironmentQuery(dbContext, tenantRegistryId)

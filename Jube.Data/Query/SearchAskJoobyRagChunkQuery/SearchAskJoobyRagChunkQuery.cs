@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using LinqToDB;
 using LinqToDB.Data;
 
 namespace Jube.Data.Query.SearchAskJoobyRagChunkQuery
@@ -34,14 +35,30 @@ namespace Jube.Data.Query.SearchAskJoobyRagChunkQuery
                                                          {OrTsQuery}) DESC) AS "Rank"
                                               FROM "AskJoobyRagChunk"
                                               WHERE to_tsvector('english', "Content") @@ {OrTsQuery}
+                                                AND "Deleted" = 0
                                               LIMIT @candidateLimit
                                           ),
                                           vector_search AS (
                                               SELECT "Id",
-                                                     ROW_NUMBER() OVER (ORDER BY "Embedding" <=> @embeddingText::vector) AS "Rank"
+                                                     ROW_NUMBER() OVER (ORDER BY "Embedding" <=> @embeddingText::halfvec) AS "Rank"
                                               FROM "AskJoobyRagChunk"
                                               WHERE "Embedding" IS NOT NULL
-                                              ORDER BY "Embedding" <=> @embeddingText::vector
+                                                AND "Deleted" = 0
+                                              ORDER BY "Embedding" <=> @embeddingText::halfvec
+                                              LIMIT @candidateLimit
+                                          ),
+                                          domain_rows AS MATERIALIZED (
+                                              SELECT "Id", "Embedding"
+                                              FROM "AskJoobyRagChunk"
+                                              WHERE "RoutingDomainId" = @routingDomainId
+                                                AND "Embedding" IS NOT NULL
+                                                AND "Deleted" = 0
+                                          ),
+                                          domain_search AS (
+                                              SELECT "Id",
+                                                     ROW_NUMBER() OVER (ORDER BY "Embedding" <=> @embeddingText::halfvec) AS "Rank"
+                                              FROM domain_rows
+                                              ORDER BY "Embedding" <=> @embeddingText::halfvec
                                               LIMIT @candidateLimit
                                           ),
                                           fused AS (
@@ -50,13 +67,15 @@ namespace Jube.Data.Query.SearchAskJoobyRagChunkQuery
                                                   SELECT "Id", "Rank" FROM text_search
                                                   UNION ALL
                                                   SELECT "Id", "Rank" FROM vector_search
+                                                  UNION ALL
+                                                  SELECT "Id", "Rank" FROM domain_search
                                               ) combined
                                               GROUP BY "Id"
                                           )
                                           SELECT c."Id", c."Hash", c."ParentHash", c."CategoryId", c."KindId", c."SourceFile",
                                                  c."StartLine", c."EndLine", c."QualifiedName", c."Content", f."Score"
                                           FROM fused f
-                                          JOIN "AskJoobyRagChunk" c ON c."Id" = f."Id"
+                                          JOIN "AskJoobyRagChunk" c ON c."Id" = f."Id" AND c."Deleted" = 0
                                           ORDER BY f."Score" DESC
                                           LIMIT @take
                                           """;
@@ -67,13 +86,14 @@ namespace Jube.Data.Query.SearchAskJoobyRagChunkQuery
                                                    ts_rank(to_tsvector('english', "Content"), {OrTsQuery}) AS "Score"
                                             FROM "AskJoobyRagChunk"
                                             WHERE to_tsvector('english', "Content") @@ {OrTsQuery}
+                                              AND "Deleted" = 0
                                               AND ts_rank(to_tsvector('english', "Content"), {OrTsQuery}) >= @minScore
                                             ORDER BY "Score" DESC
                                             LIMIT @take
                                             """;
 
         public Task<List<SearchAskJoobyRagChunkQueryDto>> ExecuteAsync(string queryText, string embeddingText,
-            int take, double minScore = 0, CancellationToken token = default)
+            int take, double minScore = 0, short? routingDomainId = null, CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(embeddingText))
             {
@@ -88,6 +108,7 @@ namespace Jube.Data.Query.SearchAskJoobyRagChunkQuery
                 new DataParameter("embeddingText", embeddingText),
                 new DataParameter("candidateLimit", CandidateLimit),
                 new DataParameter("rrfK", ReciprocalRankFusionK),
+                new DataParameter("routingDomainId", routingDomainId, DataType.Int16),
                 new DataParameter("take", take));
         }
     }

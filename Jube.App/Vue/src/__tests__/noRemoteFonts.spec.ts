@@ -52,6 +52,6 @@ describe('assets are bundled, never fetched from a remote host', () => {
   it('keeps an inline font family on the chat element so the chat library never injects its Google font link', () => {
     const chat = readFileSync(join(srcDirectory, 'askjooby', 'JoobyChat.vue'), 'utf8')
 
-    expect(chat).toMatch(/<deep-chat[^>]*style="font-family: inherit"/s)
+    expect(chat).toMatch(/<deep-chat[^>]*:style="\{ fontFamily: 'inherit' \}"/s)
   })
 })

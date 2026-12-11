@@ -38,8 +38,6 @@ using Jube.Service.Repository.CaseSuppression;
 using Jube.Service.Repository.CaseSuppression.Models;
 using Jube.Service.Security;
 using Jube.Validations.Repository.CaseSuppression;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -62,7 +60,6 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly string reportConnectionString;
-        private readonly CaseSuppressionRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
@@ -82,9 +79,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             this.strings = strings;
 
             caseRepository = new CaseRepository(dbContext, userName);
-            repository = new CaseSuppressionRepository(dbContext, userName);
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.ConnectionString
+                                     ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
                                      ?? throw new InvalidOperationException("No report or primary connection string is available.");
             archiveKeys = new ArchiveKeyFieldResolver(dbContext,
                 ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment));
@@ -146,8 +142,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 var caseKey = scope.Case.CaseKey ?? string.Empty;
                 var enabled = scope.EnabledKeys.Contains(caseKey, StringComparer.Ordinal);
 
-                var keys = new List<CaseSuppressionKeyDto>
-                {
+                List<CaseSuppressionKeyDto> keys =
+                [
                     new()
                     {
                         Name = caseKey,
@@ -155,10 +151,10 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                         Enabled = enabled,
                         Reason = enabled ? null : nameof(CaseSuppressionResources.KeyNotOverrideEnabled)
                     }
-                };
+                ];
 
                 keys.AddRange(scope.EnabledKeys.Where(k => !string.Equals(k, caseKey, StringComparison.Ordinal))
-                    .Where(k => scope.Fields.Any(f => f.IsArchiveKey && string.Equals(f.Name, k, StringComparison.Ordinal)))
+                    .Where(k => scope.Fields.Any(f => f.IsArchiveKey && f.Matches(k)))
                     .Select(k => new CaseSuppressionKeyDto { Name = k, Enabled = true }));
 
                 op.Rows(keys.Count);
@@ -324,7 +320,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     .ExecuteAsync(pairs, token).ConfigureAwait(false);
 
                 var origins = await new GetCaseSuppressionOriginsQuery(dbContext)
-                    .ExecuteAsync(rows.Select(r => r.Id).Distinct().ToList(), token)
+                    .ExecuteAsync([..rows.Select(r => r.Id).Distinct()], token)
                     .ConfigureAwait(false);
 
                 var result = rows.Select(r => new CaseSuppressionInForceDto
@@ -393,7 +389,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     targets.Add(string.IsNullOrWhiteSpace(target.RuleName) ? name : $"{name} / {target.RuleName}");
                 }
 
-                var kinds = (model.Targets).Select(t => t.OverrideKindId).ToList();
+                var kinds = model.Targets.Select(t => t.OverrideKindId).ToList();
 
                 var draft = CaseSuppressionReasonBuilder.Build(new CaseSuppressionReasonFacts(
                     scope.Case.Id, scope.Case.CaseKey, scope.Case.CaseKeyValue, model.OverrideKey, value, targets,
@@ -451,10 +447,10 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 .ExecuteAsync(modelId.Value, token).ConfigureAwait(false)).Select(k => k.Name).ToList();
 
             var fields = await archiveKeys.FieldsAsync(modelId.Value, token).ConfigureAwait(false);
-            var requested = new List<JournalLane>
-            {
+            List<JournalLane> requested =
+            [
                 new(existing.CaseKey ?? string.Empty, existing.CaseKeyValue ?? string.Empty)
-            };
+            ];
 
             requested.AddRange(lanes ?? []);
 
@@ -483,7 +479,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 throw new RefusedException(strings[CaseSuppressionResources.KeyNotOverrideEnabled]);
             }
 
-            if (!(scope.Fields.FirstOrDefault(f => string.Equals(f.Name, key, StringComparison.Ordinal))
+            if (!(scope.Fields.FirstOrDefault(f => f.Matches(key))
                     ?.IsArchiveKey ?? false))
             {
                 throw new RefusedException(strings[CaseSuppressionResources.KeyNotArchiveKey]);
@@ -492,13 +488,13 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
         private static ArchiveKeyField Field(CaseSuppressionScope scope, string key)
         {
-            return scope.Fields.First(f => string.Equals(f.Name, key, StringComparison.Ordinal));
+            return scope.Fields.First(f => f.Matches(key));
         }
 
         private static ArchiveKeyField? CaseKeyField(CaseSuppressionScope scope)
         {
             return scope.Fields.FirstOrDefault(f => f.IsArchiveKey
-                                                    && string.Equals(f.Name, scope.Case.CaseKey, StringComparison.Ordinal));
+                                                    && f.Matches(scope.Case.CaseKey));
         }
 
         public string ResolveValue(CaseSuppressionScope scope, string key, string? value)
@@ -514,20 +510,14 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal]);
                 }
 
-                if (caseValue.Length > CaseSuppressionRequestDtoValidator.MaxValueLength)
-                {
-                    throw new RefusedException(strings[CaseSuppressionResources.CaseKeyValueTooLong]);
-                }
-
-                return caseValue;
+                return caseValue.Length > CaseSuppressionRequestDtoValidator.MaxValueLength
+                    ? throw new RefusedException(strings[CaseSuppressionResources.CaseKeyValueTooLong])
+                    : caseValue;
             }
 
-            if (string.IsNullOrEmpty(value))
-            {
-                throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal]);
-            }
-
-            return value;
+            return string.IsNullOrEmpty(value)
+                ? throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal])
+                : value;
         }
 
         public async Task<CaseSuppressionCountsDto> CountsAsync(CaseSuppressionScope scope, string key, string value,
@@ -587,12 +577,9 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 }
             }
 
-            if (archiveIds.Any(id => !found.ContainsKey(id)))
-            {
-                throw new RefusedException(strings[CaseSuppressionResources.EvidenceNotInScope]);
-            }
-
-            return archiveIds.Select(id => found[id]).ToList();
+            return archiveIds.Any(id => !found.ContainsKey(id))
+                ? throw new RefusedException(strings[CaseSuppressionResources.EvidenceNotInScope])
+                : [..archiveIds.Select(id => found[id])];
         }
 
         private async Task<List<CaseSuppressionValueDto>> ValuesForAsync(CaseSuppressionScope scope, string key,
@@ -632,8 +619,11 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 }
             }
 
-            return merged.Values.OrderByDescending(v => v.Count).ThenByDescending(v => v.LastSeenDate)
-                .ThenBy(v => v.Value, StringComparer.Ordinal).Take(GetCaseSuppressionValuesQuery.ValueCap).ToList();
+            return
+            [
+                ..merged.Values.OrderByDescending(v => v.Count).ThenByDescending(v => v.LastSeenDate)
+                    .ThenBy(v => v.Value, StringComparer.Ordinal).Take(GetCaseSuppressionValuesQuery.ValueCap)
+            ];
         }
 
         private Task<List<GetCaseKeyJournalRowsQueryDto>> RowsAsync(CaseSuppressionScope scope,
@@ -646,6 +636,9 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             {
                 throw new RefusedException(strings[CaseSuppressionResources.KeyValueInvalid]);
             }
+
+            return new GetCaseKeyJournalRowsQuery(reportConnectionString, log).ExecuteAsync(scope.ModelId, userName,
+                lane.Predicate, earliest, DateTime.UtcNow.AddYears(1), 0, 0, limit, Filter, token);
 
             string Filter(List<object> tokens)
             {
@@ -666,9 +659,6 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
                 return $"{predicate} and a.\"Id\" in ({string.Join(", ", placeholders)})";
             }
-
-            return new GetCaseKeyJournalRowsQuery(reportConnectionString, log).ExecuteAsync(scope.ModelId, userName,
-                lane.Predicate, earliest, DateTime.UtcNow.AddYears(1), 0, 0, limit, token, Filter);
         }
 
         private static JObject ParseJson(string? json)

@@ -20,12 +20,14 @@ secrets:
     CASE_SIMILARITY_HASHING_KEY: ""
     PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY: ""
     PATRONI_ETCD3_PASSWORD: ""
+    RESP_ORCHESTRATOR_ETCD_PASSWORD: ""
 postgres:
   host: postgres
   port: 5432
   replicaHost: ""
   replicaPort: 5432
   database: postgres
+  searchPath: "jube,public"
   appUser: jube_app
   reportingUser: jube_reporting
   migrationUser: jube_migration
@@ -34,10 +36,26 @@ postgres:
 resp:
   connectionString: "resp:6379,password=[@RESP_PASSWORD@],abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60"
 publicUrl: "https://CHANGE-ME.example.com"
+allowedHosts: [ ]
 passwordAsymmetricEncryptionPublicKey: CHANGE-ME-the-public-key-printed-by-secrets-init.sh
 askJooby:
   enabled: false
+respOrchestrator:
+  enabled: false
+  etcdUsername: jube-resp-orchestrator
 rServerUrl: "http://jube-r:8080"
+uploadScan:
+  scanner:
+    enabled: false
+    image: "clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56"
+    maxBytes: "134217728"
+    freshclam: true
+    existingClaim: ""
+    resources:
+      requests:
+        memory: 3Gi
+      limits:
+        memory: 4Gi
 env:
   common:
     RespBacklogFailFast: "True"
@@ -58,6 +76,7 @@ env:
     Landlord: "False"
     EnableReprocessing: "False"
     EnableSanctionLoader: "False"
+    EnableRagCorpusSync: "False"
     CachePruneServer: "False"
     EnableTtlCounter: "False"
     EnableSearchKeyCache: "False"
@@ -85,6 +104,7 @@ env:
     Landlord: "True"
     EnableReprocessing: "False"
     EnableSanctionLoader: "False"
+    EnableRagCorpusSync: "False"
     CachePruneServer: "False"
     EnableTtlCounter: "False"
     EnableSearchKeyCache: "False"
@@ -110,6 +130,7 @@ env:
     EnableExhaustiveTraining: "True"
     EnableReprocessing: "True"
     EnableSanctionLoader: "True"
+    EnableRagCorpusSync: "True"
     CachePruneServer: "True"
     EnableTtlCounter: "True"
     EnableSearchKeyCache: "True"
@@ -146,7 +167,8 @@ ingress:
   className: ""
   host: jube.example.com
   tls: [ ]
-  annotations: { }
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
 r:
   enabled: true
   image: "jube.r:latest"

@@ -13,59 +13,15 @@
 
 namespace Jube.Data.Query.ApproveEntireModelQuery
 {
-    using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using EntityApproval;
     using LinqToDB.Data;
     using Repository.Models;
 
     public class ApproveEntireModelQuery(DbContext dbContext)
     {
-        private static readonly Dictionary<string, EntityApprovalKind> byModelId = new()
-        {
-            { "EntityAnalysisModelRequestXpath", EntityApprovalKind.EntityAnalysisModelRequestXPath },
-            { "EntityAnalysisModelInlineScript", EntityApprovalKind.EntityAnalysisModelInlineScript },
-            { "EntityAnalysisModelInlineFunction", EntityApprovalKind.EntityAnalysisModelInlineFunction },
-            { "EntityAnalysisModelGatewayRule", EntityApprovalKind.EntityAnalysisModelGatewayRule },
-            { "EntityAnalysisModelSanction", EntityApprovalKind.EntityAnalysisModelSanction },
-            { "EntityAnalysisModelAbstractionRule", EntityApprovalKind.EntityAnalysisModelAbstractionRule },
-            {
-                "EntityAnalysisModelAbstractionCalculation",
-                EntityApprovalKind.EntityAnalysisModelAbstractionCalculation
-            },
-            { "EntityAnalysisModelTtlCounter", EntityApprovalKind.EntityAnalysisModelTtlCounter },
-            { "EntityAnalysisModelHttpAdaptation", EntityApprovalKind.EntityAnalysisModelHttpAdaptation },
-            { "EntityAnalysisModelGraphRecall", EntityApprovalKind.EntityAnalysisModelGraphRecall },
-            { "EntityAnalysisModelSvirfd", EntityApprovalKind.EntityAnalysisModelSvirfd },
-            { "ExhaustiveSearchInstance", EntityApprovalKind.ExhaustiveSearchInstance },
-            { "EntityAnalysisModelActivationRule", EntityApprovalKind.EntityAnalysisModelActivationRule },
-            { "EntityAnalysisModelTag", EntityApprovalKind.EntityAnalysisModelTag },
-            { "EntityAnalysisModelResponseElevationRange", EntityApprovalKind.EntityAnalysisModelResponseElevationRange },
-            { "AskJoobyAnalyticsInstance", EntityApprovalKind.AskJoobyAnalyticsInstance }
-        };
-
-        private static readonly Dictionary<string, EntityApprovalKind> byModelGuid = new()
-        {
-            { "EntityAnalysisModelList", EntityApprovalKind.EntityAnalysisModelList },
-            { "EntityAnalysisModelDictionary", EntityApprovalKind.EntityAnalysisModelDictionary }
-        };
-
-        private static readonly Dictionary<string, (string Parent, string ParentId, EntityApprovalKind Kind)>
-            byParent = new()
-            {
-                {
-                    "EntityAnalysisModelListValue",
-                    ("EntityAnalysisModelList", "EntityAnalysisModelListId",
-                        EntityApprovalKind.EntityAnalysisModelListValue)
-                },
-                {
-                    "EntityAnalysisModelDictionaryKvp",
-                    ("EntityAnalysisModelDictionary", "EntityAnalysisModelDictionaryId",
-                        EntityApprovalKind.EntityAnalysisModelDictionaryKvp)
-                }
-            };
-
         public async Task<int> ExecuteAsync(int entityAnalysisModelId, string approvedBy,
             CancellationToken token = default)
         {
@@ -86,7 +42,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                          and a."CreatedUser" = @approvedBy and a."Deleted" = 0);
                                                  """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
 
-            foreach (var (table, kind) in byModelId)
+            foreach (var (table, kind) in EntityApprovalKindTables.ByModelId)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
@@ -108,7 +64,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
-            foreach (var (table, kind) in byModelGuid)
+            foreach (var (table, kind) in EntityApprovalKindTables.ByModelGuid)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",
@@ -130,7 +86,7 @@ namespace Jube.Data.Query.ApproveEntireModelQuery
                                                   """, entityAnalysisModelId, approvedBy, token).ConfigureAwait(false);
             }
 
-            foreach (var (table, parent) in byParent)
+            foreach (var (table, parent) in EntityApprovalKindTables.ByParent)
             {
                 stamped += await ExecuteSqlAsync($"""
                                                   insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId",

@@ -24,8 +24,8 @@ namespace Jube.Dto.Repository.UserPreference
     [MessagePackObject]
     public class UserPreferenceDto
     {
-        [Description("The name of the setting. Read-only: it is taken from the address, and only hotkeySlots and " +
-                     "paletteRecents are accepted.")]
+        [Description("The name of the setting. Read-only: it is taken from the address, and only collapsedCards, " +
+                     "hotkeySlots and paletteRecents are accepted.")]
         [Key(0)]
         public string Key { get; set; } = string.Empty;
 

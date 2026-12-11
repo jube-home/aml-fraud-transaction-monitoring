@@ -12,7 +12,9 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cryptography;
@@ -28,6 +30,7 @@ using Jube.Service.Repository.PreservationSnapshot;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using log4net;
 using MessagePack;
 using Microsoft.Extensions.Localization;
@@ -122,6 +125,44 @@ namespace Jube.Test.Preservation
             return new PreservationTenant(tenantId, userName, roleName, roleGuid);
         }
 
+        public async Task<string> AddUserAsync(PreservationTenant tenant, string label, Guid roleGuid)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+            var userName = $"{DatabaseFixture.Prefix}Pa{label}U{Guid.NewGuid().ToString("N")[..8]}";
+
+            await dbContext.InsertAsync(new UserRegistry
+            {
+                Guid = Guid.NewGuid(),
+                RoleRegistryGuid = roleGuid,
+                Name = userName,
+                Email = $"{userName}@example.invalid",
+                Password = "not-used-by-permission-checks",
+                Active = 1,
+                PasswordLocked = 0,
+                Deleted = 0,
+                Version = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            await dbContext.InsertAsync(new UserInTenant { User = userName, TenantRegistryId = tenant.Id });
+
+            return userName;
+        }
+
+        public async Task<List<string>> UsersOnRoleAsync(PreservationTenant tenant, string roleName)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+
+            var roleGuids = await dbContext.RoleRegistry
+                .Where(w => w.TenantRegistryId == tenant.Id && w.Name == roleName && (w.Deleted ?? 0) == 0)
+                .Select(s => s.Guid).ToListAsync();
+
+            return await dbContext.UserRegistry
+                .Where(w => roleGuids.Contains(w.RoleRegistryGuid) && (w.Deleted ?? 0) == 0)
+                .Select(s => s.Name!).ToListAsync();
+        }
+
         public async Task<int> CreateModelAsync(PreservationTenant tenant, string tag)
         {
             await using var dbContext = Fixture.GetDbContext();
@@ -141,14 +182,20 @@ namespace Jube.Test.Preservation
         }
 
         public static ImportExportOptionsDto ExportOptionsFor(bool exhaustive = false, bool advancedAnalytics = true,
-            bool roles = false)
+            bool roles = false, bool trainingDetail = false, bool uploadContent = false, bool datasetRows = false)
         {
             return new ImportExportOptionsDto
             {
                 Password = Password,
                 Exhaustive = exhaustive,
+                Lists = false,
+                Dictionaries = false,
+                Visualisations = false,
                 AdvancedAnalytics = advancedAnalytics,
-                Roles = roles
+                Roles = roles,
+                ExhaustiveTrainingDetail = trainingDetail,
+                DatasetUploadContent = uploadContent,
+                ExhaustiveDatasetRows = datasetRows
             };
         }
 
@@ -161,8 +208,9 @@ namespace Jube.Test.Preservation
         }
 
         public async Task<PreservationImportResultDto> ImportAsync(PreservationTenant tenant, byte[] bytes,
-            CancellationToken token = default, IServiceChangeBus? bus = null,
-            bool skipInvalidProcessDefinitions = false, ILog? auditLog = null)
+            IServiceChangeBus? bus = null,
+            bool skipInvalidProcessDefinitions = false, ILog? auditLog = null,
+            CancellationToken token = default)
         {
             await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName, bus, auditLog);

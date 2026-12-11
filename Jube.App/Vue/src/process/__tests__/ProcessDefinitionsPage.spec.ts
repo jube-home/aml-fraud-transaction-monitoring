@@ -20,12 +20,15 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessDefinitionsPage from '../ProcessDefinitionsPage.vue'
+import { useConfirmStore } from '../../stores/confirm'
 
 const me = vi.fn()
 const push = vi.fn()
-let query: Record<string, string> = {}
+let query: Record<string, string> = { path: 'section:definitions' }
 
 vi.mock('vue-router', () => ({
+  onBeforeRouteLeave: () => undefined,
+  onBeforeRouteUpdate: () => undefined,
   useRoute: () => ({ query: query }),
   useRouter: () => ({ push, replace: vi.fn() }),
   RouterLink: defineComponent({
@@ -73,7 +76,7 @@ let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
 
 afterEach(() => {
-  query = {}
+  query = { path: 'section:definitions' }
   harness?.unmount()
   harness = undefined
   api?.restore()
@@ -175,6 +178,32 @@ describe('ProcessDefinitionsPage', () => {
     expect(harness.byTestId('process-upload')).toBeNull()
   })
 
+  it('has a type column in the definitions grid', async () => {
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
+    api = stubApi(
+      routes([
+        [
+          'GET',
+          /\/api\/ProcessDefinition$/,
+          () => ({
+            status: 200,
+            body: [
+              { ...definition, processTypeId: 2 },
+              { ...definition, id: 8, definitionKey: 'older', processTypeId: null },
+            ],
+          }),
+        ],
+      ]),
+    )
+    harness = await mountWith(ProcessDefinitionsPage, {})
+
+    const types = [...harness.root.querySelectorAll('[data-field="processTypeId"]')].map((cell) =>
+      cell.textContent?.trim(),
+    )
+
+    expect(types).toEqual(['2', ''])
+  })
+
   it('shows the upload form to an author and the guard findings when a document is refused', async () => {
     me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
@@ -215,9 +244,52 @@ describe('ProcessDefinitionsPage', () => {
 
     const upload = api.calls.find((c) => c.path.endsWith('/Upload'))
 
-    expect(upload?.body).toEqual({ kind: 1, name: 'Review', content: '<bpmn:definitions/>' })
+    expect(upload?.body).toEqual({
+      kind: 1,
+      name: 'Review',
+      content: '<bpmn:definitions/>',
+      processTypeId: null,
+    })
     expect(harness.byTestId('process-findings')?.textContent).toContain('ExpressionNotAllowed')
     expect(harness.byTestId('process-findings')?.textContent).toContain('3:9')
+  })
+
+  it('does not send a document that holds a template marker and says why', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    api = stubApi(
+      routes([
+        [
+          'POST',
+          /\/api\/ProcessDefinition\/Upload$/,
+          () => ({
+            status: 200,
+            body: {
+              accepted: false,
+              version: null,
+              findings: [
+                {
+                  code: 'ExpressionNotAllowed',
+                  message: 'Not permitted here.',
+                  line: 3,
+                  column: 9,
+                },
+              ],
+            },
+          }),
+        ],
+      ]),
+    )
+    harness = await mountWith(ProcessDefinitionsPage, {})
+
+    expect(harness.byTestId('process-upload')).toBeNull()
+
+    await click_('process-upload-toggle')
+    await type('process-upload-name', 'Review')
+    await type('process-upload-content', '<bpmn:definitions>${x}</bpmn:definitions>')
+
+    expect(harness.byTestId('process-upload-delimiter')).not.toBeNull()
+    expect(harness.byTestId('process-upload-submit')?.hasAttribute('disabled')).toBe(true)
+    expect(api!.calls.some((call) => call.method === 'POST')).toBe(false)
   })
 
   it('does not offer a person approval of a version they uploaded or submitted', async () => {
@@ -305,7 +377,7 @@ describe('ProcessDefinitionsPage', () => {
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
-    await click_('process-open-11')
+    await click_('process-open-1')
 
     expect(harness.byTestId('process-viewer')?.textContent).toContain('jube.step.demo')
     expect(harness.byTestId('preview-stub')).not.toBeNull()
@@ -323,7 +395,7 @@ describe('ProcessDefinitionsPage', () => {
     harness.unmount()
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
-    await click_('process-open-11')
+    await click_('process-open-1')
 
     expect(harness.byTestId('preview-stub')).toBeNull()
   })
@@ -352,7 +424,7 @@ describe('ProcessDefinitionsPage', () => {
     try {
       harness = await mountWith(ProcessDefinitionsPage, {})
       await openVersions()
-      await click_('process-open-11')
+      await click_('process-open-1')
       await click_('process-viewer-download')
       await vi.waitFor(() => expect(saved).toHaveLength(1))
 
@@ -386,7 +458,7 @@ describe('ProcessDefinitionsPage', () => {
     ])
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
-    await click_('process-open-11')
+    await click_('process-open-1')
 
     expect(harness.byTestId('process-viewer-download')?.textContent).toContain('Download DMN')
     expect(harness.byTestId('process-version-editor')).toBeNull()
@@ -417,5 +489,39 @@ describe('ProcessDefinitionsPage', () => {
     await openVersions()
 
     expect(harness.byTestId('process-properties')?.getAttribute('data-version')).toBeNull()
+  })
+})
+
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+
+  return event.defaultPrevented
+}
+
+describe('ProcessDefinitionsPage unsaved input', () => {
+  it('asks before a definition is opened over a pasted upload', async () => {
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    api = stubApi(routes())
+    harness = await mountWith(ProcessDefinitionsPage, {})
+    await click_('process-upload-toggle')
+    await type('process-upload-content', '<bpmn:definitions/>')
+
+    expect(unloadBlocked()).toBe(true)
+
+    const confirm = useConfirmStore(harness.pinia)
+
+    await click_('process-open-7')
+    confirm.answer(false)
+    await harness.settle()
+
+    expect(harness.byTestId('process-upload-content')).not.toBeNull()
+
+    await click_('process-open-7')
+    confirm.answer(true)
+    await harness.settle()
+
+    expect(harness.byTestId('process-detail')).not.toBeNull()
+    expect(unloadBlocked()).toBe(false)
   })
 })

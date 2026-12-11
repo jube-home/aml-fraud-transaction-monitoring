@@ -87,7 +87,10 @@ namespace Jube.Test.Exhaustive
 
         private static BackgroundContext RecallContext(ExhaustiveSearchInstance model)
         {
-            var manager = new Manager(new BackgroundContext());
+            var manager = new Manager(new BackgroundContext
+            {
+                Services = { RespMessageQueueConnection = TestRespMessageQueues.Connection }
+            });
             var entityModel = new EntityAnalysisModel();
             entityModel.Snapshot.ExhaustiveModels.Add(model);
             manager.Context.EntityAnalysisModels.ActiveEntityAnalysisModels.TryAdd(1, entityModel);

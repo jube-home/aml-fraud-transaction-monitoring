@@ -33,7 +33,7 @@ namespace Jube.Service.Process.Tools
     public sealed class ToolStepExecutor(
         Func<DbContext> contextFactory,
         IServiceProvider services,
-        string? connectionString,
+        ConnectionStringSource? connectionString,
         ILog log,
         IReadOnlyCollection<IStepExecutor>? natives = null,
         ProcessToolRegistry? registry = null) : IStepExecutor
@@ -47,7 +47,7 @@ namespace Jube.Service.Process.Tools
 
         public static string DefaultResultVariable(string activityId)
         {
-            return ProcessStepWorker.Prefix(activityId, "result");
+            return ProcessVariableNames.Prefix(activityId, "result");
         }
 
         public bool Handles(string topic)
@@ -75,7 +75,9 @@ namespace Jube.Service.Process.Tools
                     $"{context.Task.TopicName} is not a tool a process may call.");
             }
 
-            if (entry.NativeTopic is null || entry.NativeTopic.StartsWith(ProcessTopicCatalogue.NotifyPrefix, StringComparison.Ordinal))
+            if (entry.NativeTopic is null
+                || entry.NativeTopic.StartsWith(ProcessTopicCatalogue.NotifyPrefix, StringComparison.Ordinal)
+                || entry.NativeTopic.StartsWith(ProcessTopicCatalogue.LlmPrefix, StringComparison.Ordinal))
             {
                 context = context with
                 {
@@ -135,8 +137,8 @@ namespace Jube.Service.Process.Tools
         {
             await using var dbContext = contextFactory();
 
-            var binding = new ServiceAgentBindingContext(dbContext, context.Identity.UserName, services, token,
-                false, connectionString, 4, null, MaximumResultCharacters, context.TenantRegistryId);
+            var binding = new ServiceAgentBindingContext(dbContext, context.Identity.UserName, services,
+                false, token, connectionString, 4, null, MaximumResultCharacters, context.TenantRegistryId);
 
             var bound = PageAgentToolBinder.Bind(binding, [entry.Name], log);
 

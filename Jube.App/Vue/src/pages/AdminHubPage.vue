@@ -12,21 +12,60 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import HubDeck from '../components/HubDeck.vue'
+import HubSection from '../components/HubSection.vue'
 import HubTile from '../components/HubTile.vue'
+import StorySpine from '../components/StorySpine.vue'
+import { joinHubPath, splitHubPath, type HubStory } from '../composables/hubStoryKey'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { useStoryPath } from '../composables/useStoryPath'
 import { adminCardKinds, adminHubs } from '../layout/adminHubs'
 import { visibleCards } from '../layout/menu'
+import type { Beat } from '../story/model'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
+const childDirty = useDirtyScope()
+const discard = useDiscardAsk()
+const { start, generation, remember } = useStoryPath()
+
+const pages: Record<string, Component> = {
+  preservation: defineAsyncComponent(() => import('./AdminPreservationPage.vue')),
+  erasure: defineAsyncComponent(() => import('../erasure/ErasurePage.vue')),
+  entityRisk: defineAsyncComponent(() => import('../entityRisk/EntityRiskPage.vue')),
+  queue: defineAsyncComponent(() => import('../queue/QueuePage.vue')),
+  sanctionsLoader: defineAsyncComponent(() => import('./AdminSanctionsLoaderPage.vue')),
+  platformHold: defineAsyncComponent(() => import('../platformHold/PlatformHoldPage.vue')),
+  telemetry: defineAsyncComponent(() => import('./AdminTelemetryPage.vue')),
+}
+
+const stories: Record<string, Component> = {
+  tenants: defineAsyncComponent(() => import('./AdminTenantsPage.vue')),
+  security: defineAsyncComponent(() => import('./AdminSecurityPage.vue')),
+  environmentSettings: defineAsyncComponent(
+    () => import('../environmentSettings/EnvironmentSettingsPage.vue'),
+  ),
+  firstResponder: defineAsyncComponent(() => import('../firstResponder/FirstResponderPage.vue')),
+  askJoobyModelBenchmark: defineAsyncComponent(
+    () => import('../askJoobyBenchmark/ModelBenchmarkPage.vue'),
+  ),
+  performance: defineAsyncComponent(() => import('./AdminPerformancePage.vue')),
+  graphs: defineAsyncComponent(() => import('./AdminGraphsPage.vue')),
+  replay: defineAsyncComponent(() => import('../replay/ReplayPage.vue')),
+  askJoobySettings: defineAsyncComponent(() => import('../askjooby/AskJoobySettingsPage.vue')),
+  askJoobyConversations: defineAsyncComponent(
+    () => import('../askjooby/ConversationSearchPage.vue'),
+  ),
+}
 
 const hub = computed(() => adminHubs.find((candidate) => candidate.key === route.meta.hub))
 const cards = computed(() => (hub.value ? visibleCards(hub.value, me.data.value) : []))
@@ -36,18 +75,80 @@ const groups = computed(() =>
     .filter((group) => group.cards.length > 0),
 )
 
-function open(routeName: string): void {
+const ordered = computed(() => groups.value.flatMap((group) => group.cards))
+
+const headed = computed(() => cards.value.length > 5 && groups.value.length > 1)
+
+function known(key: string | undefined): string | undefined {
+  return key !== undefined && (key in pages || key in stories) ? key : undefined
+}
+
+const section = ref<string | undefined>(known(splitHubPath(start.value).section))
+const inner = computed(
+  () => splitHubPath(typeof route.query.path === 'string' ? route.query.path : undefined).inner,
+)
+
+watch(generation, () => {
+  section.value = known(splitHubPath(start.value).section)
+})
+
+const card = computed(() => hub.value?.cards.find((candidate) => candidate.key === section.value))
+const story = computed(() => (card.value ? stories[card.value.key] : undefined))
+const page = computed(() => (card.value ? pages[card.value.key] : undefined))
+
+const entry = computed<Beat>(() => ({
+  id: 'hub',
+  title: hub.value ? t(hub.value.labelKey) : '',
+  facts: [],
+}))
+
+const beats = computed<Beat[]>(() =>
+  card.value
+    ? [entry.value, { id: `section:${card.value.key}`, title: t(card.value.labelKey), facts: [] }]
+    : [entry.value],
+)
+
+function toTiles(): void {
+  section.value = undefined
+  remember('')
+}
+
+async function leave(): Promise<void> {
+  if (childDirty.value && !(await discard())) return
+
+  toTiles()
+}
+
+const hosted: HubStory = {
+  lead: () => [entry.value],
+  reopen: (index) => {
+    if (index === 0) void leave()
+  },
+  inner: () => inner.value,
+  write: (text) => {
+    if (section.value !== undefined) remember(joinHubPath(section.value, text))
+  },
+}
+
+function open(key: string, routeName: string): void {
+  if (known(key) !== undefined) {
+    section.value = key
+    remember(joinHubPath(key, undefined))
+
+    return
+  }
+
   void router.push({ name: routeName })
+}
+
+function reopen(index: number): void {
+  if (index === 0) void leave()
 }
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminHub-page">
-    <h1 v-if="hub" class="flex items-center gap-2 text-lg font-semibold">
-      <component :is="hub.icon" class="size-5" aria-hidden="true" />
-      {{ t(hub.labelKey) }}
-    </h1>
-    <p v-if="hub" class="text-sm text-secondary">{{ t(hub.hintKey) }}</p>
+    <h1 v-if="hub && !card" class="sr-only">{{ t(hub.labelKey) }}</h1>
 
     <div
       v-if="me.isPending.value"
@@ -62,7 +163,7 @@ function open(routeName: string): void {
     </div>
 
     <div
-      v-else-if="cards.length === 0"
+      v-else-if="cards.length === 0 && !card"
       key="denied"
       role="alert"
       class="alert alert-error"
@@ -72,30 +173,60 @@ function open(routeName: string): void {
       <span>{{ t('adminHub.denied') }}</span>
     </div>
 
-    <HubDeck v-else key="deck">
-      <div class="flex flex-col gap-4">
-        <section
-          v-for="group in groups"
-          :key="group.kind"
-          :aria-labelledby="`adminHub-kind-${group.kind}`"
-          :data-testid="`adminHub-group-${group.kind}`"
-        >
-          <h2 :id="`adminHub-kind-${group.kind}`" class="mb-2 text-sm font-semibold text-secondary">
-            {{ t(`adminHub.kinds.${group.kind}`) }}
-          </h2>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2">
+    <HubSection v-else-if="card && story" :key="card.key" :story="hosted">
+      <component :is="story" />
+    </HubSection>
+
+    <StorySpine v-else :key="generation" :beats="beats" @reopen="reopen">
+      <template #default>
+        <component :is="page" v-if="card && page" />
+
+        <HubDeck v-else key="deck">
+          <div
+            v-if="!headed"
+            class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+            data-testid="adminHub-tiles"
+          >
             <HubTile
-              v-for="card in group.cards"
-              :key="card.key"
-              :id="card.key"
-              :label="t(card.labelKey)"
-              :meta="t(card.hintKey)"
-              :icon="card.icon"
-              @open="open(card.routeName)"
+              v-for="item in ordered"
+              :key="item.key"
+              :id="item.key"
+              :label="t(item.labelKey)"
+              :meta="t(item.hintKey)"
+              :icon="item.icon"
+              @open="open(item.key, item.routeName)"
             />
           </div>
-        </section>
-      </div>
-    </HubDeck>
+
+          <div v-else class="flex flex-col gap-4">
+            <section
+              v-for="group in groups"
+              :key="group.kind"
+              :aria-labelledby="headed ? `adminHub-kind-${group.kind}` : undefined"
+              :data-testid="`adminHub-group-${group.kind}`"
+            >
+              <h2
+                v-if="headed"
+                :id="`adminHub-kind-${group.kind}`"
+                class="mb-2 text-sm font-semibold text-secondary"
+              >
+                {{ t(`adminHub.kinds.${group.kind}`) }}
+              </h2>
+              <div class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2">
+                <HubTile
+                  v-for="item in group.cards"
+                  :key="item.key"
+                  :id="item.key"
+                  :label="t(item.labelKey)"
+                  :meta="t(item.hintKey)"
+                  :icon="item.icon"
+                  @open="open(item.key, item.routeName)"
+                />
+              </div>
+            </section>
+          </div>
+        </HubDeck>
+      </template>
+    </StorySpine>
   </section>
 </template>

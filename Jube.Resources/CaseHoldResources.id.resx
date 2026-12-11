@@ -64,7 +64,7 @@
     <value>Kasus dikunci oleh pengguna lain.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>Tidak ada hook pelepasan aktif pada alur kerja kasus yang menangani pembayaran ini, sehingga tidak dapat dilepas.</value>
+    <value>Tidak ada hook rilis model yang disetujui dan aktif untuk pembayaran ini, sehingga tidak dapat dirilis.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>Hook pelepasan tidak dipanggil karena alamatnya ditolak: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Hook pelepasan menjawab dengan status {0}, bukan 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>Notifikasi dimatikan di platform ini, jadi tidak ada yang dikirim.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>Tujuan tidak menghasilkan alamat atau nomor, jadi tidak ada yang dikirim.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>Pesan tidak dapat dikirim. Keputusan tetap berlaku.</value>
   </data>
 </root>

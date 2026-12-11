@@ -21,8 +21,10 @@ import type { BacktestRequest, BacktestSample } from './types'
 import BacktestExplain from './BacktestExplain.vue'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridColumn } from '../components/dataGridTypes'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 
 const props = defineProps<{ title: string; samples: BacktestSample[]; request: BacktestRequest }>()
+const cards = useCollapsedCards()
 
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
@@ -54,6 +56,8 @@ const columns = computed<GridColumn[]>(() => [
   <details
     class="collapse collapse-arrow border border-base-300 bg-base-100"
     :data-testid="`examples-${title}`"
+    :open="cards.isOpen(`examples:${title}`)"
+    @toggle="cards.toggled(`examples:${title}`, $event)"
   >
     <summary class="collapse-title text-sm font-semibold">
       {{ title }} ({{ t('ruleTools.examples.count', { count: samples.length }) }})
@@ -65,7 +69,6 @@ const columns = computed<GridColumn[]>(() => [
         :direction="direction"
         :empty-text="t('ruleTools.explain.none')"
         :label="title"
-        auto-height
         :expand-labels="expandLabels"
       >
         <template #summary="{ id: id }">

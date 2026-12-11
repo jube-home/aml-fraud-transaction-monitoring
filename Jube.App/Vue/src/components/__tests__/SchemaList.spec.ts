@@ -22,6 +22,7 @@ vi.mock('../DataGrid.vue', async () => {
   interface Shown {
     field: string
     format?: (value: unknown) => string
+    draw?: (row: object) => Element
   }
 
   return {
@@ -38,7 +39,15 @@ vi.mock('../DataGrid.vue', async () => {
               'p',
               { 'data-testid': 'cell' },
               (props.columns as Shown[]).map((column) =>
-                column.format ? column.format(row[column.field]) : String(row[column.field] ?? ''),
+                column.draw
+                  ? h('span', {
+                      'data-testid': `drawn-${column.field}`,
+                      ref: (element) =>
+                        (element as Element | null)?.replaceChildren(column.draw!(row)),
+                    })
+                  : column.format
+                    ? column.format(row[column.field])
+                    : String(row[column.field] ?? ''),
               ),
             ),
           ),
@@ -99,5 +108,74 @@ describe('SchemaList', () => {
     expect(
       [...document.querySelectorAll('[data-testid="cell"]')].map((cell) => cell.textContent),
     ).toEqual(['Failed', 'Completed', 'Not Allocated'])
+  })
+})
+
+function lists(): FormModel {
+  return {
+    area: 'EntityAnalysisModelList',
+    endpoint: '/api/EntityAnalysisModelList',
+    operations: ['list', 'read'],
+    keys: { id: 'id', naturalKey: 'name', parent: 'entityAnalysisModelId' },
+    approval: { kind: 2, historyRoute: '/api/EntityAnalysisModelListVersionHistory' },
+    lockFields: [],
+    groups: [],
+    fields: [],
+    listColumns: [{ field: 'name', title: 'Name', order: 10 }],
+    children: [],
+  } as unknown as FormModel
+}
+
+function pills(): string[][] {
+  return [...document.querySelectorAll('[data-testid="drawn-awaitingApproval"]')].map((cell) =>
+    [...cell.querySelectorAll('[data-testid="row-awaiting"]')].map((pill) => pill.textContent),
+  )
+}
+
+describe('SchemaList awaiting approval', () => {
+  const rows = [
+    { id: 4, name: 'Countries' },
+    { id: 5, name: 'Merchants' },
+    { id: 6, name: 'Devices' },
+    { id: 7, name: 'Emails' },
+  ]
+
+  const awaiting = new Map([
+    [4, { own: true, deletion: false, values: 1 }],
+    [5, { own: true, deletion: true, values: 0 }],
+    [6, { own: false, deletion: false, values: 2 }],
+  ])
+
+  it('marks each row that awaits approval and opens the record from the pill', async () => {
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: true, awaiting }, [
+      'open',
+    ])
+    await harness.settle()
+
+    expect(pills()).toEqual([
+      ['Awaiting approval', 'Values awaiting: 1'],
+      ['Deletion awaiting approval'],
+      ['Values awaiting: 2'],
+      [],
+    ])
+
+    document.querySelectorAll<HTMLElement>('button[data-testid="row-awaiting"]')[2]!.click()
+
+    expect(harness.mounted.emitted.open).toEqual([[5]])
+  })
+
+  it('draws the pill without a button for a user who may not open the record', async () => {
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: false, awaiting })
+    await harness.settle()
+
+    expect(pills()[1]).toEqual(['Deletion awaiting approval'])
+    expect(document.querySelector('button[data-testid="row-awaiting"]')).toBeNull()
+  })
+
+  it('has no approval column where the entries awaiting are not known', async () => {
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: true })
+    await harness.settle()
+
+    expect(document.querySelector('[data-testid="drawn-awaitingApproval"]')).toBeNull()
   })
 })

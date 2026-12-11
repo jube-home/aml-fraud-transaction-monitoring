@@ -24,6 +24,8 @@ export interface AppNotification {
   at: string
   read: boolean
   caseId?: number
+  caseAction?: string
+  caseRef?: string
   route?: string
 }
 

@@ -182,8 +182,8 @@ RUN chmod +x /entrypoint.sh /usr/local/bin/patronictl
 ENV PATH="/usr/local/bin:/opt/patroni/bin:$PATH"
 ENV PATRONICTL_CONFIG_FILE=/etc/patroni.yml
 
-HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
-    CMD curl -sf http://localhost:8008/health || exit 1
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=30m \
+    CMD curl -sf http://localhost:8008/liveness || exit 1
 
 EXPOSE 8008 5432 8432
 

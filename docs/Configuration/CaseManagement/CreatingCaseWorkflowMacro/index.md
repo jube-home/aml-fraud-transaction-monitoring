@@ -24,23 +24,26 @@ Navigate through the menu to Models, open the model, then the Cases Workflows hu
 | Description | Optional free text on what the macro is for, limited to 500 characters. | Calculates the exposure of the account |
 | Active           | Whether the macro is offered in the case page.                                                                                                                                   | True                         |
 | Locked           | Whether the macro is protected from change.                                                                                                                                      | False                        |
-| Javascript       | Javascript held with the macro, in the Script group. Optional, and not run. Script tags are not to be included.                                                                         | alert('This is an example'); |
-| Image location   | The name of an image held with the macro, in the Script group. Limited to 256 characters of letters, digits, spaces, underscores, hyphens and full stops, without two full stops together. | Image                        |
+| Image location | The name of an image held with the macro, in the Identity group. Limited to 256 characters of letters, digits, spaces, underscores, hyphens and full stops, without two full stops together. | Image |
 | SQL for the case | Optional. A single SELECT run for the case, from the rows of which the Notification and the HTTP Endpoint are then drawn.                                                        |                              |
+| Success message | Optional, in the group Messages on the case page. The notice shown to the analyst in the case page when the macro has run, limited to 300 characters. Where empty, the notice is Macro ran. | The relationship manager has been told about this case. |
+| Failure message | Optional, in the same group. The notice shown to the analyst in the case page when the macro could not be run, limited to 300 characters. Where empty, the notice is that of the case page itself. | The relationship manager could not be told. Call the branch instead. |
 
 The groups for the HTTP endpoint and the Notification, and the SQL for the case, are described in [Creating Automation](../CreatingAutomation/index.html).
 
-In earlier versions of Jube, the Javascript was invoked in the case page upon a click of an image button bearing the Image, by way of the onClick event and then the eval() function of Javascript, such that a macro could automate a series of common click sequences against the undocumented Javascript functions of that page. The case page no longer evaluates Javascript taken from configuration, and it presents a macro as a tile titled by its Name rather than as an image button. It follows that the Javascript and Image location are retained with the macro, as they were in earlier versions, and neither is required, since neither has an effect in the case page. The help text of the two fields in the form says so.
+A macro runs in the server, and the case page presents it titled by its Name. The Image location is held with the macro and is not required, since it has no effect in the case page. The help text of the field in the form says so.
+
+The Success message and the Failure message are each a switch as much as a text: where one is given it replaces the notice of the case page for that outcome, and where it is left empty the case page behaves as it does for a macro having no messages. Both are shown as plain text, exactly as typed.
 
 {% comment %}SHOT id=case-workflow-macro-record
      route=/models
      steps=open-default-model, open-hub:Cases Workflows, open-first-row, open-hub:Macro, open-first-row
      frame=record
-     state=the ExampleMacro of the demonstration Case Workflow opened at its Properties form, showing a collapsed Sql group, the Identity group with its name and the Active and Locked switches, the Script group with a line of Javascript and an Image location of calculator.png, and the Http endpoint group switched off beneath
+     state=the ExampleMacro of the demonstration Case Workflow opened at its Properties form, showing a collapsed Sql group, the Identity group with its name, the Active and Locked switches and an Image location of calculator.png, the Http endpoint and Notification groups switched off, and the group Messages on the case page beneath
      conveys=a macro is a named record on the Case Workflow, which is what places its tile in the Decide pane
-     alt=A Cases Workflow Macro record showing a collapsed Sql group, its Identity group with the name ExampleMacro, its Script group with a line of Javascript and an image location, and the Http endpoint group switched off{% endcomment %}
+     alt=A Cases Workflow Macro record showing a collapsed Sql group, its Identity group with the name ExampleMacro and an image location, the Http endpoint and Notification groups switched off, and the group Messages on the case page{% endcomment %}
 
-![A Cases Workflow Macro record showing a collapsed Sql group, its Identity group with the name ExampleMacro, its Script group with a line of Javascript and an image location, and the Http endpoint group switched off](case-workflow-macro-record.png)
+![A Cases Workflow Macro record showing a collapsed Sql group, its Identity group with the name ExampleMacro and an image location, the Http endpoint and Notification groups switched off, and the group Messages on the case page](case-workflow-macro-record.png)
 
 ## Validation
 
@@ -49,6 +52,7 @@ Validation takes place in the server. A Cases Workflow Macro is refused where:
 * The Name is empty, longer than 256 characters, or already in use within the Case Workflow, without regard to case.
 * The Description is longer than 500 characters.
 * The Image location is given and is not of the form described above.
+* The Success message or the Failure message is longer than 300 characters.
 * The HTTP endpoint or the Notification is switched on and is not complete, as described in [Creating Automation](../CreatingAutomation/index.html).
 * The SQL for the case is not acceptable, as described in the same page.
 * The parent Case Workflow does not exist within the tenant.
@@ -62,15 +66,17 @@ The messages returned for the fields particular to a macro are as follows, those
 | Name already in use in the Case Workflow  | This name already exists.                                                                       |
 | The Description is longer than 500 characters | The description cannot exceed 500 characters. |
 | Image location not of the form described  | The image location must be the file name of an icon and cannot contain path separators.         |
+| Success message longer than 300 characters | The success message cannot exceed 300 characters. |
+| Failure message longer than 300 characters | The failure message cannot exceed 300 characters. |
 | Parent Case Workflow missing              | The referenced case workflow was not found in your tenant.                                      |
 
 For a new macro every switch is off, Active included, and upon the HTTP endpoint or the Notification being switched on the Http endpoint type is POST and the Notification type is Email until chosen otherwise. A macro having neither an HTTP endpoint nor a Notification switched on can be saved and invoked, yet dispatches nothing.
 
 ## Example
 
-Create a Cases Workflow Macro named ExampleMacro, with Active switched on, the Javascript as in the table above, and in the HTTP endpoint group an Http endpoint of a receiving service, with an Http endpoint type of POST.
+Create a Cases Workflow Macro named ExampleMacro, with Active switched on, the Success message and the Failure message as in the table above, and in the HTTP endpoint group an Http endpoint of a receiving service, with an Http endpoint type of POST.
 
-To invoke the Cases Workflow Macro, navigate to a case record. Notice in the Decide pane, under Actions, that a tile titled ExampleMacro has been created. Selecting the tile invokes the macro straight away, there being no dialog and no confirmation sought beforehand, and on conclusion confirmation is returned as Macro ran. While a macro is running the tiles of every macro are disabled, so that it cannot be invoked twice by a second click. Where the invocation is refused, the message of the server is shown in place of the confirmation, being The case or case workflow macro was not found, or is not available to you. where the macro is not allocated to the role of the user or does not belong to the Case Workflow of the case.
+To invoke the Cases Workflow Macro, navigate to a case record. Notice in the Start card of the Decide pane the tile Run a macro, which opens a lightbox in which ExampleMacro is offered with its description. Selecting Run invokes the macro straight away, no confirmation being sought beforehand, and on conclusion the Success message is shown as a notice, or Macro ran where the macro has none. While a macro is running the Run button is disabled, so that it cannot be invoked twice by a second click. Where the invocation is refused, the message of the server is shown in place of the confirmation, being The case or case workflow macro was not found, or is not available to you. where the macro is not allocated to the role of the user or does not belong to the Case Workflow of the case, and the Failure message, where the macro has one, is shown as the notice of the failure.
 
 {% comment %}SHOT id=case-workflow-macro-decide-tiles
      route=/cases

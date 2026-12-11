@@ -202,8 +202,7 @@ watch(active, async () => {
     :data-open="open"
   >
     <label
-      class="input input-sm w-10 gap-2 focus-within:w-full md:w-64 md:focus-within:w-64 lg:w-80 lg:focus-within:w-80"
-      style="anchor-name: --palette-bar"
+      class="input input-sm w-10 gap-2 focus-within:w-full md:w-64 md:focus-within:w-64 lg:w-80 lg:focus-within:w-80 [anchor-name:--palette-bar]"
     >
       <Search class="size-4 shrink-0" aria-hidden="true" />
       <span class="sr-only">{{ t('palette.label') }}</span>
@@ -231,8 +230,7 @@ watch(active, async () => {
     <div
       ref="panel"
       popover="manual"
-      class="dropdown dropdown-end bg-base-100 border-base-300 rounded-box mt-2 w-[min(36rem,calc(100vw-1rem))] flex-col border p-2 shadow-lg [&:popover-open]:flex"
-      style="position-anchor: --palette-bar"
+      class="dropdown dropdown-end bg-base-100 border-base-300 rounded-box mt-2 w-[min(36rem,calc(100vw-1rem))] flex-col border p-2 shadow-lg [&:popover-open]:flex [position-anchor:--palette-bar]"
       data-testid="palette-panel"
     >
       <ul

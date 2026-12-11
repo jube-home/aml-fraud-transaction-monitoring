@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.HaProxyServerStatus;
 using Jube.Dto.Payload;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("HAProxyServerStatus");
 
             group.MapGet("", GetAsync)

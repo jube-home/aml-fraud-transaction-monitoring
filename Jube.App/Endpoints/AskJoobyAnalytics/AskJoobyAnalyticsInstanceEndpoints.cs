@@ -16,10 +16,12 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.App.Endpoints.AskJoobyAnalytics.Models;
 using Jube.Dto.EntityApproval;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.AskJoobyAnalyticsInstance;
+using Jube.Service.Repository.AdvancedAnalyticsOperation;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -40,21 +42,25 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .WithTags("AskJoobyAnalyticsInstance");
 
             group.MapGet("", ListAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .Produces<List<AskJoobyAnalyticsInstanceDto>>()
                 .WithName("AskJoobyAnalyticsInstanceList");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyAnalyticsInstanceGetById");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyAnalyticsInstanceDelete");
 
             group.MapPut("{id:int}/active", SetActiveAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -62,6 +68,7 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .WithName("AskJoobyAnalyticsInstanceSetActive");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -69,6 +76,7 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .WithName("AskJoobyAnalyticsInstanceResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -80,32 +88,42 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
                 .WithTags("AskJoobyAnalyticsInstance");
 
             legacy.MapGet("", ListAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .Produces<List<AskJoobyAnalyticsInstanceDto>>()
                 .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceList");
 
             legacy.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceGetById");
 
-            legacy.MapDelete("{id:int}", DeleteAsync).ValidateAntiforgeryForCookieSessions()
+            legacy.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NotFound)
                 .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceDelete");
 
-            legacy.MapPut("{id:int}/active", SetActiveAsync).ValidateAntiforgeryForCookieSessions()
+            legacy.MapPut("{id:int}/active", SetActiveAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceSetActive");
 
-            legacy.MapPost("{id:int}/Resubmit", ResubmitAsync).ValidateAntiforgeryForCookieSessions()
+            legacy.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)
                 .ExcludeFromDescription().WithName("AdvancedAnalyticsInstanceResubmit");
 
-            legacy.MapPost("{id:int}/Retract", RetractAsync).ValidateAntiforgeryForCookieSessions()
+            legacy.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.PromoteModel])
+                .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyAnalyticsInstanceDto>()
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)

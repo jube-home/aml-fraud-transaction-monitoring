@@ -19,6 +19,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseAgentReplay;
 using Jube.Service.Query.CaseTriage;
@@ -38,7 +39,10 @@ namespace Jube.App.Endpoints.Repository
 
         public static void MapCaseAgentReplayEndpoints(this IEndpointRouteBuilder endpoints)
         {
-            var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("CaseAgentReplay");
+            var group = endpoints.MapGroup(Base)
+                .RequireAuthorization()
+                .RequirePermission(CaseAgentReplayService.RequiredPermissions)
+                .WithTags("CaseAgentReplay");
 
             group.MapGet("", ListAsync)
                 .Produces<List<CaseAgentReplayDto>>()
@@ -108,7 +112,7 @@ namespace Jube.App.Endpoints.Repository
             IServiceChangeBus bus, CancellationToken token)
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok(await service.GetAsync(guid, token)), token);
+                async service => TypedResults.Ok(await service.GetAsync(guid, token: token)), token);
         }
 
         private static Task<IResult> CompareAsync(Guid first, Guid second, HttpContext httpContext, ILog log,
@@ -175,8 +179,8 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 return await action(await CaseAgentReplayService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, bus, token,
-                    ReplayThresholds.From(dynamicEnvironment)));
+                    stringLocalizerFactory, bus,
+                    ReplayThresholds.From(dynamicEnvironment), token));
             }
             catch (Exception ex) when (ex is NotAuthenticatedException
                                            or ForbiddenException)

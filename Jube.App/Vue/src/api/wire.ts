@@ -56,6 +56,7 @@ export interface WireSchema {
   encryptionPublicKey?: string
   types: Record<string, WireType>
   routes: WireRoute[]
+  defaults?: Record<string, Record<string, unknown>>
 }
 
 interface CompiledRoute {
@@ -67,11 +68,13 @@ interface CompiledRoute {
 
 export class WireSchemaError extends Error {
   readonly status: number
+  readonly platformHold: boolean
 
-  constructor(status: number) {
+  constructor(status: number, platformHold = false) {
     super(`Wire schema unavailable (HTTP ${status}).`)
     this.name = 'WireSchemaError'
     this.status = status
+    this.platformHold = platformHold
   }
 }
 
@@ -154,7 +157,11 @@ export async function loadWireSchema(hash?: string): Promise<WireSchema> {
     cache: 'no-cache',
   })
     .then(async (response) => {
-      if (!response.ok) throw new WireSchemaError(response.status)
+      if (!response.ok)
+        throw new WireSchemaError(
+          response.status,
+          response.headers.get('X-Platform-Hold') === 'true',
+        )
 
       noteSessionExpiry(undefined, response.headers.get('Date'))
 
@@ -406,6 +413,23 @@ function defaultFor(base: string): unknown {
   }
 }
 
+function carriedDefault(type: string, name: string): unknown {
+  const defaults = schema?.defaults
+
+  if (defaults === undefined || !Object.prototype.hasOwnProperty.call(defaults, type))
+    return undefined
+
+  const members = defaults[type]!
+
+  return Object.prototype.hasOwnProperty.call(members, name) ? members[name] : undefined
+}
+
+function fresh(value: unknown): unknown {
+  if (Array.isArray(value)) return []
+
+  return typeof value === 'object' && value !== null ? {} : value
+}
+
 function encoderFor(shape: string): Convert {
   if (encoders.has(shape)) return encoders.get(shape) ?? null
 
@@ -500,7 +524,7 @@ function encoderFor(shape: string): Convert {
       return base === 'date' && typeof value === 'string' ? new Date(value) : value
     }
   } else {
-    let fields: { name: string; index: number; convert: Convert }[] | undefined
+    let fields: { name: string; index: number; convert: Convert; fallback: unknown }[] | undefined
     let length = 0
 
     compiled = (value) => {
@@ -513,6 +537,7 @@ function encoderFor(shape: string): Convert {
           name: field.name,
           index: field.index,
           convert: encoderFor(field.type),
+          fallback: carriedDefault(base, field.name),
         }))
         length = described.reduce((highest, field) => Math.max(highest, field.index + 1), 0)
       }
@@ -521,7 +546,9 @@ function encoderFor(shape: string): Convert {
       const result: unknown[] = new Array<unknown>(length).fill(null)
 
       for (const field of fields) {
-        const item = source[field.name]
+        let item = source[field.name]
+
+        if (item === undefined && field.fallback !== undefined) item = fresh(field.fallback)
 
         result[field.index] = field.convert === null ? (item ?? null) : field.convert(item)
       }

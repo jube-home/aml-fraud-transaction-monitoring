@@ -90,12 +90,52 @@ namespace Jube.Parser
                 BuilderArgumentKind.Integer => value.Value<long>().ToString(CultureInfo.InvariantCulture),
                 BuilderArgumentKind.Number => value.Type == JTokenType.Integer
                     ? value.Value<long>().ToString(CultureInfo.InvariantCulture)
-                    : value.Value<double>().ToString("R", CultureInfo.InvariantCulture),
+                    : PlainNumber(value.Value<double>()),
                 BuilderArgumentKind.Date => Quote(value.Value<string>()) + ".ToIsoDateTime()",
                 BuilderArgumentKind.Value => value.Value<string>() == "True" ? "True"
                     : value.Value<string>() == "False" ? "False" : Quote(value.Value<string>()),
                 _ => Quote(value.Value<string>())
             };
+        }
+
+        public static string PlainNumber(double value)
+        {
+            if (value == 0)
+            {
+                return "0";
+            }
+
+            var shortest = value.ToString("R", CultureInfo.InvariantCulture);
+            var exponentAt = shortest.IndexOfAny(['E', 'e']);
+
+            if (exponentAt < 0)
+            {
+                return shortest;
+            }
+
+            var negative = shortest[0] == '-';
+            var mantissa = shortest[(negative ? 1 : 0)..exponentAt];
+            var exponent = int.Parse(shortest[(exponentAt + 1)..], CultureInfo.InvariantCulture);
+            var point = mantissa.IndexOf('.');
+            var digits = mantissa.Replace(".", string.Empty);
+            var position = (point < 0 ? mantissa.Length : point) + exponent;
+
+            string plain;
+
+            if (position <= 0)
+            {
+                plain = "0." + new string('0', -position) + digits;
+            }
+            else if (position >= digits.Length)
+            {
+                plain = digits + new string('0', position - digits.Length);
+            }
+            else
+            {
+                plain = digits[..position] + "." + digits[position..];
+            }
+
+            return (negative ? "-" : string.Empty) + plain;
         }
 
         private static string Quote(string value)

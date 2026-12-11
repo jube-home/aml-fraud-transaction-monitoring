@@ -572,6 +572,10 @@
         <value>میپنگ کالم "{0}" کا نام لیتی ہے، جو SQL کمانڈ واپس نہیں کرتی۔</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>گرڈ کالم "{0}" کو چھپاتا ہے، جسے SQL کمانڈ واپس نہیں کرتی۔</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>میپنگ کی ایک اندراج خالی ہے۔</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>نتیجہ {0} بائٹ کی حد سے بڑا ہے۔ SQL میں مجموعہ بنائیں یا فلٹر کریں۔</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>یہ ٹیمپلیٹ ورژن 1 مارک اپ میں لکھا گیا تھا۔ یہ اب بھی پہلے کی طرح پڑھا جاتا ہے اور بغیر تبدیلی کے محفوظ کیا جا سکتا ہے، لیکن کوئی بھی تبدیلی موجودہ ٹیمپلیٹ زبان میں لکھی جانی چاہیے: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

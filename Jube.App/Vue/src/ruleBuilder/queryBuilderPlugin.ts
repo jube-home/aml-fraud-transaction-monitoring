@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+import type { QueryBuilderTemplates } from './queryBuilderTemplates'
 import type { BuilderGroup } from './types'
 
 export interface QueryBuilderRule {
@@ -30,7 +31,10 @@ export interface QueryBuilderSettings {
   operators: object[]
   lang: Record<string, unknown>
   icons: Record<string, string>
+  templates: QueryBuilderTemplates
   rules?: unknown
+  default_rule_flags?: Record<string, boolean>
+  default_group_flags?: Record<string, boolean>
 }
 
 export interface QueryBuilderNode {

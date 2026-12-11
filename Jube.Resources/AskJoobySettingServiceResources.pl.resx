@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>Wartość jest niedopuszczalna.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Ten dzierżawca nie istnieje.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>To ustawienie można zmienić tylko w środowisku; zaczyna obowiązywać po ponownym uruchomieniu usługi.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>To ustawienie może zmienić dla wszystkich dzierżawców tylko właściciel.</value>
+    <value>To ustawienie może zmienić tylko właściciel.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>Dzierżawca może jedynie zaostrzyć ten limit. Wartość nie może przekraczać {0}; pochodzi ona z: {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>nadpisanie globalne</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>środowisko</value>

@@ -47,7 +47,7 @@ const avatarNote = () => ({
   <li class="list-row" data-testid="case-research">
     <NoteAvatar :note="avatarNote()" />
     <div class="list-col-grow flex min-w-0 flex-col gap-2">
-      <h4 class="text-sm font-semibold" data-testid="case-research-topic-text">
+      <h4 class="text-sm heading-title" data-testid="case-research-topic-text">
         {{ plainText(research.topic) }}
       </h4>
       <p class="whitespace-pre-line text-sm" data-testid="case-research-findings-text">
@@ -59,29 +59,31 @@ const avatarNote = () => ({
         data-testid="case-research-sources"
       >
         <span class="text-xs font-medium">{{ t('caseDetail.research.sources') }}</span>
-        <ul class="flex flex-col gap-0.5">
+        <ul class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 gap-y-0.5">
           <li
             v-for="source in research.sources"
             :key="source.id"
-            class="flex flex-wrap items-baseline gap-x-2 text-xs"
+            class="col-span-3 grid grid-cols-subgrid items-baseline text-xs"
             data-testid="case-research-source-row"
           >
             <a
               v-if="safeAddress(source.url)"
               :href="safeAddress(source.url) ?? undefined"
-              class="link break-all"
+              class="link min-w-0 break-all"
               target="_blank"
               rel="noopener noreferrer nofollow"
               >{{ source.title || source.url }}</a
             >
-            <span v-else class="break-all">{{ source.title || source.url }}</span>
+            <span v-else class="min-w-0 break-all">{{ source.title || source.url }}</span>
             <span class="font-mono text-base-content/70" data-testid="case-research-source-host">{{
               researchHost(source.url)
             }}</span>
-            <span v-if="source.retrievedDate" class="font-mono text-base-content/70">{{
-              t('caseDetail.research.retrieved', {
-                date: date(`${source.retrievedDate.slice(0, 10)}T00:00:00`),
-              })
+            <span class="font-mono text-base-content/70">{{
+              source.retrievedDate
+                ? t('caseDetail.research.retrieved', {
+                    date: date(`${source.retrievedDate.slice(0, 10)}T00:00:00`),
+                  })
+                : ''
             }}</span>
           </li>
         </ul>

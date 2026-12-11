@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.ComponentModel;
 using MessagePack;
 
@@ -26,7 +25,7 @@ namespace Jube.Dto.Query.ModelGovernance
     [MessagePackObject]
     public class ModelGovernanceRecordDto
     {
-        [Description("1 Entity analysis model, 2 Exhaustive adaptation. Required.")]
+        [Description("1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation. Required.")]
         [Key(0)]
         public int KindId { get; set; }
 
@@ -38,7 +37,7 @@ namespace Jube.Dto.Query.ModelGovernance
         [Key(2)]
         public int Version { get; set; }
 
-        [Description("The person accountable for the model. Required, at most 200 characters.")]
+        [Description("The name of the user accountable for the model; one of the names ModelGovernanceListOwners returns.")]
         [Key(3)]
         public string OwnerUser { get; set; } = string.Empty;
 

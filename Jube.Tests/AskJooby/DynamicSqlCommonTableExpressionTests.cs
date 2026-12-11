@@ -14,12 +14,14 @@
 using System;
 using FluentAssertions;
 using Jube.Data.Reporting;
+using Jube.Data.Schema;
 using Jube.Service.DynamicSql;
 using Xunit;
 
 namespace Jube.Test.AskJooby
 {
     [Trait("Category", "AskJooby")]
+    [Collection("ApplicationSchema")]
     public sealed class DynamicSqlCommonTableExpressionTests
     {
         private const string Cache = "\"AskJoobyDataCache\"";
@@ -186,7 +188,7 @@ namespace Jube.Test.AskJooby
             var rewritten = PostgresSqlValidator.RewriteTableReferences(
                 $"WITH \"{captured}\" AS (SELECT 1 AS n) SELECT * FROM \"Archive\"", allowed);
 
-            rewritten.Should().Contain($"public.\"{captured}\"",
+            rewritten.Should().Contain($"{ApplicationSchema.Name}.\"{captured}\"",
                 "a schema-qualified name never resolves to an expression, so the template keeps the real table");
 
             rewritten.Should().NotContain($"FROM \"{captured}\"");

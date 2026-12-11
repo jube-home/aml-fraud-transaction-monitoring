@@ -54,6 +54,16 @@ function found(record: RecordValues | undefined): RecordValues {
   return record
 }
 
+function isVersionConflict(error: ApiError): boolean {
+  const body = error.body
+
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    (body as { code?: unknown }).code === 'VersionConflict'
+  )
+}
+
 export interface RecordFormOptions {
   model: Ref<FormModel | undefined>
   parentId: Ref<number | string | undefined>
@@ -268,8 +278,38 @@ export function useRecordForm(options: RecordFormOptions) {
     external.value = undefined
   }
 
+  async function reloadAfterConflict(): Promise<void> {
+    const conflict: ExternalChange = {
+      kind: 'conflict',
+      actor: '',
+      at: null,
+      from: versionNow(),
+      to: null,
+      pending: true,
+      count: 0,
+    }
+
+    external.value = conflict
+
+    if (mode.value !== 'edit' || id.value === undefined) return
+
+    try {
+      const names = await refresh()
+
+      external.value = { ...conflict, to: versionNow(), pending: false, count: names.length }
+    } catch {
+      external.value = conflict
+    }
+  }
+
   function handle(error: unknown): void {
     if (error instanceof ApiError && error.kind === 'conflict') {
+      if (isVersionConflict(error)) {
+        void reloadAfterConflict()
+
+        return
+      }
+
       external.value = {
         kind: 'conflict',
         actor: '',
@@ -314,6 +354,13 @@ export function useRecordForm(options: RecordFormOptions) {
     }
   }
 
+  function keep(model: FormModel, saved: RecordValues): void {
+    const recordId = saved[model.keys.id]
+
+    if (typeof recordId === 'number')
+      queryClient.setQueryData(queryKeys.formRecord(model.area, recordId), structuredClone(saved))
+  }
+
   async function invalidateAfterWrite(): Promise<void> {
     const model = options.model.value!
 
@@ -352,7 +399,11 @@ export function useRecordForm(options: RecordFormOptions) {
     },
     onSuccess: async ({ saved, created }) => {
       load(saved, 'edit')
-      await invalidateAfterWrite()
+
+      const invalidated = invalidateAfterWrite()
+
+      keep(options.model.value!, saved)
+      await invalidated
       options.onSaved(saved, created)
     },
     onError: (error) => {

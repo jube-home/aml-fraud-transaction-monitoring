@@ -12,11 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useInfiniteQuery } from '@tanstack/vue-query'
 import { SlidersHorizontal } from 'lucide-vue-next'
+import LoadMoreButton from '../../components/LoadMoreButton.vue'
 import DataGrid from '../../components/DataGrid.vue'
 import type { GridActionEvent, GridColumn } from '../../components/dataGridTypes'
 import { usePagerLabels } from '../../composables/usePagerLabels'
@@ -34,6 +35,7 @@ import {
   type SearchRow,
   type SearchState,
 } from '../searchApi'
+import { useBeatContext } from '../../story/beatContext'
 
 const props = defineProps<{ definition: ProcessDefinition }>()
 
@@ -50,7 +52,8 @@ useBeatBack(() => ({
 }))
 
 const states: SearchState[] = ['running', 'completed', 'all']
-const state = ref<SearchState>('running')
+const kept = useBeatContext<{ state: SearchState }>('instanceFilters', () => ({ state: 'running' }))
+const state = toRef(kept, 'state')
 
 const filters = computed(() => ({
   ...defaultFilters,
@@ -109,7 +112,9 @@ function onAction(event: GridActionEvent): void {
           @click="state = candidate"
         >
           {{ t(`processSearch.state.${candidate}`) }}
-          <span class="badge badge-sm font-mono tabular-nums">{{ counts[candidate] }}</span>
+          <span class="badge badge-ghost badge-xs font-mono tabular-nums">{{
+            counts[candidate]
+          }}</span>
         </button>
       </div>
       <RouterLink
@@ -134,7 +139,6 @@ function onAction(event: GridActionEvent): void {
     ></div>
     <div v-else key="grid" class="flex min-w-0 flex-col gap-2">
       <DataGrid
-        auto-height
         :columns="columns"
         :rows="rows"
         :direction="direction"
@@ -145,16 +149,13 @@ function onAction(event: GridActionEvent): void {
         row-key="instanceId"
         @action="onAction"
       />
-      <button
+      <LoadMoreButton
         v-if="result.hasNextPage.value"
-        type="button"
-        class="btn btn-sm self-start"
-        :disabled="result.isFetchingNextPage.value"
-        data-testid="process-instances-more"
-        @click="result.fetchNextPage()"
-      >
-        {{ t('processSearch.loadMore') }}
-      </button>
+        :label="t('processSearch.loadMore')"
+        :busy="result.isFetchingNextPage.value"
+        testid="process-instances-more"
+        @more="result.fetchNextPage()"
+      />
     </div>
   </div>
 </template>

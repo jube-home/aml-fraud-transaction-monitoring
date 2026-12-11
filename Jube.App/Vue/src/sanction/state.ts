@@ -18,6 +18,9 @@ export interface SanctionInput {
   distance?: number
   maxDistanceRatio?: number
   maxCoverageRatio?: number
+  matchAlgorithmId?: number
+  minimumSimilarity?: number
+  transliterate?: boolean
 }
 
 export function paramsOf(input: SanctionInput): SanctionParams {
@@ -26,6 +29,9 @@ export function paramsOf(input: SanctionInput): SanctionParams {
     distance: input.distance ?? sanctionDefaults.distance,
     maxDistanceRatio: input.maxDistanceRatio ?? sanctionDefaults.maxDistanceRatio,
     maxCoverageRatio: input.maxCoverageRatio ?? sanctionDefaults.maxCoverageRatio,
+    matchAlgorithmId: input.matchAlgorithmId ?? sanctionDefaults.matchAlgorithmId,
+    minimumSimilarity: input.minimumSimilarity ?? sanctionDefaults.minimumSimilarity,
+    transliterate: input.transliterate ?? sanctionDefaults.transliterate,
   }
 }
 
@@ -34,10 +40,22 @@ export function canSearch(params: SanctionParams): boolean {
 }
 
 export function sanctionQuery(params: SanctionParams): Record<string, string | number> {
-  return {
+  const query: Record<string, string | number> = {
     multiPartString: params.multiPartString.trim(),
     distance: params.distance,
     maxDistanceRatio: params.maxDistanceRatio,
     maxCoverageRatio: params.maxCoverageRatio,
   }
+
+  if (params.matchAlgorithmId !== sanctionDefaults.matchAlgorithmId) {
+    query.matchAlgorithmId = params.matchAlgorithmId
+  }
+
+  if (params.minimumSimilarity !== sanctionDefaults.minimumSimilarity) {
+    query.minimumSimilarity = params.minimumSimilarity
+  }
+
+  if (params.transliterate) query.transliterate = 'true'
+
+  return query
 }

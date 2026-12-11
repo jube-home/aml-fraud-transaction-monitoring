@@ -69,6 +69,37 @@ async function stubJooby(
     })
   })
   await page.route('**/api/AskJoobyConversation/1/Messages', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/AskJoobyConversation/1/Summary', (route) =>
+    route.fulfill({
+      json: {
+        id: 1,
+        guid: '2f5d8d2e-2a3f-4a7c-9b1d-0c5a1c1f4e01',
+        title: 'Velocity rules',
+        createdUser: 'alex',
+        runAsUser: 'alex',
+        origin: 'User',
+        createdDate: new Date().toISOString(),
+        lastActivityDate: new Date().toISOString(),
+        deleted: false,
+        deletedDate: null,
+        deletedUser: null,
+        messages: 2,
+        turns: 1,
+        flagged: false,
+        guardRejected: false,
+        excerpt: null,
+        caseId: null,
+        processInstanceId: null,
+        liveTurns: 0,
+        healthLevel: null,
+        healthEffort: null,
+        health: [],
+        inputTokens: 10,
+        outputTokens: 5,
+        cachedInputTokens: 0,
+      },
+    }),
+  )
   await page.route('**/api/AskJoobyConversation/1/Start', (route) => {
     stubs.started += 1
 
@@ -126,9 +157,7 @@ async function stubJooby(
 }
 
 async function type(page: Page, text: string): Promise<void> {
-  const input = page.locator('deep-chat').locator('#text-input')
-
-  await input.click()
+  await page.getByTestId('composer-text').click()
   await page.keyboard.type(text)
   await page.keyboard.press('Enter')
 }
@@ -222,6 +251,7 @@ test.describe('Ask Jooby page', () => {
       return route.fulfill({ status: 204 })
     })
     await page.goto('/ask-jooby')
+    await page.getByTestId('pane-toggle-right').click()
     await page
       .getByTestId('conversations')
       .getByRole('button', { name: /Velocity rules/ })
@@ -315,6 +345,7 @@ test.describe('Ask Jooby page', () => {
       return route.fulfill({ status: 204 })
     })
     await page.goto('/ask-jooby')
+    await page.getByTestId('pane-toggle-right').click()
 
     const list = page.getByTestId('conversations')
 
@@ -323,7 +354,7 @@ test.describe('Ask Jooby page', () => {
     await expect(page.getByTestId('empty-welcome')).toContainText('What brings you in?')
 
     await list.getByRole('button', { name: 'Delete conversation' }).click()
-    await page.getByTestId('confirm-delete').click()
+    await page.getByTestId('confirm-host-confirm').click()
     await expect.poll(() => deleted).toBe(true)
   })
 
@@ -472,6 +503,12 @@ test.describe('Ask Jooby widget', () => {
     await expect(panel.locator('deep-chat')).toContainText('Hello, I am Jooby.')
     expect(stubs.started).toBe(1)
     await expect(launcher).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('widget-launcher-active')).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'Close chat' })).toHaveCount(0)
+    const main = await page.locator('#main').boundingBox()
+    const header = await page.locator('header.navbar').boundingBox()
+
+    expect(main!.width).toBe(header!.width)
 
     await page.keyboard.press('Escape')
     await expect(panel).toBeHidden()
@@ -486,7 +523,7 @@ test.describe('Ask Jooby widget', () => {
     await page.getByTestId('widget-launcher').click()
     await expect(page.getByTestId('widget-panel').locator('deep-chat')).toContainText('Hello')
 
-    const input = page.getByTestId('widget-panel').locator('deep-chat').locator('#text-input')
+    const input = page.getByTestId('widget-panel').getByTestId('composer-text')
 
     await input.click()
     await page.keyboard.type('what is this page')

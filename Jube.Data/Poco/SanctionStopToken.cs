@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,15 +19,30 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Tokens ignored when matching sanction strings, such as corporate suffixes, grouped by category.")]
+    [PrimaryKeyConstraint("PK_SanctionStopToken")]
+    [TableIndex("IX_SanctionStopToken_Token", ["Token"], Unique = true)]
     public class SanctionStopToken
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Token { get; set; }
-        [Column] [Nullable] [Key(2)] public byte? CategoryId { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("character varying(64)")]
+        [NotNull]
+        [Key(1)]
+        public string Token { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(2)]
+        public byte? CategoryId { get; set; }
     }
 }

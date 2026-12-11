@@ -27,12 +27,9 @@ namespace Jube.AskJooby.Agents
 
         public static AgentToolIcon Resolve(string toolName)
         {
-            if (AgentToolIcons.registered.TryGetValue(toolName, out var registeredIcon))
-            {
-                return registeredIcon;
-            }
-
-            return AgentToolIcons.core.GetValueOrDefault(toolName, Default);
+            return registered.TryGetValue(toolName, out var registeredIcon)
+                ? registeredIcon
+                : core.GetValueOrDefault(toolName, Default);
         }
 
         private static readonly IReadOnlyDictionary<string, AgentToolIcon> core =
@@ -54,6 +51,9 @@ namespace Jube.AskJooby.Agents
                 ["SearchHistory"] = AgentToolIcon.History,
                 ["SearchCompactedHistory"] = AgentToolIcon.Archive,
                 ["ListQueryableTables"] = AgentToolIcon.TableProperties,
+                ["SchemaTable"] = AgentToolIcon.Columns3,
+                ["SchemaRelations"] = AgentToolIcon.Network,
+                ["SchemaJoinPath"] = AgentToolIcon.Route,
                 ["RunSqlQuery"] = AgentToolIcon.Database,
                 ["ValidateSqlQuery"] = AgentToolIcon.ShieldCheck,
                 ["ExplainSqlQuery"] = AgentToolIcon.FileSearch,

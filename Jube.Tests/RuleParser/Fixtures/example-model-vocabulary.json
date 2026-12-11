@@ -1,0 +1,99 @@
+{
+  "source": "Jube.Data/Seeding/ExampleModelDefinition.json",
+  "payload": {
+    "APMAccountId": "string",
+    "AccountCurrency": "string",
+    "AccountId": "string",
+    "AccountLatitude": "double",
+    "AccountLongitude": "double",
+    "AcquirerBankName": "string",
+    "ActionDate": "datetime",
+    "AmountEUR": "double",
+    "AmountEURRate": "double",
+    "AmountGBP": "double",
+    "AmountGBPRate": "double",
+    "AmountUSD": "double",
+    "AmountUSDRate": "double",
+    "AppVersionCode": "string",
+    "BankId": "string",
+    "BillingAddress": "string",
+    "BillingCity": "string",
+    "BillingCountry": "string",
+    "BillingFirstName": "string",
+    "BillingLastName": "string",
+    "BillingPhone": "string",
+    "BillingState": "string",
+    "BillingZip": "string",
+    "Brand": "string",
+    "BusinessModel": "string",
+    "ChannelId": "string",
+    "CreditCardHash": "string",
+    "Currency": "string",
+    "CurrencyAmount": "double",
+    "DebuggerAttached": "boolean",
+    "DeviceId": "string",
+    "Email": "string",
+    "FingerprintHash": "string",
+    "IP": "string",
+    "Is3D": "boolean",
+    "IsAPM": "boolean",
+    "IsCascaded": "boolean",
+    "IsCredited": "boolean",
+    "IsCurrencyConverted": "boolean",
+    "IsModification": "boolean",
+    "IsModified": "boolean",
+    "IsRebill": "boolean",
+    "Jailbreak": "boolean",
+    "MAC": "string",
+    "Model": "string",
+    "OS": "string",
+    "OrderId": "string",
+    "OriginalAmount": "double",
+    "OriginalCurrency": "string",
+    "Resolution": "string",
+    "ResponseCode": "string",
+    "ServiceCode": "string",
+    "SettlementAmount": "double",
+    "SimulatorAttached": "boolean",
+    "Storage": "boolean",
+    "System": "string",
+    "ToAccountExternalRef": "string",
+    "ToAccountId": "string",
+    "TransactionExternalResponseId": "string",
+    "TransactionResultId": "string",
+    "TransactionTypeId": "boolean",
+    "TwoFAResponseId": "string",
+    "TwoFATypeId": "string",
+    "TxnDateTime": "datetime",
+    "TxnId": "string"
+  },
+  "inlineFunctions": {
+    "JoinedName": "string"
+  },
+  "lists": [
+    "IPDenyList"
+  ],
+  "ttlCounters": [
+    "TtlCounterAll"
+  ],
+  "abstractions": [
+    "NotResponseCodeEqual0Volume",
+    "ResponseCodeEqual0Volume"
+  ],
+  "abstractionCalculations": [
+    "ResponseCodeVolumeRatio"
+  ],
+  "dictionaries": [
+    "VolumeThresholdByAccountId"
+  ],
+  "sanctions": [
+    "FuzzyMatchDistance2JoinedName"
+  ],
+  "activationRules": [
+    "AllIPDenyList",
+    "IncrementTtlCounterAll",
+    "ThresholdSanctionsDistance",
+    "ThresholdTtlCounterAll",
+    "VolumeThresholdByAccountId"
+  ]
+}

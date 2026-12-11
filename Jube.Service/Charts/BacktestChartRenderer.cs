@@ -15,8 +15,8 @@
 
 using Jube.Charting;
 using Jube.Charting.Core.Models;
-using Jube.Dto.Payload;
 using Jube.Resources;
+using Jube.Service.Charts.Models;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Charts
@@ -26,45 +26,45 @@ namespace Jube.Service.Charts
         public const int MaximumTags = 30;
         public const int MaximumTagNameLength = 60;
 
-        public static string Funnel(BacktestChartRequest request, IStringLocalizer? strings = null)
+        public static string Funnel(BacktestChartFigures figures, IStringLocalizer? strings = null)
         {
-            Validate(request);
+            Validate(figures);
 
-            return Chart.Funnel()
+            return Chart.Funnel().ExternalStyles()
                 .Title(T(strings, BacktestChartResources.FunnelTitle, "From archive to firing"))
                 .Subtitle(T(strings, BacktestChartResources.FunnelSubtitle, "Transactions read, kept by the filter and fired on by the rule"))
                 .Size(640, 260)
-                .Theme(Theme(request))
-                .Stage(T(strings, BacktestChartResources.StageRead, "Read"), request.Scanned)
-                .Stage(T(strings, BacktestChartResources.StageKept, "Kept by the filter"), request.Evaluated)
-                .Stage(T(strings, BacktestChartResources.StageFired, "Fired"), request.Fired)
+                .Theme(Theme(figures))
+                .Stage(T(strings, BacktestChartResources.StageRead, "Read"), figures.Scanned)
+                .Stage(T(strings, BacktestChartResources.StageKept, "Kept by the filter"), figures.Evaluated)
+                .Stage(T(strings, BacktestChartResources.StageFired, "Fired"), figures.Fired)
                 .Render();
         }
 
-        public static string Confusion(BacktestChartRequest request, IStringLocalizer? strings = null)
+        public static string Confusion(BacktestChartFigures figures, IStringLocalizer? strings = null)
         {
-            Validate(request);
+            Validate(figures);
 
-            if (!request.ClassDefined)
+            if (!figures.ClassDefined)
             {
                 throw new ArgumentException("A confusion matrix needs a definition of what is positive.");
             }
 
-            return Chart.ConfusionMatrix()
+            return Chart.ConfusionMatrix().ExternalStyles()
                 .Title(T(strings, BacktestChartResources.ConfusionTitle, "Confusion matrix"))
                 .Subtitle(T(strings, BacktestChartResources.ConfusionSubtitle, "What the rule did against what the transaction was"))
                 .XAxisTitle(T(strings, BacktestChartResources.FiredQuestion, "Fired?"))
                 .YAxisTitle(T(strings, BacktestChartResources.PositiveQuestion, "Positive?"))
                 .Size(480, 360)
-                .Theme(Theme(request))
-                .Binary(request.TrueNegatives, request.FalsePositives, request.FalseNegatives, request.TruePositives,
+                .Theme(Theme(figures))
+                .Binary(figures.TrueNegatives, figures.FalsePositives, figures.FalseNegatives, figures.TruePositives,
                     T(strings, BacktestChartResources.No, "No"), T(strings, BacktestChartResources.Yes, "Yes"))
                 .Render();
         }
 
-        public static string Rates(BacktestChartRequest request, IStringLocalizer? strings = null)
+        public static string Rates(BacktestChartFigures figures, IStringLocalizer? strings = null)
         {
-            Validate(request);
+            Validate(figures);
 
             var names = new List<string>();
             var values = new List<double>();
@@ -75,29 +75,29 @@ namespace Jube.Service.Charts
                 values.Add(denominator > 0 ? 100.0 * numerator / denominator : 0);
             }
 
-            if (request.ClassDefined)
+            if (figures.ClassDefined)
             {
-                var precision = request.TruePositives + request.FalsePositives;
-                var recall = request.TruePositives + request.FalseNegatives;
-                var specificity = request.TrueNegatives + request.FalsePositives;
+                var precision = figures.TruePositives + figures.FalsePositives;
+                var recall = figures.TruePositives + figures.FalseNegatives;
+                var specificity = figures.TrueNegatives + figures.FalsePositives;
 
-                Add(T(strings, BacktestChartResources.Precision, "Precision"), request.TruePositives, precision);
-                Add(T(strings, BacktestChartResources.Recall, "Recall"), request.TruePositives, recall);
+                Add(T(strings, BacktestChartResources.Precision, "Precision"), figures.TruePositives, precision);
+                Add(T(strings, BacktestChartResources.Recall, "Recall"), figures.TruePositives, recall);
 
-                var denominator = 2 * request.TruePositives + request.FalsePositives + request.FalseNegatives;
+                var denominator = 2 * figures.TruePositives + figures.FalsePositives + figures.FalseNegatives;
 
-                Add("F1", 2 * request.TruePositives, denominator);
-                Add(T(strings, BacktestChartResources.Specificity, "Specificity"), request.TrueNegatives, specificity);
-                Add(T(strings, BacktestChartResources.PositiveRate, "Positive rate"), request.Positives, request.Evaluated);
+                Add("F1", 2 * figures.TruePositives, denominator);
+                Add(T(strings, BacktestChartResources.Specificity, "Specificity"), figures.TrueNegatives, specificity);
+                Add(T(strings, BacktestChartResources.PositiveRate, "Positive rate"), figures.Positives, figures.Evaluated);
             }
 
-            Add(T(strings, BacktestChartResources.FiredRate, "Fired rate"), request.Fired, request.Evaluated);
+            Add(T(strings, BacktestChartResources.FiredRate, "Fired rate"), figures.Fired, figures.Evaluated);
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, BacktestChartResources.RatesTitle, "Rates"))
                 .Subtitle(T(strings, BacktestChartResources.RatesSubtitle, "Precision, recall and the share of transactions fired on and positive"))
                 .Size(640, 300)
-                .Theme(Theme(request))
+                .Theme(Theme(figures))
                 .Legend(LegendPosition.None)
                 .Horizontal()
                 .YAxisTitle(T(strings, BacktestChartResources.Percent, "Percent"))
@@ -107,21 +107,21 @@ namespace Jube.Service.Charts
                 .Render();
         }
 
-        public static string Tags(BacktestChartRequest request, IStringLocalizer? strings = null)
+        public static string Tags(BacktestChartFigures figures, IStringLocalizer? strings = null)
         {
-            Validate(request);
+            Validate(figures);
 
-            var tags = request.Tags.OrderByDescending(tag => tag.Count).Take(MaximumTags).ToList();
+            var tags = figures.Tags.OrderByDescending(tag => tag.Count).Take(MaximumTags).ToList();
 
             if (tags.Count == 0)
             {
                 throw new ArgumentException("There are no tags to chart.");
             }
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, BacktestChartResources.TagsTitle, "Tags on the evaluated transactions"))
                 .Size(640, Math.Max(220, 60 + tags.Count * 26))
-                .Theme(Theme(request))
+                .Theme(Theme(figures))
                 .Legend(LegendPosition.None)
                 .Horizontal()
                 .YAxisTitle(T(strings, BacktestChartResources.Transactions, "Transactions"))
@@ -135,24 +135,24 @@ namespace Jube.Service.Charts
         private static string T(IStringLocalizer? strings, string key, string english, params object[] arguments) =>
             ChartText.Of(strings, key, english, arguments);
 
-        private static ThemeMode Theme(BacktestChartRequest request)
+        private static ThemeMode Theme(BacktestChartFigures figures)
         {
-            return request.Dark ? ThemeMode.Dark : ThemeMode.Light;
+            return figures.Dark ? ThemeMode.Dark : ThemeMode.Light;
         }
 
-        private static void Validate(BacktestChartRequest request)
+        private static void Validate(BacktestChartFigures figures)
         {
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(figures);
 
-            var figures = new[]
+            var counts = new[]
             {
-                request.Scanned, request.Evaluated, request.Fired, request.Positives, request.TruePositives,
-                request.FalsePositives, request.FalseNegatives, request.TrueNegatives
+                figures.Scanned, figures.Evaluated, figures.Fired, figures.Positives, figures.TruePositives,
+                figures.FalsePositives, figures.FalseNegatives, figures.TrueNegatives
             };
 
-            if (figures.Any(figure => figure < 0) || request.Evaluated > request.Scanned ||
-                request.Fired > request.Evaluated || request.Tags is null ||
-                request.Tags.Count > 1000 || request.Tags.Any(tag => tag is null || tag.Name is null || tag.Count < 0))
+            if (counts.Any(count => count < 0) || figures.Evaluated > figures.Scanned ||
+                figures.Fired > figures.Evaluated || figures.Tags is null ||
+                figures.Tags.Count > 1000 || figures.Tags.Any(tag => tag is null || tag.Name is null || tag.Count < 0))
             {
                 throw new ArgumentException("The backtest figures are not consistent.");
             }

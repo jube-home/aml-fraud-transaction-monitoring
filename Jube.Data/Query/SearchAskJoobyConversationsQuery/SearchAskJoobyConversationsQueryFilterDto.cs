@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 using Jube.Data.Query.SearchAskJoobyConversationsQuery.Models;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -35,6 +36,22 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
         public bool Flagged { get; set; }
         public bool GuardRejected { get; set; }
         public int? AfterId { get; set; }
+
+        public bool WithTurns { get; set; }
+
+        public DateTime LiveSince { get; set; }
+
+        public AskJoobyRunMonitorState? TurnState { get; set; }
+
+        public byte? StopReasonId { get; set; }
+
+        public int? HealthFlag { get; set; }
+
+        public string AgentType { get; set; }
+
+        public byte? MinimumHealthLevelId { get; set; }
+
+        public byte? MinimumHealthEffortId { get; set; }
         public int Take { get; set; }
     }
 }

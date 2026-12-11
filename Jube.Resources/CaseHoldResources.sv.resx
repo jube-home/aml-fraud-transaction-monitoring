@@ -64,7 +64,7 @@
     <value>Ärendet är låst av en annan användare.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>Ingen aktiv frisläppningskrok i ärendearbetsflödet hanterar den här betalningen, så den kan inte frisläppas.</value>
+    <value>Ingen godkänd och aktiv frisläppningskrok i modellen hanterar den här betalningen, så den kan inte frisläppas.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>Frisläppningskroken anropades inte eftersom dess adress nekades: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Frisläppningskroken svarade med status {0} i stället för 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>Aviseringar är avstängda på plattformen, så inget skickades.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>Mottagaren gav ingen adress eller nummer, så inget skickades.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>Meddelandet kunde inte skickas. Beslutet gäller.</value>
   </data>
 </root>

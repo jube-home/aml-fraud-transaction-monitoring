@@ -13,7 +13,9 @@
 
 using System.Text.RegularExpressions;
 using FluentValidation;
+using Jube.Data.Extraction;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflowXPath;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
@@ -70,15 +72,38 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.NameAlreadyExists])
                 .WithErrorCode("NameDuplicate");
 
+            RuleFor(p => p.CompositionKindId)
+                .Must(kind => Enum.IsDefined((CompositionKind)kind))
+                .WithMessage(_ => localiser[CaseWorkflowXPathResources.CompositionKindInvalid])
+                .WithErrorCode("CompositionKindInvalid");
+
+            RuleFor(p => p.Composition)
+                .CustomAsync(async (composition, context, cancellation) =>
+                {
+                    var dto = context.InstanceToValidate;
+                    var fields = ExtractionExpression.ById(await repository
+                        .GetSourcesByCaseWorkflowIdAsync(dto.CaseWorkflowId, cancellation));
+                    var error = ExtractionCompositionParser
+                        .Parse((CompositionKind)dto.CompositionKindId, composition, fields).Error;
+
+                    if (error is not null)
+                    {
+                        context.AddFailure(CompositionFailure.Of(nameof(dto.Composition), error, localiser));
+                    }
+                })
+                .When(w => w.CompositionKindId != 0 && Enum.IsDefined((CompositionKind)w.CompositionKindId));
+
             RuleFor(p => p.SourceGuid)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.SourceRequired])
                 .WithErrorCode("SourceNotEmpty")
                 .MustAsync(async (dto, sourceGuid, cancellation) =>
-                    await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(dto.CaseWorkflowId, sourceGuid, cancellation) is not null)
+                    await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(dto.CaseWorkflowId, sourceGuid,
+                        dto.SourceMemberId, cancellation) is not null)
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.SourceNotFound])
-                .WithErrorCode("SourceNotFound");
+                .WithErrorCode("SourceNotFound")
+                .When(w => w.CompositionKindId == 0, ApplyConditionTo.AllValidators);
 
             RuleFor(p => p.BoldLineFormatForeColor)
                 .NotEmpty()

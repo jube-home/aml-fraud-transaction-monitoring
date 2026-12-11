@@ -15,6 +15,8 @@ import { useI18n } from 'vue-i18n'
 import { activeCommands, type Command } from './commands'
 import { activeHotkeys, labelOf } from './registry'
 
+const shellCommands = ['documentation', 'shortcuts']
+
 export function useEverything() {
   const { t } = useI18n()
 
@@ -35,7 +37,11 @@ export function useEverything() {
         run: hotkey.handler,
       }))
     const pages = commands.filter((command) => command.id.startsWith('go.'))
+    const shell = commands.filter((command) => shellCommands.includes(command.id))
+    const contextual = commands.filter(
+      (command) => !pages.includes(command) && !shell.includes(command),
+    )
 
-    return [...commands.filter((command) => !pages.includes(command)), ...shortcuts, ...pages]
+    return [...contextual, ...shortcuts, ...shell, ...pages]
   }
 }

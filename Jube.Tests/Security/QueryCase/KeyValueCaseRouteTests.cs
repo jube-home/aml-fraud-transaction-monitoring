@@ -273,11 +273,18 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
                  {
                      ("Accept", "text/csv"), ("Accept", "application/xml"), ("Accept", "*/*;q=0"),
                      ("Accept-Language", "zz-ZZ"), ("X-Forwarded-For", "127.0.0.1"),
-                     ("X-Original-URL", "/api/admin"), ("Content-Type", "application/json")
+                     ("Content-Type", "application/json")
                  })
         {
             var response = run.Check(await client.GetAsync(Target(key, graph.Value), headers));
             run.Expect(response.Status is 200 or 406, response, "HEADER-STATUS", headers.Item1);
+        }
+
+        foreach (var header in new[] { "X-Original-URL", "X-Rewrite-URL" })
+        {
+            var response = run.Check(await client.GetAsync(Target(key, graph.Value), (header, "/api/admin")));
+            run.Expect(response.Status == 400 && !response.Body.Contains(graph.Value, StringComparison.Ordinal),
+                response, "REWRITE-SPOOF", header);
         }
 
         await run.AssertCleanAsync(Output);

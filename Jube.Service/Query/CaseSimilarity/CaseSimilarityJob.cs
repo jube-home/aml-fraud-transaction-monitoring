@@ -22,8 +22,6 @@ using Jube.Dto.Options;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseSimilarity.Models;
-using LinqToDB.Async;
-using LinqToDB;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using log4net;
@@ -31,7 +29,7 @@ using log4net;
 namespace Jube.Service.Query.CaseSimilarity
 {
     public sealed class CaseSimilarityJob(
-        string connectionString,
+        ConnectionStringSource connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
         CaseSimilarityJobSettings settings)
@@ -139,7 +137,7 @@ namespace Jube.Service.Query.CaseSimilarity
                 return [];
             }
 
-            var caseKey = await resolver.ResolveAsync(modelId, row.CaseKey, row.CaseKeyValue, token)
+            var caseKey = await resolver.ResolveAsync(modelId, row.CaseKey, row.CaseKeyValue, token: token)
                 .ConfigureAwait(false);
 
             if (!caseKey.Resolved)

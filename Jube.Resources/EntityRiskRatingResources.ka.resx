@@ -96,4 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>რეიტინგი სხვამ შეცვალა; გაგზავნეთ ხელახლა.</value>
   </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>საქმე ვერ მოიძებნა ან არ აქვს შესაფასებელი გასაღები.</value>
+  </data>
 </root>

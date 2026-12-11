@@ -12,14 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  auxiliaryStyle,
-  avatars,
-  chatStyle,
-  inputAreaStyle,
-  messageStyles,
-  textInputStyles,
-} from '../deepChatTheme'
+import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from '../deepChatTheme'
 
 const roleNames = [
   'activity',
@@ -70,7 +63,7 @@ describe('messageStyles', () => {
 
 describe('theme colours', () => {
   it('takes every colour from the design tokens rather than fixed values', () => {
-    const serialised = JSON.stringify([chatStyle, inputAreaStyle, textInputStyles, messageStyles])
+    const serialised = JSON.stringify([chatStyle, inputAreaStyle, messageStyles])
 
     expect(serialised).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     expect(serialised).toContain('var(--color-base-100)')

@@ -133,3 +133,51 @@ describe('ApprovalPanel status', () => {
     expect(harness.byTestId('approval-panel')).not.toBeNull()
   })
 })
+
+describe('ApprovalPanel decisions', () => {
+  const status = {
+    kind: 1,
+    entityId: 7,
+    name: 'Thing',
+    currentVersion: 2,
+    effectiveVersion: 1,
+    deleted: false,
+    pending: true,
+    rejected: false,
+    makerUser: 'maker',
+    approvalsRecorded: 0,
+    approvalsRequired: 1,
+    canApprove: true,
+  }
+
+  it.each([
+    ['approve', { pending: true, currentRejected: false }],
+    ['reject', { pending: true, currentRejected: false }],
+    ['resubmit', { pending: false, currentRejected: true }],
+    ['retract', { pending: false, currentRejected: true }],
+  ])(
+    'marks every pending list as stale after %s, so a hub left behind asks again',
+    async (action, state) => {
+      const client: QueryClient = createQueryClient()
+
+      client.setQueryData(queryKeys.integrityPending(12), [{ entityId: 7 }])
+
+      const source: ApprovalSource = {
+        key: queryKeys.approval('/api/Thing', 7),
+        statusKey: queryKeys.approvalStatus(1, 7),
+        status: () => Promise.resolve(status),
+        history: () => Promise.resolve([]),
+        versions: () => Promise.resolve([]),
+        decide: () => Promise.resolve(undefined),
+        act: () => Promise.resolve(undefined),
+        rows: () => [{ ...pendingRow, ...state }],
+      }
+
+      harness = await mountWith(ApprovalPanel, { source }, [], [], client)
+      ;(harness.byTestId(`approval-${action}-2`) as HTMLElement).click()
+      await harness.settle()
+
+      expect(client.getQueryState(queryKeys.integrityPending(12))?.isInvalidated).toBe(true)
+    },
+  )
+})

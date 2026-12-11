@@ -24,7 +24,6 @@ namespace Jube.AskJooby.Settings.Models
         AskJoobySettingSource Source,
         int Version,
         string? TenantValue,
-        string? GlobalValue,
         string? EnvironmentValue,
         AskJoobySettingNote Note);
 }

@@ -24,8 +24,17 @@ import {
   sourceLabel,
   changeSummary,
   defaultOptions,
+  optionKeys,
+  defaultSnapshotRequest,
   entryRows,
+  exportedOptions,
+  exportRefusalOf,
   formatBytes,
+  outcomeOfError,
+  outcomeOfOperation,
+  phaseOf,
+  transferring,
+  largeOptionAvailable,
   kindBadge,
   passwordAcceptable,
   refusalOf,
@@ -37,12 +46,17 @@ import type { Diff, ImportPreview, Snapshot, Summary } from '../types'
 const summary: Summary = {
   totalBytes: 1000,
   minimumPasswordLength: 12,
+  warnings: [],
+  maximumExportBytes: 104857600,
   sections: [
     { key: 'models', count: 2, rows: 5, bytes: 100 },
     { key: 'approvals', count: 1, rows: 0, bytes: 20 },
     { key: 'lists', count: 1, rows: 3, bytes: 300 },
     { key: 'exhaustive', count: 1, rows: 9, bytes: 5000 },
     { key: 'roles', count: 1, rows: 4, bytes: 40 },
+    { key: 'exhaustiveTrainingDetail', count: 7, rows: 8, bytes: 70000 },
+    { key: 'exhaustiveDatasetRows', count: 2, rows: 500, bytes: 800 },
+    { key: 'datasetUploadContent', count: 1, rows: 0, bytes: 900 },
   ],
 }
 
@@ -69,26 +83,95 @@ const preview = (blockers: number): ImportPreview => ({
   warnings: [],
   blockers: Array.from({ length: blockers }, (_, i) => ({ code: `b${i}`, message: 'm' })),
   orphanedUsers: { count: 0, names: [], importerStaysActive: false },
+  optionsRecorded: true,
+  options: [],
 })
 
 describe('defaultOptions', () => {
-  it('carries everything but the largest, as a snapshot does', () => {
-    const options = defaultOptions()
+  it('carries everything, so that importing the package removes nothing', () => {
+    const { password, ...switches } = defaultOptions()
 
-    expect(options.exhaustive).toBe(false)
-    expect(options.lists && options.dictionaries && options.visualisations && options.roles).toBe(
-      true,
+    expect(Object.keys(switches).sort()).toEqual([...optionKeys].sort())
+    expect(Object.values(switches).every((value) => value)).toBe(true)
+    expect(password).toBe('')
+  })
+})
+
+describe('defaultSnapshotRequest', () => {
+  it('names the page as the source and carries everything', () => {
+    expect(defaultSnapshotRequest('before the audit')).toEqual({
+      name: 'before the audit',
+      snapshotSourceId: 1,
+      lists: true,
+      dictionaries: true,
+      visualisations: true,
+      roles: true,
+      advancedAnalytics: true,
+      exhaustiveTrainingDetail: true,
+      datasetUploadContent: true,
+      exhaustiveDatasetRows: true,
+    })
+    expect(defaultSnapshotRequest(null).name).toBeNull()
+  })
+})
+
+const core = {
+  ...defaultOptions(),
+  exhaustive: false,
+  visualisations: false,
+  advancedAnalytics: false,
+  exhaustiveTrainingDetail: false,
+  exhaustiveDatasetRows: false,
+  datasetUploadContent: false,
+}
+
+describe('the large export options', () => {
+  const on = { ...core, exhaustive: true, exhaustiveTrainingDetail: true }
+
+  it('are available only with Exhaustive', () => {
+    expect(largeOptionAvailable('exhaustiveTrainingDetail', on)).toBe(true)
+    expect(largeOptionAvailable('exhaustiveDatasetRows', { ...on, exhaustive: false })).toBe(false)
+    expect(largeOptionAvailable('lists', core)).toBe(true)
+  })
+
+  it('are counted only when carried', () => {
+    expect(selectedBytes(summary, { ...on, lists: false, roles: false })).toBe(5120 + 70000)
+    expect(selectedBytes(summary, { ...on, exhaustive: false, lists: false, roles: false })).toBe(
+      120,
     )
-    expect(options.advancedAnalytics).toBe(true)
-    expect(options.password).toBe('')
+  })
+
+  it('are cleared from what is sent when Exhaustive is off', () => {
+    const sent = exportedOptions({ ...on, exhaustive: false, datasetUploadContent: true })
+
+    expect(sent.exhaustiveTrainingDetail).toBe(false)
+    expect(sent.datasetUploadContent).toBe(false)
+    expect(exportedOptions(on).exhaustiveTrainingDetail).toBe(true)
+  })
+
+  it('read the refusal sentence the server sent', () => {
+    expect(
+      exportRefusalOf({
+        body: { message: 'Too big.', codes: ['ExportRefused', 'PackageTooLarge'] },
+      }),
+    ).toBe('Too big.')
+    expect(exportRefusalOf({ body: ['Too big.', '', ['ExportRefused', 'PackageTooLarge']] })).toBe(
+      'Too big.',
+    )
+    expect(exportRefusalOf({ body: { message: 'x', codes: ['Other'] } })).toBeNull()
+    expect(exportRefusalOf(new Error('no body'))).toBeNull()
   })
 })
 
 describe('selectedBytes', () => {
+  it('counts every section by default', () => {
+    expect(selectedBytes(summary, defaultOptions())).toBe(77160)
+  })
+
   it('always counts models and approvals and only the switched-on sections', () => {
-    expect(selectedBytes(summary, { ...defaultOptions(), lists: false, roles: false })).toBe(120)
-    expect(selectedBytes(summary, defaultOptions())).toBe(460)
-    expect(selectedBytes(summary, { ...defaultOptions(), exhaustive: true })).toBe(5460)
+    expect(selectedBytes(summary, { ...core, lists: false, roles: false })).toBe(120)
+    expect(selectedBytes(summary, core)).toBe(460)
+    expect(selectedBytes(summary, { ...core, exhaustive: true })).toBe(5460)
   })
 
   it('always counts the process configuration', () => {
@@ -97,9 +180,7 @@ describe('selectedBytes', () => {
       sections: [...summary.sections, { key: 'processes', count: 2, rows: 6, bytes: 70 }],
     }
 
-    expect(selectedBytes(withProcesses, { ...defaultOptions(), lists: false, roles: false })).toBe(
-      190,
-    )
+    expect(selectedBytes(withProcesses, { ...core, lists: false, roles: false })).toBe(190)
   })
 
   it('always counts the graph configuration', () => {
@@ -108,7 +189,7 @@ describe('selectedBytes', () => {
       sections: [...summary.sections, { key: 'graphs', count: 1, rows: 3, bytes: 40 }],
     }
 
-    expect(selectedBytes(withGraphs, { ...defaultOptions(), lists: false, roles: false })).toBe(160)
+    expect(selectedBytes(withGraphs, { ...core, lists: false, roles: false })).toBe(160)
   })
 
   it('is zero before the summary arrives', () => {
@@ -351,10 +432,71 @@ describe('refusalOf', () => {
     })
   })
 
+  it('accepts a refusal that names only a code', () => {
+    const refusal = { message: 'Nothing was imported.', definitionKey: '', codes: ['Snapshot'] }
+
+    expect(refusalOf({ body: refusal })).toEqual(refusal)
+    expect(refusalOf({ body: ['Nothing was imported.', '', ['Snapshot']] })).toEqual(refusal)
+  })
+
   it('is null for a bare 400 with no definition named', () => {
     expect(refusalOf({ body: undefined })).toBeNull()
     expect(refusalOf({ body: { message: 'x' } })).toBeNull()
     expect(refusalOf({ body: ['x', '', []] })).toBeNull()
     expect(refusalOf(null)).toBeNull()
+  })
+})
+
+describe('the phases of a transfer', () => {
+  it('is transferring between starting and ending', () => {
+    expect(transferring('idle')).toBe(false)
+    expect(transferring('done')).toBe(false)
+    expect(
+      ['uploading', 'waiting', 'running', 'downloading'].map((p) => transferring(p as never)),
+    ).toEqual([true, true, true, true])
+  })
+
+  it('follows the status of the operation', () => {
+    expect(phaseOf({ statusId: 1 } as never)).toBe('waiting')
+    expect(phaseOf({ statusId: 2 } as never)).toBe('running')
+  })
+})
+
+describe('what an operation or a refused request means to the page', () => {
+  const ended = (statusId: number, codes: string[] = [], errorMessage: string | null = null) =>
+    outcomeOfOperation({
+      statusId,
+      errorMessage,
+      refusal: codes.length > 0 ? { message: 'Why.', definitionKey: '', codes } : null,
+    } as never)
+
+  it('is nothing for a success and names a cancellation', () => {
+    expect(ended(3)).toBeNull()
+    expect(ended(6)?.problem).toBe('cancelled')
+  })
+
+  it('maps each refusal code', () => {
+    expect(ended(4, ['InvalidFile'])?.problem).toBe('invalid')
+    expect(ended(4, ['Forbidden'])?.problem).toBe('forbidden')
+    expect(ended(4, ['TooLarge'])?.problem).toBe('too-large')
+    expect(ended(4, ['BeforeImportSnapshotFailed'])?.refusal?.message).toBe('Why.')
+  })
+
+  it('shows the sentence of a failure', () => {
+    expect(ended(5, [], 'Start it again.')?.refusal?.message).toBe('Start it again.')
+    expect(ended(5)?.problem).toBe('failed')
+  })
+
+  it('maps a refused request', () => {
+    expect(outcomeOfError({ status: 403 }).problem).toBe('forbidden')
+    expect(outcomeOfError({ status: 413 }).problem).toBe('too-large')
+    expect(outcomeOfError({ status: 400 }).problem).toBe('invalid')
+    expect(outcomeOfError({ status: 400, body: ['x', '', ['InvalidFile']] }).problem).toBe(
+      'invalid',
+    )
+    expect(
+      outcomeOfError({ status: 409, body: ['Full.', '', ['QueueFull']] }).refusal?.message,
+    ).toBe('Full.')
+    expect(outcomeOfError(new Error('boom')).problem).toBe('failed')
   })
 })

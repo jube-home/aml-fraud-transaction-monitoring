@@ -133,3 +133,13 @@ describe('dismissing a lightbox that holds typed text', () => {
     expect(harness.mounted.emitted.close).toHaveLength(1)
   })
 })
+
+describe('the override footer', () => {
+  it('holds the primary last', async () => {
+    harness = await mountWith(ChecklistOverrideDialog, { open: true, caseId: 9041 }, ['close'])
+
+    const submit = harness.byTestId('checklist-override-submit')!
+
+    expect([...submit.closest('footer')!.querySelectorAll('button')].at(-1)).toBe(submit)
+  })
+})

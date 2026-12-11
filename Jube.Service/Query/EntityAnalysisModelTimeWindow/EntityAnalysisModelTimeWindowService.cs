@@ -116,8 +116,11 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
             return RunAsync("Intervals", () => Task.FromResult(TimeWindow.Intervals.Select(k => new TimeWindowKindDto
             {
                 Kind = k.Key.ToString(),
-                Intervals = k.Value.Select(i => new TimeWindowIntervalDto
-                    { Code = i, Name = TimeWindow.IntervalNames[i] }).ToList(),
+                Intervals =
+                [
+                    ..k.Value.Select(i => new TimeWindowIntervalDto
+                        { Code = i, Name = TimeWindow.IntervalNames[i] })
+                ],
                 Arithmetic = Arithmetic(k.Key)
             }).ToList()), token);
         }
@@ -184,7 +187,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
                 }
 
                 var searchKey = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(model.Id, token).ConfigureAwait(false))
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(model.Id, token: token).ConfigureAwait(false))
                     .FirstOrDefault(x => x.Name == rule.SearchKey && x.Active == 1);
 
                 var settings = AbstractionSettings.FromRecord(rule.Id, rule.Name, rule.SearchKey,
@@ -308,7 +311,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
 
         private static string Name(string interval)
         {
-            return TimeWindow.IntervalNames.TryGetValue(interval, out var name) ? name : interval;
+            return TimeWindow.IntervalNames.GetValueOrDefault(interval, interval);
         }
 
         private static string Arithmetic(TimeWindowKind kind)

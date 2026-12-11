@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -21,5 +22,6 @@ using Jube.Process.Abstractions.Models;
 namespace Jube.Service.Process.Library.Models
 {
     public sealed record ProcessLibraryDefinition(
-        string Key, string Name, string Description, string Xml, ProcessDefinitionKind Kind, string? RunAsUser = null);
+        string Key, string Name, string Description, string Xml, ProcessDefinitionKind Kind, string? RunAsUser = null,
+        int? ProcessTypeId = ProcessTypeRules.Case);
 }

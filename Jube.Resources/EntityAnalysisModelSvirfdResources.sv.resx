@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>Namnet får vara högst {0} tecken.</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>Namnet måste börja med en bokstav och endast innehålla bokstäver och siffror, eftersom regler läser det som Svirfd.{Name}.{Member}.</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>En post med det här namnet finns redan i modellen.</value>
   </data>

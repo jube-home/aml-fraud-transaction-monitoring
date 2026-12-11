@@ -46,7 +46,9 @@ namespace Jube.Data.Repository
                 MatchAlgorithmId = source.MatchAlgorithmId,
                 MinimumSimilarity = source.MinimumSimilarity,
                 Transliterate = source.Transliterate,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -78,7 +80,9 @@ namespace Jube.Data.Repository
                 MatchAlgorithmId = version.MatchAlgorithmId,
                 MinimumSimilarity = version.MinimumSimilarity,
                 Transliterate = version.Transliterate,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

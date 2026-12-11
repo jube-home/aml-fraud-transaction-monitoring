@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>फ़र्स्ट रिस्पॉन्डर की सीमाएँ बदलने के लिए आपको साइन इन करना होगा।</value>
+    </data>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>केवल लैंडलॉर्ड ही फ़र्स्ट रिस्पॉन्डर की सीमाएँ देख या बदल सकता है।</value>
+    </data>
+    <data name="CheckNotFound" xml:space="preserve">
+        <value>इस कुंजी वाली कोई फ़र्स्ट रिस्पॉन्डर जाँच नहीं है।</value>
+    </data>
+    <data name="NothingToReset" xml:space="preserve">
+        <value>जाँच पहले से ही अपनी डिफ़ॉल्ट सीमा का उपयोग करती है, इसलिए रीसेट करने के लिए कुछ नहीं है।</value>
+    </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+        <value>आपके खोलने के बाद किसी और ने यह सीमा बदल दी है। इसे फिर से लोड करें और अपना बदलाव दोबारा करें।</value>
+    </data>
+    <data name="VersionRequired" xml:space="preserve">
+        <value>वह संस्करण बताएँ जिसकी सीमा पुनर्स्थापित की जानी है।</value>
+    </data>
+    <data name="VersionNotFound" xml:space="preserve">
+        <value>इस सीमा का ऐसा कोई संस्करण नहीं है।</value>
+    </data>
+    <data name="VersionWasReset" xml:space="preserve">
+        <value>उस संस्करण ने जाँच को उसके डिफ़ॉल्ट पर रीसेट किया था, इसलिए पुनर्स्थापित करने के लिए कोई सीमा नहीं है। इसके बजाय "रीसेट करें" का उपयोग करें।</value>
+    </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+        <value>नोट {0} वर्णों से अधिक लंबा नहीं होना चाहिए।</value>
+    </data>
+    <data name="ValueNotFinite" xml:space="preserve">
+        <value>सीमा एक परिमित संख्या होनी चाहिए।</value>
+    </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+        <value>सीमा कम से कम {0} होनी चाहिए।</value>
+    </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+        <value>सीमा {0} से अधिक नहीं होनी चाहिए।</value>
+    </data>
+    <data name="ValueNotEditable" xml:space="preserve">
+        <value>इस जाँच की सीमा निश्चित है। इसे केवल बंद या चालू किया जा सकता है।</value>
+    </data>
+    <data name="NothingToChange" xml:space="preserve">
+        <value>इस बदलाव से जाँच ठीक अपने डिफ़ॉल्ट जैसी ही रहती है। इसके बजाय ओवरराइड हटाने के लिए "रीसेट करें" का उपयोग करें।</value>
+    </data>
+</root>

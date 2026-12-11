@@ -1,8 +1,8 @@
 ---
 layout: default
 title: HTTP API Asynchronous Model Invocation
-nav_order: 2
-parent: API
+nav_order: 3
+parent: API and Ingestion
 grand_parent: Concepts
 ---
 
@@ -12,7 +12,7 @@ Most of the procedures in this documentation make use of synchronous HTTP reques
 
 As the HTTP requests are handled by the Kestrel web server embedded into Jube, this translates to a request being made of a Thread from the .Net managed Thread Pool.
 
-The .Net Thread Pool is perfect at sizing itself, however in periods of burst, thread load or saturation can occur, which may lead to inconsistent, yet not necessarily unreasonable, response times. The manageability and maintainability of the application becomes difficult should unmarshalled requests be made of the thread pool, especially in burst. Henceforth, as a philosophy, it is a preferred approach to queue work on in the instances internal concurrent queues and manually size thread counts, having detailed knowledge of the underlying hardware infrastructure. A further benefit of the manual thread sizing approach is to allow for asynchronicity in the client integration, without having to rely on asynchronous methods and thread pools client side, which may bring about many of the same challenges that this architecture sets out to solve.
+The .Net Thread Pool is perfect at sizing itself, however in periods of burst, thread load or saturation can occur, which may lead to inconsistent, yet not necessarily unreasonable, response times. The manageability and maintainability of the application becomes difficult should unmarshalled requests be made of the thread pool, especially in burst. Henceforth, as a philosophy, it is a preferred approach to queue work on message queues held in Resp and manually size thread counts, having detailed knowledge of the underlying hardware infrastructure. A further benefit of the manual thread sizing approach is to allow for asynchronicity in the client integration, without having to rely on asynchronous methods and thread pools client side, which may bring about many of the same challenges that this architecture sets out to solve.
 
 ## The Async switch
 
@@ -38,7 +38,7 @@ By adding the Async switch to the endpoint url the request payload is only proce
 ModelInvokeAsynchronousThreads=1
 ```
 
-In the event of burst, or incorrectly sized thread instantiations given available compute and load, then the queue will backup, and where the queue is full the request is refused with HTTP status 429. The queue balance can be monitored via select:
+In the event of burst, or incorrectly sized thread instantiations given available compute and load, then the queue will backup, and where the queue is full the request is refused with HTTP status 429 and a `Retry-After` header. The queue balance can be monitored via select:
 
 ```sql
 select * from "EntityAnalysisAsynchronousQueueBalance"
@@ -95,9 +95,9 @@ Given the potential for memory saturation on orphaned callbacks, in the event th
 
 ## Implicit Async
 
-The Async switch above requires the client to explicitly opt in per request, and hands the request off to the internal concurrent queue described above, decoupling entirely from the calling request's own thread. Implicit Async is a different, complementary mechanism, being a per Model switch, configured on the Model itself rather than the URL, for models whose processing time is usually short enough to tolerate a normal synchronous request, but which occasionally runs long.
+The Async switch above requires the client to explicitly opt in per request, and hands the request off to the message queue described above, decoupling entirely from the calling request's own thread. Implicit Async is a different, complementary mechanism, being a per Model switch, configured on the Model itself rather than the URL, for models whose processing time is usually short enough to tolerate a normal synchronous request, but which occasionally runs long.
 
-When Implicit Async is enabled for a Model, along with a timeout in milliseconds, a plain synchronous invocation (the same URL as a normal call, with no Async switch) still runs inline on the calling request's own asynchronous flow. It is not hoisted onto the internal concurrent queue or its dedicated thread pool, since the pipeline is already non-blocking and does not need to be defended from the thread pool in the way the Async switch above is concerned with. The request waits on that inline processing only up to the configured timeout, with outcomes as follows:
+When Implicit Async is enabled for a Model, along with a timeout in milliseconds, a plain synchronous invocation (the same URL as a normal call, with no Async switch) still runs inline on the calling request's own asynchronous flow. It is not put on the message queue or handed to its dedicated threads, since the pipeline is already non-blocking and does not need to be defended from the thread pool in the way the Async switch above is concerned with. The request waits on that inline processing only up to the configured timeout, with outcomes as follows:
 
 * If processing concludes within the timeout, the caller receives the full response exactly as an ordinary synchronous call would, with `ImplicitAsyncTimedOut` present and `false`.
 * If the timeout is reached first, the caller still receives an immediate HTTP response, using the same response schema, populated with only the request's identity and timing fields (`EntityAnalysisModelInstanceEntryGuid`, `EntityInstanceEntryId`, `ReferenceDate`, and similar), the fields that depend on rule evaluation being absent, since evaluation has not concluded. `ImplicitAsyncTimedOut` is present and `true` on this response, and is the one authoritative signal that this particular call raced its own timeout and lost. Everything else about the response schema stays identical whether or not a timeout occurred, henceforth it is this field upon which a caller should branch, rather than inferring a timeout from which other fields happen to be absent. Processing continues in the background exactly as it would for the Async switch, and the caller can retrieve the completed response via the same Callback HTTP endpoint described above, using the `EntityAnalysisModelInstanceEntryGuid` from the timed-out response.

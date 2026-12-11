@@ -16,11 +16,14 @@ import { computed } from 'vue'
 import { Check, Minus } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '../composables/useFormat'
+import { ruleEditorInitial } from '../formModel/editors'
 import { parentValueOf, recordName } from '../formModel/hierarchy'
 import { recordFactGroups } from '../formModel/recordFacts'
+import { useLookupNames } from '../formModel/useLookupNames'
 import type { FormChild, FormModel, RecordValues } from '../formModel/types'
 import { withUnsetChoices } from '../formModel/values'
 import type { StoryStep } from '../story/path'
+import BuilderCoder from './BuilderCoder.vue'
 import GridRowSummary from './GridRowSummary.vue'
 import HubDeck from './HubDeck.vue'
 import PanelCard from './PanelCard.vue'
@@ -40,12 +43,43 @@ const { dateTime } = useFormat()
 
 const id = computed(() => props.row[props.model.keys.id] as number)
 
+const ruleEditors = computed(() =>
+  props.model.editors
+    .filter((editor) => editor.kind === 'ruleBuilder' && editor.parseType !== null)
+    .map((editor) => ({ editor, initial: ruleEditorInitial(editor, props.row) }))
+    .filter((entry) => entry.initial !== undefined),
+)
+
+const modelId = computed(() => {
+  const key = props.model.keys.parent
+
+  return Number((key ? props.row[key] : undefined) ?? 0)
+})
+
+const claimed = computed(
+  () =>
+    new Set(
+      props.model.editors
+        .filter((editor) => editor.kind === 'ruleBuilder')
+        .flatMap((editor) => Object.values(editor.roles)),
+    ),
+)
+
+const lookedUp = useLookupNames(
+  () => props.model,
+  () => [props.row],
+  () => claimed.value,
+)
+
+const resolved = computed(() => lookedUp.value[0] ?? {})
+
 const groups = computed(() =>
   recordFactGroups(
     props.model,
     withUnsetChoices(props.model, props.row),
     { yes: t('crud.yes'), no: t('crud.no'), dateTime },
     props.listed,
+    { skip: claimed.value, resolved: resolved.value },
   ),
 )
 
@@ -69,7 +103,11 @@ function parentOf(child: FormChild): number | string | undefined {
 
 <template>
   <GridRowSummary :testid="`crud-summary-${id}`">
-    <p v-if="groups.length === 0 && children.length === 0" key="empty" class="text-secondary">
+    <p
+      v-if="groups.length === 0 && children.length === 0 && ruleEditors.length === 0"
+      key="empty"
+      class="text-secondary"
+    >
       {{ t('crud.summaryEmpty') }}
     </p>
     <section
@@ -91,6 +129,20 @@ function parentOf(child: FormChild): number | string | undefined {
         </ul>
       </HubDeck>
     </section>
+    <PanelCard
+      v-for="entry in ruleEditors"
+      :key="entry.editor.roles.coder"
+      compact
+      :title="entry.initial!.ruleType === 2 ? t('ruleBuilder.coder') : t('ruleBuilder.builder')"
+      :data-testid="`crud-summary-${id}-rule-editor`"
+    >
+      <BuilderCoder
+        readonly
+        :parse-type="entry.editor.parseType!"
+        :entity-analysis-model-id="modelId"
+        :initial-value="entry.initial"
+      />
+    </PanelCard>
     <section
       v-if="groups.length > 0"
       key="facts"

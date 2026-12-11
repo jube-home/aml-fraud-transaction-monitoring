@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Helpers;
 using Jube.Dto.Repository.CaseWorkflowStatus;
 using RulePoco = Jube.Data.Poco.CaseWorkflowStatus;
 
@@ -33,6 +34,10 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
                 Priority = rulePoco.Priority.GetValueOrDefault(),
                 OutcomeId = rulePoco.OutcomeId,
                 MaxDwellMinutes = rulePoco.MaxDwellMinutes,
+                MaxDwellInterval = rulePoco.MaxDwellValue is null
+                    ? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Interval ?? rulePoco.MaxDwellInterval ?? "h"
+                    : rulePoco.MaxDwellInterval,
+                MaxDwellValue = rulePoco.MaxDwellValue ?? IntervalDuration.FromMinutes(rulePoco.MaxDwellMinutes)?.Value,
                 EscalationTriggerId = rulePoco.EscalationTriggerId,
                 EscalationThreshold = rulePoco.EscalationThreshold,
                 EscalationTargetCaseWorkflowStatusGuid = rulePoco.EscalationTargetCaseWorkflowStatusGuid,
@@ -59,7 +64,7 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             };
 
         public static List<CaseWorkflowStatusDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowStatusDto dto) => new()
         {
@@ -72,7 +77,9 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             Locked = (byte)(dto.Locked ? 1 : 0),
             Priority = (byte)dto.Priority,
             OutcomeId = (byte)dto.OutcomeId,
-            MaxDwellMinutes = dto.MaxDwellMinutes,
+            MaxDwellMinutes = IntervalDuration.WholeMinutes(dto.MaxDwellInterval, dto.MaxDwellValue),
+            MaxDwellInterval = dto.MaxDwellInterval,
+            MaxDwellValue = dto.MaxDwellValue,
             EscalationTriggerId = dto.EscalationTriggerId.HasValue ? (byte)dto.EscalationTriggerId.Value : null,
             EscalationThreshold = dto.EscalationThreshold,
             EscalationTargetCaseWorkflowStatusGuid = dto.EscalationTargetCaseWorkflowStatusGuid is { } target

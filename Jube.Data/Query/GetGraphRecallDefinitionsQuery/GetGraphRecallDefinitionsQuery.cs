@@ -24,7 +24,8 @@ namespace Jube.Data.Query.GetGraphRecallDefinitionsQuery
         private const string Sql = """
             SELECT r."Guid" AS "RegistryGuid",
                    COALESCE(d."FromNodeKey", d."FromKey") AS "FromNodeKey",
-                   COALESCE(d."ToNodeKey", d."ToKey") AS "ToNodeKey"
+                   COALESCE(d."ToNodeKey", d."ToKey") AS "ToNodeKey",
+                   d."FromKey", d."ToKey", d."EntityAnalysisModelGuid"
             FROM "GraphRegistryEdge" d
             JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
             WHERE r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0

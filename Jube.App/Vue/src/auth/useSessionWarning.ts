@@ -77,5 +77,5 @@ export function useSessionWarning() {
     }
   })
 
-  return { warning, extend, extending, tick: () => (now.value = Date.now()) }
+  return { warning, remainingMs, extend, extending, tick: () => (now.value = Date.now()) }
 }

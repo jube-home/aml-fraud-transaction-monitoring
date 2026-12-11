@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,14 +19,21 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("The catalogue of permissions in the system, one row per permission. A role grants permissions by referencing these through RoleRegistryPermission.")]
+    [PrimaryKeyConstraint("PK_PermissionSpecification")]
     public class PermissionSpecification
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
-        [Identity]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
     }
 }

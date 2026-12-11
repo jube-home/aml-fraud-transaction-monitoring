@@ -64,7 +64,7 @@
     <value>Priorytet musi wynosić zero lub więcej.</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>SLA musi być liczbą całkowitą minut większą od zera lub pustą.</value>
+    <value>SLA musi być liczbą całkowitą większą od zera lub pustą.</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>Komunikat walidacji może mieć co najwyżej 500 znaków.</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Wybierz jedną z oferowanych jednostek.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

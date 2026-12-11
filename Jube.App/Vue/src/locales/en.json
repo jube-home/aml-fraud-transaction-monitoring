@@ -17,24 +17,21 @@
     "preservationMove": "JEMP import and export",
     "adminSecurity": "Security",
     "adminPerformance": "Performance",
-    "adminVisualisations": "Visualisation setup",
     "adminTelemetry": "Telemetry settings",
     "adminSanctionsLoader": "Sanctions loader",
     "adminPreservation": "Preservation",
     "adminTenants": "Tenants",
     "graph": "Graph",
-    "adminGraphs": "Graph setup",
+    "adminGraphs": "Graph",
     "svirfd": "Svirfd",
     "adminErasure": "Erasure and subject access",
-    "adminGovernance": "Model governance",
     "adminProcesses": "Process definitions",
     "adminProcessInstances": "Process instances",
     "adminProcessStatus": "Process status",
-    "adminProcessHooks": "Process hooks",
     "adminQueue": "Inbound queue",
-    "adminReplay": "Agent replay",
-    "adminResolution": "Entity resolution",
-    "adminEntityRisk": "Entity risk ratings",
+    "adminFirstResponder": "First responder",
+    "adminReplay": "Case triage replay",
+    "adminEntityRisk": "Case key risk ratings",
     "adminProcessMap": "Process map",
     "adminHubPlatform": "Platform",
     "adminHubData": "Data and integration",
@@ -42,19 +39,20 @@
     "adminHubProcesses": "Processes",
     "adminWorkingHours": "Working hours",
     "adminAskJoobySettings": "Ask Jooby settings",
-    "adminAskJoobyRuns": "Ask Jooby runs",
     "adminHubAskJooby": "Ask Jooby",
-    "adminAskJoobyConversations": "Ask Jooby conversations"
+    "adminAskJoobyConversations": "Ask Jooby conversations",
+    "adminPlatformHold": "Platform hold",
+    "adminEnvironmentSettings": "Environment settings",
+    "adminAskJoobyModelBenchmark": "Model benchmark"
   },
   "adminHub": {
-    "breadcrumb": "Breadcrumb",
     "denied": "You do not have permission to open any page in this group.",
     "hubs": {
       "platform": "Tenants, users and roles, telemetry settings and the performance of the platform.",
       "data": "Where data comes in and is set up for use: visualisations, graphs, the inbound queue, sanctions lists and entity resolution.",
-      "governance": "Approval, retention and accountability: model governance, preservation, erasure and subject access, entity risk ratings, and agent replay.",
+      "governance": "Approval, retention and accountability: model governance, preservation, erasure and subject access, case key risk ratings, and case triage replay.",
       "processes": "Draw, approve, hook up, search and monitor processes.",
-      "askJooby": "Settings, conversations and runs of Ask Jooby: how it is set up, what was asked of it and how each turn went."
+      "askJooby": "Settings, conversations and runs of Ask Jooby: how it is set up, what was asked of it and how each run went."
     },
     "kinds": {
       "records": "Records",
@@ -66,25 +64,24 @@
       "security": "Users, roles, permissions and the sign-in audit.",
       "telemetry": "Log counters and excluded log entries for telemetry. Landlord only.",
       "performance": "Performance counters, WAF attacks, logs and database statistics. Landlord only.",
-      "visualisations": "Visualisation registry, datasources, parameters and security policy.",
-      "graphs": "Graph registry, datasources and configuration.",
+      "graphs": "Graph registries, their edges and entity resolution.",
       "queue": "Messages waiting to be processed, with retry and discard.",
       "sanctionsLoader": "Load sanctions lists by file or on a schedule. Landlord only.",
-      "resolution": "Review pairs of graph nodes that may be the same entity.",
-      "entityRisk": "Look up, propose and approve entity risk rating changes.",
-      "governance": "Review and approve model changes by tier.",
+      "entityRisk": "Look up the risk ratings held against case keys, approve changes and work the reviews due.",
       "preservation": "Snapshots, and import and export of configuration.",
       "erasure": "Preview, request and export erasure and subject access.",
-      "replay": "Measure a prompt and a model against past agent runs.",
-      "processHooks": "Start or wake processes from platform events.",
+      "firstResponder": "Run a health report over a window of time and see which checks matched. Landlord only.",
+      "replay": "Audit the case triage agent against what analysts decided on closed cases, and compare one prompt or model with another.",
       "processInstances": "Search every process instance and open one.",
       "processStatus": "Health of the process engine, emissions and requeues.",
       "processMap": "Where processes are used across the platform.",
       "processDefinitions": "Upload, version and approve process definitions.",
       "workingHours": "The working days, hours and holidays that due times in working hours are counted in.",
-      "askJoobySettings": "The turn limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert.",
-      "askJoobyRuns": "Every turn Ask Jooby has taken: who asked, how it ended, what it cost and whether it stayed on its plan, with the tree of specialists and the path of each turn.",
-      "askJoobyConversations": "Every Ask Jooby conversation in the tenant, including the ones started by the case narrative, case triage and process steps: search what was said, by whom and when, and read any of them."
+      "askJoobySettings": "The run limits, retrieval, validation and model settings that keep Ask Jooby on trail, with the value in force, where it comes from, and a version history you can revert.",
+      "askJoobyConversations": "Every Ask Jooby conversation in the tenant, including the ones started by the case narrative, case triage and process steps: search what was said, by whom and when, and read any of them. Each conversation also lists its runs: how each ended, what it cost and how healthy it was.",
+      "platformHold": "Hold the transaction flow and every background task so a database or cache can be migrated, and see when every node is quiet. Landlord only.",
+      "environmentSettings": "The settings each running instance reports, with the override a landlord can set for it. Landlord only.",
+      "askJoobyModelBenchmark": "Check which models can run Ask Jooby and how well: profiles, compatibility checks, benchmarks, comparison and a recommendation."
     }
   },
   "prefs": {
@@ -111,6 +108,7 @@
     "resetExpansion": "Reset",
     "summaryFailed": "Could not load the summary.",
     "pager": {
+      "pageNumber": "Page {page}",
       "navigation": "Pagination",
       "first": "First page",
       "previous": "Previous page",
@@ -188,6 +186,91 @@
     "negotiateFailed": "Your computer did not sign you in automatically, and this installation does not accept a password. Check you are signed in to your organisation’s network, then try again.",
     "retry": "Try again"
   },
+  "platformHold": {
+    "title": "Platform hold",
+    "hint": "Holds the transaction flow and every looping background task so that the database or the cache can be migrated. Transactions that arrive wait and are processed when the hold is released. While the hold is on, every other page and API call is turned away.",
+    "loading": "Loading the platform hold",
+    "failed": "The platform hold could not be read.",
+    "denied": "Only the landlord can hold or release the platform.",
+    "refused": "The change was refused.",
+    "conflict": "Someone else changed the hold while you were looking. The page now shows the latest state. Check it and try again.",
+    "nowHeld": "The platform is held.",
+    "nowReleased": "The hold is released.",
+    "stateHeld": "Held",
+    "stateRunning": "Running",
+    "changedBy": "Last changed by",
+    "changedDate": "Last changed",
+    "reasonShown": "Reason",
+    "reason": "Reason for the hold",
+    "reasonPlaceholder": "For example, moving the database to a new server",
+    "reasonHelp": "Required to hold. At most 500 characters. It is kept when the hold is released.",
+    "hold": "Hold the platform",
+    "release": "Release the hold",
+    "nodes": "Nodes",
+    "noNodes": "No node has reported yet.",
+    "safe": "Every live node is quiesced. It is safe to migrate.",
+    "waiting": "{quiesced} of {total} live nodes are quiesced. Wait for every live node before you migrate.",
+    "ignored": "{count} nodes are stopped or not responding and are not counted.",
+    "noLive": "No live node is reporting. Nodes that are stopped or not responding are not counted.",
+    "stateLive": "Live",
+    "stateStopped": "Stopped",
+    "stateNotResponding": "Not responding",
+    "yes": "Yes",
+    "no": "No",
+    "columns": {
+      "instance": "Instance",
+      "reported": "Reported",
+      "held": "Held",
+      "state": "State",
+      "quiesced": "Quiesced",
+      "invocations": "Transactions in flight",
+      "jobs": "Job runs in flight",
+      "requests": "Requests in flight"
+    }
+  },
+  "environmentSettings": {
+    "title": "Environment settings",
+    "hint": "The settings each running instance reports, with where its running value came from. An override set here is applied by the instance within a few seconds and stays until it is cleared. Every value is shown as configured; secrets are held in Docker Secrets and appear here only as a token.",
+    "loading": "Loading the environment settings",
+    "failed": "The environment settings could not be read.",
+    "denied": "Only the landlord can see or change environment settings.",
+    "none": "No instance has reported its settings yet.",
+    "refused": "The override was refused.",
+    "conflict": "Someone else changed this override. The list has been refreshed. Check it and try again.",
+    "saved": "Override saved.",
+    "cleared": "Override cleared.",
+    "instance": "Instance",
+    "instanceOption": "{instance} ({settings} settings, {overrides} overrides)",
+    "filter": "Setting name",
+    "edit": "Edit",
+    "overrideHelp": "The value to run instead of the environment variable. At most 4,000 characters. To go back to the environment variable, use Clear override.",
+    "allInstances": "Apply to every instance that reports this setting",
+    "save": "Save override",
+    "clear": "Clear override",
+    "record": {
+      "reported": "What the instance reports",
+      "missing": "This instance no longer reports this setting."
+    },
+    "columns": {
+      "key": "Setting",
+      "running": "Running value",
+      "source": "Source",
+      "override": "Override",
+      "instance": "Instance"
+    },
+    "sources": {
+      "1": "Default",
+      "2": "Environment variable",
+      "3": "Override"
+    }
+  },
+  "maintenance": {
+    "title": "The platform is in a hold state for maintenance",
+    "body": "Transactions and background work are paused while the platform is maintained. This page returns you to where you were as soon as the hold is released.",
+    "checking": "Checking whether the hold has been released.",
+    "signOut": "Sign out",
+    "signInNotice": "The platform is in a hold state for maintenance. You can sign in, but the application is unavailable until the hold is released."
+  },
   "notFound": {
     "title": "Page not found",
     "previous": "Go back",
@@ -198,7 +281,6 @@
     "off": "Off"
   },
   "shell": {
-    "resources": "Resources",
     "documentation": "Documentation",
     "account": "Account",
     "signedInAs": "Signed in as",
@@ -208,7 +290,8 @@
     "sessionExpired": "Your session has expired. Sign in again to continue.",
     "dismiss": "Dismiss",
     "tenant": "Tenant",
-    "sessionWarning": "Your session is about to expire.",
+    "sessionRemaining": "Session expires in {minutes} min",
+    "sessionRemainingUnderMinute": "Session expires in under a minute",
     "extendSession": "Extend session",
     "toggleMenu": "Toggle navigation",
     "tenantSearch": "Search tenants...",
@@ -251,7 +334,11 @@
     "errorStartConversation": "Could not start a conversation: {message}",
     "errorGuidance": "That didn't reach Jooby -- try sending it again in a moment.",
     "stopped": "Stopped.",
-    "errorFileType": "Only .txt, .md, .csv, .json or .log files can be attached.",
+    "dropHint": "Drop the files here to attach them",
+    "errorFileEmpty": "\"{name}\" is empty.",
+    "errorFileTooLarge": "\"{name}\" is larger than {limit} MB.",
+    "errorFileCount": "A message can carry at most {limit} files.",
+    "errorFileType": "\"{name}\" is not a file type that can be attached.",
     "errorAttach": "\"{name}\" could not be attached.",
     "errorFeedback": "Couldn't save feedback: {message}",
     "hintTickOrType": "Tick one or more, or just type your own answer below.",
@@ -276,6 +363,7 @@
     "stopRequested": "Stopping: Jooby is wrapping up from what it has. Press Stop again to force it.",
     "stopForced": "Forcing the stop.",
     "planTitle": "Plan",
+    "validationNoteTitle": "Validation note",
     "planProgress": "{done} of {total} steps done",
     "planRevision": "Revision {revision}",
     "planReason": "Why it changed: {reason}",
@@ -286,11 +374,15 @@
     "planSkipped": "Skipped",
     "planReturned": "Reported, to check",
     "olderConversations": "Older conversations",
-    "noConversationsFound": "No conversations match."
+    "noConversationsFound": "No conversations match.",
+    "newConversationUnavailable": "This conversation is already new.",
+    "attachTypes": "Attach text (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 pages) or image (.png, .jpg, .gif, .webp; 5 MB) files. Paste or drop them here too.",
+    "sendEmpty": "Type a message first.",
+    "sendUploading": "Wait for the upload to finish."
   },
   "turnHealth": {
-    "title": "Turn health",
-    "chipLabel": "Turn health: open details",
+    "title": "Run health",
+    "chipLabel": "Run health: open details",
     "levels": {
       "OnTrack": "On track",
       "Watching": "Watching",
@@ -307,7 +399,7 @@
       "Narrow": "Narrow the question and stop widening the search.",
       "StopDelegating": "Stop sending out specialists and use what they returned."
     },
-    "quiet": "Nothing to report. This turn is on track and its effort is in proportion.",
+    "quiet": "Nothing to report. This run is on track and its effort is in proportion.",
     "peak": "Worst so far: {level}, {effort}.",
     "peakLevel": "Peaked at {level}",
     "metersTitle": "How much of each limit is used",
@@ -333,8 +425,8 @@
       "AnomalousFinish": "A model call ended on a token limit or a safety filter.",
       "OffAsk": "The checked answer addressed only part of the request.",
       "NotWhatIAsked": "Someone said the answer was not what they asked.",
-      "DriftRecorded": "The turn was recorded as moving away from the request.",
-      "EndedOffTrack": "The turn was ended because it moved away from the request.",
+      "DriftRecorded": "The run was recorded as moving away from the request.",
+      "EndedOffTrack": "The run was ended because it moved away from the request.",
       "EffortRagSearches": "{value} documentation searches, where {limit} is already heavy.",
       "EffortToolCalls": "{value} tool calls, where {limit} is already heavy.",
       "EffortDelegations": "{value} specialists sent out, where {limit} is already heavy.",
@@ -342,26 +434,41 @@
       "EffortCallsAfterEvidence": "{value} calls were made after there was enough evidence to answer.",
       "EffortTokensPerEvidence": "{value} tokens were spent for each piece of evidence found.",
       "EffortSpawnsOverPlan": "{value} more specialists were sent out than the plan has steps for.",
-      "RouteUncertain": "The turn was routed by asking a model or by default, not by a rule or by meaning, so the route is the first thing to check if the answer missed.",
+      "RouteUncertain": "The run was routed by asking a model or by default, not by a rule or by meaning, so the route is the first thing to check if the answer missed.",
       "RouteDeclined": "The specialist that answered said the request was outside its scope, so the next message is routed afresh."
     },
-    "observeOnly": "This only informs. It does not stop or steer the turn.",
+    "observeOnly": "This only informs. It does not stop or steer the run.",
     "steerLabel": "Guidance for Jooby",
     "steerPlaceholder": "Tell Jooby what to do instead",
-    "steer": "Steer"
+    "steer": "Steer",
+    "measuresTitle": "Effort against what counts as heavy",
+    "measureValue": "{value} of {heavy}",
+    "measures": {
+      "EffortRagSearches": "Documentation searches",
+      "EffortToolCalls": "Tool calls",
+      "EffortDelegations": "Specialists sent out",
+      "EffortWastedCalls": "Repeated or empty calls",
+      "EffortCallsAfterEvidence": "Calls after enough evidence",
+      "EffortTokensPerEvidence": "Tokens for each piece of evidence",
+      "EffortSpawnsOverPlan": "Specialists beyond the plan"
+    }
   },
   "notifications": {
     "label": "Notifications",
     "labelUnread": "no notifications | one unread notification | {count} unread notifications",
     "title": "Notifications",
     "markAllRead": "Mark all read",
+    "driftAction": {
+      "backtest": "Next step: review the model and backtest its rules.",
+      "retrain": "Next step: review the model and retrain it."
+    },
     "kinds": {
       "9": "A step needs your action: {task}",
       "8": "The FIU has answered the report on case {id}: {detail}",
       "7": "Your regulatory report on case {id} was {detail}",
       "6": "A regulatory report on case {id} awaits your approval",
-      "5": "{count} entity risk ratings are due a review",
-      "4": "Model {model}: the score {score} has drifted significantly (PSI {psi})",
+      "5": "{count} case key risk ratings are due a review",
+      "4": "Model {model}: the score {score} has drifted significantly (PSI {psi}). {action}",
       "3": "{workflow}: {open} open, {unassigned} unheld, {overdue} past a service level, {closed} closed in the last day",
       "2": "Rescreening found {count} new possible sanction matches",
       "1": "Case {id} breached its service level: {dimension}",
@@ -369,7 +476,8 @@
       "10": "{action} on case {id}: {outcome}. {detail}",
       "11": "A step is overdue: {task}",
       "12": "{user} took over case {id}: {reason}",
-      "13": "{user} asked for a sanction exemption for {name}, which awaits your decision"
+      "13": "{user} asked for a sanction exemption for {name}, which awaits your decision",
+      "14": "Model governance reviews overdue: {count}"
     },
     "dimensions": {
       "0": "unknown",
@@ -401,6 +509,7 @@
     "builder": "Builder",
     "coder": "Coder",
     "coderLabel": "Rule code",
+    "generatedScript": "Generated script",
     "diverged": "The code no longer matches the builder, so the builder is locked until you reset it",
     "reset": "Reset to builder",
     "addRule": "Add rule",
@@ -413,8 +522,8 @@
     "placeholderMany": "{name}, separated by commas",
     "placeholderDate": "{text} (2026-01-31T00:00:00)",
     "orAField": "{text}, or a field",
-    "droppedFields": "These fields are no longer available and were removed from the rule: {fields}. Review this rule.",
-    "restoreFailed": "The saved builder rules could not be restored. Review this rule.",
+    "droppedFields": "These fields are no longer available: {fields}. The saved rule is kept unchanged and runs as written.",
+    "restoreFailed": "The saved builder rules could not be shown in the builder. The saved rule is kept unchanged and runs as written.",
     "compiled": "Compiled",
     "errors": "Errors",
     "disconnected": "Disconnected",
@@ -427,7 +536,12 @@
       "date": "{argument}: a date and time such as 2026-01-31T00:00:00 is needed.",
       "list": "{argument}: choose a list.",
       "field": "{argument}: choose a field.",
-      "controlCharacters": "{argument}: line breaks and control characters cannot be used."
+      "controlCharacters": "{argument}: line breaks and control characters cannot be used.",
+      "quotes": "{argument}: curly or full-width double quotes cannot be used; type straight quotes.",
+      "boolean": "{argument}: choose True or False.",
+      "tooMany": "{argument}: at most 200 values can be given.",
+      "mixed": "{argument}: give either values or fields, not both.",
+      "extra": "{argument}: this operator takes no value."
     },
     "field": "Field",
     "operator": "Operator",
@@ -546,13 +660,25 @@
       "notAllowed": "{word} is not allowed in this kind of rule.",
       "noMember": "{owner} has no member called {name}.",
       "useSuggestion": "Use {suggestion}",
-      "assignToMatched": "Assign to Matched"
+      "assignToMatched": "Assign to Matched",
+      "loop": "{word} is not allowed: a rule already runs once per record and has no loops of its own.",
+      "loopInScan": "{word} is not allowed: the rule already runs once per record; write Exit For to end the scan or Continue For to go on to the next record.",
+      "scanOnly": "{word} is for abstraction rules only, where it ends the scan or moves to the next record.",
+      "commentNotSupported": "A comment cannot be used in a rule; remove it, or put the explanation in the Description.",
+      "dateLiteralNotSupported": "{word} cannot be used: write a date as text, for example \"2026-01-31\".ToIsoDateTime().",
+      "exponentNotSupported": "{word} cannot be used: write the number in full, for example 100000 instead of 1e5."
     },
     "gutter": {
       "stop": "Ends the scan",
       "skip": "Skips to the next record",
       "answer": "Sets the answer"
-    }
+    },
+    "notCompiled": "The rule could not be compiled.",
+    "preserved": "The stored rule has been opened in the coder unchanged and runs as written. Reset rebuilds it from the builder.",
+    "regenerationDiffers": "The builder would now write this rule differently, so the stored text has been kept.",
+    "resetTitle": "Reset the code?",
+    "resetBody": "Reset replaces the code with the text the builder writes. Code written by hand is discarded; undo brings it back.",
+    "resetCancel": "Keep the code"
   },
   "filterBuilder": {
     "operator": {
@@ -607,8 +733,8 @@
     "noColumns": "No filterable columns are available for this data source yet.",
     "loading": "Loading the filter builder",
     "loadFailed": "The filter builder could not be loaded. Refresh the page to try again.",
-    "droppedFields": "These fields are no longer available and were removed from the filter: {fields}. Review this filter.",
-    "restoreFailed": "The saved filter could not be restored. Review this filter.",
+    "droppedFields": "These fields are no longer available: {fields}. The saved filter is kept unchanged until you edit it; editing removes them.",
+    "restoreFailed": "The saved filter could not be shown in the builder. It is kept unchanged until you edit it.",
     "diaryType1": "Review",
     "diaryType2": "Customer response",
     "diaryType3": "Regulatory deadline",
@@ -754,18 +880,12 @@
     "history": "Approval history",
     "historyEmpty": "No approvals or rejections recorded.",
     "historyDenied": "The approval history is not available to you.",
-    "versions": "Superseded versions",
-    "versionsEmpty": "No superseded versions yet.",
-    "versionsDenied": "The version history is not available to you.",
     "awaitingDecision": "Awaiting decision",
     "notePlaceholder": "Note (optional)",
     "approve": "Approve",
     "reject": "Reject",
     "resubmit": "Resubmit",
     "retract": "Retract",
-    "compare": "Compare",
-    "changesTitle": "Changes in version {version}",
-    "firstVersion": "This is the first version, so there is nothing earlier to compare with.",
     "changesEmpty": "No visible field changed.",
     "changesFailed": "The changes could not be loaded.",
     "refused": "The {action} was refused.",
@@ -803,12 +923,26 @@
       "Reject": "Rejected.",
       "Resubmit": "Resubmitted.",
       "Retract": "Retracted."
+    },
+    "whatChanged": "What changed",
+    "returnTitle": "Resubmit or retract",
+    "fullRecord": "Full record",
+    "superseded": "Superseded",
+    "changes": {
+      "created": "Created in this version, so there is nothing earlier to compare with.",
+      "deleted": "This version deletes the record.",
+      "restored": "This version restores the record.",
+      "against": "Compared with version {version}.",
+      "edited": "Edited",
+      "added": "Added",
+      "removed": "Removed"
     }
   },
   "valueGrid": {
     "title": "Values",
     "search": "Find a value",
-    "add": "Add value",
+    "addBlocked": "Save or cancel the open row first.",
+    "nothingToApprove": "Nothing is waiting for your approval.",
     "approveAll": "Approve all pending",
     "loading": "Loading values",
     "loadFailed": "The values could not be loaded. Refresh the page to try again.",
@@ -832,7 +966,7 @@
     "refused": "The request was refused.",
     "notNumber": "{field} must be a number.",
     "confirmTitle": "Delete this value?",
-    "confirmBody": "It stays listed as a pending deletion until a checker approves it.",
+    "confirmBody": "Nothing is removed yet: the deletion is sent to a checker, a second person, for approval. Until it is approved, the value keeps its present effect and is listed as Deletion awaiting approval.",
     "state": {
       "approved": "Approved",
       "awaiting": "Awaiting approval",
@@ -860,18 +994,25 @@
     "title": "Column statistics",
     "empty": "No statistics for this selection.",
     "noValues": "No values",
-    "chartOpen": "Show the full chart",
-    "histogramLabel": "Distribution of {bins} bins from {min} to {max}, most values near {peak} ({count})",
-    "bar": "{bin}: {count}",
     "col": {
       "column": "Column",
-      "distribution": "Distribution",
       "min": "Min",
       "max": "Max",
       "mean": "Mean",
       "median": "Median",
-      "standardDeviation": "Std dev"
-    }
+      "standardDeviation": "Std dev",
+      "count": "Count",
+      "firstQuartile": "Q1",
+      "thirdQuartile": "Q3"
+    },
+    "histogramOf": "Histogram of {column}",
+    "boxPlotOf": "Box plot of {column}",
+    "range": "Range",
+    "interquartileRange": "Interquartile range",
+    "whiskers": "Whiskers",
+    "whiskersValue": "{lower} to {upper}",
+    "outliers": "Outliers",
+    "outliersHint": "Beyond 1.5 times the interquartile range"
   },
   "chart": {
     "loading": "Drawing the chart",
@@ -919,8 +1060,7 @@
       "model": "Model",
       "createdUser": "Created by",
       "createdDate": "Created",
-      "actions": "Actions",
-      "approval": "Approval"
+      "actions": "Actions"
     },
     "page": {
       "loading": "Loading overrides",
@@ -934,11 +1074,8 @@
       "forced": "one forced | {count} forced"
     },
     "approval": {
-      "review": "Review",
-      "close": "Close",
-      "title": "Approval of Force override {name}",
-      "note": "A Force override takes effect only after a second person with the approval permission approves it. Until then it has no effect on scoring. Changing or removing it is held for approval too, and the last approved version stays in force meanwhile.",
-      "awaiting": "No Force overrides are awaiting approval | One Force override is awaiting approval | {n} Force overrides are awaiting approval"
+      "note": "An override takes effect only after the approvals its model requires are given by people other than its maker. Until then it has no effect on scoring. Changing or removing it is held for approval too, and the last approved version stays in force meanwhile.",
+      "awaiting": "No overrides are awaiting approval | One override is awaiting approval | {n} overrides are awaiting approval"
     },
     "updating": "Updating…"
   },
@@ -1004,12 +1141,15 @@
       "when": "Synchronisation date and time",
       "schedule": "Schedule this model",
       "now": "Synchronise this model now",
-      "refresh": "Refresh",
       "empty": "No engine instance has reported.",
       "chooseFirst": "Choose a date and time first.",
       "tooFar": "The schedule is too far in the future. Choose a nearer date.",
       "refused": "You do not have permission to schedule synchronisation.",
       "failed": "The synchronisation could not be scheduled.",
+      "status": {
+        "synced": "Synchronised on {done} of {total} engine instances.",
+        "pending": "Synchronising. {done} of {total} engine instances are up to date."
+      },
       "col": {
         "instance": "Instance",
         "heartbeat": "Heartbeat",
@@ -1068,10 +1208,6 @@
       "key": "Entities run left to right: each sits to the left of what it uses. A box with a count groups every entity of that kind; select it, or its button, to show them one by one. Entities with findings are always drawn on their own, ringed amber for warnings and red for errors."
     },
     "pending": {
-      "label": "Pending approvals by kind",
-      "entities": "Entities awaiting approval",
-      "empty": "Nothing is awaiting approval.",
-      "nothing": "Nothing is awaiting approval in this model.",
       "noView": "You do not have permission to view pending approvals.",
       "loadFailed": "The pending approvals could not be loaded.",
       "noPermission": "You do not have permission to do that.",
@@ -1081,20 +1217,6 @@
       "approve": "Approve",
       "reject": "Reject",
       "approveValues": "Approve values",
-      "deletion": "Deletion",
-      "edit": "Edit",
-      "col": {
-        "kind": "Kind",
-        "waiting": "Waiting (entities and values)",
-        "deletions": "Of which deletions",
-        "name": "Name",
-        "change": "Change",
-        "version": "Version",
-        "madeBy": "Made by",
-        "values": "Values",
-        "actions": "Actions",
-        "step": "Step"
-      },
       "step": {
         "waitingTitle": "Waiting in the approval process",
         "waiting": "This change is with the process {process}, started by {user}. The next step is not waiting on you.",
@@ -1112,20 +1234,9 @@
       "sound": "Sound"
     },
     "section": {
-      "findings": "What is wrong",
-      "engine": "Is the engine running it",
-      "dependencies": "What it depends on",
-      "pending": "What is waiting for approval"
-    },
-    "hint": {
-      "findings": "Every check that failed, by entity",
-      "engine": "Which instances have loaded it, and when it next synchronises",
-      "dependencies": "The entities it uses, and any that are missing",
-      "pending": "Changes that are not live until they are approved"
-    },
-    "index": "Sections of the integrity check",
-    "panes": {
-      "index": "the section index"
+      "findings": "Findings",
+      "dependencies": "Dependencies",
+      "status": "Status"
     },
     "category": {
       "dependencies": "Dependencies",
@@ -1157,6 +1268,8 @@
       "missing": "Missing name"
     },
     "approvalKind": {
+      "24": "Held payment request",
+      "25": "Release hook",
       "1": "Model",
       "2": "List",
       "3": "List value",
@@ -1174,10 +1287,12 @@
       "15": "Exhaustive instance",
       "16": "Activation rule",
       "17": "Tag",
+      "18": "Analytics instance",
+      "19": "Response elevation range",
       "20": "Graph recall",
       "21": "Svirfd",
-      "22": "Force override",
-      "23": "Force rule override"
+      "22": "Model override",
+      "23": "Rule override"
     }
   },
   "ruleTools": {
@@ -1397,14 +1512,10 @@
     "summary": "Activations by rule",
     "summaryEmpty": "The summary appears once activations arrive.",
     "col": {
-      "created": "Created",
       "entity": "Entity",
-      "rule": "Activation rule",
       "elevation": "Elevation",
-      "content": "Response",
       "colour": "Activation colour",
-      "actions": "Actions",
-      "range": "Range"
+      "actions": "Actions"
     },
     "page": {
       "loading": "Loading the watcher",
@@ -1427,10 +1538,17 @@
   "sanction": {
     "title": "Sanctions search",
     "multiPartString": "Multipart string",
-    "multiPartHint": "A name or phrase; each part is matched against the sanctions lists.",
     "distance": "Distance",
     "maxDistanceRatio": "Max distance ratio",
     "maxCoverageRatio": "Max coverage ratio",
+    "matchAlgorithm": "Match algorithm",
+    "matchAlgorithms": {
+      "levenshtein": "Levenshtein distance",
+      "jaroWinkler": "Jaro-Winkler similarity",
+      "tokenSet": "Token set"
+    },
+    "minimumSimilarity": "Minimum similarity",
+    "transliterate": "Transliterate Cyrillic and Greek",
     "check": "Check",
     "checking": "Checking",
     "prompt": "Enter a name or phrase to search for.",
@@ -1481,6 +1599,9 @@
     "csv": "CSV"
   },
   "crud": {
+    "savedAs": "Will be saved as {name}",
+    "choiceGone": "{value} (no longer exists)",
+    "exactLevel": "{field}: exact value from {min} to {max}",
     "loading": "Loading the form",
     "modelFailed": "No form model is available for {area}.",
     "recordsFailed": "The records could not be loaded.",
@@ -1536,6 +1657,7 @@
     "changedCount": "no fields changed | 1 field changed | {count} fields changed",
     "externalPending": "{actor} changed this record while you have unsaved edits.",
     "externalConflict": "This record changed since you opened it, so your save was refused.",
+    "externalConflictReloaded": "This record changed since you opened it, so your save was refused. The latest version is now shown: make your change again and save.",
     "externalDeleted": "{actor} deleted this record.",
     "reload": "Reload and lose my edits",
     "keepEditing": "Keep editing",
@@ -1546,6 +1668,8 @@
     },
     "incomplete": "Complete the display before saving: the SQL must be valid and a chart or grid chosen.",
     "restrictedByPermission": "Some actions are hidden because your role does not hold the permission they need.",
+    "outcomeLabel": "Outcome",
+    "outcomeNone": "None",
     "reduction": {
       "label": "Variable reduction",
       "default": "Default for the algorithm",
@@ -1555,6 +1679,7 @@
     }
   },
   "hierarchy": {
+    "shown": "{count} shown",
     "add": "New",
     "total": "{count} in total",
     "none": "None yet",
@@ -1562,6 +1687,7 @@
     "locked": "{count} locked",
     "failed": "Could not load",
     "awaiting": "{count} awaiting",
+    "valuesAwaiting": "Values awaiting: {count}",
     "find": "Find a card",
     "noMatch": "Nothing matches"
   },
@@ -1620,7 +1746,38 @@
     "file": "CSV file",
     "loaded": "Loaded {name}.",
     "failed": "The file could not be loaded.",
-    "refused": "Only the landlord can load sanctions files."
+    "refused": "Only the landlord can load sanctions files.",
+    "queued": "{name} was received and is being imported.",
+    "status": "Import status",
+    "failedUnknown": "The import failed without giving a reason.",
+    "followFailed": "The progress of the import could not be read.",
+    "byLoader": "Downloaded by the loader",
+    "states": {
+      "pending": "Pending",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "counts": {
+      "rows": "Rows",
+      "inserted": "Inserted",
+      "revived": "Revived",
+      "unchanged": "Unchanged",
+      "removed": "Removed",
+      "rejected": "Rejected"
+    },
+    "recent": {
+      "title": "Recent imports",
+      "hint": "The newest 50 imports of the selected source, whether uploaded here or downloaded by the loader.",
+      "none": "This source has no imports yet.",
+      "failed": "The imports could not be read."
+    },
+    "columns": {
+      "created": "Created",
+      "createdBy": "Created by",
+      "file": "File",
+      "status": "Status"
+    }
   },
   "dataset": {
     "title": "Training dataset",
@@ -1677,6 +1834,12 @@
     "inUse": "The dataset is still in use by an Exhaustive adaptation that has not finished training.",
     "refused": "You do not have permission to manage datasets.",
     "uploadFailed": "The dataset could not be uploaded.",
+    "uploadQueueFull": "Too many uploads are already waiting. Try again when one has finished.",
+    "uploadPending": "The file was received and is waiting to be read.",
+    "uploadRunning": "The file is being read.",
+    "uploadFollowFailed": "The progress of the upload could not be read.",
+    "uploadRejected": "The file was rejected.",
+    "uploadReadFailed": "The file could not be read.",
     "confirmFailed": "The mapping could not be saved.",
     "deleteFailed": "The dataset could not be deleted."
   },
@@ -1688,7 +1851,9 @@
       "completed": "Completed",
       "models": "Models trained",
       "sinceBest": "Since best",
-      "updated": "Updated"
+      "updated": "Updated",
+      "threshold": "Monitoring threshold",
+      "thresholdHint": "The score at or above which this model counts as a breach. Empty means 0.5. A change needs approval before the engine uses it."
     },
     "batch": {
       "baseValue": "Base value",
@@ -1864,7 +2029,8 @@
       "off": "off",
       "summary": "{source}, class definition {filter}, bootstrap {bootstrap}, anomaly detection {anomaly}. Open to change."
     },
-    "activateFailed": "The Active flag could not be changed."
+    "activateFailed": "The Active flag could not be changed.",
+    "thresholdFailed": "The monitoring threshold could not be changed."
   },
   "analytics": {
     "band": {
@@ -2049,14 +2215,26 @@
     },
     "viewOnly": "This page is view only. Promotion, rollback, allocation, training and every other change to Advanced Analytics are made through the agent, which decides on this evidence. A version with junk statistics should not be promoted: no significant coefficients, a very small held-out set, perfect separation, non convergence or a held-out AUC close to 0.5."
   },
+  "codeEditor": {
+    "tooLong": "The change was not applied: this editor holds at most {limit} characters."
+  },
+  "caseTemplate": {
+    "label": "HTML template",
+    "preview": "Preview",
+    "previewHint": "Tokens are shown as written; they are filled in on a case.",
+    "placeholder": "{'<'}p{'>'}[{'@'}Payload.AccountId{'@'}]{'<'}/p{'>'}"
+  },
   "caseSql": {
     "label": "SQL for the case",
-    "hint": "A single SELECT run for a case, read only against your own rows. Use {'@'}Id for the case and {'@'}CaseKeyValue for its key value. The rows it returns are available to the layout and to the email and HTTP templates as rows, for example [{'@'} rows[0].Name {'@'}]. Leave it empty to draw from the case's stored payload as before.",
+    "hint": "A single SELECT run for a case, read only against your own rows. The rows it returns are available to the layout and to the email and HTTP templates as rows, for example [{'@'}rows[0].Name{'@'}]. Leave it empty to draw from the case's stored payload as before.",
     "caseId": "Case id to try it on",
     "run": "Run SQL",
     "summary": "{count} rows in {ms} ms",
     "truncated": "More rows came back than are shown.",
     "empty": "The SQL ran and returned no rows.",
+    "noSql": "Write the SQL first.",
+    "placeholder": "select c.\"Id\", c.\"CaseKeyValue\" from \"Case\" c where c.\"Id\" = {'@'}Id",
+    "booleanAccess": "This SQL reads your organisation's rows, whatever the table permissions of the person working the case. Only true or false comes back.",
     "noCase": "Enter the id of a case to try it on.",
     "grid": "Rows the SQL returned",
     "authorAccess": "This SQL runs with your access as its author, not the access of whoever opens the case. Everyone who can open a case in this workflow sees what it returns, whatever their own table permissions are. It only receives the case's own id and key value, as {'@'}Id and {'@'}CaseKeyValue."
@@ -2077,7 +2255,16 @@
     "columns": {
       "title": "Result columns",
       "empty": "The columns appear here once the command is valid.",
-      "unused": "Not drawn"
+      "unused": "Not drawn",
+      "ordinal": "#",
+      "name": "Name",
+      "type": "Type",
+      "role": "Role",
+      "chosen": "{role}, chosen",
+      "byPosition": "{role}, by position",
+      "inGrid": "In grid",
+      "shown": "Shown",
+      "hidden": "Hidden"
     },
     "show": {
       "title": "Show as",
@@ -2111,7 +2298,7 @@
     },
     "template": {
       "label": "Template",
-      "hint": "Lay the rows out in your own markup. Print a value with a token such as [{'@'} rows[0].column {'@'}], repeat an element with v-for=\"row in rows\", choose with v-if and v-else, put a token inside an attribute such as class=\"badge [{'@'} row.status {'@'}]\", and format values with the number, percent, currency, date, dateTime, round, truncate, upper, lower, default and join filters, written after a pipe symbol. Names are not case sensitive. Only safe tags are allowed and every value is escaped. Use row['column name'] for names with spaces."
+      "hint": "Lay the rows out in your own markup. Print a value with a token such as [{'@'}rows[0].column{'@'}], repeat an element with v-for=\"row in rows\", choose with v-if and v-else, put a token inside an attribute such as class=\"badge [{'@'}row.status{'@'}]\", and format values with the number, percent, currency, date, dateTime, round, truncate, upper, lower, default and join filters, written after a pipe symbol. Names are not case sensitive. Only safe tags are allowed and every value is escaped. Use row['column name'] for names with spaces."
     },
     "test": {
       "run": "Run SQL",
@@ -2134,41 +2321,23 @@
       "title": "Visualisations",
       "empty": "No visualisations are listed in the directory.",
       "back": "All visualisations",
-      "col": {
-        "name": "Name",
-        "tiles": "Tiles",
-        "parameters": "Parameters",
-        "lastRun": "Last run",
-        "runBy": "Run by",
-        "runs": "Runs, {days} days",
-        "failed": "Failed, {days} days",
-        "average": "Average"
-      },
-      "open": "Open",
       "search": "Search visualisations",
       "searchPlaceholder": "Search by name",
       "count": "no visualisations | {count} visualisation | {count} visualisations",
       "list": "Visualisation directory",
       "noMatch": "No visualisations match.",
-      "neverRun": "Never run",
-      "unavailable": "n/a",
-      "ms": "{count} ms",
       "windowNote": "Runs, failures and the average cover the last {days} days and count tile executions: one dashboard run executes every tile. Last run covers all time.",
-      "detail": {
+      "includeInactive": "Include inactive",
+      "new": "New visualisation",
+      "setupTitle": "Set up a visualisation",
+      "col": {
+        "name": "Name",
         "tiles": "Tiles",
         "parameters": "Parameters",
-        "noTiles": "This dashboard has no active tiles.",
-        "noParameters": "This dashboard asks for no parameters.",
-        "failed": "Could not load this.",
-        "unknownKind": "Tile",
-        "type": {
-          "text": "Text",
-          "integer": "Integer",
-          "decimal": "Decimal",
-          "dateTime": "Date and time",
-          "flag": "Flag"
-        }
-      }
+        "lastRun": "Last run",
+        "failed": "Failed"
+      },
+      "open": "Open"
     },
     "retry": "Retry",
     "story": {
@@ -2176,14 +2345,116 @@
       "tiles": "no tiles | {count} tile | {count} tiles",
       "parameters": "no parameters | {count} parameter | {count} parameters"
     },
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "present": "Full screen",
+    "print": "Print",
+    "edit": {
+      "start": "Edit",
+      "done": "Done",
+      "save": "Save layout",
+      "saving": "Saving",
+      "discard": "Discard changes",
+      "saved": "Layout saved.",
+      "conflict": "Someone else has changed this dashboard since you opened it. Reload to see their changes, then arrange again.",
+      "reload": "Reload",
+      "failed": "The layout could not be saved. Try again.",
+      "hint": "Drag a tile by its handle to move it, or drag the corner to resize it. With a tile focused, the arrow keys move it and Shift with the arrow keys resizes it.",
+      "canvas": "Dashboard layout editor",
+      "move": "Move tile {name}",
+      "resize": "Resize tile {name}",
+      "size": "{columns} by {rows}",
+      "position": "{name}: column {column}, row {row}, {columns} columns by {rows} rows",
+      "remove": "Delete tile {name}",
+      "confirmRemove": "Confirm deleting tile {name}",
+      "confirm": "Confirm",
+      "removeFailed": "The tile could not be deleted.",
+      "locked": "{name} is locked and cannot be moved.",
+      "add": "Add tile",
+      "duplicate": "Duplicate tile {name}",
+      "newTile": "New tile",
+      "copyOf": "{name} (copy)",
+      "starter": "Edit the query of this tile",
+      "createFailed": "The tile could not be created.",
+      "editTile": "Edit tile {name}",
+      "params": {
+        "usedBy": "used by {count}",
+        "unused": "not used",
+        "none": "No parameters. Type {'@'}name in a query to use one.",
+        "dataType": "Type",
+        "default": "Default value",
+        "required": "Required",
+        "save": "Save",
+        "delete": "Delete",
+        "failed": "The parameter could not be saved.",
+        "type": {
+          "1": "Text",
+          "2": "Integer",
+          "3": "Decimal",
+          "4": "Date and time",
+          "5": "Flag"
+        },
+        "legend": "Parameters",
+        "add": "Add parameter",
+        "declare": "Declare {'@'}{name}, used by {count}",
+        "editOne": "Edit parameter {name}",
+        "name": "Name",
+        "daysBefore": "Days before today",
+        "cancel": "Cancel",
+        "history": "History and details",
+        "renameEffect": "No tile uses this name yet. | 1 tile uses this name; its SQL will be updated on Save. | {count} tiles use this name; their SQL will be updated on Save.",
+        "savedAs": "Will be saved as {name}",
+        "nameLocked": "The locked tile {tile} uses this name, so it cannot be renamed.",
+        "deleteTitle": "Delete parameter {name}?",
+        "deleteBody": "No tile uses this parameter. | 1 tile uses this parameter and will no longer have a value for it. | {count} tiles use this parameter and will no longer have a value for it."
+      },
+      "undo": "Undo",
+      "redo": "Redo",
+      "undone": "Undone",
+      "redone": "Redone",
+      "view": {
+        "label": "View as",
+        "edit": "Edit",
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "phone": "Phone",
+        "saved": "This shows the saved arrangement. Save your changes to see them here."
+      },
+      "tile": {
+        "query": "Query and display",
+        "details": "Details and access",
+        "sections": "Tile sections",
+        "subtitle": "Change what the tile shows, who can see it and its history.",
+        "title": "Edit tile {name}",
+        "name": "Name",
+        "save": "Save tile",
+        "locked": "This tile is locked and cannot be changed.",
+        "loadFailed": "The tile could not be loaded.",
+        "conflict": "Someone else changed this tile. Close the editor and open it again to see their version.",
+        "invalid": "The tile was not accepted. Check the query and the display, then try again.",
+        "failed": "The tile could not be saved."
+      },
+      "settings": "Settings",
+      "recordTitle": "Visualisation settings",
+      "record": {
+        "title": "Visualisations",
+        "singular": "Visualisation",
+        "hint": "Define dashboards, their datasources and their parameters."
+      },
+      "blank": "This dashboard has no tiles yet. Add a tile, or describe what you want to see and ask Jooby to draft it.",
+      "paramTitle": "Parameter details",
+      "paramSubtitle": "Name, type, sharing and history of this parameter.",
+      "recordSubtitle": "Name, sharing and history of this dashboard.",
+      "ask": "Ask Jooby"
+    }
   },
   "preservation": {
-    "password": {
-      "title": "Package password",
-      "hint": "The password is the encryption key of the package. The same password is needed to import it again.",
-      "label": "Password",
-      "short": "The password must be at least {count} characters. Export and import stay switched off until it is."
+    "transfer": {
+      "uploading": "Uploading the package",
+      "waiting": "Waiting to start",
+      "running": "Running",
+      "downloading": "Downloading the package",
+      "cancel": "Cancel",
+      "cancelled": "The operation was cancelled."
     },
     "export": {
       "title": "Export a package",
@@ -2191,7 +2462,11 @@
       "summaryFailed": "What the package would carry could not be worked out.",
       "download": "Download package",
       "total": "About {size} before compression and encryption.",
-      "failed": "The package could not be exported."
+      "failed": "The package could not be exported.",
+      "limit": "A package larger than {size} is refused on this installation.",
+      "password": "Password",
+      "passwordHint": "The password is the encryption key of the package. The same password is needed to import it again.",
+      "passwordShort": "The password must be at least {count} characters. Export stays switched off until it is."
     },
     "flag": {
       "visualisations": "Visualisations",
@@ -2203,7 +2478,13 @@
       "dictionaries": "Dictionaries",
       "dictionariesHint": "Dictionaries and their pairs, which may be sensitive.",
       "exhaustive": "Exhaustive",
-      "exhaustiveHint": "Models and their training data, which may be very large.",
+      "exhaustiveHint": "Instances with their trials, promotions, variables and datasets. The bulk training detail is a separate switch.",
+      "exhaustiveTrainingDetail": "Exhaustive training detail",
+      "exhaustiveTrainingDetailHint": "The stored training rows and the per-row predicted against actual results of promoted models. Very large. Needs Exhaustive. Promotions and trials are carried without it, but the charts that draw on this detail are empty after import.",
+      "exhaustiveDatasetRows": "Exhaustive dataset rows",
+      "exhaustiveDatasetRowsHint": "The rows of the uploaded training datasets. Without them a restored dataset keeps its record and columns but has no rows, and an instance cannot be retrained on it until the file is uploaded again. Needs Exhaustive.",
+      "datasetUploadContent": "Dataset upload content",
+      "datasetUploadContentHint": "The bytes of uploads still waiting or being read, so they are read after import. Needs Exhaustive. Without it such uploads are restored as failed.",
       "askJoobyAnalytics": "Advanced Analytics",
       "askJoobyAnalyticsHint": "Instances, trained models and training history.",
       "models": "Models and their configuration",
@@ -2234,9 +2515,12 @@
       "refused": "The package was refused because process definition {key} failed validation ({codes}). Nothing was changed.",
       "skippedTitle": "Process definitions skipped because they failed validation: {count}.",
       "skippedItem": "{key} (version {version}): {codes}",
-      "tooLarge": "The package is larger than this server accepts. Ask an administrator to raise PreservationImportMaxBytes or export less."
+      "tooLarge": "The package is larger than this server accepts. Ask an administrator to raise PreservationImportMaxBytes or export less.",
+      "password": "Password",
+      "passwordHint": "The password the package was exported with."
     },
     "preview": {
+      "largeSectionsNotCompared": "Exhaustive training detail, dataset rows and dataset upload content are too large to compare, so they are left out of this comparison on both sides.",
       "added": "Added",
       "removed": "Removed",
       "changed": "Changed",
@@ -2256,7 +2540,10 @@
       "path": "Where",
       "kind": "Change",
       "detail": "Detail",
-      "title": "Preview"
+      "title": "Preview",
+      "options": "This package was made with: {options}.",
+      "optionsNone": "This package carries the always-included sections only.",
+      "optionsUnrecorded": "This package does not record what it was made with."
     },
     "snapshots": {
       "title": "Snapshots",
@@ -2338,12 +2625,64 @@
     "newHint": "Fill in the fields below, then save to create it."
   },
   "models": {
+    "holds": {
+      "newer": "Newer",
+      "title": "Held payments",
+      "hint": "Release or refuse outside a case",
+      "intro": "Payments held on transactions of this model. A release or refusal made here is requested by one person and approved by another; approving calls the payment system at once.",
+      "filter": "State",
+      "all": "All states",
+      "none": "No payment of this model is in this state.",
+      "older": "Older",
+      "requestRelease": "Request release",
+      "requestRefuse": "Request refusal",
+      "requestNote": "Nothing is called and nothing moves until another person approves the request.",
+      "reasonHint": "Recorded with the request and the decision.",
+      "send": "Send for approval",
+      "requested": "Sent for approval. Nothing has been called.",
+      "recorded": "Recorded.",
+      "note": "Note (optional)",
+      "approveWarning": "Approving can call the payment system at once and move money.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "apply": "Apply again",
+      "retract": "Retract",
+      "resubmit": "Resubmit",
+      "asksRelease": "{user} asks to release this payment.",
+      "asksRefuse": "{user} asks to refuse this payment.",
+      "approvedBy": "Approved by {users}",
+      "status": {
+        "awaiting": "Awaiting approval",
+        "rejected": "Rejected",
+        "notApplied": "Approved, not applied",
+        "applied": "Applied",
+        "overtaken": "Overtaken: the payment is no longer held"
+      },
+      "overdue": "Overdue",
+      "key": "Key value",
+      "range": "Range",
+      "elevation": "Elevation",
+      "request": "Request",
+      "any": "Any",
+      "notOverdue": "Not overdue",
+      "from": "From",
+      "to": "To",
+      "limit": "Limit",
+      "clear": "Clear",
+      "capped": "Showing the oldest {count}. Narrow the dates to see others.",
+      "requestFilter": {
+        "1": "Requested",
+        "2": "Awaiting my approval",
+        "3": "Not requested"
+      }
+    },
     "title": "Models",
     "search": "Search models",
     "searchPlaceholder": "Search by name",
     "count": "no models | {count} model | {count} models",
     "new": "New",
     "newTitle": "New model",
+    "modelBeat": "Model",
     "open": "Open",
     "empty": "No models match.",
     "list": "Models",
@@ -2379,24 +2718,47 @@
     "unlock": "Unlock",
     "unlockHint": "Unlock this model",
     "unlockFailed": "The model could not be unlocked.",
+    "pipeline": "Invocation pipeline",
     "analytics": {
-      "title": "AskJooby Analytics",
-      "hint": "Statistical and machine learning models AskJooby trained for this model."
+      "title": "AskJooby Analytics"
     },
     "waiting": {
       "title": "Waiting for you",
-      "hint": "Approvals of changes to models that are waiting on you.",
+      "hint": "Changes to models waiting for approval, and process tasks waiting for you. Open a row to review and decide.",
       "change": "Approve {kind} {name}, version {version}, in {model}",
       "deletion": "Approve the deletion of {kind} {name} in {model}",
       "madeBy": "Made by {name}",
-      "review": "Review",
       "column": {
         "model": "Model",
         "kind": "Kind",
         "who": "Held by or made by"
       },
       "approval": "Approval",
-      "task": "Process task"
+      "task": "Process task",
+      "decide": "Decision",
+      "review": "Review"
+    },
+    "governance": {
+      "title": "Governance",
+      "hint": "Statement, and what the rules and scores fired on by tag"
+    },
+    "approvals": {
+      "title": "Approvals required",
+      "hint": "How many approvals each kind of record needs",
+      "intro": "How many approvals a change to each kind of record on this model needs before it takes effect. A kind left at the installation default takes the number set for the installation. Zero means a change is approved as it is saved.\nA change to these numbers is a change to the model record, so it needs the model's own approval and only takes force once that version of the model is approved.",
+      "default": "Installation default",
+      "none": "Approved as saved",
+      "number": "Approvals required for {kind}",
+      "range": "Enter a whole number from {min} to {max}.",
+      "discard": "Discard changes",
+      "saved": "Approvals required saved. The numbers take force once this version of the model is approved.",
+      "saveFailed": "The approvals required could not be saved.",
+      "loadFailed": "The approvals required could not be loaded."
+    },
+    "tabs": {
+      "models": "Models",
+      "overrides": "Override",
+      "overridesWaiting": "Override ({count})"
     }
   },
   "sanctions": {
@@ -2458,6 +2820,7 @@
       "BackgroundJobPerformanceCounter": "Background job performance counter",
       "DynamicSqlPerformanceCounter": "Dynamic SQL performance counter",
       "BackgroundQueuePerformanceCounter": "Background queue performance counter",
+      "RespMessageQueuePerformanceCounter": "Message queue performance counter",
       "CachePayloadRemovalBatch": "Cache payload removal batch",
       "CachePayloadLatestRemovalBatch": "Cache payload latest removal batch",
       "CacheTtlCounterEntryRemovalBatch": "Cache TTL counter entry removal batch",
@@ -2484,6 +2847,9 @@
       "RespConnectionMultiplexerMetric": "RESP connection multiplexer metrics",
       "RespSentinelStatus": "RESP sentinel status",
       "RespSentinelEvent": "RESP sentinel events",
+      "RespOrchestratorQuorum": "RESP orchestrator quorum",
+      "RespOrchestratorStatus": "RESP orchestrator node status",
+      "RespOrchestratorEvent": "RESP orchestrator events",
       "RespConnectionEvent": "RESP connection events",
       "RespCallCounter": "RESP call counter",
       "OpenTelemetryMetric": "OpenTelemetry metrics",
@@ -2618,14 +2984,20 @@
     "loading": "Loading tenants",
     "denied": "Only the landlord can manage tenants."
   },
-  "adminVisualisations": {
-    "title": "Visualisations",
-    "singular": "Visualisation",
-    "hint": "Define dashboards, their datasources and their parameters.",
-    "loading": "Loading visualisations",
-    "denied": "You do not have permission to set up visualisations."
-  },
   "cases": {
+    "create": {
+      "button": "Create case",
+      "title": "Create a case",
+      "status": "Status",
+      "key": "Case key",
+      "chooseKey": "Choose a case key",
+      "value": "Case key value",
+      "submit": "Create",
+      "incomplete": "Choose a case key and enter its value.",
+      "forbidden": "You do not have permission to create a case with the selected status.",
+      "failed": "The case could not be created.",
+      "loadFailed": "The choices for a new case could not be loaded."
+    },
     "needsAction": {
       "title": "Needs your action",
       "count": "{count} waiting",
@@ -2791,6 +3163,12 @@
     },
     "noWorkflows": "No case workflow is available to your role.",
     "peek": {
+      "card": {
+        "evidence": "Evidence",
+        "trail": "Time and history",
+        "followUp": "Follow up",
+        "record": "Record"
+      },
       "baseRate": "Base rate {rate}",
       "close": "Close the peek",
       "contributions": "Why this ranking",
@@ -2870,7 +3248,6 @@
       "value": "Highest value"
     },
     "stay": {
-      "barLabel": "Time spent in each status, {count} stays in time order",
       "closed": "Closed",
       "created": "Created",
       "current": "Current",
@@ -2881,7 +3258,6 @@
       "movedOn": "Moved on",
       "overBy": "{duration} over limit",
       "reopened": "Reopened",
-      "segmentLabel": "{name}, {duration}",
       "statusChanged": "Status changed",
       "totalVisits": "{duration} in total over {count} visits",
       "unnamed": "Unnamed status"
@@ -2903,6 +3279,7 @@
       "model": "Ranking settings changed",
       "neighbour": "Neighbour outcome",
       "sweep": "Scheduled sweep",
+      "entityRating": "Entity rating",
       "typology": "Typology"
     },
     "value": {
@@ -2935,7 +3312,6 @@
       "deleteBody": "{name} will be removed for you and for anyone it is shared with.",
       "saved": "Filter saved",
       "deleted": "Filter deleted",
-      "close": "Close the editor",
       "loading": "Loading the filter",
       "loadFailed": "The filter could not be loaded.",
       "invalid": "The filter has problems to fix before it can be saved.",
@@ -3067,6 +3443,23 @@
       "takenOver": "Case taken over"
     },
     "diary": {
+      "dialog": {
+        "what": "What",
+        "when": "When",
+        "confirm": "Confirm",
+        "back": "Back",
+        "next": "Next",
+        "choice": {
+          "set": "Set or change the diary",
+          "suspend": "Suspend the case",
+          "clear": "Clear the diary",
+          "resume": "Resume the case"
+        },
+        "confirmSet": "A diary for {type} will fall due on {when}.",
+        "confirmSuspend": "The case will be set to {status} until {when}.",
+        "confirmClear": "The diary will be cleared.",
+        "confirmResume": "The suspension will end and the case will be open again."
+      },
       "title": "Diary",
       "none": "No diary is set.",
       "notOpen": "Only an open case can carry a diary. A suspended case uses its diary to decide when it reopens.",
@@ -3183,12 +3576,58 @@
       "waitingOnOthers": "Waiting on others"
     },
     "find": {
+      "submit": "Find",
       "label": "Find a case",
       "placeholder": "Find a case: a key value, Key:value, Field=exact",
       "help": "Type part of a case key value to find it, for example ACC-441.\nType Key:value to look in one field, for example AccountId:ACC-441 or BillingCountry:GB. Key=value matches the whole value exactly.\nSeveral terms must all match. Put quotes round a value that has spaces. Press Tab to complete a field name."
     }
   },
   "caseDetail": {
+    "statusBand": {
+      "label": "Where the case stands",
+      "inStatus": "In this status",
+      "since": "Since {date}",
+      "movedBy": "Moved by {user}",
+      "limit": "Limit {limit}, {left} left",
+      "over": "Limit {limit}, over by {duration}",
+      "noLimit": "No time limit on this status",
+      "progress": "Time used in this status",
+      "deadlines": "Next deadlines",
+      "noDeadlines": "Nothing due",
+      "checklist": "Checklist",
+      "diary": "Diary",
+      "risk": "Risk deadline",
+      "escalatesTo": "Escalates to {status}",
+      "escalatesOnLimit": "Escalates to {status} when the limit passes",
+      "closedAfter": "Closed after {duration}",
+      "showViews": "Show views"
+    },
+    "tileState": {
+      "notes": "Notes: {n}, last {date}",
+      "noNotes": "No notes yet",
+      "research": "Research entries: {n}",
+      "noResearch": "No research yet",
+      "noDiary": "Nothing diarised",
+      "noOverrides": "None on this case",
+      "overrides": "On this case: {n}",
+      "closeBlocked": "Checklist items open: {n}",
+      "closeReady": "Ready to close",
+      "closedBy": "Closed {date} by {user}"
+    },
+    "cardHints": {
+      "nextSteps": "Process steps waiting for you on this case.",
+      "record": "Add what you found or set a reminder. Nothing here closes or moves the case.",
+      "decide": "Move, check, override or close the case.",
+      "start": "Start a form, process or macro on this case.",
+      "yourView": "Your judgement of the case and the key.",
+      "more": "Linked cases and regulatory reports.",
+      "currentStatus": "Escalate moves the case straight to the escalation status of the current one.",
+      "moveTo": "Nothing moves until you save.",
+      "rating": "How useful this alert was. Saved with the status.",
+      "sources": "Where each finding came from, so someone else can check it.",
+      "withdraw": "Cancels your request before anyone decides it.",
+      "dismiss": "Hides this notice in this browser. The decision stays on the record."
+    },
     "failed": "This case could not be loaded.",
     "back": "Back to cases",
     "header": {
@@ -3196,7 +3635,8 @@
       "closed": "Closed",
       "priority": "Priority {n}",
       "heldBy": "Held by {user}",
-      "free": "Not held"
+      "free": "Not held",
+      "nextBlocked": "Close, suspend or release this case first: it is still at the top of your queue"
     },
     "panel": {
       "label": "Case key",
@@ -3223,6 +3663,12 @@
       "noKey": "This case has no key, so there is no journal to show."
     },
     "notes": {
+      "preview": {
+        "view": "View {name}",
+        "newTab": "Open {name} in a new tab",
+        "unavailable": "This file cannot be shown here. Download it instead.",
+        "shortened": "Only the start of the file is shown."
+      },
       "nothing": "Nothing is recorded on this key yet. Notes and research are added from Decide.",
       "failed": "The notes could not be loaded.",
       "action": "Action: {name}",
@@ -3362,16 +3808,44 @@
       "whyNone": "Nothing beyond its place in the queue has been flagged yet."
     },
     "decide": {
+      "refused": "The change was not made.",
+      "statusUnchanged": "Choose a different status or rating first.",
+      "statusGated": "Complete the open items first.",
+      "researchFailed": "The research was not added.",
+      "researchMissing": "To add the research, give: {fields}",
+      "researchSourcesWrong": "Correct the sources marked below.",
+      "researchAttachedSome": "Research added; {n} of {m} file(s) attached",
+      "researchWhat": "What you looked into",
+      "researchTopicPlaceholder": "Who owns ACME Trading Ltd?",
+      "researchFindingsPlaceholder": "What you found, in your own words, and how sure you are.",
+      "sourceTitlePlaceholder": "Companies House filing history",
+      "sourceUrlPlaceholder": "https://…",
+      "sourceColumns": {
+        "title": "Title",
+        "address": "Address",
+        "retrieved": "Retrieved"
+      },
+      "sourceProblem": {
+        "addressMissing": "Give the address, or clear the title.",
+        "scheme": "Start the address with http:// or https://.",
+        "invalid": "Enter a full address with no spaces, credentials or angle brackets.",
+        "titleLong": "Shorten the title to {max} characters."
+      },
+      "notePlaceholder": "What you found and what it means for the case, for example: Spoke to the customer, who confirmed the three transfers to the new payee.",
+      "noteFailed": "The note was not added.",
+      "attachFailed": "The file could not be attached.",
+      "files": "Files",
+      "removeFile": "Remove {name}",
+      "noteMissing": "To add the note, give: {fields}",
+      "attachedSome": "Note added; {n} of {m} file(s) attached",
+      "retry": "Retry",
+      "done": "Done",
       "group": {
-        "actions": "Actions",
-        "record": "On this case",
         "start": "Start",
-        "formsMacros": "Forms and macros ({count})",
         "more": "More on the record"
       },
       "title": "Decide",
       "heldByYou": "Held by you",
-      "noteTitle": "Add a note",
       "action": "Action",
       "choose": "Choose",
       "priority": "Priority",
@@ -3380,7 +3854,7 @@
       "close": "Close case",
       "cancel": "Cancel",
       "submitKey": "to submit",
-      "closeTitle": "Close {id}?",
+      "loading": "Loading",
       "closeBody": "The case closes for everyone and leaves the queue. You can reopen it afterwards.",
       "closeReason": "Reason for closing",
       "closeReasonNone": "No reason",
@@ -3410,8 +3884,6 @@
       "attach": "Attach files",
       "attachHint": "Optional. Each file is kept with this note as evidence.",
       "researchAttachHint": "Optional. Each file is kept with this research as evidence.",
-      "notAttached": "Note added, but {n} file(s) could not be attached.",
-      "researchNotAttached": "Research added, but {n} file(s) could not be attached.",
       "researchTitle": "Add research",
       "researchTopic": "Topic",
       "researchFindings": "Findings",
@@ -3422,10 +3894,25 @@
       "addSource": "Add source",
       "removeSource": "Remove source {n}",
       "sourcesLimit": "Up to {max} sources. Addresses are kept as written and never opened by Jube.",
-      "sourceInvalid": "Enter a full http or https address with no spaces.",
       "addResearch": "Add research",
       "researchAdded": "Research added",
       "tile": {
+        "journalTags": {
+          "label": "Tag transactions",
+          "tip": "Add or remove tags on the transactions you selected in the journal."
+        },
+        "journalTagAll": {
+          "label": "Tag all matching",
+          "tip": "Tag every transaction the journal's current window and filter match, as a background job."
+        },
+        "journalViews": {
+          "label": "Saved views",
+          "tip": "Save the journal's current window, lanes and filter under a name, or load or remove a saved view."
+        },
+        "overrides": {
+          "label": "Overrides",
+          "tip": "Model override requests on this case: see them, decide them, or ask for a new one."
+        },
         "note": {
           "label": "Note",
           "tip": "Write a note on this case. It is kept on the case timeline and can carry evidence files."
@@ -3435,12 +3922,7 @@
           "tip": "Record research findings with topic and sources. Addresses are stored as written and never opened by Jube."
         },
         "override": {
-          "label": "Model override",
-          "tip": "Ask to suppress or force a model rule for a key value. It applies to every case carrying that value and takes effect once approved."
-        },
-        "overrideAwaiting": {
-          "label": "Override approvals",
-          "tip": "Model override requests on this case that are waiting for your decision."
+          "label": "Model override"
         },
         "status": {
           "label": "Status",
@@ -3474,17 +3956,85 @@
           "label": "Release",
           "tip": "Give the case back so anyone can take it."
         },
-        "form": "Open the {name} form to complete it for this case.",
         "nextStep": {
           "label": "Next step: {task}",
           "tip": "Do the step this case is waiting on you for"
         },
         "startProcess": {
           "label": "Start a process",
-          "tip": "Start an approved process on this case"
+          "tip": "Start an approved process on this case",
+          "offered": "no processes | 1 process offered | {n} processes offered"
+        },
+        "assessment": {
+          "label": "Your assessment",
+          "tip": "Record your own view of how likely this case is to be confirmed, beside the computed likelihood.",
+          "none": "No view recorded"
+        },
+        "tags": {
+          "label": "Tags",
+          "tip": "Add or remove the tags of this case.",
+          "count": "no tags | 1 tag | {n} tags"
+        },
+        "rating": {
+          "label": "Entity rating",
+          "tip": "Propose a new rating for the key of this case. A second person decides.",
+          "notRated": "Not rated"
+        },
+        "legalHold": {
+          "label": "Legal hold",
+          "tip": "Place the case under legal hold, or lift it, so retention and erasure leave it alone."
+        },
+        "triage": {
+          "label": "Triage recommendation",
+          "tip": "Read what the triage assistant recommends for this case, then accept it or override it with a reason.",
+          "pending": "{outcome}, not decided",
+          "accepted": "Accepted",
+          "overridden": "Overridden"
+        },
+        "findings": {
+          "label": "Your findings",
+          "tip": "Flag or unflag your own notes as findings. Findings count as facts you have checked.",
+          "count": "no findings | 1 finding | {n} findings"
+        },
+        "qa": {
+          "label": "Quality review",
+          "tip": "Review how this case was handled and read earlier reviews.",
+          "awaiting": "Awaiting your review",
+          "count": "no reviews | 1 review | {n} reviews",
+          "reviews": "Reviews"
+        },
+        "links": {
+          "label": "Linked cases",
+          "tip": "Link this case to related cases, for example two accounts of one scam, or remove a link.",
+          "count": "no linked cases | 1 linked case | {n} linked cases"
+        },
+        "reports": {
+          "label": "Regulatory reports",
+          "tip": "Start, edit, approve and file reports to a financial intelligence unit about this case.",
+          "count": "no reports | 1 report | {n} reports",
+          "awaiting": "{n} awaiting approval"
+        },
+        "openForm": {
+          "label": "Form",
+          "tip": "Choose a form and complete it for this case.",
+          "offered": "no forms | 1 form offered | {n} forms offered"
+        },
+        "macro": {
+          "label": "Run a macro",
+          "tip": "Choose a macro and run it on this case.",
+          "offered": "no macros | 1 macro offered | {n} macros offered"
+        },
+        "noneAvailable": "0 available",
+        "noneAvailableTip": {
+          "form": "This workflow offers no forms.",
+          "macro": "This workflow offers no macros.",
+          "checklist": "This status has no checklist.",
+          "process": "This workflow offers no processes."
         }
       },
       "takeOver": {
+        "needReason": "Give a reason to take the case over.",
+        "reasonPlaceholder": "The analyst is on leave and the customer is waiting for a decision today.",
         "label": "Take over",
         "tip": "Take this case from {user}. A reason is required and they are told.",
         "needsPermission": "Needs the Read Write Case Workflow permission to take over a case.",
@@ -3498,8 +4048,32 @@
         "heldTip": "Held by {user}. Take it over to do this.",
         "stepAssigned": "Assigned to {user}"
       },
-      "rating": "Rating",
-      "ratingStars": "{count} stars"
+      "rating": "Alert quality",
+      "ratingStars": "{count} stars",
+      "cards": {
+        "nextSteps": "Next steps",
+        "record": "Record",
+        "decide": "Decide",
+        "yourView": "Your view",
+        "nextStepsEmpty": "Nothing is waiting for you on this case"
+      },
+      "findings": {
+        "title": "Your findings",
+        "help": "A finding is one of your own notes that you have flagged. Findings are counted for the case narrative and for reports as facts you have checked. Flag or unflag a note here; nothing is configured elsewhere.",
+        "none": "You have written no notes on this case yet."
+      },
+      "startCard": {
+        "form": "Form",
+        "chooseForm": "Choose a form",
+        "process": "Process",
+        "chooseMacro": "Choose a macro",
+        "macro": "Macro",
+        "macroReady": "Running applies this macro to the case. No more information is needed.",
+        "processReady": "Starting adds this process to the case. No more information is needed.",
+        "run": "Run"
+      },
+      "noteTabNew": "New note",
+      "noteTabs": "Note sections"
     },
     "agent": {
       "title": "Triage recommendation",
@@ -3518,7 +4092,8 @@
         "inconclusive": "Inconclusive",
         "confirmed": "Confirmed",
         "notConfirmed": "Not confirmed"
-      }
+      },
+      "back": "Back"
     },
     "qa": {
       "title": "Quality review",
@@ -3548,9 +4123,6 @@
       "save": "Save fields",
       "validate": "Validate",
       "requestApproval": "Request approval",
-      "approve": "Approve",
-      "reject": "Reject",
-      "rejectReason": "Note (required to reject)",
       "withdraw": "Withdraw",
       "download": "Download XML",
       "newVersion": "Correct as a new version",
@@ -3580,7 +4152,8 @@
         "1": "Acknowledged",
         "2": "Rejected",
         "3": "Information requested"
-      }
+      },
+      "rejectNeedsNote": "A note is required to reject a report."
     },
     "links": {
       "title": "Linked cases",
@@ -3697,6 +4270,8 @@
         }
       },
       "override": {
+        "needReason": "Give a reason to override.",
+        "reasonPlaceholder": "The customer cannot be reached by phone; identity was confirmed at a branch visit instead.",
         "counter": "{n} / {max}",
         "granted": "Override granted. The holder can now move or close the case.",
         "help": "Recorded with your name against the case.",
@@ -3771,7 +4346,7 @@
       "overdue": "Overdue since",
       "hook": "Release hook",
       "noHook": "None handles this payment",
-      "noHookNote": "No active release hook of the case workflow handles this payment, so it cannot be released. Refusing is still possible.",
+      "noHookNote": "No approved, active release hook of the model handles this payment, so it cannot be released. Refusing is still possible.",
       "needPermission": "Releasing or refusing a payment needs the release permission.",
       "release": "Release",
       "refuse": "Refuse",
@@ -3802,7 +4377,9 @@
           "sms": "Text",
           "webhook": "Web hook",
           "release": "Release hook",
-          "refuse": "Refuse hook"
+          "refuse": "Refuse hook",
+          "noticeEmail": "Message email",
+          "noticeSms": "Message text"
         },
         "outcome": {
           "queued": "Queued",
@@ -3811,7 +4388,9 @@
           "refused": "Not sent"
         },
         "answer": "Answer {status}"
-      }
+      },
+      "duePeriod": "Due by (hold period)",
+      "overduePeriod": "Overdue since (hold period)"
     },
     "research": {
       "heading": "Research",
@@ -3913,6 +4492,7 @@
       "map": "Map"
     },
     "activationsOnly": "Activations only",
+    "keyNotIndexed": "{key} is not an archive key, so the journal was found by scanning the stored transactions, as in version 1, and shows at most {limit}. Mark the field Archive Key on the model to index it.",
     "charts": {
       "correlation": "How the measures move together",
       "counterparties": "Counterparties",
@@ -3971,9 +4551,7 @@
       "values": "What the rules saw",
       "highlights": "Highlighted because",
       "map": "Show on map",
-      "hold": "Payment hold",
-      "openFired": "What fired",
-      "openFacts": "Model facts"
+      "hold": "Payment hold"
     },
     "empty": "No transactions for this key in this window.",
     "failed": "The journal could not be loaded.",
@@ -4035,6 +4613,7 @@
       "label": "Window"
     },
     "tags": {
+      "allUnavailable": "There is nothing to tag, only pinned transactions are shown, or a tagging job is running.",
       "select": "Select",
       "selectRow": "Select this transaction",
       "selected": "{n} selected",
@@ -4266,8 +4845,6 @@
     },
     "fired": {
       "label": "What fired",
-      "title": "What fired · #{id}",
-      "close": "Close what fired",
       "failed": "What fired could not be loaded.",
       "none": "Nothing fired on this transaction.",
       "rules": "Rules",
@@ -4278,9 +4855,6 @@
     },
     "facts": {
       "label": "Model facts",
-      "title": "Model facts · #{id}",
-      "close": "Close model facts",
-      "failed": "The model facts could not be loaded.",
       "none": "No model scored this transaction.",
       "jump": "Jump to a model",
       "notDeclared": "Not declared by the model",
@@ -4339,33 +4913,47 @@
     }
   },
   "suppression": {
+    "overrides": {
+      "title": "Model overrides",
+      "requests": "Requests",
+      "new": "New request",
+      "empty": "No model override has been requested from this case."
+    },
     "pair": "{key} = {value}",
     "approval": {
-      "title": "Model override request",
-      "choose": "Request",
       "change": "What will change",
       "suppressLine": "Suppress {target} for {key} {value} until {date}.",
       "forceLine": "Force {target} for {key} {value} until {date}.",
       "reason": "Reason",
       "evidence": "Evidence transactions",
-      "history": "Decisions",
-      "note": "Note (optional)",
       "newExpiry": "New expiry",
       "approve": "Approve",
       "reject": "Reject",
       "retract": "Retract",
       "resubmit": "Resubmit",
-      "approved": "Approval recorded.",
-      "rejected": "Suppression rejected.",
-      "retracted": "Suppression request retracted.",
-      "resubmitted": "Suppression request resubmitted.",
-      "cannotDecide": "You cannot approve this request: you made it, you have already approved it, or you do not hold the approval permission.",
       "failedLoad": "The suppression request could not be loaded.",
       "decision": {
         "approved": "Approved",
         "rejected": "Rejected",
         "retracted": "Retracted",
         "resubmitted": "Resubmitted"
+      },
+      "block": {
+        "notPending": "This request has already been decided or withdrawn, so it cannot be decided again.",
+        "lapsed": "This request lapsed or its expiry has passed. Ask the maker to retract and resubmit it.",
+        "ownRequest": "You made this request, so someone else holding Approve Case Suppressions must decide it. You can retract it.",
+        "alreadyApproved": "You have approved this version. It is waiting for another approver.",
+        "noPermission": "You do not hold the Approve Case Suppressions permission, so you cannot decide this request."
+      },
+      "apply": {
+        "notAUser": "{maker} made this request but is not a user here, so it cannot be applied. Reject it, and have it requested again from the case.",
+        "notActive": "{maker} made this request but is locked or switched off, so it cannot be applied. Restore the user and approve again, or reject it.",
+        "anotherTenant": "{maker} made this request but is working in another tenant, so it cannot be applied. Approve again once {maker} is back in this tenant, or reject it.",
+        "lacksPermission": "{maker} made this request but no longer holds {permission} (permission {id}), which is needed to apply it. Restore the permission and approve again, or reject it.",
+        "permission": {
+          "override": "Read Write Suppression",
+          "force": "Apply Force Override"
+        }
       }
     },
     "back": "Back",
@@ -4373,7 +4961,6 @@
     "request": "Request model override",
     "requested": "Model override requested. It takes effect once approved.",
     "failed": "The suppression could not be requested.",
-    "title": "Model override",
     "card": {
       "askJooby": "Requested by AskJooby",
       "decidedBy": "Decided by {user}",
@@ -4381,6 +4968,7 @@
       "now": "Now",
       "then": "When requested",
       "progress": "{n} of {total} approvals",
+      "onOverride": "Approval is on the Override page",
       "requestedBy": "Requested by {user} on {date}",
       "until": "Until {date}"
     },
@@ -4434,7 +5022,7 @@
       "days": "Today | 1 day | {n} days",
       "empty": "Nothing is waiting for approval.",
       "failed": "The approvals could not be loaded.",
-      "hint": "Requests waiting for someone other than the person who made them.",
+      "hint": "Model override requests waiting for a decision. You cannot decide your own.",
       "kind": "Kind",
       "maker": "Requested by",
       "open": "Review",
@@ -4444,7 +5032,12 @@
       "targets": "Models and rules",
       "title": "Approvals",
       "today": "Today",
-      "waiting": "Waiting"
+      "waiting": "Waiting",
+      "youCan": "You can",
+      "canApproveReject": "Approve or reject",
+      "canReject": "Reject only",
+      "canRetract": "Yours, retract",
+      "canNone": "Nothing"
     },
     "section": {
       "meta": "{expiry} · {user} · {origin}",
@@ -4499,6 +5092,16 @@
     "show": "Show {name}"
   },
   "adminGraphs": {
+    "resolutionTitle": "Entity resolution",
+    "resolutionSingular": "Review queue",
+    "resolutionHint": "A hard edge (the Hard switch on an edge) and name matching propose that two nodes are one real-world entity; they are confirmed or rejected here.",
+    "resolutionIntro": "Hard edges are set on the edges of a graph.",
+    "anyModel": "Any model",
+    "preview": "The edge as it will be built",
+    "icon": {
+      "automatic": "Automatic",
+      "filter": "Filter icons"
+    },
     "title": "Graphs",
     "singular": "Graph",
     "hint": "Define graph registries and the edges derived from the report keys.",
@@ -4655,68 +5258,6 @@
       "resolution": "Resolution",
       "case": "Case"
     },
-    "rail": {
-      "label": "Graph rail",
-      "explorations": "Explorations",
-      "name": "Name this view",
-      "save": "Save",
-      "saved": "Exploration saved.",
-      "failed": "Explorations could not be loaded.",
-      "empty": "No saved explorations for this graph.",
-      "delete": "Delete {name}",
-      "patterns": "Patterns",
-      "communities": "Communities",
-      "hubs": "Hubs",
-      "patternState": "Pattern state",
-      "state": {
-        "all": "All states"
-      },
-      "patternsFailed": "Patterns could not be loaded.",
-      "patternsEmpty": "No patterns detected.",
-      "score": "score {score}",
-      "members": "{count} members",
-      "markSeen": "Mark seen",
-      "dismiss": "Dismiss",
-      "toCase": "Attach to case",
-      "casedAs": "Case {id}",
-      "decideAsk": {
-        "title": "Decide this pattern?",
-        "seen": "Mark {name} as seen?",
-        "dismiss": "Dismiss {name}? It leaves the new list.",
-        "confirm": "Confirm",
-        "cancel": "Keep it"
-      },
-      "caseAsk": {
-        "title": "Attach to a case",
-        "body": "Enter the case id that {name} belongs to.",
-        "label": "Case id",
-        "confirm": "Attach",
-        "cancel": "Cancel"
-      },
-      "communitiesFailed": "Communities could not be loaded.",
-      "communitiesEmpty": "No communities computed yet.",
-      "ratio": "{ratio}×",
-      "hubsFailed": "Hubs could not be loaded.",
-      "hubsEmpty": "No hubs detected.",
-      "degree": "{count} neighbours",
-      "hubOverride": {
-        "label": "Hub override",
-        "none": "Automatic",
-        "never": "Never a hub",
-        "always": "Always a hub"
-      },
-      "hubAsk": {
-        "title": "Change the hub override?",
-        "body": "This changes how traversal treats {value} for everyone in the tenant.",
-        "confirm": "Change it",
-        "cancel": "Keep it"
-      },
-      "decided": "Pattern updated.",
-      "overridden": "Hub override saved.",
-      "noAnchor": "This pattern has no anchor node to open.",
-      "noMembers": "This community has no members to open.",
-      "communityId": "#{id}"
-    },
     "explorer": {
       "noSeed": "Pick a key and value to draw the network.",
       "forbidden": "You do not have permission to view this graph.",
@@ -4755,16 +5296,11 @@
       }
     },
     "page": {
-      "back": "All graphs",
       "registry": "Graph",
       "seedKey": "Key",
       "keyPlaceholder": "e.g. AccountId",
       "seedValue": "Value",
-      "go": "Draw",
-      "notFound": "This graph could not be found.",
-      "pickSeed": "Enter a key and value above to draw its network.",
-      "rail": "Rail",
-      "closeRail": "Close rail"
+      "notFound": "This graph could not be found."
     },
     "paths": {
       "title": "Paths",
@@ -4801,7 +5337,234 @@
         "seen": "Seen",
         "dismissed": "Dismissed",
         "cased": "Cased"
+      },
+      "kind": {
+        "1": {
+          "name": "Fan-out",
+          "meaning": "One entity pays many counterparties within the window."
+        },
+        "2": {
+          "name": "Fan-in",
+          "meaning": "Many counterparties pay one entity within the window."
+        },
+        "3": {
+          "name": "Gather-scatter",
+          "meaning": "Funds gather at one entity from many sources, then scatter to many destinations."
+        },
+        "4": {
+          "name": "Scatter-gather",
+          "meaning": "Funds leave one entity through several intermediaries and arrive at one destination."
+        },
+        "5": {
+          "name": "Temporal cycle",
+          "meaning": "Funds travel through a chain of entities and return to where they started, in time order."
+        },
+        "6": {
+          "name": "Pass-through",
+          "meaning": "An entity receives funds and sends nearly the same amount on shortly after."
+        },
+        "7": {
+          "name": "Smurfing, type one",
+          "meaning": "Several senders pay one collector, which then moves the pooled funds on in larger transfers."
+        },
+        "8": {
+          "name": "Smurfing, type two",
+          "meaning": "One source splits an amount across several intermediaries, which each pass it on to one destination."
+        },
+        "9": {
+          "name": "Structuring window",
+          "meaning": "Several payments sit just under a reporting threshold within a short window."
+        },
+        "10": {
+          "name": "Dense block",
+          "meaning": "A small group of entities transacts among itself far more than with the rest of the network."
+        }
       }
+    },
+    "findings": {
+      "capped": "{count}+",
+      "noAnchor": "This pattern has no anchor node to open.",
+      "noMembers": "This community has no members to open.",
+      "decided": "Pattern updated.",
+      "saved": "Exploration saved.",
+      "retry": "Try again",
+      "open": "Open",
+      "patternsFailed": "Patterns could not be loaded.",
+      "patternsEmpty": "No patterns detected.",
+      "communitiesFailed": "Communities could not be loaded.",
+      "communitiesEmpty": "No communities computed yet.",
+      "hubsFailed": "Hubs could not be loaded.",
+      "hubsEmpty": "No hubs detected.",
+      "explorationsFailed": "Explorations could not be loaded.",
+      "band": {
+        "hubs": "Hubs",
+        "label": "What is waiting",
+        "toReview": "Patterns to review",
+        "toReviewMeaning": "New, waiting for a decision",
+        "toReviewAction": "Show patterns",
+        "atRisk": "Communities at risk",
+        "atRiskMeaning": "At twice the tenant confirmed rate or above",
+        "atRiskMeaningCapped": "At twice the tenant confirmed rate or above, among the {limit} most confirmed",
+        "atRiskAction": "Show communities",
+        "hubsMeaning": "Entities with so many neighbours that traversal stops at them",
+        "hubsAction": "Show hubs",
+        "explorations": "Saved explorations",
+        "explorationsMeaning": "Views of this graph kept for later",
+        "explorationsAction": "Show explorations"
+      },
+      "tab": {
+        "patterns": "Patterns",
+        "communities": "Communities",
+        "hubs": "Hubs",
+        "explorations": "Explorations",
+        "label": "Findings"
+      },
+      "filter": {
+        "allStates": "All states",
+        "state": "State",
+        "kind": "Kind",
+        "allKinds": "All kinds",
+        "clear": "Clear the filters",
+        "period": "Detected",
+        "periodDays": "Last {count} days",
+        "anyTime": "Any time"
+      },
+      "community": {
+        "ratioValue": "{ratio}×",
+        "id": "Community",
+        "label": "Label",
+        "density": "Density",
+        "confirmed": "Confirmed",
+        "closed": "Closed",
+        "ratio": "Tenant rate",
+        "noRatio": "Not measured",
+        "ratioAtRisk": "{ratio}× · at risk",
+        "size": "Members"
+      },
+      "hub": {
+        "key": "Key",
+        "value": "Value",
+        "degree": "Neighbours",
+        "automatic": "Automatic",
+        "never": "Never a hub",
+        "always": "Always a hub",
+        "policy": "Policy",
+        "setPolicy": "Set policy"
+      },
+      "exploration": {
+        "delete": "Delete {name}",
+        "deleteAsk": {
+          "cancel": "Keep it",
+          "title": "Delete this exploration?",
+          "body": "{name} is deleted for you. The graph is not changed.",
+          "confirm": "Delete"
+        },
+        "restores": "Restores the seed, view, filters and selection.",
+        "deleteShort": "Delete"
+      },
+      "overridden": "Hub policy saved.",
+      "removed": "Exploration deleted.",
+      "loading": "Loading the findings",
+      "patternsNoMatch": "No patterns match the state and kind chosen.",
+      "explorationsEmpty": "No saved explorations for this graph. Draw a network, then use Save exploration in the decide panel to keep the view.",
+      "seed": {
+        "title": "Start from an entity",
+        "hint": "Draws the network around one entity when its key and value are already known.",
+        "draw": "Draw network"
+      },
+      "pattern": {
+        "score": "Score",
+        "members": "Members",
+        "window": "Window",
+        "to": "to",
+        "investigate": "Investigate",
+        "decide": "Decide",
+        "inCase": "In case {id}"
+      },
+      "showMore": "Show more"
+    },
+    "decide": {
+      "caseId": "Case id",
+      "cancel": "Cancel",
+      "option": {
+        "cased": "Attach to case",
+        "seen": "Mark seen",
+        "dismissed": "Dismiss"
+      },
+      "save": {
+        "confirm": "Save",
+        "title": "Save this exploration",
+        "body": "Keeps the seed, view, filters and selection under a name, for you, on this graph.",
+        "name": "Name",
+        "tile": "Save exploration",
+        "hint": "Keep this view to open again from the findings."
+      },
+      "pane": {
+        "name": "the decide panel",
+        "pattern": "This pattern",
+        "patternHint": "Every decision opens a confirmation. A pattern attached to a case cannot be decided again.",
+        "community": "This community",
+        "keep": "Keep",
+        "state": "State: {state}",
+        "stateBy": "State: {state}, by {user}",
+        "title": "Decide"
+      },
+      "title": "Decide this pattern",
+      "current": "Current state",
+      "none": "This pattern is attached to a case and cannot be decided again.",
+      "legend": "Decision",
+      "confirm": "Confirm decision",
+      "effect": {
+        "cased": "Records the pattern against a case you name.",
+        "seen": "Takes it out of the new list and leaves it open.",
+        "dismissed": "Closes it as not of interest. It leaves the new list."
+      },
+      "reason": {
+        "cased": "Already attached to a case.",
+        "notNew": "Only a new pattern can be marked seen.",
+        "dismissed": "Already dismissed."
+      },
+      "hub": {
+        "title": "Set the hub policy",
+        "body": "{value} has {count} neighbours. The policy changes how traversal treats it for everyone in the tenant.",
+        "confirm": "Save policy",
+        "tile": "Hub policy",
+        "current": "Now: {policy}",
+        "automaticEffect": "Decided by its neighbour count.",
+        "neverEffect": "Always traversed, however many neighbours it has.",
+        "alwaysEffect": "Never traversed unless hubs are shown.",
+        "legend": "Policy"
+      }
+    },
+    "band": {
+      "label": "Under review",
+      "communityName": "Community {id}",
+      "subject": {
+        "pattern": "Pattern",
+        "entity": "Entity",
+        "community": "Community"
+      },
+      "demand": {
+        "new": "This pattern is waiting for a decision. Review the network, then attach it to a case, mark it seen or dismiss it.",
+        "seen": "Seen, not yet resolved. Attach it to a case or dismiss it.",
+        "dismissed": "Dismissed. Nothing more is demanded; it can still be attached to a case.",
+        "cased": "Attached to case {id}. Nothing more is demanded.",
+        "community": "A community needs no decision. Review its members and open the entities that matter.",
+        "entity": "Exploring one entity. Select a node to see its facts.",
+        "decidedNext": "Decided. Another finding is waiting.",
+        "decidedLast": "Decided. Nothing else is waiting in this queue."
+      },
+      "queue": "{total} in the queue",
+      "position": "{position} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "nextFinding": "Next finding",
+      "backToFindings": "Back to findings"
+    },
+    "frame": {
+      "network": "Network",
+      "activity": "Activity over time",
+      "activityHint": "The window limits the network to a period. The cursor hides the edges that came later."
     }
   },
   "svirfd": {
@@ -4814,7 +5577,6 @@
     "ipHint": "An IPv4 or IPv6 address.",
     "check": "Check",
     "checking": "Checking",
-    "prompt": "Enter an IP address to see its record.",
     "invalidIp": "That is not an IP address.",
     "failed": "The lookup failed.",
     "forbidden": "You do not have permission to look up addresses.",
@@ -4972,6 +5734,9 @@
     "lessThan": "Less than {value}"
   },
   "erasure": {
+    "subject": "Find a subject",
+    "needSubject": "Enter a key name and a key value.",
+    "needReason": "Enter a key name, a key value and a reason.",
     "title": "Erasure and subject access",
     "hint": "Erase everything held about one person, with a second person approving, or export it all. Identify the person by an archive key name and value.",
     "keyName": "Key name",
@@ -5010,17 +5775,18 @@
     }
   },
   "processHooks": {
-    "unscoped": "These hooks apply to every case workflow. A hook for one case workflow is kept under that case workflow in Models.",
-    "title": "Process hooks",
-    "hint": "A hook starts an approved process, or sends a message to a waiting one, when something happens on the platform, such as a case being created. Only variables the event exposes can be passed on.",
-    "denied": "You do not have permission to manage process hooks.",
     "mappingNote": "The event exposes: {variables}.",
     "target": "Process variable",
     "source": "Event variable",
     "remove": "Remove",
-    "addMapping": "Add a variable"
+    "addMapping": "Add a variable",
+    "targetExample": "caseReference",
+    "mappingEmpty": "No variable is named, so every variable the event exposes is passed under its own name.",
+    "noVariables": "The chosen event exposes no variables yet."
   },
   "processTasks": {
+    "outcomeMissing": "Choose an outcome, with its reason where one is required.",
+    "decisionReasonExample": "The invoices supplied do not cover the third transfer.",
     "refresh": "Refresh",
     "refreshTip": "Check again now for changes to the process steps",
     "title": "Tasks without a case",
@@ -5169,7 +5935,6 @@
     "failed": "The process instances could not be loaded.",
     "businessKey": "Business key",
     "definition": "Process",
-    "state": "State",
     "startedBy": "Started by",
     "started": "Started",
     "back": "Back to instances",
@@ -5186,6 +5951,7 @@
     "canceled": "Cancelled",
     "incidents": "Incidents",
     "noIncidents": "No incidents.",
+    "noActivities": "No activity yet.",
     "message": "Message",
     "raised": "Raised",
     "status": "Status",
@@ -5223,7 +5989,6 @@
     "cancelReason": "Reason",
     "cancel": "Cancel process",
     "cancelled": "The process was cancelled.",
-    "startLabel": "Start a process on this case",
     "startPlaceholder": "Choose a process to start",
     "startAction": "Start",
     "startedToast": "Process started.",
@@ -5346,6 +6111,7 @@
       "other": "A {type} element of the process."
     },
     "topics": {
+      "llmPrompt": "Asks the language model",
       "approvalApprove": "records an approval",
       "approvalReject": "records a rejection",
       "decisionApply": "applies the decision the process was asked to carry out",
@@ -5369,6 +6135,21 @@
     "dueWorking": "Due after {duration} of working hours from when the step starts"
   },
   "process": {
+    "type": "Type",
+    "types": {
+      "1": "Case",
+      "2": "Approval",
+      "3": "Ask Jooby",
+      "4": "Transaction"
+    },
+    "typeHints": {
+      "1": "Works on a case: case events, case forms, case and decision steps.",
+      "2": "Approves a change to a model or to its configuration.",
+      "3": "Asks Ask Jooby agents. It has no case and no case forms.",
+      "4": "Started by an activation rule for a matched transaction. It has no case and no case forms."
+    },
+    "typePermanent": "Choosing a type is permanent.",
+    "typeKeep": "Keep the stored type",
     "title": "Process definitions",
     "hint": "Process diagrams and decision tables that run on the process engine. Every upload is checked by a deployment guard before anything is stored, and an approved version is deployed to the engine by a second person.",
     "denied": "You do not have permission to view process definitions.",
@@ -5418,6 +6199,7 @@
     },
     "submitTitle": "Submit version {version} for approval",
     "requiredPermissions": "Permission ids required to start (comma separated)",
+    "requiredPermissionsShort": "Required permissions",
     "authorityNote": "The approver approves the run-as user's authority along with the document.",
     "reason": "Reason",
     "cancel": "Cancel",
@@ -5435,29 +6217,28 @@
     "previewLoading": "Drawing the diagram…",
     "previewFailed": "The diagram could not be drawn. The document source is still available below.",
     "previewLabel": "Diagram preview",
-    "previewNote": "Preview drawn with bpmn.io."
+    "previewNote": "Preview drawn with bpmn.io.",
+    "uploadDelimiter": "This definition holds a template marker, such as a dollar sign before a curly bracket, so it cannot be uploaded. Definitions in the earlier expression form, or exported from another tool, must have their conditions written in words and their variables bound by name."
   },
   "governance": {
-    "title": "Model governance",
-    "hint": "Every model with its owner, purpose, risk tier and human oversight. Save a statement for each, keep its review date, and download a model card.",
-    "model": "Model",
-    "kind": "Kind",
     "owner": "Owner",
-    "tier": "Risk tier",
+    "tier": "Model risk tier",
     "nextReview": "Next review",
     "status": "Review",
-    "edit": "Edit",
-    "card": "Model card",
-    "save": "Save statement",
-    "cancel": "Cancel",
+    "save": "Record new version",
+    "intro": "Purpose and oversight are the model's documented statement.",
+    "provenance": "Version {version}, saved by {user} on {when}",
+    "unchanged": "Nothing has changed since the current version.",
+    "previous": "Previous versions ({count})",
     "purpose": "Intended purpose",
     "oversight": "Human oversight",
-    "none": "No models yet.",
     "saved": "Statement saved.",
     "failed": "Could not load the models.",
     "kinds": {
       "1": "Entity analysis model",
-      "2": "Exhaustive adaptation"
+      "2": "Exhaustive adaptation",
+      "3": "Advanced Analytics trained model",
+      "4": "HTTP Adaptation"
     },
     "tiers": {
       "1": "Low",
@@ -5468,7 +6249,58 @@
       "1": "Not recorded",
       "2": "Current",
       "3": "Due soon",
-      "4": "Overdue"
+      "4": "Overdue",
+      "5": "Review triggered"
+    },
+    "drift": "Drift",
+    "drifts": {
+      "1": "Stable",
+      "2": "Moderate",
+      "3": "Significant"
+    },
+    "open": "Open",
+    "panel": "Governance and monitoring",
+    "statement": "Statement",
+    "noStatement": "No statement has been recorded.",
+    "triggered": "A score has drifted significantly since this statement was saved. {action}",
+    "noObservations": "No drift check has been recorded yet.",
+    "sliding": "Sliding baseline",
+    "fixed": "Fixed baseline",
+    "month": "Month",
+    "score": "Score",
+    "offered": "The review date offered for this tier is {months} months from today. You can change it.",
+    "noActivity": "No transaction of this period has been archived for this model.",
+    "transactions": "Transactions",
+    "held": "Held",
+    "declined": "Declined",
+    "signals": "Rules and scores",
+    "signalsHint": "What this model's activation rules and scores fired on in the period, set against the tags people put on its transactions. Every tag has its own column and is counted wherever it is set; a tag is not assumed to mean fraud, and a transaction with several tags counts under each. Percentages are shares of the transactions the rule or score fired on.",
+    "signalsFailed": "Could not load the rules and scores.",
+    "period": "Period",
+    "days": "Last {n} days",
+    "rules": "Activation rules",
+    "rulesHint": "Activated means the rule matched the transaction. Only an activation rule activates.",
+    "noRules": "This model has no active activation rules.",
+    "scores": "Scores",
+    "scoresHint": "Breached means the score was at or above its monitoring threshold. That is not an activation: a score acts only where an activation rule reads it. The share is of the transactions that carry the score. A score's threshold is set on the score's own page and a change needs approval.",
+    "noScores": "This model has no scores.",
+    "rule": "Rule",
+    "threshold": "Threshold",
+    "scored": "Scored",
+    "activated": "Activated",
+    "breached": "Breached threshold",
+    "breachedNotActivated": "Breached threshold, not activated",
+    "untagged": "Untagged",
+    "noDrift": "Not checked",
+    "driftChecked": "Last drift check",
+    "driftHint": "Drift is the population stability index: how far the recent share of transactions this fired on has moved from its baseline. Below 0.1 is stable, from 0.1 moderate and from 0.25 significant.",
+    "byMonth": "By month",
+    "ownerChoose": "Choose a user",
+    "ownerGone": "{name} (no longer an active user)",
+    "saveHint": "Saving records a new version, which appears in the governance register and sets the next review reminder for the owner.",
+    "unlinked": {
+      "title": "Trained models without a model",
+      "hint": "Trained models from Advanced Analytics that are not tied to a model. Open one to work on its governance statement."
     }
   },
   "queue": {
@@ -5485,12 +6317,381 @@
     "created": "Created",
     "requeue": "Requeue",
     "delete": "Delete",
+    "deleteTitle": "Delete this dead row?",
+    "deleteBody": "The transaction is removed from the queue and is not processed. This cannot be undone.",
+    "cancel": "Cancel",
     "done": "Done.",
     "failed": "Could not load the queue."
   },
+  "firstResponder": {
+    "title": "First responder",
+    "one": "Report",
+    "hint": "Runs a fixed set of health checks over a window of time and lists the ones that matched, alerts before notes. The checks are deterministic: the same catalogue over the same window gives the same report.",
+    "loading": "Loading first responder",
+    "denied": "First responder is only available to the landlord.",
+    "run": "Run a report",
+    "none": "No report has been run yet.",
+    "failed": "Could not load the reports.",
+    "recordFailed": "Could not load this report.",
+    "columns": {
+      "newAlerts": "New alerts",
+      "created": "Created",
+      "windowFrom": "Window from",
+      "windowTo": "Window to",
+      "status": "Status",
+      "checks": "Checks evaluated",
+      "alerts": "Alerts",
+      "notes": "Notes",
+      "createdBy": "Created by"
+    },
+    "states": {
+      "1": "Pending",
+      "2": "Running",
+      "3": "Succeeded",
+      "4": "Failed",
+      "5": "Cancelled"
+    },
+    "severities": {
+      "1": "Alert",
+      "2": "Note"
+    },
+    "families": {
+      "1": "Runtime",
+      "2": "Engine",
+      "3": "Engine nodes",
+      "4": "HTTP",
+      "5": "Background jobs",
+      "6": "Queues",
+      "7": "Postgres",
+      "8": "RESP",
+      "9": "Proxy and network",
+      "10": "Etcd and Patroni",
+      "11": "Docker",
+      "12": "Archiver and case creation",
+      "13": "Logs",
+      "14": "Security",
+      "15": "Process",
+      "16": "Ask Jooby",
+      "17": "Baseline"
+    },
+    "comparisons": {
+      "1": "Above",
+      "2": "Below",
+      "3": "At or above",
+      "4": "At or below"
+    },
+    "verdicts": {
+      "1": "{value} is above the threshold of {threshold}",
+      "2": "{value} is below the threshold of {threshold}",
+      "3": "{value} is at or above the threshold of {threshold}",
+      "4": "{value} is at or below the threshold of {threshold}"
+    },
+    "sources": {
+      "1": "Default",
+      "2": "Override"
+    },
+    "departures": {
+      "new": "New",
+      "ongoing": "Ongoing"
+    },
+    "departureMeanings": {
+      "new": "This is new: it did not cross the threshold in the period it is compared with.",
+      "ongoing": "This is ongoing: it also crossed the threshold in the period it is compared with."
+    },
+    "start": {
+      "contrast": "Compare with",
+      "contrastChoices": {
+        "before": "The period just before",
+        "day": "The same period a day earlier",
+        "custom": "Custom period"
+      },
+      "contrastFromHelp": "The start of the period to compare with, in your local time.",
+      "contrastToHelp": "The end of the period to compare with, in your local time.",
+      "guide": "A report reads the stored health samples for the window and compares each check with its threshold. Only one report runs at a time. The window can be at most 24 hours long and can start no earlier than 7 days ago.",
+      "window": "Window",
+      "choices": {
+        "quarter": "Last 15 minutes",
+        "hour": "Last hour",
+        "custom": "Custom window"
+      },
+      "from": "From",
+      "fromHelp": "The start of the window, in your local time.",
+      "to": "To",
+      "toHelp": "The end of the window, in your local time. It cannot be in the future.",
+      "cancel": "Cancel",
+      "started": "The report has been queued.",
+      "refused": "The window was not accepted.",
+      "busy": "A report is already pending or running.",
+      "incomplete": "Give both ends of each custom period, the start before the end."
+    },
+    "record": {
+      "figures": "Counts",
+      "contrast": "Compared with",
+      "before": "Before",
+      "change": "Change",
+      "departure": "New or ongoing",
+      "what": "What was run",
+      "whatHint": "The window the checks read, who asked for the report and when it ran.",
+      "requested": "Requested",
+      "window": "Window",
+      "ran": "Ran",
+      "progress": "Progress",
+      "catalogue": "Catalogue",
+      "deleted": "The report was deleted.",
+      "failedUnknown": "The report failed and gave no reason.",
+      "dropped": "{count} matching results were not kept because the report reached its limit on results.",
+      "sourcesFailed": "Sources failed",
+      "results": "Results",
+      "resultsHint": "Every check that matched in this report, alerts first. Open one to see what it means.",
+      "resultsFailed": "Could not load the results.",
+      "resultsPending": "The report has not finished. Results appear here as it runs.",
+      "resultsNone": "No check matched.",
+      "all": "All",
+      "severity": "Severity",
+      "family": "Family",
+      "check": "Check",
+      "subject": "Subject",
+      "value": "Value",
+      "comparison": "Comparison",
+      "threshold": "Threshold",
+      "unit": "Unit",
+      "samples": "Samples",
+      "deleteTitle": "Delete this report?",
+      "deleteBody": "The report and its results are removed. This cannot be undone.",
+      "cancel": "Cancel run",
+      "cancelTitle": "Cancel this report?",
+      "cancelBody": "The report stops within seconds. The results found so far are kept.",
+      "cancelled": "The report was asked to stop.",
+      "keepRunning": "Keep running"
+    },
+    "help": {
+      "newAlerts": "How many alerts match in the window and did not match in the period it is compared with.",
+      "checks": "How many check evaluations were made, one for each check and subject, whether or not they matched.",
+      "alerts": "How many evaluations matched with severity Alert.",
+      "notes": "How many evaluations matched with severity Note.",
+      "sourcesFailed": "How many groups of checks could not be read. Each is also listed as an alert."
+    },
+    "result": {
+      "noBefore": "Nothing to evaluate",
+      "contrast": "Against the period before",
+      "title": "Result",
+      "back": "Back to the report",
+      "missing": "This result is no longer in the report.",
+      "measured": "Measured",
+      "meaning": "What it means",
+      "platform": "The platform as a whole",
+      "source": "Threshold source",
+      "checkKey": "Check key",
+      "written": "Written",
+      "baseline": "Baseline",
+      "baselineHint": "The retained history before the window that the value was compared with.",
+      "baselineMean": "Mean",
+      "baselineDeviation": "Standard deviation"
+    },
+    "units": {
+      "bytes": "bytes",
+      "count": "count",
+      "milliseconds": "milliseconds",
+      "minutes": "minutes",
+      "perSecond": "per second",
+      "percent": "percent",
+      "seconds": "seconds",
+      "threadsPerCore": "threads per core"
+    },
+    "thresholds": {
+      "tabReports": "Reports",
+      "tabThresholds": "Thresholds",
+      "title": "Thresholds",
+      "one": "Check",
+      "hint": "Every check the first responder evaluates, with the threshold it uses now, whether that threshold is the default or an override, and whether the check is evaluated at all. Open a check to change its threshold, switch it off or on, or restore an earlier version.",
+      "takesEffect": "A saved change applies to the next report and the next health evaluation.",
+      "filter": "Find a check",
+      "noMatch": "No check matches.",
+      "failed": "The thresholds could not be loaded. Refresh the page to try again.",
+      "changed": "{count} changed",
+      "muted": "{count} switched off",
+      "columns": {
+        "check": "Check",
+        "comparison": "Comparison",
+        "default": "Default",
+        "effective": "In use",
+        "evaluated": "Evaluated"
+      },
+      "on": "Evaluated",
+      "off": "Switched off",
+      "family": "Family",
+      "value": "Threshold",
+      "defaultIs": "Default: {value}",
+      "range": "Allowed: {min} to {max} {unit}",
+      "emptyMeansDefault": "Leave it empty to use the default.",
+      "issues": {
+        "empty": "Enter a threshold, or switch the check off.",
+        "notNumber": "Enter a number.",
+        "low": "The threshold must be at least {min}.",
+        "high": "The threshold must be at most {max}."
+      },
+      "evaluate": "Evaluate this check",
+      "evaluateOn": "The check is evaluated in every report and health evaluation.",
+      "evaluateOff": "The check is switched off and never matches. It is still listed in the health response as switched off.",
+      "note": "Reason for the change",
+      "notePlaceholder": "Why (optional)",
+      "save": "Save",
+      "reset": "Reset to default",
+      "saved": "The threshold was saved.",
+      "resetDone": "The check was reset to its default.",
+      "revertDone": "The earlier version was restored.",
+      "revert": "Revert to this",
+      "revertedFrom": "restores version {version}",
+      "defaultValue": "the default",
+      "orphaned": "The catalogue no longer has this check. Its override is ignored and can only be reset.",
+      "fixed": "This check reports that a source could not be read. Its threshold is fixed, so it can only be switched off or on.",
+      "editShortcut": "Edit threshold",
+      "actions": {
+        "1": "Set",
+        "2": "Reset",
+        "3": "Revert"
+      }
+    }
+  },
+  "archiveKeys": {
+    "title": "Archive Keys",
+    "platform": "All models (platform)",
+    "denied": "Archive Keys are only available to the landlord.",
+    "field": {
+      "title": "Field",
+      "afterApproval": "Keys are written for new transactions; history follows once the change is approved and synchronised.",
+      "failed": "The history could not be written.",
+      "written": "History written {date}, {count} keys",
+      "writtenUndated": "History written, {count} keys",
+      "running": "{phrase} {percent}"
+    },
+    "states": {
+      "1": "Awaiting synchronisation",
+      "2": "Queued",
+      "3": "Writing history",
+      "4": "History written",
+      "5": "Failed",
+      "6": "Retired"
+    },
+    "kinds": {
+      "6": "Request XPath",
+      "7": "Inline script",
+      "8": "Inline function",
+      "11": "Abstraction rule",
+      "12": "Abstraction calculation",
+      "13": "TTL counter",
+      "14": "HTTP adaptation",
+      "16": "Activation rule"
+    },
+    "requestKinds": {
+      "1": "Flag approved",
+      "2": "Requested by hand",
+      "3": "Definition changed",
+      "4": "Upgrade"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "model": "Model",
+      "key": "Key",
+      "kind": "Kind",
+      "status": "Status",
+      "progress": "Progress",
+      "scanned": "Read",
+      "withValue": "With a value",
+      "inserted": "Inserted",
+      "updated": "Corrected",
+      "castFailed": "Could not convert",
+      "requestedBy": "Requested by",
+      "requested": "Requested",
+      "completed": "Completed"
+    },
+    "status": {
+      "title": "Archive Keys now",
+      "hint": "What is written across the platform, read from the database catalogue without reading the keys themselves.",
+      "failed": "Could not load the Archive Key figures.",
+      "keys": "Keys",
+      "keysHelp": "The estimated number of Archive Keys across every tenant, not counted.",
+      "size": "Size",
+      "sizeHelp": "The size of the Archive Keys with their lookup structures.",
+      "perTransaction": "Keys per transaction",
+      "perTransactionHelp": "The estimated number of Archive Keys for each archived transaction.",
+      "dead": "Dead rows",
+      "deadHelp": "The share of rows awaiting vacuum. A high share slows lookups.",
+      "clear": "Nothing needs attention."
+    },
+    "fields": {
+      "title": "Fields",
+      "hint": "Every field that writes Archive Keys, with how far its history has got. Fields not yet synchronised by every engine node wait before they are written.",
+      "all": "All",
+      "none": "No field is writing Archive Keys.",
+      "failed": "Could not load the fields.",
+      "capped": "Showing the first {count} fields. The rest are not listed here."
+    },
+    "record": {
+      "what": "Field history",
+      "whatHint": "Whether the history of this field is in place, and the counts the last run stored.",
+      "request": "Write history again",
+      "requestTitle": "Write the history again?",
+      "requestBody": "Every archived transaction of the model is read again and its Archive Key is written or corrected. Nothing is deleted, and transactions keep being keyed as they arrive.",
+      "cancel": "Cancel",
+      "requestedToast": "The request has been queued.",
+      "failed": "Could not load this field.",
+      "requested": "Requested",
+      "eligible": "Eligible",
+      "started": "Started",
+      "heartbeat": "Last heartbeat",
+      "runs": "Runs",
+      "position": "Position",
+      "counters": "Counts",
+      "countersHint": "Exact as of the last run.",
+      "sampleNone": "No sample has been compared yet.",
+      "sampleAgrees": "A sample of {count} agreed with the archived transactions.",
+      "sampleDiffers": "{count} of a sample of {compared} differed from the archived transactions and were corrected."
+    },
+    "storage": {
+      "title": "Storage",
+      "hint": "How much room the Archive Keys take and how the database reaches them.",
+      "name": "Name",
+      "size": "Size",
+      "scans": "Scans",
+      "unique": "Unique",
+      "valid": "Valid",
+      "validYes": "Valid",
+      "validNo": "Invalid",
+      "filter": "Filter",
+      "unfiltered": "All rows",
+      "none": "Nothing is stored yet.",
+      "estimates": "Most common keys",
+      "estimatesHint": "An estimate across every tenant from the database statistics. It is not counted.",
+      "noEstimates": "No estimate is available yet.",
+      "share": "Share of keys",
+      "rows": "Estimated rows"
+    },
+    "tile": {
+      "failed": "{count} failed",
+      "indexing": "{count} in progress",
+      "indexed": "All written",
+      "meta": "{written} of {total} with history"
+    },
+    "findings": {
+      "title": "What was found",
+      "severity": "Priority",
+      "about": "About",
+      "found": "What was found",
+      "meaning": "What it means",
+      "action": "What to do",
+      "whole": "Archive Keys",
+      "severities": {
+        "1": "For information",
+        "2": "Worth a look",
+        "3": "Action needed"
+      }
+    }
+  },
   "replay": {
-    "title": "Agent replay",
-    "one": "Replay",
+    "title": "Case triage replay",
+    "one": "Triage replay",
+    "lede": "A replay runs the case triage agent again over closed cases with the outcome hidden, so that what the agent recommended can be audited against what the analyst decided.",
     "hint": "Run the triage agent over closed cases without letting it see the outcome, then audit where it differed from the analyst and compare one prompt or model with another.",
     "from": "From",
     "fromHelp": "Cases closed on or after this day are replayed.",
@@ -5624,6 +6825,8 @@
       "case": "Case",
       "caseTitle": "The case",
       "openCase": "Open the case",
+      "peek": "Read the case here",
+      "peekNote": "The case as it stands today, so it includes what happened after the cut-off the agent was held to. Nothing can be changed here, and it loads only for those permitted to read cases.",
       "key": "Key",
       "workflow": "Case Workflow",
       "created": "Created",
@@ -5680,14 +6883,11 @@
     }
   },
   "entityRisk": {
-    "title": "Entity risk ratings",
-    "hint": "Look up the risk rating of an entity key, propose a change with a reason, and approve or reject changes proposed by someone else.",
+    "title": "Case key risk ratings",
+    "hint": "The register of risk ratings held against case keys, the key a case is opened for: search it, open a rated key to see its evidence and history, approve or reject changes proposed by someone else and work the reviews due. A change is proposed from a case.",
     "keyName": "Key name",
     "keyValue": "Key value",
-    "lookup": "Look up",
-    "unrated": "This key has not been rated.",
     "tier": "Tier",
-    "score": "Score",
     "review": "Review by",
     "reason": "Reason",
     "propose": "Propose change",
@@ -5710,20 +6910,42 @@
     "sources": {
       "1": "Imported",
       "2": "Set by hand"
-    }
+    },
+    "badge": "Entity rating: {tier}",
+    "notRated": "Entity rating: not rated",
+    "waiting": "Change waiting for approval",
+    "history": "Rating history",
+    "card": "Entity rating",
+    "cardHelp": "The rating of this case’s key. A proposal waits for a second person and changes nothing until it is approved.",
+    "evidence": "Evidence for this key: {confirmed} confirmed of {closed} closed cases, {open} open, {sanctions} unexempted sanctions matches.",
+    "distance": "Graph hops to a confirmed case: {hops}",
+    "suggested": "Suggested tier: {tier}",
+    "noSuggestion": "Nothing is known about this key, so no tier is suggested.",
+    "factors": {
+      "1": "Confirmed case within a year",
+      "2": "Older confirmed case",
+      "3": "Sanctions match not exempted",
+      "4": "Within two hops of a confirmed case",
+      "5": "Closed cases, none confirmed"
+    },
+    "tierHelp": "The tier you propose. A second person decides.",
+    "reviewHelp": "Leave empty and the rating is never listed as due for review.",
+    "reasonHelp": "Required. Without it the proposal cannot be sent.",
+    "caseClosed": "The case is closed.",
+    "register": "Rated keys",
+    "noRatings": "No rated keys match.",
+    "search": "Search",
+    "openCase": "Open case"
   },
   "processMap": {
     "title": "Process map",
-    "hint": "Every model with its case workflows and the processes attached to its statuses, forms, macros, actions, hooks and approvals, generated from the live setup. Dashed lines are switched off.",
+    "hint": "Every model with its case workflows and the processes attached to its statuses, forms, macros, actions, case events and approvals, generated from the live setup. Dashed lines are switched off.",
     "denied": "You do not have permission to see the process map.",
     "failed": "The process map could not be loaded.",
     "none": "No process is attached to anything yet.",
     "graphLabel": "Diagram of models, case workflows and the processes attached to them",
-    "runs": "{running} running, {runs} in 24 hours",
     "on": "On",
     "off": "Off",
-    "modelTitle": "Case workflows and processes of this model",
-    "modelHint": "The case workflows of this model and every process attached to them, with recent activity.",
     "kinds": {
       "model": "Model",
       "workflow": "Case workflow",
@@ -5731,23 +6953,27 @@
       "form": "Form",
       "macro": "Macro",
       "action": "Action",
-      "hook": "Hook",
-      "process": "Process"
+      "hook": "Case event",
+      "process": "Process",
+      "releaseHook": "Release hook"
     },
     "show": "Show",
     "showAll": "All items",
     "showAttached": "Only items with a process",
-    "attachedCount": "{count} with a process",
-    "groups": {
-      "status": "Statuses",
-      "form": "Forms",
-      "macro": "Macros",
-      "action": "Actions",
-      "hook": "Hooks"
-    },
     "nothingAttached": "Nothing attached",
-    "emptyWorkflow": "This workflow has no statuses, forms, macros, actions or hooks to show.",
-    "tile": "Where used"
+    "tile": "Where used",
+    "col": {
+      "kind": "Kind",
+      "item": "Item",
+      "workflow": "Workflow",
+      "starts": "Starts on",
+      "process": "Process",
+      "state": "State",
+      "running": "Running",
+      "runs": "Runs in 24 hours"
+    },
+    "hostsTitle": "Where processes are attached",
+    "diagram": "Diagram"
   },
   "processSearch": {
     "title": "Process instances",
@@ -5829,9 +7055,8 @@
     }
   },
   "processOffer": {
-    "title": "Offered processes",
+    "title": "Processes offered to analysts",
     "hint": "The processes an analyst may start by hand on a case in this status. Leave the list empty to use the default of the case workflow.",
-    "workflowTitle": "Default offered processes (used by statuses that offer none)",
     "workflowHint": "The processes an analyst may start by hand on a case whose status offers none of its own.",
     "empty": "No process is offered.",
     "add": "Add a process",
@@ -5839,8 +7064,7 @@
     "saved": "Offered processes saved.",
     "moveUp": "Move {name} up",
     "moveDown": "Move {name} down",
-    "remove": "Remove {name}",
-    "tile": "Offered processes"
+    "remove": "Remove {name}"
   },
   "editor": {
     "titleNew": "Draw a process",
@@ -5857,7 +7081,6 @@
     "download": "Download BPMN",
     "undo": "Undo",
     "redo": "Redo",
-    "fit": "Fit view",
     "startFrom": "Start from",
     "startBlank": "A blank diagram",
     "startFromFailed": "That process could not be copied.",
@@ -5867,7 +7090,7 @@
     "keyInvalid": "The key must start with a lowercase letter and use only lowercase letters, digits and hyphens, up to 64 characters.",
     "nameInvalid": "The name must start with a letter or digit and use only letters, digits, spaces, dots, underscores and hyphens, up to 100 characters.",
     "canvas": "Process drawing {name}",
-    "canvasHint": "Drag steps from the palette on the left, or use the icons beside a selected step to add the next one. Select a step to describe it in the panel.",
+    "canvasHint": "Drag steps from the palette on the left, or use the icons beside a selected step to add the next one. Select a step to describe it in the panel. Scroll to zoom and drag to move around.",
     "panel": "Properties of the selected step",
     "findings": "Checks",
     "findingsNone": "Nothing to fix.",
@@ -5995,6 +7218,7 @@
     "resultVariable": "Name for the result",
     "resultHint": "Optional. A plain variable name that later arrows can use.",
     "lint": {
+      "PromptTokenUnknown": "{name} uses {tokens}, which is not an input of this step.",
       "HistoryTimeToLiveRequired": "The whole process needs a history time of 1 to 3650 days. Set it with nothing selected.",
       "UserTaskNeedsInstruction": "{name} does not say what the person must do.",
       "UserTaskNeedsWho": "{name} does not say who does it, so nobody can pick it up.",
@@ -6010,7 +7234,15 @@
       "GatewayNeedsDocumentation": "{name} does not say what it decides.",
       "TimerNeedsDocumentation": "{name} does not say what it waits for.",
       "EndEventNeedsOutcome": "{name} does not say what the outcome is.",
-      "GatewayFlowNeedsName": "{name} leaves a gateway without a name saying when it is followed."
+      "GatewayFlowNeedsName": "{name} leaves a gateway without a name saying when it is followed.",
+      "DelimiterNotAllowed": "{name} holds a template marker, which a definition may not hold.",
+      "DelimiterInDocument": "The diagram holds a template marker, so it was not sent. Write conditions in words and bind variables by name.",
+      "ConditionNotAllowed": "{name} has a condition that is not written in the condition words.",
+      "ConditionNotBoolean": "{name} has a condition that does not come out as true or false.",
+      "VariableReserved": "{name} has a condition that uses a reserved name.",
+      "FieldConditionNotAllowed": "Write the condition in words: variable names, quoted text, numbers, and, or, not, empty, eq, ne, lt, le, gt, ge and brackets.",
+      "FieldConditionNotBoolean": "The condition must come out as true or false.",
+      "FieldVariableReserved": "A name in the condition is reserved and cannot be used as a variable."
     },
     "palette": {
       "create": {
@@ -6102,13 +7334,15 @@
       "startExplained": "Each time it happens, a new instance of this process starts for that case.",
       "messageExplained": "Each time it happens, the instance waiting for the message below is woken.",
       "messageName": "Message name",
-      "scope": "Only for one case workflow (optional)",
-      "scopeHint": "Leave empty to react in every case workflow.",
       "add": "Add this trigger",
       "added": "The trigger was added.",
-      "denied": "You need the permission to administer hooks to add a trigger."
+      "denied": "You need the permission to administer hooks to add a trigger.",
+      "workflow": "Case workflow",
+      "workflowChoose": "Choose a case workflow"
     },
     "docs": {
+      "llmSentencePlain": "Asks the language model one question and saves the answer.",
+      "llmSentence": "Asks the language model: {prompt}",
       "heading": "What this process is for",
       "hint": "This text is kept with the process, so anyone who opens it can tell what it does.",
       "purpose": "Purpose",
@@ -6142,7 +7376,9 @@
       "button": "Try it",
       "close": "Close",
       "heading": "Try this process before it goes live",
-      "hint": "Nothing here is saved, started or sent. The process is walked inside Jube only, on the diagram as it is now.",
+      "hint": "Nothing is started or sent. The process is walked inside Jube only, on the saved version; unsaved changes are saved as a draft first.",
+      "saveAndRun": "Save draft and run",
+      "saveBlocked": "Give the process a valid name and key before it can be saved and run.",
       "modeDryRun": "Dry run",
       "modeBacktest": "Backtest",
       "startVariables": "Start variables",
@@ -6201,7 +7437,11 @@
       "stoppedHeading": "Cases where the walk stopped",
       "capHint": "The first {count} are shown.",
       "stoppedRow": "Case {id}: {message}"
-    }
+    },
+    "processVariables": "Variables set from outside",
+    "processVariablesHint": "Names separated by commas of variables that a trigger, a hook, a called process or the start of the process sets, so conditions and parameters may use them.",
+    "processVariablesInvalid": "Use plain variable names that are not reserved and do not begin with jube.",
+    "declareVariable": "Declare this variable"
   },
   "workingHours": {
     "title": "Working hours",
@@ -6235,13 +7475,11 @@
   },
   "promptAdditions": {
     "tab": "Prompt additions",
-    "ownTenant": "Your own tenant",
     "title": "Prompt additions",
-    "note": "Prompt additions are guidance your organisation adds to what Ask Jooby is told, in your own words. They are appended to a prompt and never replace or relax the platform's own rules: its scope, its write safety, the checks on its answers, how it routes a question and the format a recommendation must take. Where an addition seems to conflict with those, those win. Text is screened for attempts to override the platform before it is saved, every change is versioned, and a short fingerprint of the additions in force is recorded on every turn.",
+    "note": "Prompt additions are guidance your organisation adds to what Ask Jooby is told, in your own words. They are appended to a prompt and never replace or relax the platform's own rules: its scope, its write safety, the checks on its answers, how it routes a question and the format a recommendation must take. Where an addition seems to conflict with those, those win. Text is screened for attempts to override the platform before it is saved, every change is versioned, and a short fingerprint of the active additions is recorded on every run.",
     "failed": "The prompt additions could not be loaded. Refresh the page to try again.",
     "used": "Characters in use: {used} of {total}",
-    "hash": "Fingerprint of the additions in force:",
-    "noneActive": "No addition is in force.",
+    "hash": "Fingerprint of the active additions:",
     "add": "Add an addition",
     "edit": "Edit the addition",
     "scope": "Applies to",
@@ -6249,23 +7487,15 @@
     "scopeNarrative": "Case narrative",
     "scopeTriage": "Case triage",
     "body": "Guidance",
-    "count": "{used} of {total} characters",
     "description": "What it is for (optional, never sent to the model)",
-    "active": "In force",
-    "cancel": "Cancel edit",
+    "active": "Active",
     "issueNoBody": "Enter the guidance to add.",
     "issueLongBody": "The guidance can be at most {max} characters.",
     "issueLongDescription": "The description can be at most {max} characters.",
     "saved": "The addition was saved.",
     "deleted": "The addition was deleted.",
     "reverted": "The earlier content was restored.",
-    "retired": "The addition was retired.",
-    "activated": "The addition is in force again.",
     "empty": "There are no prompt additions.",
-    "stateActive": "In force",
-    "stateRetired": "Retired",
-    "retire": "Retire",
-    "activate": "Bring back",
     "delete": "Delete",
     "confirmDelete": "Delete this addition? Its history is kept.",
     "actionSet": "Saved",
@@ -6275,18 +7505,13 @@
   "askJoobySettings": {
     "title": "Ask Jooby settings",
     "tabSettings": "Settings",
-    "hint": "Every Ask Jooby setting with the value in force, where that value comes from (the built in default, the environment, an override for every tenant, or an override for this tenant), the range it may take, and a history of every change that you can revert. A saved change reaches every node within the time shown. A turn that is already running keeps the settings it started with.",
+    "hint": "Every Ask Jooby setting that can be changed in the application for the tenant you are switched into, with the current value, where that value comes from (the built in default, the environment, or an override for this tenant), the range it may take, and a history of every change that you can revert. A saved change reaches every node within the time shown. A run that is already running keeps the settings it started with.",
     "denied": "You do not have permission to see Ask Jooby settings.",
     "failed": "The settings could not be loaded. Refresh the page to try again.",
-    "tenant": "Tenant number (landlord only)",
-    "everyTenant": "Every tenant",
     "filter": "Find a setting",
-    "scopeGlobal": "Showing the overrides that apply to every tenant.",
-    "scopeTenant": "Showing the effective settings for tenant {tenant}.",
+    "changed": "{count} changed",
+    "noMatch": "No setting matches.",
     "takesEffect": "A saved change takes effect within {seconds} seconds.",
-    "differ": "Settings that differ from the default: {count}",
-    "overridden": "Overridden in the application",
-    "restart": "Restart required",
     "defaultIs": "Default: {value}",
     "range": "Allowed: {range}",
     "ceiling": "A tenant may not exceed {value}",
@@ -6303,10 +7528,8 @@
     "noHistory": "No changes have been made.",
     "defaultValue": "the default",
     "notSet": "not set",
-    "secretSet": "set (never shown)",
-    "secretNotSet": "not set",
     "categories": {
-      "TurnLimits": "Turn limits",
+      "TurnLimits": "Run limits",
       "Retrieval": "Retrieval",
       "RoutingAndContext": "Routing and context",
       "StayingOnTrail": "Staying on trail",
@@ -6314,18 +7537,16 @@
       "ModelBehaviour": "Model behaviour",
       "RateLimits": "Rate limits",
       "Tools": "Tools",
-      "ChatAudit": "Chat audit",
-      "Infrastructure": "Models and endpoints (set in the environment)"
+      "ChatAudit": "Chat audit"
     },
     "sources": {
       "Default": "Default",
       "Environment": "Environment",
-      "Global": "Every tenant",
       "Tenant": "This tenant"
     },
     "notes": {
       "InvalidIgnored": "A stored value is outside the allowed range and is ignored.",
-      "AboveCeilingIgnored": "The tenant value is above the global limit and is ignored."
+      "AboveCeilingIgnored": "The value is above the environment or default limit and is ignored."
     },
     "issues": {
       "empty": "Enter a value.",
@@ -6361,29 +7582,14 @@
     "byProcess": "Decisions this process made"
   },
   "askJoobyRuns": {
-    "title": "Ask Jooby runs",
-    "hint": "Every turn Ask Jooby has taken, across all sessions: who asked, which agent answered, how it ended, what it cost, and whether it stayed on its plan. Open a turn to see the tree of specialists it sent out and the path it took. Only the first 200 characters of the question are shown here.",
     "denied": "You do not have permission to see Ask Jooby runs.",
-    "failed": "The runs could not be loaded. Refresh the page to try again.",
-    "empty": "No turns match these filters.",
-    "liveCount": "Turns running now: {count}",
+    "liveCount": "Runs running now: {count}",
     "offPlan": "{count} off plan",
-    "newer": "Newer",
-    "older": "Older",
     "filters": {
-      "state": "State",
       "stopReason": "Stop reason",
       "health": "Health badge",
       "agent": "Agent",
-      "user": "User",
-      "tenant": "Tenant number",
-      "from": "From",
-      "to": "To",
-      "minDuration": "Seconds at least",
-      "minTokens": "Tokens at least",
-      "apply": "Apply",
-      "clear": "Clear",
-      "any": "Any"
+      "user": "User"
     },
     "col": {
       "started": "Started",
@@ -6396,7 +7602,7 @@
       "plan": "Plan",
       "health": "Health",
       "work": "Agents / tool calls",
-      "turnHealth": "Turn health"
+      "turnHealth": "Run health"
     },
     "states": {
       "Live": "Live",
@@ -6457,16 +7663,16 @@
       "FanOut": "One run sent out more than five specialists: check for runaway delegation.",
       "Bounce": "Control came back to the same agent it started with, two levels up, instead of moving forward.",
       "OffPlan": "A specialist was sent out that the plan did not name, or an earlier task was repeated.",
-      "Drift": "The turn moved away from the request: specialists the plan did not name, no progress on the plan, nothing new learned, or no plan where one was due. In observe mode this is only recorded; in steer and enforce mode the turn was also reminded of the request, and in enforce mode it was ended if it did not recover.",
-      "WrapUp": "The turn was cut short by a limit and answered from the evidence gathered so far.",
-      "GuardBlock": "One guard rule fired three or more times on the conversation while the turn ran.",
+      "Drift": "The run moved away from the request: specialists the plan did not name, no progress on the plan, nothing new learned, or no plan where one was due. In observe mode this is only recorded; in steer and enforce mode the run was also reminded of the request, and in enforce mode it was ended if it did not recover.",
+      "WrapUp": "The run was cut short by a limit and answered from the evidence gathered so far.",
+      "GuardBlock": "One guard rule fired three or more times on the conversation while the run ran.",
       "EffortNoOutput": "A run made three or more model calls and produced no result.",
-      "Steered": "Someone sent guidance to the turn while it was running: the person who asked, or an administrator.",
-      "UserStopped": "Someone pressed Stop. The turn wrapped up from the evidence it had, or was forced to end.",
+      "Steered": "Someone sent guidance to the run while it was running: the person who asked, or an administrator.",
+      "UserStopped": "Someone pressed Stop. The run wrapped up from the evidence it had, or was forced to end.",
       "AnomalousFinish": "A model call was cut off by the token limit or a safety filter, which often causes broken tool calls and retries.",
       "RoutingFallback": "The question fell through to the model or the no candidates tier of routing rather than matching a pattern, similarity or continuation.",
       "OffAsk": "The validation pass judged that the answer addressed only part of the request, or did not address it. This is a judgement about relevance, not about whether anything stated is wrong. The answer carries a note, and the plan steps it left unaddressed are listed when a plan existed.",
-      "NotWhatIAsked": "The person who asked flagged the answer as not what they asked. It is the most direct label of a turn that wandered."
+      "NotWhatIAsked": "The person who asked flagged the answer as not what they asked. It is the most direct label of a run that wandered."
     },
     "alignment": {
       "None": "no plan",
@@ -6482,14 +7688,12 @@
       "events": "Events"
     },
     "detail": {
-      "title": "Turn {id}",
-      "hint": "One turn in full: the tree of specialists it sent out, each tool and model call, what the health badges mean, and the path it took against its plan. The path is rebuilt from the recorded tool calls and runs.",
-      "back": "Back to the runs",
-      "failed": "This turn could not be loaded. It may not exist or you may not be allowed to see it.",
-      "tree": "Runs in this turn",
+      "hint": "One run in full: the tree of specialists it sent out, each tool and model call, what the health badges mean, and the path it took against its plan. The path is rebuilt from the recorded tool calls and specialist runs.",
+      "failed": "This run could not be loaded. It may not exist or you may not be allowed to see it.",
+      "tree": "Specialist runs in this run",
       "stamp": "Settings stamp",
       "promptAdditions": "Prompt additions fingerprint",
-      "noFlags": "No health badges were raised for this turn.",
+      "noFlags": "No health badges were raised for this run.",
       "noToolCalls": "No tool calls.",
       "showFull": "Show in full",
       "cut": "Cut to {limit} characters.",
@@ -6500,18 +7704,18 @@
       "finish": "Finish",
       "firstChunk": "First output",
       "runNumber": "(run {id})",
-      "guard": "Guard rejections during the turn",
+      "guard": "Guard rejections during the run",
       "task": "Task",
       "result": "Result",
       "routedBy": "Routed to {agent} as a {stage}",
       "fromProcess": "Started by process instance {id}"
     },
     "path": {
-      "noPlan": "No plan was written for this turn. Any specialists it sent out are listed below.",
-      "label": "The plan and what the turn did against it",
+      "noPlan": "No plan was written for this run. Any specialists it sent out are listed below.",
+      "label": "The plan and what the run did against it",
       "direct": "answered directly",
       "offLane": "Off the plan",
-      "left": "Left the plan here: {subject} ({reason}). The turn ended as: {outcome}.",
+      "left": "Left the plan here: {subject} ({reason}). The run ended as: {outcome}.",
       "revision": "Plan {number}",
       "step": "step {number}",
       "status": {
@@ -6547,7 +7751,7 @@
       "replanned": "steps changed"
     },
     "events": {
-      "none": "Nothing was done to this turn from outside while it ran.",
+      "none": "Nothing was done to this run from outside while it ran.",
       "UserStop": "Stop requested",
       "UserSteer": "Guidance sent",
       "WrapUp": "Wrapped up from evidence",
@@ -6571,8 +7775,8 @@
       "driftNote": "Signals: {signals}. {action}",
       "driftActions": {
         "Observed": "Recorded only.",
-        "Steer": "The turn was reminded of the request.",
-        "Stop": "The turn was ended and answered from the evidence it had."
+        "Steer": "The run was reminded of the request.",
+        "Stop": "The run was ended and answered from the evidence it had."
       },
       "softSteerNote": "Close to: {reason}.",
       "PlanWritten": "Plan written",
@@ -6581,7 +7785,7 @@
       "Refusal": "Refused",
       "OnTaskVerdict": "Answer checked against the request",
       "UserFlag": "Flagged: not what was asked",
-      "Resume": "Continued an earlier turn",
+      "Resume": "Continued an earlier run",
       "onTaskVerdicts": {
         "Yes": "addressed the request",
         "Partial": "addressed only part of the request",
@@ -6589,26 +7793,26 @@
       },
       "onTaskNote": "The answer {verdict}.",
       "unaddressedNote": "Plan steps not addressed: {steps}.",
-      "resumeNote": "Continued turn {from}, which had stopped because of: {reason}. {steps} plan steps carried over.",
+      "resumeNote": "Continued run {from}, which had stopped because of: {reason}. {steps} plan steps carried over.",
       "flagNote": "Flagged by the person who asked, on message {messageId}."
     },
     "control": {
       "stop": "Stop",
       "forceStop": "Force stop",
       "stopping": "Stopping",
-      "stopConfirm": "Stop this turn? Jooby will wrap up with what it has found so far.",
-      "forceConfirm": "Force this turn to end now without waiting for the wrap-up?",
+      "stopConfirm": "Stop this run? Jooby will wrap up with what it has found so far.",
+      "forceConfirm": "Force this run to end now without waiting for the wrap-up?",
       "confirm": "Yes, stop it",
       "cancel": "Keep going",
-      "steerLabel": "Guidance for the running turn",
+      "steerLabel": "Guidance for the running run",
       "steerPlaceholder": "For example: focus on the last 30 days only.",
-      "steerHint": "Reaches the turn's next model call, on whichever server is running it, and is shown to the user as guidance from an administrator.",
+      "steerHint": "Reaches the run's next model call, on whichever server is running it, and is shown to the user as guidance from an administrator.",
       "steer": "Send guidance",
       "result": {
-        "Accepted": "Stop requested. The turn is wrapping up.",
-        "Forced": "Forcing the turn to end.",
-        "AlreadyFinished": "That turn had already finished.",
-        "steered": "Guidance sent to the turn."
+        "Accepted": "Stop requested. The run is wrapping up.",
+        "Forced": "Forcing the run to end.",
+        "AlreadyFinished": "That run had already finished.",
+        "steered": "Guidance sent to the run."
       }
     },
     "outcomes": {
@@ -6648,26 +7852,6 @@
       "stuck": "Process stuck",
       "expiresSoon": "Expires soon"
     }
-  },
-  "processHub": {
-    "tile": "Processes",
-    "tileMeta": "What starts by itself, what analysts may start, and what decides an action.",
-    "hooksTitle": "Starts by itself",
-    "hooksHint": "A hook starts a process when something happens on the platform, such as a case being created.",
-    "offersTitle": "Offered to analysts",
-    "offersHint": "The processes an analyst may start by hand on a case.",
-    "decidesTitle": "Decides an action",
-    "decidesHint": "A process that decides closing, reopening, releasing or refusing a case of this workflow. Statuses, forms, macros and actions have their own.",
-    "show": "Show",
-    "hide": "Hide",
-    "add": "Add",
-    "edit": "Edit",
-    "off": "Off",
-    "none": "Nothing set up yet.",
-    "startsWhenUsed": "Starts when used",
-    "hookStarts": "When {event}, start {process}",
-    "hookWakes": "When {event}, wake {process} waiting for {message}",
-    "decideSentence": "{decision}: {process}"
   },
   "hotkeys": {
     "title": "Keyboard shortcuts",
@@ -6728,7 +7912,7 @@
   },
   "askJoobyConversations": {
     "title": "Ask Jooby conversations",
-    "hint": "Every conversation held with Ask Jooby in this tenant, whoever started it, including conversations their owner has deleted and the ones started automatically by the case narrative, case triage and process steps. Search the words used in a title or in anything said. Opening a conversation shows all of it and is recorded in the audit log.",
+    "hint": "Every conversation held with Ask Jooby in this tenant, whoever started it, including conversations their owner has deleted and the ones started automatically by the case narrative, case triage and process steps. Search the words used in a title or in anything said. Opening a conversation shows all of it and is recorded in the audit log. Each conversation also lists its runs: how each ended, what it cost and how healthy it was.",
     "denied": "You do not have permission to search Ask Jooby conversations.",
     "failed": "The conversations could not be loaded. Refresh the page to try again.",
     "empty": "No conversations match these filters.",
@@ -6740,14 +7924,16 @@
       "user": "User",
       "origin": "Started by",
       "state": "Kept or deleted",
-      "tenant": "Tenant number",
       "from": "From",
       "to": "To",
       "flagged": "Marked not what was asked",
       "guard": "Refused by a guard",
       "apply": "Apply",
       "clear": "Clear",
-      "any": "Any"
+      "any": "Any",
+      "turnState": "Run state",
+      "level": "Run health at least",
+      "effort": "Effort at least"
     },
     "col": {
       "started": "Started",
@@ -6755,7 +7941,7 @@
       "origin": "Started by",
       "lastActivity": "Last activity",
       "messages": "Messages",
-      "turns": "Turns",
+      "turns": "Runs",
       "marks": "Marks",
       "runAs": "Run as"
     },
@@ -6763,7 +7949,8 @@
       "User": "A person",
       "CaseNarrative": "Case narrative",
       "CaseTriage": "Case triage",
-      "ProcessStep": "Process step"
+      "ProcessStep": "Process step",
+      "Benchmark": "Model benchmark"
     },
     "states": {
       "Active": "Kept",
@@ -6778,33 +7965,69 @@
     "record": {
       "title": "Conversation",
       "transcript": "What was said",
-      "hint": "The conversation as it was written, oldest first, shown as plain text. Nothing here can be changed.",
+      "hint": "The conversation as the person saw it, oldest first. Nothing here can be changed.",
       "failed": "This conversation could not be loaded. It may not exist, or you may not be allowed to see it.",
       "empty": "Nothing was said in this conversation.",
-      "working": "Show the working ({count})",
       "case": "Case {id}",
       "process": "Process instance {id}",
       "lastActivity": "Last activity {when}",
-      "turns": "Turns: {count}",
-      "person": "Person",
-      "jooby": "Ask Jooby",
-      "kinds": {
-        "Step": "Step",
-        "Thought": "Thought",
-        "Thinking": "Thinking",
-        "Delegation": "Delegation",
-        "Handoff": "Hand over",
-        "Validation": "Validation",
-        "Revision": "Revision",
-        "Guard": "Guard",
-        "Plan": "Plan"
-      }
+      "turns": "Runs: {count}",
+      "noTranscript": "What was said is not shown. Reading it needs the permission to read Ask Jooby conversations."
     },
-    "runAs": "Run as {user}"
+    "runAs": "Run as {user}",
+    "peek": {
+      "asked": "Asked",
+      "answered": "Answered",
+      "tokensIn": "Tokens in",
+      "tokensOut": "Tokens out",
+      "steps": "Steps",
+      "files": "Files",
+      "noAnswer": "No answer was given."
+    },
+    "numbered": "Conversation {id}",
+    "strip": {
+      "healthHelp": "The worst run health and the heaviest effort reached by any run of this conversation.",
+      "cachedShare": "{percent}% of the input was read from cache",
+      "clean": "No failed or repeated calls",
+      "times": "× {count}",
+      "unaddressed": "Answers that did not fully address the request: {count}",
+      "flagged": "Answers marked not what was asked: {count}"
+    },
+    "runs": {
+      "one": "Run",
+      "hint": "One row for each question asked in this conversation, oldest first: how the run ended, how healthy it was, where the time went and what it cost. Open a run for its specialists, tool calls and model calls.",
+      "empty": "No runs were recorded for this conversation.",
+      "latest": "The latest {shown} of {count}",
+      "matching": "Matching the filters: {count}",
+      "answer": "Answer",
+      "verdicts": {
+        "Yes": "Addressed",
+        "Partial": "Partly addressed",
+        "No": "Not addressed"
+      },
+      "continued": "Continued from run {id}",
+      "summarised": "Summarised first",
+      "settingsChanged": "Settings changed",
+      "continuity": "Continuity",
+      "timeSplit": "Model {model} · tools {tools}",
+      "modelTime": "Model time",
+      "toolTime": "Tool time",
+      "slowest": "Slowest: {tool} ({time})",
+      "firstOutput": "First output after {time}",
+      "failedCalls": "{count} failed",
+      "repeatedCalls": "{count} repeated",
+      "guardRejections": "{count} refused by a guard"
+    }
   },
   "caseTest": {
+    "chooseField": "Choose a field",
+    "notInTemplate": "{name} (not in the template)",
+    "caseKey": "Case key",
+    "caseKeyValue": "Case key value",
+    "noCaseKey": "None",
+    "caseFound": "Used case {id} as {'@'}CaseId.",
+    "caseNotFound": "No case matched, so {'@'}CaseId was 0.",
     "addValue": "Add a value",
-    "caseId": "Case Id (0 for none)",
     "failed": "Failed",
     "milliseconds": "{count} ms",
     "name": "Field name",
@@ -6812,12 +8035,12 @@
     "run": "Run the test",
     "value": "Value",
     "validator": {
-      "hint": "Try the saved validator against values without submitting a form. Nothing is stored. Give the value of the field it checks, and any other fields the rule reads.",
+      "hint": "Try the saved validator without submitting a form. Nothing is stored. Give the value of the field it checks and any other fields the rule reads. Where a SQL validator reads the case, give its case key and value.",
       "title": "Try this validator"
     },
     "item": {
       "condition": "Condition",
-      "hint": "Try a condition of the saved item against a real case without ticking anything. Nothing is recorded against the case.",
+      "hint": "Try a condition of the saved item without ticking anything. Nothing is recorded. Give the case key and value of a real case where the SQL reads it.",
       "show": "Show SQL",
       "title": "Try this item",
       "validate": "Validate SQL"
@@ -6826,5 +8049,489 @@
   "processEngineOff": {
     "title": "The process engine is off",
     "body": "This installation was started without the process engine, so there are no process definitions, hooks, instances or tasks to show here. Cases, forms and approvals work as they always have. To turn it on, set EnableProcess to True, give it the engine address and password, and restart."
+  },
+  "changePassword": {
+    "title": "Change password",
+    "existing": "Existing password",
+    "submit": "Change password",
+    "done": "Your password has been changed. Any other session of yours has been signed out.",
+    "invalid": "The existing password was not accepted. Check it and try again. Repeated failed attempts lock the account.",
+    "unavailable": "The password could not be changed. Try again shortly.",
+    "notOffered": "Passwords are managed by your identity provider, so they cannot be changed here."
+  },
+  "reprocessing": {
+    "title": "Reprocessing runs",
+    "reprocess": "Reprocess",
+    "cancel": "Cancel",
+    "stop": "Stop",
+    "expand": "Show the run record",
+    "collapse": "Hide the run record",
+    "window": "the last {value} {unit}, counted back from the newest archived transaction of the model",
+    "reads": "A run reads {window}, and tests {sample}% of those records, drawn at random.",
+    "held": "The platform is held. A run requested now waits until the hold is released.",
+    "empty": "No runs yet. Reprocess starts the first.",
+    "refused": "You do not have permission to do this.",
+    "startFailed": "The run could not be started.",
+    "stopFailed": "The run could not be stopped.",
+    "loadFailed": "The runs could not be loaded.",
+    "confirm": {
+      "title": "Reprocess archived transactions?",
+      "body": "Filter: {name}. Window: {window}. Sample: {sample}%. Every archive record the filter matches is replayed through the model as it is now and rewritten. The previous version of each record is kept."
+    },
+    "stopConfirm": {
+      "title": "Stop this run?",
+      "body": "Records it has already rewritten stay rewritten."
+    },
+    "blocked": {
+      "permission": "You do not have permission to start a run.",
+      "inactive": "The filter is not active.",
+      "dirty": "Save the changes to the filter first.",
+      "unfinished": "A run of this filter has not finished.",
+      "pending": "A request is being sent."
+    },
+    "interval": {
+      "n": "minute(s)",
+      "h": "hour(s)",
+      "d": "day(s)",
+      "m": "month(s)"
+    },
+    "status": {
+      "0": "Not Allocated",
+      "1": "Allocated",
+      "2": "Initial Count",
+      "3": "Processing",
+      "4": "Completed",
+      "5": "Failed"
+    },
+    "column": {
+      "status": "Status",
+      "requested": "Requested",
+      "by": "By",
+      "started": "Started",
+      "reached": "Reached",
+      "available": "Available",
+      "sampled": "Sampled",
+      "matched": "Matched",
+      "rewritten": "Rewritten",
+      "unchanged": "Unchanged",
+      "errors": "Errors",
+      "completed": "Completed",
+      "actions": "Actions"
+    },
+    "record": {
+      "scope": "Scope",
+      "windowFrom": "Window from",
+      "windowTo": "Window to",
+      "snapshot": "Snapshot",
+      "sample": "Sample",
+      "rule": "Rule as run",
+      "builder": "Builder",
+      "coder": "Coder",
+      "outcome": "Outcome",
+      "matched": "Matched",
+      "rewritten": "Rewritten",
+      "unchanged": "Unchanged",
+      "noGatewayMatch": "Left for no Gateway Rule match",
+      "partialHistory": "Partial history",
+      "errors": "Errors",
+      "notRecorded": "Not recorded"
+    }
+  },
+  "caseWorkflow": {
+    "cards": "Case workflow",
+    "processes": "Processes",
+    "processesMeta": "Where processes are used on this case workflow."
+  },
+  "caseRisk": {
+    "outcome": {
+      "noOutcome": "This workflow cannot learn: no status records an outcome.",
+      "noConfirmed": "This workflow cannot learn: no status records a confirmed outcome.",
+      "noNotConfirmed": "This workflow cannot learn: no status records a not confirmed outcome."
+    },
+    "title": "Current case risk",
+    "environmentDefault": "environment default",
+    "workflowValue": "set on this workflow",
+    "setting": {
+      "1": "Evidence trust",
+      "2": "Overlap discount",
+      "3": "Prior cases",
+      "4": "Prior confirmed rate",
+      "5": "Deadline near window, days",
+      "6": "Key history half life, days",
+      "7": "Impact weights",
+      "8": "Money bands",
+      "9": "Quality review sample rate"
+    }
+  },
+  "extractionSource": {
+    "choose": "Choose a source field",
+    "search": "Search sources",
+    "failed": "The source fields could not be read.",
+    "noMatches": "No source matches.",
+    "archiveKey": "Archive Key",
+    "path": "Path read from the archive",
+    "sourceNotNamed": "Source not named",
+    "legacyPath": "Read by its version 1 path until a source field is chosen.",
+    "previewFailed": "The preview could not be read.",
+    "rows": "Newest archived transactions read: {count}",
+    "member": "Member",
+    "coverage": "Coverage",
+    "samples": "Sample values",
+    "of": "{count} of {total}",
+    "masked": "Encrypted, values are not shown",
+    "dataTypes": {
+      "1": "String",
+      "2": "Integer",
+      "3": "Float",
+      "4": "Date",
+      "5": "Boolean",
+      "6": "Latitude",
+      "7": "Longitude",
+      "8": "IP"
+    },
+    "groups": "Source groups",
+    "allGroups": "All",
+    "preview": "Preview",
+    "reading": "Reading the preview",
+    "noRows": "There are no archived transactions to read yet.",
+    "noSamples": "No values in these transactions",
+    "valueTypes": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "boolean": "True or false"
+    },
+    "composition": {
+      "kind": "Composition",
+      "kinds": {
+        "0": "Single field",
+        "1": "First present",
+        "2": "Join",
+        "3": "Calculate",
+        "4": "Cases",
+        "5": "Count",
+        "6": "List"
+      },
+      "inputs": "Inputs",
+      "input": "Input {number}",
+      "addInput": "Add input",
+      "remove": "Remove",
+      "steps": "Steps",
+      "step": "Step",
+      "addStep": "Add step",
+      "value": "Value",
+      "fixedValue": "A fixed value",
+      "operandField": "Operand field",
+      "low": "Low",
+      "high": "High",
+      "find": "Find",
+      "replaceWith": "Replace with",
+      "separator": "Separator",
+      "case": "Case {number}",
+      "addCase": "Add case",
+      "label": "Label",
+      "otherwise": "Otherwise",
+      "result": "Result",
+      "builderFailed": "The condition builder could not be loaded.",
+      "kindHelp": {
+        "0": "Reads one field of the model as it is.",
+        "1": "Reads the inputs in order and takes the first that has a value.",
+        "2": "Joins the inputs that have a value into one text.",
+        "3": "Puts one input through the steps, in order.",
+        "4": "Shows the label of the first case whose condition holds.",
+        "5": "Counts the inputs that have a value and are not false.",
+        "6": "Lists the inputs that have a value; a true flag is listed by its name."
+      },
+      "notDrillable": "A composed value cannot be drilled into.",
+      "missing": {
+        "source": "Choose a source field to see a preview.",
+        "inputs": "Choose a field for every input to see a preview.",
+        "steps": "Add at least one step to see a preview.",
+        "operand": "Step {number} needs a usable value.",
+        "cases": "Add a case, and give every case a condition and a label, to see a preview."
+      },
+      "stepsRemoved": "Steps removed: {count}. The value reaching them is now {type}.",
+      "dismiss": "Dismiss",
+      "gives": "Gives {type}",
+      "removeInput": "Remove input {number}",
+      "removeStep": "Remove step {number}",
+      "removeCase": "Remove case {number}",
+      "places": "Decimal places",
+      "characters": "Characters",
+      "cases": "Cases",
+      "otherwiseHelp": "Shown when no case holds. Leave empty to show nothing.",
+      "moveUp": "Move step {number} up",
+      "moveDown": "Move step {number} down",
+      "operators": {
+        "add": "Add",
+        "subtract": "Subtract",
+        "multiply": "Multiply by",
+        "divide": "Divide by",
+        "percent_of": "Percent of",
+        "absolute": "Absolute value",
+        "round": "Round to places",
+        "min_with": "At most",
+        "max_with": "At least",
+        "clamp": "Keep between",
+        "from_minor_units": "From minor units",
+        "upper": "Upper case",
+        "lower": "Lower case",
+        "trim": "Trim",
+        "left": "First characters",
+        "right": "Last characters",
+        "keep_last": "Mask all but last",
+        "replace": "Replace text",
+        "length": "Length",
+        "start_of_day": "Start of day",
+        "start_of_month": "Start of month",
+        "start_of_year": "Start of year",
+        "hour_of_day": "Hour of day",
+        "day_of_week": "Day of week",
+        "days_between": "Days until",
+        "hours_between": "Hours until"
+      }
+    }
+  },
+  "defaults": {
+    "provision": {
+      "visualisation": "Provision default reports",
+      "process": "Provision default processes",
+      "role": "Provision default roles",
+      "workingCalendar": "Provision default working calendar"
+    },
+    "reset": {
+      "visualisation": "Reset default reports",
+      "process": "Reset default processes",
+      "role": "Reset default roles",
+      "workingCalendar": "Reset default working calendar",
+      "confirm": "Reset"
+    },
+    "resetConfirm": {
+      "title": "Reset the defaults?",
+      "body": {
+        "visualisation": "Default reports. Unchanged: {pristine}, replaced with fresh copies. Changed by you: {edited}, kept as your own, renamed with the date and time, with a fresh default added beside each. Missing: {missing}, recreated. Nothing you changed is lost.",
+        "process": "Default processes. Unchanged: {pristine}, replaced with fresh copies. Changed by you: {edited}, kept as your own, renamed with the date and time, with a fresh default added beside each. Missing: {missing}, recreated. Nothing you changed is lost.",
+        "role": "Default roles. As shipped: {pristine}, left as they are. Changed by you: {edited}, their permissions are set back to the defaults and a renamed role takes its default name back; the users of the role stay in it. Missing: {missing}, recreated. Roles you created are never touched.",
+        "workingCalendar": "Default working calendar. As shipped: {pristine}. Changed by you: {edited}, the working hours are set back to the defaults while your time zone and holidays are kept. Missing: {missing}, recreated."
+      }
+    },
+    "cancel": "Cancel",
+    "provisioned": "Defaults provisioned: {count}.",
+    "resetDone": "Reset complete: {replaced} replaced, {kept} kept as your own.",
+    "renamed": "These took a different name because theirs was already in use: {names}",
+    "keptNames": "Kept as your own copies: {names}"
+  },
+  "askJoobyBenchmark": {
+    "title": "Model benchmark",
+    "hint": "Profiles of the models Ask Jooby can run on, each with a compatibility check and a benchmark.",
+    "tabModels": "Models",
+    "tabCompare": "Compare",
+    "denied": "Only the landlord can use the model benchmark.",
+    "failed": "This could not be loaded.",
+    "none": "No model profiles yet.",
+    "baseline": "Baseline",
+    "yes": "Yes",
+    "no": "No",
+    "overall": "Overall",
+    "stop": "Stop",
+    "same": "Same",
+    "differs": "Differs from baseline",
+    "columns": {
+      "name": "Name",
+      "model": "Model",
+      "host": "Host",
+      "tier": "Memory tier",
+      "dialect": "Thinking dialect",
+      "keySet": "Key",
+      "baseline": "Baseline",
+      "kind": "Kind",
+      "status": "Status",
+      "progress": "Progress",
+      "probesPassed": "Probes passed",
+      "tokensIn": "Tokens in",
+      "tokensOut": "Tokens out",
+      "created": "Created",
+      "outcome": "Outcome",
+      "probe": "Probe",
+      "observed": "Observed",
+      "blocking": "Blocking",
+      "durationMs": "Duration (ms)",
+      "askId": "Question ID",
+      "ask": "Question",
+      "area": "Area",
+      "errorKind": "Error",
+      "toolCalls": "Tool calls",
+      "asks": "Questions",
+      "toolRecall": "Tool recall",
+      "wasted": "Wasted calls per question",
+      "unexpectedWrites": "Unexpected writes",
+      "tokensPerAsk": "Tokens per question",
+      "p50": "Median (ms)",
+      "p90": "90th percentile (ms)",
+      "flake": "Flake rate",
+      "errored": "Errored",
+      "blockingFailures": "Blocking failures",
+      "differs": "Baseline",
+      "viability": "Capability"
+    },
+    "fields": {
+      "endpoint": "Endpoint address",
+      "description": "Description",
+      "maxOutputTokens": "Maximum output tokens",
+      "parameterBillions": "Parameters (billions)",
+      "enableThinking": "Enable thinking",
+      "planningCallThinking": "Think on the planning call only",
+      "thirdParty": "Hosted by a third party",
+      "active": "Active"
+    },
+    "key": {
+      "title": "API key",
+      "hint": "The key is stored encrypted and is never shown again. Enter a new key to replace it.",
+      "field": "New API key",
+      "save": "Save key",
+      "clear": "Clear key",
+      "set": "Key set",
+      "notSet": "No key",
+      "saved": "Key saved.",
+      "cleared": "Key cleared."
+    },
+    "platform": {
+      "title": "Equivalent platform settings",
+      "hint": "To use this model for Ask Jooby, set these values in the environment settings."
+    },
+    "profile": {
+      "one": "Model profile",
+      "new": "New model profile",
+      "deleteBody": "Delete this profile and its runs?"
+    },
+    "run": {
+      "one": "Run",
+      "many": "Runs",
+      "none": "No runs yet.",
+      "start": "Start a run",
+      "cancelTitle": "Stop this run?",
+      "cancelBody": "The run stops after the request in flight and keeps what it has measured.",
+      "keepRunning": "Keep running",
+      "cancelled": "Stop requested.",
+      "cancelRequested": "Stopping",
+      "deleteBody": "Delete this run and its results?",
+      "failedUnknown": "The run failed without giving a reason."
+    },
+    "start": {
+      "repeats": "Repeats per question",
+      "areas": "Areas",
+      "areasHint": "Leave all switched off to cover every area.",
+      "benchmarkHint": "Asks the model the golden questions and measures how well, how fast and at what cost it answers.",
+      "compatibilityHint": "Sends a few small probes to check that the endpoint, the thinking dialect and the tool calls work.",
+      "run": "Start"
+    },
+    "egress": {
+      "title": "Send prompts outside the platform?",
+      "body": "Starting this run sends prompts to the model endpoint of this profile, which is outside the platform, and spends tokens billed to its key.",
+      "consent": "I understand that prompts leave the platform and that tokens will be spent.",
+      "confirm": "Send and start"
+    },
+    "probes": {
+      "title": "Compatibility probes",
+      "none": "No probes were recorded.",
+      "pending": "Waiting for the first probe.",
+      "sample": "What the model's answer looked like"
+    },
+    "asks": {
+      "title": "Questions",
+      "none": "No questions answered yet."
+    },
+    "summary": {
+      "title": "Summary by area"
+    },
+    "compare": {
+      "title": "Compare models",
+      "hint": "Switch on up to {max} finished benchmark runs. The latest run of each profile is switched on to begin with.",
+      "none": "No finished benchmark runs to compare.",
+      "run": "Compare",
+      "viabilityChart": "Capability relative to the baseline by model"
+    },
+    "recommendation": {
+      "role": "Role",
+      "hint": "The smallest model that clears each role, by memory tier.",
+      "notes": {
+        "0": "–",
+        "1": "No baseline to compare with.",
+        "2": "No model clears the bar."
+      }
+    },
+    "states": {
+      "1": "Pending",
+      "2": "Running",
+      "3": "Succeeded",
+      "4": "Failed",
+      "5": "Cancelled"
+    },
+    "outcomes": {
+      "1": "Passed",
+      "2": "Warning",
+      "3": "Failed",
+      "4": "Skipped",
+      "5": "Errored"
+    },
+    "kinds": {
+      "1": "Compatibility check",
+      "2": "Benchmark"
+    },
+    "tiers": {
+      "1": "CPU only",
+      "2": "8 GB",
+      "3": "16 GB",
+      "4": "24 GB",
+      "5": "Larger",
+      "6": "Hosted"
+    },
+    "roles": {
+      "1": "Main chat",
+      "2": "Validator",
+      "3": "Utility"
+    },
+    "areas": {
+      "1": "Cases",
+      "2": "Case workflows",
+      "3": "Models",
+      "4": "Rules",
+      "5": "Processes",
+      "6": "Sanctions",
+      "7": "Visualisation",
+      "8": "Graph",
+      "9": "Watcher",
+      "10": "Administration",
+      "11": "Settings",
+      "12": "Preservation",
+      "13": "Observability",
+      "14": "Ask Jooby",
+      "15": "Calculation"
+    },
+    "dialects": {
+      "1": "DeepSeek",
+      "2": "None",
+      "3": "Reasoning Effort",
+      "4": "OpenRouter Reasoning",
+      "5": "Enable Thinking Flag",
+      "6": "Chat Template Kwargs"
+    },
+    "viability": {
+      "title": "Capability relative to the baseline",
+      "hint": "The baseline run is 100. It is not a ranking by memory tier, and it sits beside the role verdicts, never in place of them.",
+      "noBaseline": "There is no finished baseline run to compare with, so no score is given.",
+      "tooFewAsks": "Too few asks were scored for the band to mean much.",
+      "baselineWeak": "Baseline weak: the baseline called none of the expected tools or did not finish its asks, so the components are the model's own absolute values and efficiency and latency are left out.",
+      "partial": "Partial: the run stopped before every planned ask was scored, so the score covers only the asks it finished.",
+      "gate": "Held at zero: a blocking compatibility probe failed.",
+      "weight": "weight {weight}",
+      "components": {
+        "ToolRecall": "Tool recall",
+        "ToolCorrectness": "Tool correctness",
+        "Reliability": "Reliability",
+        "Efficiency": "Efficiency",
+        "Latency": "Latency (median)"
+      }
+    }
   }
 }

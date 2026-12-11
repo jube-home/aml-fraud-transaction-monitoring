@@ -12,9 +12,7 @@
  */
 
 using System.Collections.Generic;
-using Jube.Data.Context;
 using Jube.Data.Helpers;
-using Jube.Data.Poco;
 using Jube.Dto.Payload;
 using LinqToDB.Async;
 using Jube.Data.Repository.Models;
@@ -71,7 +69,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var entries = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+            var entries = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var expiredSortedSetCount = entries.Select(s => (double)s.ExpiredSortedSetCount.GetValueOrDefault()).ToArray();
 
@@ -119,7 +117,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.ToLower();
+                var term = search.ToLowerInvariant();
 
                 query = query.Where(w => w.ModelName.ToLower().Contains(term) || w.EntityAnalysisModelGuid.ToString().ToLower().Contains(term));
             }

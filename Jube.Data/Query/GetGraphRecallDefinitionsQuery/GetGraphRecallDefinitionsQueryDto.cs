@@ -26,5 +26,11 @@ namespace Jube.Data.Query.GetGraphRecallDefinitionsQuery
         public string FromNodeKey { get; set; }
 
         public string ToNodeKey { get; set; }
+
+        public string FromKey { get; set; }
+
+        public string ToKey { get; set; }
+
+        public Guid? EntityAnalysisModelGuid { get; set; }
     }
 }

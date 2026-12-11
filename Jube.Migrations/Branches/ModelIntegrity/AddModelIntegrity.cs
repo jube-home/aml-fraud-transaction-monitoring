@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.ModelIntegrity
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107400000)]
-    public class AddModelIntegrity : Migration
+    public class AddModelIntegrity : AnnouncedMigration
     {
         public override void Up()
         {

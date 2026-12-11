@@ -11,20 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using Jube.Engine.EntityAnalysisModelInvoke.Response;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Repository.Models;
 using Jube.Dictionary;
 using Jube.Engine.Attributes.Events;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
 using Jube.Engine.EntityAnalysisModelInvoke.Exceptions;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction;
+using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.AsyncInvocationCallbackToken;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload;
@@ -35,8 +37,12 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Response
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.StagePerformanceCounters;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.TaskPerformanceCounters;
 using Jube.Engine.Helpers;
+using Jube.Engine.Helpers.Exceptions;
+using Jube.Engine.Helpers.Models;
+using Jube.Engine.EntityAnalysisModelManager.Helpers;
 using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Observability;
+using Jube.RespMessageQueue.Exceptions;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -46,14 +52,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
     public static class EntityAnalysisModelInvoke
     {
+        private const string InvokeGateName = "Invoke";
+
         public static async Task<Context.Context> InvokeAsync(EntityAnalysisModel entityAnalysisModel,
             MemoryStream inputStream, int? maxBytes = null,
-            bool async = false)
+            bool async = false, string idempotencyKey = null)
         {
             if (maxBytes.HasValue)
             {
                 CheckLengthGuardsForExceptions(inputStream, maxBytes.Value);
             }
+
+            var requestHash = entityAnalysisModel.InvokeIdempotencyEnabled() && !string.IsNullOrEmpty(idempotencyKey)
+                ? HashHelper.GetHash(BytesOf(inputStream))
+                : null;
 
             inputStream = await RaiseRequestEventAsync(entityAnalysisModel, inputStream, maxBytes)
                 .ConfigureAwait(false);
@@ -62,8 +74,155 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 entityAnalysisModel.Dependencies.ActiveEntityAnalysisModels,
                 entityAnalysisModel.Services.JubeEnvironment, entityAnalysisModel.Services.Log);
 
-            var context = extractor.CreateContext(inputStream);
-            DetermineSampled(context);
+            var context = RecordParse(extractor.CreateContext(inputStream));
+            var token = entityAnalysisModel.Services.CancellationToken;
+
+            if (requestHash != null)
+            {
+                context.IdempotencyKeyHash = HashHelper.GetHash(idempotencyKey);
+            }
+
+            if (PlatformHoldGate.IsHeld() && UsesImplicitAsync(async, context))
+            {
+                return await InvokeHeldImplicitAsyncAsync(context, requestHash, async,
+                        RecreateContextFactory(extractor, inputStream), token)
+                    .ConfigureAwait(false);
+            }
+
+            await PlatformHoldGate.WaitAsync(InvokeGateName, token).ConfigureAwait(false);
+
+            context.Admit();
+
+            try
+            {
+                if (requestHash != null)
+                {
+                    context = await context.ClaimIdempotencyAsync(requestHash, async,
+                            RecreateContextFactory(extractor, inputStream))
+                        .ConfigureAwait(false);
+                }
+
+                await CheckAsyncAndInvokeContextAsync(async, context, inputStream).ConfigureAwait(false);
+            }
+            catch
+            {
+                try
+                {
+                    await context.ReleaseActivationClaimsAsync().ConfigureAwait(false);
+                    await context.ReleaseIdempotencyAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    context.ReleaseAdmission();
+                }
+
+                throw;
+            }
+
+            return context;
+        }
+
+        private static Func<Guid, Context.Context> RecreateContextFactory(EntityAnalysisModelJsonExtractor extractor,
+            MemoryStream inputStream)
+        {
+            return entityAnalysisModelInstanceEntryGuid =>
+                RecordParse(extractor.CreateContext(inputStream, entityAnalysisModelInstanceEntryGuid));
+        }
+
+        private static bool UsesImplicitAsync(bool async, Context.Context context)
+        {
+            return !async && context.EntityAnalysisModel.Flags.EnableImplicitAsync;
+        }
+
+        private static async Task<Context.Context> InvokeHeldImplicitAsyncAsync(Context.Context context,
+            string requestHash, bool async, Func<Guid, Context.Context> recreateContext, CancellationToken token)
+        {
+            context.TraceLog($"will start implicit asynchronous invocation while the platform is held.");
+
+            Task<Context.Context> gated = null;
+
+            await InvokeWithImplicitAsyncTimeoutAsync(context,
+                () => gated = GateClaimAndInvokeAsync(context, requestHash, async, recreateContext, token))
+                .ConfigureAwait(false);
+
+            if (context.ImplicitAsyncTimedOut)
+            {
+                return context;
+            }
+
+            var completed = await gated.ConfigureAwait(false);
+            completed.TraceLog($"has finished model invocation.");
+
+            return completed;
+        }
+
+        private static async Task<Context.Context> GateClaimAndInvokeAsync(Context.Context context,
+            string requestHash, bool async, Func<Guid, Context.Context> recreateContext, CancellationToken token)
+        {
+            await PlatformHoldGate.WaitAsync(InvokeGateName, token).ConfigureAwait(false);
+
+            context.Admit();
+
+            try
+            {
+                if (requestHash != null)
+                {
+                    context = await context.ClaimIdempotencyAsync(requestHash, async, recreateContext)
+                        .ConfigureAwait(false);
+                }
+
+                await InvokeAsync(context).ConfigureAwait(false);
+            }
+            catch
+            {
+                try
+                {
+                    await context.ReleaseActivationClaimsAsync().ConfigureAwait(false);
+                    await context.ReleaseIdempotencyAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    context.ReleaseAdmission();
+                }
+
+                throw;
+            }
+
+            return context;
+        }
+
+        public static Context.Context RebuildContext(EntityAnalysisModel entityAnalysisModel,
+            AsyncInvokeMessage message)
+        {
+            var extractor = new EntityAnalysisModelJsonExtractor(entityAnalysisModel,
+                entityAnalysisModel.Dependencies.ActiveEntityAnalysisModels,
+                entityAnalysisModel.Services.JubeEnvironment, entityAnalysisModel.Services.Log);
+
+            var context = extractor.CreateContext(
+                new MemoryStream(message.Request, 0, message.Request.Length, false, true),
+                message.EntityAnalysisModelInstanceEntryGuid, message.ReferenceDate);
+
+            context.EntityAnalysisModelInstanceEntryPayload.CreatedDate = message.CreatedDate;
+            context.Async = true;
+            context.FromAsyncInvokeQueue = true;
+            context.RequestHash = message.RequestHash;
+            context.IdempotencyKeyHash = message.IdempotencyKeyHash;
+            context.IdempotencyClaimed = message.IdempotencyClaimed;
+
+            return RecordParse(context, message.IsSampled);
+        }
+
+        private static Context.Context RecordParse(Context.Context context, bool? sampled = null)
+        {
+            if (sampled is { } received)
+            {
+                context.LogSampled = received;
+                context.EntityAnalysisModelInstanceEntryPayload.IsSampled = received;
+            }
+            else
+            {
+                DetermineSampled(context);
+            }
 
             if (context.LogSampled)
             {
@@ -78,20 +237,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             }
 
             context.RecordResponseTime("Parse");
-            await CheckAsyncAndInvokeContextAsync(async, context).ConfigureAwait(false);
 
             return context;
         }
 
+        private static ReadOnlySpan<byte> BytesOf(MemoryStream inputStream)
+        {
+            return inputStream.TryGetBuffer(out var buffer) ? buffer.AsSpan() : inputStream.ToArray();
+        }
+
         public static Task InvokeAsync(EntityAnalysisModel entityAnalysisModel,
             DictionaryNoBoxing<string> dictionaryNoBoxing, int entityAnalysisModelReprocessingRuleInstanceId,
-            ReprocessingArchiveBatch reprocessingArchiveBatch = null)
+            ReprocessingArchiveBatch reprocessingArchiveBatch = null, ReplayArchivedTransaction archived = null)
         {
             var extractor = new EntityAnalysisModelDictionaryNoBoxingExtractor(entityAnalysisModel,
                 entityAnalysisModel.Dependencies.ActiveEntityAnalysisModels,
                 entityAnalysisModel.Services.JubeEnvironment, entityAnalysisModel.Services.Log);
 
-            var context = extractor.CreateContext(dictionaryNoBoxing, entityAnalysisModelReprocessingRuleInstanceId);
+            var context = extractor.CreateContext(dictionaryNoBoxing, entityAnalysisModelReprocessingRuleInstanceId, archived);
             context.EntityAnalysisModelInstanceEntryPayload.ReprocessingArchiveBatch = reprocessingArchiveBatch;
             DetermineSampled(context);
 
@@ -114,6 +277,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
         public static async Task InvokeAsync(Context.Context context)
         {
+            if (!context.Admitted)
+            {
+                await PlatformHoldGate.WaitWithinRunAsync(InvokeGateName,
+                        context.EntityAnalysisModel.Services.CancellationToken)
+                    .ConfigureAwait(false);
+
+                context.Admit();
+            }
+
+            try
+            {
+                await InvokePipelineAsync(context).ConfigureAwait(false);
+            }
+            finally
+            {
+                context.ReleaseAdmission();
+            }
+        }
+
+        private static async Task InvokePipelineAsync(Context.Context context)
+        {
             try
             {
                 context.TraceLog(
@@ -122,6 +306,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 IncrementModelInvokeCounter(context);
 
                 await context.StageAfterAsync(InvokeStage.Parse).ConfigureAwait(false);
+                await context.RaiseIdempotencyStageAsync().ConfigureAwait(false);
                 await context.StageBeforeAsync(InvokeStage.CheckIntegrityAndUpsert, false).ConfigureAwait(false);
 
                 await context.CheckIntegrityAndUpsertAsync(context.EntityAnalysisModel.Services.CacheService)
@@ -132,7 +317,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
                 context.TraceLog(
                     $"has configured startup options. The model invocation counter is {context.EntityAnalysisModel.Counters.ModelInvokeCounter} and " +
-                    $"reprocessing is set to {context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue}. Will now proceed" +
+                    $"reprocessing is set to {context.Effects.IsReplay}. Will now proceed" +
                     $" to create the Invoke Context and execute Inline Functions. " +
                     $"Has updated reference date to {context.EntityAnalysisModelInstanceEntryPayload.ReferenceDate}.");
 
@@ -282,9 +467,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                     await context.StageAfterAsync(InvokeStage.HttpAdaptation).ConfigureAwait(false);
                     context.RecordResponseTime("HttpAdaptation");
 
+                    context.ComputeThresholdBreaches();
+
                     if (!await context.StageBeforeAsync(InvokeStage.Activation).ConfigureAwait(false))
                     {
                         await context.ExecuteActivationsAsync().ConfigureAwait(false);
+                    }
+                    else if (context.Effects.IsReplay)
+                    {
+                        await context.ExecuteActivationsAsync(true).ConfigureAwait(false);
                     }
 
                     await context.StageAfterAsync(InvokeStage.Activation).ConfigureAwait(false);
@@ -300,14 +491,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 await context.WriteResponseJsonAndQueueAsynchronousResponseMessageAsync().ConfigureAwait(false);
                 await context.StageAfterAsync(InvokeStage.WriteResponse).ConfigureAwait(false);
                 context.RecordResponseTime("WriteResponse");
+                await context.CompleteIdempotencyAsync().ConfigureAwait(false);
 
                 await context.StageBeforeAsync(InvokeStage.BuildArchivePayload, false).ConfigureAwait(false);
                 await context.ActivationRuleBuildArchivePayloadAsync().ConfigureAwait(false);
                 await context.StageAfterAsync(InvokeStage.BuildArchivePayload).ConfigureAwait(false);
                 context.RecordResponseTime("BuildArchivePayload");
-
-                Interlocked.Add(ref context.EntityAnalysisModel.Counters.ModelTotalResponseTime,
-                    (int)(context.Stopwatch.ElapsedTicks * 1000000 / Stopwatch.Frequency));
 
                 var totalDurationMicroseconds =
                     (long)(context.Stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
@@ -315,17 +504,40 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.TotalDurationMicroseconds =
                     totalDurationMicroseconds;
 
-                InterlockedMinMax.AccumulateMin(ref context.EntityAnalysisModel.Counters.MinModelResponseTime,
-                    totalDurationMicroseconds);
+                if (context.Effects.Allows(ReplayEffect.ModelCounters))
+                {
+                    Interlocked.Add(ref context.EntityAnalysisModel.Counters.ModelTotalResponseTime,
+                        (int)(context.Stopwatch.ElapsedTicks * 1000000 / Stopwatch.Frequency));
 
-                InterlockedMinMax.AccumulateMax(ref context.EntityAnalysisModel.Counters.MaxModelResponseTime,
-                    totalDurationMicroseconds);
+                    InterlockedMinMax.AccumulateMin(ref context.EntityAnalysisModel.Counters.MinModelResponseTime,
+                        totalDurationMicroseconds);
 
-                RecordStagePerformance(context);
-                RecordResponseTimePipelinePerformance(context);
-                RecordTaskPerformance(context);
+                    InterlockedMinMax.AccumulateMax(ref context.EntityAnalysisModel.Counters.MaxModelResponseTime,
+                        totalDurationMicroseconds);
+                }
+
+                if (context.Effects.Allows(ReplayEffect.PerformanceAccumulators))
+                {
+                    RecordStagePerformance(context);
+                    RecordResponseTimePipelinePerformance(context);
+                    RecordTaskPerformance(context);
+                }
 
                 context.TraceLog($"all model invocation processing has completed.");
+            }
+            catch (ReferenceDateInFutureException)
+            {
+                await context.ReleaseActivationClaimsAsync().ConfigureAwait(false);
+                await context.ReleaseIdempotencyAsync().ConfigureAwait(false);
+
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                await context.ReleaseActivationClaimsAsync().ConfigureAwait(false);
+                await context.FailIdempotencyAsync().ConfigureAwait(false);
+
+                throw;
             }
             catch (Exception ex) when (ex is not OperationCanceledException
                                        && ex is not ReferenceDateInFutureException
@@ -336,13 +548,21 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 context.Log.Error(
                     $"Entity Invoke: {context.EntityAnalysisModel.Instance.Id} has created a general error as {ex}.");
 
+                await context.ReleaseActivationClaimsAsync().ConfigureAwait(false);
+                await context.FailIdempotencyAsync().ConfigureAwait(false);
+
                 await context.RaiseAfterAsync(InlineScriptEventKind.Error, null, null, ex.GetType().Name, ex)
                     .ConfigureAwait(false);
 
-                if (context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId
-                    .HasValue)
+                if (context.Effects.IsReplay || ex is RespMessageQueueException)
                 {
                     throw;
+                }
+
+                if (context.FromAsyncInvokeQueue)
+                {
+                    throw new RespMessageQueuePermanentException(RespMessageQueueDeadLetterReason.ProcessingFailed,
+                        $"The asynchronous invocation failed before it was archived ({ex.GetType().Name}).", ex);
                 }
             }
         }
@@ -383,14 +603,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             return replaced;
         }
 
-        private static async Task CheckAsyncAndInvokeContextAsync(bool async, Context.Context context)
+        private static async Task CheckAsyncAndInvokeContextAsync(bool async, Context.Context context,
+            MemoryStream inputStream)
         {
-            if (async && context.EntityAnalysisModel.ConcurrentQueues.PendingEntityInvoke != null)
+            if (async)
             {
                 context.TraceLog($"will start asynchronous invocation.");
 
-                EnqueueForAsyncInvocationOfContext(context,
-                    context.EntityAnalysisModel.ConcurrentQueues.PendingEntityInvoke);
+                await EnqueueForAsyncInvocationOfContextAsync(context, inputStream).ConfigureAwait(false);
+                context.ReleaseAdmission();
             }
             else if (context.EntityAnalysisModel.Flags.EnableImplicitAsync)
             {
@@ -406,7 +627,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             context.TraceLog($"has finished model invocation.");
         }
 
-        private static async Task InvokeWithImplicitAsyncTimeoutAsync(Context.Context context)
+        private static Task InvokeWithImplicitAsyncTimeoutAsync(Context.Context context)
+        {
+            return InvokeWithImplicitAsyncTimeoutAsync(context, () => InvokeAsync(context));
+        }
+
+        private static async Task InvokeWithImplicitAsyncTimeoutAsync(Context.Context context,
+            Func<Task> startInvocation)
         {
             Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ModelImplicitAsyncInvokeCounter);
 
@@ -430,7 +657,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                     .EntityAnalysisModelReprocessingRuleInstanceId
             };
 
-            var invocation = InvokeAsync(context);
+            var invocation = startInvocation();
 
             try
             {
@@ -470,10 +697,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             }
         }
 
-        private static void EnqueueForAsyncInvocationOfContext(Context.Context context,
-            ConcurrentQueue<Context.Context> pendingEntityInvoke)
+        private static async Task EnqueueForAsyncInvocationOfContextAsync(Context.Context context,
+            MemoryStream inputStream)
         {
-            if (pendingEntityInvoke.Count >=
+            var queue = context.EntityAnalysisModel.ConcurrentQueues.PendingEntityInvoke;
+            var owner = context.QueueOwner();
+
+            if (await queue.CountAsync(owner, CancellationToken.None).ConfigureAwait(false) >=
                 int.Parse(context.EntityAnalysisModel.Services.JubeEnvironment.AppSettings(
                     "MaximumModelInvokeAsyncQueue")))
             {
@@ -481,7 +711,22 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             }
 
             context.Async = true;
-            pendingEntityInvoke.Enqueue(context);
+
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+
+            await queue.EnqueueAsync(owner, new AsyncInvokeMessage
+            {
+                EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid,
+                TenantRegistryId = owner.TenantRegistryId,
+                EntityAnalysisModelGuid = context.EntityAnalysisModel.Instance.Guid,
+                Request = inputStream.ToArray(),
+                ReferenceDate = payload.ReferenceDate,
+                CreatedDate = payload.CreatedDate,
+                IsSampled = context.LogSampled,
+                RequestHash = context.RequestHash,
+                IdempotencyKeyHash = context.IdempotencyKeyHash,
+                IdempotencyClaimed = context.IdempotencyClaimed
+            }, CancellationToken.None).ConfigureAwait(false);
 
             var asyncInvocationCallbackToken = new AsyncInvocationCallbackToken
             {
@@ -498,6 +743,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
 
         private static void IncrementModelInvokeCounter(Context.Context context)
         {
+            if (!context.Effects.Allows(ReplayEffect.ModelCounters))
+            {
+                return;
+            }
+
             Interlocked.Increment(ref context.EntityAnalysisModel.Counters.ModelInvokeCounter);
         }
 

@@ -50,7 +50,6 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddCaseWorkflowFilterVersionHistory(tools);
                 AddCaseWorkflowFormVersionHistory(tools);
                 AddCaseWorkflowMacroVersionHistory(tools);
-                AddCaseWorkflowReleaseHookVersionHistory(tools);
                 AddCaseWorkflowStatusVersionHistory(tools);
                 AddCaseWorkflowVersionHistory(tools);
                 AddCaseWorkflowXPathVersionHistory(tools);
@@ -59,6 +58,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddEntityAnalysisModelActivationRuleOverrideVersionHistory(tools);
                 AddEntityAnalysisModelActivationRuleVersionHistory(tools);
                 AddEntityAnalysisModelDictionaryKvpVersionHistory(tools);
+                AddEntityAnalysisModelReleaseHookVersionHistory(tools);
                 AddEntityAnalysisModelDictionaryVersionHistory(tools);
                 AddEntityAnalysisModelGatewayRuleVersionHistory(tools);
                 AddEntityAnalysisModelHttpAdaptationVersionHistory(tools);
@@ -141,6 +141,9 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddDockerAdministrator(tools);
                 AddRespSentinelAdministrator(tools);
                 AddEtcdClusterEvent(tools);
+                AddRespOrchestratorQuorum(tools);
+                AddRespOrchestratorStatus(tools);
+                AddRespOrchestratorEvent(tools);
                 AddPatroniClusterEvent(tools);
                 AddDockerContainerMetric(tools);
                 AddDockerHostMetric(tools);
@@ -151,6 +154,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddBackgroundJobPerformanceCounter(tools);
                 AddDynamicSqlPerformanceCounter(tools);
                 AddBackgroundQueuePerformanceCounter(tools);
+                AddRespMessageQueuePerformanceCounter(tools);
                 AddCachePayloadRemovalBatch(tools);
                 AddCachePayloadLatestRemovalBatch(tools);
                 AddCacheTtlCounterEntryRemovalBatch(tools);
@@ -199,7 +203,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddCaseWorkflowFormValidator(tools);
                 AddCaseWorkflowChecklistItem(tools);
                 AddCaseWorkflowChecklist(tools);
-                AddCaseWorkflowReleaseHook(tools);
+                AddEntityAnalysisModelReleaseHook(tools);
+                AddPaymentHold(tools);
                 AddCaseHold(tools);
                 AddCaseWorkflowMacro(tools);
                 AddCaseWorkflowMacroRole(tools);
@@ -222,10 +227,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddUserRegistryApiKey(tools);
                 AddVisualisationRegistry(tools);
                 AddVisualisationRegistryDatasource(tools);
-                AddVisualisationRegistryDatasourceRole(tools);
                 AddVisualisationRegistryDatasourceSeries(tools);
                 AddVisualisationRegistryParameter(tools);
-                AddVisualisationRegistryParameterRole(tools);
                 AddVisualisationRegistryRole(tools);
                 AddCaseByCaseKeyValue(tools);
                 AddCaseById(tools);
@@ -240,6 +243,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddEntityAnalysisModelSynchronisationNodeStatusEntries(tools);
                 AddEntityAnalysisPotentialMultiPartStringNames(tools);
                 AddEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataType(tools);
+                AddEntityAnalysisModelNumericRequestXPathNames(tools);
                 AddExhaustiveSearchInstancePromotedTrialInstanceConfusion(tools);
                 AddExhaustiveSearchInstancePromotedTrialInstanceErrorHistogram(tools);
                 AddExhaustiveSearchInstancePromotedTrialInstanceLearningCurve(tools);
@@ -288,6 +292,15 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddAskJoobyAnalyticsModel(tools);
                 AddHaProxyReachabilityProbe(tools);
                 AddHaProxyServerStatus(tools);
+                AddFirstResponderInstance(tools);
+                AddFirstResponderThreshold(tools);
+                AddAskJoobyModelProfile(tools);
+                AddAskJoobyBenchmarkInstance(tools);
+                AddHealth(tools);
+                AddArchiveKeyReindex(tools);
+                AddDefaultProvision(tools);
+                AddArchiveKeyStatistics(tools);
+                AddSanctionEntryImport(tools);
                 AddOverlayNetworkTaskDrift(tools);
                 AddExhaustiveSearchInstanceTrialInstanceListQuery(tools);
                 AddCaseBulk(tools);
@@ -303,6 +316,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddEntityRiskRating(tools);
                 AddSanctionExemption(tools);
                 AddModelGovernance(tools);
+                AddCaseWorkflowRiskSummary(tools);
                 AddInboundQueueAdmin(tools);
                 AddErasure(tools);
                 AddProcessSearch(tools);
@@ -333,6 +347,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddEntityRiskRating(List<ServiceToolDescriptor> tools);
         static partial void AddSanctionExemption(List<ServiceToolDescriptor> tools);
         static partial void AddModelGovernance(List<ServiceToolDescriptor> tools);
+        static partial void AddCaseWorkflowRiskSummary(List<ServiceToolDescriptor> tools);
         static partial void AddInboundQueueAdmin(List<ServiceToolDescriptor> tools);
         static partial void AddErasure(List<ServiceToolDescriptor> tools);
         static partial void AddProcessSearch(List<ServiceToolDescriptor> tools);
@@ -370,7 +385,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddCaseWorkflowFilterVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowFormVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowMacroVersionHistory(List<ServiceToolDescriptor> tools);
-        static partial void AddCaseWorkflowReleaseHookVersionHistory(List<ServiceToolDescriptor> tools);
+        static partial void AddEntityAnalysisModelReleaseHookVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowStatusVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowVersionHistory(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowXPathVersionHistory(List<ServiceToolDescriptor> tools);
@@ -464,6 +479,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddDockerAdministrator(List<ServiceToolDescriptor> tools);
         static partial void AddRespSentinelAdministrator(List<ServiceToolDescriptor> tools);
         static partial void AddEtcdClusterEvent(List<ServiceToolDescriptor> tools);
+
+        static partial void AddRespOrchestratorQuorum(List<ServiceToolDescriptor> tools);
+
+        static partial void AddRespOrchestratorStatus(List<ServiceToolDescriptor> tools);
+
+        static partial void AddRespOrchestratorEvent(List<ServiceToolDescriptor> tools);
         static partial void AddPatroniClusterEvent(List<ServiceToolDescriptor> tools);
         static partial void AddDockerContainerMetric(List<ServiceToolDescriptor> tools);
         static partial void AddDockerHostMetric(List<ServiceToolDescriptor> tools);
@@ -474,6 +495,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddBackgroundJobPerformanceCounter(List<ServiceToolDescriptor> tools);
         static partial void AddDynamicSqlPerformanceCounter(List<ServiceToolDescriptor> tools);
         static partial void AddBackgroundQueuePerformanceCounter(List<ServiceToolDescriptor> tools);
+        static partial void AddRespMessageQueuePerformanceCounter(List<ServiceToolDescriptor> tools);
         static partial void AddCachePayloadRemovalBatch(List<ServiceToolDescriptor> tools);
         static partial void AddCachePayloadLatestRemovalBatch(List<ServiceToolDescriptor> tools);
         static partial void AddCacheTtlCounterEntryRemovalBatch(List<ServiceToolDescriptor> tools);
@@ -512,7 +534,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddCaseWorkflowFormValidator(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowChecklistItem(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowChecklist(List<ServiceToolDescriptor> tools);
-        static partial void AddCaseWorkflowReleaseHook(List<ServiceToolDescriptor> tools);
+        static partial void AddEntityAnalysisModelReleaseHook(List<ServiceToolDescriptor> tools);
+        static partial void AddPaymentHold(List<ServiceToolDescriptor> tools);
         static partial void AddCaseHold(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowMacro(List<ServiceToolDescriptor> tools);
         static partial void AddCaseWorkflowMacroRole(List<ServiceToolDescriptor> tools);
@@ -535,10 +558,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddUserRegistryApiKey(List<ServiceToolDescriptor> tools);
         static partial void AddVisualisationRegistry(List<ServiceToolDescriptor> tools);
         static partial void AddVisualisationRegistryDatasource(List<ServiceToolDescriptor> tools);
-        static partial void AddVisualisationRegistryDatasourceRole(List<ServiceToolDescriptor> tools);
         static partial void AddVisualisationRegistryDatasourceSeries(List<ServiceToolDescriptor> tools);
         static partial void AddVisualisationRegistryParameter(List<ServiceToolDescriptor> tools);
-        static partial void AddVisualisationRegistryParameterRole(List<ServiceToolDescriptor> tools);
         static partial void AddVisualisationRegistryRole(List<ServiceToolDescriptor> tools);
         static partial void AddCaseByCaseKeyValue(List<ServiceToolDescriptor> tools);
         static partial void AddCaseById(List<ServiceToolDescriptor> tools);
@@ -555,6 +576,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
 
         static partial void AddEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataType(
             List<ServiceToolDescriptor> tools);
+
+        static partial void AddEntityAnalysisModelNumericRequestXPathNames(List<ServiceToolDescriptor> tools);
 
         static partial void
             AddExhaustiveSearchInstancePromotedTrialInstanceConfusion(List<ServiceToolDescriptor> tools);
@@ -607,6 +630,15 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
         static partial void AddAskJoobyRagChunk(List<ServiceToolDescriptor> tools);
         static partial void AddHaProxyReachabilityProbe(List<ServiceToolDescriptor> tools);
         static partial void AddHaProxyServerStatus(List<ServiceToolDescriptor> tools);
+        static partial void AddFirstResponderInstance(List<ServiceToolDescriptor> tools);
+        static partial void AddFirstResponderThreshold(List<ServiceToolDescriptor> tools);
+        static partial void AddAskJoobyModelProfile(List<ServiceToolDescriptor> tools);
+        static partial void AddAskJoobyBenchmarkInstance(List<ServiceToolDescriptor> tools);
+        static partial void AddHealth(List<ServiceToolDescriptor> tools);
+        static partial void AddArchiveKeyReindex(List<ServiceToolDescriptor> tools);
+        static partial void AddDefaultProvision(List<ServiceToolDescriptor> tools);
+        static partial void AddArchiveKeyStatistics(List<ServiceToolDescriptor> tools);
+        static partial void AddSanctionEntryImport(List<ServiceToolDescriptor> tools);
         static partial void AddOverlayNetworkTaskDrift(List<ServiceToolDescriptor> tools);
         static partial void AddExhaustiveSearchInstanceTrialInstanceListQuery(List<ServiceToolDescriptor> tools);
     }

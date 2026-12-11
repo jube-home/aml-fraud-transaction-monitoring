@@ -30,8 +30,8 @@ namespace Jube.Test.ConnectionLeak
     [Collection("Database")]
     public sealed class CachePayloadRepositoryConnectionLeakTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly ConnectionMultiplexer inertMultiplexer =
-            ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+        private static readonly Jube.ResilientRespConnection.RespConnectionHolder inertMultiplexer =
+            new(ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0"));
 
         private readonly string isolated = PoolHeadroom.CreateIsolatedConnectionString(fx.ConnectionString);
 
@@ -50,8 +50,8 @@ namespace Jube.Test.ConnectionLeak
         private Task<CachePayloadRepository> CreateAsync(bool fill, CancellationToken token)
         {
             return CachePayloadRepository.CreateAsync(inertMultiplexer, new FakeHybridResilientRespDatabase(),
-                isolated, TestLog.NoOp, fill, true, 10_000_000, false, false, false, TimeSpan.FromHours(1), false,
-                token);
+                () => isolated, TestLog.NoOp, fill, true, 10_000_000, false, false, false, TimeSpan.FromHours(1), false,
+                token: token);
         }
 
         [Fact]

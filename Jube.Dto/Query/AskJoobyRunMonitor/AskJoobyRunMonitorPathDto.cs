@@ -24,7 +24,7 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
     [MessagePackObject]
     public class AskJoobyRunMonitorPathDto
     {
-        [Description("False when the turn wrote no plan.")]
+        [Description("False when the run wrote no plan.")]
         [Key(0)]
         public bool HasPlan { get; set; }
 
@@ -40,12 +40,12 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(3)]
         public List<AskJoobyRunMonitorPathItemDto> Items { get; set; } = [];
 
-        [Description("Where the turn left the plan, or null when it never did.")]
+        [Description("Where the run left the plan, or null when it never did.")]
         [Key(4)]
         public AskJoobyRunMonitorPathMarkerDto? Marker { get; set; }
 
         [Description("True when each step's status is the status the main agent recorded in the plan, written as " +
-                     "the turn ran, and false when it was reconstructed afterwards from the delegations.")]
+                     "the run ran, and false when it was reconstructed afterwards from the delegations.")]
         [Key(5)]
         public bool StepStatusFromEvents { get; set; }
     }

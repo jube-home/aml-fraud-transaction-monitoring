@@ -36,7 +36,7 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(2)]
         public string? Subject { get; set; }
 
-        [Description("How the turn ended: the stop reason, or Running.")]
+        [Description("How the run ended: the stop reason, or Running.")]
         [Key(3)]
         public string? Outcome { get; set; }
     }

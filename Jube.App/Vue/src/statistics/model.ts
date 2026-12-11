@@ -22,6 +22,13 @@ export interface ColumnStatistics {
   median: number
   standardDeviation: number
   histogram: HistogramBucket[]
+  count: number
+  firstQuartile: number
+  thirdQuartile: number
+  lowerWhisker: number
+  upperWhisker: number
+  outlierCount: number
+  outliers: number[]
 }
 
 export interface PayloadStatistics {
@@ -39,6 +46,13 @@ export interface StatisticsRow {
   median: number | null
   standardDeviation: number | null
   histogram: HistogramBucket[]
+  count: number
+  firstQuartile: number | null
+  thirdQuartile: number | null
+  lowerWhisker: number | null
+  upperWhisker: number | null
+  outlierCount: number
+  outliers: number[]
   hasData: boolean
 }
 
@@ -68,50 +82,14 @@ export function statisticsRows(
         median: figure(value.median),
         standardDeviation: figure(value.standardDeviation),
         histogram,
+        count: value.count ?? 0,
+        firstQuartile: figure(value.firstQuartile),
+        thirdQuartile: figure(value.thirdQuartile),
+        lowerWhisker: figure(value.lowerWhisker),
+        upperWhisker: figure(value.upperWhisker),
+        outlierCount: value.outlierCount ?? 0,
+        outliers: Array.isArray(value.outliers) ? value.outliers : [],
         hasData,
       }
     })
-}
-
-export interface Bar {
-  x: number
-  y: number
-  width: number
-  height: number
-  bin: number
-  frequency: number
-}
-
-export function histogramBars(
-  buckets: HistogramBucket[],
-  width: number,
-  height: number,
-  gap = 1,
-): Bar[] {
-  if (buckets.length === 0) return []
-
-  const peak = Math.max(...buckets.map((bucket) => bucket.frequency), 0)
-  const slot = width / buckets.length
-  const barWidth = Math.max(slot - gap, 1)
-
-  return buckets.map((bucket, index) => {
-    const raw = peak === 0 ? 0 : (bucket.frequency / peak) * height
-    const barHeight = bucket.frequency > 0 ? Math.max(raw, 1) : 0
-
-    return {
-      x: index * slot,
-      y: height - barHeight,
-      width: barWidth,
-      height: barHeight,
-      bin: bucket.bin,
-      frequency: bucket.frequency,
-    }
-  })
-}
-
-export function peakOf(buckets: HistogramBucket[]): HistogramBucket | undefined {
-  return buckets.reduce<HistogramBucket | undefined>(
-    (best, bucket) => (best === undefined || bucket.frequency > best.frequency ? bucket : best),
-    undefined,
-  )
 }

@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>فائل کو آخر تک نہیں پڑھا جا سکا، اس لیے امپورٹ ناکام درج کی گئی اور کوئی اندراج نہیں ہٹایا گیا۔</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>اس ماخذ کے لیے کسی فائل کی درآمد پہلے سے انتظار میں ہے یا جاری ہے۔ اس کے مکمل ہونے کا انتظار کریں۔</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>درآمد نہیں ملی۔</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>فائل کا سائز زیادہ سے زیادہ اجازت یافتہ حد {0} MiB سے بڑا ہے۔</value>
   </data>

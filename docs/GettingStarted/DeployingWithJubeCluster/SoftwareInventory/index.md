@@ -10,7 +10,7 @@ grand_parent: Getting Started
 
 This page lists every container image, package and runtime version that makes up the `Jube.Cluster` Docker Swarm stack, as defined in `Jube.Cluster/docker-compose.yml` and the Dockerfiles it builds from. It is useful for an upgrade, a security audit, or for the purposes of confirming what is actually running before raising a support ticket.
 
-Two kinds of image make up the stack, being those pulled straight off the shelf (Garnet, HAProxy, and the Redis image from which the Garnet cluster manager borrows `redis-cli`) and those built in the repository from a Dockerfile (etcd, Patroni, the R sandbox and Jube itself). For the former, the version below is whatever tag or digest `docker-compose.yml` pins, and for the latter it is whatever the Dockerfile installs at build time. **Unpinned** means that the compose file or Dockerfile does not fix a version, which is to say that it floats to whatever is current when the image is built or pulled, and it is worth locking down deliberately before a production build.
+Two kinds of image make up the stack, being those pulled straight off the shelf (Redis, HAProxy and the Redis Stack image of the single node) and those built in the repository from a Dockerfile (etcd, Patroni, the R sandbox and Jube itself). For the former, the version below is whatever tag or digest `docker-compose.yml` pins, and for the latter it is whatever the Dockerfile installs at build time. **Unpinned** means that the compose file or Dockerfile does not fix a version, which is to say that it floats to whatever is current when the image is built or pulled, and it is worth locking down deliberately before a production build.
 
 ## Quick reference
 
@@ -19,7 +19,6 @@ Two kinds of image make up the stack, being those pulled straight off the shelf 
 | PostgreSQL | 17                         |
 | Patroni    | 4.1.5                      |
 | etcd       | v3.5.34                    |
-| Garnet     | `latest`, pinned by digest |
 | Redis      | 7-alpine                   |
 | HAProxy    | 2.8                        |
 | .NET       | 10.0                       |
@@ -59,20 +58,15 @@ The image also wraps `patronictl` itself. Patroni's etcd credential arrives as a
 
 ## Cache & high availability
 
-The cache is a Garnet cluster of one shard, `garnet1` being the primary and owning all of the slots, with `garnet2` to `garnet4` as replicas. Membership and the detection of failure is Garnet's own gossip, in the manner of Redis Cluster, while `garnet-cluster-manager` performs the bootstrap of a fresh cluster and the promotion of a replica upon the loss of the primary, which Garnet's gossip deliberately does not do itself. The cluster manager is a shell script (`Jube.Cluster/garnet/cluster-manager.sh`) mounted into the stock Redis image, used only for the `redis-cli` that it carries.
+The cache is Redis, `redis-master` with `redis-replica1` to `redis-replica3` under five Sentinels, for the same odd-quorum reasoning as etcd. Sentinel elects the master and promotes a replica upon its loss, and the application instances connect through the Sentinels. All of its roles run the same off-the-shelf image. Redis is the only supported cache (see [Garnet](../../../Concepts/Architecture/index.html#garnet)).
 
-| Service                  | Image                                | Version                    | Notes                                                                                                  |
-|--------------------------|--------------------------------------|----------------------------|--------------------------------------------------------------------------------------------------------|
-| `garnet1` … `garnet4`    | `ghcr.io/microsoft/garnet`           | `latest`, pinned by digest | The digest in `docker-compose.yml` fixes the image exactly, whatever `latest` has since moved to.      |
-| `garnet-cluster-manager` | `redis:7-alpine`                     | 7.x                        | Major version pinned; patch floats with the alpine tag. Runs `redis-cli` only, never a Redis server.   |
 
-The alternative `Jube.Cluster/docker-compose.redis.yml` runs Redis master and replica under Sentinel in place of Garnet, with five Sentinels for the same odd-quorum reasoning as etcd. All of its roles run the same off-the-shelf image.
 
 | Service                                               | Image            | Version | Notes                                                                                                    |
 |-------------------------------------------------------|------------------|---------|----------------------------------------------------------------------------------------------------------|
 | `redis-master`, `redis-replica1`-`3`, `sentinel1`-`5` | `redis:7-alpine` | 7.x     | Major version pinned; patch floats with the alpine tag. Same image serves both Redis and Sentinel roles. |
 
-> **Dev-only comparison**: the repo-root `docker-compose.yml` runs the same Garnet image, pinned by the same digest, as a single node. The repo-root `docker-compose.redis.yml` instead runs `redis/redis-stack:7.4.0-v8`, a different image family, pinned by digest.
+> **Dev-only comparison**: the repo-root `docker-compose.yml` runs `redis/redis-stack:7.4.0-v8`, pinned by digest, as a single node, a different image family from the `redis:7-alpine` of the cluster.
 
 ## Edge & load balancing
 
@@ -137,4 +131,4 @@ Images are distributed as tar files (`docker save` / `docker load`) rather than 
 
 ## Sources
 
-`Jube.Cluster/docker-compose.yml`, `Jube.Cluster/docker-compose.redis.yml`, `Jube.Cluster/etcd/Dockerfile`, `Jube.Cluster/patroni/Dockerfile`, `Jube.App/Dockerfile`, `Jube.R/Dockerfile`, `Jube.Monitoring/Dockerfile`, `Jube.OpenTelemetryListener/Dockerfile`, `Jube.LoadTest/Dockerfile`, and the repo-root `docker-compose.yml`. Package versions inside Alpine-based images (marked *unpinned*) reflect whatever the Alpine 3.21 package repositories carried at build time, not a version fixed in source, and are to be checked again after any rebuild.
+`Jube.Cluster/docker-compose.yml`, `Jube.Cluster/etcd/Dockerfile`, `Jube.Cluster/patroni/Dockerfile`, `Jube.App/Dockerfile`, `Jube.R/Dockerfile`, `Jube.Monitoring/Dockerfile`, `Jube.OpenTelemetryListener/Dockerfile`, `Jube.LoadTest/Dockerfile`, and the repo-root `docker-compose.yml`. Package versions inside Alpine-based images (marked *unpinned*) reflect whatever the Alpine 3.21 package repositories carried at build time, not a version fixed in source, and are to be checked again after any rebuild.

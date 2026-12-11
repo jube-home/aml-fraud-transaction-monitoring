@@ -35,9 +35,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "k-means and works with a plain distance rather than an averageable coordinate space, though only the " +
             "straight-line (Euclidean) distance on the standardised variables is used here. Clustering is " +
             "unsupervised: give the rows inline, one array of numbers per case with NaN for a missing value; every " +
-            "column is a feature that contributes to the distance calculation, there is no label column. To follow " +
-            "the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, " +
-            "Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the " +
+            "column is a feature that contributes to the distance calculation, there is no label column. To get the " +
+            "outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to " +
+            "finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes the " +
             "resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitKMedoidsClustererTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +

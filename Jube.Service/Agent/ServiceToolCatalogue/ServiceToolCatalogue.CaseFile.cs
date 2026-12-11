@@ -33,7 +33,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     CaseFileService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseFileUpload", OperationKind.Write, false, false,
-                    "Uploads and attaches a file to a Case in the caller's tenant.",
+                    "Uploads and attaches a file to a Case in the caller's tenant. A file may be refused by the " +
+                    "malware scan.",
                     CaseFileService.RequiredPermissions)
             ]);
         }

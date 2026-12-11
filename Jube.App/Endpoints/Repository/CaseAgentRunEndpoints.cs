@@ -19,6 +19,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseAgentRun;
 using Jube.Service.Reactivity.Interfaces;
@@ -37,7 +38,10 @@ namespace Jube.App.Endpoints.Repository
 
         public static void MapCaseAgentRunEndpoints(this IEndpointRouteBuilder endpoints)
         {
-            var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("CaseAgentRun");
+            var group = endpoints.MapGroup(Base)
+                .RequireAuthorization()
+                .RequirePermission(CaseAgentRunService.RequiredPermissions)
+                .WithTags("CaseAgentRun");
 
             group.MapGet("ByCaseId/{caseId:int}", ListAsync)
                 .Produces<List<CaseAgentRunDto>>()

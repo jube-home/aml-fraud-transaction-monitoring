@@ -32,12 +32,21 @@ vi.mock('vue-router', () => ({
       () =>
         h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
-  useRouter: () => ({ resolve: () => ({ href: '/cases/1' }), push: vi.fn() }),
+  useRouter: () => ({
+    resolve: (to: unknown) => ({ href: JSON.stringify(to) }),
+    push: vi.fn(),
+  }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
   meQueryOptions: { queryKey: ['me-status-test'], queryFn: () => me() },
+}))
+
+vi.mock('../../components/DataGrid.vue', async () => ({
+  default: (await import('../../test-support/gridStub')).gridStub(
+    (action, row) => `${action}-${row.id}`,
+  ),
 }))
 
 let harness: Harness | undefined
@@ -200,6 +209,46 @@ describe('ProcessStatusPage', () => {
     expect(api.calls.some((c) => c.path.includes('/Waiting'))).toBe(false)
   })
 
+  it('moves to the instance search through the spine when there are open incidents', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
+    api = stubApi([['GET', /\/Status$/, () => ({ status: 200, body: status() })], emissionRoute])
+
+    const open = vi.fn()
+
+    harness = await mountWith(ProcessStatusPage, {
+      instances: { href: '/admin/processes?path=section%3Asearch', open },
+    })
+
+    const link = harness.byTestId('status-view-instances') as HTMLAnchorElement
+
+    expect(link.getAttribute('href')).toBe('/admin/processes?path=section%3Asearch')
+
+    await click('status-view-instances')
+
+    expect(open).toHaveBeenCalledOnce()
+
+    harness.unmount()
+    harness = undefined
+    api.restore()
+
+    api = stubApi([
+      [
+        'GET',
+        /\/Status$/,
+        () => ({
+          status: 200,
+          body: status({ load: { activeInstances: 4, completedLastDay: 9, openIncidents: 0 } }),
+        }),
+      ],
+      emissionRoute,
+    ])
+    harness = await mountWith(ProcessStatusPage, {
+      instances: { href: '/admin/processes?path=section%3Asearch', open },
+    })
+
+    expect(harness.byTestId('status-view-instances')).toBeNull()
+  })
+
   it('names each approved process by its display name in the definitions list and falls back to its key', async () => {
     me.mockResolvedValue({ userName: 'x', permissions: [86], landlord: false })
 
@@ -271,9 +320,7 @@ describe('ProcessStatusPage', () => {
     expect(section.textContent).toContain('Approve')
     expect(section.textContent).toContain('12 min')
 
-    const links = [...section.querySelectorAll('a')].map((a) =>
-      JSON.parse(a.getAttribute('data-to')!),
-    )
+    const links = [...section.querySelectorAll('a')].map((a) => JSON.parse(a.getAttribute('href')!))
 
     expect(links).toContainEqual({
       name: 'adminProcessInstances',

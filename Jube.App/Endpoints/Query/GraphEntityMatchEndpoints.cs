@@ -12,6 +12,7 @@
  */
 
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Query
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("GraphEntityMatch");
 
             group.MapPost("", ListAsync)
+                .RequirePermission(GraphEntityMatchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<GraphEntityMatchDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -48,11 +50,13 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphEntityMatchList");
 
             group.MapGet("ByNodeId/{nodeId:long}", ByNodeAsync)
+                .RequirePermission(GraphEntityMatchService.RequiredPermissions)
                 .Produces<List<GraphEntityMatchDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("GraphEntityMatchByNodeId");
 
             group.MapPost("Decide", DecideAsync)
+                .RequirePermission(GraphEntityMatchService.DecidePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphEntityMatchDto>()
                 .Produces((int)HttpStatusCode.BadRequest)

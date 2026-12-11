@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>ფაილის ბოლომდე წაკითხვა ვერ მოხერხდა, ამიტომ იმპორტი მარცხიანად დაფიქსირდა და ჩანაწერები არ წაშლილა.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>ამ წყაროსთვის ფაილის იმპორტი უკვე მოლოდინშია ან მიმდინარეობს. დაელოდეთ მის დასრულებას.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>იმპორტი ვერ მოიძებნა.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>ფაილი აღემატება დასაშვებ მაქსიმალურ ზომას: {0} მიბ.</value>
   </data>

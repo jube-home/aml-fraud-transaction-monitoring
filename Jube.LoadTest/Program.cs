@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.LoadTest.Models;
 
 namespace Jube.LoadTest
@@ -40,6 +41,7 @@ namespace Jube.LoadTest
             var responseSampleOutputPath = "ResponseTimeSample.csv";
             var keyPoolSize = 1_000_000L;
             var keySkew = 0.8;
+            var duplicateRate = 0.0;
             var useUniformKeyDistribution = false;
             List<ContainerRole>? containerRoles = null;
             var containerNamePatternsAreRegex = false;
@@ -83,7 +85,7 @@ namespace Jube.LoadTest
                         outputPath = args[++i];
                         break;
                     case "-response-sample-rate":
-                        responseSampleRate = double.Parse(args[++i]);
+                        responseSampleRate = double.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     case "-response-sample-output":
                         responseSampleOutputPath = args[++i];
@@ -92,7 +94,10 @@ namespace Jube.LoadTest
                         keyPoolSize = long.Parse(args[++i]);
                         break;
                     case "-key-skew":
-                        keySkew = double.Parse(args[++i]);
+                        keySkew = double.Parse(args[++i], CultureInfo.InvariantCulture);
+                        break;
+                    case "-duplicate-rate":
+                        duplicateRate = double.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     case "-uniform-keys":
                         useUniformKeyDistribution = true;
@@ -150,6 +155,7 @@ namespace Jube.LoadTest
                 ResponseSampleOutputPath = responseSampleOutputPath,
                 KeyPoolSize = keyPoolSize,
                 KeySkew = keySkew,
+                DuplicateRate = duplicateRate,
                 UseUniformKeyDistribution = useUniformKeyDistribution,
                 SampleContainerStats = sampleContainerStats,
                 SampleHostStats = sampleHostStats,
@@ -248,6 +254,14 @@ namespace Jube.LoadTest
                                                         the top 1% of keys at ~36% of volume for a 1,000,000-key pool;
                                                         reasonable test range 0.8-1.3). Higher values concentrate more
                                                         volume onto fewer keys. Ignored with -uniform-keys.
+                                -duplicate-rate <fraction>
+                                                        Fraction of requests that resend the previous request body
+                                                        byte for byte, as a load balancer retry would (default 0).
+                                                        With InvokeIdempotency on, these are answered with the original
+                                                        response or with 409 and are reported as Duplicates answered
+                                                        in the summary, not as errors. Run once with the server's
+                                                        InvokeIdempotency set to True and once set to False, at
+                                                        -duplicate-rate 0, to measure what the stage costs.
                                 -uniform-keys           Select AccountId uniformly at random over the key pool instead of
                                                         Zipfian - a baseline mode for isolated rules-correctness testing
                                                         where hot keys and lock contention would be a confound.

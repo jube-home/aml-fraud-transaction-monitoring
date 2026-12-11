@@ -71,7 +71,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             IServiceChangeBus serviceChangeBus, CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token);
+                LogManager.GetLogger("Jube.Audit"), token: token);
         }
 
         public static Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(DbContext dbContext,
@@ -80,13 +80,13 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, token);
         }
 
-        internal static async Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+        internal static async Task<EntityAnalysisModelSynchronisationScheduleService> CreateAsync(DbContext dbContext,
+            string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, ILog auditLog,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(EntityAnalysisModelSynchronisationScheduleResources));
 

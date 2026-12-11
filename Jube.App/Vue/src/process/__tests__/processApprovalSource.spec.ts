@@ -64,6 +64,7 @@ function sourceFor(caller: Caller, versions: object[], submitted: number[] = [])
     caller: () => caller,
     t: (key: string) => key,
     submit: (version) => submitted.push(version.id),
+    open: () => undefined,
   })
 }
 
@@ -92,7 +93,7 @@ describe('processApprovalSource', () => {
     const rows = source.rows!(status, [], await source.versions())
 
     expect(status.canApprove).toBe(false)
-    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual(['retract'])
+    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual(['retract', 'open'])
   })
 
   it('offers an approver approve and reject on the pending row only', async () => {
@@ -102,8 +103,12 @@ describe('processApprovalSource', () => {
 
     expect(rows.map((row) => row.version)).toEqual([2, 1])
     expect(rows[0]!.pending).toBe(true)
-    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual(['approve', 'reject'])
-    expect(source.actions!(rows[1]!)).toEqual([])
+    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual([
+      'approve',
+      'reject',
+      'open',
+    ])
+    expect(source.actions!(rows[1]!).map((action) => action.id)).toEqual(['open'])
   })
 
   it('shows a draft as a draft and hands its submit to the host instead of deciding it', async () => {
@@ -113,7 +118,7 @@ describe('processApprovalSource', () => {
     const rows = source.rows!(status, [], await source.versions())
 
     expect(status.draft).toBe(true)
-    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual(['submit'])
+    expect(source.actions!(rows[0]!).map((action) => action.id)).toEqual(['submit', 'open'])
     expect(source.custom!('submit', rows[0]!)).toBe(true)
     expect(source.custom!('approve', rows[0]!)).toBe(false)
     expect(submitted).toEqual([11])

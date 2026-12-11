@@ -252,3 +252,24 @@ describe('DecideChecklistDialog read-only', () => {
     expect(harness.byTestId('checklist-empty')).not.toBeNull()
   })
 })
+
+describe('DecideChecklistDialog footer', () => {
+  it('puts the take action last in the footer and shows a refused tick in the lightbox', async () => {
+    harness = await mount({ locked: false, lockedUser: null })
+
+    const take = harness.byTestId('checklist-take')!
+
+    expect([...take.closest('footer')!.querySelectorAll('button')].at(-1)).toBe(take)
+
+    harness.unmount()
+    check.mockRejectedValue(
+      new ApiError(400, { errors: [{ propertyName: 'Item', errorMessage: 'Not yet.' }] }),
+    )
+    harness = await mount()
+    click(2)
+    await settle()
+
+    expect(harness.byTestId('checklist-refusal-2')!.textContent).toContain('Not yet.')
+    expect(harness.mounted.emitted.close).toBeUndefined()
+  })
+})

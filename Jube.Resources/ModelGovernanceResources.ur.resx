@@ -46,7 +46,7 @@
     <value>ماڈل نہیں مل سکا۔</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>ماڈل کی قسم اینٹٹی تجزیہ ماڈل یا ایگزاسٹو موافقت ہونی چاہیے۔</value>
+    <value>ماڈل کی قسم اینٹٹی تجزیہ ماڈل، ایگزاسٹو موافقت، ایڈوانسڈ اینالیٹکس تربیت یافتہ ماڈل یا HTTP موافقت ہونی چاہیے۔</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>مالک درکار ہے۔</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>بیان کسی اور نے تبدیل کر دیا ہے۔ اسے جانچیں اور دوبارہ کوشش کریں۔</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>اس مدت میں کچھ فعال نہیں ہوا۔</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>لین دین</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>فعال شدہ</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>حد عبور</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>ماہ کے لحاظ سے تمام لین دین</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>ماہ کے لحاظ سے {0}</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>وہ لین دین جن پر یہ لاگو ہوا، اور ان میں سے کتنوں پر ہر ٹیگ ہے</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>مہینہ</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>مالک ایک فعال صارف ہونا چاہیے جس کے پاس Read Write Model ہو۔</value>
   </data>
 </root>

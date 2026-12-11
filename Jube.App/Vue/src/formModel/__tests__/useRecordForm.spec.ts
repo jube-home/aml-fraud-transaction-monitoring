@@ -164,6 +164,46 @@ describe('useRecordForm save', () => {
     expect(failures[0]).toBeInstanceOf(ApiError)
     expect((failures[0] as ApiError).status).toBe(404)
   })
+
+  it('reloads the record after a version conflict and keeps the conflict on show', async () => {
+    const failures: unknown[] = []
+    const form = mounted(failures)
+
+    record
+      .mockResolvedValueOnce({ id: 1, name: 'one', version: 1 })
+      .mockResolvedValueOnce({ id: 1, name: 'theirs', version: 2 })
+    await form.open(1)
+    form.setValue('name', 'mine')
+    update.mockRejectedValueOnce(
+      new ApiError(409, { code: 'VersionConflict', suppliedVersion: 1, currentVersion: 2 }),
+    )
+
+    form.save()
+    await vi.waitFor(() => expect(form.external.value?.pending).toBe(false))
+
+    expect(record).toHaveBeenCalledTimes(2)
+    expect(form.values.value).toMatchObject({ name: 'theirs', version: 2 })
+    expect(form.external.value).toMatchObject({ kind: 'conflict', from: 1, to: 2 })
+    expect(failures).toEqual([])
+  })
+
+  it('keeps the edits and offers a reload when a conflict is not a version conflict', async () => {
+    const failures: unknown[] = []
+    const form = mounted(failures)
+
+    record.mockResolvedValueOnce({ id: 1, name: 'one', version: 1 })
+    await form.open(1)
+    form.setValue('name', 'mine')
+    update.mockRejectedValueOnce(new ApiError(409, { code: 'InUse', message: 'In use.' }))
+
+    form.save()
+    await vi.waitFor(() => expect(form.external.value?.kind).toBe('conflict'))
+
+    expect(form.external.value?.pending).toBe(true)
+    expect(form.values.value.name).toBe('mine')
+    expect(record).toHaveBeenCalledTimes(1)
+    expect(failures).toEqual([])
+  })
 })
 
 describe('useRecordForm record cache', () => {
@@ -220,6 +260,24 @@ describe('useRecordForm record cache', () => {
     await vi.waitFor(() => expect(form.values.value.name).toBe('two'))
 
     expect(record).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens a record straight after its save from the cache, though the save invalidated the area', async () => {
+    const form = mounted([], createQueryClient())
+
+    record
+      .mockResolvedValueOnce({ id: 1, name: 'one' })
+      .mockResolvedValueOnce({ id: 1, name: 'two' })
+    update.mockResolvedValueOnce({ id: 1, name: 'two' })
+
+    await form.open(1)
+    form.save()
+    await vi.waitFor(() => expect(form.saving.value).toBe(false))
+    form.close()
+    await form.open(1)
+
+    expect(record).toHaveBeenCalledTimes(2)
+    expect(form.values.value.name).toBe('two')
   })
 
   it('does not retry a failed read of a record', async () => {

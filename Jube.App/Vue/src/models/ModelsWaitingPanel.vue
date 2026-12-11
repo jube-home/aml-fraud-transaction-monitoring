@@ -15,14 +15,19 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ListTodo } from 'lucide-vue-next'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
 import { analyticsApi } from '../askJoobyAnalytics/api'
-import DecideDialog from '../cases/detail/DecideDialog.vue'
 import { hasPermission, meQueryOptions } from '../auth/me'
+import { ApiError, useApi } from '../api/useApi'
+import PanelCard from '../components/PanelCard.vue'
+import ProblemAlert from '../components/ProblemAlert.vue'
+import { encodeAddress, modelArea, type StoryStep } from '../story/path'
+import { useApprovalDecisions } from './useApprovalDecisions'
+import WaitingApproval from './WaitingApproval.vue'
 import { integrityApi } from '../integrity/api'
 import { approvalKindLabel } from '../integrity/labels'
+import { isOverrideKind } from '../overrides/pendingScope'
 import { pendingGroups, type PendingEntity } from '../integrity/model'
 import TaskActions from '../process/TaskActions.vue'
 import { completePermission, taskApi, taskListKey, type ProcessTask } from '../process/taskApi'
@@ -49,6 +54,8 @@ const engine = useProcessEngine()
 const mayComplete = computed(
   () => hasPermission(me.data.value, completePermission) && engine.on.value,
 )
+const decisions = useApprovalDecisions()
+const { problems, note, busyId } = decisions
 
 const names = useQuery({
   queryKey: ['models', 'waiting', 'names'] as const,
@@ -94,32 +101,87 @@ function describe(entity: PendingEntity, modelName: string): string {
       })
 }
 
-const approvals = computed<WaitingItem[]>(() => {
+const waiting = computed(() => {
   if (!mayApprove.value) return []
 
-  return models.value.flatMap((model, index) => {
+  const mine = me.data.value?.userName
+  const found = models.value.flatMap((model, index) => {
     const rows = pending.value[index]?.data
 
     return pendingGroups(Array.isArray(rows) ? rows : [])
       .flatMap((group) => group.entities)
-      .filter((entity) => entity.makerUser !== me.data.value?.userName)
-      .map((entity) => ({
-        rowId: `${model.id}-${entity.kind}-${entity.entityId}`,
-        kind: 'approval' as const,
-        key: model.name,
-        href: router.resolve(approvalRoute(model.id)).href,
-        what: describe(entity, model.name),
-        title: null,
-        kindLabel: approvalKindLabel(t, te, entity.kind, String(entity.kind)),
-        process: t('models.waiting.approval'),
-        dueIso: null,
-        overdue: false,
-        sinceIso: null,
-        who: entity.makerUser ? t('models.waiting.madeBy', { name: entity.makerUser }) : null,
-        taskId: null,
-        modelId: model.id,
-      }))
+      .map((entity) => ({ rowId: `${model.id}-${entity.kind}-${entity.entityId}`, model, entity }))
   })
+
+  return [
+    ...found.filter((row) => row.entity.makerUser !== mine),
+    ...found.filter((row) => row.entity.makerUser === mine),
+  ]
+})
+
+const approvals = computed<WaitingItem[]>(() =>
+  waiting.value.map(({ rowId, model, entity }) => ({
+    rowId,
+    kind: 'approval' as const,
+    key: model.name,
+    href: router.resolve(entityRoute(model.id, entity)).href,
+    what: describe(entity, model.name),
+    title: null,
+    kindLabel: approvalKindLabel(t, te, entity.kind, String(entity.kind)),
+    process: t('models.waiting.approval'),
+    dueIso: null,
+    overdue: false,
+    sinceIso: null,
+    who: entity.makerUser ? t('models.waiting.madeBy', { name: entity.makerUser }) : null,
+    taskId: null,
+    modelId: model.id,
+  })),
+)
+
+const boundCandidates = computed(() =>
+  engine.on.value
+    ? [...new Map(waiting.value.map((row) => [row.model.id, row.model])).values()].flatMap(
+        (model) => (model.guid ? [{ id: model.id, guid: model.guid }] : []),
+      )
+    : [],
+)
+
+const bindings = useQueries({
+  queries: computed(() =>
+    boundCandidates.value.map((model) => ({
+      queryKey: ['service', 'ProcessBinding', 'guid', model.guid] as const,
+      queryFn: () =>
+        useApi<{ decisionKindId: number; enabled: boolean }[]>(
+          `/api/ProcessBinding/ByEntityGuid/${model.guid}`,
+        ),
+      retry: false,
+    })),
+  ),
+})
+
+const boundModels = computed(
+  () =>
+    new Set(
+      boundCandidates.value
+        .filter((_, index) => {
+          const found = bindings.value[index]?.data
+
+          return Array.isArray(found) && found.some((b) => b.decisionKindId === 9 && b.enabled)
+        })
+        .map((model) => model.id),
+    ),
+)
+
+const loadError = computed(() => {
+  if (!mayApprove.value) return null
+
+  const errors = pending.value.map((query) => query.error).filter((error) => error !== null)
+
+  if (errors.length === 0) return null
+
+  return errors.every((error) => error instanceof ApiError && error.kind === 'forbidden')
+    ? t('integrity.pending.noView')
+    : t('integrity.pending.loadFailed')
 })
 
 const handled = computed<ProcessTask[]>(() =>
@@ -157,23 +219,57 @@ const rows = computed<WaitingItem[]>(() => {
   ]
 })
 
-const visible = computed(() => rows.value.length > 0)
+const visible = computed(
+  () =>
+    rows.value.length > 0 ||
+    note.value !== '' ||
+    problems.value.length > 0 ||
+    loadError.value !== null,
+)
 
-function approvalRoute(modelId: number) {
-  return { name: 'models', query: { path: `EntityAnalysisModel:${modelId},~integrity` } }
+function modelRoute(modelId: number) {
+  return { name: 'models', query: { path: encodeAddress(addressOf(modelId, [])) } }
 }
 
-const openTaskId = ref('')
-const open = computed(() => handled.value.find((task) => task.taskId === openTaskId.value) ?? null)
+function entityRoute(modelId: number, entity: PendingEntity) {
+  if (!isOverrideKind(entity.kind)) return modelRoute(modelId)
 
-function review(item: WaitingItem): void {
-  if (item.kind === 'approval') {
-    void router.push(approvalRoute(item.modelId as number))
-
-    return
+  return {
+    name: 'models',
+    query: {
+      tab: 'overrides',
+      key: entity.scopeKey || undefined,
+      value: entity.scopeValue || undefined,
+    },
   }
+}
 
-  openTaskId.value = item.taskId ?? ''
+function addressOf(modelId: number, steps: StoryStep[]) {
+  return { modelId, operate: undefined, steps }
+}
+
+function approvalOf(item: WaitingItem) {
+  return waiting.value.find((row) => row.rowId === item.rowId)
+}
+
+function taskOf(item: WaitingItem): ProcessTask | undefined {
+  return handled.value.find((task) => task.taskId === item.taskId)
+}
+
+function openModel(item: WaitingItem): void {
+  const approval = approvalOf(item)
+
+  if (approval) void router.push(entityRoute(approval.model.id, approval.entity))
+  else if (item.modelId !== null) void router.push(modelRoute(item.modelId))
+}
+
+function openRecord(modelId: number, steps: StoryStep[]): void {
+  const below = steps[0]?.area === modelArea ? steps.slice(1) : steps
+
+  void router.push({
+    name: 'models',
+    query: { path: encodeAddress(addressOf(modelId, below)) },
+  })
 }
 
 async function refresh(): Promise<void> {
@@ -192,10 +288,6 @@ async function refresh(): Promise<void> {
     refreshing.value = false
   }
 }
-
-function close(): void {
-  openTaskId.value = ''
-}
 </script>
 
 <template>
@@ -209,19 +301,50 @@ function close(): void {
     toggle-testid="models-waiting-toggle"
     refresh-testid="models-waiting-refresh"
     :refreshing="refreshing"
-    @open="review"
+    @open="openModel"
     @refresh="refresh"
   >
     <p class="text-xs text-base-content/70">{{ t('models.waiting.hint') }}</p>
-    <DecideDialog
-      :open="open !== null"
-      :title="open?.subject ?? open?.name ?? ''"
-      :icon="ListTodo"
-      testid="models-waiting-dialog"
-      wide
-      @close="close"
-    >
-      <TaskActions v-if="open" :task="open" cancellable @done="close" @cancel="close" />
-    </DecideDialog>
+    <p v-if="note" key="note" class="text-sm" role="status" data-testid="pending-note">
+      {{ note }}
+    </p>
+    <ProblemAlert
+      v-if="problems.length > 0"
+      key="problems"
+      :reasons="problems"
+      data-testid="pending-problems"
+    />
+    <ProblemAlert
+      v-if="loadError"
+      key="failed"
+      :reasons="[loadError]"
+      data-testid="pending-error"
+    />
+    <template #summary="{ row }">
+      <WaitingApproval
+        v-if="row && approvalOf(row as WaitingItem)"
+        key="approval"
+        :entity="approvalOf(row as WaitingItem)!.entity"
+        :bound="boundModels.has((row as WaitingItem).modelId!)"
+        :busy="
+          busyId ===
+          `${approvalOf(row as WaitingItem)!.entity.kind}|${approvalOf(row as WaitingItem)!.entity.entityId}`
+        "
+        @decide="
+          (action, checkerNote) =>
+            decisions.act(action, approvalOf(row as WaitingItem)!.entity, checkerNote)
+        "
+        @changed="decisions.refresh()"
+        @open="(steps) => openRecord((row as WaitingItem).modelId!, steps)"
+      />
+      <PanelCard
+        v-else-if="row && taskOf(row as WaitingItem)"
+        key="task"
+        compact
+        :title="taskOf(row as WaitingItem)!.subject ?? taskOf(row as WaitingItem)!.name"
+      >
+        <TaskActions :task="taskOf(row as WaitingItem)!" />
+      </PanelCard>
+    </template>
   </WaitingPanel>
 </template>

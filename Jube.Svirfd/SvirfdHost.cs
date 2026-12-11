@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Net;
 using System.Net.Http;
@@ -36,13 +37,13 @@ namespace Jube.Svirfd
         private readonly ResilientHttpExecutor executor;
         private readonly string breakerKey;
         private readonly HttpResilienceOptions resilience;
-        private readonly object lastErrorGate = new();
+        private readonly Lock lastErrorGate = new();
         private Exception? lastErrorSource;
-        private string lastErrorText = string.Empty;
         private long seq = -1;
-        private bool createFailed;
+        private readonly bool createFailed;
 
-        public SvirfdHost(SvirfdSettings settings, HttpClient http, ILogger logger, ResilientHttpExecutor? executor = null)
+        public SvirfdHost(SvirfdSettings settings, HttpClient http, ILogger logger,
+            ResilientHttpExecutor? executor = null)
         {
             this.executor = executor ?? new ResilientHttpExecutor(TimeProvider.System);
             this.settings = settings;
@@ -61,7 +62,8 @@ namespace Jube.Svirfd
             if (settings.Mode != SvirfdMode.Directory && !settings.BaseUrlIsSecure)
             {
                 createFailed = true;
-                logger.LogError("Svirfd: SvirfdBaseUrl must be an https address without credentials (plain http is accepted only for a loopback host), so the API key and addresses are not sent in clear and lookups are off.");
+                logger.LogError(
+                    "Svirfd: SvirfdBaseUrl must be an https address without credentials (plain http is accepted only for a loopback host), so the API key and addresses are not sent in clear and lookups are off.");
 
                 return;
             }
@@ -85,6 +87,7 @@ namespace Jube.Svirfd
         public long Seq => client?.Seq ?? Interlocked.Read(ref seq);
         public bool StartFailed => createFailed || client is { State: SvirfdState.Failed };
         public SvirfdState State => client?.State ?? SvirfdState.Failed;
+
         public string LastError
         {
             get
@@ -98,22 +101,25 @@ namespace Jube.Svirfd
 
                 lock (lastErrorGate)
                 {
-                    if (!ReferenceEquals(error, lastErrorSource))
+                    if (ReferenceEquals(error, lastErrorSource))
                     {
-                        var category = BackgroundJobErrors.Classify(error);
-                        var reference = BackgroundJobErrors.NewReference();
-
-                        logger.LogWarning(error, "Svirfd: last error (ref {Reference}), category {Category}.", reference,
-                            category);
-
-                        lastErrorSource = error;
-                        lastErrorText = BackgroundJobErrors.Format(category, reference);
+                        return field;
                     }
 
-                    return lastErrorText;
+                    var category = BackgroundJobErrors.Classify(error);
+                    var reference = BackgroundJobErrors.NewReference();
+
+                    logger.LogWarning(error, "Svirfd: last error (ref {Reference}), category {Category}.", reference,
+                        category);
+
+                    lastErrorSource = error;
+                    field = BackgroundJobErrors.Format(category, reference);
+
+                    return field;
                 }
             }
-        }
+        } = string.Empty;
+
         public DateTime? NextRetryAt => client?.NextRetryAt?.UtcDateTime;
         public TimeSpan? Staleness => client?.Staleness;
         public DateTime CircuitOpenUntil => circuit.OpenUntil;
@@ -134,7 +140,13 @@ namespace Jube.Svirfd
 
             try
             {
-                client.StateChanged += state => logger.LogInformation("Svirfd: state is now {State}.", state);
+                client.StateChanged += state =>
+                {
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation("Svirfd: state is now {State}.", state);
+                    }
+                };
 
                 await client.StartAsync(token).ConfigureAwait(false);
 
@@ -143,14 +155,18 @@ namespace Jube.Svirfd
                     await client.WaitUntilReadyAsync(token).ConfigureAwait(false);
                 }
 
-                logger.LogInformation(
-                    "Svirfd: started in {Mode} mode, state {State}, sequence {Seq}{Remote}.", client.Mode, client.State,
-                    client.Seq,
-                    client.Mode == SvirfdMode.Remote
-                        ? settings.RemoteEngineLookup
-                            ? " with per-transaction lookups going to the service"
-                            : " with per-transaction lookups off"
-                        : string.Empty);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation(
+                        "Svirfd: started in {Mode} mode, state {State}, sequence {Seq}{Remote}.", client.Mode,
+                        client.State,
+                        client.Seq,
+                        client.Mode == SvirfdMode.Remote
+                            ? settings.RemoteEngineLookup
+                                ? " with per-transaction lookups going to the service"
+                                : " with per-transaction lookups off"
+                            : string.Empty);
+                }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -337,7 +353,8 @@ namespace Jube.Svirfd
                 default:
                     circuit.Open(now, TimeSpan.FromSeconds(5));
 
-                    logger.LogWarning(ex, "Svirfd: the remote lookup of {Address} failed; remote lookups pause for five seconds.",
+                    logger.LogWarning(ex,
+                        "Svirfd: the remote lookup of {Address} failed; remote lookups pause for five seconds.",
                         address);
 
                     break;

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -43,25 +44,30 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("RoleRegistry");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(RoleRegistryService.ListPermissions)
                 .Produces<List<RoleRegistryDto>>()
                 .WithName("RoleRegistryList");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(RoleRegistryService.RequiredPermissions)
                 .Produces<RoleRegistryDto>()
                 .WithName("RoleRegistryGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(RoleRegistryService.RequiredPermissions)
                 .Produces<RoleRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("RoleRegistryCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(RoleRegistryService.RequiredPermissions)
                 .Produces<RoleRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("RoleRegistryUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(RoleRegistryService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("RoleRegistryDelete");

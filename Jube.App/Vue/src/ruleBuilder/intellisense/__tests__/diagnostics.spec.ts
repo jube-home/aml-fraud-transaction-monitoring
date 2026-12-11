@@ -43,7 +43,7 @@ describe('local rule problems', () => {
       'If (Payload.Amount > 1000 AndAlso Payload.Country = "GB") Then\n  Return True\nEnd If',
       'Matched = Payload.AccountId.Contains("x") Or Not Payload.Country = "FR"',
       'Select Case Payload.Country\n  Case "GB"\n    Return True\nEnd Select',
-      'Return Abstraction.Total.Round(2) >= 1e5',
+      'Return Abstraction.Total.Round(2) >= 100000',
       'Return Graph.Customer.Degree > 3',
     ]
 
@@ -122,8 +122,36 @@ describe('local rule problems', () => {
     ])
   })
 
-  it('ignores words inside text, dates and comments', () => {
-    expect(problems('Return Payload.Country = "Foo Payload.Nope" \' Bar Payload.Nope')).toEqual([])
+  it('ignores words inside text and refuses the comment as a whole', () => {
+    expect(problems('Return Payload.Country = "Foo Payload.Nope" \' Bar Payload.Nope')).toEqual([
+      {
+        kind: 'commentNotSupported',
+        line: 0,
+        column: 44,
+        endColumn: 62,
+        name: "' Bar Payload.Nope",
+      },
+    ])
+  })
+
+  it('refuses a date literal and a number written with an exponent', () => {
+    expect(problems('Return Payload.Amount >= 1e5')).toEqual([
+      { kind: 'exponentNotSupported', line: 0, column: 25, endColumn: 28, name: '1e5' },
+    ])
+    expect(problems('Return Payload.Amount >= 1.5E+3')[0]).toMatchObject({
+      kind: 'exponentNotSupported',
+      name: '1.5E+3',
+    })
+    expect(problems('Return Payload.Amount > #2026-01-31#')).toEqual([
+      {
+        kind: 'dateLiteralNotSupported',
+        line: 0,
+        column: 24,
+        endColumn: 36,
+        name: '#2026-01-31#',
+      },
+    ])
+    expect(problems('Return Payload.Amount >= 100000')).toEqual([])
   })
 
   it('accepts a word joined by underscores when every part is allowed', () => {

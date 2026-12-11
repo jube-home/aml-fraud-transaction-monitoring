@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>Ce nom ne peut pas être utilisé comme paramètre dans le SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>Le nom ne peut pas être modifié car la vignette verrouillée « {0} » l'utilise.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>La vignette « {0} » utilise déjà @{1} sans le déclarer ; renommer vers ce nom changerait ce que lit cette vignette.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>Le SQL de la vignette « {0} » n'a pas pu être mis à jour pour le nouveau nom.</value>
+  </data>
 </root>

@@ -107,8 +107,8 @@
         <value>SMS</value>
     </data>
     <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
-        <value>Visningsnamn för taggen. Unikt inom modellen (skiftlägesokänsligt). Slås samman med taggsektionen i arkivets nyttolast för motsvarande EntityAnalysisModelEntityInstanceGuid.</value>
-        <comment>a46002d2</comment>
+        <value>Namn på taggen. Lagras som en token, eftersom motorn använder det som nyckel och regelkod kan hänvisa till det: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Reviewed by compliance lagras som Reviewed_by_compliance. Unikt inom modellen (skiftlägesokänsligt). Slås samman med taggsektionen i arkivets nyttolast för motsvarande EntityAnalysisModelEntityInstanceGuid.</value>
+        <comment>6fcf0519</comment>
     </data>
     <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
         <value>När sant kan taggen tillämpas på en arkivnyttolast.</value>
@@ -151,15 +151,15 @@
         <comment>68166826</comment>
     </data>
     <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
-        <value>t.ex. Granskad av regelefterlevnad</value>
-        <comment>2ebb83c4</comment>
+        <value>t.ex. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
         <value>Namn</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
-        <value>Namnet som regler använder för att läsa entiteten som Graph.{Namn}, till exempel AccountId eller Payee. Endast bokstäver och siffror, börjar med en bokstav; unikt inom modellen.</value>
-        <comment>4a7fc4f0</comment>
+        <value>Namnet som regler använder för att läsa entiteten som Graph.{Namn}, till exempel AccountId eller Payee. Lagras som en token, eftersom det är en nyckel i svarets och arkivets nyttolast och ett ord i regelkod: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Payee Account lagras som Payee_Account. Unikt inom modellen.</value>
+        <comment>ea08f5ca</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
         <value>t.ex. Payee</value>
@@ -189,35 +189,28 @@
         <value>Fält</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
-        <value>Modellens begäranfält, markerat som Arkivnyckel, vars värde identifierar entiteten i grafen, till exempel AccountId eller ToAccountId.</value>
-        <comment>af382e5f</comment>
+        <value>Modellens begärandefält, markerat som arkivnyckel, vars värde identifierar entiteten i grafen, till exempel AccountId eller ToAccountId. Listan anger under vilken nod värdet lagras när grafens kanter lagrar det under ett annat namn.</value>
+        <comment>e7f6f811</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
         <value>Fält</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey" xml:space="preserve">
-        <value>Nodnyckel</value>
-    </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey.description" xml:space="preserve">
-        <value>Grafnodens nyckel som värdet lagras under när den skiljer sig från fältnamnet, som To Node Key i en kantdefinition: värdet i ToAccountId lagras som noden AccountId. Lämna tomt för att använda fältnamnet.</value>
-        <comment>49a08603</comment>
-    </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
-        <value>Motpart</value>
+        <value>Parad med</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
-        <value>Namnet på en annan entitet i modellen som den här paras med för kantfakta (antal, belopp, första förekomst) och brodetektering, till exempel en Payer-entitet med sin Payee. Parningar är explicita och gissas aldrig; lämna tomt om ingen finns.</value>
-        <comment>60120df2</comment>
+        <value>Den andra änden av kanten vars fakta (antal, belopp, först sedd) och brygga efterfrågas: namnet på en annan entitet i modellen, till exempel en Payer parad med sin Payee. Lämna tomt om ingen.</value>
+        <comment>102a96f7</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
-        <value>Motpart</value>
+        <value>Parad med</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
-        <value>Grafregister</value>
+        <value>Graf</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
-        <value>Grafregistret vars kantdefinitioner begränsar kantfakta mot motparten. Lämna tomt för att använda varje aktiv definition som tillhör hyresgästen.</value>
-        <comment>d48d9af2</comment>
+        <value>Grafen vars kanter namnger noden och ger fakta mot den parade entiteten. Lämna tomt för att använda alla aktiva kanter för hyresgästen.</value>
+        <comment>a3a53da6</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
         <value>Svarsnyttolast</value>
@@ -271,14 +264,23 @@
     <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
         <value>Identitet</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.group.Entity" xml:space="preserve">
-        <value>Entitet</value>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>Nod</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>Par</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
         <value>Utdata</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
         <value>Revision</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>Referenser</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>Ombearbetning</value>
     </data>
     <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
         <value>Nätverk</value>
@@ -293,12 +295,19 @@
         <value>Modellfältet som extraktionen läser, valt bland begärans XPath, inbyggda funktioner, abstraktionsregler, abstraktionsberäkningar, TTL-räknare, HTTP-anpassningar och arbetsflödesmodellens aktiveringsregler (modellen representerar själv sin indatanyckel). JSON-sökväg, arkivnyckel och datatyp härleds från det, och extraktionen kan borras ned exakt när fältet är markerat som Arkivnyckel.</value>
         <comment>9af5ba6a</comment>
     </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>Källans medlem</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>Vilket värde i källan som läses: 0 själva värdet; för en aktiveringsregel 1 synlig, 2 tvingad, 3 skugga; för en HTTP-anpassning 4 fel, 5 etikett; för modellen anger 10 och högre ett modellfaktum. Använd ett par av Guid och medlem som returneras av CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
     <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
         <value>Namn</value>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
-        <value>Postens namn som regler använder för att läsa IP-underrättelseposten som Svirfd.{Namn}.{Komponent}, till exempel Svirfd.Customer.Privacy.Vpn. Endast bokstäver och siffror, börjar med en bokstav; unikt inom modellen.</value>
-        <comment>26ee861d</comment>
+        <value>Postens namn som regler använder för att läsa IP-underrättelseposten som Svirfd.{Namn}.{Komponent}, till exempel Svirfd.Customer.Privacy.Vpn. Lagras som en token, eftersom det är en nyckel i svarets och arkivets nyttolast och ett ord i regelkod: varje tecken som inte är en bokstav, en siffra eller _ blir _, så Customer Device lagras som Customer_Device. Unikt inom modellen.</value>
+        <comment>68cce695</comment>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
         <value>t.ex. Customer</value>
@@ -733,9 +742,6 @@
     <data name="ProcessHook.eventKind" xml:space="preserve">
         <value>Händelse</value>
     </data>
-    <data name="ProcessHook.scopeId" xml:space="preserve">
-        <value>Endast för detta arbetsflödes-id (tomt för alla)</value>
-    </data>
     <data name="ProcessHook.mode" xml:space="preserve">
         <value>Gör</value>
     </data>
@@ -755,7 +761,7 @@
         <value>Aktiverad</value>
     </data>
     <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
-        <value>En instans per affärsnyckel</value>
+        <value>En instans per ärende</value>
     </data>
     <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
         <value>Starter per minut</value>
@@ -798,9 +804,6 @@
     </data>
     <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
         <value>Hanteras av en koppling</value>
-    </data>
-    <data name="ProcessHook.column.scopeId" xml:space="preserve">
-        <value>Arbetsflöde</value>
     </data>
     <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
         <value>Startar en process</value>
@@ -951,7 +954,7 @@
         <comment>2b5f270e</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
-        <value>Stabilt namn på kön, bufferten, kön av väntande arbete eller mätaren, till exempel CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses eller ConnectionPool:Busy. En rad skrivs varje minut även om kön är tom.</value>
+        <value>Stabilt namn på kön, bufferten, kön av väntande arbete eller mätaren, till exempel CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses eller ConnectionPool:Busy. En rad skrivs varje minut även om kön är tom.</value>
         <comment>472c40ca</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
@@ -1425,4 +1428,355 @@
     <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
         <value>Misslyckad</value>
     </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>Modell</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>Från</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>Till</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>Belopp</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>Till är samma slags sak som Från</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>Anslut till en nod med ett annat namn</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>Från är samma som</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>Till är samma som</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>Kopplar</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>Modell</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>Från</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>Till</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Modellen vars transaktioner bildar denna kant. Från, Till och Belopp är fält i modellen. Två modeller matar samma nod när deras kanter namnger samma nod.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>När värdet är sant lagras Till-värdet under samma nod som Från, till exempel ett konto som betalar ett konto, så att kedjor hänger ihop. En anropare som varken skickar detta eller Anslut till en nod med ett annat namn får From Node Key och To Node Key lagrade som skickade.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>När värdet är sant kan Från eller Till lagras under en nod som grafen redan har under ett annat namn, för två modeller som namnger samma sak olika.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>Början på det fönster av arkiverade referensdatum som körningen läste. Null när det inte har registrerats. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>Slutet på det fönster av arkiverade referensdatum som körningen läste. Null när det inte har registrerats. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>Tidsstämpel (UTC) vid eller före vilken en Archive-post måste ha skapats för att läsas av körningen. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>Den form av regeln som körningen använde: 1 = Builder, 2 = Coder. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>Den regeltext som körningen testade varje post mot. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>Procentandel (0-100) av posterna i fönstret som drogs innan regeln testades. Tilldelas av servern; en kopia som togs när motorn tog över körningen.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster vars omspelning skilde sig och som skrevs om. Tilldelas av servern.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster vars omspelning var lika med den arkiverade posten. Tilldelas av servern.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster som lämnades oförändrade eftersom omspelningen inte matchade någon Gateway Rule. Tilldelas av servern.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>Antal matchade Archive-poster där en abstraktion behöll sitt arkiverade värde eller beräknades över ofullständig historik. Tilldelas av servern.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>Varför en misslyckad körning misslyckades: 1 = Oväntat fel, 2 = Regeln lästes inte in, 3 = Regeln tom eller otolkad, 4 = Regeln kompilerades inte, 5 = Ingen Match-funktion, 6 = Intervallet inte giltigt. Null om körningen inte misslyckades. Tilldelas av servern.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>Mening för FailureCategoryId på anroparens språk. Null om körningen inte misslyckades. Tilldelas av servern.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>Ärendehändelser</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>Gäller</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>Processbeslut</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>Godkännandeprocesser</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>Process</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>Aktiverad</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>Personer som måste slutföra en uppgift</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>Personer som måste slutföra en uppgift</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>Godkänn och Avvisa fungerar även vid sidan av processen</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>Godkännande</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>BPMN-processen som tar över godkännandet av ändringar i den här modellen. Dess senaste version måste vara godkänd.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>Falskt stänger av godkännandeprocessen utan att ta bort den.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>Hur många olika personer, andra än begäraren, som måste ha slutfört en uppgift innan godkännandesteget agerar, 1 till 10. Diagrammet kan kräva fler, aldrig färre.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>Om de vanliga knapparna Godkänn och Avvisa fortfarande fungerar vid sidan av processen.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>Visningsnamn för frisläppningskroken, som visas för den som frisläpper en väntande betalning.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>t.ex. Frisläppning av direktbetalningar</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>Valfri fritextbeskrivning av vad den här frisläppningskroken är till för, angiven av användaren. Returneras till Ask Jooby-verktyg. Högst 500 tecken.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>När den är aktiv används frisläppningskroken för att frisläppa eller avvisa väntande betalningar i Modellens ärenden. En ändring börjar gälla när den har godkänts.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>När den är låst är frisläppningskroken skrivskyddad och kan varken redigeras eller tas bort.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>Valfritt namn på ett fält i den väntande transaktionens nyttolast som avgör om den här frisläppningskroken hanterar den, till exempel källsystemet. Lämna tomt för en krok som hanterar varje transaktion som ingen mer specifik krok hanterar.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>t.ex. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>Värdet som nyttolastfältet som anges av SourceField måste vara lika med, utan hänsyn till versaler och gemener, för att den här kroken ska hantera transaktionen. Krävs när SourceField anges.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>t.ex. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>URL som anropas för att frisläppa betalningen; endast ett svar med exakt 200 räknas som frisläppt. Schema, värd och port måste skrivas ut bokstavligt. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] och [@Hold.EntryGuid@] tillåts endast i sökvägen och frågan.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>Valfri URL som anropas för att avvisa betalningen, enligt samma regler som ReleaseUrl. När den är tom registreras ett avslag utan att något anropas.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>HTTP-metod som används för anropet: 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>Valfri mall för meddelandetexten vid POST. URL-token samt [@Decision.Action@], [@Decision.Reason@] och [@Decision.User@] får användas och varje värde undantas för JSON. När den är tom skickas en fast JSON-text.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>Valfritt namn på det begäranshuvud som bär autentiseringsuppgiften, till exempel Authorization eller X-Api-Key. Anges tillsammans med CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>Valfritt namn på den miljövariabel som innehåller autentiseringsuppgiften. Det måste börja med JUBE_HOOK_T följt av tenantens nummer och ett understreck. Själva autentiseringsuppgiften lagras aldrig i konfigurationen.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>Skapandetidpunkt som tilldelas av servern. Skrivskyddad.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>Användaren, tilldelad av servern, som skapade den här frisläppningskroken. Skrivskyddad.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>Användaren, tilldelad av servern, som senast uppdaterade den här frisläppningskroken. Skrivskyddad.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>Tidpunkt för den senaste uppdateringen, tilldelad av servern. Skrivskyddad.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>Versionsnummer som tilldelas av servern och ökas vid varje uppdatering. Skrivskyddat.</value>
+        <comment>da32c3e6</comment>
+    </data>
+  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>Tilltro till belägg</value>
+  </data>
+  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>Avdrag för överlapp</value>
+  </data>
+  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>Antagna ärenden</value>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>Antagen bekräftelseandel</value>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>miljöns standardvärde</value>
+    <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>När det är på skickas ett meddelande efter att en betalning som kroken hanterar har frisläppts eller avslagits. Tänk efter innan betalaren informeras: om betalningen spärrats vid misstanke om penningtvätt kan det vara olagligt att berätta, så lämna avstängt eller använd neutral text.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>Meddelandets kanal: 1 e-post, 2 SMS. Krävs när EnableNotification är på.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>Vart meddelandet skickas: e-postadresser eller ett telefonnummer. En token som [@Payload.Email@] måste ge exakt en. Krävs när EnableNotification är på.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>Ämne för mejlet efter en frisläppning.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>Meddelandetext efter frisläppning; lämna tomt för att inte skicka något. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] och [@Decision.Action@] kan användas. Skälet och användaren som beslutade är aldrig tillgängliga.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>Ämne för mejlet efter ett avslag.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>Meddelandetext efter avslag; lämna tomt för att inte skicka något. Samma token som i frisläppningstexten kan användas.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Din betalning har skickats</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>Din betalning [@Payload.PaymentId@] har skickats.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Om din betalning</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>Din betalning [@Payload.PaymentId@] skickades inte. Kontakta oss.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>Enhet för spärrperioden: h timmar, d dagar. Bara för ett intervall som spärrar. Skicka tillsammans med HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>Hur många HoldPeriodInterval-enheter efter spärren som betalningen bör frisläppas eller avslås, högst 365 dagar. Den spärrade betalningen visar förfallotiden och listas först när den passerats; inget frisläpps eller avslås av sig självt. Lämna tomt för ingen förfallotid.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>tomt för ingen förfallotid</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>Roller avgör vilka användare som får skicka transaktioner till modellen och vilkas rapportfrågor ser dess data. De döljer inte modellen i konfigurationen.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>Roller avgör vem som ser och använder detta vid arbete med ett ärende.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>Roller avgör vem som kan öppna detta.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>Övervakningströskel</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>Övervakningströskel</value>
+  </data>
 </root>

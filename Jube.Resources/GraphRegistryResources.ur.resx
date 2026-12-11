@@ -76,4 +76,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
+  </data>
 </root>

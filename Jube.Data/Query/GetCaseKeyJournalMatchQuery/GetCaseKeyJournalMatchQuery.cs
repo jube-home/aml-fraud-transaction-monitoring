@@ -28,7 +28,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
     {
         public async Task<List<GetCaseKeyJournalMatchQueryDto>> ExecuteAsync(int entityAnalysisModelId, string user,
             ArchiveKeyPredicate key, DateTime from, DateTime to, double responseElevation, int activationRuleCount,
-            long beforeId, int pageSize, CancellationToken token = default, Func<List<object>, string> filter = null)
+            long beforeId, int pageSize, Func<List<object>, string> filter = null, CancellationToken token = default)
         {
             var tokens = new List<object> { entityAnalysisModelId, user };
             var sql = "select a.\"Id\", a.\"EntityAnalysisModelInstanceEntryGuid\" " +
@@ -47,11 +47,14 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(record => new GetCaseKeyJournalMatchQueryDto
-            {
-                Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
-                EntityAnalysisModelInstanceEntryGuid = (Guid)record["EntityAnalysisModelInstanceEntryGuid"]
-            }).ToList();
+            return
+            [
+                ..records.Select(record => new GetCaseKeyJournalMatchQueryDto
+                {
+                    Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
+                    EntityAnalysisModelInstanceEntryGuid = (Guid)record["EntityAnalysisModelInstanceEntryGuid"]
+                })
+            ];
         }
 
     }

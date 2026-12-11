@@ -282,9 +282,8 @@ namespace Jube.Test.Service.Query.Graph
             var late = await seed.TransactionAsync(dbContext, now.AddHours(-1), "A2", "B9", 70, null);
             var before = await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late);
             before.Should().Be(0);
-            Jube.Engine.Graph.GraphBuildQueue.Enqueue([late, late]);
             var queued = await new GraphBuildJob(Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? connectionString,
-                TestLog.NoOp, 5000, 50, 365, 1000, false).ApplyQueuedAsync(100);
+                TestLog.NoOp, 5000, 50, 365, 1000, false).ApplyQueuedAsync([late, late]);
             queued.Entries.Should().Be(2);
             queued.Events.Should().Be(1);
             (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should().Be(1);

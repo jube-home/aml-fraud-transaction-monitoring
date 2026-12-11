@@ -13,7 +13,6 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Query.GetEntityVersionHistoryQuery;
 using Jube.Data.Repository;
 using Jube.Resources;
@@ -122,7 +121,7 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
                 return [];
             }
 
-            return (await query.ByParentIdAsync(parentId, token).ConfigureAwait(false)).Select(Redact).ToList()!;
+            return [.. (await query.ByParentIdAsync(parentId, token).ConfigureAwait(false)).Select(v => Redact(v)!)];
         }
 
         public async Task<List<CaseWorkflowChecklistItemVersion>> GetByDateRangeAsync(int parentId, DateTime from, DateTime to,
@@ -135,8 +134,11 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
                 return [];
             }
 
-            return (await query.ByDateRangeAsync(parentId, from, to, token).ConfigureAwait(false)).Select(Redact)
-                .ToList()!;
+            return
+            [
+                .. (await query.ByDateRangeAsync(parentId, from, to, token).ConfigureAwait(false))
+                    .Select(v => Redact(v)!)
+            ];
         }
 
         public async Task<CaseWorkflowChecklistItemVersion?> GetByIdAndDateRangeAsync(int id, DateTime from,
@@ -159,26 +161,6 @@ namespace Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory
             }
 
             return Redact(await query.LatestAsync(parentId, token).ConfigureAwait(false));
-        }
-
-        public async Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
-            CancellationToken token = default)
-        {
-            EnsurePermitted("CaseWorkflowChecklistItemVersionHistory.Compare");
-            var from = await query.ByIdAsync(fromId, token).ConfigureAwait(false);
-            var to = await query.ByIdAsync(toId, token).ConfigureAwait(false);
-
-            if (!await IsOwnedAsync(from, token).ConfigureAwait(false))
-            {
-                from = null;
-            }
-
-            if (!await IsOwnedAsync(to, token).ConfigureAwait(false))
-            {
-                to = null;
-            }
-
-            return VersionDiff.Compare(Redact(from), Redact(to));
         }
 
         private CaseWorkflowChecklistItemVersion? Redact(CaseWorkflowChecklistItemVersion? version)

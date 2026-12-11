@@ -19,7 +19,7 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
-using Jube.Migrations.Branches.CasesPage;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -212,7 +212,7 @@ namespace Jube.Test.Repository
                 Before = "not a guid", After = "also not", CreatedDate = start.AddHours(4), CreatedUser = "x"
             });
 
-            await dbContext.ExecuteAsync(CreateCaseStatusTransitionTable.BackfillSql($"c.\"Id\" = {caseId}"));
+            await dbContext.ExecuteAsync(CaseData.BuildCaseStatusTransitionSql($"c.\"Id\" = {caseId}"));
 
             var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId);
 
@@ -224,7 +224,7 @@ namespace Jube.Test.Repository
             stays[2].ExitedUser.Should().Be("closer");
             stays[1].PreviousCaseWorkflowStatusGuid.Should().Be(a);
 
-            await dbContext.ExecuteAsync(CreateCaseStatusTransitionTable.BackfillSql($"c.\"Id\" = {caseId}"));
+            await dbContext.ExecuteAsync(CaseData.BuildCaseStatusTransitionSql($"c.\"Id\" = {caseId}"));
             (await dbContext.CaseStatusTransition.CountAsync(w => w.CaseId == caseId)).Should().Be(3);
         }
 
@@ -236,7 +236,7 @@ namespace Jube.Test.Repository
             var caseId = await SeedCaseAsync(workflow, status);
             await using var dbContext = fx.GetDbContext();
 
-            await dbContext.ExecuteAsync(CreateCaseStatusTransitionTable.BackfillSql($"c.\"Id\" = {caseId}"));
+            await dbContext.ExecuteAsync(CaseData.BuildCaseStatusTransitionSql($"c.\"Id\" = {caseId}"));
 
             var stay = (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Single();
             stay.CaseWorkflowStatusGuid.Should().Be(status);

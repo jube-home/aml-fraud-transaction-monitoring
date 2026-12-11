@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>بیک ٹیسٹ کی حالت ⁦{0}⁩ ہے اور اس کا کوئی نتیجہ نہیں ہے۔</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>بیک ٹیسٹ کے نتیجے میں اس چارٹ میں دکھانے کے لیے کچھ نہیں ہے۔</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>فوری بیک ٹیسٹ ⁦{0}⁩ سیکنڈ کے بعد رک جاتا ہے؛ حد یا دورانیہ کم کریں، یا اسے پس منظر میں چلنے والے بیک ٹیسٹ کے طور پر جمع کرائیں۔</value>
   </data>

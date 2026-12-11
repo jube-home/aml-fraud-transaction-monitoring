@@ -101,6 +101,7 @@ async function mountList(shown: CasePage, sort: number) {
   const picked = vi.fn()
 
   harness = await mountWith(CasesList, {
+    workflow: 'w1',
     page: shown,
     sort,
     editable: false,

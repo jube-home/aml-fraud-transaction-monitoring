@@ -1,0 +1,2138 @@
+[
+  {
+    "json": {
+      "abstraction": {
+        "ATM": 0.0,
+        "Authenticated": 1.0,
+        "CashTransaction": 0.0,
+        "CountATM1Day": 0.0,
+        "CountInternet1Day": 0.0,
+        "CountOver30EUR1Day": 1.0,
+        "CountSameMerchantUsedBefore1Week": 1.0,
+        "CountTransactionsDeclined1Day": 0.0,
+        "CountTransactionsPINDecline1Day": 0.0,
+        "CountUnsafeTerminals1Day": 1.0,
+        "DifferentCities1Week": 1.0,
+        "DifferentCountryTransactions1Week": 1.0,
+        "HasBeenAbroad": 0.0,
+        "HighRiskCountry": 0.0,
+        "InPerson": 0.0,
+        "IsChip": 0.0,
+        "IsManual": 0.0,
+        "NotResponseCodeEqual0Volume": 0.0,
+        "PatternCountryChanges1Week": 0.0,
+        "PatternFirstFiveDeclines1Week": 0.0,
+        "PatternLargestStepUp1Week": 0.0,
+        "PatternMostRecentThree1Week": 100.0,
+        "PatternPercentile90Amount30Days": 100.0,
+        "PatternShareAbove500Amount1Week": 0.0,
+        "PatternShareOfPositionsDeclined1Day": 0.0,
+        "PatternSumBeforeThisOne1Day": 0.0,
+        "PatternThirdAmount1Day": 0.0,
+        "PatternTransactionsToReach1000": 1.0,
+        "PatternTrimmedMeanAmount30Days": 100.0,
+        "ResponseCodeEqual0Volume": 100.5,
+        "SumATMTransactions1Day": 0.0,
+        "SumTransactions1Day": 1000.0,
+        "TransactionAmt": 100.0
+      },
+      "abstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "activation": {
+        "IncrementTtlCounterAll": {
+          "forced": false,
+          "visible": false
+        },
+        "RapidVelocity": {
+          "forced": false,
+          "visible": true
+        },
+        "ThresholdSanctionsDistance": {
+          "forced": false,
+          "visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "advancedAnalyticsAdaptation": {},
+      "advancedAnalyticsAdaptationDetail": {},
+      "archiveEnqueueDate": "0001-01-01T00:00:00",
+      "createCase": {
+        "caseKey": "AccountId",
+        "caseKeyValue": "golden-account",
+        "caseWorkflowGuid": "*",
+        "caseWorkflowStatusGuid": "*",
+        "entityAnalysisModelActivationRuleGuid": "*",
+        "suspendBypass": false,
+        "suspendBypassDate": "*"
+      },
+      "createdDate": "*",
+      "dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "entityAnalysisModelActivationRuleCount": 3,
+      "entityAnalysisModelGuid": "*",
+      "entityAnalysisModelInstanceEntryGuid": "*",
+      "entityAnalysisModelInstanceGuid": "*",
+      "entityAnalysisModelName": "*",
+      "entityInstanceEntryId": "golden-1",
+      "exhaustiveAdaptation": {
+        "FraudScore": 0.10920667766782208
+      },
+      "exhaustiveAdaptationDetail": {
+        "FraudScore": {
+          "calibration": {
+            "calibrated": true,
+            "method": "Platt",
+            "space": "Probability"
+          },
+          "contribution": {
+            "baseValue": 0.024367328283886377,
+            "exact": true,
+            "items": [
+              {
+                "name": "Abstraction.HighRiskCountry",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.HasBeenAbroad",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CashTransaction",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCountryTransactions1Week",
+                "source": "Abstraction",
+                "weight": 0.05475841540169919
+              },
+              {
+                "name": "Abstraction.CountSameMerchantUsedBefore1Week",
+                "source": "Abstraction",
+                "weight": -0.12702645340155075
+              },
+              {
+                "name": "Abstraction.CountTransactionsDeclined1Day",
+                "source": "Abstraction",
+                "weight": -0.029600336624235862
+              },
+              {
+                "name": "Abstraction.CountUnsafeTerminals1Day",
+                "source": "Abstraction",
+                "weight": -0.003996403974074784
+              },
+              {
+                "name": "Abstraction.TransactionAmt",
+                "source": "Abstraction",
+                "weight": 0.12809037323734762
+              },
+              {
+                "name": "Abstraction.CountInternet1Day",
+                "source": "Abstraction",
+                "weight": -0.024091356997054714
+              },
+              {
+                "name": "Abstraction.IsChip",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CountATM1Day",
+                "source": "Abstraction",
+                "weight": 0.00009612271077480113
+              },
+              {
+                "name": "Abstraction.CountOver30EUR1Day",
+                "source": "Abstraction",
+                "weight": 0.010761379102068517
+              },
+              {
+                "name": "Abstraction.SumATMTransactions1Day",
+                "source": "Abstraction",
+                "weight": -0.028191148064064975
+              },
+              {
+                "name": "Abstraction.CountTransactionsPINDecline1Day",
+                "source": "Abstraction",
+                "weight": -0.002962996648446464
+              },
+              {
+                "name": "Abstraction.ATM",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCities1Week",
+                "source": "Abstraction",
+                "weight": 0.027940638186737844
+              },
+              {
+                "name": "Abstraction.IsManual",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.Authenticated",
+                "source": "Abstraction",
+                "weight": 0.11608021043128502
+              },
+              {
+                "name": "Abstraction.InPerson",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.SumTransactions1Day",
+                "source": "Abstraction",
+                "weight": -0.060872392577484113
+              }
+            ],
+            "method": "LayerwiseRelevance",
+            "space": "Score"
+          },
+          "model": {
+            "family": "NeuralNetwork",
+            "featureCount": 20,
+            "hiddenLayers": 1,
+            "name": "FraudScore",
+            "processingElements": 36
+          },
+          "protocolVersion": "1.1",
+          "value": 0.10920667766782208
+        }
+      },
+      "httpAdaptation": {},
+      "implicitAsyncTimedOut": false,
+      "invokeTaskPerformance": "*",
+      "isSampled": true,
+      "matchedGatewayRule": true,
+      "payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 100.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-1"
+      },
+      "prevailingEntityAnalysisModelActivationRuleId": "*",
+      "r": 0.0,
+      "referenceDate": "2018-08-19T21:41:37.247Z",
+      "responseElevation": {
+        "backColor": "#f5f2cb",
+        "content": "*",
+        "createdDate": "*",
+        "foreColor": "#fb0707",
+        "name": "Level 2",
+        "redirect": "https://www.jube.io",
+        "value": 2.0
+      },
+      "responseElevationLimit": 10.0,
+      "responseElevationOutcomeId": 0,
+      "responseTimePipeline": "*",
+      "sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "sanctionMatch": {
+        "FuzzyMatchDistance2JoinedName": [
+          {
+            "distance": 0,
+            "id": 1,
+            "reference": "Testing",
+            "source": 1,
+            "value": "robert mugabe"
+          }
+        ]
+      },
+      "shadowActivation": {
+        "RapidVelocityTightenedShadow": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "svirfd": {},
+      "tag": [],
+      "thresholdBreach": {
+        "FraudScore": false
+      },
+      "ttlCounter": {
+        "TtlCounterAll": 1.0
+      }
+    },
+    "entryKeyValue": "golden-1",
+    "responseElevation": 2.0,
+    "activationRuleCount": 3,
+    "responseElevationOutcomeId": 0,
+    "version": 1,
+    "referenceDate": "2018-08-19T21:41:37.247000",
+    "keys": [
+      "1|AccountId|golden-account",
+      "1|AmountEUR|100",
+      "1|BillingCountry|DE",
+      "1|ChannelId|1",
+      "1|CreditCardHash|0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+      "1|Email|please@hash.me",
+      "1|FingerprintHash|jhjkhjkhsjh2hjhjkhj2k",
+      "1|MAC|94:23:44f:2:d3",
+      "1|ToAccountId|MTN"
+    ],
+    "response": {
+      "Abstraction": {
+        "NotResponseCodeEqual0Volume": 0.0,
+        "ResponseCodeEqual0Volume": 100.5
+      },
+      "AbstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "Activation": {
+        "ThresholdSanctionsDistance": {
+          "Forced": false,
+          "Visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "Forced": false,
+          "Visible": true
+        }
+      },
+      "CreateCase": {
+        "CaseKey": "AccountId",
+        "CaseKeyValue": "golden-account",
+        "CaseWorkflowGuid": "*",
+        "CaseWorkflowStatusGuid": "*",
+        "EntityAnalysisModelActivationRuleGuid": "*",
+        "SuspendBypass": false,
+        "SuspendBypassDate": "*"
+      },
+      "CreatedDate": "*",
+      "Dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "EntityAnalysisModelInstanceEntryGuid": "*",
+      "EntityInstanceEntryId": "golden-1",
+      "ExhaustiveAdaptation": {
+        "FraudScore": 0.10920667766782208
+      },
+      "Graph": {
+        "AccountId": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "golden-account"
+        },
+        "Card": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "0xDA39A3EE5E6B4B0JJJ1890AFD80709"
+        },
+        "Device": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "jhjkhjkhsjh2hjhjkhj2k"
+        },
+        "Email": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "please@hash.me"
+        },
+        "Network": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "94:23:44f:2:d3"
+        },
+        "Payee": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "MTN"
+        }
+      },
+      "ImplicitAsyncTimedOut": false,
+      "Payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 100.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-1"
+      },
+      "ReferenceDate": "2018-08-19T21:41:37.247Z",
+      "ResponseElevation": {
+        "BackColor": "#f5f2cb",
+        "Content": "*",
+        "CreatedDate": "*",
+        "ForeColor": "#fb0707",
+        "Name": "Level 2",
+        "Redirect": "https://www.jube.io",
+        "Value": 2.0
+      },
+      "Sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "Svirfd": {
+        "IP": null
+      },
+      "ThresholdBreach": {
+        "FraudScore": false
+      },
+      "TtlCounter": {
+        "TtlCounterAll": 1.0
+      },
+      "invokeTaskPerformance": "*",
+      "responseTimePipeline": "*"
+    }
+  },
+  {
+    "json": {
+      "abstraction": {
+        "ATM": 0.0,
+        "Authenticated": 1.0,
+        "CashTransaction": 0.0,
+        "CountATM1Day": 0.0,
+        "CountInternet1Day": 0.0,
+        "CountOver30EUR1Day": 2.0,
+        "CountSameMerchantUsedBefore1Week": 2.0,
+        "CountTransactionsDeclined1Day": 0.0,
+        "CountTransactionsPINDecline1Day": 0.0,
+        "CountUnsafeTerminals1Day": 2.0,
+        "DifferentCities1Week": 1.0,
+        "DifferentCountryTransactions1Week": 1.0,
+        "HasBeenAbroad": 0.0,
+        "HighRiskCountry": 0.0,
+        "InPerson": 0.0,
+        "IsChip": 0.0,
+        "IsManual": 0.0,
+        "NotResponseCodeEqual0Volume": 0.0,
+        "PatternCountryChanges1Week": 0.0,
+        "PatternFirstFiveDeclines1Week": 0.0,
+        "PatternLargestStepUp1Week": 0.0,
+        "PatternMostRecentThree1Week": 200.0,
+        "PatternPercentile90Amount30Days": 100.0,
+        "PatternShareAbove500Amount1Week": 0.0,
+        "PatternShareOfPositionsDeclined1Day": 0.0,
+        "PatternSumBeforeThisOne1Day": 100.0,
+        "PatternThirdAmount1Day": 0.0,
+        "PatternTransactionsToReach1000": 2.0,
+        "PatternTrimmedMeanAmount30Days": 100.0,
+        "ResponseCodeEqual0Volume": 301.0,
+        "SumATMTransactions1Day": 0.0,
+        "SumTransactions1Day": 2000.0,
+        "TransactionAmt": 100.0
+      },
+      "abstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "activation": {
+        "IncrementTtlCounterAll": {
+          "forced": false,
+          "visible": false
+        },
+        "RapidVelocity": {
+          "forced": false,
+          "visible": true
+        },
+        "ThresholdSanctionsDistance": {
+          "forced": false,
+          "visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "advancedAnalyticsAdaptation": {},
+      "advancedAnalyticsAdaptationDetail": {},
+      "archiveEnqueueDate": "0001-01-01T00:00:00",
+      "createCase": {
+        "caseKey": "AccountId",
+        "caseKeyValue": "golden-account",
+        "caseWorkflowGuid": "*",
+        "caseWorkflowStatusGuid": "*",
+        "entityAnalysisModelActivationRuleGuid": "*",
+        "suspendBypass": false,
+        "suspendBypassDate": "*"
+      },
+      "createdDate": "*",
+      "dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "entityAnalysisModelActivationRuleCount": 3,
+      "entityAnalysisModelGuid": "*",
+      "entityAnalysisModelInstanceEntryGuid": "*",
+      "entityAnalysisModelInstanceGuid": "*",
+      "entityAnalysisModelName": "*",
+      "entityInstanceEntryId": "golden-2",
+      "exhaustiveAdaptation": {
+        "FraudScore": 0.09431936759114494
+      },
+      "exhaustiveAdaptationDetail": {
+        "FraudScore": {
+          "calibration": {
+            "calibrated": true,
+            "method": "Platt",
+            "space": "Probability"
+          },
+          "contribution": {
+            "baseValue": -0.006899251308301388,
+            "exact": true,
+            "items": [
+              {
+                "name": "Abstraction.HighRiskCountry",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.HasBeenAbroad",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CashTransaction",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCountryTransactions1Week",
+                "source": "Abstraction",
+                "weight": 0.07927572147138327
+              },
+              {
+                "name": "Abstraction.CountSameMerchantUsedBefore1Week",
+                "source": "Abstraction",
+                "weight": -0.038448845469344746
+              },
+              {
+                "name": "Abstraction.CountTransactionsDeclined1Day",
+                "source": "Abstraction",
+                "weight": -0.1529160476149939
+              },
+              {
+                "name": "Abstraction.CountUnsafeTerminals1Day",
+                "source": "Abstraction",
+                "weight": 0.048694861637922145
+              },
+              {
+                "name": "Abstraction.TransactionAmt",
+                "source": "Abstraction",
+                "weight": 0.15185913444213225
+              },
+              {
+                "name": "Abstraction.CountInternet1Day",
+                "source": "Abstraction",
+                "weight": 0.0055514492646510614
+              },
+              {
+                "name": "Abstraction.IsChip",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CountATM1Day",
+                "source": "Abstraction",
+                "weight": -0.2649568020899574
+              },
+              {
+                "name": "Abstraction.CountOver30EUR1Day",
+                "source": "Abstraction",
+                "weight": -0.38997988105646386
+              },
+              {
+                "name": "Abstraction.SumATMTransactions1Day",
+                "source": "Abstraction",
+                "weight": 0.3010426564567724
+              },
+              {
+                "name": "Abstraction.CountTransactionsPINDecline1Day",
+                "source": "Abstraction",
+                "weight": 0.016776381316867636
+              },
+              {
+                "name": "Abstraction.ATM",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCities1Week",
+                "source": "Abstraction",
+                "weight": -0.05013287571161566
+              },
+              {
+                "name": "Abstraction.IsManual",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.Authenticated",
+                "source": "Abstraction",
+                "weight": 0.13603628768617465
+              },
+              {
+                "name": "Abstraction.InPerson",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.SumTransactions1Day",
+                "source": "Abstraction",
+                "weight": 0.2415753408665589
+              }
+            ],
+            "method": "LayerwiseRelevance",
+            "space": "Score"
+          },
+          "model": {
+            "family": "NeuralNetwork",
+            "featureCount": 20,
+            "hiddenLayers": 1,
+            "name": "FraudScore",
+            "processingElements": 36
+          },
+          "protocolVersion": "1.1",
+          "value": 0.09431936759114494
+        }
+      },
+      "httpAdaptation": {},
+      "implicitAsyncTimedOut": false,
+      "invokeTaskPerformance": "*",
+      "isSampled": true,
+      "matchedGatewayRule": true,
+      "payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 200.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-2"
+      },
+      "prevailingEntityAnalysisModelActivationRuleId": "*",
+      "r": 0.0,
+      "referenceDate": "2018-08-19T21:41:37.247Z",
+      "responseElevation": {
+        "backColor": "#f5f2cb",
+        "content": "*",
+        "createdDate": "*",
+        "foreColor": "#fb0707",
+        "name": "Level 2",
+        "redirect": "https://www.jube.io",
+        "value": 2.0
+      },
+      "responseElevationLimit": 10.0,
+      "responseElevationOutcomeId": 0,
+      "responseTimePipeline": "*",
+      "sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "sanctionMatch": {
+        "FuzzyMatchDistance2JoinedName": [
+          {
+            "distance": 0,
+            "id": 1,
+            "reference": "Testing",
+            "source": 1,
+            "value": "robert mugabe"
+          }
+        ]
+      },
+      "shadowActivation": {
+        "RapidVelocityTightenedShadow": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "svirfd": {},
+      "tag": [],
+      "thresholdBreach": {
+        "FraudScore": false
+      },
+      "ttlCounter": {
+        "TtlCounterAll": 2.0
+      }
+    },
+    "entryKeyValue": "golden-2",
+    "responseElevation": 2.0,
+    "activationRuleCount": 3,
+    "responseElevationOutcomeId": 0,
+    "version": 1,
+    "referenceDate": "2018-08-19T21:41:37.247000",
+    "keys": [
+      "1|AccountId|golden-account",
+      "1|AmountEUR|100",
+      "1|BillingCountry|DE",
+      "1|ChannelId|1",
+      "1|CreditCardHash|0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+      "1|Email|please@hash.me",
+      "1|FingerprintHash|jhjkhjkhsjh2hjhjkhj2k",
+      "1|MAC|94:23:44f:2:d3",
+      "1|ToAccountId|MTN"
+    ],
+    "response": {
+      "Abstraction": {
+        "NotResponseCodeEqual0Volume": 0.0,
+        "ResponseCodeEqual0Volume": 301.0
+      },
+      "AbstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "Activation": {
+        "ThresholdSanctionsDistance": {
+          "Forced": false,
+          "Visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "Forced": false,
+          "Visible": true
+        }
+      },
+      "CreateCase": {
+        "CaseKey": "AccountId",
+        "CaseKeyValue": "golden-account",
+        "CaseWorkflowGuid": "*",
+        "CaseWorkflowStatusGuid": "*",
+        "EntityAnalysisModelActivationRuleGuid": "*",
+        "SuspendBypass": false,
+        "SuspendBypassDate": "*"
+      },
+      "CreatedDate": "*",
+      "Dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "EntityAnalysisModelInstanceEntryGuid": "*",
+      "EntityInstanceEntryId": "golden-2",
+      "ExhaustiveAdaptation": {
+        "FraudScore": 0.09431936759114494
+      },
+      "Graph": {
+        "AccountId": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "golden-account"
+        },
+        "Card": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "0xDA39A3EE5E6B4B0JJJ1890AFD80709"
+        },
+        "Device": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "jhjkhjkhsjh2hjhjkhj2k"
+        },
+        "Email": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "please@hash.me"
+        },
+        "Network": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "94:23:44f:2:d3"
+        },
+        "Payee": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "MTN"
+        }
+      },
+      "ImplicitAsyncTimedOut": false,
+      "Payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 200.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-2"
+      },
+      "ReferenceDate": "2018-08-19T21:41:37.247Z",
+      "ResponseElevation": {
+        "BackColor": "#f5f2cb",
+        "Content": "*",
+        "CreatedDate": "*",
+        "ForeColor": "#fb0707",
+        "Name": "Level 2",
+        "Redirect": "https://www.jube.io",
+        "Value": 2.0
+      },
+      "Sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "Svirfd": {
+        "IP": null
+      },
+      "ThresholdBreach": {
+        "FraudScore": false
+      },
+      "TtlCounter": {
+        "TtlCounterAll": 2.0
+      },
+      "invokeTaskPerformance": "*",
+      "responseTimePipeline": "*"
+    }
+  },
+  {
+    "json": {
+      "abstraction": {
+        "ATM": 0.0,
+        "Authenticated": 1.0,
+        "CashTransaction": 0.0,
+        "CountATM1Day": 0.0,
+        "CountInternet1Day": 0.0,
+        "CountOver30EUR1Day": 3.0,
+        "CountSameMerchantUsedBefore1Week": 3.0,
+        "CountTransactionsDeclined1Day": 0.0,
+        "CountTransactionsPINDecline1Day": 0.0,
+        "CountUnsafeTerminals1Day": 3.0,
+        "DifferentCities1Week": 1.0,
+        "DifferentCountryTransactions1Week": 1.0,
+        "HasBeenAbroad": 0.0,
+        "HighRiskCountry": 0.0,
+        "InPerson": 0.0,
+        "IsChip": 0.0,
+        "IsManual": 0.0,
+        "NotResponseCodeEqual0Volume": 0.0,
+        "PatternCountryChanges1Week": 0.0,
+        "PatternFirstFiveDeclines1Week": 0.0,
+        "PatternLargestStepUp1Week": 0.0,
+        "PatternMostRecentThree1Week": 300.0,
+        "PatternPercentile90Amount30Days": 100.0,
+        "PatternShareAbove500Amount1Week": 0.0,
+        "PatternShareOfPositionsDeclined1Day": 0.0,
+        "PatternSumBeforeThisOne1Day": 200.0,
+        "PatternThirdAmount1Day": 100.0,
+        "PatternTransactionsToReach1000": 3.0,
+        "PatternTrimmedMeanAmount30Days": 100.0,
+        "ResponseCodeEqual0Volume": 601.5,
+        "SumATMTransactions1Day": 0.0,
+        "SumTransactions1Day": 3000.0,
+        "TransactionAmt": 100.0
+      },
+      "abstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "activation": {
+        "IncrementTtlCounterAll": {
+          "forced": false,
+          "visible": false
+        },
+        "RapidVelocity": {
+          "forced": false,
+          "visible": true
+        },
+        "ThresholdSanctionsDistance": {
+          "forced": false,
+          "visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "advancedAnalyticsAdaptation": {},
+      "advancedAnalyticsAdaptationDetail": {},
+      "archiveEnqueueDate": "0001-01-01T00:00:00",
+      "createCase": {
+        "caseKey": "AccountId",
+        "caseKeyValue": "golden-account",
+        "caseWorkflowGuid": "*",
+        "caseWorkflowStatusGuid": "*",
+        "entityAnalysisModelActivationRuleGuid": "*",
+        "suspendBypass": false,
+        "suspendBypassDate": "*"
+      },
+      "createdDate": "*",
+      "dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "entityAnalysisModelActivationRuleCount": 3,
+      "entityAnalysisModelGuid": "*",
+      "entityAnalysisModelInstanceEntryGuid": "*",
+      "entityAnalysisModelInstanceGuid": "*",
+      "entityAnalysisModelName": "*",
+      "entityInstanceEntryId": "golden-3",
+      "exhaustiveAdaptation": {
+        "FraudScore": 0.097239483858954
+      },
+      "exhaustiveAdaptationDetail": {
+        "FraudScore": {
+          "calibration": {
+            "calibrated": true,
+            "method": "Platt",
+            "space": "Probability"
+          },
+          "contribution": {
+            "baseValue": 0.2373289750457453,
+            "exact": true,
+            "items": [
+              {
+                "name": "Abstraction.HighRiskCountry",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.HasBeenAbroad",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CashTransaction",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCountryTransactions1Week",
+                "source": "Abstraction",
+                "weight": 0.020456194856338906
+              },
+              {
+                "name": "Abstraction.CountSameMerchantUsedBefore1Week",
+                "source": "Abstraction",
+                "weight": -0.08500180441449408
+              },
+              {
+                "name": "Abstraction.CountTransactionsDeclined1Day",
+                "source": "Abstraction",
+                "weight": -0.22773631502061914
+              },
+              {
+                "name": "Abstraction.CountUnsafeTerminals1Day",
+                "source": "Abstraction",
+                "weight": 0.25569974313744276
+              },
+              {
+                "name": "Abstraction.TransactionAmt",
+                "source": "Abstraction",
+                "weight": 0.23876649000508243
+              },
+              {
+                "name": "Abstraction.CountInternet1Day",
+                "source": "Abstraction",
+                "weight": -0.22928711639400193
+              },
+              {
+                "name": "Abstraction.IsChip",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.CountATM1Day",
+                "source": "Abstraction",
+                "weight": 0.5322302956764426
+              },
+              {
+                "name": "Abstraction.CountOver30EUR1Day",
+                "source": "Abstraction",
+                "weight": -0.39360477203347766
+              },
+              {
+                "name": "Abstraction.SumATMTransactions1Day",
+                "source": "Abstraction",
+                "weight": -0.5366044189204041
+              },
+              {
+                "name": "Abstraction.CountTransactionsPINDecline1Day",
+                "source": "Abstraction",
+                "weight": 0.04102704735546128
+              },
+              {
+                "name": "Abstraction.ATM",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.DifferentCities1Week",
+                "source": "Abstraction",
+                "weight": 0.23978034578634996
+              },
+              {
+                "name": "Abstraction.IsManual",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.Authenticated",
+                "source": "Abstraction",
+                "weight": 0.4843533244207056
+              },
+              {
+                "name": "Abstraction.InPerson",
+                "source": "Abstraction",
+                "weight": 0.0
+              },
+              {
+                "name": "Abstraction.SumTransactions1Day",
+                "source": "Abstraction",
+                "weight": -0.49838450659790956
+              }
+            ],
+            "method": "LayerwiseRelevance",
+            "space": "Score"
+          },
+          "model": {
+            "family": "NeuralNetwork",
+            "featureCount": 20,
+            "hiddenLayers": 1,
+            "name": "FraudScore",
+            "processingElements": 36
+          },
+          "protocolVersion": "1.1",
+          "value": 0.097239483858954
+        }
+      },
+      "httpAdaptation": {},
+      "implicitAsyncTimedOut": false,
+      "invokeTaskPerformance": "*",
+      "isSampled": true,
+      "matchedGatewayRule": true,
+      "payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 300.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-3"
+      },
+      "prevailingEntityAnalysisModelActivationRuleId": "*",
+      "r": 0.0,
+      "referenceDate": "2018-08-19T21:41:37.247Z",
+      "responseElevation": {
+        "backColor": "#f5f2cb",
+        "content": "*",
+        "createdDate": "*",
+        "foreColor": "#fb0707",
+        "name": "Level 2",
+        "redirect": "https://www.jube.io",
+        "value": 2.0
+      },
+      "responseElevationLimit": 10.0,
+      "responseElevationOutcomeId": 0,
+      "responseTimePipeline": "*",
+      "sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "sanctionMatch": {
+        "FuzzyMatchDistance2JoinedName": [
+          {
+            "distance": 0,
+            "id": 1,
+            "reference": "Testing",
+            "source": 1,
+            "value": "robert mugabe"
+          }
+        ]
+      },
+      "shadowActivation": {
+        "RapidVelocityTightenedShadow": {
+          "forced": false,
+          "visible": true
+        }
+      },
+      "svirfd": {},
+      "tag": [],
+      "thresholdBreach": {
+        "FraudScore": false
+      },
+      "ttlCounter": {
+        "TtlCounterAll": 3.0
+      }
+    },
+    "entryKeyValue": "golden-3",
+    "responseElevation": 2.0,
+    "activationRuleCount": 3,
+    "responseElevationOutcomeId": 0,
+    "version": 1,
+    "referenceDate": "2018-08-19T21:41:37.247000",
+    "keys": [
+      "1|AccountId|golden-account",
+      "1|AmountEUR|100",
+      "1|BillingCountry|DE",
+      "1|ChannelId|1",
+      "1|CreditCardHash|0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+      "1|Email|please@hash.me",
+      "1|FingerprintHash|jhjkhjkhsjh2hjhjkhj2k",
+      "1|MAC|94:23:44f:2:d3",
+      "1|ToAccountId|MTN"
+    ],
+    "response": {
+      "Abstraction": {
+        "NotResponseCodeEqual0Volume": 0.0,
+        "ResponseCodeEqual0Volume": 601.5
+      },
+      "AbstractionCalculation": {
+        "ResponseCodeVolumeRatio": 0.0
+      },
+      "Activation": {
+        "ThresholdSanctionsDistance": {
+          "Forced": false,
+          "Visible": true
+        },
+        "VolumeThresholdByAccountId": {
+          "Forced": false,
+          "Visible": true
+        }
+      },
+      "CreateCase": {
+        "CaseKey": "AccountId",
+        "CaseKeyValue": "golden-account",
+        "CaseWorkflowGuid": "*",
+        "CaseWorkflowStatusGuid": "*",
+        "EntityAnalysisModelActivationRuleGuid": "*",
+        "SuspendBypass": false,
+        "SuspendBypassDate": "*"
+      },
+      "CreatedDate": "*",
+      "Dictionary": {
+        "VolumeThresholdByAccountId": 0.0
+      },
+      "EntityAnalysisModelInstanceEntryGuid": "*",
+      "EntityInstanceEntryId": "golden-3",
+      "ExhaustiveAdaptation": {
+        "FraudScore": 0.097239483858954
+      },
+      "Graph": {
+        "AccountId": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "golden-account"
+        },
+        "Card": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "0xDA39A3EE5E6B4B0JJJ1890AFD80709"
+        },
+        "Device": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "jhjkhjkhsjh2hjhjkhj2k"
+        },
+        "Email": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "please@hash.me"
+        },
+        "Network": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "94:23:44f:2:d3"
+        },
+        "Payee": {
+          "authorityScore": 0.0,
+          "bridgesCommunities": false,
+          "bridgesToTagged": false,
+          "clusteringCoefficient": 0.0,
+          "communityConfirmedRate": 0.0,
+          "communityId": 0,
+          "communityRateRatio": 0.0,
+          "communitySize": 0,
+          "confirmedWithin1": 0,
+          "confirmedWithin2": 0,
+          "confirmedWithin3": 0,
+          "coreNumber": 0,
+          "degree": 0,
+          "degreeIdentity": 0,
+          "degreeMoney": 0,
+          "distanceToConfirmed": 5,
+          "distanceToNotConfirmed": 5,
+          "edge": {
+            "amountSum": 0.0,
+            "count": 0,
+            "exists": false,
+            "firstSeenDays": 0.0,
+            "kind": "",
+            "lastSeenDays": 0.0
+          },
+          "hub": false,
+          "hubNeighbourCount": 0,
+          "hubScore": 0.0,
+          "known": false,
+          "nearestTag": "",
+          "nearestTagDistance": 5,
+          "pageRank": 0.0,
+          "patterns": [],
+          "propagationScore": 0.0,
+          "relaxedDistanceToConfirmed": 5,
+          "tags": {},
+          "value": "MTN"
+        }
+      },
+      "ImplicitAsyncTimedOut": false,
+      "Payload": {
+        "APMAccountId": "",
+        "AccountCurrency": "566",
+        "AccountId": "golden-account",
+        "AccountLatitude": 5.3536,
+        "AccountLongitude": 36.1408,
+        "AcquirerBankName": "Caixa",
+        "ActionDate": "2019-04-17T01:18:15.0000000Z",
+        "AmountEUR": 100.0,
+        "AmountEURRate": 1.0,
+        "AmountGBP": 86.5866,
+        "AmountGBPRate": 0.8658658602,
+        "AmountUSD": 113.055,
+        "AmountUSDRate": 1.1305502954,
+        "AppVersionCode": "12.34",
+        "BankId": "57",
+        "BillingAddress": "Address Line 1",
+        "BillingCity": "Address Line 2",
+        "BillingCountry": "DE",
+        "BillingFirstName": "Robert",
+        "BillingLastName": "Mugabe",
+        "BillingPhone": "1234567890",
+        "BillingState": "",
+        "BillingZip": "123456",
+        "Brand": "ZTE",
+        "BusinessModel": "Sports betting",
+        "ChannelId": "1",
+        "CreditCardHash": "0xDA39A3EE5E6B4B0JJJ1890AFD80709",
+        "Currency": "826",
+        "CurrencyAmount": 300.5,
+        "DebuggerAttached": true,
+        "DeviceId": "OlaRoseGoldPhone6",
+        "Email": "please@hash.me",
+        "FingerprintHash": "jhjkhjkhsjh2hjhjkhj2k",
+        "IP": "8.8.8.8",
+        "Is3D": false,
+        "IsAPM": true,
+        "IsCascaded": false,
+        "IsCredited": false,
+        "IsCurrencyConverted": false,
+        "IsModification": false,
+        "IsModified": false,
+        "IsRebill": false,
+        "Jailbreak": true,
+        "JoinedName": "Robert Mugabe",
+        "MAC": "94:23:44f:2:d3",
+        "Model": "Barby",
+        "OS": "Lollypop",
+        "OTP": "*",
+        "OrderId": "10607324128",
+        "OriginalAmount": 100.0,
+        "OriginalCurrency": "EUR",
+        "Resolution": "720*1280",
+        "ResponseCode": "0",
+        "ServiceCode": "DID",
+        "SettlementAmount": 100000.0,
+        "SimulatorAttached": true,
+        "Storage": true,
+        "System": "Android",
+        "ToAccountExternalRef": "ChurchmanR",
+        "ToAccountId": "MTN",
+        "TransactionExternalResponseId": "0",
+        "TransactionResultId": "1006",
+        "TransactionTypeId": false,
+        "TwoFAResponseId": "1",
+        "TwoFATypeId": "SMS",
+        "TxnDateTime": "2018-08-19T21:41:37.2470000Z",
+        "TxnId": "golden-3"
+      },
+      "ReferenceDate": "2018-08-19T21:41:37.247Z",
+      "ResponseElevation": {
+        "BackColor": "#f5f2cb",
+        "Content": "*",
+        "CreatedDate": "*",
+        "ForeColor": "#fb0707",
+        "Name": "Level 2",
+        "Redirect": "https://www.jube.io",
+        "Value": 2.0
+      },
+      "Sanction": {
+        "FuzzyMatchDistance2JoinedName": 0.0
+      },
+      "Svirfd": {
+        "IP": null
+      },
+      "ThresholdBreach": {
+        "FraudScore": false
+      },
+      "TtlCounter": {
+        "TtlCounterAll": 3.0
+      },
+      "invokeTaskPerformance": "*",
+      "responseTimePipeline": "*"
+    }
+  }
+]

@@ -69,4 +69,13 @@
     <data name="FailingStepsInvalid" xml:space="preserve">
     <value>Too many failing steps, or a step name is too long.</value>
   </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>The version was not found.</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>Only a process can be run, not a decision table.</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>The stored document does not match the hash recorded when it was saved, so it was not run.</value>
+  </data>
 </root>

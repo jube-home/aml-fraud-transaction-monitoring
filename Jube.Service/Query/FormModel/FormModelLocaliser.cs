@@ -94,6 +94,16 @@ namespace Jube.Service.Query.FormModel
                 })
             ];
 
+            if (model.Roles != null)
+            {
+                copy.Roles = new FormRolesDto
+                {
+                    Endpoint = model.Roles.Endpoint,
+                    ParentKey = model.Roles.ParentKey,
+                    Hint = Pick(strings, FormModelKeys.RolesHint(area), model.Roles.Hint)
+                };
+            }
+
             return copy;
         }
 

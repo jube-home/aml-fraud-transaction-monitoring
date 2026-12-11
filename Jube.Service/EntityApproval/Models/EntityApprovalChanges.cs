@@ -25,6 +25,7 @@ namespace Jube.Service.EntityApproval.Models
 
     [MessagePackObject]
     public sealed record EntityApprovalChanges(
-        [property: Key(0)] bool HasEarlierVersion,
-        [property: Key(1)] IReadOnlyList<VersionFieldChange> Changes);
+        [property: Key(0)] string Outcome,
+        [property: Key(1)] int? Against,
+        [property: Key(2)] IReadOnlyList<VersionFieldChange> Changes);
 }

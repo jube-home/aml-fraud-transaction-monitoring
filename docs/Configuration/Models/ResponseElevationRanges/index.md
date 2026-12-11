@@ -30,15 +30,15 @@ The list of ranges differs from that of other child objects in the columns it sh
      route=/models
      steps=open-default-model, open-hub:Response Elevation Ranges, open-first-row
      frame=record
-     state=a Response Elevation Range of the default model opened, approved and active, showing the Identity, Range, Outcome and Response groups, with Hold switched on and the colours set
+     state=a Response Elevation Range of the default model opened, approved and active, showing the Identity, Range, Outcome and Response groups, with Hold chosen as the outcome and the colours set
      conveys=a range is a named band of integer levels with an outcome and the presentation sent with the response
-     alt=A Response Elevation Range opened beneath its model, showing its name, the minimum and maximum levels, the Decline and Hold switches, and the content, redirect and colours returned in the response{% endcomment %}
+     alt=A Response Elevation Range opened beneath its model, showing its name, the minimum and maximum levels, the Outcome choice, and the content, redirect and colours returned in the response{% endcomment %}
 
-![A Response Elevation Range opened beneath its model, showing its name, the minimum and maximum levels, the Decline and Hold switches, and the content, redirect and colours returned in the response](models-response-elevation-ranges-record.png)
+![A Response Elevation Range opened beneath its model, showing its name, the minimum and maximum levels, the Outcome choice, and the content, redirect and colours returned in the response](models-response-elevation-ranges-record.png)
 
 ## Fields
 
-The form is arranged in the groups Identity, Range, Outcome and Response, followed by the groups Http endpoint and Notification, which start collapsed:
+The form is arranged in the groups Identity, Range, Outcome and Response, followed by the groups Http endpoint and Notification. The Outcome group is a single choice of None, Decline or Hold, which is stored as the Decline and Hold values below, so that both can never be chosen:
 
 | Value                           | Description                                                                                                                                                                                                                                                                                                                                                                             | Example                                  |
 |---------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------|
@@ -50,6 +50,7 @@ The form is arranged in the groups Identity, Range, Outcome and Response, follow
 | Maximum                         | The highest integer level in the range, inclusive. Not below Minimum. Set equal to Minimum for a single level.                                                                                                                                                                                                                                                                          | 7                                        |
 | Decline                         | The outcome of reaching this range is a decline.                                                                                                                                                                                                                                                                                                                                        | False                                    |
 | Hold                            | The outcome of reaching this range is that the payment is held for review. A decline never holds, so Decline and Hold cannot both be on.                                                                                                                                                                                                                                                | True                                     |
+| Hold period (unit and value)    | Optional, only for a Hold: a number of hours or days, up to 365 days, after the hold by which the payment should be released or refused. Empty value for no due time. These are clock hours, not business days. | Hours, 96 |
 | Content                         | Free text sent with the response when the range is reached, for example the message to be shown to the customer.                                                                                                                                                                                                                                                                        | This transaction needs verification.     |
 | Redirect                        | A URL to redirect the user or advertising exchange to when the range is reached.                                                                                                                                                                                                                                                                                                         | https://example.com/verify               |
 | Fore color                      | The fore colour sent to the Activation Watcher and in the response when the range is reached, as a six digit hex value.                                                                                                                                                                                                                                                                  | `#A1B2C3`                                |
@@ -71,11 +72,11 @@ The server makes these labels from the names of the properties, which is why the
      route=/models
      steps=open-default-model, open-hub:Response Elevation Ranges, open-first-row, scroll-to:Outcome
      frame=record
-     state=a Response Elevation Range of the default model scrolled to the Outcome group of its form, showing the Decline and Hold switches, with the Response group and its Content beneath, followed by the groups for the HTTP endpoint and the notification
+     state=a Response Elevation Range of the default model scrolled to the Outcome group of its form, showing the Outcome choice of None, Decline or Hold, with the Response group and its Content beneath, followed by the groups for the HTTP endpoint and the notification
      conveys=below its name and bounds a range says what follows when it is reached, a decline or a hold, the content returned, and any message sent
-     alt=The Outcome group of a Response Elevation Range record showing the Decline and Hold switches, above the Response group holding the content returned and the groups that follow{% endcomment %}
+     alt=The Outcome group of a Response Elevation Range record showing the Outcome choice, above the Response group holding the content returned and the groups that follow{% endcomment %}
 
-![The Outcome group of a Response Elevation Range record showing the Decline and Hold switches, above the Response group holding the content returned and the groups that follow](models-response-elevation-ranges-outcome-response.png)
+![The Outcome group of a Response Elevation Range record showing the Outcome choice, above the Response group holding the content returned and the groups that follow](models-response-elevation-ranges-outcome-response.png)
 
 ## Validation
 
@@ -85,11 +86,12 @@ A Response Elevation Range is validated in the server, and is rejected where:
 * Minimum is negative, or Maximum is below Minimum.
 * The range overlaps another range of the Model, in which case the message names the range that clashes.
 * Decline and Hold are both on.
+* The Hold period is not between 1 hour and 365 days.
 * A colour is not a six digit hex value such as `#A1B2C3`.
 * The web hook is enabled without an address, or only one of the credential header and the credential variable is given.
 * The address of the web hook is refused by the [Outbound Host Policy](../../Administration/OutboundHostPolicy/index.html): loopback, private, link-local (cloud metadata) and other internal addresses, and any scheme other than http or https, are refused when saved and again when called, redirects are never followed, and a trusted internal receiver must be listed in `JUBE_HOOK_ALLOWED_HOSTS` or `JUBE_HOOK_ALLOWED_CIDRS`.
 
-A new range is presented with Minimum and Maximum at 0, Http endpoint type as POST, Notification type as Email, and every switch off, being Active, Decline, Hold, Enable http endpoint and Enable notification. Each failure is written beneath the field it relates to and counted in the summary at the head of the form, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the messages as follows:
+A new range is presented with Minimum and Maximum at 0, Http endpoint type as POST, Notification type as Email, and every switch off, being Active, Enable http endpoint and Enable notification, with the Outcome as None. Each failure is written beneath the field it relates to and counted in the summary at the head of the form, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the messages as follows:
 
 | Field                             | Message                                                                                                   |
 |-----------------------------------|-----------------------------------------------------------------------------------------------------------|
@@ -99,6 +101,7 @@ A new range is presented with Minimum and Maximum at 0, Http endpoint type as PO
 | Maximum                           | The last level cannot be below the first level.                                                           |
 | The range as a whole              | This range overlaps the range named, followed by the Name of the range that clashes.                      |
 | Hold                              | A range cannot both decline and hold; a decline never holds.                                              |
+| Hold period value                 | The hold period must be between 1 and 8760 hours, or empty. |
 | Content                           | The content must be 65536 characters or fewer.                                                            |
 | Redirect                          | The redirect must be 512 characters or fewer.                                                             |
 | Fore color, Back color            | The colour must be a hex value such as #A1B2C3.                                                           |
@@ -126,12 +129,22 @@ The highest level reached by a transaction resolves to exactly one range. The Na
 | `stateId`                                                           | 1 Held, 2 Declined, 3 Released, 4 Refused. A Decline is stamped Declined and can never be released or refused.                                                                                                                            |
 | `rangeId`, `rangeName`, `rangeMinimum`, `rangeMaximum`, `elevation` | The range that stamped it and the level reached.                                                                                                                                                                                          |
 | `stampedDate`                                                       | When the hold was stamped.                                                                                                                                                                                                                |
+| `dueDate`                                                           | When the hold should be released or refused by, from the Hold period of the range. Absent when none is set. Nothing happens by itself when it passes. |
 | `decision`                                                          | Who released or refused the payment, when, why, through which release hook and with which HTTP status.                                                                                                                                    |
-| `legs`                                                              | Every message sent about the hold, each with its kind (email, SMS, web hook, release hook, refuse hook), its outcome (queued, sent, failed, not sent), the time, the destination without its query string, the HTTP status and any error. |
+| `legs`                                                              | Every message sent about the hold, each with its kind (email, SMS, web hook, release hook, refuse hook, and the email or SMS sent after a release or refusal), its outcome (queued, sent, failed, not sent), the time, the destination without its query string, the HTTP status and any error. |
 
-A range that is neither a Hold nor a Decline names the elevation but stamps nothing. Reprocessing never stamps a hold and never changes one that exists, the existing `hold` element being carried over unchanged.
+Beside the `hold` element the archived payload carries one more element, `responseElevationOutcomeId`, with the same number in the `ResponseElevationOutcomeId` column of the Archive row: 0 None, 1 Hold or 2 Decline. The outcomes are exclusive, a transaction being exactly one of them. A range that holds gives 1 and a range that declines gives 2, and a range that carries both flags gives 2, a decline taking precedence. It is 0 when the elevation fell in no range, in a range that neither holds nor declines, or when an Inline Script vetoed the hold. It records what the range did at the time of the transaction, and is not changed when the payment is released or refused, when the transaction is reprocessed or when the ranges are edited later. It is what the block What the model did of [Governing and Monitoring a Model](../GoverningAndMonitoring/index.html) counts. A range that is neither a Hold nor a Decline names the elevation but stamps nothing. Reprocessing never stamps a hold and never changes one that exists, the existing `hold` element being carried over unchanged. A replay also neither reads nor adds to the response elevation limit queue that live transactions are checked against, and does not change the counters or the billing journal of the model, as set out in [Reprocessing](../../Reprocessing/index.html), so a large run cannot cause the activations of live transactions to be suppressed.
 
 Every later change to the element, a message leg being recorded or a payment being released or refused, rewrites the archived payload, raises the version of the Archive row and keeps the earlier state in the Archive version table, which is the audit trail of the payment. The date of the transaction is not moved.
+
+### What the response says about a hold
+
+The response to an invocation says that a payment is held or declined, in both forms of the response that the `PartialResponseMessageSerialisation` Environment Variable chooses between:
+
+* The partial response, which is the default, carries a `Hold` member beside `ResponseElevation`, holding `StateId` (1 Held, 2 Declined), `State` (`Held` or `Declined`), `RangeName`, `Elevation` and `StampedDate` (UTC), and nothing else of the hold.
+* The full response carries the `hold` element of the archived transaction as it stood when the response was written.
+
+The member is absent when the range is neither a Hold nor a Decline, so a caller that finds no member has no hold to act upon. The response states what was true when the transaction was processed and does not follow a later release or refusal. Where an invocation is answered by the implicit asynchronous timeout, that answer is written before processing has finished and says nothing about a hold. A response script that replaces the body decides for itself what the body says. A model that receives XML answers with the same members as XML.
 
 ### Asynchronous messages
 
@@ -141,7 +154,7 @@ The notifications on an Activation Rule are no longer read by the Engine, and a 
 
 ## Releasing a held payment
 
-A payment in the Held state is released or refused from the Decide pane of the case page, in the Held payment lightbox, by a user having permission 68, Release Held Payments. Both need a reason. The web hook that releases is configured in the [Case Workflow Release Hook](../../CaseManagement/CreatingCaseWorkflowReleaseHook/index.html).
+A payment in the Held state is released or refused from the Decide pane of the case page, in the Held payment lightbox, by a user having permission 68, Release Held Payments. A payment can also be released or refused without a case, from the [Held payments](../HeldPayments/index.html) of the model, where one user asks and another approves. Both ways need a reason. The web hook that releases is configured in the [Release Hooks](../ReleaseHooks/index.html) of the model.
 
 ## Existing models
 
@@ -151,14 +164,29 @@ The ranges are created approved, so that they are in force the moment the upgrad
 
 ## Seeing it in the demonstration data
 
-The demonstration model carries four ranges. Level 1 and Level 2 arrive with the model and neither holds nor declines. Level 4 and Level 5 were created through the API of this page, as Administrator, on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)), so that a range which holds and one which declines can be read without making them:
+The demonstration model carries four ranges. Level 1 and Level 2 arrive with the model and neither holds nor declines. Level 4 and Level 5 let a range which holds and one which declines be read without making them:
 
 | Name    | Minimum | Maximum | Hold | Decline | Content         |
 |---------|---------|---------|------|---------|-----------------|
 | Level 4 | 4       | 4       | Yes  | No      | Held for review |
 | Level 5 | 5       | 10      | No   | Yes     | Declined        |
 
-No Activation Rule of the demonstration model raises the Response Elevation above 3, so nothing is held or declined by their presence, and the behaviour of the model is unchanged. To see one act, raise the Response Elevation of an Activation Rule to 4, send a transaction that matches it, and the response carries Level 4 and the payment is held, to be released as described under Releasing a held payment.
+The Activation Rule `HoldDemonstrationPayments` raises the Response Elevation to 4 for a transaction whose `ChannelId` is `HoldMock`, and opens a case in the status First Line Review of the demonstration Case Workflow, so such a transaction is held. No other Activation Rule of the demonstration model reaches a level that holds or declines.
+
+### Holding and releasing a payment against the mock bank
+
+The demonstration model carries the release hook *Demonstration release (mock bank)*, chosen for the channel `HoldMock`. It posts to `http://localhost:5001/api/MockPaymentHold/Release` and `http://localhost:5001/api/MockPaymentHold/Refuse`, two receivers built into Jube that answer 200 with a fixed body and neither read nor keep what is sent to them. Two settings decide whether the hook can be called, and both are for a development installation only:
+
+* The mock receivers exist only while `EnableMockEndpoints` is True.
+* The Outbound Host Policy refuses `localhost` unless it is listed, so `JUBE_HOOK_ALLOWED_HOSTS=localhost` has to be set on the Jube service. It is not set by default. Listing it lets every release hook, web hook and case dispatch reach any port on the machine Jube runs on, so it is not for a production installation. The address also assumes that Jube listens on port 5001 for plain HTTP, as it does in the Docker quickstart.
+
+The walkthrough is then:
+
+1. Post the *Held payment* request at the end of `Http/Transaction.http` with your API key. The response carries `Hold` with the state `Held`.
+2. Open Cases, find the case for the `AccountId` of the request, and under **Decide** choose **Held payment**. The payment is listed as Held with *Demonstration release (mock bank)* as its release hook.
+3. Choose **Release**, give a reason and confirm. The payment is shown as Released, and the call is recorded as a leg of the hold.
+
+Without `JUBE_HOOK_ALLOWED_HOSTS` the release is refused by the Outbound Host Policy and the payment stays held.
 
 ## Permissions and security
 

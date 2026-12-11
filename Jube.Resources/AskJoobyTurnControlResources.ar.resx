@@ -55,6 +55,6 @@
     <value>هذه المحادثة غير موجودة.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>هذه الجولة غير موجودة.</value>
+    <value>هذا التشغيل غير موجود.</value>
   </data>
 </root>

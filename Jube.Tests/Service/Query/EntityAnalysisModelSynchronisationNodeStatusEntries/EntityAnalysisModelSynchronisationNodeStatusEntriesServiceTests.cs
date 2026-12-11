@@ -87,7 +87,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelSynchronisationNodeStatusEn
                     CreatedDate = DateTime.UtcNow,
                     ScheduleDate = scheduleDate,
                     TenantRegistryId = tenantRegistryId,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 }));
         }
 
@@ -102,7 +102,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelSynchronisationNodeStatusEn
                     Instance = instance,
                     HeartbeatDate = heartbeat,
                     SynchronisedDate = synchronised,
-                    TenantRegistryId = tenantRegistryId,
+                    TenantRegistryId = tenantRegistryId
                 }));
         }
 
@@ -220,16 +220,23 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelSynchronisationNodeStatusEn
         }
 
         [Fact]
-        public async Task GetAsyncReturnsAnEmptyListWhenTenantHasNeverScheduledASynchronisationAsync()
+        public async Task GetAsyncListsTheNodesOfATenantThatHasNeverScheduledASynchronisationAsync()
         {
             await using var seedContext = fx.GetDbContext();
             var tenantB = await TenantOfAsync(seedContext, fx.Seed.UserTenantB);
-            await InsertEntryAsync(tenantB, $"{DatabaseFixture.Prefix}NoSchedule", DateTime.UtcNow, DateTime.UtcNow);
+            var now = DateTime.UtcNow;
+            var tag = $"{DatabaseFixture.Prefix}NoSchedule{Guid.NewGuid():N}"[..28];
+            await InsertEntryAsync(tenantB, $"{tag}-done", now, now);
+            await InsertEntryAsync(tenantB, $"{tag}-never", now, null);
 
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
-            (await service.GetAsync()).Should().NotBeNull().And.BeEmpty();
+            var mine = (await service.GetAsync()).Required().Where(w => w.Instance!.StartsWith(tag)).ToList();
+
+            mine.Should().HaveCount(2);
+            mine.Single(s => s.Instance == $"{tag}-done").SynchronisationPending.Should().BeFalse();
+            mine.Single(s => s.Instance == $"{tag}-never").SynchronisationPending.Should().BeTrue();
         }
 
         [Fact]

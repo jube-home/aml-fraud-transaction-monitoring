@@ -81,19 +81,28 @@ const rows = computed(() => entryRows(props.diff))
     </dl>
 
     <div v-if="diff.sections.length > 0" key="sections" class="flex flex-col gap-2">
-      <h3 class="text-sm font-semibold text-primary">{{ t('preservation.preview.bySection') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('preservation.preview.bySection') }}</h3>
       <DataGrid
         :columns="sectionColumnsList"
         :rows="diff.sections"
         :direction="direction"
         :empty-text="t('preservation.preview.noSections')"
         :label="t('preservation.preview.bySection')"
-        auto-height
       />
     </div>
 
+    <p
+      v-if="diff.largeSectionsNotCompared"
+      key="large"
+      role="status"
+      class="alert alert-warning text-sm"
+      data-testid="diff-large-sections"
+    >
+      {{ t('preservation.preview.largeSectionsNotCompared') }}
+    </p>
+
     <div v-if="rows.length > 0" key="entries" class="flex flex-col gap-2">
-      <h3 class="text-sm font-semibold text-primary">{{ t('preservation.preview.entries') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('preservation.preview.entries') }}</h3>
       <p
         v-if="diff.truncated"
         key="truncated"
@@ -110,7 +119,6 @@ const rows = computed(() => entryRows(props.diff))
         :label="t('preservation.preview.entries')"
         :page-size="25"
         :pager-labels="pagerLabels"
-        auto-height
       />
     </div>
 

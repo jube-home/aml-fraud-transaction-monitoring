@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using Jube.Dto.EntityAnalysisModelReprocessingRuleInstance;
 using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
@@ -32,8 +31,7 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Rule", Order = 20)]
     [FormGroup("Reprocessing", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
-    [FormChild(typeof(EntityAnalysisModelReprocessingRuleInstanceDto), Label = "Reprocessing Instances", Hub = "", Order = 10, ListKey = "EntityAnalysisModelReprocessingId")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelReprocessingRuleDto : IUpdated, IActivatable, ILockable, ITreeChild,
         IRuleBuilderJson
@@ -54,8 +52,8 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
         [Key(20)]
         public string? Description { get; set; }
 
-        [Description("The relative order in which eligible Reprocessing Rules are evaluated against an Archive " +
-                     "record during a reprocessing run; lower values are evaluated first.")]
+        [Description("Order in which waiting runs of one Model are taken by the engine, lowest first. It does not " +
+                     "order the evaluation of rules.")]
         [FormField(Group = "Identity", Order = 40, Widget = "number")]
         [NewDefault(0)]
         [Key(2)]
@@ -102,15 +100,15 @@ namespace Jube.Dto.EntityAnalysisModelReprocessingRule
         [Key(8)]
         public bool Locked { get; set; }
 
-        [Description("Percentage (0-100) of matched Archive records to randomly sample into a reprocessing " +
-                     "instance, rather than reprocessing every match.")]
+        [Description("Percentage (0-100) of the archive records in the window drawn at random before the rule is " +
+                     "tested; 100 tests every record.")]
         [FormField(Group = "Reprocessing", Order = 10, Widget = "slider")]
         [NewDefault(100)]
         [Key(9)]
         public double ReprocessingSample { get; set; }
 
-        [Description("The length of the reprocessing window, taken together with ReprocessingInterval, reaching " +
-                     "back from the reprocessing run's reference date.")]
+        [Description("The length of the reprocessing window, taken together with ReprocessingInterval. The window " +
+                     "is counted back from the newest archived reference date of the Model, not from now.")]
         [FormField(Group = "Reprocessing", Order = 20, Widget = "number")]
         [NewDefault(0)]
         [Key(10)]

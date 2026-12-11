@@ -61,25 +61,23 @@ const columns = computed<GridColumn[]>(() => [
 <template>
   <div class="flex flex-col gap-3">
     <section class="flex flex-col gap-1">
-      <h4 class="text-sm font-semibold">{{ t('integrity.deps.uses') }}</h4>
+      <h4 class="text-sm heading-title">{{ t('integrity.deps.uses') }}</h4>
       <DataGrid
         :columns="columns"
         :rows="rowsOf(uses)"
         :direction="direction"
         :empty-text="t('integrity.none')"
         :label="t('integrity.deps.uses')"
-        auto-height
       />
     </section>
     <section class="flex flex-col gap-1">
-      <h4 class="text-sm font-semibold">{{ t('integrity.deps.usedBy') }}</h4>
+      <h4 class="text-sm heading-title">{{ t('integrity.deps.usedBy') }}</h4>
       <DataGrid
         :columns="columns"
         :rows="rowsOf(usedBy)"
         :direction="direction"
         :empty-text="t('integrity.none')"
         :label="t('integrity.deps.usedBy')"
-        auto-height
       />
     </section>
   </div>

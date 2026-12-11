@@ -66,4 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Nie ma takiego przepływu pracy sprawy.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Proces {0} ma typ, którego nie można tu użyć.</value>
+  </data>
 </root>

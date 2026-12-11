@@ -14,6 +14,7 @@
 using System;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Net.Http.Headers;
 
 namespace Jube.App.Wire
 {
@@ -33,26 +34,35 @@ namespace Jube.App.Wire
 
         public static bool IsMessagePack(string contentType)
         {
-            return contentType != null && contentType.StartsWith(MessagePack, StringComparison.OrdinalIgnoreCase);
+            return IsMediaType(contentType, MessagePack);
         }
 
         public static bool IsEncrypted(string contentType)
         {
-            return contentType != null && contentType.StartsWith(Encrypted, StringComparison.OrdinalIgnoreCase);
+            return IsMediaType(contentType, Encrypted);
         }
 
         public static bool AcceptsColumnarJson(HttpRequest request)
         {
-            return request.Headers.Accept.Any(value => value != null
-                                                       && value.Contains(ColumnarJson,
-                                                           StringComparison.OrdinalIgnoreCase));
+            return Accepts(request, ColumnarJson);
         }
 
         public static bool AcceptsMessagePack(HttpRequest request)
         {
-            return request.Headers.Accept.Any(value => value != null
-                                                       && value.Contains(MessagePack,
-                                                           StringComparison.OrdinalIgnoreCase));
+            return Accepts(request, MessagePack);
+        }
+
+        private static bool IsMediaType(string contentType, string mediaType)
+        {
+            return MediaTypeHeaderValue.TryParse(contentType, out var parsed)
+                   && parsed.MediaType.Equals(mediaType, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool Accepts(HttpRequest request, string mediaType)
+        {
+            return MediaTypeHeaderValue.TryParseList(request.Headers.Accept, out var parsed)
+                   && parsed.Any(value => value.MediaType.Equals(mediaType, StringComparison.OrdinalIgnoreCase)
+                                          && value.Quality is not 0);
         }
     }
 }

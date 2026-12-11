@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Security;
-using Jube.Migrations.Branches.ReprocessingPermissions;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.ReprocessingPermissions;
@@ -52,8 +52,8 @@ namespace Jube.Test.Migrations
         private async Task BackfillAsync()
         {
             await using var db = fx.GetDbContext();
-            await db.ExecuteAsync(SplitReprocessingPermission.BuildBackfillSql(TriggerRun));
-            await db.ExecuteAsync(SplitReprocessingPermission.BuildBackfillSql(StopRun));
+            await db.ExecuteAsync(PermissionData.BuildReprocessingBackfillSql(TriggerRun));
+            await db.ExecuteAsync(PermissionData.BuildReprocessingBackfillSql(StopRun));
         }
 
         private async Task<List<RoleRegistryPermission>> GrantsAsync(string userName)
@@ -198,9 +198,9 @@ namespace Jube.Test.Migrations
                 .Where(w => w.Id == EditRule || w.Id == TriggerRun || w.Id == StopRun)
                 .ToDictionaryAsync(k => k.Id, v => v.Name);
 
-            names[EditRule].Should().Be(SplitReprocessingPermission.EditRuleName);
-            names[TriggerRun].Should().Be(SplitReprocessingPermission.TriggerName);
-            names[StopRun].Should().Be(SplitReprocessingPermission.StopName);
+            names[EditRule].Should().Be(PermissionData.EditRuleName);
+            names[TriggerRun].Should().Be(PermissionData.TriggerName);
+            names[StopRun].Should().Be(PermissionData.StopName);
         }
     }
 }

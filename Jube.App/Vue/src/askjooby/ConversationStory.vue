@@ -14,13 +14,18 @@
 <script setup vapor lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import type { Beat } from '../story/model'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import type { Beat, FactTone } from '../story/model'
+import { runKey, runMonitorApi, runStateNames } from './askJoobyRunMonitorApi'
 import type { ConversationsView } from './conversationGrid'
 import ConversationRecord from './ConversationRecord.vue'
 import type { ConversationRow } from './conversationSearchApi'
 import { decodeConversationAddress, encodeConversationAddress } from './conversationStoryPath'
 import ConversationsTable from './ConversationsTable.vue'
+import RunDetailPage from './RunDetailPage.vue'
 
 const props = defineProps<{ path?: string }>()
 
@@ -29,14 +34,36 @@ const emit = defineEmits<{ path: [text: string] }>()
 const view = defineModel<ConversationsView>('view', { required: true })
 
 const { t } = useI18n()
+const childDirty = useDirtyScope()
+const discard = useDiscardAsk()
 
 const conversationId = ref<number | undefined>(undefined)
+const rootRunId = ref<number | undefined>(undefined)
 const shown = ref<number | undefined>(undefined)
 const opened = ref<ConversationRow | undefined>(undefined)
 
 onMounted(() => {
-  conversationId.value = decodeConversationAddress(props.path)
+  const address = decodeConversationAddress(props.path)
+
+  conversationId.value = address?.conversationId
+  rootRunId.value = address?.rootRunId
 })
+
+const run = useQuery({
+  queryKey: computed(() => runKey(rootRunId.value ?? 0)),
+  queryFn: () => runMonitorApi.get(rootRunId.value ?? 0),
+  enabled: false,
+  retry: false,
+})
+
+const stateTones: Record<number, FactTone> = {
+  1: 'info',
+  2: 'success',
+  3: 'warning',
+  4: 'neutral',
+  5: 'error',
+  6: 'neutral',
+}
 
 const beats = computed<Beat[]>(() => {
   const result: Beat[] = [
@@ -44,7 +71,7 @@ const beats = computed<Beat[]>(() => {
       id: 'conversations',
       title: t('askJoobyConversations.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.total', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
     },
   ]
 
@@ -66,16 +93,35 @@ const beats = computed<Beat[]>(() => {
       : [],
   })
 
+  if (rootRunId.value === undefined) return result
+
+  const stateId = run.data.value?.summary.stateId
+
+  result.push({
+    id: 'run',
+    title: t('askJoobyConversations.runs.one'),
+    name: String(rootRunId.value),
+    facts: stateId
+      ? [{ text: t(`askJoobyRuns.states.${runStateNames[stateId]}`), tone: stateTones[stateId] }]
+      : [],
+  })
+
   return result
 })
 
-function show(id: number | undefined): void {
+function show(id: number | undefined, run?: number): void {
   conversationId.value = id
-  emit('path', encodeConversationAddress(id))
+  rootRunId.value = id === undefined ? undefined : run
+  emit('path', encodeConversationAddress(id, rootRunId.value))
 }
 
-function reopen(index: number): void {
-  if (beats.value[index]?.id === 'conversations') show(undefined)
+async function reopen(index: number): Promise<void> {
+  if (index < beats.value.length - 1 && childDirty.value && !(await discard())) return
+
+  const beat = beats.value[index]?.id
+
+  if (beat === 'conversations') show(undefined)
+  else if (beat === 'conversation') show(conversationId.value)
 }
 </script>
 
@@ -94,8 +140,17 @@ function reopen(index: number): void {
         v-else-if="beat.id === 'conversation' && conversationId !== undefined"
         :key="`conversation-${conversationId}`"
         :conversation-id="conversationId"
+        :filter="view.applied"
         @back="show(undefined)"
         @loaded="(summary) => (opened = summary)"
+        @turn="(run) => show(conversationId, run)"
+      />
+
+      <RunDetailPage
+        v-else-if="beat.id === 'run' && rootRunId !== undefined"
+        :key="`run-${rootRunId}`"
+        :root-run-id="rootRunId"
+        @back="show(conversationId)"
       />
     </template>
   </StorySpine>

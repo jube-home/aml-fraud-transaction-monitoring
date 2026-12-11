@@ -46,7 +46,7 @@
     <value>मॉडल नहीं मिला।</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>मॉडल का प्रकार एंटिटी विश्लेषण मॉडल या एग्ज़ॉस्टिव अनुकूलन होना चाहिए।</value>
+    <value>मॉडल का प्रकार एंटिटी विश्लेषण मॉडल, एग्ज़ॉस्टिव अनुकूलन, एडवांस्ड एनालिटिक्स प्रशिक्षित मॉडल या HTTP अनुकूलन होना चाहिए।</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>स्वामी आवश्यक है।</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>विवरण किसी और ने बदल दिया है। इसे जाँचें और फिर से प्रयास करें।</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>इस अवधि में कुछ भी सक्रिय नहीं हुआ।</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>लेन-देन</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>सक्रिय</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>सीमा पार</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>माह के अनुसार सभी लेन-देन</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>माह के अनुसार {0}</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>जिन लेन-देन पर यह लागू हुआ, और उनमें से कितनों पर प्रत्येक टैग है</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>माह</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>स्वामी एक सक्रिय उपयोगकर्ता होना चाहिए जिसके पास Read Write Model हो।</value>
   </data>
 </root>

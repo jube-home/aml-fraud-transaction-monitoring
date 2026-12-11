@@ -15,7 +15,9 @@ using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Analytics;
 using Jube.Analytics.Datasets;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Classification;
@@ -93,6 +95,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return runner.RunAsync("SubmitTraining", async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+                request.ModelName = TokenName.Escape(request.ModelName);
 
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.trainingOnly,
                     "SubmitTraining", AdvancedAnalyticsTrainingResources.PermissionDenied);
@@ -120,6 +123,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                         rows = await EnsureCacheInputAsync(request, input, token).ConfigureAwait(false);
                         input = input.WithoutData();
                         break;
+                    case AdvancedAnalyticsTrainingInputKind.Dataset:
                     default:
                         throw new NotSupportedException(runner.Strings[
                             AdvancedAnalyticsTrainingResources.DatasetInputNotSupported]);
@@ -142,6 +146,8 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     Arguments = ArgumentsOf(request, rows, input).ToJson()
                 }, token).ConfigureAwait(false);
 
+                JobWakeSignal.Signal(JobWakeNames.AdvancedAnalyticsTraining);
+
                 op.Entity(run.Id);
                 op.Created();
 
@@ -153,8 +159,9 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     RunId = run.Id,
                     RunGuid = run.Guid,
                     Status = AdvancedAnalyticsStatus.Pending,
-                    HowToPoll = "Read the run status with this run id until Status is Succeeded, Failed or " +
-                                "Cancelled, then read the run result. Nothing has been trained yet."
+                    HowToPoll = "Read the run result with this run id: that call waits for the run to finish. If it " +
+                                "comes back unfinished the run is still training, so read the run status or the " +
+                                "run result again. Nothing has been trained yet."
                 };
             });
         }

@@ -30,7 +30,7 @@ namespace Jube.Test.Migrations
     [Trait("Category", "Service")]
     public sealed class SmokeTestSeedTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private const string CataloguePath = "docs/Testing/SmokeTestSeedData.md";
+        private const string CataloguePath = "docs/Developers/Testing/SmokeTestSeedData.md";
 
         private static readonly Regex catalogueRow =
             new(@"^\|\s*`(?<code>[A-Z0-9-]+)`\s*\|\s*(?<count>\d+)\s*\|", RegexOptions.CultureInvariant);
@@ -204,7 +204,7 @@ namespace Jube.Test.Migrations
                 "select count(*)::int from \"Case\" where \"CaseKeyValue\" is null and \"CaseKey\" = 'AccountId'"))
                 .Should().BeGreaterThanOrEqualTo(catalogue["ED-KEY-NULL"]);
 
-            problems.Should().BeEmpty("the seed and docs/Testing/SmokeTestSeedData.md must describe the same cases");
+            problems.Should().BeEmpty("the seed and docs/Developers/Testing/SmokeTestSeedData.md must describe the same cases");
         }
 
         [Fact]

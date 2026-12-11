@@ -20,7 +20,6 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.App.Code.ProcessEngine;
 using Jube.Data.Context;
 using Jube.Data.Reporting;
 using ResilientConnection = Jube.ResilientNpgsqlConnection.ResilientNpgsqlConnection;
@@ -33,7 +32,6 @@ using Jube.BackgroundJobs;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ConnectionLeak;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Data;
 using Npgsql;
 using Xunit;
@@ -50,7 +48,7 @@ namespace Jube.Test.ConnectionLeak
             var calls = 0;
             using var host = new CancellationTokenSource();
 
-            Func<DbContext> factory = () =>
+            DbContext Factory()
             {
                 calls++;
 
@@ -62,17 +60,20 @@ namespace Jube.Test.ConnectionLeak
                 _ = host.CancelAsync();
 
                 throw new OperationCanceledException(host.Token);
-            };
+            }
 
             var log = new TestLog(false);
-            var worker = new ProcessStepWorker(factory, null!, null!, null!, [], new ProcessWorkerOptions(), log);
-            var service = new ProcessWorkerHostedService(null!, log, null!, null!, [], null!, new BackgroundJobRegistry());
+            var worker = new ProcessStepWorker(Factory, null!, null!, null!, [], new ProcessWorkerOptions(), log);
+            var service = new ProcessWorkerJobs(null!, log, null!, null!, [], null!, null!, new BackgroundJobRegistry());
             var job = new BackgroundJobRegistry().Register("ZzTestPoll" + Guid.NewGuid().ToString("N"));
 
-            var poll = typeof(ProcessWorkerHostedService)
+            var poll = typeof(ProcessWorkerJobs)
                 .GetMethod("PollAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-            await ((Task)poll.Invoke(service, [worker, job, host.Token])!).WaitAsync(TimeSpan.FromSeconds(60));
+            var polling = ((Task)poll.Invoke(service, [worker, job, host.Token])!).WaitAsync(TimeSpan.FromSeconds(60));
+
+            await FluentActions.Awaiting(() => polling).Should()
+                .ThrowAsync<OperationCanceledException>("the loop ends with the host stopping");
 
             calls.Should().Be(2,
                 "the first cancellation was not the host stopping, so the loop logged it and polled again; only the second, with the host token cancelled, ended it");
@@ -143,7 +144,7 @@ namespace Jube.Test.ConnectionLeak
         [Fact]
         public async Task TheGraphJobUnlockWorksWithTheNoneTokenAfterTheCallersTokenIsCancelledWhereACancelledTokenWouldNotAsync()
         {
-            var cycle = $"{DatabaseFixture.Prefix}HeldConnection";
+            const string cycle = $"{DatabaseFixture.Prefix}HeldConnection";
             const int tenant = 987654;
             var key = $"Graph:{cycle}:{tenant}";
 
@@ -226,14 +227,16 @@ namespace Jube.Test.ConnectionLeak
 
             var taken = await take.ExecuteScalarAsync() is true;
 
-            if (taken)
+            if (!taken)
             {
-                await using var release = new NpgsqlCommand("select pg_advisory_unlock(hashtext(@key))", other);
-                release.Parameters.AddWithValue("key", key);
-                await release.ExecuteScalarAsync();
+                return false;
             }
 
-            return taken;
+            await using var release = new NpgsqlCommand("select pg_advisory_unlock(hashtext(@key))", other);
+            release.Parameters.AddWithValue("key", key);
+            await release.ExecuteScalarAsync();
+
+            return true;
         }
     }
 }

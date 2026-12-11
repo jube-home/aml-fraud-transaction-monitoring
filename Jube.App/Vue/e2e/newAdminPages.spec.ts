@@ -153,84 +153,6 @@ test.describe('Erasure and subject access page', () => {
   })
 })
 
-const inventoryRow = (patch: Record<string, unknown> = {}) => ({
-  kindId: 1,
-  modelGuid: 'a0000000-0000-0000-0000-000000000001',
-  name: 'Payments model',
-  recorded: true,
-  ownerUser: 'Head of Fraud',
-  riskTierId: 3,
-  nextReviewDate: '2026-12-01T00:00:00Z',
-  reviewStatusId: 3,
-  ...patch,
-})
-
-test.describe('Model governance page', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
-
-  test('lists the inventory with review status and a card link', async ({ page }) => {
-    await stub(page, [6])
-    await page.route('**/api/ModelGovernance', (route) =>
-      route.fulfill({
-        json: [
-          inventoryRow(),
-          inventoryRow({
-            modelGuid: 'a0000000-0000-0000-0000-000000000002',
-            name: 'Cards model',
-            recorded: false,
-            ownerUser: null,
-            riskTierId: null,
-            nextReviewDate: null,
-            reviewStatusId: 1,
-          }),
-        ],
-      }),
-    )
-    await page.goto('/administration/governance')
-
-    await expect(
-      page.getByTestId('governance-status-a0000000-0000-0000-0000-000000000001'),
-    ).toHaveText('Due soon')
-    await expect(
-      page.getByTestId('governance-status-a0000000-0000-0000-0000-000000000002'),
-    ).toHaveText('Not recorded')
-    await expect(
-      page.getByTestId('governance-card-a0000000-0000-0000-0000-000000000001'),
-    ).toHaveAttribute(
-      'href',
-      '/api/ModelGovernance/Card/ByKindIdModelGuid/1/a0000000-0000-0000-0000-000000000001',
-    )
-  })
-
-  test('edits a statement and sends it', async ({ page }) => {
-    await stub(page, [6])
-    await page.route('**/api/ModelGovernance', (route) => route.fulfill({ json: [inventoryRow()] }))
-    await page.route('**/api/ModelGovernance/ByKindIdModelGuid/**', (route) =>
-      route.fulfill({ json: { current: null, history: [] } }),
-    )
-    const save = page.waitForRequest('**/api/ModelGovernance/Set')
-    await page.route('**/api/ModelGovernance/Set', (route) => route.fulfill({ json: {} }))
-    await page.goto('/administration/governance')
-
-    await page.getByTestId('governance-edit-a0000000-0000-0000-0000-000000000001').click()
-    await expect(page.getByTestId('governance-save')).toBeDisabled()
-    await page.getByTestId('governance-owner').fill('Head of Fraud')
-    await page.getByTestId('governance-purpose').fill('Scores card payments')
-    await page.getByTestId('governance-oversight').fill('Analysts review every alert')
-    await page.getByTestId('governance-tier').selectOption('3')
-    await page.getByTestId('governance-review').fill('2027-01-31')
-    await page.getByTestId('governance-save').click()
-
-    expect(body(await save)).toMatchObject({
-      kindId: 1,
-      modelGuid: 'a0000000-0000-0000-0000-000000000001',
-      ownerUser: 'Head of Fraud',
-      riskTierId: 3,
-      nextReviewDate: '2027-01-31T00:00:00Z',
-    })
-  })
-})
-
 test.describe('Inbound queue page', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -273,6 +195,7 @@ test.describe('Inbound queue page', () => {
     await page.goto('/administration/queue')
 
     await page.getByTestId('queue-delete-7').click()
+    await page.getByTestId('confirm-host-confirm').click()
     expect((await removal).method()).toBe('DELETE')
   })
 
@@ -344,7 +267,7 @@ const replayResult = (id: number, patch: Record<string, unknown> = {}) => ({
   ...patch,
 })
 
-test.describe('Agent replay page', () => {
+test.describe('Case triage replay page', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   const first = 'c0000000-0000-0000-0000-000000000001'
@@ -501,7 +424,6 @@ test.describe('Agent replay page', () => {
     await expect(page.getByTestId('replay-recommendation-8')).toContainText('7')
     await expect(page.getByTestId('replay-results-withheld')).toContainText('4')
 
-    await page.getByTestId('replay-record-prompt').locator('summary').click()
     await expect(page.getByTestId('replay-record-prompt')).toContainText('You triage a case')
 
     await expect(page.getByTestId('replay-results-count')).toHaveText('3')
@@ -561,6 +483,13 @@ test.describe('Agent replay page', () => {
 
       return route.fulfill({ json: replayResult(2, { dispositionId: 1 }) })
     })
+    let peeks = 0
+
+    await page.route('**/api/CaseSummary/702*', (route) => {
+      peeks += 1
+
+      return route.fulfill({ status: 403 })
+    })
     const added = page.waitForRequest('**/api/CaseAgentReplay/Result/Note')
     await page.route('**/api/CaseAgentReplay/Result/Note', (route) => {
       noteRows.push({
@@ -583,6 +512,17 @@ test.describe('Agent replay page', () => {
       'The analyst confirmed this case',
     )
     await expect(page.getByTestId('replay-result-case')).toHaveAttribute('href', '/cases/702')
+    await expect(page.getByTestId('replay-lede')).toContainText('case triage agent')
+
+    expect(peeks).toBe(0)
+    await expect(page.getByTestId('cases-peek')).toHaveCount(0)
+    await page.getByTestId('replay-result-peek').locator('summary').click()
+    await expect(page.getByTestId('replay-result-peek-note')).toContainText('as it stands today')
+    await expect(page.getByTestId('cases-peek').getByRole('alert')).toBeVisible()
+    expect(peeks).toBe(1)
+    await expect(page.getByTestId('cases-peek-diary')).toHaveCount(0)
+    await page.getByTestId('replay-result-peek').locator('summary').click()
+    await expect(page.getByTestId('cases-peek')).toHaveCount(0)
 
     await expect(page.getByTestId('replay-disposition-save')).toBeDisabled()
     await page.getByTestId('replay-disposition-1').check()
@@ -705,7 +645,7 @@ const proposal = (patch: Record<string, unknown> = {}) => ({
   ...patch,
 })
 
-test.describe('Entity risk ratings page', () => {
+test.describe('Case key risk ratings page', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   const guid = 'd0000000-0000-0000-0000-000000000001'
@@ -739,47 +679,96 @@ test.describe('Entity risk ratings page', () => {
     await expect(page.getByTestId(`entity-risk-approve-${guid}`)).toHaveCount(0)
   })
 
-  test('looks a key up and proposes a change with a reason', async ({ page }) => {
+  test('searches the register, which offers no proposal form', async ({ page }) => {
     await stub(page, [18])
     await lists(page, [])
-    await page.route('**/api/EntityRiskRating/ByKey*', (route) =>
-      route.fulfill({
-        json: {
-          current: {
-            keyName: 'Account',
-            keyValue: 'ACC-9',
-            version: 1,
-            tierId: 1,
-            score: null,
-            sourceId: 1,
-            reason: null,
-            reviewByDate: null,
-            createdUser: 'import',
-            createdDate: iso,
-          },
-          history: [],
-        },
-      }),
-    )
-    const propose = page.waitForRequest('**/api/EntityRiskRating/Set')
-    await page.route('**/api/EntityRiskRating/Set', (route) => route.fulfill({ json: proposal() }))
+    const search = page.waitForRequest('**/api/EntityRiskRating/Search')
+    await page.route('**/api/EntityRiskRating/Search', (route) => route.fulfill({ json: [] }))
     await page.goto('/administration/entity-risk')
 
-    await page.getByTestId('entity-risk-key-name').fill('Account')
     await page.getByTestId('entity-risk-key-value').fill('ACC-9')
     await page.getByTestId('entity-risk-lookup').click()
-    await expect(page.getByTestId('entity-risk-current')).toContainText('Low')
+    expect((await search).method()).toBe('POST')
+    await expect(page.getByTestId('entity-risk-propose')).toHaveCount(0)
+  })
 
-    await expect(page.getByTestId('entity-risk-propose')).toBeDisabled()
-    await page.getByTestId('entity-risk-tier').selectOption('3')
-    await page.getByTestId('entity-risk-reason').fill('Adverse media')
-    await page.getByTestId('entity-risk-propose').click()
-    expect(body(await propose)).toMatchObject({
-      keyName: 'Account',
-      keyValue: 'ACC-9',
+  test('is named for the case keys it rates', async ({ page }) => {
+    await stub(page, [18])
+    await lists(page, [])
+    await page.route('**/api/EntityRiskRating/Search', (route) => route.fulfill({ json: [] }))
+    await page.goto('/administration/entity-risk')
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Case key risk ratings')
+  })
+
+  test('opens a rated key in place with its evidence and history', async ({ page }) => {
+    const rating = {
+      keyName: 'AccountId',
+      keyValue: 'ACC-441',
+      version: 2,
       tierId: 3,
+      score: null,
+      sourceId: 2,
       reason: 'Adverse media',
+      reviewByDate: '2026-11-01T00:00:00Z',
+      createdUser: 'reviewer',
+      createdDate: '2026-10-01T09:00:00Z',
+    }
+    let evidence = 0
+
+    await stub(page, [18])
+    await page.route('**/api/EntityRiskRating/Requests', (route) => route.fulfill({ json: [] }))
+    await page.route('**/api/EntityRiskRating/Due', (route) => route.fulfill({ json: [] }))
+    await page.route('**/api/EntityRiskRating/Search', (route) =>
+      route.fulfill({ json: [rating, { ...rating, keyValue: 'ACC-778', tierId: 1 }] }),
+    )
+    await page.route('**/api/EntityRiskRating/Evidence', (route) => {
+      evidence += 1
+
+      return route.fulfill({
+        json: {
+          closedCases: 4,
+          confirmedCases: 1,
+          openCases: 1,
+          distanceToConfirmed: 2,
+          sanctionMatchesNotExempted: 0,
+          suggestedTierId: 3,
+          factorIds: [1],
+          openCaseId: 9041,
+        },
+      })
     })
+    await page.route('**/api/EntityRiskRating/ByKey', (route) =>
+      route.fulfill({
+        json: { current: rating, history: [rating, { ...rating, version: 1, tierId: 2 }] },
+      }),
+    )
+    await page.goto('/administration/entity-risk')
+
+    const register = page.getByTestId('entity-risk-register')
+
+    await expect(register.getByTestId('grid-expand')).toHaveCount(2)
+    expect(evidence).toBe(0)
+
+    await register.getByTestId('grid-expand').first().click()
+
+    const opened = page.getByTestId('entity-risk-opened')
+
+    await expect(opened).toContainText('Set by hand')
+    await expect(opened).toContainText('2026-11-01')
+    await expect(page.getByTestId('entity-risk-opened-evidence')).toContainText(
+      '1 confirmed of 4 closed cases, 1 open, 0 unexempted sanctions matches',
+    )
+    await expect(page.getByTestId('entity-risk-opened-suggestion')).toContainText('High')
+    await expect(opened.getByTestId('entity-rating-badge')).toContainText('High')
+    await opened.getByText('Rating history').click()
+    await expect(opened.getByTestId('entity-rating-history').locator('li')).toHaveCount(2)
+    await expect(opened.getByTestId('entity-risk-opened-case')).toBeVisible()
+    await expect(opened.locator('input, select, textarea')).toHaveCount(0)
+    expect(evidence).toBe(1)
+
+    await opened.getByTestId('entity-risk-opened-case').click()
+    await expect(page).toHaveURL(/\/cases\/9041$/)
   })
 })
 
@@ -824,12 +813,6 @@ test.describe('New admin pages accessibility', () => {
       permissions: [78, 79],
       wait: 'adminErasure-page',
       routes: { '**/api/Erasure': [erasure()] },
-    },
-    {
-      path: '/administration/governance',
-      permissions: [6],
-      wait: 'adminGovernance-page',
-      routes: { '**/api/ModelGovernance': [inventoryRow()] },
     },
     {
       path: '/administration/queue',

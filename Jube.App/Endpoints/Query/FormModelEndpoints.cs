@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -32,6 +33,7 @@ namespace Jube.App.Endpoints.Query
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .WithTags("FormModel");
 
             group.MapGet("", GetAll)

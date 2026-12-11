@@ -106,6 +106,58 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
         }
 
         [Fact]
+        public async Task TheRequestFieldIsStoredAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+
+            var created = await service.InsertAsync(ValidDto("Token", "Account Id"));
+            createdRecallIds.Add(created.Id);
+
+            created.RequestXPathName.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelGraphRecall.Where(w => w.Id == created.Id)
+                .Select(s => s.RequestXPathName).FirstAsync()).Should().Be("Account_Id");
+        }
+
+        [Fact]
+        public async Task TheNameAndTheCounterpartAreStoredAsTheirTokenAndAnotherSpellingIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+            var stem = $"Pay{Guid.NewGuid():N}"[..12];
+
+            var payee = ValidDto("Payee", "ToAccountId");
+            payee.Name = $" {stem} ee-a ";
+            var savedPayee = await service.InsertAsync(payee);
+            createdRecallIds.Add(savedPayee.Id);
+
+            savedPayee.Name.Should().Be($"{stem}_ee_a");
+            (await dbContext.EntityAnalysisModelGraphRecall.Where(w => w.Id == savedPayee.Id)
+                .Select(s => s.Name).FirstAsync()).Should().Be($"{stem}_ee_a");
+
+            var payer = ValidDto("Payer", "AccountId");
+            payer.Name = $"{stem} er";
+            payer.CounterpartName = $"{stem} ee.a";
+            var savedPayer = await service.InsertAsync(payer);
+            createdRecallIds.Add(savedPayer.Id);
+
+            savedPayer.Name.Should().Be($"{stem}_er");
+            savedPayer.CounterpartName.Should().Be($"{stem}_ee_a");
+            (await service.GetByIdAsync(savedPayer.Id))!.CounterpartName.Should().Be($"{stem}_ee_a");
+
+            var again = ValidDto("Payer", "AccountId");
+            again.Id = savedPayer.Id;
+            again.Version = savedPayer.Version;
+            again.Name = savedPayer.Name;
+            again.CounterpartName = savedPayer.CounterpartName;
+            (await service.ValidateAsync(again)).Errors.Should().BeEmpty();
+
+            var duplicate = ValidDto("Payee", "AccountId");
+            duplicate.Name = $"{stem}.ee a";
+            (await service.ValidateAsync(duplicate)).Errors.Select(e => e.ErrorCode).Should().Contain("NameDuplicate");
+        }
+
+        [Fact]
         public async Task ValidatesTheNameTheFieldAndTheCounterpartAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -116,7 +168,7 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall
             bad.CounterpartName = bad.Name;
             bad.ResponsePayload = true;
             (await service.ValidateAsync(bad)).Errors.Select(e => e.ErrorCode).Should()
-                .Contain(["NameNotIdentifier", "RequestXPathNameNotEmpty", "CounterpartIsSelf", "ReportTableAndResponsePayloadExclusive"]);
+                .Contain(["RequestXPathNameNotEmpty", "CounterpartIsSelf", "ReportTableAndResponsePayloadExclusive"]);
             var orphan = ValidDto("Payer", "AccountId");
             orphan.CounterpartName = "NoSuchEntity";
             (await service.ValidateAsync(orphan)).Errors.Select(e => e.ErrorCode).Should().Contain("CounterpartNotFound");

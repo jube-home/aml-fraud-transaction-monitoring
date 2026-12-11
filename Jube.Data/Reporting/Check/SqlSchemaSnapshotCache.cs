@@ -28,11 +28,11 @@ namespace Jube.Data.Reporting.Check
         private static readonly TimeSpan failureLifetime = TimeSpan.FromSeconds(30);
         private static readonly ConcurrentDictionary<string, (SqlSchemaSnapshot Snapshot, DateTime Expires)> entries = new();
 
-        public static string DefaultConnectionString { get; set; }
+        public static Func<string> DefaultConnectionStringProvider { get; set; }
 
         public static Task<SqlSchemaSnapshot> GetDefaultAsync(CancellationToken token = default)
         {
-            return GetAsync(DefaultConnectionString, token);
+            return GetAsync(DefaultConnectionStringProvider?.Invoke(), token);
         }
 
         public static void Invalidate()

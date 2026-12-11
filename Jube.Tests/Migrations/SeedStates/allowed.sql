@@ -1,8 +1,10 @@
 INSERT INTO seedproof.allowed (table_name, column_name, why) VALUES
+    ('VisualisationRegistryParameter', 'Name',
+     'The data migration EscapeStoredNamesAsTokens, approved by the owner on 2026-12-09, stores the names of the parameters of version 1 as the token tile SQL uses (Percentage Contribution Greater Than becomes Percentage_Contribution_Greater_Than), which is the name the tiles already bound to; a seed never writes the column.'),
     ('PermissionSpecification', 'Name',
-     'The permission catalogue is platform-owned reference data that no person edits (there is no screen or API for it). Migration SplitReprocessingPermission renames id 26 to "Read Write Reprocessing Rule", and NameDeletedPermissionsAsDeleted renames ids 42 and 43 (the retired OpenTelemetry landlord permissions) to "Deleted - no effect (...)". Both are conversions that reach every row by id, whoever owns the database.'),
+     'The permission catalogue is platform-owned reference data that no person edits (there is no screen or API for it). The migration renames id 26 to "Read Write Reprocessing Rule", and renames ids 42 and 43 (the retired OpenTelemetry landlord permissions) to "Deleted - no effect (...)". Both are conversions that reach every row by id, whoever owns the database.'),
     ('EntityAnalysisInlineScript', 'Code',
-     'Migration AddResponsePayloadToIssueOtpInlineScript adds the ResponsePayload attribute to the shipped Issue OTP script. It updates the row only where md5 of the code equals the md5 of the code the baseline shipped, so a script a person has changed is never touched; the row therefore differs from its before image exactly when it was still as shipped.');
+     'The seed script AddResponsePayloadToIssueOtpInlineScript adds the ResponsePayload attribute to the shipped Issue OTP script. It updates the row only where md5 of the code equals the md5 of the code the baseline shipped, so a script a person has changed is never touched; the row therefore differs from its before image exactly when it was still as shipped.');
 
 INSERT INTO seedproof.pending_by_design (table_name, row_guid, why)
 SELECT x.table_name, md5('jube-seed:' || x.table_name || ':' || m.name || '/' || x.natural_key)::uuid, x.why
@@ -16,7 +18,9 @@ FROM (VALUES
     ('EntityAnalysisModelListValue', 'WatchedAccounts/ACC-300',
      'Seeded as an addition awaiting approval so the approvals queue has a pending list value; the engine does not load it until a checker approves it, which is the behaviour being demonstrated.'),
     ('EntityAnalysisModelDictionaryKvp', 'VolumeThresholdByAccountId/CASH-BRANCH-07',
-     'Seeded as an addition awaiting approval so the approvals queue has a pending dictionary value; the engine does not load it until a checker approves it, which is the behaviour being demonstrated.')
+     'Seeded as an addition awaiting approval so the approvals queue has a pending dictionary value; the engine does not load it until a checker approves it, which is the behaviour being demonstrated.'),
+    ('EntityAnalysisModelActivationRuleOverride', 'RapidVelocity/ACC-S0117',
+     'Seeded as a Suppress override awaiting approval so the Override page and the approvals queue have a pending override; the engine does not apply it until a checker approves it, which is the behaviour being demonstrated.')
 ) AS x(table_name, natural_key, why)
 CROSS JOIN (VALUES ('Detailed Account Financial Transactions'), ('Detailed Account Financial Transactions (Demonstration)')) AS m(name);
 

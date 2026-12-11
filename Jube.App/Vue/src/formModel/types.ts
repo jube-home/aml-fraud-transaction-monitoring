@@ -58,6 +58,7 @@ export interface FormField {
   readOnly: boolean
   placeholder: string | null
   help: string | null
+  token?: boolean
   editor: string | null
   lookup: FormLookup | null
   newDefault: unknown
@@ -70,7 +71,6 @@ export interface FormGroup {
   path: string
   label: string
   order: number
-  collapsed: boolean
   widget: string
 }
 
@@ -99,6 +99,7 @@ export interface FormApproval {
 export interface FormRoles {
   endpoint: string
   parentKey: string
+  hint?: string
 }
 
 export interface FormValueField {
@@ -123,8 +124,10 @@ export interface FormEditor {
     | 'exhaustiveFilter'
     | 'datasource'
     | 'caseSql'
+    | 'caseTemplate'
     | 'ruleTools'
     | 'aggregationParameters'
+    | 'outcome'
   parseType: number | null
   roles: Record<string, string>
   reads: Record<string, string>

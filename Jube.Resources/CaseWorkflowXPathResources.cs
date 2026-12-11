@@ -38,5 +38,14 @@ namespace Jube.Resources
         public const string SourceRequired = nameof(SourceRequired);
         public const string SourceNotFound = nameof(SourceNotFound);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string PreviewLimitInvalid = nameof(PreviewLimitInvalid);
+        public const string CompositionKindInvalid = nameof(CompositionKindInvalid);
+        public const string CompositionRequired = nameof(CompositionRequired);
+        public const string CompositionInvalid = nameof(CompositionInvalid);
+        public const string CompositionInputsInvalid = nameof(CompositionInputsInvalid);
+        public const string CompositionStepInvalid = nameof(CompositionStepInvalid);
+        public const string CompositionCaseInvalid = nameof(CompositionCaseInvalid);
+        public const string CompositionFieldUnknown = nameof(CompositionFieldUnknown);
+        public const string CompositionTextInvalid = nameof(CompositionTextInvalid);
     }
 }

@@ -105,4 +105,31 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>Jumlah baris pratinjau harus antara 1 dan {0}.</value>
+  </data>
+  <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>Jenis komposisi tidak dikenali.</value>
+  </data>
+  <data name="CompositionRequired" xml:space="preserve">
+    <value>Ekstraksi tersusun memerlukan komposisi.</value>
+  </data>
+  <data name="CompositionInvalid" xml:space="preserve">
+    <value>Komposisi bukan JSON yang valid dengan bentuk yang diharapkan.</value>
+  </data>
+  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>Jumlah masukan tidak diizinkan untuk jenis komposisi ini: Hitung menerima satu, Kasus tidak menerima, lainnya 1 sampai 8.</value>
+  </data>
+  <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>Langkah {0} tidak diizinkan di sini, tidak sesuai dengan tipe nilai, atau tidak memiliki operan yang dapat digunakan (0 berarti jumlah langkah).</value>
+  </data>
+  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>Kasus {0} tidak memiliki kondisi yang dapat digunakan (0 berarti jumlah kasus).</value>
+  </data>
+  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>Butir {0} menyebut bidang yang bukan bidang model alur kerja.</value>
+  </data>
+  <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>Label, nilai selain itu, atau pemisah kosong, terlalu panjang, mengandung karakter kontrol, atau tidak diizinkan untuk jenis ini (butir {0}).</value>
+  </data>
 </root>

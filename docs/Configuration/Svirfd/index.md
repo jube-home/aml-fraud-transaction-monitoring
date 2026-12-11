@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Svirfd
+title: Svirfd Lookup
 nav_order: 6.5
 parent: Configuration
 ---
@@ -13,7 +13,7 @@ The page exists for the purposes of looking up an address on an ad hoc basis, by
 
 ## Where it lives
 
-Navigate through the menu to Svirfd, being an item of the main menu. The page presents a panel titled Svirfd IP intelligence, having a box labelled IP address and a Check button, beneath which the record is presented upon an address having been checked. Until then the page reads Enter an IP address to see its record.
+Navigate through the menu to Svirfd, being an item of the main menu. The page presents a panel titled Svirfd IP intelligence, having a box labelled IP address and a Check button, beneath which the record is presented upon an address having been checked.
 
 The address checked is kept in the address of the browser, taking the form `/svirfd?ip=8.8.8.8`, and it follows that a result can be shared as a link, the lookup being made again upon the link being opened.
 

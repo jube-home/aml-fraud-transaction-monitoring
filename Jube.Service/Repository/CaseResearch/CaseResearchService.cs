@@ -111,7 +111,7 @@ namespace Jube.Service.Repository.CaseResearch
         }
 
         [Description("Captures research on a case: the topic, what was found, and the sources the findings rely " +
-                     "on (at most 10, each a title, an http or https address and when it was retrieved). Use it " +
+                     "on (at most 50, each a title, an http or https address and when it was retrieved). Use it " +
                      "after researching a case in the chat. Attach only real addresses of sources you actually " +
                      "retrieved, each with its title; never invent, guess or reconstruct an address, and send no " +
                      "sources at all rather than a doubtful one. Research is append-only, rolls up to the case " +
@@ -164,13 +164,14 @@ namespace Jube.Service.Repository.CaseResearch
                     Topic = HtmlSanitiser.Sanitise(model.Topic.Trim()),
                     Findings = HtmlSanitiser.Sanitise(model.Findings.Trim()),
                     SourceId = (int)(AgentInvocationScope.Active ? CaseResearchSource.AskJooby : CaseResearchSource.User)
-                }, (model.Sources ?? []).Select(s => CaseResearchMapper.ToPoco(s, now)).ToList(), token)
+                }, [.. (model.Sources ?? []).Select(s => CaseResearchMapper.ToPoco(s, now))], token)
                     .ConfigureAwait(false);
 
                 var sources = await new CaseResearchCitationRepository(dbContext)
                     .GetByCaseResearchIdsOrderByIdAsync([saved.Id], token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
+                op.Subject(saved.CaseId);
                 op.Created();
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, model.CaseId,
@@ -236,7 +237,7 @@ namespace Jube.Service.Repository.CaseResearch
                     .GetByCaseResearchIdsOrderByIdAsync([.. research.Select(r => r.Id)], token)
                     .ConfigureAwait(false);
 
-                var files = Repository.CaseFile.CaseFileMapper.ToDto(
+                var files = CaseFile.CaseFileMapper.ToDto(
                     await new CaseFileRepository(dbContext, userName)
                         .GetByCaseKeyValueActiveOnlyAsync(key, value, token).ConfigureAwait(false));
 

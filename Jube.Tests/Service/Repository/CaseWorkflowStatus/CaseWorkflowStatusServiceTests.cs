@@ -105,7 +105,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -135,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -149,11 +149,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid, string userName)
+        private static async Task GrantStatusRoleAsync(DbContext dbContext, Guid caseWorkflowStatusGuid, string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             ForeColor = "#0000FF",
             BackColor = "#880808",
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -391,7 +391,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowStatus.Where(w => w.Id == created.Id)
@@ -984,7 +984,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
 
-            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "MaxDwellMinutesOutOfRange");
+            ex.Result.Errors.Should().Contain(e => e.PropertyName == "MaxDwellValue");
         }
 
         [Fact]
@@ -1039,18 +1039,6 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             var elsewhere = await service.InsertAsync(foreign);
             createdStatusIds.AddRange([sameRank.Id, weak.Id, off.Id, elsewhere.Id]);
 
-            async Task<string> CodeForAsync(Guid? target, int priority = 3)
-            {
-                var dto = ValidDto(workflowId);
-                dto.Priority = priority;
-                dto.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
-                dto.EscalationThreshold = 60;
-                dto.EscalationTargetCaseWorkflowStatusGuid = target;
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
-
-                return string.Join(",", ex.Result.Errors.Select(e => e.ErrorCode).Distinct());
-            }
-
             (await CodeForAsync(sameRank.Guid)).Should().Contain("EscalationTargetNotStronger");
             (await CodeForAsync(weak.Guid)).Should().Contain("EscalationTargetNotStronger");
             (await CodeForAsync(off.Guid)).Should().Contain("EscalationTargetNotFound");
@@ -1065,6 +1053,18 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
             self.Priority = 4;
             (await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(self)))
                 .Result.Errors.Should().Contain(e => e.ErrorCode == "EscalationTargetNotFound");
+
+            async Task<string> CodeForAsync(Guid? target, int priority = 3)
+            {
+                var dto = ValidDto(workflowId);
+                dto.Priority = priority;
+                dto.EscalationTriggerId = (int)CaseEscalationTrigger.TimeInStatus;
+                dto.EscalationThreshold = 60;
+                dto.EscalationTargetCaseWorkflowStatusGuid = target;
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+                return string.Join(",", ex.Result.Errors.Select(e => e.ErrorCode).Distinct());
+            }
         }
 
         [Fact]
@@ -1077,7 +1077,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowStatus
                 "CaseWorkflowStatusList", "CaseWorkflowStatusListByWorkflowGuid",
                 "CaseWorkflowStatusListByWorkflowIdActiveOnly", "CaseWorkflowStatusListByWorkflowGuidActiveOnly",
                 "CaseWorkflowStatusGet", "CaseWorkflowStatusCreate", "CaseWorkflowStatusUpdate",
-                "CaseWorkflowStatusDelete",
+                "CaseWorkflowStatusDelete"
             };
 
             foreach (var name in names)

@@ -19,7 +19,7 @@ The purpose of both HTTP Endpoints and Notifications is to provide a means to in
 
 ## Where it lives
 
-The fields are found in the record of each of the configuration items above, reached by navigating through the menu to Models, opening the model, then the Cases Workflows hub card, opening the Case Workflow, then the Status, Form, Action or Macro hub card. The record has a group for the HTTP endpoint and a group for the Notification, both collapsed at first, each having a switch upon which the remaining fields of the group depend, alongside a collapsed group for the SQL for the case.
+The fields are found in the record of each of the configuration items above, reached by navigating through the menu to Models, opening the model, then the Cases Workflows hub card, opening the Case Workflow, then the Status, Form, Action or Macro hub card. The record has a group for the HTTP endpoint and a group for the Notification, each having a switch upon which the remaining fields of the group depend, alongside a group for the SQL for the case.
 
 ## Fields
 
@@ -168,14 +168,14 @@ ClickatellAPIKey=APIKeyFromClickatell
 
 ## Drawing from SQL
 
-A Status, Form, Action or Macro may carry SQL for the case, in the group of that name, which is edited with a SQL editor that can also try the SQL against the id of a case, under Case id to try it on, using Run SQL. Where SQL is present, its rows are the only data from which the Notification and HTTP Endpoint are drawn, and where it is empty the stored payload is drawn from as described above.
+A Status, Form, Action or Macro may carry SQL for the case, in the group of that name, which is edited in a card titled SQL for the case. The card follows the Identity group and precedes whatever draws from its rows. It states that the SQL runs with the access of its author, lists the bound parameters `@Id` and `@CaseKeyValue`, and can try the SQL against the id of a case, using Run SQL, which is available once there is SQL and a case id. Where SQL is present, its rows are the only data from which the Notification and HTTP Endpoint are drawn, and where it is empty the stored payload is drawn from as described above.
 
 | Aspect      | Behaviour                                                                                                                                                                                  |
 |-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Statement   | A single SELECT, read only, limited to 8,000 characters, run against the rows of the tenant alone.                                                                                         |
 | Parameters  | `@Id`, the id of the case, and `@CaseKeyValue`. Any other parameter is refused upon saving.                                                                                                |
 | Limits      | 200 rows at most, and 8 seconds, after which the SQL is stopped.                                                                                                                           |
-| Tokens      | The rows are available as `rows`, with tokens such as `[@ rows[0].Name @]`, alongside `columns`, `rowCount` and `truncated`, and for a form `Form` for the values entered. The qualified payload tokens are not available in this manner, and the stored payload must instead be read from the Case table in the SQL. |
+| Tokens      | The rows are available as `rows`, with tokens such as `[@rows[0].Name@]`, alongside `columns`, `rowCount` and `truncated`, and for a form `Form` for the values entered. The qualified payload tokens are not available in this manner, and the stored payload must instead be read from the Case table in the SQL. |
 | Email       | The destination must come out as email addresses, ten at most, the subject is stripped of control characters, and the body is escaped for HTML.                                            |
 | SMS         | The destination must come out as a telephone number.                                                                                                                                       |
 | HTTP        | Values drawn into the path and query are URL encoded. The body of a POST is JSON built from the rows, as below.                                                                            |

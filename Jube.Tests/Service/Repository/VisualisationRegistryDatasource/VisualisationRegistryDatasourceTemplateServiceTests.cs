@@ -35,9 +35,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         private const string Good =
             "<ul><li v-for=\"row in rows\">[@ row.Region @]: [@ row.Total | number(1) @]</li></ul>";
 
-        private static DatasourcePreviewRequestDto Preview(int registryId, string? template, bool grid = false)
+        private static VisualisationRegistryDatasourcePreviewRequestDto Preview(int registryId, string? template, bool grid = false)
         {
-            return new DatasourcePreviewRequestDto
+            return new VisualisationRegistryDatasourcePreviewRequestDto
             {
                 VisualisationRegistryId = registryId,
                 Command = TwoRows,
@@ -224,7 +224,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("TmplMapping");
             var dto = NewDatasource(registryId, Good);
-            dto.Mapping = [new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Total"] }];
+            dto.Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Total"] }];
 
             var act = () => service.InsertAsync(dto);
 

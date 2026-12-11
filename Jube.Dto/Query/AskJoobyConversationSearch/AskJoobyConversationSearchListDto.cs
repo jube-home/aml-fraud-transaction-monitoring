@@ -39,5 +39,21 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Description("The conversations on this page, newest first.")]
         [Key(3)]
         public List<AskJoobyConversationSearchRowDto> Rows { get; set; } = [];
+
+        [Description("True when the caller may read what was said: titles, transcripts, files and downloads.")]
+        [Key(4)]
+        public bool CanReadTranscript { get; set; }
+
+        [Description("True when the caller may read the turns: their state, cost, health and steps.")]
+        [Key(5)]
+        public bool CanReadTurns { get; set; }
+
+        [Description("True when the caller may read whole payloads and stop or steer a running turn.")]
+        [Key(6)]
+        public bool CanControl { get; set; }
+
+        [Description("How many turns are running now in the tenant. Zero for a caller who may not read runs.")]
+        [Key(7)]
+        public int LiveCount { get; set; }
     }
 }

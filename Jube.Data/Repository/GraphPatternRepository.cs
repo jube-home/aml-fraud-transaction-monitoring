@@ -30,12 +30,14 @@ namespace Jube.Data.Repository
             return dbContext.GraphPattern.FirstOrDefaultAsync(p => p.TenantRegistryId == tenantRegistryId && p.Id == id, token);
         }
 
-        public Task<List<GraphPattern>> GetByStateIdKindIdOrderByLastDetectedDateDescAsync(byte? stateId, byte? kindId, int limit,
+        public Task<List<GraphPattern>> GetByStateIdKindIdFromLastDetectedDateOrderByLastDetectedDateDescAsync(byte? stateId, byte? kindId,
+            DateTime? from, int limit,
             CancellationToken token = default)
         {
             return dbContext.GraphPattern.Where(p => p.TenantRegistryId == tenantRegistryId
                                                      && (stateId == null || p.StateId == stateId)
-                                                     && (kindId == null || p.KindId == kindId))
+                                                     && (kindId == null || p.KindId == kindId)
+                                                     && (from == null || p.LastDetectedDate >= from))
                 .OrderByDescending(p => p.LastDetectedDate).ThenByDescending(p => p.Score).Take(limit).ToListAsync(token);
         }
 

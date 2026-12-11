@@ -116,7 +116,14 @@ function hasComment(text: string): boolean {
 }
 
 function endsWithThen(text: string): boolean {
-  return /\sthen$/i.test(text)
+  return /(^|\s|\))then$/i.test(text)
+}
+
+function thenFollowedByStatement(code: string): boolean {
+  const atoms = atomise(code)
+  const at = atoms.findIndex((atom) => atom.kind === 'word' && atom.text.toLowerCase() === 'then')
+
+  return at >= 0 && atoms.slice(at + 1).some((atom) => atom.kind !== 'space')
 }
 
 function startsConditional(text: string): boolean {
@@ -223,6 +230,10 @@ function layoutConditional(statement: string): Line[] {
     ]
   }
 
+  const { terms } = splitTopLevel(expression)
+
+  if (terms.length === 1 && !wholeGroup(terms[0]!)) return [{ level: 0, text: statement }]
+
   const lines = layoutTerms(expression, 1)
 
   return [
@@ -242,6 +253,8 @@ function gatherStatement(lines: string[], start: number): { lines: Line[]; end: 
   if (!startsConditional(first)) return null
 
   const firstCode = withoutComment(first)
+
+  if (thenFollowedByStatement(firstCode)) return null
 
   if (endsWithThen(firstCode) && depthChange(firstCode) === 0) {
     return { lines: layoutConditional(first), end: start }
@@ -317,7 +330,7 @@ function layoutRuleText(text: string): { output: string[]; depth: number } {
     } else {
       opens =
         openers.test(first) ||
-        (startsConditional(first) && endsWithThen(lines[lines.length - 1]!.text))
+        (startsConditional(first) && endsWithThen(withoutComment(lines[lines.length - 1]!.text)))
     }
 
     for (const line of lines) output.push(indentUnit.repeat(printedAt + line.level) + line.text)
@@ -347,3 +360,18 @@ export function indentLevelFor(textBefore: string, currentLine: string): number 
 
 export const dedentOnInput =
   /^\s*(end\s+(if|select|sub|function|try|with|while)|else|elseif|case|catch|finally|next|loop|wend)$/i
+
+const hardSpaces = /[\u00a0\u2007\u202f]/g
+const invisible = /[\u200b-\u200d\ufeff]/g
+
+export function normaliseRuleText(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .split(/("(?:[^"\n]|"")*"?)/)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : part.replace(/\t/g, indentUnit).replace(hardSpaces, ' ').replace(invisible, ''),
+    )
+    .join('')
+}

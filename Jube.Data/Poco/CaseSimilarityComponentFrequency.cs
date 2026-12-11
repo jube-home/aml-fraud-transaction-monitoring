@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,12 +20,46 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("How many cases of a case workflow carry each similarity component, kept in step with CaseSimilarityComponent by the similarity sweep. A fact many cases share weighs little when cases are compared; a rare one weighs a lot.")]
+    [PrimaryKeyConstraint("PK_CaseSimilarityComponentFrequency")]
+    [TableIndex("IX_CaseSimilarityComponentFrequency_Component", ["CaseWorkflowGuid", "KindId", "Component"], Unique = true)]
     public class CaseSimilarityComponentFrequency
     {
-        [Column] [PrimaryKey] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Key(1)] public Guid CaseWorkflowGuid { get; set; }
-        [Column] [Key(2)] public short KindId { get; set; }
-        [Column] [Key(3)] public string Component { get; set; }
-        [Column] [Key(4)] public int CaseCount { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("uuid")]
+        [NotNull]
+        [ColumnComment("The case workflow the count belongs to.")]
+        [Key(1)]
+        public Guid CaseWorkflowGuid { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnComment("The kind of fact, as on CaseSimilarityComponent. Kind 0 with an empty component is the number of cases of the workflow that have a similarity vector.")]
+        [Key(2)]
+        public short KindId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("character varying(300)")]
+        [NotNull]
+        [ColumnComment("The fact, as on CaseSimilarityComponent.")]
+        [Key(3)]
+        public string Component { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The number of cases of the workflow carrying the fact.")]
+        [Key(4)]
+        public int CaseCount { get; set; }
     }
 }

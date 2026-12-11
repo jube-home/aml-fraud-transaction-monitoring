@@ -88,8 +88,8 @@ namespace Jube.Data.Repository
                         caseWorkflowStatusGuid, open?.CaseWorkflowStatusGuid,
                         reason == CaseTransitionEnterReason.Created,
                         user == null || reason == CaseTransitionEnterReason.Escalated,
-                        reason == CaseTransitionEnterReason.Escalated, user, token,
-                        reason == CaseTransitionEnterReason.Reopened);
+                        reason == CaseTransitionEnterReason.Escalated, user,
+                        reason == CaseTransitionEnterReason.Reopened, token);
 
                     return;
                 }

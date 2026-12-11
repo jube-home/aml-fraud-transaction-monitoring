@@ -85,6 +85,18 @@ describe('ProcessPicker', () => {
     expect(options().map(([value]) => value)).toEqual(['', 'review'])
   })
 
+  it('offers a case process and one with no type, and not an approval process', async () => {
+    server([
+      definition('triage', { processTypeId: 1 }),
+      definition('signoff', { processTypeId: 2 }),
+      definition('older', { processTypeId: null }),
+    ])
+    harness = await mountWith(ProcessPicker, { modelValue: '', label: 'Process' })
+    await harness.settle()
+
+    expect(options().map(([value]) => value)).toEqual(['', 'triage', 'older'])
+  })
+
   it('keeps a saved key that is no longer offered so the choice is not lost silently', async () => {
     server()
     harness = await mountWith(ProcessPicker, { modelValue: 'retired', label: 'Process' })

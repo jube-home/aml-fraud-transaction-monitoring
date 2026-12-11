@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.ComponentModel;
 using MessagePack;
 
@@ -26,7 +25,7 @@ namespace Jube.Dto.Query.ModelGovernance
     [MessagePackObject]
     public class ModelGovernanceInventoryRowDto
     {
-        [Description("1 Entity analysis model, 2 Exhaustive adaptation.")]
+        [Description("1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
         [Key(0)]
         public int KindId { get; set; }
 
@@ -54,8 +53,28 @@ namespace Jube.Dto.Query.ModelGovernance
         [Key(6)]
         public DateTime? NextReviewDate { get; set; }
 
-        [Description("1 Not recorded, 2 Current, 3 Due within 30 days, 4 Overdue.")]
+        [Description("1 Not recorded, 2 Current, 3 Due within 30 days, 4 Overdue, 5 Review triggered by significant drift.")]
         [Key(7)]
         public int ReviewStatusId { get; set; }
+
+        [Description("Guid of the entity analysis model it belongs to; empty for a trained model of no single model.")]
+        [Key(8)]
+        public Guid? ParentModelGuid { get; set; }
+
+        [Description("The worst status of the latest drift checks: 1 Stable, 2 Moderate, 3 Significant; empty when never checked.")]
+        [Key(9)]
+        public int? DriftStatusId { get; set; }
+
+        [Description("UTC. When the model was last approved.")]
+        [Key(10)]
+        public DateTime? LastApprovedDate { get; set; }
+
+        [Description("Who last approved it.")]
+        [Key(11)]
+        public string? LastApprovedUser { get; set; }
+
+        [Description("Id of the entity analysis model it belongs to.")]
+        [Key(12)]
+        public int? ParentModelId { get; set; }
     }
 }

@@ -41,7 +41,7 @@ export interface ForceRow {
 }
 
 export function isGoverned(row: ForceRow): boolean {
-  return row.hasOverride && row.overrideKind === 1 && row.overrideId > 0
+  return row.hasOverride && row.overrideId > 0
 }
 
 export function forceTargets(rows: ForceRow[], area: ForceApprovalArea): ApprovalTarget[] {

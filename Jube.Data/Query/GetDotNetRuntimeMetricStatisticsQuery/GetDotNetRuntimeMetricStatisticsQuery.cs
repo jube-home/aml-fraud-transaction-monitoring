@@ -20,8 +20,6 @@ namespace Jube.Data.Query.GetDotNetRuntimeMetricStatisticsQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
-    using LinqToDB.Async;
     using Poco;
     using Dto.Payload;
 
@@ -33,7 +31,7 @@ namespace Jube.Data.Query.GetDotNetRuntimeMetricStatisticsQuery
             var rows = await BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -106,6 +104,11 @@ namespace Jube.Data.Query.GetDotNetRuntimeMetricStatisticsQuery
                 [
                     .. rows.Where(w => w.ThreadPoolWorkerThreadsMax.HasValue)
                         .Select(s => (double)s.ThreadPoolWorkerThreadsMax!.Value)
+                ],
+                ["threadPoolWorkerThreadsBusy"] =
+                [
+                    .. rows.Where(w => w.ThreadPoolWorkerThreadsBusy.HasValue)
+                        .Select(s => (double)s.ThreadPoolWorkerThreadsBusy!.Value)
                 ],
                 ["threadPoolCompletionPortThreadsAvailable"] =
                 [

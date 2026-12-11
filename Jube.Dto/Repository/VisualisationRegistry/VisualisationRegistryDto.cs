@@ -34,7 +34,7 @@ namespace Jube.Dto.Repository.VisualisationRegistry
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Layout", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class VisualisationRegistryDto : IUpdated, IActivatable, ILockable, IGuidIdentified
     {
@@ -55,7 +55,7 @@ namespace Jube.Dto.Repository.VisualisationRegistry
                      "Case or listed in the Visualisation Directory, according to where it is shown.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
         [ListColumn(Order = 20, Title = "Active")]
-        [NewDefault(false)]
+        [NewDefault(true)]
         [Key(1)]
         public bool Active { get; set; }
 

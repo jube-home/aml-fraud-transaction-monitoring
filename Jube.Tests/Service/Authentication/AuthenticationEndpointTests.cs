@@ -420,7 +420,7 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
         var response = await LoginAsync(host, user.Name, "wrong-password");
 
         response.Status.Should().Be(403);
-        response.Body.Should().BeEmpty();
+        response.Body.Should().Contain("\"status\":403").And.NotContain(user.Name).And.NotContain("detail");
     }
 
     [Fact]

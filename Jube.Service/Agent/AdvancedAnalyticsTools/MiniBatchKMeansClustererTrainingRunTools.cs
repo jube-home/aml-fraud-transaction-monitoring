@@ -38,9 +38,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "unsupervised: give the rows inline, one array of numbers per case with NaN for a missing value; every " +
             "column is a feature that contributes to the distance calculation and there is no label column. Recall " +
             "returns the distance from a row to every cluster centre, with the nearest distance always moved to the " +
-            "front of the array, exactly as for ordinary k-means. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "front of the array, exactly as for ordinary k-means. To get the outcome, call " +
+            "GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to finish and " +
+            "returns the result in one call, so there is no need to poll GetAdvancedAnalyticsTrainingRunStatus. " +
+            "Training never makes the resulting version " +
             "live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitMiniBatchKMeansClustererTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +

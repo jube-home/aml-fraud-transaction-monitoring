@@ -14,5 +14,11 @@
 namespace Jube.Service.Process.Tools.Models
 {
     public sealed record ProcessToolParameterEntry(
-        string Name, string Description, string JsonType, bool Required, IReadOnlyList<string> Values);
+        string Name,
+        string Description,
+        string JsonType,
+        bool Required,
+        IReadOnlyList<string> Values,
+        bool Multiline = false,
+        string? Placeholder = null);
 }

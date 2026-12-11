@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Planning;
 using Jube.AskJooby.Reasoning;
+using Jube.AskJooby.Reasoning.Models;
 using Microsoft.Extensions.AI;
 using Xunit;
 using Jube.Test.AskJooby.Planning.Models;
@@ -39,7 +40,7 @@ namespace Jube.Test.AskJooby.Planning
             inner.Options[0]!.Temperature.Should().Be(0.2f, "the rest of the options are kept");
             inner.Options[1].Should().BeSameAs(original);
             original.RawRepresentationFactory.Should().BeNull();
-            ThinkingOptions.RawOptions(2).Should().NotBeNull();
+            ThinkingOptions.Enabled(ThinkingDialect.DeepSeek, 2).Should().NotBeNull();
         }
 
         [Fact]

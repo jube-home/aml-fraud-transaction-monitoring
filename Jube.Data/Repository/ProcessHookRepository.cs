@@ -33,6 +33,17 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
+        public Task<List<ProcessHook>> GetByCaseWorkflowIdUnboundOrderByNameAsync(int caseWorkflowId,
+            short lastCaseEventKindId, CancellationToken token = default)
+        {
+            return dbContext.ProcessHook
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.BindingId == null
+                            && w.EventKindId <= lastCaseEventKindId
+                            && (w.ScopeId == null || w.ScopeId == caseWorkflowId))
+                .OrderBy(o => o.Name).ThenBy(o => o.Id)
+                .ToListAsync(token);
+        }
+
         public Task<int> CountEnabledAsync(CancellationToken token = default)
         {
             return dbContext.ProcessHook.CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Enabled, token);

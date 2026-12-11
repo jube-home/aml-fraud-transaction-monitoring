@@ -21,6 +21,9 @@ describe('paramsOf', () => {
       distance: 2,
       maxDistanceRatio: 0.3,
       maxCoverageRatio: 2,
+      matchAlgorithmId: 1,
+      minimumSimilarity: 0.9,
+      transliterate: false,
     })
   })
 
@@ -41,6 +44,23 @@ describe('canSearch', () => {
 })
 
 describe('sanctionQuery', () => {
+  it('adds the matching options only where they differ from the engine defaults', () => {
+    const query = sanctionQuery(
+      paramsOf({
+        multiPartString: 'Ivan',
+        matchAlgorithmId: 3,
+        minimumSimilarity: 0.75,
+        transliterate: true,
+      }),
+    )
+
+    expect(query).toMatchObject({
+      matchAlgorithmId: 3,
+      minimumSimilarity: 0.75,
+      transliterate: 'true',
+    })
+  })
+
   it('sends the four parameters the Invoke endpoint reads, with the text trimmed', () => {
     expect(sanctionQuery(paramsOf({ multiPartString: '  Ivan Petrov ' }))).toEqual({
       multiPartString: 'Ivan Petrov',

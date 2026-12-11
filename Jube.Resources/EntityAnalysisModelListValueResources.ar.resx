@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>هذه القيمة موجودة بالفعل في القائمة.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>لا يمكن أن تحتوي القيمة على فاصلة، لأن الفاصلة تفصل بين قيم القائمة.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>مطلوب قائمة صالحة.</value>
   </data>

@@ -46,7 +46,7 @@
     <value>The model could not be found.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>The model kind must be an Entity Analysis Model or an Exhaustive adaptation.</value>
+    <value>The model kind must be an entity analysis model, an Exhaustive adaptation, an Advanced Analytics trained model or an HTTP Adaptation.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>The owner is required.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>The statement was changed by someone else. Check it and try again.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>Nothing fired in this period.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>Activated</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>Breached threshold</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>All transactions by month</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} by month</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>Transactions it fired on, and how many of those carry each tag</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>Month</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>The owner must be an active user who holds Read Write Model.</value>
   </data>
 </root>

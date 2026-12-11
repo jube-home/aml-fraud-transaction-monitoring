@@ -58,19 +58,19 @@
     <value>RequiredApprovers must be from 1 to 10.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>An approval does not expire: ExpireAfterHours must be empty.</value>
+    <value>An approval does not expire: leave the expiry value empty.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>Only the approval of a model's changes can refuse the ordinary Approve and Reject buttons.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours must be from 1 to 8760 (one year), or empty.</value>
+    <value>The expiry must be from 1 hour to 365 days, or left empty.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>Only a process that decides needs approvers: RequiredApprovers must be 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>Only a process that decides can expire: ExpireAfterHours must be empty.</value>
+    <value>Only a process that decides can expire: leave the expiry value empty.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy must be 0 (nothing) or 1 (the case may not be closed while the process runs); a status binding may also use 2 (the case may not leave the status).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 is the only mode for a process that starts when the entity is used.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choose one of the units offered.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Enter a whole number from {0} to {1}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>The process {0} is of a type that cannot be used here.</value>
   </data>
 </root>

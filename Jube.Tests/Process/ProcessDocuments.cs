@@ -23,7 +23,8 @@ namespace Jube.Test.Process
             + "<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" "
             + "xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" "
             + "xmlns:fluxnova=\"http://fluxnova.finos.org/schema/1.0/bpmn\" "
-            + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" id=\"defs\" "
+            + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
+            + "xmlns:jube=\"http://jube.io/schema/process/1.0\" id=\"defs\" "
             + "targetNamespace=\"http://jube.test/process\">";
 
         public const string BpmnFooter = "</bpmn:definitions>";

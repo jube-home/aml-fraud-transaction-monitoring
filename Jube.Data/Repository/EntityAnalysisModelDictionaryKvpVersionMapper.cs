@@ -33,7 +33,11 @@ namespace Jube.Data.Repository
                 InheritedId = source.InheritedId,
                 Version = source.Version,
                 Guid = source.Guid,
-                DeleteExpiryDate = source.DeleteExpiryDate
+                DeleteExpiryDate = source.DeleteExpiryDate,
+                Active = source.Active,
+                Locked = source.Locked,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -52,7 +56,11 @@ namespace Jube.Data.Repository
                 InheritedId = version.InheritedId,
                 Version = version.Version,
                 Guid = version.Guid,
-                DeleteExpiryDate = version.DeleteExpiryDate
+                DeleteExpiryDate = version.DeleteExpiryDate,
+                Active = version.Active,
+                Locked = version.Locked,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

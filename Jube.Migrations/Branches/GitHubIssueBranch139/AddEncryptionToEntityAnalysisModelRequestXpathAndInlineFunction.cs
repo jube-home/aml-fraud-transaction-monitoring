@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107230000)]
-    public class AddEncryptionToEntityAnalysisModelRequestXpathAndInlineFunction : Migration
+    public class AddEncryptionToEntityAnalysisModelRequestXpathAndInlineFunction : AnnouncedMigration
     {
         public override void Up()
         {

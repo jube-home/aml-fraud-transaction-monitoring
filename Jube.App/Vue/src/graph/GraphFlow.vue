@@ -56,7 +56,7 @@ function valueOf(nodeId: number): string {
   >
     <div class="flex flex-wrap items-center gap-2">
       <Banknote class="size-4" aria-hidden="true" />
-      <h3 class="font-semibold">
+      <h3 class="heading-title">
         {{ data?.forward === false ? t('graph.flow.backward') : t('graph.flow.forward') }}
       </h3>
       <span

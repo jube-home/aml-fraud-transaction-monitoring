@@ -69,4 +69,7 @@
     <data name="ForceOverridePermissionDenied" xml:space="preserve">
     <value>ليس لديك إذن لتطبيق تجاوز من نوع ⁨Force⁩.</value>
   </data>
+  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>هذا التجاوز قيد الإزالة والإزالة بانتظار الموافقة، لذا فهو ما زال سارياً. اطلب الموافقة على الإزالة، أو رفضها ثم سحبها، قبل إضافته مرة أخرى.</value>
+  </data>
 </root>

@@ -169,7 +169,6 @@ const columns = computed<GridColumn[]>(() => [
       :filter-text="search"
       :page-size="25"
       :pager-labels="pagerLabels"
-      auto-height
       :expand-labels="expandLabels"
     >
       <template #summary="{ id: id }">

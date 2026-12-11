@@ -26,5 +26,9 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideStateQuery
         public bool IsRule { get; set; }
         public bool Deleted { get; set; }
         public DateTime? DeleteExpiryDate { get; set; }
+        public int Version { get; set; }
+        public bool Pending { get; set; }
+        public bool Rejected { get; set; }
+        public bool InForce { get; set; }
     }
 }

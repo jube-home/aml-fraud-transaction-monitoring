@@ -29,7 +29,7 @@ namespace Jube.Data.Query.DropGraphEdgeEventPartitionQuery
 
             try
             {
-                await dbContext.ExecuteAsync($"drop table if exists public.\"{name}\"", token).ConfigureAwait(false);
+                await dbContext.ExecuteAsync($"drop table if exists \"{name}\"", token).ConfigureAwait(false);
             }
             finally
             {

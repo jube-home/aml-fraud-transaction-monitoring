@@ -48,6 +48,39 @@ namespace Jube.Test.Preservation
             return data;
         }
 
+        private static readonly string[] jobKeys =
+        [
+            PreservationResources.BeforeImportSnapshotTooLarge,
+            PreservationResources.ExportUnpackedTooLarge,
+            PreservationResources.ExportUnpackedTooLargeNoOption,
+            PreservationResources.LargeSectionsNotCompared,
+            PreservationResources.OperationFailed,
+            PreservationResources.OperationStale,
+            PreservationResources.OperationStartAgain,
+            PreservationResources.OperationQueueFull,
+            PreservationResources.OperationFinished,
+            PreservationResources.OperationKeyUnavailable,
+            PreservationResources.PackageQuotaFull,
+            PreservationResources.PackageNotFound,
+            PreservationResources.PackageSequence,
+            PreservationResources.PackageChunkSize,
+            PreservationResources.PackageChunkHash,
+            PreservationResources.PackageWrongState,
+            PreservationResources.PackageInUse
+        ];
+
+        public static TheoryData<string> JobKeys()
+        {
+            var data = new TheoryData<string>();
+
+            foreach (var key in jobKeys)
+            {
+                data.Add(key);
+            }
+
+            return data;
+        }
+
         private static string Value(string culture, string key)
         {
             var file = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Resources",
@@ -89,6 +122,24 @@ namespace Jube.Test.Preservation
                 var text = string.Format(CultureInfo.InvariantCulture, Value(culture, key), "pres-review", "Refused");
 
                 text.Should().Contain("pres-review", culture);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(JobKeys))]
+        public void EachJobMessageExistsInAllNineLanguagesWithTheSamePlaceholders(string key)
+        {
+            var english = Value("", key);
+
+            english.Should().NotBeNullOrWhiteSpace();
+
+            foreach (var culture in cultures.Skip(1))
+            {
+                var translated = Value(culture, key);
+
+                translated.Should().NotBeNullOrWhiteSpace(culture);
+                translated.Should().NotBe(english, $"{culture} must be translated, not copied");
+                Placeholders(translated).Should().Equal(Placeholders(english), culture);
             }
         }
     }

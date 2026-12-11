@@ -14,6 +14,7 @@
 using System;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.BackgroundJobs.PlatformHold;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
@@ -29,7 +30,8 @@ namespace Jube.App.Middlewares
         {
             var request = context.Request;
 
-            if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method)
+            if (PlatformHoldGate.IsHeld()
+                || !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method)
                 || request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
                 || !request.Cookies.TryGetValue(ClientAssetStore.BuildCookieName, out var cookieBuild)
                 || !ClientAssetStore.IsBuildId(cookieBuild)

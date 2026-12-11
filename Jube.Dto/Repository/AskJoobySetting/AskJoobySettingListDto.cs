@@ -24,28 +24,24 @@ namespace Jube.Dto.Repository.AskJoobySetting
     [MessagePackObject]
     public class AskJoobySettingListDto
     {
-        [Description("Global when the overrides shown apply to every tenant, Tenant when they apply to one.")]
+        [Description("The tenant the view is of: the one the caller is switched into.")]
         [Key(0)]
-        public string Scope { get; set; } = string.Empty;
-
-        [Description("The tenant the view is of, or null for the global scope.")]
-        [Key(1)]
-        public int? TenantRegistryId { get; set; }
+        public int TenantRegistryId { get; set; }
 
         [Description("True when the caller holds the permission to change settings.")]
-        [Key(2)]
+        [Key(1)]
         public bool CanWrite { get; set; }
 
-        [Description("True when the caller is a landlord, who may view and edit the global scope and any tenant.")]
-        [Key(3)]
+        [Description("True when the caller is a landlord, who may change every editable setting of the tenant switched into.")]
+        [Key(2)]
         public bool Landlord { get; set; }
 
         [Description("How many seconds a saved change can take to reach every node.")]
-        [Key(4)]
+        [Key(3)]
         public int CacheSeconds { get; set; }
 
         [Description("Every setting, in catalogue order.")]
-        [Key(5)]
+        [Key(4)]
         public List<AskJoobySettingViewDto> Settings { get; set; } = [];
     }
 }

@@ -13,11 +13,12 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
 
     [Migration(20260726200900)]
-    public class SanctionEntryCreatedUser : Migration
+    public class SanctionEntryCreatedUser : AnnouncedMigration
     {
         public override void Up()
         {

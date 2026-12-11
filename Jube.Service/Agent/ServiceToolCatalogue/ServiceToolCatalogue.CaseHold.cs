@@ -30,7 +30,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     CaseHoldService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "CaseHoldRelease", OperationKind.Write, false, false,
-                    "Releases a held payment by calling the case workflow release hook that handles it; recorded " +
+                    "Releases a held payment by calling the model release hook that handles it; recorded " +
                     "as Released only when the hook answers exactly 200. Needs a reason and the release permission. " +
                     "Moves money in the payment system.",
                     CaseHoldService.RequiredDecisionPermissions),

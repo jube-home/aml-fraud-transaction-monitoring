@@ -14,9 +14,9 @@ Suppose that the quality of a case, which is to say the rules or machine learnin
 
 ## Where it lives
 
-The rating is a property of the case record. In earlier versions the rating was presented as a row of stars in the status bar of the case page, and was set by floating over the stars and clicking to commit.
+The rating is a property of the case record.
 
-The rating is set in the Status lightbox of the Decide pane, described in [Working Case Status](../WorkingCaseStatus/index.html), where a row of five stars sits under the list of statuses. Pressing a star chooses that rating, and pressing the chosen star again clears it to zero. The choice is saved with Save changes, together with any change of status, which becomes available as soon as either has changed. The stars are disabled where the case is closed. The rating can also be set through the API, as an update of the case record, or by Ask Jooby through the operation CaseUpdate.
+The rating is set in the Status lightbox of the Decide pane, described in [Working Case Status](../WorkingCaseStatus/index.html), where a row of five stars, labelled Alert quality, sits under the list of statuses. Pressing a star chooses that rating, and pressing the chosen star again clears it to zero. The choice is saved with Save changes, together with any change of status, which becomes available as soon as either has changed. The stars are disabled where the case is closed. The rating can also be set through the API, as an update of the case record, or by Ask Jooby through the operation CaseUpdate.
 
 ## Behaviour
 

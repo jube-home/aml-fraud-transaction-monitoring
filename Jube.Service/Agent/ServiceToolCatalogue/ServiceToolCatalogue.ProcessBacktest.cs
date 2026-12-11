@@ -30,6 +30,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "ProcessBacktestRun", OperationKind.Read, true, false,
                     "Replays a process document over a sample of existing cases and reports the paths it would " +
                     "have taken and how often, without starting an instance or changing a case.",
+                    ProcessBacktestService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessBacktestRunVersion", OperationKind.Read, true, false,
+                    "Replays a stored version of a process over a sample of existing cases and reports the paths " +
+                    "it would have taken and how often, without starting an instance or changing a case. No " +
+                    "document is sent.",
                     ProcessBacktestService.RequiredPermissions)
             ]);
         }

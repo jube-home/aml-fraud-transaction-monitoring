@@ -12,20 +12,25 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { ListTree, Map as MapIcon, Network, ShieldAlert } from 'lucide-vue-next'
+import { ListTree, Network } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
-import FieldHelp from '../components/FieldHelp.vue'
+import ApiAlert from '../components/ApiAlert.vue'
+import EmptyState from '../components/EmptyState.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
 import PanelCard from '../components/PanelCard.vue'
-import ProcessMapTree from './ProcessMapTree.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
-import { mapApi, mapKey, mapPermission } from './mapApi'
+import ProcessMapHosts from './ProcessMapHosts.vue'
+import { mapApi, mapKey, mapPermission, mapRowsOf, type ProcessMapLink } from './mapApi'
+
+defineProps<{ link?: (processKey: string) => ProcessMapLink | null }>()
 
 const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => hasPermission(me.data.value, mapPermission))
+const coverage = ref(false)
 
 const map = useQuery({
   queryKey: [...mapKey, 'all'],
@@ -33,71 +38,77 @@ const map = useQuery({
   enabled: allowed,
   retry: false,
 })
+
+const rows = computed(() => (map.data.value ? mapRowsOf(map.data.value, coverage.value) : []))
+const attachedCount = computed(() => map.data.value?.hosts.length ?? 0)
+const views = [
+  { coverage: false, label: 'processMap.showAttached', testid: 'process-map-show-attached' },
+  { coverage: true, label: 'processMap.showAll', testid: 'process-map-show-all' },
+] as const
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="process-map-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <MapIcon class="size-5" aria-hidden="true" />
-      {{ t('processMap.title') }}
-      <FieldHelp :label="t('processMap.title')" :text="t('processMap.hint')" />
-    </h1>
+    <h1 class="sr-only">{{ t('processMap.title') }}</h1>
 
-    <div
-      v-if="me.isPending.value"
-      key="checking"
-      class="skeleton h-64 w-full"
-      role="status"
-      :aria-label="t('crud.loading')"
-    ></div>
+    <LoadingBlock v-if="me.isPending.value" key="checking" :blocks="['h-64']" />
 
-    <div
-      v-else-if="!allowed"
-      key="denied"
-      role="alert"
-      class="alert alert-error"
-      data-testid="process-map-denied"
-    >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('processMap.denied') }}</span>
-    </div>
+    <ApiAlert v-else-if="!allowed" key="denied" kind="denied" data-testid="process-map-denied">
+      {{ t('processMap.denied') }}
+    </ApiAlert>
 
-    <div v-else-if="map.isPending.value" key="loading" class="flex flex-col gap-3" role="status">
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-64 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    <LoadingBlock v-else-if="map.isPending.value" key="loading" :blocks="['h-64', 'h-48']" />
 
-    <p v-else-if="map.isError.value" key="failed" role="alert" class="alert alert-error text-sm">
+    <ApiAlert v-else-if="map.isError.value" key="failed">
       {{ t('processMap.failed') }}
-    </p>
+    </ApiAlert>
 
     <PanelCard
       v-else-if="(map.data.value?.nodes ?? []).length === 0"
       key="empty"
-      :title="t('processInstances.diagram')"
+      :title="t('processMap.diagram')"
       :level="2"
+      compact
     >
       <template #icon>
         <Network class="size-4" />
       </template>
-      <p class="text-sm text-secondary" data-testid="process-map-empty">
-        {{ t('processMap.none') }}
-      </p>
+      <EmptyState data-testid="process-map-empty">{{ t('processMap.none') }}</EmptyState>
     </PanelCard>
 
     <template v-else>
-      <PanelCard :title="t('processInstances.diagram')" :level="2">
+      <PanelCard :title="t('processMap.diagram')" :hint="t('processMap.hint')" :level="2" compact>
         <template #icon>
           <Network class="size-4" />
         </template>
-        <ProcessMapGraph :map="map.data.value!" />
+        <ProcessMapGraph :path="mapApi.svgPath()" />
       </PanelCard>
-      <PanelCard :title="t('nav.models')" :level="2">
+      <PanelCard :title="t('processMap.hostsTitle')" :level="2" compact>
         <template #icon>
           <ListTree class="size-4" />
         </template>
-        <ProcessMapTree :map="map.data.value!" />
+        <template #actions>
+          <span
+            class="badge badge-primary badge-sm font-mono tabular-nums"
+            data-testid="process-map-count"
+            >{{ attachedCount }}</span
+          >
+          <div class="join" role="group" :aria-label="t('processMap.show')">
+            <button
+              v-for="view in views"
+              :key="view.testid"
+              type="button"
+              class="btn btn-sm join-item"
+              :class="{ 'btn-active btn-primary': coverage === view.coverage }"
+              :aria-pressed="coverage === view.coverage"
+              :data-testid="view.testid"
+              @click="coverage = view.coverage"
+            >
+              {{ t(view.label) }}
+            </button>
+          </div>
+        </template>
+        <ProcessMapHosts :rows="rows" :link="link" />
       </PanelCard>
     </template>
   </section>

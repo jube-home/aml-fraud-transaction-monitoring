@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -126,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -134,7 +134,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -148,11 +148,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantMacroRoleAsync(DbContext dbContext, Guid caseWorkflowMacroGuid, string userName)
+        private static async Task GrantMacroRoleAsync(DbContext dbContext, Guid caseWorkflowMacroGuid, string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -164,7 +164,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -174,10 +174,9 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
             CaseWorkflowId = caseWorkflowId,
             Active = true,
             Locked = false,
-            Javascript = "alert(1);",
             ImageLocation = "icon.png",
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -264,19 +263,117 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
         }
 
         [Fact]
-        public async Task InsertWithBlankJavascriptIsAcceptedBecauseTheCasePageDoesNotEvaluateItAsync()
+        public async Task InsertPersistsTheSuccessAndFailureMessagesAndTheCasePageListReturnsThemAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
             var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var dto = ValidDto(workflowId);
-            dto.Javascript = "";
+            dto.SuccessMessage = "The branch has been told.";
+            dto.FailureMessage = "The branch could not be told.";
+
+            var saved = await service.InsertAsync(dto);
+            createdMacroIds.Add(saved.Id);
+            await GrantWorkflowRoleAsync(dbContext, workflowId, fx.Seed.UserWithPermission);
+            await GrantMacroRoleAsync(dbContext, saved.Guid, fx.Seed.UserWithPermission);
+
+            var workflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).Select(w => w.Guid)
+                .FirstAsync();
+            var offered = await service.GetByCasesWorkflowGuidActiveOnlyAsync(workflowGuid);
+
+            saved.SuccessMessage.Should().Be(dto.SuccessMessage);
+            saved.FailureMessage.Should().Be(dto.FailureMessage);
+            offered.Should().ContainSingle(d => d.Id == saved.Id && d.SuccessMessage == dto.SuccessMessage
+                                                                 && d.FailureMessage == dto.FailureMessage);
+        }
+
+        [Fact]
+        public async Task InsertWithNoMessagesLeavesBothEmptyAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.InsertAsync(ValidDto(workflowId));
+            createdMacroIds.Add(saved.Id);
+
+            var read = await service.GetByIdAsync(saved.Id);
+
+            read.Required().SuccessMessage.Should().BeNull();
+            read.Required().FailureMessage.Should().BeNull();
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task InsertWithAMessageLongerThanTheLimitThrowsValidationFailedAsync(bool success)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+
+            if (success)
+            {
+                dto.SuccessMessage = new string('a', 301);
+            }
+            else
+            {
+                dto.FailureMessage = new string('a', 301);
+            }
+
+            var thrown = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
+
+            thrown.Result.Errors.Should().ContainSingle(e =>
+                e.ErrorCode == (success ? "SuccessMessageMaximumLength" : "FailureMessageMaximumLength"));
+        }
+
+        [Fact]
+        public async Task InsertWithMessagesAtTheLimitIsAcceptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.SuccessMessage = new string('a', 300);
+            dto.FailureMessage = new string('b', 300);
 
             var saved = await service.InsertAsync(dto);
             createdMacroIds.Add(saved.Id);
 
-            Assert.True(saved.Id > 0);
+            saved.SuccessMessage.Should().HaveLength(300);
+            saved.FailureMessage.Should().HaveLength(300);
+        }
+
+        [Fact]
+        public async Task UpdateCopiesTheSupersededMessagesIntoTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = ValidDto(workflowId);
+            dto.SuccessMessage = "first success";
+            dto.FailureMessage = "first failure";
+            var created = await service.InsertAsync(dto);
+            createdMacroIds.Add(created.Id);
+
+            var toUpdate = ValidDto(workflowId, created.Name);
+            toUpdate.Id = created.Id;
+            toUpdate.SuccessMessage = "second success";
+            var updated = await service.UpdateAsync(toUpdate);
+
+            var version = await dbContext.GetTable<Data.Poco.CaseWorkflowMacroVersion>()
+                .Where(w => w.CaseWorkflowMacroId == created.Id).FirstAsync();
+
+            updated.SuccessMessage.Should().Be("second success");
+            updated.FailureMessage.Should().BeNull();
+            version.SuccessMessage.Should().Be("first success");
+            version.FailureMessage.Should().Be("first failure");
         }
 
         [Fact]
@@ -490,7 +587,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacro
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowMacro.Where(w => w.Id == created.Id)

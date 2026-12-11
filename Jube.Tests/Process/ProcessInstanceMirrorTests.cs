@@ -17,7 +17,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Data.Repository;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
@@ -126,7 +125,7 @@ namespace Jube.Test.Process
             await InsertAsync(world);
 
             var bus = new RecordingServiceChangeBus();
-            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero, settle: TimeSpan.Zero);
 
             var created = DateTime.UtcNow.AddMinutes(-10);
 
@@ -158,7 +157,7 @@ namespace Jube.Test.Process
             await InsertAsync(world);
 
             var bus = new RecordingServiceChangeBus();
-            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+            var announcer = new ProcessChangeAnnouncer(bus, TimeSpan.Zero, settle: TimeSpan.Zero);
 
             engine.Activities.Add(new ActivityHistoryItem("wait", "Wait a day", "intermediateTimer", false,
                 DateTimeOffset.UtcNow.AddHours(-1), null, null, null));

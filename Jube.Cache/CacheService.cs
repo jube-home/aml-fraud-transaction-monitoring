@@ -16,10 +16,14 @@
 using Jube.Data.Repository.Models;
 using System.Collections.Concurrent;
 using Jube.Cache.Models;
+using Jube.Cache.Orchestrator;
 using Jube.Cache.Resp;
 using Jube.Cache.Resp.CacheUserRegistryApiKey;
+using Jube.Cache.Resp.CacheUserState;
 using Jube.Cache.Resp.Callback;
+using Jube.ResilientRespConnection;
 using Jube.ResilientRespConnection.Interfaces;
+using Jube.ResilientRespConnection.Models;
 using Jube.TaskCancellation;
 using log4net;
 using StackExchange.Redis;
@@ -31,17 +35,20 @@ namespace Jube.Cache
         private readonly bool activationRuleIdempotency;
         private readonly int callbackTimeout;
         private readonly ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> callbacks;
+        private readonly Func<RespConnectSettings> connectSettings;
         private readonly bool localCache;
         private readonly long localCacheBytes;
         private readonly bool localCacheFill;
         private readonly TimeSpan maxLruAge;
         private readonly bool messagePackCompression;
-        private readonly string postgresConnectionString;
+        private readonly Func<string> postgresConnectionString;
         private readonly bool publishSubscribe;
+        private readonly SemaphoreSlim reconnectGate = new(1, 1);
         private readonly bool storePayloadCountsAndBytes;
+        private string currentRespConnectionString;
 
         public CacheService(string respConnectionString,
-            string postgresConnectionString,
+            Func<string> postgresConnectionString,
             ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> callbacks, int callbackTimeout,
             bool localCache, bool localCacheFill, long localCacheBytes,
             bool messagePackCompression, bool storePayloadCountsAndBytes, bool publishSubscribe,
@@ -53,8 +60,16 @@ namespace Jube.Cache
             int sentinelConnectRetry = 1,
             int reconnectRetryBaseDelayMilliseconds = 100,
             int reconnectRetryMaxDelayMilliseconds = 3000,
-            bool backlogFailFast = false)
+            bool backlogFailFast = false,
+            Func<RespConnectSettings> connectSettings = null,
+            int scanPageSize = 10000)
         {
+            var initialSettings = new RespConnectSettings(sentinelConnectTimeoutMilliseconds,
+                sentinelSyncTimeoutMilliseconds, sentinelConnectRetry, reconnectRetryBaseDelayMilliseconds,
+                reconnectRetryMaxDelayMilliseconds, backlogFailFast);
+
+            this.connectSettings = connectSettings ?? (() => initialSettings);
+            currentRespConnectionString = respConnectionString;
             Log = log;
             this.localCache = localCache;
             this.localCacheFill = localCacheFill;
@@ -68,58 +83,38 @@ namespace Jube.Cache
             this.maxLruAge = maxLruAge;
             this.activationRuleIdempotency = activationRuleIdempotency;
 
-            var options = ConfigurationOptions.Parse(respConnectionString);
-
-            options.ReconnectRetryPolicy = new RespReconnectRetryPolicy(
-                new ExponentialRetry(reconnectRetryBaseDelayMilliseconds, reconnectRetryMaxDelayMilliseconds),
-                log);
-
-            if (backlogFailFast)
-            {
-                options.BacklogPolicy = BacklogPolicy.FailFast;
-            }
-
-            if (string.IsNullOrEmpty(options.ServiceName))
-            {
-                ConnectionMultiplexer = ConnectionMultiplexer.Connect(options);
-            }
-            else
-            {
-                ConnectionMultiplexer = ConnectViaSentinelWithSplitTimeouts(options,
-                    sentinelConnectTimeoutMilliseconds, sentinelSyncTimeoutMilliseconds, sentinelConnectRetry,
-                    out var sentinelMultiplexer);
-
-                SentinelMultiplexer = sentinelMultiplexer;
-                SentinelServiceName = options.ServiceName;
-                SubscribeToSentinelEvents(sentinelMultiplexer, log);
-            }
-
-            SubscribeToConnectionDiagnostics(ConnectionMultiplexer, ConnectionDiagnostics, log);
+            ConnectionHolder = new RespConnectionHolder(BuildConnection(respConnectionString, initialSettings));
 
             ResilientRespResilientRespDatabase =
-                new ResilientRespConnection.ResilientRespConnection(ConnectionMultiplexer, postgresConnectionString,
+                new ResilientRespConnection.ResilientRespConnection(ConnectionHolder, postgresConnectionString,
                         hsetOffload, log)
                     .GetDatabase();
 
             CacheAbstractionRepository = new CacheAbstractionRepository(ResilientRespResilientRespDatabase, Log);
 
             CachePayloadLatestRepository =
-                new CachePayloadLatestRepository(postgresConnectionString, ResilientRespResilientRespDatabase, Log);
+                new CachePayloadLatestRepository(postgresConnectionString, ResilientRespResilientRespDatabase, Log,
+                    scanPageSize);
 
             CacheReferenceDateRepository = new CacheReferenceDateRepository(ResilientRespResilientRespDatabase, Log);
             CacheActivationWatcherLastLocationRepository =
                 new CacheActivationWatcherLastLocationRepository(ResilientRespResilientRespDatabase, Log);
             CacheSanctionRepository = new CacheSanctionRepository(ResilientRespResilientRespDatabase, Log);
             CacheTtlCounterEntryRepository =
-                new CacheTtlCounterEntryRepository(ResilientRespResilientRespDatabase, Log);
+                new CacheTtlCounterEntryRepository(ResilientRespResilientRespDatabase, Log, scanPageSize);
             CacheTtlCounterRepository = new CacheTtlCounterRepository(ResilientRespResilientRespDatabase, Log);
             CacheRateLimitRepository = new CacheRateLimitRepository(
-                new ResilientRespConnection.ResilientRespConnection(ConnectionMultiplexer, postgresConnectionString,
+                new ResilientRespConnection.ResilientRespConnection(ConnectionHolder, postgresConnectionString,
                     false, log).GetDatabase(), Log);
-            CacheWalRepository = new CacheWalRepository(ResilientRespResilientRespDatabase, Log);
             CacheWireReplayRepository = new CacheWireReplayRepository(ResilientRespResilientRespDatabase, Log);
 
-            CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(ConnectionMultiplexer,
+            CacheInvokeIdempotencyRepository =
+                new CacheInvokeIdempotencyRepository(ResilientRespResilientRespDatabase, Log);
+
+            CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(ConnectionHolder,
+                ResilientRespResilientRespDatabase, Log);
+
+            CacheUserStateRepository = new CacheUserStateRepository(ConnectionHolder,
                 ResilientRespResilientRespDatabase, Log);
 
             CacheTtlCounterIdempotencyRepository =
@@ -131,9 +126,11 @@ namespace Jube.Cache
         }
 
         public Task InstantiateRepositoriesTask { get; set; }
-        public ConnectionMultiplexer ConnectionMultiplexer { get; set; }
-        public ConnectionMultiplexer SentinelMultiplexer { get; private set; }
-        public string SentinelServiceName { get; private set; }
+        public RespConnectionHolder ConnectionHolder { get; }
+        public ConnectionMultiplexer ConnectionMultiplexer => ConnectionHolder?.Current.Multiplexer;
+        public ConnectionMultiplexer SentinelMultiplexer => ConnectionHolder?.Current.SentinelMultiplexer;
+        public string SentinelServiceName => ConnectionHolder?.Current.SentinelServiceName;
+        public TimeSpan OldConnectionGrace { get; set; } = TimeSpan.FromSeconds(2);
         public RespConnectionDiagnosticsCounters ConnectionDiagnostics { get; } = new();
         public IHybridResilientRespDatabase ResilientRespResilientRespDatabase { get; set; }
         public CacheAbstractionRepository CacheAbstractionRepository { get; set; }
@@ -146,10 +143,11 @@ namespace Jube.Cache
         public CacheTtlCounterRepository CacheTtlCounterRepository { get; set; }
         public CacheRateLimitRepository CacheRateLimitRepository { get; set; }
         public CacheWireReplayRepository CacheWireReplayRepository { get; set; }
+        public CacheInvokeIdempotencyRepository CacheInvokeIdempotencyRepository { get; set; }
         public CacheCallbackPublishSubscribe CacheCallbackPublishSubscribe { get; set; }
         public CacheActivationWatcherPublishSubscribe CacheActivationWatcherPublishSubscribe { get; set; }
-        public CacheWalRepository CacheWalRepository { get; set; }
         public CacheUserRegistryApiKeyRepository CacheUserRegistryApiKeyRepository { get; set; }
+        public CacheUserStateRepository CacheUserStateRepository { get; set; }
         public CacheTtlCounterIdempotencyRepository CacheTtlCounterIdempotencyRepository { get; set; }
         public CacheActivationCaseIdempotencyRepository CacheActivationCaseIdempotencyRepository { get; set; }
 
@@ -167,29 +165,154 @@ namespace Jube.Cache
         {
             using var run = taskCoordinator.BackgroundJobs.Register("InstantiateRepositoriesAsync", oneShot: true).Start();
 
-            CachePayloadRepository = await CachePayloadRepository.CreateAsync(ConnectionMultiplexer,
+            CachePayloadRepository = await CachePayloadRepository.CreateAsync(ConnectionHolder,
                 ResilientRespResilientRespDatabase,
                 postgresConnectionString, Log,
-                localCache, localCacheFill, localCacheBytes, messagePackCompression,
-                storePayloadCountsAndBytes, publishSubscribe, maxLruAge, activationRuleIdempotency,
-                taskCoordinator.CancellationToken, taskCoordinator.BackgroundJobs).ConfigureAwait(false);
+                localCacheFill, localCache, localCacheBytes, messagePackCompression,
+                storePayloadCountsAndBytes, publishSubscribe, maxLruAge, activationRuleIdempotency, taskCoordinator.BackgroundJobs, taskCoordinator.CancellationToken).ConfigureAwait(false);
 
-            CacheCallbackPublishSubscribe = new CacheCallbackPublishSubscribe(ConnectionMultiplexer,
+            CacheCallbackPublishSubscribe = new CacheCallbackPublishSubscribe(ConnectionHolder,
                 ResilientRespResilientRespDatabase, callbacks, callbackTimeout, Log, taskCoordinator);
 
-            CacheActivationWatcherPublishSubscribe = new CacheActivationWatcherPublishSubscribe(ConnectionMultiplexer,
+            CacheActivationWatcherPublishSubscribe = new CacheActivationWatcherPublishSubscribe(ConnectionHolder,
                 ResilientRespResilientRespDatabase, Log, taskCoordinator, onActivationWatcherMessage);
 
             Ready = true;
             run.Items(1);
         }
 
+        public async Task<RespReconnectOutcome> ReconnectAsync(string respConnectionString,
+            CancellationToken token = default)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(respConnectionString);
+
+            await reconnectGate.WaitAsync(token).ConfigureAwait(false);
+
+            try
+            {
+                if (string.Equals(respConnectionString, currentRespConnectionString, StringComparison.Ordinal))
+                {
+                    return RespReconnectOutcome.Unchanged;
+                }
+
+                RespConnection next;
+
+                try
+                {
+                    var settings = connectSettings();
+                    next = await Task.Run(() => BuildConnection(respConnectionString, settings), token)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    Log.Error(
+                        $"Cache RESP: the new RESP connection could not be established ({ex.GetType().Name}); the previous connection is kept and the next change of the setting will try again.");
+
+                    return RespReconnectOutcome.Failed;
+                }
+
+                RespConnection previous;
+
+                try
+                {
+                    previous = await ConnectionHolder.SwapAsync(next).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    Log.Error(
+                        $"Cache RESP: the new RESP connection could not be subscribed ({ex.GetType().Name}); the previous connection is kept.");
+
+                    await DisposeConnectionAsync(next).ConfigureAwait(false);
+
+                    return RespReconnectOutcome.Failed;
+                }
+
+                currentRespConnectionString = respConnectionString;
+                CachePayloadRepository?.ClearLocalCache();
+
+                Log.Info("Cache RESP: the connection now points at the new RESP server and the previous connection is being closed.");
+
+                if (OldConnectionGrace > TimeSpan.Zero)
+                {
+                    await Task.Delay(OldConnectionGrace, token).ConfigureAwait(false);
+                }
+
+                await DisposeConnectionAsync(previous).ConfigureAwait(false);
+
+                return RespReconnectOutcome.Switched;
+            }
+            finally
+            {
+                reconnectGate.Release();
+            }
+        }
+
+        public async Task ReconfigureAsync(CancellationToken token)
+        {
+            try
+            {
+                var changed = await ConnectionHolder.Current.Multiplexer.ConfigureAsync().WaitAsync(token)
+                    .ConfigureAwait(false);
+
+                Log.Info($"Cache RESP: the connection re-read the topology, success {changed}.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                Log.Warn($"Cache RESP: the connection could not re-read the topology ({ex.GetType().Name}).");
+            }
+        }
+
         public async ValueTask DisposeAsync()
         {
             CachePayloadRepository?.Dispose();
 
-            await DisposeMultiplexerAsync(ConnectionMultiplexer).ConfigureAwait(false);
-            await DisposeMultiplexerAsync(SentinelMultiplexer).ConfigureAwait(false);
+            if (ConnectionHolder != null)
+            {
+                await DisposeConnectionAsync(ConnectionHolder.Current).ConfigureAwait(false);
+            }
+
+            GC.SuppressFinalize(this);
+        }
+
+        private RespConnection BuildConnection(string respConnectionString, RespConnectSettings settings)
+        {
+            var options = ConfigurationOptions.Parse(respConnectionString);
+
+            options.ReconnectRetryPolicy = new RespReconnectRetryPolicy(
+                new ExponentialRetry(settings.ReconnectRetryBaseDelayMilliseconds,
+                    settings.ReconnectRetryMaxDelayMilliseconds),
+                Log);
+
+            if (settings.BacklogFailFast)
+            {
+                options.BacklogPolicy = BacklogPolicy.FailFast;
+            }
+
+            ConnectionMultiplexer multiplexer;
+            ConnectionMultiplexer sentinelMultiplexer = null;
+
+            if (string.IsNullOrEmpty(options.ServiceName))
+            {
+                multiplexer = ConnectionMultiplexer.Connect(options);
+            }
+            else
+            {
+                multiplexer = ConnectViaSentinelWithSplitTimeouts(options,
+                    settings.SentinelConnectTimeoutMilliseconds, settings.SentinelSyncTimeoutMilliseconds,
+                    settings.SentinelConnectRetry, out sentinelMultiplexer);
+
+                SubscribeToSentinelEvents(sentinelMultiplexer, Log);
+            }
+
+            SubscribeToConnectionDiagnostics(multiplexer, ConnectionDiagnostics, Log);
+
+            return new RespConnection(multiplexer, sentinelMultiplexer, options.ServiceName);
+        }
+
+        private async Task DisposeConnectionAsync(RespConnection connection)
+        {
+            await DisposeMultiplexerAsync(connection.Multiplexer).ConfigureAwait(false);
+            await DisposeMultiplexerAsync(connection.SentinelMultiplexer).ConfigureAwait(false);
         }
 
         private async Task DisposeMultiplexerAsync(ConnectionMultiplexer multiplexer)
@@ -271,6 +394,7 @@ namespace Jube.Cache
             ConnectionFailedEventArgs args)
         {
             diagnostics.IncrementConnectionFailed();
+            RespFailureSignal.Raise(args.EndPoint?.ToString(), args.ConnectionType, args.FailureType, DateTime.UtcNow);
 
             RespConnectionEventCapture.Enqueue(new RespConnectionEventCaptureRecord(
                 DateTime.UtcNow, RespConnectionEventType.ConnectionFailed, args.EndPoint?.ToString(),
@@ -284,6 +408,7 @@ namespace Jube.Cache
             ConnectionFailedEventArgs args)
         {
             diagnostics.IncrementConnectionRestored();
+            RespFailureSignal.Raise(args.EndPoint?.ToString(), args.ConnectionType, args.FailureType, DateTime.UtcNow);
 
             RespConnectionEventCapture.Enqueue(new RespConnectionEventCaptureRecord(
                 DateTime.UtcNow, RespConnectionEventType.ConnectionRestored, args.EndPoint?.ToString(),

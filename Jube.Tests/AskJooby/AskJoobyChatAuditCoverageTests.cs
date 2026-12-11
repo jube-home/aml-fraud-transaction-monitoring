@@ -44,6 +44,18 @@ namespace Jube.Test.AskJooby
 
         private static readonly Dictionary<string, string> deliberatelyExcluded = new(StringComparer.Ordinal)
         {
+            ["AskJoobyModelProfile"] =
+                "a landlord's record of a candidate model and the endpoint it is served from, for the compatibility " +
+                "check and benchmark -- configuration, not something said in a conversation",
+            ["AskJoobyBenchmarkInstance"] =
+                "a landlord's queued or finished compatibility check or benchmark of a model profile -- an operational " +
+                "run, not a turn of any conversation",
+            ["AskJoobyBenchmarkProbeResult"] =
+                "one probe of a compatibility check of a model profile -- a measurement of a model, not something " +
+                "said in a conversation",
+            ["AskJoobyBenchmarkAskResult"] =
+                "one golden ask scored in a benchmark of a model profile -- a measurement of a model, not a turn of " +
+                "any conversation",
             ["AskJoobyRagChunk"] =
                 "the Pasture corpus is tenant-wide reference material, not a record of this conversation -- " +
                 "which chunks a turn actually read is already in its SearchRag tool calls",
@@ -74,7 +86,7 @@ namespace Jube.Test.AskJooby
                 "corpus build, metadata about training material rather than something said in a conversation",
             ["AskJoobyTurnEvent"] =
                 "the timeline of stops, steers and wrap ups raised against a running turn -- operational " +
-                "control telemetry for the runs monitor; the wording of any steer is already in the " +
+                "control telemetry for the Ask Jooby conversations page; the wording of any steer is already in the " +
                 "conversation transcript as a message and the stop reason is on the turn's root run",
             ["AskJoobyTurnCommand"] =
                 "the durable instruction queue that carries a stop or a steer to the node running a turn -- " +

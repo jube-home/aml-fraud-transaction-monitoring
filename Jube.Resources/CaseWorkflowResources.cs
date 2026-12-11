@@ -41,5 +41,11 @@ namespace Jube.Resources
         public const string RiskQaSampleRateOutOfRange = nameof(RiskQaSampleRateOutOfRange);
         public const string GraphRegistryGuidRequired = nameof(GraphRegistryGuidRequired);
         public const string GraphRegistryNotFound = nameof(GraphRegistryNotFound);
+        public const string ValueFieldMaxLength = nameof(ValueFieldMaxLength);
+        public const string ValueFieldNotFound = nameof(ValueFieldNotFound);
+        public const string TypologySeverityIdInvalid = nameof(TypologySeverityIdInvalid);
+        public const string ResolutionTargetBeforeEarlierTarget = nameof(ResolutionTargetBeforeEarlierTarget);
+        public const string DurationIntervalInvalid = nameof(DurationIntervalInvalid);
+        public const string DurationValueOutOfRange = nameof(DurationValueOutOfRange);
     }
 }

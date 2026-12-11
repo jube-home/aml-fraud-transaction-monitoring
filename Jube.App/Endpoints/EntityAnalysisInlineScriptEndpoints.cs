@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.EntityAnalysisInlineScript;
 using Jube.Service.EntityAnalysisInlineScript;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisInlineScriptService.ListPermissions)
                 .WithTags("EntityAnalysisInlineScript");
 
             group.MapGet("", GetAsync)

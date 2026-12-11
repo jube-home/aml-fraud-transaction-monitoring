@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Net;
@@ -43,6 +44,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstance");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

@@ -13,7 +13,7 @@
 import { expect, type Page } from '@playwright/test'
 import { formField, identityGroup, modelOf, nameListColumn, stubFormModels } from './formModels'
 
-export type HostEditor = 'rule' | 'case' | 'exhaustive' | 'datasource'
+export type HostEditor = 'rule' | 'case' | 'exhaustive' | 'datasource' | 'caseSql' | 'caseTemplate'
 
 export interface HostOptions {
   editor: HostEditor
@@ -40,8 +40,6 @@ const editorFields: Record<HostEditor, unknown[]> = {
   case: [claimed('selectJson', 'caseFilter'), claimed('filterJson', 'caseFilter', 'string', 51)],
   exhaustive: [
     claimed('filterJson', 'exhaustiveFilter'),
-    claimed('filterSql', 'exhaustiveFilter', 'string', 51),
-    claimed('filterTokens', 'exhaustiveFilter', 'string', 52),
     claimed('dataSourceId', 'exhaustiveFilter', 'integer', 53),
     claimed('csvId', 'exhaustiveFilter', 'integer', 54),
     claimed('jsonId', 'exhaustiveFilter', 'integer', 55),
@@ -52,7 +50,10 @@ const editorFields: Record<HostEditor, unknown[]> = {
     claimed('displayKindId', 'datasource', 'integer', 52),
     claimed('templateText', 'datasource', 'string', 53),
     claimed('mapping', 'datasource', 'json', 54),
+    claimed('gridHidden', 'datasource', 'json', 55),
   ],
+  caseSql: [claimed('sql', 'caseSql')],
+  caseTemplate: [claimed('html', 'caseTemplate')],
 }
 
 function editorsOf(options: HostOptions) {
@@ -86,10 +87,18 @@ function editorsOf(options: HostOptions) {
       {
         kind: 'exhaustiveFilter',
         parseType: null,
-        roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
+        roles: { filterJson: 'filterJson' },
         reads: { source: 'dataSourceId', csv: 'csvId', json: 'jsonId' },
       },
     ]
+  }
+
+  if (options.editor === 'caseSql') {
+    return [{ kind: 'caseSql', parseType: null, roles: { sql: 'sql' }, reads: {} }]
+  }
+
+  if (options.editor === 'caseTemplate') {
+    return [{ kind: 'caseTemplate', parseType: null, roles: { html: 'html' }, reads: {} }]
   }
 
   return [
@@ -102,6 +111,7 @@ function editorsOf(options: HostOptions) {
         grid: 'includeGrid',
         template: 'templateText',
         mapping: 'mapping',
+        gridHidden: 'gridHidden',
       },
       reads: {},
     },
@@ -120,8 +130,6 @@ const record = (options: HostOptions) => ({
   scriptType: 1,
   selectJson: '',
   filterJson: '',
-  filterSql: '',
-  filterTokens: '',
   dataSourceId: 1,
   csvId: null,
   jsonId: null,
@@ -130,6 +138,9 @@ const record = (options: HostOptions) => ({
   displayKindId: 0,
   templateText: '',
   mapping: [],
+  gridHidden: [],
+  sql: '',
+  html: '',
   guid: '00000000-0000-0000-0000-000000000007',
   version: 3,
   ...options.values,

@@ -12,6 +12,8 @@
  */
 
 using FluentValidation;
+using Jube.Data.Helpers;
+using Jube.Validations.Models;
 using Jube.Case.Outbound;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowStatus;
@@ -97,7 +99,7 @@ namespace Jube.Validations.Repository.CaseWorkflowStatus
                 .WithErrorCode("HttpEndpointTypeIdInvalid");
 
             RuleFor(p => p.HttpEndpoint)
-                .Must(m => PayloadEndpointCall.IsWellFormedTemplate(m))
+                .Must(PayloadEndpointCall.IsWellFormedTemplate)
                 .WithMessage(_ => localiser[CaseWorkflowStatusResources.HttpEndpointInvalid])
                 .WithErrorCode("HttpEndpointInvalid")
                 .When(w => w.EnableHttpEndpoint && !string.IsNullOrWhiteSpace(w.HttpEndpoint)
@@ -145,11 +147,20 @@ namespace Jube.Validations.Repository.CaseWorkflowStatus
                 .WithMessage(_ => localiser[CaseWorkflowStatusResources.EscalationTargetRequired])
                 .WithErrorCode("EscalationTargetRequired");
 
-            RuleFor(p => p.MaxDwellMinutes)
-                .InclusiveBetween(1, MaxDwellMinutes)
-                .When(p => p.MaxDwellMinutes.HasValue)
-                .WithMessage(_ => localiser[CaseWorkflowStatusResources.MaxDwellMinutesOutOfRange])
-                .WithErrorCode("MaxDwellMinutesOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowStatusDto>
+            {
+                Name = "MaxDwell",
+                Interval = p => p.MaxDwellInterval,
+                Value = p => p.MaxDwellValue,
+                Letters = ["n", "h", "d"],
+                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.MaxDwellInterval, dto.MaxDwellValue)
+                    is >= 1 and <= MaxDwellMinutes,
+                BoundsCode = "MaxDwellMinutesOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowStatusResources.MaxDwellMinutesOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowStatusResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowStatusResources.DurationValueOutOfRange], from, to)
+            });
 
             RuleFor(p => p.EscalationThreshold)
                 .Must((dto, threshold) => EscalationThresholdInRange(dto.EscalationTriggerId, threshold))

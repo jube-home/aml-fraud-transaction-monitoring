@@ -36,6 +36,8 @@ export interface Choice {
 
 export interface MacroChoice extends Choice {
   imageLocation?: string | null
+  successMessage?: string | null
+  failureMessage?: string | null
 }
 
 export interface NarrativeRefreshState {
@@ -143,6 +145,7 @@ export interface HoldView {
   legs: HoldLeg[]
   releaseHookName: string | null
   refuseCallsHook: boolean
+  dueDate?: string | null
 }
 
 export interface HoldResult {

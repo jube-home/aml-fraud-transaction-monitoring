@@ -12,9 +12,14 @@
  */
 
 using System;
+using System.Collections.Concurrent;
+using System.Threading.Tasks;
 using System.Runtime.CompilerServices;
 using Jube.Cache;
 using Jube.Cache.Resp;
+using Jube.Cache.Resp.Callback;
+using Jube.Cache.Resp.CacheUserRegistryApiKey;
+using Jube.Cache.Resp.CacheUserState;
 using log4net;
 using StackExchange.Redis;
 
@@ -22,8 +27,8 @@ namespace Jube.Test.Infrastructure
 {
     public static class TestCacheService
     {
-        private static readonly ConnectionMultiplexer inertMultiplexer =
-            ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+        private static readonly Jube.ResilientRespConnection.RespConnectionHolder inertMultiplexer =
+            new(ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0"));
 
         public static CacheService Create(out FakeHybridResilientRespDatabase resp, ILog? log = null,
             string postgresConnectionString = "unused-postgres-connection-string")
@@ -53,10 +58,15 @@ namespace Jube.Test.Infrastructure
             cacheService.CachePayloadLatestRepository =
                 new CachePayloadLatestRepository(postgresConnectionString, resp, log);
 
-            cacheService.CacheWalRepository = new CacheWalRepository(resp, log);
+            cacheService.CacheInvokeIdempotencyRepository = new CacheInvokeIdempotencyRepository(resp, log);
+
+            cacheService.CacheUserStateRepository = new CacheUserStateRepository(resp, log);
+            cacheService.CacheCallbackPublishSubscribe = new CacheCallbackPublishSubscribe(
+                new ConcurrentDictionary<Guid, TaskCompletionSource<Callback>>(), log, "test-cache-service", resp);
+            cacheService.CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(resp, log);
 
             cacheService.CachePayloadRepository = new CachePayloadRepository(inertMultiplexer, resp,
-                postgresConnectionString, log, false, true, 10_000_000,
+                () => postgresConnectionString, log, false, true, 10_000_000,
                 false, false, false,
                 TimeSpan.FromHours(1), false);
 

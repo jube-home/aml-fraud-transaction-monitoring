@@ -17,10 +17,12 @@ import { useI18n } from 'vue-i18n'
 import DurationField from './DurationField.vue'
 import GatewayFields from './GatewayFields.vue'
 import ProcessDocFields from './ProcessDocFields.vue'
+import ProcessVariablesField from './ProcessVariablesField.vue'
 import ServiceTaskFields from './ServiceTaskFields.vue'
 import StartFormFields from './StartFormFields.vue'
 import TriggersPanel from './TriggersPanel.vue'
 import UserTaskFields from './UserTaskFields.vue'
+import { allowsCaseForms, allowsTriggers } from './processType'
 import type { ProcessCaseForm } from '../processApi'
 import type { ProcessTool } from '../toolApi'
 import {
@@ -64,6 +66,7 @@ const props = withDefaults(
     definitionKey?: string
     saved?: boolean
     canAddTriggers?: boolean
+    processType?: number | null
   }>(),
   {
     forms: () => [],
@@ -73,6 +76,7 @@ const props = withDefaults(
     definitionKey: '',
     saved: false,
     canAddTriggers: false,
+    processType: null,
   },
 )
 
@@ -242,7 +246,7 @@ const resultInvalid = computed(
     :aria-label="t('editor.panel')"
     data-testid="editor-panel"
   >
-    <h2 class="text-base font-semibold" data-testid="editor-panel-kind">{{ t(headingKey) }}</h2>
+    <h2 class="text-base heading-title" data-testid="editor-panel-kind">{{ t(headingKey) }}</h2>
 
     <template v-if="isProcess">
       <p class="text-base-content/70 text-sm">{{ t('editor.processHint') }}</p>
@@ -265,11 +269,13 @@ const resultInvalid = computed(
         }}</span>
       </label>
       <StartFormFields
+        v-if="allowsCaseForms(processType)"
         :services="services"
         :element="element"
         :revision="revision"
         :forms="forms"
       />
+      <ProcessVariablesField :services="services" :element="element" :revision="revision" />
       <ProcessDocFields
         :services="services"
         :element="element"
@@ -277,7 +283,12 @@ const resultInvalid = computed(
         :elements="elements"
         :tools="tools"
       />
-      <TriggersPanel :definition-key="definitionKey" :saved="saved" :can-add="canAddTriggers" />
+      <TriggersPanel
+        v-if="allowsTriggers(processType)"
+        :definition-key="definitionKey"
+        :saved="saved"
+        :can-add="canAddTriggers"
+      />
     </template>
 
     <template v-else>
@@ -318,6 +329,7 @@ const resultInvalid = computed(
         :revision="revision"
         :roles="roles"
         :forms="forms"
+        :allow-forms="allowsCaseForms(processType)"
       />
       <ServiceTaskFields
         v-else-if="kind === 'ServiceTask'"

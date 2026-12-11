@@ -30,9 +30,24 @@ const router = useRouter()
 const me = useQuery(meQueryOptions)
 const { start, generation, remember } = useStoryPath()
 
-const allowed = computed(() => hasPermission(me.data.value, authorPermission, approvePermission))
+const allowed = computed(() => {
+  const path = typeof route.query.path === 'string' ? route.query.path : ''
+
+  if (path === '')
+    return hasPermission(me.data.value, authorPermission, approvePermission, 82, 85, 86)
+
+  if (path.startsWith('section:') && path !== 'section:definitions') return true
+
+  return hasPermission(me.data.value, authorPermission, approvePermission)
+})
 const entry = computed(() => start.value)
-const atList = computed(() => typeof route.query.path !== 'string' || route.query.path === '')
+const ownsHeading = computed(
+  () =>
+    typeof route.query.path !== 'string' ||
+    !route.query.path.startsWith('section:') ||
+    route.query.path === 'section:definitions',
+)
+const atList = computed(() => route.query.path === 'section:definitions')
 
 function review(definitionId: number, versionId: number | undefined): void {
   void router.replace({
@@ -51,7 +66,7 @@ function review(definitionId: number, versionId: number | undefined): void {
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcesses-page">
-    <h1 class="sr-only">{{ t('process.title') }}</h1>
+    <h1 v-if="ownsHeading" class="sr-only">{{ t('process.title') }}</h1>
 
     <div
       v-if="me.isPending.value"

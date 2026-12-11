@@ -12,12 +12,14 @@
  */
 
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.App.Code.AskJooby;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.AskJoobyConversation;
 using Jube.Resources;
@@ -45,6 +47,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(AskJoobyConversationService.RequiredPermissions)
                 .WithTags("AskJoobyConversation");
 
             group.MapPost("{id:int}/Start", StartAsync)
@@ -309,7 +312,7 @@ namespace Jube.App.Endpoints
             await WriteStreamAsync(httpContext, log, user,
                 stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[AskJoobyConversationResources.StreamFailed].Value,
                 service.SendMessageAsync(id, request.Text ?? string.Empty, request.PageContext,
-                    [.. request.AttachmentFileIds ?? []], token, request.ResumeFromRunId), token);
+                    [.. request.AttachmentFileIds ?? []], request.ResumeFromRunId, token: token), token);
         }
 
         private static async Task<IResult> SubmitFeedbackAsync(HttpContext httpContext, int id, int messageId,
@@ -494,6 +497,24 @@ namespace Jube.App.Endpoints
                 await httpContext.Response.WriteAsync(
                     JsonSerializer.Serialize(new { errors = new[] { new { errorMessage = rateLimited.Message } } },
                         JsonSerializerOptions.Web), CancellationToken.None);
+
+                return;
+            }
+            catch (DtoValidationException invalid)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}: 400 user={user}");
+                }
+
+                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                httpContext.Response.ContentType = "application/json";
+
+                await httpContext.Response.WriteAsync(
+                    JsonSerializer.Serialize(new
+                    {
+                        errors = invalid.Result.Errors.Select(error => new { errorMessage = error.ErrorMessage })
+                    }, JsonSerializerOptions.Web), CancellationToken.None);
 
                 return;
             }

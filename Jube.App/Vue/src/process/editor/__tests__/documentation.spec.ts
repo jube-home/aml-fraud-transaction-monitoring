@@ -87,7 +87,7 @@ describe('documentation', () => {
 
     first!.businessObject.set!('name', undefined)
     second!.businessObject.set!('name', undefined)
-    writeCondition(loaded.services, first!, "${review_outcome == 'reject'}")
+    writeCondition(loaded.services, first!, "review_outcome eq 'reject'")
 
     const changed = documentEverything({
       services: loaded.services,

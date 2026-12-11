@@ -20,6 +20,7 @@ namespace Jube.Process.Abstractions.Models
         Status = 3,
         Workflow = 4,
         Action = 5,
-        Model = 6
+        Model = 6,
+        ReleaseHook = 7
     }
 }

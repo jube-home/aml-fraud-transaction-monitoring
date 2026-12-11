@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>يجب أن يكون امتداد الصفوف صفرًا أو أكثر.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>يجب أن تكون بداية العمود بين صفر و1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>يجب أن تكون بداية الصف بين صفر و1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>يجب أن يضم التخطيط ما بين بطاقة واحدة و200 بطاقة، كل بطاقة مرة واحدة.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>اعرض مخططًا أو شبكة أو كليهما.</value>
   </data>

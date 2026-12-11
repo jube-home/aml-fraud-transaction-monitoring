@@ -77,7 +77,7 @@ body = """
 }"""
 
 [headers]
-X-API-KEY = "u0EmjbIufPwDZ2uHPxiozHSE5ARxHqjlaj4NuxTu180MurcASuZ0Tej8Sykia2DcFapWNdrcBhxHolGf3lkxSqz1YGr"
+X-API-KEY = "Paste an API key created under a user in the application"
 
 [authorization]
 type = "bearer"

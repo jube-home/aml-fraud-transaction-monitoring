@@ -141,11 +141,11 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
 
                 foreach (var datasource in datasources)
                 {
-                    var request = new DatasourceCardRequestDto
+                    var request = new VisualisationRegistryDatasourceCardRequestDto
                     {
                         Parameters =
                         [
-                            .. parameters.Select(p => new DatasourceCardParameterDto
+                            .. parameters.Select(p => new VisualisationRegistryDatasourceCardParameterDto
                             {
                                 Id = p.Id,
                                 Value = ParameterValue(p)
@@ -185,7 +185,7 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
         }
 
         [Fact]
-        public async Task EveryRegistryDatasourceAndParameterOfTheSeededLibraryIsGrantedToTheAdministratorRoleAsync()
+        public async Task EveryRegistryOfTheSeededLibraryIsGrantedToTheAdministratorRoleAsync()
         {
             var registries = await LibraryRegistriesAsync();
 
@@ -207,34 +207,6 @@ namespace Jube.Test.Service.Query.SeededVisualisationLibrary
                 if (!registryGranted)
                 {
                     ungranted.Add($"registry {registry.Name}");
-                }
-
-                foreach (var datasource in await context.GetTable<Data.Poco.VisualisationRegistryDatasource>()
-                             .Where(d => d.VisualisationRegistryId == registry.Id && (d.Deleted == 0 || d.Deleted == null))
-                             .ToListAsync())
-                {
-                    var granted = await context.GetTable<Data.Poco.VisualisationRegistryDatasourceRole>().AnyAsync(g =>
-                        g.VisualisationRegistryDatasourceGuid == datasource.Guid && g.RoleRegistryGuid == role.Guid &&
-                        (g.Deleted == 0 || g.Deleted == null));
-
-                    if (!granted)
-                    {
-                        ungranted.Add($"datasource {registry.Name} / {datasource.Name}");
-                    }
-                }
-
-                foreach (var parameter in await context.GetTable<Data.Poco.VisualisationRegistryParameter>()
-                             .Where(p => p.VisualisationRegistryId == registry.Id && (p.Deleted == 0 || p.Deleted == null))
-                             .ToListAsync())
-                {
-                    var granted = await context.GetTable<Data.Poco.VisualisationRegistryParameterRole>().AnyAsync(g =>
-                        g.VisualisationRegistryParameterGuid == parameter.Guid && g.RoleRegistryGuid == role.Guid &&
-                        (g.Deleted == 0 || g.Deleted == null));
-
-                    if (!granted)
-                    {
-                        ungranted.Add($"parameter {registry.Name} / {parameter.Name}");
-                    }
                 }
             }
 

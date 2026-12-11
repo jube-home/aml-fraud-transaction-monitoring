@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowChecklistItemService.RequiredPermissions)
                 .WithTags("CaseWorkflowChecklistItem");
 
             group.MapGet("", ListAsync)
@@ -89,17 +91,17 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.GetAsync(token)));
+            return RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.GetAsync(token)), token);
         }
 
         private static Task<IResult> ListByCaseWorkflowIdAsync(int caseWorkflowId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET ByCaseWorkflowId", httpContext, log, dynamicEnvironment, localizers, bus, token,
+            return RunAsync("GET ByCaseWorkflowId", httpContext, log, dynamicEnvironment, localizers, bus,
                 async service => TypedResults.Ok(await service.GetByCaseWorkflowIdAsync(
-                    caseWorkflowId, token)));
+                    caseWorkflowId, token)), token);
         }
 
         private static Task<IResult> ListByCaseWorkflowChecklistGuidAsync(Guid caseWorkflowChecklistGuid,
@@ -107,58 +109,58 @@ namespace Jube.App.Endpoints.Repository
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
             return RunAsync("GET ByCaseWorkflowChecklistGuid", httpContext, log, dynamicEnvironment, localizers,
-                bus, token,
+                bus,
                 async service => TypedResults.Ok(await service.GetByCaseWorkflowChecklistGuidAsync(
-                    caseWorkflowChecklistGuid, token)));
+                    caseWorkflowChecklistGuid, token)), token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)));
+            return RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)), token);
         }
 
         private static Task<IResult> CreateAsync([FromBody] CaseWorkflowChecklistItemDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.InsertAsync(model, token)));
+            return RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.InsertAsync(model, token)), token);
         }
 
         private static Task<IResult> UpdateAsync([FromBody] CaseWorkflowChecklistItemDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.UpdateAsync(model, token)));
+            return RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.UpdateAsync(model, token)), token);
         }
 
         private static Task<IResult> DeleteAsync(int id, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, token, async service =>
+            return RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, async service =>
             {
                 await service.DeleteAsync(id, token);
 
                 return TypedResults.Ok();
-            });
+            }, token);
         }
 
         private static Task<IResult> TestAsync([FromBody] CaseWorkflowChecklistItemTestDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST Test", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.TestAsync(model, token)));
+            return RunAsync("POST Test", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.TestAsync(model, token)), token);
         }
 
         private static async Task<IResult> RunAsync(string what, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-            IServiceChangeBus bus, CancellationToken token, Func<CaseWorkflowChecklistItemService, Task<IResult>> run)
+            IServiceChangeBus bus, Func<CaseWorkflowChecklistItemService, Task<IResult>> run, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

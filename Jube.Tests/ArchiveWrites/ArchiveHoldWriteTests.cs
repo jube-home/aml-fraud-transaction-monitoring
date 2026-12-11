@@ -21,11 +21,14 @@ using Jube.Data.Repository;
 using Jube.Data.Repository.Models.Hold;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
+using Jube.Test.Engine.Queues;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 using Jube.Data.Helpers;
+using LinqToDB.Data;
+using Newtonsoft.Json.Linq;
 
 namespace Jube.Test.ArchiveWrites
 {
@@ -114,6 +117,37 @@ namespace Jube.Test.ArchiveWrites
         }
 
         [Fact]
+        public async Task ATagWrittenWhileAHoldLegIsBeingRecordedWaitsAndKeepsTheLegAsync()
+        {
+            var guid = await ArchiveAsync(Held());
+            await using var tagging = fx.GetDbContext();
+            var (tenantRegistryId, modelId) = await TenantModelProbe.SeedAsync(tagging);
+            await tagging.Archive.Where(a => a.EntityAnalysisModelInstanceEntryGuid == guid)
+                .Set(a => a.EntityAnalysisModelId, modelId).UpdateAsync();
+            Task? tag = null;
+
+            await UpdateAsync(guid, async hold =>
+            {
+                tag = new ArchiveRepository(tagging)
+                    .UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(guid, ["Mule"], tenantRegistryId);
+                await Task.WhenAny(tag, Task.Delay(TimeSpan.FromSeconds(2)));
+                tag.IsCompleted.Should().BeFalse("the tag write must wait for the hold leg's lock");
+                hold.Legs.Add(new ResponseHoldLeg
+                {
+                    KindId = (int)ResponseHoldLegKind.Webhook, OutcomeId = 2, Date = created
+                });
+
+                return hold;
+            });
+            await tag!;
+
+            var archive = await ReadAsync(guid);
+            ResponseHoldJson.Read(archive.Json)!.Legs.Should().HaveCount(2);
+            JObject.Parse(archive.Json)["tag"]!.Select(s => s.ToString()).Should().Equal("Mule");
+            archive.Version.Should().Be(2);
+        }
+
+        [Fact]
         public async Task ChangingTheHoldRewritesItInThePayloadBumpsTheVersionAndKeepsTheEarlierStateAsync()
         {
             var guid = await ArchiveAsync(Held());
@@ -150,7 +184,7 @@ namespace Jube.Test.ArchiveWrites
         {
             var guid = await ArchiveAsync(Held());
 
-            await UpdateAsync(guid, hold => Task.FromResult(hold));
+            await UpdateAsync(guid, Task.FromResult);
 
             var archive = await ReadAsync(guid);
             archive.CreatedDate.Should().Be(created);
@@ -186,12 +220,12 @@ namespace Jube.Test.ArchiveWrites
         [Fact]
         public async Task AMissingArchiveAndATransactionWithoutAHoldAreReportedNotChangedAsync()
         {
-            var missing = await UpdateAsync(Guid.NewGuid(), hold => Task.FromResult(hold));
+            var missing = await UpdateAsync(Guid.NewGuid(), Task.FromResult);
             missing.Archive.Should().BeNull();
             missing.Hold.Should().BeNull();
 
             var guid = await ArchiveAsync(null);
-            var none = await UpdateAsync(guid, hold => Task.FromResult(hold));
+            var none = await UpdateAsync(guid, Task.FromResult);
 
             none.Archive.Should().NotBeNull();
             none.Hold.Should().BeNull();
@@ -327,5 +361,42 @@ namespace Jube.Test.ArchiveWrites
             ResponseHoldJson.Read((await ReadAsync(held)).Json)!.StateId.Should().Be((int)ResponseHoldState.Held);
             ResponseHoldJson.Read((await ReadAsync(plain)).Json).Should().BeNull();
         }
+
+        [Fact]
+        public async Task AReprocessKeepsTheResponseElevationOutcomeIdOfTheTransactionAsync()
+        {
+            var single = await ArchiveAsync(Held());
+            var batch = await ArchiveAsync(Held());
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                await dbContext.ExecuteAsync(
+                    "UPDATE \"Archive\" SET \"Json\" = \"Json\" || '{\"responseElevationOutcomeId\":2}'::jsonb, \"ResponseElevationOutcomeId\" = 2 WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@g)",
+                    new DataParameter("g", new[] { single, batch }));
+
+                await new ArchiveRepository(dbContext).UpdateAsync(new Archive
+                {
+                    Json = "{\"payload\":{\"a\":2},\"responseElevationOutcomeId\":0}",
+                    EntityAnalysisModelInstanceEntryGuid = single, EntryKeyValue = "E1", ResponseElevation = 5
+                });
+                await new ArchiveRepository(dbContext).UpdateBatchAsync(
+                [
+                    new Archive
+                    {
+                        Json = "{\"payload\":{\"a\":3},\"responseElevationOutcomeId\":0}",
+                        EntityAnalysisModelInstanceEntryGuid = batch, EntryKeyValue = "E1", ResponseElevation = 5
+                    }
+                ]);
+            }
+
+            foreach (var guid in new[] { single, batch })
+            {
+                var archive = await ReadAsync(guid);
+
+                JObject.Parse(archive.Json).Value<int>("responseElevationOutcomeId").Should().Be(2);
+                archive.ResponseElevationOutcomeId.Should().Be(2);
+            }
+        }
+
     }
 }

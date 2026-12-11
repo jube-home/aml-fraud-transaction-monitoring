@@ -97,4 +97,11 @@ describe('decodeProcessAddress', () => {
 
     expect(decodeProcessAddress(encodeProcessAddress(address))).toEqual(address)
   })
+
+  it('addresses a section of the processes spine and refuses an unknown one', () => {
+    expect(encodeProcessAddress({ ...none, section: 'status' })).toBe('section:status')
+    expect(decodeProcessAddress('section:map')).toEqual({ ...none, section: 'map' })
+    expect(decodeProcessAddress('section:nothing')).toEqual(none)
+    expect(encodeProcessAddress(none)).toBe('')
+  })
 })

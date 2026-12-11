@@ -29,8 +29,20 @@ export function optionLabel(field: FormField | undefined, value: unknown): strin
   return field?.options.find((candidate) => candidate.value === value)?.label.trim()
 }
 
-function factValue(field: FormField, value: unknown, format: RecordFactFormat): string {
+export interface RecordFactExtras {
+  skip?: ReadonlySet<string>
+  resolved?: Readonly<Record<string, string>>
+}
+
+export function factValue(
+  field: FormField,
+  value: unknown,
+  format: RecordFactFormat,
+  resolved?: string,
+): string {
   if (value === null || value === undefined || value === '') return ''
+
+  if (resolved !== undefined && resolved !== '') return resolved
 
   if (typeof value === 'boolean') return value ? format.yes : format.no
 
@@ -47,6 +59,24 @@ function factValue(field: FormField, value: unknown, format: RecordFactFormat): 
     .trim()
 
   return text.length > longest ? `${text.slice(0, longest)}…` : text
+}
+
+export function factValueOfText(
+  field: FormField,
+  text: string,
+  format: RecordFactFormat,
+  resolved?: string,
+): string {
+  if (text === '') return ''
+
+  const raw =
+    field.type === 'boolean'
+      ? text.toLowerCase() === 'true'
+      : field.type === 'integer' || field.type === 'number'
+        ? Number(text)
+        : text
+
+  return factValue(field, Number.isNaN(raw) ? text : raw, format, resolved)
 }
 
 export interface RecordFact extends GridSummaryFact {
@@ -81,6 +111,7 @@ export function recordFactGroups(
   row: RecordValues,
   format: RecordFactFormat,
   shown?: string[],
+  extras: RecordFactExtras = {},
 ): RecordFactGroup[] {
   const listed = new Set(
     shown ?? model.listColumns.filter((column) => !column.hidden).map((column) => column.field),
@@ -116,10 +147,11 @@ export function recordFactGroups(
 
     if (group.feature === 'off' || switches.get(root) === field.name) continue
 
-    if (listed.has(field.name) || field.type === 'json') continue
+    if (listed.has(field.name) || field.type === 'json' || extras.skip?.has(field.name)) continue
+    if (field.widget === 'companion' || field.widget === 'extractionSource') continue
 
     const raw = row[field.name]
-    const value = factValue(field, raw, format)
+    const value = factValue(field, raw, format, extras.resolved?.[field.name])
 
     if (value === '') continue
 

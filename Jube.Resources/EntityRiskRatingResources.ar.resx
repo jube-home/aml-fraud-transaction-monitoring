@@ -96,4 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>تم تغيير التصنيف من قبل شخص آخر؛ أرسله مرة أخرى.</value>
   </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الحالة، أو ليس لها مفتاح لتصنيفه.</value>
+  </data>
 </root>

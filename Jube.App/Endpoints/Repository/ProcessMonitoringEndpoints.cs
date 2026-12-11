@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,12 +45,14 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessMonitoring");
 
             group.MapGet("Status", StatusAsync)
+                .RequirePermission(ProcessMonitoringService.RequiredPermissions)
                 .Produces<ProcessStatusDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessMonitoringStatus");
 
             group.MapGet("Outbox", OutboxAsync)
+                .RequirePermission(ProcessMonitoringService.RequiredPermissions)
                 .Produces<List<ProcessOutboxRowDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -57,6 +60,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMonitoringOutbox");
 
             group.MapGet("Outbox/ByStatusId/{statusId:int}", OutboxByStatusIdAsync)
+                .RequirePermission(ProcessMonitoringService.RequiredPermissions)
                 .Produces<List<ProcessOutboxRowDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -64,6 +68,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMonitoringOutboxByStatusId");
 
             group.MapPost("Emissions/Search", EmissionsAsync)
+                .RequirePermission(ProcessMonitoringService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessEmissionDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -72,6 +77,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMonitoringEmissions");
 
             group.MapPost("Outbox/{id:long}/Requeue", RequeueAsync)
+                .RequirePermission(ProcessMonitoringService.RequeuePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)

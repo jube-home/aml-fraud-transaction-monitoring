@@ -29,16 +29,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static readonly ConcurrentDictionary<string, XPathExpression> expressions = new(StringComparer.Ordinal);
 
-        private readonly XmlDocument document;
         private readonly XPathNavigator navigator;
 
         private RequestXmlAccessor(XmlDocument document)
         {
-            this.document = document;
+            Document = document;
             navigator = document?.CreateNavigator();
         }
 
-        public XmlDocument Document => document;
+        public XmlDocument Document { get; }
 
         public static RequestXmlAccessor Create(MemoryStream inputStream)
         {
@@ -66,7 +65,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 PreserveWhitespace = false
             };
 
-            loaded.Load(reader);
+            try
+            {
+                loaded.Load(reader);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new XmlException(ex.Message, ex);
+            }
 
             return new RequestXmlAccessor(loaded);
         }
@@ -141,7 +147,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         public void AttachDocument(EntityAnalysisModelInstanceEntryPayload payload)
         {
             payload.JObject = null;
-            payload.DeferXmlDocument(() => document);
+            payload.DeferXmlDocument(() => Document);
         }
 
         private string Evaluate(string path)
@@ -155,19 +161,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             var result = navigator.Evaluate(expression);
 
-            switch (result)
+            return result switch
             {
-                case XPathNodeIterator iterator:
-                    return iterator.MoveNext() ? iterator.Current.Value : null;
-                case double number:
-                    return number.ToString("R", CultureInfo.InvariantCulture);
-                case bool flag:
-                    return flag ? "true" : "false";
-                case string text:
-                    return text;
-                default:
-                    return null;
-            }
+                XPathNodeIterator iterator => iterator.MoveNext() ? iterator.Current.Value : null,
+                double number => number.ToString("R", CultureInfo.InvariantCulture),
+                bool flag => flag ? "true" : "false",
+                string text => text,
+                _ => null
+            };
         }
 
         private static XPathExpression Compile(string path)

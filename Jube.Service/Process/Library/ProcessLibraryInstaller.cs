@@ -58,16 +58,62 @@ namespace Jube.Service.Process.Library
             var tenants = (await new TenantRegistryRepository(dbContext, Installer).GetAsync(token)
                 .ConfigureAwait(false)).Select(s => s.Id).ToList();
 
-            var installed = 0;
+            var anchors = await new GetSeedAnchorsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
+            var upgraded = 0;
 
             foreach (var tenant in tenants)
             {
                 token.ThrowIfCancellationRequested();
 
-                installed += await InstallTenantAsync(tenant, token).ConfigureAwait(false);
+                if (await new DefaultProvisionRepository(dbContext, tenant)
+                        .GetByAreaAsync((short)DefaultArea.Process, token).ConfigureAwait(false) is null)
+                {
+                    continue;
+                }
+
+                upgraded += await UpgradeTenantAsync(tenant, anchors, token).ConfigureAwait(false);
             }
 
-            return installed;
+            return upgraded;
+        }
+
+        public async Task<int> UpgradeTenantAsync(int tenant, SeedAnchorsRow anchors, CancellationToken token = default)
+        {
+            var definitions = new ProcessDefinitionRepository(dbContext, tenant, Installer);
+            var versions = new ProcessDefinitionVersionRepository(dbContext, Installer);
+            var upgraded = 0;
+
+            foreach (var template in await new DefaultProcessDefinitionRepository(dbContext).GetAsync(token)
+                         .ConfigureAwait(false))
+            {
+                var existing = await definitions.GetByKeyAsync((byte)template.KindId, template.Key, token)
+                    .ConfigureAwait(false);
+
+                if (existing is null || existing.DefaultTemplateGuid != template.Guid)
+                {
+                    continue;
+                }
+
+                upgraded += await UpgradeAsync(existing, ToLibrary(template), versions, token).ConfigureAwait(false);
+            }
+
+            if (anchors.TenantRegistryId != tenant || anchors.CaseWorkflowId is null
+                                                   || anchors.CaseWorkflowGuid is null)
+            {
+                return upgraded;
+            }
+
+            await BindDemonstrationAsync(tenant, anchors.EntityAnalysisModelGuid, anchors.CaseWorkflowId.Value,
+                anchors.CaseWorkflowGuid.Value, token).ConfigureAwait(false);
+            await InstallDraftsAsync(tenant, definitions, versions, token).ConfigureAwait(false);
+
+            return upgraded;
+        }
+
+        private static ProcessLibraryDefinition ToLibrary(DefaultProcessDefinition template)
+        {
+            return new ProcessLibraryDefinition(template.Key, template.Name, template.Description, template.Content,
+                (ProcessDefinitionKind)template.KindId, template.RunAsUser, template.ProcessTypeId);
         }
 
         public async Task<int> InstallTenantAsync(int tenant, CancellationToken token = default)
@@ -91,6 +137,12 @@ namespace Jube.Service.Process.Library
 
                 if (existing is not null)
                 {
+                    if (existing.ProcessTypeId is null && library.ProcessTypeId is { } typeId)
+                    {
+                        await definitions.UpdateProcessTypeIdWhereNullAsync(existing.Id, (short)typeId, token)
+                            .ConfigureAwait(false);
+                    }
+
                     installed += await UpgradeAsync(existing, library, versions, token).ConfigureAwait(false);
 
                     continue;
@@ -114,7 +166,8 @@ namespace Jube.Service.Process.Library
                 {
                     DefinitionKey = guarded.DefinitionKey,
                     KindId = (byte)library.Kind,
-                    Name = library.Name
+                    Name = library.Name,
+                    ProcessTypeId = (short?)library.ProcessTypeId
                 }, token).ConfigureAwait(false);
 
                 await InsertVersionAsync(definition.Id, 1, library, guarded, versions, token).ConfigureAwait(false);
@@ -122,14 +175,64 @@ namespace Jube.Service.Process.Library
                 installed++;
             }
 
-            if (anchors.TenantRegistryId == tenant && anchors.CaseWorkflowId is not null
-                                                   && anchors.CaseWorkflowGuid is not null)
+            if (anchors.TenantRegistryId != tenant || anchors.CaseWorkflowId is null
+                                                   || anchors.CaseWorkflowGuid is null)
             {
-                await BindDemonstrationAsync(tenant, anchors.EntityAnalysisModelGuid, anchors.CaseWorkflowId.Value,
-                    anchors.CaseWorkflowGuid.Value, token).ConfigureAwait(false);
+                return installed;
             }
 
+            await BindDemonstrationAsync(tenant, anchors.EntityAnalysisModelGuid, anchors.CaseWorkflowId.Value,
+                anchors.CaseWorkflowGuid.Value, token).ConfigureAwait(false);
+            await InstallDraftsAsync(tenant, definitions, versions, token).ConfigureAwait(false);
+
             return installed;
+        }
+
+        private async Task InstallDraftsAsync(
+            int tenant, ProcessDefinitionRepository definitions, ProcessDefinitionVersionRepository versions,
+            CancellationToken token)
+        {
+            foreach (var draft in ProcessLibrary.DemonstrationDrafts)
+            {
+                if (await definitions.GetByKeyAsync((byte)draft.Kind, draft.Key, token).ConfigureAwait(false) is not null)
+                {
+                    continue;
+                }
+
+                var inspected = guard.Inspect(new ProcessDefinitionSubmission(tenant, draft.Kind, draft.Name,
+                    Encoding.UTF8.GetBytes(draft.Xml)));
+
+                if (!inspected.IsAccepted || inspected.Definition is null)
+                {
+                    log.Error($"ProcessLibrary: draft '{draft.Key}' does not pass deployment guard version " +
+                              $"{guard.Version} ({string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct())}).");
+
+                    continue;
+                }
+
+                var definition = await definitions.InsertAsync(new ProcessDefinition
+                {
+                    DefinitionKey = inspected.Definition.DefinitionKey,
+                    KindId = (byte)draft.Kind,
+                    Name = draft.Name,
+                    ProcessTypeId = (short?)draft.ProcessTypeId
+                }, token).ConfigureAwait(false);
+
+                await versions.InsertAsync(new ProcessDefinitionVersion
+                {
+                    ProcessDefinitionId = definition.Id,
+                    VersionNumber = 1,
+                    StatusId = (byte)ProcessDefinitionVersionStatus.Draft,
+                    Content = draft.Xml,
+                    ContentHash = inspected.Definition.ContentHash,
+                    GuardVersion = inspected.Definition.GuardVersion,
+                    HistoryTimeToLiveDays = inspected.Definition.HistoryTimeToLiveDays,
+                    TopicsJson = ProcessDefinitionMapper.ToJson(inspected.Definition.Topics),
+                    CalledKeysJson = ProcessDefinitionMapper.ToJson(inspected.Definition.CalledDefinitionKeys),
+                    DecisionKeysJson = ProcessDefinitionMapper.ToJson(inspected.Definition.DecisionKeys),
+                    RequiredPermissionsJson = "[]"
+                }, token).ConfigureAwait(false);
+            }
         }
 
         private async Task<int> UpgradeAsync(
@@ -229,7 +332,7 @@ namespace Jube.Service.Process.Library
                 return;
             }
 
-            await bindings.InsertAsync(new Data.Poco.ProcessBinding
+            await bindings.InsertAsync(new ProcessBinding
             {
                 EntityKindId = (short)ProcessBindingEntityKind.Model,
                 EntityGuid = modelGuid.Value,
@@ -260,7 +363,7 @@ namespace Jube.Service.Process.Library
                     continue;
                 }
 
-                await bindings.InsertAsync(new Data.Poco.ProcessBinding
+                await bindings.InsertAsync(new ProcessBinding
                 {
                     EntityKindId = (short)ProcessBindingEntityKind.Workflow,
                     EntityGuid = workflowGuid,
@@ -289,7 +392,7 @@ namespace Jube.Service.Process.Library
                     continue;
                 }
 
-                await hooks.InsertAsync(new Data.Poco.ProcessHook
+                await hooks.InsertAsync(new ProcessHook
                 {
                     Name = name,
                     EventKindId = (short)eventKind,

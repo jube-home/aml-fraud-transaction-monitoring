@@ -18,9 +18,15 @@ export function showsBuilder(parseType: number): boolean {
   return parseType === 2 || parseType === 3 || parseType === 5
 }
 
+export interface BooleanLabels {
+  yes: string
+  no: string
+}
+
 export function filtersFromCompletions(
   completions: Completion[],
   operators: BuilderOperator[],
+  labels: BooleanLabels = { yes: 'Yes', no: 'No' },
 ): { filters: BuilderFilter[]; context: RuleContext } {
   const filters: BuilderFilter[] = []
   const fieldTypes: Record<string, string> = {}
@@ -56,7 +62,7 @@ export function filtersFromCompletions(
       case 'boolean':
         filter.input = 'radio'
         filter.default_value = 'True'
-        filter.values = { True: 'Yes', False: 'No' }
+        filter.values = { True: labels.yes, False: labels.no }
         break
       case 'list':
         filter.input = 'select'

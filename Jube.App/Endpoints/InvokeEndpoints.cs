@@ -17,7 +17,9 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Security.Claims;
 using Jube.App.Code;
+using Jube.App.Code.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.Invoke;
@@ -41,6 +43,8 @@ using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Jube.App.Middlewares;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -48,6 +52,7 @@ namespace Jube.App.Endpoints
     {
         private const string Base = "/api/Invoke";
         private const int MaxBoundaryLength = 200;
+        private const string ApiKeyAuthenticationMethod = "ApiHmacKey";
 
         private static readonly JsonSerializerSettings fallbackSettings = new()
         {
@@ -61,39 +66,62 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .WithTags("Invoke");
 
             group.MapGet("EntityAnalysisModel/Callback/{guid:guid}", CallbackAsync)
+                .WithMetadata(new QueryParameterMetadata("timeout",
+                    "The longest the request waits for the response payload, in seconds."))
                 .WithName("InvokeEntityAnalysisModelCallback");
 
             group.MapGet("Sanction", SanctionAsync)
+                .WithMetadata(
+                    new QueryParameterMetadata("multiPartString", "The name to screen against the sanctions lists."),
+                    new QueryParameterMetadata("distance", "The Levenshtein distance allowed per token; 0 when absent."),
+                    new QueryParameterMetadata("maxDistanceRatio",
+                        "Scales the allowed distance down in proportion to the shorter token; the server wide default when absent."),
+                    new QueryParameterMetadata("maxCoverageRatio",
+                        "The coverage ratio a match may not exceed; the server wide default when absent."),
+                    new QueryParameterMetadata("matchAlgorithmId", "The match algorithm; 1 when absent."),
+                    new QueryParameterMetadata("minimumSimilarity",
+                        "The similarity a match must reach, for the algorithms that score similarity."),
+                    new QueryParameterMetadata("transliterate",
+                        "true to transliterate Cyrillic and Greek to Latin before comparing."))
                 .WithName("InvokeSanction");
 
             group.MapPut("Archive/Tag", (Func<HttpContext, Task<IResult>>)TagAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(ArchiveTagDto), "application/json"))
                 .WithName("InvokeArchiveTag");
 
             group.MapPost("EntityAnalysisModel/{guid}", (Func<HttpContext, Task<IResult>>)EntityAnalysisModelAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "application/json", "application/xml"))
                 .WithName("InvokeEntityAnalysisModel");
 
-            group.MapPost("Queue/EntityAnalysisModel/{guid}", QueueAsync)
+            group.MapPost("Queue/EntityAnalysisModel/{guid}",
+                    (Func<HttpContext, CancellationToken, Task<IResult>>)QueueAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "application/json"))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithName("InvokeQueueEntityAnalysisModel");
 
             group.MapPost("EntityAnalysisModel/{guid}/{async}",
                     (Func<HttpContext, Task<IResult>>)EntityAnalysisModelAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "application/json", "application/xml"))
                 .WithName("InvokeEntityAnalysisModelAsync");
 
             group.MapPost("ExhaustiveSearchInstance/{guid}",
                     (Func<HttpContext, Task<IResult>>)ExhaustiveSearchInstanceAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "application/json"))
                 .WithName("InvokeExhaustiveSearchInstance");
 
             group.MapPost("ExhaustiveSearchInstance/{guid}/Batch",
                     (Func<HttpContext, CancellationToken, Task<IResult>>)ExhaustiveSearchInstanceBatchAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "multipart/form-data"))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithName("InvokeExhaustiveSearchInstanceBatch");
 
             group.MapPost("AdvancedAnalytics/{guid}",
                     (Func<HttpContext, Task<IResult>>)AdvancedAnalyticsAsync)
+                .WithMetadata(new RequestBodyMetadata(typeof(object), "application/json"))
                 .WithName("InvokeAdvancedAnalytics");
         }
 
@@ -109,7 +137,10 @@ namespace Jube.App.Endpoints
                 httpContext.User.Identity?.Name,
                 services.GetRequiredService<IStringLocalizerFactory>().Create(typeof(InvokeResources)),
                 () => DataConnectionDbContext.GetResilientDbContextDataConnection(
-                    dynamicEnvironment.AppSettings("ConnectionString"), log));
+                    dynamicEnvironment.AppSettings("ConnectionString"), log),
+                httpContext.User.HasClaim(ClaimTypes.AuthenticationMethod, ApiKeyAuthenticationMethod)
+                    ? services.GetService<ApiKeyUserStateCache>()
+                    : null);
         }
 
         private static JsonSerializerSettings SettingsFor(HttpContext httpContext)
@@ -120,6 +151,14 @@ namespace Jube.App.Endpoints
 
         private static IResult Write(HttpContext httpContext, InvokeResult result)
         {
+            if (result.Headers != null)
+            {
+                foreach (var (name, value) in result.Headers)
+                {
+                    httpContext.Response.Headers[name] = value;
+                }
+            }
+
             if (result.IsForbid)
             {
                 return Results.Forbid();
@@ -129,8 +168,8 @@ namespace Jube.App.Endpoints
             {
                 return result.StatusCode == StatusCodes.Status200OK
                     ? Results.Bytes(result.Payload, result.ContentType)
-                    : Results.Content(System.Text.Encoding.UTF8.GetString(result.Payload),
-                        result.ContentType + "; charset=utf-8", System.Text.Encoding.UTF8, result.StatusCode);
+                    : Results.Content(Encoding.UTF8.GetString(result.Payload),
+                        result.ContentType + "; charset=utf-8", Encoding.UTF8, result.StatusCode);
             }
 
             if (result.HasJsonValue)
@@ -160,7 +199,10 @@ namespace Jube.App.Endpoints
                 MultiPartString = FirstOrNull(First(query["multiPartString"])),
                 Distance = FirstOrNull(First(query["distance"])),
                 MaxDistanceRatio = FirstOrNull(First(query["maxDistanceRatio"])),
-                MaxCoverageRatio = FirstOrNull(First(query["maxCoverageRatio"]))
+                MaxCoverageRatio = FirstOrNull(First(query["maxCoverageRatio"])),
+                MatchAlgorithmId = FirstOrNull(First(query["matchAlgorithmId"])),
+                MinimumSimilarity = FirstOrNull(First(query["minimumSimilarity"])),
+                Transliterate = FirstOrNull(First(query["transliterate"]))
             };
 
             try
@@ -199,7 +241,8 @@ namespace Jube.App.Endpoints
                 return Write(httpContext, InvokeResult.Json(StatusCodes.Status400BadRequest, "Empty POST body."));
             }
 
-            return Write(httpContext, CreateService(httpContext).Tag(model));
+            return Write(httpContext,
+                await CreateService(httpContext).TagAsync(model, httpContext.RequestAborted).ConfigureAwait(false));
         }
 
         private static int MaxInvokeControllerRequestBytes(HttpContext httpContext)
@@ -219,7 +262,8 @@ namespace Jube.App.Endpoints
             var result = await CreateService(httpContext)
                 .InvokeModelAsync(guid, async,
                     maxBytes => ReadBodyBoundedAsync(httpContext, maxBytes),
-                    httpContext.Request.ContentLength != null)
+                    httpContext.Request.ContentLength != null,
+                    httpContext.Request.Headers[IdempotencyKeyHeader.Name])
                 .ConfigureAwait(false);
 
             return Write(httpContext, result);
@@ -268,19 +312,31 @@ namespace Jube.App.Endpoints
             CancellationToken token)
         {
             var guid = httpContext.Request.RouteValues["guid"]?.ToString();
+
+            var result = await CreateService(httpContext)
+                .ExhaustiveSearchInstanceBatchAsync(guid, recallAsync => ReadUploadAsync(httpContext, recallAsync, token),
+                    token).ConfigureAwait(false);
+
+            return Write(httpContext, result);
+        }
+
+        private static async Task<InvokeResult> ReadUploadAsync(HttpContext httpContext,
+            Func<DatasetKind, Stream, Task<InvokeResult>> recallAsync, CancellationToken token)
+        {
             var request = httpContext.Request;
 
             if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var mediaType)
                 || !mediaType.MediaType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase))
             {
-                return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+                return InvokeResult.Empty(StatusCodes.Status415UnsupportedMediaType);
             }
 
             var boundary = HeaderUtilities.RemoveQuotes(mediaType.Boundary).Value;
 
             if (string.IsNullOrEmpty(boundary) || boundary.Length > MaxBoundaryLength)
             {
-                return Results.BadRequest(new { code = "UploadRejected", message = "Invalid multipart boundary." });
+                return InvokeResult.Json(StatusCodes.Status400BadRequest,
+                    new { code = "UploadRejected", message = "Invalid multipart boundary." });
             }
 
             var dynamicEnvironment = httpContext.RequestServices
@@ -320,18 +376,17 @@ namespace Jube.App.Endpoints
                         ? DatasetKind.Json
                         : DatasetKind.Csv;
 
-                    var result = await CreateService(httpContext)
-                        .ExhaustiveSearchInstanceBatchAsync(guid, kind, section.Body, token).ConfigureAwait(false);
-
-                    return Write(httpContext, result);
+                    return await recallAsync(kind, section.Body).ConfigureAwait(false);
                 }
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or BadHttpRequestException)
             {
-                return Results.BadRequest(new { code = "UploadRejected", message = "The request body is malformed." });
+                return InvokeResult.Json(StatusCodes.Status400BadRequest,
+                    new { code = "UploadRejected", message = "The request body is malformed." });
             }
 
-            return Results.BadRequest(new { code = "UploadRejected", message = "A CSV or JSON file is required." });
+            return InvokeResult.Json(StatusCodes.Status400BadRequest,
+                new { code = "UploadRejected", message = "A CSV or JSON file is required." });
         }
 
         private static async Task<MemoryStream> ReadBodyBoundedAsync(HttpContext httpContext, int maxBytes)

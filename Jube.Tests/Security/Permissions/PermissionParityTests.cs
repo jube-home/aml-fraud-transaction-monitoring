@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.App.Code;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Security.PenTest;
@@ -36,17 +37,19 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
     private static readonly Dictionary<string, string> users = new();
     private static DatabaseFixture? owner;
 
-    private static readonly (string Page, int Spec)[] roleAllocationPages =
+    private static readonly (string Page, int Spec, string Target)[] roleAllocationPages =
     [
-        ("/Model/EntityAnalysisModel", 6), ("/Model/Frame/CaseWorkflow", 18), ("/Model/Frame/CaseWorkflowStatus", 19),
-        ("/Model/Frame/CaseWorkflowXPath", 20), ("/Model/Frame/CaseWorkflowForm", 21),
-        ("/Model/Frame/CaseWorkflowAction", 22), ("/Model/Frame/CaseWorkflowDisplay", 23),
-        ("/Model/Frame/CaseWorkflowMacro", 24), ("/Model/Frame/CaseWorkflowFilter", 25),
-        ("/Administration/VisualisationRegistry", 31), ("/Administration/Frame/VisualisationRegistryParameter", 32)
+        ("/Model/EntityAnalysisModel", 6, "/models"), ("/Model/Frame/CaseWorkflow", 18, "/models"),
+        ("/Model/Frame/CaseWorkflowStatus", 19, "/models"), ("/Model/Frame/CaseWorkflowXPath", 20, "/models"),
+        ("/Model/Frame/CaseWorkflowForm", 21, "/models"), ("/Model/Frame/CaseWorkflowAction", 22, "/models"),
+        ("/Model/Frame/CaseWorkflowDisplay", 23, "/models"), ("/Model/Frame/CaseWorkflowMacro", 24, "/models"),
+        ("/Model/Frame/CaseWorkflowFilter", 25, "/models"),
+        ("/Administration/VisualisationRegistry", 31, "/visualisation"),
+        ("/Administration/Frame/VisualisationRegistryParameter", 32, "/visualisation")
     ];
 
     public static IEnumerable<object[]> RoleAllocationRows() =>
-        roleAllocationPages.Select(p => new object[] { p.Page, p.Spec });
+        roleAllocationPages.Select(p => new object[] { p.Page, p.Spec, p.Target });
 
     private async Task<string> UserWithOnlyAsync(params int[] specs)
     {
@@ -123,6 +126,18 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
         response.Status.Should().BeLessThan(500, $"{what}: {method} {target} => {response}");
     }
 
+    private async Task AssertLegacyPageRedirectsAsync(string page, string target, params PenTestClient[] callers)
+    {
+        foreach (var caller in callers.Append(Anonymous))
+        {
+            var response = await caller.SendAsync("GET", page);
+
+            response.Status.Should().Be(302, $"the version one page {page} only redirects => {response}");
+            response.Location.Should().Be(target, $"the version one page {page} redirects to {target} => {response}");
+            response.BodyBytes.Should().BeEmpty($"the version one page {page} serves no content => {response}");
+        }
+    }
+
     private async Task AssertDeniedAsync(PenTestClient client, string method, string target, string what)
     {
         var response = await client.SendAsync(method, target);
@@ -131,11 +146,15 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
 
     [Theory]
     [MemberData(nameof(RoleAllocationRows))]
-    public async Task RoleAllocationPage_OnlyItsOwnPermission_CanOpenAndLoadRolesAsync(string page, int spec)
+    public async Task RoleAllocationPage_OnlyItsOwnPermission_CanOpenAndLoadRolesAsync(string page, int spec,
+        string target)
     {
         var client = await ClientForOnlyAsync(spec);
+        var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
 
-        await AssertAllowedAsync(client, "GET", page, $"page {page} with only {spec}");
+        await AssertLegacyPageRedirectsAsync(page, target, client, none);
+        await AssertDeniedAsync(Anonymous, "GET", "/api/RoleRegistry", $"role list anonymously ({page})");
+        await AssertDeniedAsync(none, "GET", "/api/RoleRegistry", $"role list without the permission ({page})");
         await AssertAllowedAsync(client, "GET", "/api/RoleRegistry", $"role list for {page} with only {spec}");
 
         await AssertDeniedAsync(client, "DELETE", "/api/RoleRegistry/2147480001",
@@ -145,8 +164,8 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
 
     public static IEnumerable<object[]> AuditTrailPages() =>
     [
-        ["/Administration/UserLogin", "/api/UserLogin/"],
-        ["/Administration/UserLogout", "/api/UserLogout/"]
+        ["/administration/security", "/api/UserLogin/"],
+        ["/administration/security", "/api/UserLogout/"]
     ];
 
     [Theory]
@@ -200,7 +219,7 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
         }
 
         var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
-        await AssertSharedShellAsync("/Administration/Frame/ChangePassword", withOnly35, none);
+        await AssertSharedShellAsync("/account/password", withOnly35, none);
     }
 
     [Fact]
@@ -208,7 +227,8 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
     {
         var client = await ClientForOnlyAsync(1);
 
-        await AssertAllowedAsync(client, "GET", "/Case/Case", "case page with only 1");
+        await AssertLegacyPageRedirectsAsync("/Case/Case", "/cases", client,
+            Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission)));
         await AssertAllowedAsync(client, "GET", "/api/EntityAnalysisModelTag/ByEntityAnalysisModelId/2147480001",
             "tag list for the case grid with only 1");
         await AssertDeniedAsync(client, "GET", "/api/EntityAnalysisModelTag", "tag admin list with only 1");
@@ -220,7 +240,8 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
     {
         var client = await ClientForOnlyAsync(40);
 
-        await AssertAllowedAsync(client, "GET", "/Model/EntityAnalysisModelSample", "sample page with only 40");
+        await AssertLegacyPageRedirectsAsync("/Model/EntityAnalysisModelSample", "/models", client,
+            Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission)));
         await AssertAllowedAsync(client, "GET", "/api/EntityAnalysisModel", "model list for the sample picker");
         await AssertDeniedAsync(client, "DELETE", "/api/EntityAnalysisModel/2147480001",
             "model delete with only 40");
@@ -231,12 +252,26 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
     {
         var client = await ClientForOnlyAsync(16);
 
-        await AssertAllowedAsync(client, "GET", "/Model/Frame/Exhaustive", "exhaustive frame with only 16");
+        await AssertLegacyPageRedirectsAsync("/Model/Frame/Exhaustive", "/models", client,
+            Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission)));
 
         var response = await client.SendAsync("PUT", "/api/ExhaustiveSearchInstancePromotedTrialInstance",
             [.. "{\"id\":2147480001}"u8], "application/json");
 
         (response.Status is 401 or 403).Should().BeTrue($"promote with only 16 => {response}");
+    }
+
+    [Fact]
+    public async Task EveryVersionOnePageRedirectsEveryCallerAndServesNoContentAsync()
+    {
+        var withPermission = As(PenTestUser.WithPermission);
+        var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
+
+        foreach (var (page, target) in LegacyPageRedirects.Targets.Where(w => w.Key != "/Account/Login"
+                     && w.Key != "/Case/Case" && w.Key != "/Visualisation/Visualisation"))
+        {
+            await AssertLegacyPageRedirectsAsync(page, target, withPermission, none);
+        }
     }
 
     [Fact]

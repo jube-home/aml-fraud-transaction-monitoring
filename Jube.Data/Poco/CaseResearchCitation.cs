@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,20 +20,60 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("A source a research record relies on. One research has many. The address is stored as written and never fetched.")]
+    [PrimaryKeyConstraint("PK_CaseResearchCitation")]
+    [ForeignKeyConstraint("FK_CaseResearchCitation_CaseResearchId_CaseResearch_Id", ["CaseResearchId"], "CaseResearch", ["Id"])]
+    [TableIndex("IX_CaseResearchCitation_CaseResearchId", ["CaseResearchId"])]
     public class CaseResearchCitation
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Key(1)] public int CaseResearchId { get; set; }
-        [Column] [Nullable] [Key(2)] public string Title { get; set; }
-        [Column] [Key(3)] public string Url { get; set; }
-        [Column] [Key(4)] public DateTime RetrievedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(6)] public string CreatedUser { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The research this source belongs to.")]
+        [Key(1)]
+        public int CaseResearchId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("character varying(300)")]
+        [Nullable]
+        [ColumnComment("Optional title of the source, up to 300 characters.")]
+        [Key(2)]
+        public string Title { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("character varying(2000)")]
+        [NotNull]
+        [ColumnComment("The http or https address of the source, up to 2000 characters, no credentials. Never fetched by Jube.")]
+        [Key(3)]
+        public string Url { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [NotNull]
+        [ColumnComment("When the source was retrieved. Defaults to the time it was captured.")]
+        [Key(4)]
+        public DateTime RetrievedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(5)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(6)]
+        public string CreatedUser { get; set; }
 
         [Association(ThisKey = "CaseResearchId", OtherKey = "Id", CanBeNull = false)]
         [Key(7)]

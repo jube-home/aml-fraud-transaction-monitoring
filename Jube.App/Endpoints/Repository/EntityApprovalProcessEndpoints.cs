@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ApprovalProcessService.RequiredPermissions)
                 .WithTags("EntityApprovalProcess");
 
             group.MapPost("Start", StartAsync)
@@ -74,7 +76,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ApprovalProcessService.CreateAsync(dbContext, user, log,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    ApprovalRequirements.FromSettings(dynamicEnvironment.AppSettings), token);
 
                 return TypedResults.Ok(await service.StartAsync((EntityApprovalKind)model.Kind, model.EntityId,
                     model.Version, token));

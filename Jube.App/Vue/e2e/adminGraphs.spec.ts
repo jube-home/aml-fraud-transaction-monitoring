@@ -64,16 +64,16 @@ test.describe('Graph setup page', () => {
     await expect(page.getByTestId('grid-action-open')).toBeVisible()
     await expect(page.getByTestId('adminGraphs-denied')).toHaveCount(0)
     await page.getByTestId('grid-action-open').click()
-    await expect(page).toHaveURL(/path=adminGraphs:3/)
+    await expect(page).toHaveURL(/path=section:graphs~adminGraphs:3/)
   })
 
   test('keeps the opened graph in the address across a reload', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/graphs')
     await page.getByTestId('grid-action-open').click()
-    await expect(page).toHaveURL(/path=adminGraphs:3/)
+    await expect(page).toHaveURL(/path=section:graphs~adminGraphs:3/)
     await page.reload()
-    await expect(page).toHaveURL(/path=adminGraphs:3/)
+    await expect(page).toHaveURL(/path=section:graphs~adminGraphs:3/)
     await expect(page.getByTestId('adminGraphs-page')).toBeVisible()
   })
 

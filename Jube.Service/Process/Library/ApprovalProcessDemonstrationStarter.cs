@@ -62,12 +62,17 @@ namespace Jube.Service.Process.Library
                 return false;
             }
 
-            var exists = await new EntityAnalysisModelRequestXpathRepository(dbContext, tenant)
+            var changes = new EntityAnalysisModelRequestXpathRepository(dbContext, tenant);
+
+            var exists = await changes
                 .ExistsByEntityAnalysisModelIdNameIncludingDeletedAsync(modelId, ChangeName, token)
                 .ConfigureAwait(false);
 
             if (exists)
             {
+                await changes.SetGuidWhereEmptyByEntityAnalysisModelIdNameAsync(modelId, ChangeName, token)
+                    .ConfigureAwait(false);
+
                 return false;
             }
 
@@ -82,6 +87,7 @@ namespace Jube.Service.Process.Library
             var entityId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModelRequestXpath
             {
                 EntityAnalysisModelId = modelId,
+                Guid = Guid.NewGuid(),
                 Name = ChangeName,
                 DataTypeId = 1,
                 XPath = "$.approvalDemonstration",

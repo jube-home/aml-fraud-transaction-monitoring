@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>قدر قابل قبول نہیں ہے۔</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>وہ ترتیب صرف ماحول میں تبدیل کی جا سکتی ہے، اور سروس کے دوبارہ شروع ہونے پر نافذ ہوتی ہے۔</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>وہ ترتیب تمام ٹیننٹس کے لیے صرف لینڈلارڈ تبدیل کر سکتا ہے۔</value>
+    <value>یہ ترتیب صرف لینڈ لارڈ بدل سکتا ہے۔</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>ٹیننٹ اس حد کو صرف سخت کر سکتا ہے۔ قدر {0} سے زیادہ نہیں ہو سکتی، جو {1} سے آتی ہے۔</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>عالمی اوور رائیڈ</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>ماحول</value>

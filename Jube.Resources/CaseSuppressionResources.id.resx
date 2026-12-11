@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>Permintaan kedaluwarsa tanpa keputusan. Minta pembuatnya menarik dan mengajukannya ulang.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>Orang yang membuat permintaan tidak lagi memiliki izin yang diperlukan untuk menerapkannya.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} membuat permintaan ini tetapi bukan pengguna di sini, sehingga tidak dapat diterapkan. Tolak permintaan ini, lalu minta agar diajukan lagi dari kasus.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} membuat permintaan ini tetapi terkunci atau dinonaktifkan, sehingga tidak dapat diterapkan. Pulihkan pengguna lalu setujui lagi, atau tolak permintaan ini.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} membuat permintaan ini tetapi bekerja di tenant lain, sehingga tidak dapat diterapkan. Setujui lagi setelah {0} kembali ke tenant ini, atau tolak permintaan ini.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} membuat permintaan ini tetapi tidak lagi memiliki {1} (izin {2}) yang diperlukan untuk menerapkannya. Pulihkan izin lalu setujui lagi, atau tolak permintaan ini.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>Override yang berbeda sudah berlaku untuk {0}; hapus dahulu.</value>

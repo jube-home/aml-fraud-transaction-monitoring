@@ -21,7 +21,7 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import CaseDecide from '../CaseDecide.vue'
+import CaseDecide from './CaseActionsHarness.vue'
 import type { CaseDetail } from '../types'
 
 const record = {
@@ -36,7 +36,12 @@ const record = {
   diaryDate: null,
 }
 
-const materialTiles = ['case-decide-tab-status', 'case-close', 'case-macro-7', 'case-form-4']
+const materialTiles = [
+  'case-decide-tab-status',
+  'case-close',
+  'case-decide-tab-macro',
+  'case-decide-tab-form',
+]
 const annotationTiles = ['case-decide-tab-note', 'case-decide-tab-research']
 
 let harness: Harness | undefined
@@ -53,6 +58,7 @@ async function mount(options: {
   permissions: number[]
   detail?: Partial<CaseDetail>
   userName?: string
+  takeOver?: { status: number; body: unknown }
 }): Promise<Harness> {
   const routes = [
     [
@@ -74,7 +80,7 @@ async function mount(options: {
     [
       'POST',
       /^\/api\/CaseSupervision\/TakeOver$/,
-      () => ({ status: 200, body: { previousHolder: 'sam' } }),
+      () => options.takeOver ?? { status: 200, body: { previousHolder: 'sam' } },
     ],
   ] satisfies StubRoute[]
 
@@ -200,5 +206,32 @@ describe('CaseDecide owner and take over', () => {
     const post = stub!.calls.find((call) => call.path === '/api/CaseSupervision/TakeOver')
 
     expect(post!.body).toEqual({ caseId: 9041, reason: 'Analyst is on leave' })
+  })
+
+  it('keeps the take over in the footer, last, and shows a refusal in the lightbox', async () => {
+    harness = await mount({
+      permissions: [18],
+      takeOver: { status: 409, body: { message: 'The case is no longer held.' } },
+    })
+    await harness.settle()
+    tile('case-decide-tab-status')!.click()
+    await harness.settle()
+
+    const confirm = tile('case-takeover-confirm')!
+
+    expect([...confirm.closest('footer')!.querySelectorAll('button')].at(-1)).toBe(confirm)
+
+    const reason = harness.byTestId('case-takeover-reason') as HTMLTextAreaElement
+
+    reason.value = 'Analyst is on leave'
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness.settle()
+    confirm.click()
+    await harness.settle()
+
+    expect(harness.byTestId('case-takeover-dialog')!.textContent).toContain(
+      'The case is no longer held.',
+    )
+    expect(harness.byTestId('case-takeover-dialog')!.hasAttribute('open')).toBe(true)
   })
 })

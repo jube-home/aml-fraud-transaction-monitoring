@@ -11,9 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Jube.Service.Query.ModelDrift
 {
@@ -33,14 +30,26 @@ namespace Jube.Service.Query.ModelDrift
             var cuts = CutPoints(baseline, Math.Max(2, bins));
             var baselineShares = Shares(baseline, cuts);
             var currentShares = Shares(current, cuts);
-            var psi = 0d;
-
-            for (var i = 0; i < baselineShares.Length; i++)
-            {
-                psi += (currentShares[i] - baselineShares[i]) * Math.Log(currentShares[i] / baselineShares[i]);
-            }
+            var psi = baselineShares
+                .Select((baselineShare, i) =>
+                    (currentShares[i] - baselineShare) * Math.Log(currentShares[i] / baselineShare))
+                .Sum();
 
             return Math.Max(psi, 0d);
+        }
+
+        public static double ComputeBinary(IReadOnlyList<double> baseline, IReadOnlyList<double> current)
+        {
+            if (baseline.Count == 0 || current.Count == 0)
+            {
+                throw new ArgumentException("Both windows need at least one score.");
+            }
+
+            var before = Math.Clamp(baseline.Count(v => v >= 1) / (double)baseline.Count, ShareFloor, 1 - ShareFloor);
+            var after = Math.Clamp(current.Count(v => v >= 1) / (double)current.Count, ShareFloor, 1 - ShareFloor);
+
+            return Math.Max((after - before) * Math.Log(after / before)
+                            + (before - after) * Math.Log((1 - after) / (1 - before)), 0d);
         }
 
         public static short Status(double psi)
@@ -71,7 +80,7 @@ namespace Jube.Service.Query.ModelDrift
                 counts[index >= 0 ? index : ~index]++;
             }
 
-            return counts.Select(c => Math.Max(c / values.Count, ShareFloor)).ToArray();
+            return [.. counts.Select(c => Math.Max(c / values.Count, ShareFloor))];
         }
     }
 }

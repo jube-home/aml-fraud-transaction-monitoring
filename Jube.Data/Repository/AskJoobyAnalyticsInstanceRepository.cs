@@ -89,7 +89,8 @@ namespace Jube.Data.Repository
 
             var activeChanged = existing.Active != model.Active
                                 || existing.ResponsePayload != model.ResponsePayload
-                                || existing.ReportTable != model.ReportTable;
+                                || existing.ReportTable != model.ReportTable
+                                || !Nullable.Equals(existing.MonitoringThreshold, model.MonitoringThreshold);
 
             if (activeChanged)
             {
@@ -104,6 +105,7 @@ namespace Jube.Data.Repository
                 .Set(s => s.Active, model.Active)
                 .Set(s => s.ResponsePayload, model.ResponsePayload)
                 .Set(s => s.ReportTable, model.ReportTable)
+                .Set(s => s.MonitoringThreshold, model.MonitoringThreshold)
                 .Set(s => s.UpdatedDate, DateTime.UtcNow);
 
             if (activeChanged)
@@ -157,7 +159,7 @@ namespace Jube.Data.Repository
             await DbContext.InsertAsync(deletedState, token: token).ConfigureAwait(false);
         }
 
-        public async Task<bool> IsLiveAsync(int id, int approvalsRequired = 1, CancellationToken token = default)
+        public async Task<bool> IsLiveAsync(int id, CancellationToken token = default)
         {
             var current = await DbContext.AskJoobyAnalyticsInstance
                 .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token)
@@ -178,14 +180,13 @@ namespace Jube.Data.Repository
                 return false;
             }
 
-            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value,
-                approvalsRequired, token).ConfigureAwait(false);
+            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token).ConfigureAwait(false);
 
             return approved.Any(a => a.Id == id && a.Active == 1);
         }
 
         public async Task<IEnumerable<AskJoobyAnalyticsInstance>> GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, int approvalsRequired = 1, CancellationToken token = default)
+            int entityAnalysisModelId, CancellationToken token = default)
         {
             var current = await DbContext.AskJoobyAnalyticsInstance
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.EntityAnalysisModelId == entityAnalysisModelId)
@@ -196,7 +197,7 @@ namespace Jube.Data.Repository
                     DbContext,
                     EntityApprovalKind.AskJoobyAnalyticsInstance,
                     nameof(AskJoobyAnalyticsInstanceVersion.AskJoobyAnalyticsInstanceId), tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
         }
 
         protected override Task<AskJoobyAnalyticsInstance> LoadForMutationAsync(int id, CancellationToken token)
@@ -213,7 +214,7 @@ namespace Jube.Data.Repository
             return audit;
         }
 
-        private Task InsertVersionSnapshotAsync(AskJoobyAnalyticsInstance existing, CancellationToken token)
+        private Task<int> InsertVersionSnapshotAsync(AskJoobyAnalyticsInstance existing, CancellationToken token)
         {
             return DbContext.InsertAsync(ToVersionSnapshot(existing), token: token);
         }

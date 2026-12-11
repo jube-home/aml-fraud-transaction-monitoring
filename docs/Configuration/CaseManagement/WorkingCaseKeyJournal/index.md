@@ -33,9 +33,9 @@ The demonstration data serves well to follow this page. The case on AccountId AC
 
 Navigate to a case record from the Cases page. The journal is the section of the case page titled Journal, described there as Every transaction on this key, and it is open by default. A case having no key has no journal, and the section states as much.
 
-The controls that act upon the journal (tagging, the progress of tag jobs, and saved views) are not in the section itself. They are presented in a card titled Journal in the Decide pane, under On this case, for as long as the journal is shown.
+The controls that act upon the journal (tagging, the progress of tag jobs, and saved views) are not fields of the section itself. Each is a button in the heading of the Journal that opens a lightbox, the same lightbox wherever it is reached from, and the keys and the palette of the case page reach them also.
 
-The journal opens on the Payload lens with a Window of Last 90 days, Activations only off, no further keys and no filter. Everything chosen thereafter, being the lens, the window, the keys, the filter, Activations only, Pinned only, the options of the map and the transaction or drawer that is open, is held in the address of the page, so that the address can be copied to a colleague who will see the same journal. Each choice replaces the address in place, so the back button of the browser leaves the case and does not step back through the choices. Nothing of it is remembered once the case is left, other than what has been stored as a saved view.
+The journal opens on the Payload lens with a Window of Last 90 days, Activations only off, no further keys and no filter. Everything chosen thereafter, being the lens, the window, the keys, the filter, Activations only, Pinned only, the options of the map and the transaction that is open with its tab, is held in the address of the page, so that the address can be copied to a colleague who will see the same journal. Each choice replaces the address in place, so the back button of the browser leaves the case and does not step back through the choices. Nothing of it is remembered once the case is left, other than what has been stored as a saved view.
 
 Where the key has no transactions in the window, the journal states No transactions for this key in this window, to which the usual remedy is a longer Window. Where it cannot be read at all, it states The journal could not be loaded. For ACC-441 the journal opens with the transactions of the account, the most recent first, the nine card purchases being those of the last three days.
 
@@ -53,7 +53,7 @@ Where the key has no transactions in the window, the journal states No transacti
 
 The journal reads the transaction history through the Archive Key index only. It follows that the case key must be a field flagged as Archive Key, a switch in the Behaviour group of the [Request XPath](../../Models/RequestXPath/index.html) for the model. Where the case key is not flagged, the journal cannot be read and an error is returned stating that the case key is not a field flagged Archive Key.
 
-Flagging a field as Archive Key takes effect for transactions processed from that point onwards. For the history already stored, the script `Jube.Migrations/Scripts/MigrateCaseKeyJournalIndexesToArchiveKey.sql` is run against the database with psql as the migration role, requiring PostgreSQL 16 or later.
+Flagging a field as Archive Key takes effect for transactions processed from that point onwards. The keys of the transactions already archived are then written by the platform, as described in [Archive Keys and Indexing](../../../Navigation/ArchiveKey/index.html).
 
 ## Scope
 
@@ -156,19 +156,19 @@ It follows that for a key with only a handful of transactions the last three cha
 
 The Activations band presents a card for each rule or model that fired within the scope, which can be sorted by Score, Times fired, Most recent or Name, and narrowed to This case's activations. Each card states the number of transactions it fired on. A card for a model shows the score as a gauge against its threshold alongside the largest contributions to that score, and a card for a rule shows the inputs the rule read. Inputs the user is not permitted to see are counted and never named.
 
-Details on a card opens What fired, and Model facts opens the facts declared for the model: Identity, Score, Training, Performance, Inputs, Health and Changes. Anything a model does not declare is shown as Not declared by the model, rather than being left out.
+Details on a card opens the anchor transaction on its What fired tab, and Model facts opens it on its Model facts tab, which shows the facts declared for each model: Identity, Score, Training, Performance, Inputs, Health and Changes. Anything a model does not declare is shown as Not declared by the model, rather than being left out.
 
-The band follows the scope of the journal, which is to say the window, the filter and the merged keys. Where nothing fired it states Nothing fired in this view, where This case's activations is on and none of them fired, None of this case's activations fired in this view, and where it cannot be read, The activations could not be loaded. A score on a model card is read against its threshold, a gauge past the threshold being the model activating. Only a score that has been calibrated is called a probability, in which circumstance it is placed in a band of Unlikely, Possible, Likely or Very likely, with a line such as "In this band, 62% of 140 validated cases were true positive." stating what that band has meant in practice. The cards and drawers are described fully in [Working Activations](../WorkingActivations/index.html).
+The band follows the scope of the journal, which is to say the window, the filter and the merged keys. Where nothing fired it states Nothing fired in this view, where This case's activations is on and none of them fired, None of this case's activations fired in this view, and where it cannot be read, The activations could not be loaded. A score on a model card is read against its threshold, a gauge past the threshold being the model activating. Only a score that has been calibrated is called a probability, in which circumstance it is placed in a band of Unlikely, Possible, Likely or Very likely, with a line such as "In this band, 62% of 140 validated cases were true positive." stating what that band has meant in practice. The cards and the tabs are described fully in [Working Activations](../WorkingActivations/index.html).
 
 {% comment %}SHOT id=case-key-journal-what-fired
      route=/cases
      steps=open-demo-case, click:Hide the sections, click:Hide the decide panel, open-section:3 Journal, scroll-to:Activations, click:Details
-     frame=drawer
-     state=the What fired drawer for a transaction where both a rule and a model fired, showing the rule, the model gauge against its threshold, and the contributions
+     frame=section:Transactions
+     state=the What fired tab of the transaction panel for a transaction where both a rule and a model fired, showing the rule, the model gauge against its threshold, and the contributions
      conveys=why a transaction activated is explained in place, for rules and models alike
-     alt=The What fired drawer listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions{% endcomment %}
+     alt=The What fired tab of the transaction panel listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions{% endcomment %}
 
-![The What fired drawer listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions](case-key-journal-what-fired.png)
+![The What fired tab of the transaction panel listing the rules that matched a transaction and a model score shown as a gauge with its largest contributions](case-key-journal-what-fired.png)
 
 ## Transactions
 
@@ -240,44 +240,53 @@ Show everything, pick out the matches does something only while a filter is set,
 
 ## The detail of a transaction
 
-Open on a row presents the transaction in a drawer, titled with the identifier of the transaction, and showing the date, the Response Elevation and the model:
+Open on a row, or the arrow at the start of the row, opens the transaction in a panel inside the grid, directly beneath its row. The panel is titled with the identifier of the transaction and shows the date, the Response Elevation and the model, with Show on map where the journal has a map. A transaction opened from elsewhere, being What stands out, the map, an activation card or Around this, opens beneath its row where that row is on the page of the grid being shown, and otherwise in the same panel above the grid, the page scrolling to it in either case.
+
+The panel has three tabs:
+
+* **Transaction.** The detail of the transaction, described below.
+* **What fired.** The rules and models that fired on the transaction, and how it compares with the normal of the key, the tab stating how many fired.
+* **Model facts.** The facts of each model that scored the transaction, one collapsible section to a model, with a button for each model to move to it where there is more than one, the tab stating how many models scored it.
+
+The Transaction tab is laid out in two columns on a wide screen, and in one on a narrow one:
 
 * **Highlighted because** and **Payment hold**, where they apply.
-* **What fired** and **Model facts**, as described under Activations.
 * **What the rules saw.** The values available to the rules for this transaction, grouped as Abstraction, Calculation, Counter, Dictionary, Sanction, HTTP, Graph and Svirfd.
 * **Identifiers.** The key values of the transaction. Pivot to this shows the journal for that value instead, with a control to return, and Merge adds the value to the scope as a further lane. For an IP address, Svirfd presents the IP intelligence where it is enabled.
 * **Around this.** Show the same day lists, on request, the other transactions of the same day sharing an identifier.
 * **Payload.** The payload is not fetched until Show payload is clicked. Reading the payload is recorded for audit, and the payload returned is limited to the fields the roles of the user may see.
 
-The values under What the rules saw are those of the moment the transaction was processed, and so may differ from what the same counter would read now. Pivot to this replaces the case key with the chosen value for as long as it is in force, the journal stating for example "Showing FingerprintHash DEV-8831A" with a control reading Back to AccountId, whereas Merge keeps the case key and adds the value beside it. Only identifiers that are drill fields of the Case Workflow offer either. Show the same day lists, for each identifier, up to 25 other transactions of the same day in UTC, newest first, and states Nothing else shared a key with this transaction that day where there are none. The drawer states The transaction could not be loaded, The payload could not be loaded or The same-day activity could not be loaded where a part of it fails, the remainder being unaffected.
+The values under What the rules saw are those of the moment the transaction was processed, and so may differ from what the same counter would read now. Pivot to this replaces the case key with the chosen value for as long as it is in force, the journal stating for example "Showing FingerprintHash DEV-8831A" with a control reading Back to AccountId, whereas Merge keeps the case key and adds the value beside it. Only identifiers that are drill fields of the Case Workflow offer either. Show the same day lists, for each identifier, up to 25 other transactions of the same day in UTC, newest first, and states Nothing else shared a key with this transaction that day where there are none. The panel states The transaction could not be loaded, The payload could not be loaded or The same-day activity could not be loaded where a part of it fails, the remainder being unaffected.
+
+Escape on the What fired or Model facts tab returns to the Transaction tab, and a further Escape closes the panel, as do the close button in the corner of the panel and the arrow of the row. Several rows can be open at once, each with its own panel, and the address of the page holds the one opened last, with its tab, so that the address reopens it.
 
 {% comment %}SHOT id=case-key-journal-transaction-drawer
      route=/cases
      steps=open-demo-case, click:Hide the sections, click:Hide the decide panel, open-section:3 Journal, scroll-to:Transactions, open-first-row
-     frame=drawer
-     state=the transaction drawer for a highlighted transaction, showing Highlighted because, What the rules saw and the Identifiers with their Pivot and Merge controls
-     conveys=a transaction opens beside the journal without leaving the case
-     alt=The transaction drawer showing why a transaction was highlighted, the values the rules saw and its identifiers with Pivot and Merge controls{% endcomment %}
+     frame=section:Transactions
+     state=the transaction panel open beneath its row for a highlighted transaction, showing Highlighted because, What the rules saw and the Identifiers with their Pivot and Merge controls
+     conveys=a transaction opens inside the journal, beneath its row, without leaving the case
+     alt=The transaction panel beneath its row showing why a transaction was highlighted, the values the rules saw and its identifiers with Pivot and Merge controls{% endcomment %}
 
-![The transaction drawer showing why a transaction was highlighted, the values the rules saw and its identifiers with Pivot and Merge controls](case-key-journal-transaction-drawer.png)
+![The transaction panel beneath its row showing why a transaction was highlighted, the values the rules saw and its identifiers with Pivot and Merge controls](case-key-journal-transaction-drawer.png)
 
 ## Pins and saved views
 
 A transaction is pinned with the star in its row. Pins belong to the case and are shared by everyone working it, to a limit of 50. Pinned transactions are first in the grid as it is loaded, until a column heading is selected, when they take their place in the sort like any other, and Pinned only reduces the grid to them.
 
-Save view stores the present scope under a name, and Saved views lists those stored, each of which can be opened or deleted. A saved view holds the window, the keys, the filter, the lens and the limits of the map. It does not hold Activations only, Trails or Heat. Saved views belong to the case and are shared, to a limit of 10.
+Saved views opens a lightbox in which Save view stores the present scope under a name, and which lists those stored, each of which can be opened or deleted. A saved view holds the window, the keys, the filter, the lens and the limits of the map. It does not hold Activations only, Trails or Heat. Saved views belong to the case and are shared, to a limit of 10.
 
 Pinned only is labelled with the number of pins, as Pinned only (2), and a pinned transaction is shown at the head of the grid in every lens even where it falls outside the window. Pins cannot be changed on a case held by another user. Save view asks for a Name of up to 100 characters under the heading Save this view, and is confirmed by the message View saved. Deleting a view is confirmed by View deleted, and before any has been stored the list states No views are saved on this case. Opening a saved view reads the Archive afresh, a view being a stored scope and never a stored set of transactions.
 
-The demonstration data carries two saved views on one open case of the example Case Workflow, the open case on account ACC-S0020 that was raised by the ImpossibleTravel rule, saved through the journal's own API and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)): Last 30 days: impossible journeys only, and Whole quarter, every movement. Open the case, open its journal and open each from Saved views to see the scope change. When they were saved the first read 6 transactions and the second 27, all of them located, and neither found a journey faster than the limit of 900 kilometres an hour, which is itself worth knowing: the demonstration transactions of that account do not contain the journey its rule name suggests.
+The demonstration data carries two saved views on one open case of the example Case Workflow, the open case on account ACC-S0020 that was raised by the ImpossibleTravel rule: Last 30 days: impossible journeys only, and Whole quarter, every movement. Open the case, open its journal and open each from Saved views to see the scope change. The first reads 6 transactions and the second 27, all of them located, and neither finds a journey faster than the limit of 900 kilometres an hour, which is itself worth knowing: the demonstration transactions of that account do not contain the journey its rule name suggests.
 
 ## Tagging Records in the Case Key Journal
 
 Transactions are tagged with the Tags configured for the model (see [Tags](../../Models/Tags/index.html)), without leaving the case. Only Tags already created for the model on the Tags page, and active, are offered. If the Tag needed is not offered, it must first be created on the Tags page.
 
-To tag some transactions, tick them in the Select column. The Journal card in the Decide pane shows the number selected, with controls to select all or clear the selection. Tag opens a form to choose the tags to add and the tags to remove, and nothing is changed until Apply is clicked, after which Undo is offered. Up to 500 transactions can be tagged in this manner at once.
+To tag some transactions, tick them in the Select column. The heading of the Journal shows the number selected, with controls to select all or clear the selection. Tag opens a lightbox to choose the tags to add and the tags to remove, and nothing is changed until Apply is clicked, after which Undo is offered. Up to 500 transactions can be tagged in this manner at once.
 
-To tag everything matching the scope, including transactions beyond those loaded in the grid, use Tag all matching. The number of transactions is shown for confirmation beforehand, then the work is carried out in the background by the jobs server, to a limit of 100,000 transactions, with the progress shown in the Journal card alongside Stop and Undo. Tag all matching is not available while Pinned only is on.
+To tag everything matching the scope, including transactions beyond those loaded in the grid, use Tag all matching. The number of transactions is shown for confirmation beforehand, then the work is carried out in the background by the jobs server, to a limit of 100,000 transactions, with the progress shown in the heading of the Journal alongside Stop and Undo. Tag all matching is not available while Pinned only is on.
 
 The messages met while tagging are as follows:
 

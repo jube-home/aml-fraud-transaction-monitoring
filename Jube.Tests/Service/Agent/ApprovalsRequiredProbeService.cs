@@ -12,6 +12,8 @@
  */
 
 using System.Threading.Tasks;
+using Jube.Data.Query;
+using Jube.Data.Repository.Models;
 
 namespace Jube.Test.Service.Agent
 {
@@ -19,14 +21,14 @@ namespace Jube.Test.Service.Agent
     {
         public int ApprovalsRequired { get; }
 
-        public static Task<ApprovalsRequiredProbeService> CreateAsync(int approvalsRequired)
+        public static Task<ApprovalsRequiredProbeService> CreateAsync(ApprovalRequirements approvalRequirements)
         {
-            return Task.FromResult(new ApprovalsRequiredProbeService(approvalsRequired));
+            return Task.FromResult(new ApprovalsRequiredProbeService(approvalRequirements));
         }
 
-        private ApprovalsRequiredProbeService(int approvalsRequired)
+        private ApprovalsRequiredProbeService(ApprovalRequirements approvalRequirements)
         {
-            ApprovalsRequired = approvalsRequired;
+            ApprovalsRequired = approvalRequirements.For(EntityApprovalKind.EntityAnalysisModelListValue);
         }
     }
 }

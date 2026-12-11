@@ -28,6 +28,7 @@ public static class ObservabilityAreas
         new("ArchiverWarning", monitoring, true, ["stageId"], false),
         new("BackgroundJobPerformanceCounter", monitoring, false, [], true),
         new("BackgroundQueuePerformanceCounter", monitoring, false, [], true),
+        new("RespMessageQueuePerformanceCounter", monitoring, true, ["queueId"], false),
         new("CachePayloadLatestRemovalBatch", monitoring, false, [], true),
         new("CachePayloadRemovalBatch", monitoring, false, [], true),
         new("CacheTtlCounterEntryRemovalBatch", monitoring, false, [], true),
@@ -56,6 +57,9 @@ public static class ObservabilityAreas
         new("LocalCacheInstanceKey", monitoring, false, [], true),
         new("LocalCacheInstanceLru", monitoring, false, [], true),
         new("ModelInvokeWarning", monitoring, false, [], true, "entityAnalysisModelGuid"),
+        new("RespOrchestratorEvent", monitoring, false, ["eventTypeId", "partyId"], true),
+        new("RespOrchestratorQuorum", monitoring, false, ["modeId", "redundancyId", "quorumStateId"], true),
+        new("RespOrchestratorStatus", monitoring, false, ["roleId"], true),
         new("VisualisationRegistryDatasourceExecutionLog", monitoring, false, [], true),
         new("WafAttack", monitoring, false, [], true)
     ];

@@ -32,6 +32,8 @@ import { useCasesExport } from './useCasesExport'
 import { useCasesState } from './useCasesState'
 import { caseCountKind, type CasePage, type CaseRow } from './types'
 import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { isFirewallRefusal } from '../stores/toasts'
 
 const props = defineProps<{ workflow: string }>()
 
@@ -83,11 +85,22 @@ const analytics = useQuery({
   retry: false,
 })
 
-watch(findDraft, (draft) => {
+const listFailure = computed(() => {
+  const error = page.error.value
+
+  return error instanceof ApiError && isFirewallRefusal(error)
+    ? t('errors.firewall')
+    : t('cases.list.failed')
+})
+
+function applyFind(): void {
   clearTimeout(findTimer)
-  findTimer = setTimeout(() => {
-    find.value = canonicalise(draft.trim(), fieldNames.value)
-  }, 300)
+  find.value = canonicalise(findDraft.value.trim(), fieldNames.value)
+}
+
+watch(findDraft, () => {
+  clearTimeout(findTimer)
+  findTimer = setTimeout(applyFind, 300)
 })
 
 watch(
@@ -173,11 +186,23 @@ function closePeek(): void {
   go({ ...state.value, caseId: null }, true)
 }
 
+function unpeek(caseId: number): void {
+  if (state.value.caseId === caseId) closePeek()
+}
+
+const peekedElsewhere = computed(() => {
+  const { caseId } = state.value
+
+  if (caseId === null || page.isPending.value) return null
+
+  return shown.value?.rows.some((row) => (row as CaseRow).caseId === caseId) ? null : caseId
+})
+
 function open(caseId: number): void {
   void router.push({ name: 'caseDetail', params: { caseId } })
 }
 
-useEscapeLayer(closePeek, () => state.value.caseId !== null)
+useEscapeLayer(closePeek, () => peekedElsewhere.value !== null)
 
 onBeforeUnmount(() => clearTimeout(findTimer))
 </script>
@@ -196,7 +221,16 @@ onBeforeUnmount(() => clearTimeout(findTimer))
     <div class="flex min-w-0 grow flex-col gap-3">
       <CasesPulse v-if="analytics.data.value" key="headline" :summary="analytics.data.value" />
 
-      <CasesFindBox v-model="findDraft" :workflow="workflow" />
+      <CasesFindBox v-model="findDraft" :workflow="workflow" @search="applyFind" />
+
+      <CasePeek
+        v-if="peekedElsewhere !== null"
+        key="peek"
+        :case-id="peekedElsewhere"
+        closable
+        @close="closePeek"
+        @open="open"
+      />
 
       <div
         v-if="page.isPending.value"
@@ -218,18 +252,21 @@ onBeforeUnmount(() => clearTimeout(findTimer))
         class="alert alert-error"
         data-testid="cases-list-failed"
       >
-        <span>{{ t('cases.list.failed') }}</span>
+        <span>{{ listFailure }}</span>
       </div>
 
       <CasesList
         v-else-if="shown"
         key="list"
+        :workflow="workflow"
         :page="shown"
         :loading-more="loadingMore"
         :sort="state.sort"
         :editable="ownSource !== null"
+        :open-case="state.caseId"
         @sort="chooseSort"
         @peek="peek"
+        @unpeek="unpeek"
         :exporting="exporter.busy.value"
         @open="open"
         @edit="startEdit"
@@ -265,14 +302,6 @@ onBeforeUnmount(() => clearTimeout(findTimer))
       @close="editing = null"
       @saved="saved"
       @deleted="deleted"
-    />
-
-    <CasePeek
-      v-if="state.caseId !== null"
-      key="peek"
-      :case-id="state.caseId"
-      @close="closePeek"
-      @open="open"
     />
   </section>
 </template>

@@ -14,8 +14,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.Process.Abstractions.Interfaces;
-using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.DryRun;
 using Jube.Service.Process.DryRun.Models;
 using Xunit;
@@ -71,7 +69,7 @@ namespace Jube.Test.Process
         {
             return Branching + Approval()
                              + Flow("a", "s", "review") + Flow("b", "review", "g")
-                             + Flow("toNo", "g", "noEnd", "${!empty review_outcome &amp;&amp; review_outcome == 'reject'}", "Rejected")
+                             + Flow("toNo", "g", "noEnd", "not empty review_outcome and review_outcome eq 'reject'", "Rejected")
                              + Flow("toOk", "g", "okEnd", "", "Approved");
         }
 
@@ -119,7 +117,7 @@ namespace Jube.Test.Process
         {
             var content = Branching + Approval(extra: "<camunda:property name=\"jube.outcomeNeedsReason\" value=\"reject\"/>")
                           + Flow("a", "s", "review") + Flow("b", "review", "g")
-                          + Flow("toNo", "g", "noEnd", "${review_outcome == 'reject'}") + Flow("toOk", "g", "okEnd");
+                          + Flow("toNo", "g", "noEnd", "review_outcome eq 'reject'") + Flow("toOk", "g", "okEnd");
 
             var result = Run(content, choices: new Dictionary<string, string> { ["review"] = "reject" });
 
@@ -130,7 +128,7 @@ namespace Jube.Test.Process
         public void AnUnevaluableConditionStopsTheWalkAndNamesTheFlowAndTheReason()
         {
             var content = Branching + Flow("a", "s", "g")
-                                    + Flow("toNo", "g", "noEnd", "${missingVariable == 'x'}", "Rejected")
+                                    + Flow("toNo", "g", "noEnd", "missingVariable eq 'x'", "Rejected")
                                     + Flow("toOk", "g", "okEnd");
 
             var result = Run(content);
@@ -145,7 +143,7 @@ namespace Jube.Test.Process
         public void AGatewayWithNoTrueConditionAndNoDefaultStopsTheWalk()
         {
             var content = "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\"/><bpmn:endEvent id=\"e\"/>"
-                          + Flow("a", "s", "g") + Flow("b", "g", "e", "${1 == 2}") + Flow("c", "g", "e", "${1 == 3}");
+                          + Flow("a", "s", "g") + Flow("b", "g", "e", "1 eq 2") + Flow("c", "g", "e", "1 eq 3");
 
             var result = Run(content);
 
@@ -157,7 +155,7 @@ namespace Jube.Test.Process
         {
             var content = "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\" default=\"low\"/>"
                           + "<bpmn:endEvent id=\"high\" name=\"High\"/><bpmn:endEvent id=\"lowEnd\" name=\"Low\"/>"
-                          + Flow("a", "s", "g") + Flow("hi", "g", "high", "${priority >= 3}") + Flow("low", "g", "lowEnd");
+                          + Flow("a", "s", "g") + Flow("hi", "g", "high", "priority ge 3") + Flow("low", "g", "lowEnd");
 
             Run(content, new Dictionary<string, object?> { ["priority"] = 4L }).Outcome.Should().Be("High");
             Run(content, new Dictionary<string, object?> { ["priority"] = 1L }).Outcome.Should().Be("Low");
@@ -187,7 +185,7 @@ namespace Jube.Test.Process
             var content = "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\"/>"
                           + "<bpmn:parallelGateway id=\"join\" name=\"Stuck join\"/><bpmn:endEvent id=\"e\"/>"
                           + "<bpmn:serviceTask id=\"x\" camunda:type=\"external\" camunda:topic=\"jube.step.x\"/>"
-                          + Flow("f0", "s", "g") + Flow("f1", "g", "join") + Flow("f2", "g", "x", "${1 == 2}")
+                          + Flow("f0", "s", "g") + Flow("f1", "g", "join") + Flow("f2", "g", "x", "1 eq 2")
                           + Flow("f3", "x", "join") + Flow("f4", "join", "e");
 
             var result = Run(content);
@@ -202,7 +200,7 @@ namespace Jube.Test.Process
         {
             var content = "<bpmn:startEvent id=\"s\"/><bpmn:inclusiveGateway id=\"g\" default=\"dflt\"/>"
                           + "<bpmn:endEvent id=\"a\" name=\"A\"/><bpmn:endEvent id=\"b\" name=\"B\"/><bpmn:endEvent id=\"d\" name=\"D\"/>"
-                          + Flow("f0", "s", "g") + Flow("toA", "g", "a", "${n > 1}") + Flow("toB", "g", "b", "${n > 2}")
+                          + Flow("f0", "s", "g") + Flow("toA", "g", "a", "n gt 1") + Flow("toB", "g", "b", "n gt 2")
                           + Flow("dflt", "g", "d");
 
             var both = Run(content, new Dictionary<string, object?> { ["n"] = 5L });
@@ -256,7 +254,7 @@ namespace Jube.Test.Process
                           + "<bpmn:boundaryEvent id=\"late\" name=\"7 days\" attachedToRef=\"review\"><bpmn:timerEventDefinition><bpmn:timeDuration>P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>"
                           + "<bpmn:endEvent id=\"expired\" name=\"Expired\"/>"
                           + Flow("a", "s", "review") + Flow("b", "review", "g") + Flow("c", "late", "expired")
-                          + Flow("toNo", "g", "noEnd", "${review_outcome == 'reject'}") + Flow("toOk", "g", "okEnd");
+                          + Flow("toNo", "g", "noEnd", "review_outcome eq 'reject'") + Flow("toOk", "g", "okEnd");
 
             Run(content).Outcome.Should().Be("Approved");
 
@@ -297,13 +295,13 @@ namespace Jube.Test.Process
         {
             var content = "<bpmn:startEvent id=\"s\"/>"
                           + Task("note", "jube.tool.CaseNoteInsert",
-                              "<camunda:inputParameter name=\"caseId\">${caseId}</camunda:inputParameter>"
+                              "<camunda:inputParameter name=\"caseId\" jube:variable=\"caseId\"/>"
                               + "<camunda:inputParameter name=\"note\">Reviewed by hand</camunda:inputParameter>"
-                              + "<camunda:inputParameter name=\"bad\">${nope}</camunda:inputParameter>")
+                              + "<camunda:inputParameter name=\"bad\" jube:variable=\"nope\"/>")
                           + Task("read", "jube.tool.CaseGet") + Task("odd", "jube.tool.Unknown")
                           + "<bpmn:exclusiveGateway id=\"g\" default=\"toEnd\"/><bpmn:endEvent id=\"hit\" name=\"Hit\"/><bpmn:endEvent id=\"endNo\" name=\"No\"/>"
                           + Flow("a", "s", "note") + Flow("b", "note", "read") + Flow("c", "read", "odd")
-                          + Flow("d", "odd", "g") + Flow("toHit", "g", "hit", "${read_ok == true}")
+                          + Flow("d", "odd", "g") + Flow("toHit", "g", "hit", "read_ok eq true")
                           + Flow("toEnd", "g", "endNo");
 
             var result = Run(content, new Dictionary<string, object?> { ["caseId"] = 42L },
@@ -348,7 +346,7 @@ namespace Jube.Test.Process
                               "<camunda:inputParameter name=\"prompt\">Check</camunda:inputParameter>")
                           + "<bpmn:exclusiveGateway id=\"g\" default=\"fallback\"/><bpmn:endEvent id=\"ok\" name=\"OK\"/><bpmn:endEvent id=\"other\" name=\"Other\"/>"
                           + Flow("a", "s", "tell") + Flow("b", "tell", "ask") + Flow("c", "ask", "g")
-                          + Flow("toOk", "g", "ok", "${ask_verdict == 'OK'}") + Flow("fallback", "g", "other");
+                          + Flow("toOk", "g", "ok", "ask_verdict eq 'OK'") + Flow("fallback", "g", "other");
 
             var result = Run(content, results: new Dictionary<string, string> { ["ask"] = "{\"verdict\":\"OK\"}" });
 
@@ -364,7 +362,7 @@ namespace Jube.Test.Process
             var content = "<bpmn:startEvent id=\"s\"/>"
                           + "<bpmn:businessRuleTask id=\"rule\" name=\"Find the queue\" camunda:decisionRef=\"routing\" camunda:decisionRefBinding=\"latest\" camunda:mapDecisionResult=\"singleEntry\" camunda:resultVariable=\"queue\"/>"
                           + "<bpmn:exclusiveGateway id=\"g\" default=\"standard\"/><bpmn:endEvent id=\"senior\" name=\"Senior\"/><bpmn:endEvent id=\"std\" name=\"Standard\"/>"
-                          + Flow("a", "s", "rule") + Flow("b", "rule", "g") + Flow("toSenior", "g", "senior", "${queue == 'senior'}")
+                          + Flow("a", "s", "rule") + Flow("b", "rule", "g") + Flow("toSenior", "g", "senior", "queue eq 'senior'")
                           + Flow("standard", "g", "std");
 
             var answered = Run(content, results: new Dictionary<string, string> { ["rule"] = "\"senior\"" });
@@ -413,7 +411,7 @@ namespace Jube.Test.Process
         {
             var content = "<bpmn:startEvent id=\"s\"/>" + Task("work", "jube.step.work")
                           + "<bpmn:exclusiveGateway id=\"g\"/><bpmn:endEvent id=\"e\"/>"
-                          + Flow("a", "s", "work") + Flow("b", "work", "g") + Flow("again", "g", "work", "${1 == 1}");
+                          + Flow("a", "s", "work") + Flow("b", "work", "g") + Flow("again", "g", "work", "1 eq 1");
 
             var result = Run(content);
 
@@ -441,7 +439,7 @@ namespace Jube.Test.Process
             var content = Branching.Replace("<bpmn:exclusiveGateway id=\"g\" name=\"Rejected?\" default=\"toOk\"/>", string.Empty)
                           + Approval("again:Again|stop:Stop") + "<bpmn:exclusiveGateway id=\"g\" default=\"toOk\"/>"
                           + Flow("a", "s", "review") + Flow("b", "review", "g")
-                          + Flow("toNo", "g", "noEnd", "${review_outcome == 'never'}") + Flow("toOk", "g", "okEnd");
+                          + Flow("toNo", "g", "noEnd", "review_outcome eq 'never'") + Flow("toOk", "g", "okEnd");
 
             Run(content).Completed.Should().BeTrue();
         }
@@ -457,7 +455,7 @@ namespace Jube.Test.Process
         [Fact]
         public void ADoctypeIsNotProcessed()
         {
-            var hostile = "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"b\">]><bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"/>";
+            const string hostile = "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY a \"b\">]><bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"/>";
 
             runner.Run(hostile, ProcessDryRunInput.Empty).Problem!.Code.Should().Be("NotReadable");
         }

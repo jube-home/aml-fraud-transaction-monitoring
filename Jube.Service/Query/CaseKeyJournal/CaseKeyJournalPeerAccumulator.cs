@@ -125,7 +125,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private static IReadOnlyList<IReadOnlyList<double>> Lists(List<CaseKeyJournalPeerKeyValues> entries, string field)
         {
-            return entries.Select(entry => (IReadOnlyList<double>)entry.Values[field]).ToList();
+            return [.. entries.Select(entry => entry.Values[field])];
         }
 
         private string? SegmentOf(JObject document)
@@ -137,7 +137,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             try
             {
-                var token = Data.Helpers.BoundedJsonPath.Select(document, segmentPath.XPath);
+                var token = segmentPath.Select(document);
 
                 if (token is not null && token.Type is not (JTokenType.Object or JTokenType.Array or JTokenType.Null))
                 {

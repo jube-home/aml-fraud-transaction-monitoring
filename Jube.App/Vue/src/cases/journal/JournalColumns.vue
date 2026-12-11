@@ -36,9 +36,8 @@ const { t } = useI18n()
   <div class="flex items-center gap-1">
     <button
       type="button"
-      class="btn btn-sm"
+      class="btn btn-sm [anchor-name:--journal-columns]"
       popovertarget="journal-columns"
-      style="anchor-name: --journal-columns"
       data-testid="journal-columns-open"
     >
       <Columns3 class="size-4" aria-hidden="true" />
@@ -47,9 +46,8 @@ const { t } = useI18n()
     <FieldHelp :label="t('journal.columns.label')" :text="t('journal.help.columns')" />
     <div
       id="journal-columns"
-      class="dropdown dropdown-end card card-sm z-1 max-h-96 w-72 overflow-y-auto bg-base-100 shadow-md"
+      class="dropdown dropdown-end card card-sm z-1 max-h-96 w-72 overflow-y-auto bg-base-100 shadow-md [position-anchor:--journal-columns]"
       popover
-      style="position-anchor: --journal-columns"
       data-testid="journal-columns"
     >
       <div class="card-body gap-2">

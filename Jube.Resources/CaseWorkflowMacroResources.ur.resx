@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>تصویر کا مقام آئیکن کی فائل کا نام ہونا چاہیے اور اس میں پاتھ سیپریٹر نہیں ہو سکتے۔</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>کامیابی کا پیغام ⁨{0}⁩ حروف سے زیادہ نہیں ہو سکتا۔</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>ناکامی کا پیغام ⁨{0}⁩ حروف سے زیادہ نہیں ہو سکتا۔</value>
+  </data>
 </root>

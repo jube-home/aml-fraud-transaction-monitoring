@@ -65,7 +65,7 @@ namespace Jube.Parser
                 Path.Combine(frameworkPath, "System.Collections.dll"),
                 Path.Combine(binaryPath, "Jube.HttpAdaptationProtocol.dll"),
                 Path.Combine(binaryPath, "Jube.GraphRecallProtocol.dll"),
-                Path.Combine(binaryPath, "Svirfd.dll"), Path.Combine(binaryPath, "Jube.Svirfd.dll"),
+                Path.Combine(binaryPath, "Jube.Svirfd.dll"),
                 Path.Combine(frameworkPath, "System.Linq.dll")
             ];
         }
@@ -82,14 +82,16 @@ namespace Jube.Parser
             var references = new List<string>
             {
                 Path.Combine(binaryPath, "log4net.dll"), Path.Combine(binaryPath, "Jube.Dictionary.dll"),
-                Path.Combine(binaryPath, "Svirfd.dll"), Path.Combine(binaryPath, "Jube.Svirfd.dll")
+                Path.Combine(binaryPath, "Jube.Svirfd.dll")
             };
 
-            if (ruleParseType == ActivationRule)
+            if (ruleParseType != ActivationRule)
             {
-                references.Add(Path.Combine(binaryPath, "Jube.HttpAdaptationProtocol.dll"));
-                references.Add(Path.Combine(binaryPath, "Jube.GraphRecallProtocol.dll"));
+                return [.. references];
             }
+
+            references.Add(Path.Combine(binaryPath, "Jube.HttpAdaptationProtocol.dll"));
+            references.Add(Path.Combine(binaryPath, "Jube.GraphRecallProtocol.dll"));
 
             return [.. references];
         }
@@ -137,7 +139,11 @@ namespace Jube.Parser
 
             if (ruleText is { Length: > MaximumRuleTextLength })
             {
-                return new RuleParseResult { Message = "Error" };
+                return new RuleParseResult
+                {
+                    Message = "Error",
+                    ErrorSpans = [TooLong()]
+                };
             }
 
             if (ExceedsNestingDepth(ruleText))
@@ -175,6 +181,7 @@ namespace Jube.Parser
                 EntityAnalysisModelsHttpAdaptations = environment.HttpAdaptations,
                 EntityAnalysisModelsExhaustiveAdaptations = environment.ExhaustiveAdaptations,
                 EntityAnalysisModelsAdvancedAnalyticsAdaptations = environment.AdvancedAnalyticsAdaptations,
+                EntityAnalysisModelsThresholdBreaches = environment.ThresholdBreaches,
                 EntityAnalysisModelsGraph = environment.Graph,
                 EntityAnalysisModelsSvirfd = environment.Svirfd,
                 EntityAnalysisModelsActivationRules = environment.ActivationRules,
@@ -191,6 +198,8 @@ namespace Jube.Parser
 
             parsedRule = parser.TranslateFromDotNotation(parsedRule,
                 showOnlyCacheForPayload ?? ruleParseType == AbstractionRule);
+
+            var referenceErrors = errorSpans.ToList();
 
             parsedRule = parser.Parse(parsedRule, ruleParseType == AbstractionRule);
 
@@ -242,23 +251,32 @@ namespace Jube.Parser
 
                 if (!compile.Success)
                 {
+                    var softErrors = errorSpans.ToList();
+                    var lastLine = Math.Max(parsedRule.LineMaps.Count - 1, 0);
+                    var compilerErrors = new List<ErrorSpan>();
+                    var outside = new List<ErrorSpan>();
+
                     foreach (var err in compile.Errors)
                     {
                         var line = err.Location.GetLineSpan().StartLinePosition.Line - parsedRule.LineOffset;
-                        var message = $"Line {line + 1}: {err.GetMessage()}";
-                        sb.AppendLine(message);
 
                         var span = new ErrorSpan
                         {
-                            Message = message,
+                            Message = err.GetMessage(),
                             Start = err.Location.SourceSpan.Start - parsedRule.CharOffset,
                             Length = err.Location.SourceSpan.Length,
                             Line = line
                         };
 
+                        if (line < 0 || line >= parsedRule.LineMaps.Count)
+                        {
+                            outside.Add(span);
+                            continue;
+                        }
+
                         var position = err.Location.GetLineSpan();
 
-                        if (err.Location.IsInSource && line >= 0 && line < parsedRule.LineMaps.Count)
+                        if (err.Location.IsInSource)
                         {
                             var translatedStart = position.StartLinePosition.Character;
                             var translatedEnd = position.EndLinePosition.Line == position.StartLinePosition.Line
@@ -268,6 +286,32 @@ namespace Jube.Parser
                             parsedRule.Locate(line, translatedStart, translatedEnd, span);
                         }
 
+                        if (!referenceErrors.Any(reference => Covers(reference, span)))
+                        {
+                            compilerErrors.Add(span);
+                        }
+                    }
+
+                    if (compilerErrors.Count == 0 && softErrors.Count == 0 && outside.Count > 0)
+                    {
+                        var clamped = outside[0];
+                        clamped.Line = lastLine;
+                        compilerErrors.Add(clamped);
+                    }
+
+                    if (compilerErrors.Count == 0 && softErrors.Count == 0)
+                    {
+                        compilerErrors.Add(new ErrorSpan
+                        {
+                            Line = lastLine,
+                            Message = "The rule could not be compiled."
+                        });
+                    }
+
+                    foreach (var span in compilerErrors)
+                    {
+                        span.Message = $"Line {span.Line + 1}: {span.Message}";
+                        sb.AppendLine(span.Message);
                         errorSpans.Add(span);
                     }
 
@@ -306,6 +350,22 @@ namespace Jube.Parser
             };
         }
 
+        public static ErrorSpan TooLong()
+        {
+            return new ErrorSpan
+            {
+                Line = 0,
+                Message = $"The rule is longer than {MaximumRuleTextLength} characters and has been refused."
+            };
+        }
+
+        private static bool Covers(ErrorSpan soft, ErrorSpan compiler)
+        {
+            return soft.Line == compiler.Line && soft.Column.HasValue && soft.EndColumn.HasValue &&
+                   compiler.Column.HasValue && compiler.EndColumn.HasValue &&
+                   compiler.Column.Value < soft.EndColumn.Value && soft.Column.Value < compiler.EndColumn.Value;
+        }
+
         private static bool ExceedsNestingDepth(string ruleText)
         {
             if (string.IsNullOrEmpty(ruleText))
@@ -321,66 +381,66 @@ namespace Jube.Parser
             {
                 var c = ruleText[i];
 
-                if (c == '"')
+                switch (c)
                 {
-                    i++;
-
-                    while (i < ruleText.Length)
+                    case '"':
                     {
-                        if (ruleText[i] == '"')
+                        i++;
+
+                        while (i < ruleText.Length)
                         {
-                            if (i + 1 < ruleText.Length && ruleText[i + 1] == '"')
+                            if (ruleText[i] == '"')
                             {
-                                i += 2;
-                                continue;
+                                if (i + 1 < ruleText.Length && ruleText[i + 1] == '"')
+                                {
+                                    i += 2;
+                                    continue;
+                                }
+
+                                break;
                             }
 
-                            break;
+                            i++;
+                        }
+
+                        unaryRun = 0;
+                        i++;
+                        continue;
+                    }
+                    case '(':
+                    {
+                        parenDepth++;
+
+                        if (parenDepth > MaximumNestingDepth)
+                        {
+                            return true;
                         }
 
                         i++;
+                        continue;
                     }
-
-                    unaryRun = 0;
-                    i++;
-                    continue;
-                }
-
-                if (c == '(')
-                {
-                    parenDepth++;
-
-                    if (parenDepth > MaximumNestingDepth)
+                    case ')':
                     {
-                        return true;
+                        if (parenDepth > 0)
+                        {
+                            parenDepth--;
+                        }
+
+                        i++;
+                        continue;
                     }
-
-                    i++;
-                    continue;
-                }
-
-                if (c == ')')
-                {
-                    if (parenDepth > 0)
+                    case '-':
                     {
-                        parenDepth--;
+                        unaryRun++;
+
+                        if (unaryRun > MaximumNestingDepth)
+                        {
+                            return true;
+                        }
+
+                        i++;
+                        continue;
                     }
-
-                    i++;
-                    continue;
-                }
-
-                if (c == '-')
-                {
-                    unaryRun++;
-
-                    if (unaryRun > MaximumNestingDepth)
-                    {
-                        return true;
-                    }
-
-                    i++;
-                    continue;
                 }
 
                 if (char.IsWhiteSpace(c))
@@ -389,7 +449,7 @@ namespace Jube.Parser
                     continue;
                 }
 
-                if ((c == 'N' || c == 'n') && IsNotKeyword(ruleText, i))
+                if (c is 'N' or 'n' && IsNotKeyword(ruleText, i))
                 {
                     unaryRun++;
 
@@ -423,27 +483,31 @@ namespace Jube.Parser
                 return false;
             }
 
-            if (index > 0 && (char.IsLetterOrDigit(ruleText[index - 1]) || ruleText[index - 1] == '_'))
+            if (index > 0 && IsIdentifierCharacter(ruleText[index - 1]))
             {
                 return false;
             }
 
             var after = index + 3;
 
-            if (after < ruleText.Length && (char.IsLetterOrDigit(ruleText[after]) || ruleText[after] == '_'))
-            {
-                return false;
-            }
+            return after >= ruleText.Length || !IsIdentifierCharacter(ruleText[after]);
+        }
 
-            return true;
+        private static bool IsIdentifierCharacter(char c)
+        {
+            return c == '_' || char.IsLetterOrDigit(c) ||
+                   char.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.NonSpacingMark
+                       or System.Globalization.UnicodeCategory.SpacingCombiningMark;
         }
 
         private static List<RuleReference> Distinct(IEnumerable<RuleReference> references)
         {
-            return references
-                .GroupBy(r => (r.Namespace, r.Name))
-                .Select(g => g.OrderBy(r => r.Line).First())
-                .ToList();
+            return
+            [
+                ..references
+                    .GroupBy(r => (r.Namespace, r.Name))
+                    .Select(g => g.OrderBy(r => r.Line).First())
+            ];
         }
     }
 }

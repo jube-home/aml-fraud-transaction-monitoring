@@ -21,7 +21,15 @@ export const diffKind = {
 } as const
 
 export type OptionKey =
-  'exhaustive' | 'lists' | 'dictionaries' | 'visualisations' | 'roles' | 'advancedAnalytics'
+  | 'exhaustive'
+  | 'exhaustiveTrainingDetail'
+  | 'exhaustiveDatasetRows'
+  | 'datasetUploadContent'
+  | 'lists'
+  | 'dictionaries'
+  | 'visualisations'
+  | 'roles'
+  | 'advancedAnalytics'
 
 export interface MoveOptions {
   password: string
@@ -31,6 +39,9 @@ export interface MoveOptions {
   visualisations: boolean
   roles: boolean
   advancedAnalytics: boolean
+  exhaustiveTrainingDetail: boolean
+  exhaustiveDatasetRows: boolean
+  datasetUploadContent: boolean
 }
 
 export interface SummarySection {
@@ -44,6 +55,8 @@ export interface Summary {
   sections: SummarySection[]
   totalBytes: number
   minimumPasswordLength: number
+  maximumExportBytes: number
+  warnings: Advice[]
 }
 
 export interface DiffChange {
@@ -88,6 +101,7 @@ export interface Diff {
   truncated: boolean
   sections: DiffSection[]
   entries: DiffEntry[]
+  largeSectionsNotCompared?: boolean
 }
 
 export interface Advice {
@@ -108,6 +122,8 @@ export interface ImportPreview {
   warnings: Advice[]
   blockers: Advice[]
   orphanedUsers: OrphanedUsers
+  optionsRecorded: boolean
+  options: string[]
 }
 
 export interface SkippedDefinition {
@@ -118,6 +134,7 @@ export interface SkippedDefinition {
 
 export interface ImportResult {
   skippedProcessDefinitions: SkippedDefinition[]
+  warnings: Advice[]
 }
 
 export interface Refusal {
@@ -150,4 +167,63 @@ export interface Snapshot {
 
 export interface SnapshotRequest {
   name: string | null
+  snapshotSourceId: number
+  lists: boolean
+  dictionaries: boolean
+  visualisations: boolean
+  roles: boolean
+  advancedAnalytics: boolean
+  exhaustiveTrainingDetail: boolean
+  datasetUploadContent: boolean
+  exhaustiveDatasetRows: boolean
+}
+
+export const operationKind = { importPreview: 1, import: 2, export: 3 } as const
+
+export const operationStatus = {
+  pending: 1,
+  running: 2,
+  succeeded: 3,
+  rejected: 4,
+  failed: 5,
+  cancelled: 6,
+} as const
+
+export interface StoredPackage {
+  guid: string
+  statusId: number
+  fileName: string | null
+  sizeBytes: number
+  receivedBytes: number
+  chunkBytes: number
+  chunkCount: number
+  receivedChunks: number
+}
+
+export interface PackageChunk {
+  sequence: number
+  content: Uint8Array | string
+  sha256: string
+}
+
+export interface OperationRequest {
+  preservationOperationKindId: number
+  packageGuid?: string
+  password: string
+  skipInvalidProcessDefinitions?: boolean
+  export?: Omit<MoveOptions, 'password'>
+}
+
+export interface Operation {
+  guid: string
+  preservationOperationKindId: number
+  statusId: number
+  packageGuid: string | null
+  createdUser: string | null
+  errorMessage: string | null
+  refusal: Refusal | null
+  preview: ImportPreview | null
+  import: ImportResult | null
+  exportWarnings: Advice[]
+  cancelRequested: boolean
 }

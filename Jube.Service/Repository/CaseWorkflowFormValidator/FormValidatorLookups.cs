@@ -21,8 +21,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
         EntityAnalysisModelListValueRepository listValueRepository,
         EntityAnalysisModelDictionaryRepository dictionaryRepository,
         EntityAnalysisModelDictionaryKvpRepository kvpRepository,
-        Guid entityAnalysisModelGuid,
-        int approvalsRequired) : IFormValidatorLookups
+        Guid entityAnalysisModelGuid) : IFormValidatorLookups
     {
         public async Task<bool> ListExistsAsync(string list, CancellationToken token)
         {
@@ -48,7 +47,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             }
 
             var values = await listValueRepository
-                .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(found.Id, approvalsRequired, token)
+                .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(found.Id, token)
                 .ConfigureAwait(false);
 
             return values.Any(v => string.Equals(v.ListValue, value, StringComparison.OrdinalIgnoreCase));
@@ -66,7 +65,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             }
 
             var values = await kvpRepository
-                .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(found.Id, approvalsRequired, token)
+                .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(found.Id, token)
                 .ConfigureAwait(false);
 
             return values.Any(v => string.Equals(v.KvpKey, key, StringComparison.OrdinalIgnoreCase));

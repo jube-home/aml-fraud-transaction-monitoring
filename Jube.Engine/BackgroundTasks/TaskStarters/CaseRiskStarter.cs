@@ -18,8 +18,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using CaseRisk;
     using Context;
     using Data.Context;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class CaseRiskStarter(Context context)
     {
@@ -37,6 +36,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CaseRiskTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -55,15 +56,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(result.Examined);
 
-                        if (result.Examined == 0)
+                        switch (result.Examined)
                         {
-                            run.Skipped();
-                        }
-
-                        if (result.Examined > 0 && log.IsInfoEnabled)
-                        {
-                            log.Info($"Case Risk: examined {result.Examined} cases, wrote {result.Written} " +
-                                     $"assessments, {result.Failed} failed.");
+                            case 0:
+                                run.Skipped();
+                                break;
+                            case > 0 when log.IsInfoEnabled:
+                                log.Info($"Case Risk: examined {result.Examined} cases, wrote {result.Written} " +
+                                         $"assessments, {result.Failed} failed.");
+                                break;
                         }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)

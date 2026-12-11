@@ -12,18 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { LayoutDashboard, Maximize, Printer } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import { ApiError } from '../api/useApi'
 import { queryKeys } from '../api/queryKeys'
-import DashboardTile from './DashboardTile.vue'
+import BeatActions from '../components/BeatActions.vue'
+import DashboardCanvas from './DashboardCanvas.vue'
+import DashboardGrid from './DashboardGrid.vue'
 import VisualisationParameters from './VisualisationParameters.vue'
 import { dashboardApi } from './api'
-import { cardParameters, gridStyle, initialValues, missingRequired, orderedTiles } from './state'
-import { namedValues, sameValues } from './url'
+import { auditParameters } from './parameters'
+import { useBeatContext } from '../story/beatContext'
+import { cardParameters, initialValues, missingRequired, orderedTiles } from './state'
+import { namedValues, sameValues, type EditTarget } from './url'
 import type { CardParameter } from '../datasource/types'
-import type { ParameterValues } from './types'
+import type { ParameterValues, ViewMode } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -33,11 +39,18 @@ const props = withDefaults(
     parameters?: Record<string, string>
     contextId?: number
     autoRun?: boolean
+    editable?: boolean
   }>(),
-  { showParameters: true, showTitle: true, parameters: () => ({}), autoRun: false },
+  {
+    showParameters: true,
+    showTitle: true,
+    parameters: () => ({}),
+    autoRun: false,
+    editable: false,
+  },
 )
 
-const emit = defineEmits<{ run: [values: Record<string, string>] }>()
+const emit = defineEmits<{ run: [values: Record<string, string>]; edit: [target: EditTarget] }>()
 
 const { t } = useI18n()
 
@@ -64,6 +77,44 @@ const tilesQuery = useQuery({
 
 const definitions = computed(() => definitionsQuery.data.value ?? [])
 const tiles = computed(() => orderedTiles(tilesQuery.data.value ?? []))
+
+const me = useQuery(meQueryOptions)
+const frame = useTemplateRef<HTMLElement>('frame')
+
+function present(): void {
+  void frame.value?.requestFullscreen?.()
+}
+
+function print(): void {
+  window.print()
+}
+const arrange = useBeatContext<{ editing: boolean; view: ViewMode }>('arrange', () => ({
+  editing: false,
+  view: 'edit',
+}))
+const editing = toRef(arrange, 'editing')
+const view = toRef(arrange, 'view')
+const viewWidths = { edit: '100%', desktop: '100%', tablet: '48rem', phone: '24rem' } as const
+const editingParameters = computed(
+  () => applied.value ?? cardParameters(definitions.value, values.value),
+)
+
+function startEditing(): void {
+  editing.value = true
+}
+
+function finishEditing(): void {
+  editing.value = false
+  view.value = 'edit'
+}
+const canEdit = computed(
+  () => props.editable && hasPermission(me.data.value, 33) && registry.value?.locked !== true,
+)
+const parametersEditable = computed(
+  () => editing.value && hasPermission(me.data.value, 32) && registry.value?.locked !== true,
+)
+const audit = computed(() => auditParameters(definitions.value, tiles.value))
+const hasActions = computed(() => !editing.value && (props.showParameters || canEdit.value))
 
 const values = ref<ParameterValues>({})
 const applied = ref<CardParameter[] | undefined>()
@@ -140,6 +191,12 @@ watch(
       applied.value = undefined
       missing.value = []
 
+      if (
+        props.autoRun &&
+        JSON.stringify(cardParameters(loaded, values.value)) !== JSON.stringify(applied.value)
+      )
+        run(false)
+
       return
     }
 
@@ -158,7 +215,11 @@ defineExpose({ run: submit })
 </script>
 
 <template>
-  <div class="flex flex-col gap-4" data-testid="visualisation-dashboard">
+  <div
+    ref="frame"
+    class="flex flex-col gap-4 fullscreen:overflow-auto fullscreen:bg-base-200 fullscreen:p-4"
+    data-testid="visualisation-dashboard"
+  >
     <div
       v-if="registryQuery.isPending.value"
       key="loading"
@@ -187,21 +248,68 @@ defineExpose({ run: submit })
     </p>
 
     <template v-else-if="registry && ready">
-      <h2 v-if="showTitle" key="title" class="text-lg font-semibold" data-testid="dashboard-title">
-        {{ registry.name }}
-      </h2>
+      <div
+        v-if="showTitle || hasActions"
+        class="flex flex-wrap items-center gap-2 empty:hidden print:hidden"
+      >
+        <h2
+          v-if="showTitle"
+          key="title"
+          class="min-w-0 flex-1 text-lg heading-title"
+          data-testid="dashboard-title"
+        >
+          {{ registry.name }}
+        </h2>
+        <BeatActions v-if="hasActions" key="actions">
+          <button
+            v-if="showParameters && !editing"
+            type="button"
+            class="btn btn-sm btn-ghost"
+            data-testid="dashboard-present"
+            @click="present"
+          >
+            <Maximize class="size-4" aria-hidden="true" />
+            {{ t('visualisation.present') }}
+          </button>
+          <button
+            v-if="showParameters && !editing"
+            type="button"
+            class="btn btn-sm btn-ghost"
+            data-testid="dashboard-print"
+            @click="print"
+          >
+            <Printer class="size-4" aria-hidden="true" />
+            {{ t('visualisation.print') }}
+          </button>
+          <button
+            v-if="canEdit && !editing"
+            type="button"
+            class="btn btn-sm"
+            data-testid="dashboard-edit"
+            @click="startEditing"
+          >
+            <LayoutDashboard class="size-4" aria-hidden="true" />
+            {{ t('visualisation.edit.start') }}
+          </button>
+        </BeatActions>
+      </div>
 
       <VisualisationParameters
-        v-if="showParameters && definitions.length > 0"
+        v-if="showParameters && (definitions.length > 0 || parametersEditable)"
         :definitions="definitions"
         :values="values"
         :missing="missing"
+        :editable="parametersEditable"
+        :audit="audit"
+        :registry-id="registry.id"
+        :tiles="tiles"
         @change="change"
         @run="submit"
+        @details="emit('edit', { kind: 'parameter', id: $event })"
       />
 
       <p
-        v-if="tilesQuery.isSuccess.value && tiles.length === 0"
+        v-if="tilesQuery.isSuccess.value && tiles.length === 0 && !editing"
         key="empty"
         class="text-sm text-secondary"
         data-testid="dashboard-empty"
@@ -209,23 +317,52 @@ defineExpose({ run: submit })
         {{ t('visualisation.empty') }}
       </p>
 
-      <div v-else-if="applied" key="tiles" class="@container/dash flex min-w-0 flex-col gap-3">
+      <template v-else-if="editing">
+        <DashboardCanvas
+          key="canvas"
+          v-model:view="view"
+          :registry="registry"
+          :tiles="tiles"
+          :parameters="editingParameters"
+          :generation="generation"
+          :context-id="contextId"
+          @done="finishEditing"
+          @edit="emit('edit', $event)"
+        />
+
         <div
-          class="grid grid-flow-dense grid-cols-1 gap-3 @2xl/dash:grid-cols-(--dash-columns) @2xl/dash:auto-rows-[minmax(var(--dash-rows),auto)]"
-          :style="gridStyle(registry)"
-          data-testid="dashboard-tiles"
+          v-if="view !== 'edit'"
+          class="mx-auto w-full"
+          :style="{ maxWidth: viewWidths[view] }"
+          data-testid="dashboard-view-frame"
         >
-          <DashboardTile
-            v-for="tile in tiles"
-            :key="tile.id"
+          <p class="text-secondary mb-2 text-xs">{{ t('visualisation.edit.view.saved') }}</p>
+          <DashboardGrid
             :registry="registry"
-            :tile="tile"
-            :parameters="applied"
+            :tiles="tiles"
+            :parameters="editingParameters"
             :generation="generation"
             :context-id="contextId"
           />
         </div>
-      </div>
+      </template>
+
+      <DashboardGrid
+        v-else-if="applied"
+        key="tiles"
+        :registry="registry"
+        :tiles="tiles"
+        :parameters="applied"
+        :generation="generation"
+        :context-id="contextId"
+      />
+
+      <div
+        v-else-if="tilesQuery.isFetching.value"
+        key="filling"
+        class="skeleton h-32 w-full"
+        data-testid="dashboard-filling"
+      ></div>
 
       <p v-else key="waiting" class="text-sm text-secondary" data-testid="dashboard-waiting">
         {{ t('visualisation.waiting') }}

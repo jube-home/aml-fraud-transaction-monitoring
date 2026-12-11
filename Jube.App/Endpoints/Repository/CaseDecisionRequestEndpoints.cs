@@ -17,6 +17,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseDecisionRequest;
 using Jube.Service.Exceptions.Repository.CaseDecisionRequest;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseDecisionRequestService.RequiredPermissions)
                 .WithTags("CaseDecisionRequest");
 
             group.MapPost("Search", ListAsync)

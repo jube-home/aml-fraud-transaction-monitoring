@@ -63,12 +63,12 @@
     <data name="WarningOlderFormat" xml:space="preserve">
         <value>إصدار تنسيق الحزمة هو {0}، وهو أقدم من الإصدار الحالي {1}.</value>
     </data>
-    <data name="BlockerRoleRekey" xml:space="preserve">
-        <value>الأدوار الموجودة في الحزمة موجودة بالفعل في مستأجر آخر ولدى هذا المستأجر مستخدمون، لذا سيتم رفض الاستيراد.</value>
-    </data>
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>تحتوي الحزمة أو أدوار المستأجر الحالية على أذونات لا تملكها، لذا سيتم رفض الاستيراد. لا يمكن الاستيراد إلا لمستخدم يملك جميع هذه الأذونات أو لمالك المنصة (landlord).</value>
     </data>
+  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>تعذّر أخذ لقطة الأمان التي تُؤخذ قبل الاستيراد، لذلك لم يُستورد أي شيء.</value>
+  </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
         <value>يجب أن يكون أحد جانبي المقارنة لقطة على الأقل.</value>
     </data>
@@ -89,5 +89,110 @@
   </data>
   <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>رُفضت الحزمة لأن تعريف العملية {0} فشل في التحقق ({1}). لم يتغير أي شيء. صحّح هذا التعريف أو أزله، أو اختر تخطي التعريفات التي تفشل في التحقق، ثم أعد الاستيراد.</value>
+  </data>
+  <data name="ExportTooLarge" xml:space="preserve">
+    <value>سيبلغ حجم الحزمة نحو {0} ميغابايت، أي أكثر من حد التصدير البالغ {1} ميغابايت المحدد لهذا التثبيت. أوقف "{2}" وصدّر مرة أخرى، أو اطلب من المسؤول رفع PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>سيبلغ حجم الحزمة نحو {0} ميغابايت، أي أكثر من حد التصدير البالغ {1} ميغابايت المحدد لهذا التثبيت. اطلب من المسؤول رفع PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>تفاصيل تدريب Exhaustive</value>
+  </data>
+  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>محتوى ملفات مجموعات البيانات المرفوعة</value>
+  </data>
+  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>Advanced Analytics</value>
+  </data>
+  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>التصورات</value>
+  </data>
+  <data name="ExportOptionLists" xml:space="preserve">
+    <value>القوائم</value>
+  </data>
+  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>القواميس</value>
+  </data>
+  <data name="ExportOptionRoles" xml:space="preserve">
+    <value>الأدوار</value>
+  </data>
+  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>نُسَخ Exhaustive الموجودة في قائمة الانتظار أو التي ما زالت قيد التدريب: {0}. تحتفظ الحزمة بها كما هي الآن: تبدأ النسخة المنتظرة تدريبها في البيئة التي تستوردها، وتُستعاد النسخة التي في منتصف التدريب في منتصفه ولا تستمر من تلقاء نفسها.</value>
+  </data>
+  <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>نُسَخ Exhaustive التي كانت في قائمة الانتظار عند إنشاء الحزمة: {0}. تُستعاد في قائمة الانتظار وستبدأ تدريبها في هذه البيئة.</value>
+  </data>
+  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>نُسَخ Exhaustive التي كانت ما زالت قيد التدريب أو الإيقاف عند إنشاء الحزمة: {0}. تُستعاد كما كانت في الحزمة ولن تستمر من تلقاء نفسها؛ أوقفها ودرّبها من جديد إذا لزمت نتائجها.</value>
+  </data>
+  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>صفوف مجموعات بيانات Exhaustive</value>
+  </data>
+  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>ستبلغ لقطة الأمان للتكوين الحالي نحو {0} ميغابايت، وهو ما يتجاوز حد اللقطات البالغ {1} ميغابايت المحدد لهذا التثبيت، لذلك لم يتغير شيء. اطلب من المسؤول رفع PreservationSnapshotMaxBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>بعد فك الضغط ستبلغ الحزمة نحو {0} ميغابايت، وهو ما يتجاوز {1} ميغابايت التي يقبلها الاستيراد في هذا التثبيت. أوقف "{2}" وصدّر مرة أخرى، أو اطلب من المسؤول رفع PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>بعد فك الضغط ستبلغ الحزمة نحو {0} ميغابايت، وهو ما يتجاوز {1} ميغابايت التي يقبلها الاستيراد في هذا التثبيت. اطلب من المسؤول رفع PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>تفاصيل تدريب Exhaustive وصفوف مجموعات البيانات ومحتوى ملفات رفعها أكبر من أن تقارن صفًا بصف، لذلك استبعدت من هذه المقارنة في الجانبين. أما الباقي فقد قورن كله.</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>تعذر إكمال العملية.</value>
+  </data>
+  <data name="OperationStale" xml:space="preserve">
+    <value>توقف الخادم الذي ينفذ العملية قبل أن تنتهي. تحقق مما إذا كان التغيير قد طبق قبل بدئها من جديد.</value>
+  </data>
+  <data name="OperationStartAgain" xml:space="preserve">
+    <value>لم يعد من الممكن تنفيذ العملية. ابدأها من جديد وأدخل كلمة المرور.</value>
+  </data>
+  <data name="OperationQueueFull" xml:space="preserve">
+    <value>هناك عدد كبير من عمليات الحفظ المنتظرة أو الجارية. انتظر انتهاء إحداها أو ألغِ واحدة.</value>
+  </data>
+  <data name="OperationFinished" xml:space="preserve">
+    <value>انتهت العملية بالفعل.</value>
+  </data>
+  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>لا يملك هذا التثبيت سرًا على الخادم لحماية مفتاح الحزمة، لذلك لا يمكن بدء العملية.</value>
+  </data>
+  <data name="PackageQuotaFull" xml:space="preserve">
+    <value>يحتفظ هذا المستأجر بعدد كبير من الحزم. احذف واحدة أو انتظر انتهاء صلاحية إحداها.</value>
+  </data>
+  <data name="PackageNotFound" xml:space="preserve">
+    <value>لم يعثر على الحزمة. ربما أفرغ محتواها.</value>
+  </data>
+  <data name="PackageSequence" xml:space="preserve">
+    <value>هذه ليست القطعة المنتظرة تاليًا.</value>
+  </data>
+  <data name="PackageChunkSize" xml:space="preserve">
+    <value>حجم القطعة لا يطابق ما تتوقعه الحزمة.</value>
+  </data>
+  <data name="PackageChunkHash" xml:space="preserve">
+    <value>لم تصل القطعة سليمة. أرسلها مرة أخرى.</value>
+  </data>
+  <data name="PackageWrongState" xml:space="preserve">
+    <value>حالة الحزمة لا تسمح بذلك.</value>
+  </data>
+  <data name="PackageInUse" xml:space="preserve">
+    <value>تستخدم الحزمة عملية منتظرة أو جارية.</value>
+  </data>
+  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>رفض فحص البرمجيات الخبيثة ملفًا داخل الحزمة. لم يتم استيراد أي شيء.</value>
+  </data>
+  <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>تعذّر فحص الحزمة، لذا لم يتم استيراد أي شيء.</value>
+  </data>
+  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>يستخدم تعريف العملية {0} صيغة التعبير السابقة ({1}) التي لا يقبلها هذا الإصدار، لذلك سيُرفض الاستيراد. احفظ التعريف من جديد بشروط مكتوبة بالكلمات، أو اختر تخطي التعريفات التي تفشل في التحقق.</value>
+  </data>
+  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>رُفضت الحزمة لأن تعريف العملية {0} يستخدم صيغة التعبير السابقة ({1}) التي لا يقبلها هذا الإصدار. لم يتغير أي شيء. احفظ التعريف من جديد بشروط مكتوبة بالكلمات، أو اختر تخطي التعريفات التي تفشل في التحقق، ثم أعد الاستيراد.</value>
   </data>
 </root>

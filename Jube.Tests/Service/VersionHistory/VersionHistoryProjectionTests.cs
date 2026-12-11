@@ -156,7 +156,7 @@ namespace Jube.Test.Service.VersionHistory
         }
 
         [Fact]
-        public void ChangeValuesAreShownUpToTwoHundredCharactersThenEllipsed()
+        public void ChangeValuesAreNeverCut()
         {
             var fields = VersionHistoryProjection.ExposedFields(typeof(ProbeDto), typeof(ProbeVersion));
             var oversized = new string('x', 250);
@@ -168,7 +168,7 @@ namespace Jube.Test.Service.VersionHistory
 
             var kept = VersionHistoryProjection.Changes(changes, fields);
 
-            kept[0].FromValue.Should().Be(new string('x', 200) + "...");
+            kept[0].FromValue.Should().Be(oversized);
             kept[0].ToValue.Should().Be("short");
         }
 

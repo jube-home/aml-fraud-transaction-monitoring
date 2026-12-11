@@ -180,28 +180,12 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
                 .Where(w => prefixedVisualisationRegistryIds.Contains(w.VisualisationRegistryId))
                 .Select(w => (int?)w.Id);
 
-            var prefixedDatasourceGuids = dbContext.GetTable<VisualisationRegistryDatasource>()
-                .Where(w => prefixedVisualisationRegistryIds.Contains(w.VisualisationRegistryId))
-                .Select(w => w.Guid);
-
             var prefixedParameterIds = dbContext.GetTable<VisualisationRegistryParameter>()
                 .Where(w => prefixedVisualisationRegistryIds.Contains(w.VisualisationRegistryId))
                 .Select(w => (int?)w.Id);
 
-            var prefixedParameterGuids = dbContext.GetTable<VisualisationRegistryParameter>()
-                .Where(w => prefixedVisualisationRegistryIds.Contains(w.VisualisationRegistryId))
-                .Select(w => w.Guid);
-
             await dbContext.GetTable<VisualisationRegistryDatasourceSeries>()
                 .Where(w => prefixedDatasourceIds.Contains(w.VisualisationRegistryDatasourceId))
-                .DeleteAsync().ConfigureAwait(false);
-
-            await dbContext.GetTable<VisualisationRegistryDatasourceRole>()
-                .Where(w => prefixedDatasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid))
-                .DeleteAsync().ConfigureAwait(false);
-
-            await dbContext.GetTable<VisualisationRegistryParameterRole>()
-                .Where(w => prefixedParameterGuids.Contains(w.VisualisationRegistryParameterGuid))
                 .DeleteAsync().ConfigureAwait(false);
 
             await dbContext.GetTable<VisualisationRegistryDatasourceVersion>()
@@ -240,6 +224,13 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
 
             await dbContext.TenantRegistry
                 .Where(w => w.Name != null && w.Name.StartsWith(Prefix))
+                .DeleteAsync().ConfigureAwait(false);
+
+            var existingVisualisationRegistryGuids = dbContext.GetTable<VisualisationRegistry>().Select(w => w.Guid);
+
+            await dbContext.GetTable<VisualisationRegistryRole>()
+                .Where(w => w.CreatedUser != null && w.CreatedUser.StartsWith(Prefix)
+                            && !existingVisualisationRegistryGuids.Contains(w.VisualisationRegistryGuid))
                 .DeleteAsync().ConfigureAwait(false);
         }
 
@@ -340,13 +331,13 @@ namespace Jube.Test.Infrastructure.DatabaseFixture
                 "string_agg(quote_ident(af.attname), ', ' ORDER BY k.ord) AS \"ParentColumns\" " +
                 "FROM pg_constraint c " +
                 "JOIN pg_class cl ON cl.oid = c.conrelid " +
-                "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = 'public' " +
+                "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = current_schema() " +
                 "JOIN unnest(c.conkey, c.confkey) WITH ORDINALITY AS k(attnum, fattnum, ord) ON true " +
                 "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum " +
                 "JOIN pg_attribute af ON af.attrelid = c.confrelid AND af.attnum = k.fattnum " +
                 "WHERE c.contype = 'f' AND c.conrelid <> c.confrelid " +
                 "AND c.confrelid = (SELECT oid FROM pg_class WHERE relname = @parent " +
-                "AND relnamespace = 'public'::regnamespace) " +
+                "AND relnamespace = current_schema()::regnamespace) " +
                 "GROUP BY c.oid, cl.relname",
                 new DataParameter("parent", table)).ConfigureAwait(false);
 

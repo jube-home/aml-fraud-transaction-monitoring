@@ -38,8 +38,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "unstable, since a small change in the training rows can send a split to a different variable or " +
             "threshold entirely, and its predictions are a small set of flat values rather than a smooth surface. " +
             "Training is supervised: give the predictor rows and a continuous outcome for each row inline. " +
-            "To follow the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports " +
-            "Succeeded, Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes " +
+            "To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for " +
+            "the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes " +
             "the resulting version live.")]
         public Task<TrainingRunSubmissionView> SubmitDecisionTreeRegressorTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +

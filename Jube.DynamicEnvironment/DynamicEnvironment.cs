@@ -14,11 +14,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
 using Jube.DynamicEnvironment.Logging;
+using Jube.DynamicEnvironment.Models;
+using Jube.Dto.Options;
 using log4net;
 using log4net.Appender;
 using log4net.Config;
@@ -30,13 +35,42 @@ namespace Jube.DynamicEnvironment
 {
     public class DynamicEnvironment
     {
-        private readonly Dictionary<string, string> appSettings;
-        private readonly HashSet<string> explicitKeys = new(StringComparer.Ordinal);
-        private readonly List<string> legacySettingMessages = [];
+        private static readonly Lazy<Dictionary<string, string>> defaults = new(BuildDefaults);
 
-        public DynamicEnvironment()
+        private static readonly Lazy<HashSet<string>> registeredKeys =
+            new(() => new HashSet<string>(defaults.Value.Keys, StringComparer.Ordinal));
+
+        private static readonly Regex respOrchestratorClusterNamePattern =
+            new(@"^[A-Za-z0-9_-]{1,64}\z", RegexOptions.Compiled);
+
+        private static readonly string[] respOrchestratorPositiveKeys =
+        [
+            "RespOrchestratorProbeIntervalMilliseconds",
+            "RespOrchestratorProbeTimeoutMilliseconds",
+            "RespOrchestratorCommandTimeoutMilliseconds",
+            "RespOrchestratorHardConfirmMilliseconds",
+            "RespOrchestratorSilentConfirmMilliseconds",
+            "RespOrchestratorEmergencyGraceMilliseconds",
+            "RespOrchestratorFailoverTimeoutSeconds",
+            "RespOrchestratorFailoverCooldownSeconds",
+            "RespOrchestratorMinimumObservers",
+            "RespOrchestratorRosterRetentionSeconds",
+            "RespOrchestratorQuorumSampleSeconds",
+            "RespOrchestratorQuorumWarnRepeatSeconds",
+            "RespOrchestratorReplicaLagWarnBytes",
+            "RespOrchestratorStatusSampleSeconds"
+        ];
+
+        private readonly Lock applyGate = new();
+        private readonly Dictionary<string, string> capturedEnvironment;
+        private readonly List<string> legacySettingMessages = [];
+        private string lastRejection;
+        private Dictionary<string, string> appSettings;
+        private EnvironmentSnapshot snapshot;
+
+        private static Dictionary<string, string> BuildDefaults()
         {
-            appSettings = new Dictionary<string, string>
+            return new Dictionary<string, string>
             {
                 {
                     "ModelSynchronisationWait", "10000"
@@ -161,6 +195,12 @@ namespace Jube.DynamicEnvironment
                     "WaitEntityRiskReview", "86400000"
                 },
                 {
+                    "EnableModelGovernanceReview", "False"
+                },
+                {
+                    "WaitModelGovernanceReview", "86400000"
+                },
+                {
                     "EnableCaseTriage", "False"
                 },
                 {
@@ -203,7 +243,7 @@ namespace Jube.DynamicEnvironment
                     "CaseTriageMaximumCases", "25"
                 },
                 {
-                    "EnableModelDriftMonitoring", "False"
+                    "EnableModelDriftMonitoring", "True"
                 },
                 {
                     "WaitModelDrift", "86400000"
@@ -327,6 +367,12 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "BulkCopyThreshold", "1000"
+                },
+                {
+                    "RespMessageQueueMaximumLength", "100000000"
+                },
+                {
+                    "RespMessageQueueBackoffMaximumSeconds", "30"
                 },
                 {
                     "CaseCreationWarnThresholdMilliseconds", "10000"
@@ -458,10 +504,16 @@ namespace Jube.DynamicEnvironment
                     "ExhaustiveDatasetUploadMaxColumns", "500"
                 },
                 {
-                    "PreservationImportMaxBytes", "104857600"
+                    "ExhaustiveDatasetUploadMaxQueued", "8"
+                },
+                {
+                    "PreservationImportMaxBytes", "1073741824"
                 },
                 {
                     "PreservationImportMaxDecompressedBytes", "1073741824"
+                },
+                {
+                    "PreservationExportMaxBytes", "1073741824"
                 },
                 {
                     "PreservationSalt", null
@@ -474,6 +526,24 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "PreservationSnapshotMaxAgeDays", "365"
+                },
+                {
+                    "PreservationSynchronousMaxBytes", "104857600"
+                },
+                {
+                    "PreservationSnapshotMaxBytes", "104857600"
+                },
+                {
+                    "PreservationUploadChunkBytes", "8388608"
+                },
+                {
+                    "PreservationPackageMaxHeldPerTenant", "3"
+                },
+                {
+                    "PreservationOperationMaxQueuedPerTenant", "4"
+                },
+                {
+                    "PreservationPackageRetentionMinutes", "1440"
                 },
                 {
                     "ExhaustiveBatchRecallMaxRows", "2000"
@@ -530,19 +600,94 @@ namespace Jube.DynamicEnvironment
                     "BackgroundJobRunningWarnMinutes", "10"
                 },
                 {
+                    "ShutdownBudgetSeconds", "45"
+                },
+                {
                     "ExhaustiveTrainingMaxRunMinutes", "360"
                 },
                 {
                     "GraphArchiveKeyIndexCommandTimeoutSeconds", "3600"
                 },
                 {
-                    "HostedServiceFaultStopsHost", "False"
-                },
-                {
                     "DynamicSqlJit", "False"
                 },
                 {
                     "ApprovalsRequired", "1"
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModel", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelList", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelListValue", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelDictionary", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelDictionaryKvp", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelRequestXPath", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelInlineScript", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelInlineFunction", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelGatewayRule", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelSanction", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelAbstractionRule", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelAbstractionCalculation", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelTtlCounter", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelHttpAdaptation", null
+                },
+                {
+                    "ApprovalsRequiredExhaustiveSearchInstance", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelActivationRule", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelTag", null
+                },
+                {
+                    "ApprovalsRequiredAskJoobyAnalyticsInstance", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelResponseElevationRange", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelGraphRecall", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelSvirfd", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelOverride", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelActivationRuleOverride", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelHoldDecision", null
+                },
+                {
+                    "ApprovalsRequiredEntityAnalysisModelReleaseHook", null
                 },
                 {
                     "CaseSuppressionMaxDurationDays", "366"
@@ -749,6 +894,9 @@ namespace Jube.DynamicEnvironment
                     "RespCommandFlag", "0"
                 },
                 {
+                    "RespScanPageSize", "10000"
+                },
+                {
                     "CachePruneServer", "True"
                 },
                 {
@@ -851,7 +999,7 @@ namespace Jube.DynamicEnvironment
                     "ApiHmacKey", null
                 },
                 {
-                    "ApiKeyUserStateCacheSeconds", "5"
+                    "ApiKeyUserStateCacheSeconds", "60"
                 },
                 {
                     "RespHsetOffloadToPostgres", "False"
@@ -944,7 +1092,7 @@ namespace Jube.DynamicEnvironment
                     "PasswordLockoutIntervalValue", "30"
                 },
                 {
-                    "LoginIpRateLimitAttempts", "1000"
+                    "LoginIpRateLimitAttempts", "100"
                 },
                 {
                     "LoginIpRateLimitInterval", "s"
@@ -993,6 +1141,18 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "ActivationRuleIdempotency", "False"
+                },
+                {
+                    "InvokeIdempotency", "True"
+                },
+                {
+                    "InvokeIdempotencyInFlightLeaseSeconds", "60"
+                },
+                {
+                    "InvokeIdempotencyResponseRetentionSeconds", "300"
+                },
+                {
+                    "InvokeIdempotencyMinimumRetentionSeconds", "3600"
                 },
                 {
                     "LruJournalMaxAgeInterval", "h"
@@ -1058,6 +1218,9 @@ namespace Jube.DynamicEnvironment
                     "UseForwardedHeaders", "True"
                 },
                 {
+                    "AllowedHosts", "localhost;127.0.0.1;[::1]"
+                },
+                {
                     "EnableOpenTelemetry", "False"
                 },
                 {
@@ -1098,6 +1261,72 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "PatroniDcsNamespace", "/service/"
+                },
+                {
+                    "EnableRespOrchestrator", "False"
+                },
+                {
+                    "RespOrchestratorClusterName", "default"
+                },
+                {
+                    "RespOrchestratorTopology", "Auto"
+                },
+                {
+                    "RespOrchestratorEtcdUsername", null
+                },
+                {
+                    "RespOrchestratorEtcdPassword", null
+                },
+                {
+                    "RespOrchestratorProbeIntervalMilliseconds", "250"
+                },
+                {
+                    "RespOrchestratorProbeTimeoutMilliseconds", "500"
+                },
+                {
+                    "RespOrchestratorCommandTimeoutMilliseconds", "1000"
+                },
+                {
+                    "RespOrchestratorLeaseSeconds", "6"
+                },
+                {
+                    "RespOrchestratorHardConfirmMilliseconds", "500"
+                },
+                {
+                    "RespOrchestratorSilentConfirmMilliseconds", "3000"
+                },
+                {
+                    "RespOrchestratorEmergencyGraceMilliseconds", "500"
+                },
+                {
+                    "RespOrchestratorFailoverTimeoutSeconds", "10"
+                },
+                {
+                    "RespOrchestratorFailoverCooldownSeconds", "30"
+                },
+                {
+                    "RespOrchestratorBootstrapMinimumNodes", "0"
+                },
+                {
+                    "RespOrchestratorMinimumObservers", "2"
+                },
+                {
+                    "RespOrchestratorStrictObserverQuorum", "False"
+                },
+                {
+                    "RespOrchestratorRosterRetentionSeconds", "60"
+                },
+                {
+                    "RespOrchestratorQuorumSampleSeconds", "15"
+                },
+                {
+                    "RespOrchestratorQuorumWarnRepeatSeconds", "300"
+                },
+                {
+                    "RespOrchestratorReplicaLagWarnBytes", "1048576"
+                },
+                {
+                    "RespOrchestratorStatusSampleSeconds", "30"
                 },
                 {
                     "EnableCaseSimilarity", "True"
@@ -1152,12 +1381,6 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "GraphBuildBatchSize", "5000"
-                },
-                {
-                    "WaitGraphBuildQueue", "1000"
-                },
-                {
-                    "GraphBuildQueueBatchSize", "500"
                 },
                 {
                     "GraphBuildMaximumBatchesPerCycle", "200"
@@ -1292,7 +1515,142 @@ namespace Jube.DynamicEnvironment
                     "WaitGraphRetention", "86400000"
                 },
                 {
-                    "EnableCaseNarratives", "True"
+                    "EnableCaseNarratives", "False"
+                },
+                {
+                    "EnableFirstResponder", "True"
+                },
+                {
+                    "WaitFirstResponder", "2000"
+                },
+                {
+                    "EnableModelBenchmark", "True"
+                },
+                {
+                    "WaitAskJoobyBenchmark", "2000"
+                },
+                {
+                    "ModelBenchmarkMaxAsks", "300"
+                },
+                {
+                    "ModelBenchmarkMaxTokens", "15000000"
+                },
+                {
+                    "ModelBenchmarkMaxRepeats", "3"
+                },
+                {
+                    "ModelBenchmarkAskTokenBudget", "1000000"
+                },
+                {
+                    "ModelBenchmarkAskMaxModelCalls", "40"
+                },
+                {
+                    "ModelBenchmarkAskTimeoutSeconds", "300"
+                },
+                {
+                    "ModelBenchmarkProbeTimeoutSeconds", "60"
+                },
+                {
+                    "ModelBenchmarkConsecutiveErrorStop", "5"
+                },
+                {
+                    "ModelBenchmarkRetryBackoffSeconds", "20"
+                },
+                {
+                    "ModelBenchmarkMaxPending", "20"
+                },
+                {
+                    "ModelBenchmarkMainPassRateBar", "0.8"
+                },
+                {
+                    "EnableHealth", "False"
+                },
+                {
+                    "HealthIncludeSubjects", "True"
+                },
+                {
+                    "HealthWindowMinutes", "5"
+                },
+                {
+                    "HealthMaxConcurrentSources", "4"
+                },
+                {
+                    "HealthMaxConcurrentRequests", "1"
+                },
+                {
+                    "HealthGateWaitMilliseconds", "60000"
+                },
+                {
+                    "HealthSourceTimeoutMilliseconds", "30000"
+                },
+                {
+                    "HealthTimeoutMilliseconds", "60000"
+                },
+                {
+                    "HealthCacheMilliseconds", "10000"
+                },
+                {
+                    "EnableArchiveKeyReindex", "True"
+                },
+                {
+                    "WaitArchiveKeyReindex", "30000"
+                },
+                {
+                    "ArchiveKeyReindexBatchSize", "10000"
+                },
+                {
+                    "ArchiveKeyReindexPauseMilliseconds", "100"
+                },
+                {
+                    "ArchiveKeyReindexSettleSeconds", "600"
+                },
+                {
+                    "ArchiveKeyReindexCycleSeconds", "60"
+                },
+                {
+                    "ArchiveKeyReindexCommandTimeoutSeconds", "120"
+                },
+                {
+                    "EnableRagCorpusSync", "True"
+                },
+                {
+                    "RagCorpusDirectory", null
+                },
+                {
+                    "RagCorpusSyncBatchSize", "500"
+                },
+                {
+                    "RagCorpusSyncPauseMilliseconds", "100"
+                },
+                {
+                    "RagCorpusSyncCommandTimeoutSeconds", "120"
+                },
+                {
+                    "RagCorpusSyncMinimumRowRatio", "0.5"
+                },
+                {
+                    "RagCorpusSyncForce", "False"
+                },
+                {
+                    "RagCorpusSyncProgressSeconds", "5"
+                },
+                {
+                    "EnableSanctionEntryImportJobs", "True"
+                },
+                {
+                    "WaitSanctionEntryImportJobs", "2000"
+                },
+                {
+                    "EnableExhaustiveInstanceDatasetUploadJobs", "True"
+                },
+                {
+                    "WaitExhaustiveInstanceDatasetUploadJobs", "2000"
+                },
+                {
+                    "EnablePreservationOperationJobs", "True"
+                },
+                {
+                    "WaitPreservationOperationJobs", "2000"
                 },
                 {
                     "WaitCaseNarratives", "3600000"
@@ -1301,7 +1659,7 @@ namespace Jube.DynamicEnvironment
                     "CaseNarrativeUsers", null
                 },
                 {
-                    "CaseNarrativeMaximumCases", "25"
+                    "CaseNarrativeMaximumCases", "5"
                 },
                 {
                     "EnableInfrastructureHealthMetricsPurge", "True"
@@ -1320,6 +1678,63 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "InfrastructureHealthMetricsPurgeDeleteLimit", "1000"
+                },
+                {
+                    "EnableUploadScan", "False"
+                },
+                {
+                    "UploadScanProvider", "ClamAv"
+                },
+                {
+                    "UploadScanHost", null
+                },
+                {
+                    "UploadScanPort", null
+                },
+                {
+                    "UploadScanTimeoutMilliseconds", "60000"
+                },
+                {
+                    "UploadScanConnectTimeoutMilliseconds", "3000"
+                },
+                {
+                    "UploadScanMaxBytes", "26214400"
+                },
+                {
+                    "UploadScanMaxConcurrent", "4"
+                },
+                {
+                    "UploadScanTls", "False"
+                },
+                {
+                    "UploadScanTlsCaFile", null
+                },
+                {
+                    "UploadScanTlsServerName", null
+                },
+                {
+                    "UploadScanTlsClientCertificateFile", null
+                },
+                {
+                    "UploadScanTlsClientCertificatePassword", null
+                },
+                {
+                    "UploadScanIcapService", "avscan"
+                },
+                {
+                    "UploadScanIcapMethod", "RESPMOD"
+                },
+                {
+                    "UploadScanIcapHeaderName", null
+                },
+                {
+                    "UploadScanIcapHeaderValue", null
+                },
+                {
+                    "EnableUploadScanProbe", "True"
+                },
+                {
+                    "WaitUploadScanProbe", "60000"
                 },
                 {
                     "OperationalLogRetentionDays", "30"
@@ -1355,6 +1770,15 @@ namespace Jube.DynamicEnvironment
                     "WafAttackRetentionDays", "365"
                 },
                 {
+                    "FirstResponderRetentionDays", "90"
+                },
+                {
+                    "EnvironmentSettingRefreshSeconds", "15"
+                },
+                {
+                    "PlatformHoldPollMilliseconds", "2000"
+                },
+                {
                     "AskJoobyEvidentialRunRetentionDays", "2190"
                 },
                 {
@@ -1370,28 +1794,28 @@ namespace Jube.DynamicEnvironment
                     "EnableAskJooby", "False"
                 },
                 {
-                    "AskJoobyApiEndpoint", "https://inference.do-ai.run/v1"
+                    "AskJoobyApiEndpoint", "https://openrouter.ai/api/v1"
                 },
                 {
                     "AskJoobyApiKey", null
                 },
                 {
-                    "AskJoobyModel", "deepseek-v4.1-flash"
+                    "AskJoobyModel", "qwen/qwen3.8-27b"
                 },
                 {
-                    "AskJoobyEmbeddingModel", "bge-m3"
+                    "AskJoobyEmbeddingModel", "baai/bge-m3"
                 },
                 {
-                    "AskJoobyEmbeddingApiEndpoint", "https://inference.do-ai.run/v1"
+                    "AskJoobyEmbeddingApiEndpoint", "https://openrouter.ai/api/v1"
                 },
                 {
                     "AskJoobyEmbeddingApiKey", null
                 },
                 {
-                    "AskJoobyRerankerModel", "bge-reranker-v2-m3"
+                    "AskJoobyRerankerModel", "qwen/qwen3-reranker-0.6b"
                 },
                 {
-                    "AskJoobyRerankerApiEndpoint", "https://inference.do-ai.run/v1"
+                    "AskJoobyRerankerApiEndpoint", "https://openrouter.ai/api/v1/rerank"
                 },
                 {
                     "AskJoobyRerankerApiKey", null
@@ -1418,6 +1842,15 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyThinkingDisableExplicitly", "True"
                 },
                 {
+                    "AskJoobyThinkingDialect", "4"
+                },
+                {
+                    "AskJoobyValidationThinkingDialect", "0"
+                },
+                {
+                    "AskJoobyAiAnalysisThinkingDialect", "0"
+                },
+                {
                     "AskJoobyTemperature", null
                 },
                 {
@@ -1442,7 +1875,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableSuggestions", "True"
                 },
                 {
-                    "AskJoobyValidationModel", "deepseek-v4.1-flash"
+                    "AskJoobyValidationModel", "qwen/qwen3.8-27b"
                 },
                 {
                     "AskJoobyValidationApiEndpoint", null
@@ -1454,7 +1887,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableAiAnalysis", "True"
                 },
                 {
-                    "AskJoobyAiAnalysisModel", "deepseek-v4.1-flash"
+                    "AskJoobyAiAnalysisModel", "qwen/qwen3.8-27b"
                 },
                 {
                     "AskJoobyAiAnalysisApiEndpoint", null
@@ -1703,6 +2136,21 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyAgentTokenBudget", "2000000"
                 },
                 {
+                    "AskJoobyAutomatedMaxModelCallsPerTurn", "20"
+                },
+                {
+                    "AskJoobyAutomatedTurnTokenBudget", "500000"
+                },
+                {
+                    "AskJoobyAutomatedDailyBudgetMeasure", "Tokens"
+                },
+                {
+                    "AskJoobyAutomatedDailyTokenBudget", "5000000"
+                },
+                {
+                    "AskJoobyAutomatedDailyCostBudget", "5"
+                },
+                {
                     "AskJoobyCachedTokenBudgetWeight", "0.1"
                 },
                 {
@@ -1734,6 +2182,9 @@ namespace Jube.DynamicEnvironment
                 },
                 {
                     "EnableAskJoobyR", "True"
+                },
+                {
+                    "AskJoobyAllowImageAttachments", "True"
                 },
                 {
                     "EnableWebSearch", "False"
@@ -1835,89 +2286,15 @@ namespace Jube.DynamicEnvironment
                     "JUBE_HOOK_ALLOWED_CIDRS", ""
                 }
             };
+        }
 
-            var secretsPath = Environment.GetEnvironmentVariable("SecretsPath") ?? string.Empty;
+        public DynamicEnvironment()
+        {
+            capturedEnvironment = CaptureEnvironment();
 
-            if (string.IsNullOrEmpty(secretsPath))
-            {
-                secretsPath = appSettings["SecretsPath"] ?? string.Empty;
+            var loaded = Load(capturedEnvironment, new Dictionary<string, string>(), true, legacySettingMessages);
 
-                Console.WriteLine(string.IsNullOrEmpty(secretsPath)
-                    ? "Environment Variable SecretsPath not available.  Will resolve to working directory."
-                    : $"Environment Variable SecretsPath not available.  Set to default prefix of {secretsPath}.");
-            }
-
-            foreach (var environmentVariable in from DictionaryEntry environmentVariable in
-                         Environment.GetEnvironmentVariables()
-                                                let name = Convert.ToString(environmentVariable.Key) ?? string.Empty
-                                                let target = LegacyRespSettingAliases.CurrentName(name) ?? name
-                                                where appSettings.ContainsKey(target)
-                                                where Convert.ToString(environmentVariable.Value) != appSettings[target]
-                                                select environmentVariable)
-            {
-                var variableName = Convert.ToString(environmentVariable.Key) ?? string.Empty;
-                var settingName = LegacyRespSettingAliases.CurrentName(variableName) ?? variableName;
-                var replaced = Convert.ToString(environmentVariable.Value);
-
-                if (string.IsNullOrEmpty(replaced))
-                {
-                    continue;
-                }
-
-                if (settingName != variableName)
-                {
-                    if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(settingName)))
-                    {
-                        legacySettingMessages.Add(
-                            $"Environment Variable {variableName} is ignored because its replacement {settingName} is also set; remove {variableName}.");
-
-                        continue;
-                    }
-
-                    legacySettingMessages.Add(
-                        $"Environment Variable {variableName} is the former name of {settingName}; its value is used for {settingName} in this release, but the old name will stop working. Rename it to {settingName}.");
-                }
-
-                foreach (var token in Tokenisation.Tokenisation.ReturnTokens(replaced))
-                {
-                    var path = Path.Combine(secretsPath, token);
-
-                    if (!File.Exists(path))
-                    {
-                        Console.WriteLine(
-                            $@"For environment variable {environmentVariable.Key} could not find {path} in container.");
-
-                        continue;
-                    }
-
-                    string secret;
-
-                    try
-                    {
-                        secret = File.ReadAllText(path).Trim();
-                    }
-                    catch (IOException ex)
-                    {
-                        Console.WriteLine(
-                            $@"For environment variable {environmentVariable.Key} could not read {path}: {ex.Message}");
-
-                        continue;
-                    }
-
-                    if (string.IsNullOrEmpty(secret))
-                    {
-                        Console.WriteLine(
-                            $@"For environment variable {environmentVariable.Key} path {path} in container but it is empty.");
-
-                        continue;
-                    }
-
-                    replaced = replaced.Replace($"[@{token}@]", secret);
-                }
-
-                appSettings[settingName] = replaced;
-                explicitKeys.Add(settingName);
-            }
+            Publish(loaded);
 
             InstantiateLog4Net();
 
@@ -1926,19 +2303,260 @@ namespace Jube.DynamicEnvironment
                 Log?.Warn(message);
             }
 
-            ValidateConnectionString();
-            ValidateJwtKey();
-            ValidatePasswordHashingKey();
-            ValidatePasswordAsymmetricEncryptionKeys();
-            ValidateWireMode();
-            ValidateWireCompression();
-            ValidateWireHttpCompression();
-            ValidateWireEncryptionKeys();
+            Validate(appSettings);
+        }
+
+        public event Action<IReadOnlyCollection<string>> Changed;
+
+        public static IReadOnlyCollection<string> RegisteredKeys => registeredKeys.Value;
+
+        public static string DefaultOf(string key)
+        {
+            return key != null && defaults.Value.TryGetValue(key, out var value) ? value : null;
+        }
+
+        public static bool IsRegistered(string key)
+        {
+            return key != null && registeredKeys.Value.Contains(LegacyRespSettingAliases.CurrentName(key) ?? key);
         }
 
         public ILog Log { get; set; }
 
         public IReadOnlyList<string> LegacySettingMessages => legacySettingMessages;
+
+        public IReadOnlyList<EnvironmentSettingReport> Report()
+        {
+            var current = Volatile.Read(ref snapshot);
+
+            return
+            [
+                .. current.Raw.OrderBy(o => o.Key, StringComparer.Ordinal).Select(entry =>
+                    new EnvironmentSettingReport(entry.Key, entry.Value, (short)current.Sources[entry.Key]))
+            ];
+        }
+
+        public IReadOnlyList<string> Apply(IReadOnlyDictionary<string, string> overrides)
+        {
+            ArgumentNullException.ThrowIfNull(overrides);
+
+            IReadOnlyList<string> changed;
+
+            lock (applyGate)
+            {
+                var current = Volatile.Read(ref snapshot);
+                var candidate = Load(capturedEnvironment, overrides, false, null);
+
+                try
+                {
+                    Validate(candidate.Values);
+                }
+                catch (Exception ex)
+                {
+                    if (lastRejection == ex.Message)
+                    {
+                        return [];
+                    }
+
+                    lastRejection = ex.Message;
+                    Log?.Warn($"Environment settings candidate rejected and the running settings kept: {ex.Message}");
+
+                    return [];
+                }
+
+                lastRejection = null;
+
+                changed =
+                [
+                    .. candidate.Values.Where(w => !string.Equals(w.Value, current.Baseline.GetValueOrDefault(w.Key),
+                            StringComparison.Ordinal))
+                        .Select(s => s.Key).Order(StringComparer.Ordinal)
+                ];
+
+                var differs = changed.Count > 0
+                              || candidate.Sources.Any(a => current.Sources[a.Key] != a.Value)
+                              || candidate.Raw.Any(a => !string.Equals(a.Value, current.Raw[a.Key],
+                                  StringComparison.Ordinal));
+
+                if (!differs)
+                {
+                    return [];
+                }
+
+                Publish(candidate);
+            }
+
+            if (changed.Count > 0)
+            {
+                RaiseChanged(changed);
+            }
+
+            return changed;
+        }
+
+        private void RaiseChanged(IReadOnlyList<string> changed)
+        {
+            try
+            {
+                Changed?.Invoke(changed);
+            }
+            catch (Exception ex)
+            {
+                Log?.Error($"Environment settings changed handler failed for: {string.Join(", ", changed)}", ex);
+            }
+        }
+
+        private void Publish(EnvironmentSnapshot loaded)
+        {
+            Volatile.Write(ref appSettings, loaded.Values);
+            Volatile.Write(ref snapshot, loaded);
+        }
+
+        private static void Validate(Dictionary<string, string> settings)
+        {
+            ValidateConnectionString(settings);
+            ValidateJwtKey(settings);
+            ValidatePasswordHashingKey(settings);
+            ValidatePasswordAsymmetricEncryptionKeys(settings);
+            ValidateWireMode(settings);
+            ValidateWireCompression(settings);
+            ValidateWireHttpCompression(settings);
+            ValidateWireEncryptionKeys(settings);
+            ValidateRespOrchestrator(settings);
+        }
+
+        private static Dictionary<string, string> CaptureEnvironment()
+        {
+            var captured = new Dictionary<string, string>(StringComparer.Ordinal);
+
+            foreach (DictionaryEntry entry in Environment.GetEnvironmentVariables())
+            {
+                captured[Convert.ToString(entry.Key) ?? string.Empty] = Convert.ToString(entry.Value);
+            }
+
+            return captured;
+        }
+
+        private static EnvironmentSnapshot Load(IReadOnlyDictionary<string, string> environment,
+            IReadOnlyDictionary<string, string> overrides, bool announce, List<string> legacyMessages)
+        {
+            var values = BuildDefaults();
+            var raw = new Dictionary<string, string>(values, StringComparer.Ordinal);
+            var sources = values.Keys.ToDictionary(k => k, _ => EnvironmentSettingSource.Default,
+                StringComparer.Ordinal);
+
+            var secretsPath = environment.GetValueOrDefault("SecretsPath") ?? string.Empty;
+
+            if (string.IsNullOrEmpty(secretsPath))
+            {
+                secretsPath = values["SecretsPath"] ?? string.Empty;
+
+                if (announce)
+                {
+                    Console.WriteLine(string.IsNullOrEmpty(secretsPath)
+                        ? "Environment Variable SecretsPath not available.  Will resolve to working directory."
+                        : $"Environment Variable SecretsPath not available.  Set to default prefix of {secretsPath}.");
+                }
+            }
+
+            foreach (var (variableName, replaced) in from entry in environment
+                                                     let name = entry.Key
+                                                     let target = LegacyRespSettingAliases.CurrentName(name) ?? name
+                                                     where values.ContainsKey(target)
+                                                     where entry.Value != values[target]
+                                                     select entry)
+            {
+                var settingName = LegacyRespSettingAliases.CurrentName(variableName) ?? variableName;
+
+                if (string.IsNullOrEmpty(replaced))
+                {
+                    continue;
+                }
+
+                if (settingName != variableName)
+                {
+                    if (!string.IsNullOrEmpty(environment.GetValueOrDefault(settingName)))
+                    {
+                        legacyMessages?.Add(
+                            $"Environment Variable {variableName} is ignored because its replacement {settingName} is also set; remove {variableName}.");
+
+                        continue;
+                    }
+
+                    legacyMessages?.Add(
+                        $"Environment Variable {variableName} is the former name of {settingName}; its value is used for {settingName} in this release, but the old name will stop working. Rename it to {settingName}.");
+                }
+
+                raw[settingName] = replaced;
+                values[settingName] = ResolveTokens(variableName, replaced, secretsPath, announce);
+                sources[settingName] = EnvironmentSettingSource.EnvironmentVariable;
+            }
+
+            foreach (var pair in overrides)
+            {
+                var settingName = LegacyRespSettingAliases.CurrentName(pair.Key ?? string.Empty) ?? pair.Key;
+
+                if (settingName == null || !values.ContainsKey(settingName) || string.IsNullOrEmpty(pair.Value))
+                {
+                    continue;
+                }
+
+                raw[settingName] = pair.Value;
+                values[settingName] = ResolveTokens(settingName, pair.Value, secretsPath, announce);
+                sources[settingName] = EnvironmentSettingSource.Override;
+            }
+
+            return new EnvironmentSnapshot(values, raw, sources);
+        }
+
+        private static string ResolveTokens(string variableName, string value, string secretsPath, bool announce)
+        {
+            var replaced = value;
+
+            foreach (var token in Tokenisation.Tokenisation.ReturnTokens(value))
+            {
+                var path = Path.Combine(secretsPath, token);
+
+                if (!File.Exists(path))
+                {
+                    if (announce)
+                    {
+                        Console.WriteLine($@"For environment variable {variableName} could not find {path} in container.");
+                    }
+
+                    continue;
+                }
+
+                string secret;
+
+                try
+                {
+                    secret = File.ReadAllText(path).Trim();
+                }
+                catch (IOException ex)
+                {
+                    if (announce)
+                    {
+                        Console.WriteLine($@"For environment variable {variableName} could not read {path}: {ex.Message}");
+                    }
+
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(secret))
+                {
+                    if (announce)
+                    {
+                        Console.WriteLine($@"For environment variable {variableName} path {path} in container but it is empty.");
+                    }
+
+                    continue;
+                }
+
+                replaced = replaced.Replace($"[@{token}@]", secret);
+            }
+
+            return replaced;
+        }
 
         private void InstantiateLog4Net()
         {
@@ -2130,39 +2748,39 @@ namespace Jube.DynamicEnvironment
             return log4NetLogPath == null ? null : Path.Combine(log4NetLogPath, $"{Dns.GetHostName()}.log");
         }
 
-        private void ValidateConnectionString()
+        private static void ValidateConnectionString(Dictionary<string, string> settings)
         {
-            if (string.IsNullOrEmpty(appSettings["ConnectionString"]))
+            if (string.IsNullOrEmpty(settings["ConnectionString"]))
             {
                 throw new Exception("Missing ConnectionString in Environment Variables.");
             }
         }
 
-        private void ValidatePasswordHashingKey()
+        private static void ValidatePasswordHashingKey(Dictionary<string, string> settings)
         {
-            if (string.IsNullOrEmpty(appSettings["PasswordHashingKey"]))
+            if (string.IsNullOrEmpty(settings["PasswordHashingKey"]))
             {
                 throw new Exception("Missing PasswordHashingKey in Environment Variables.");
             }
         }
 
-        private void ValidateJwtKey()
+        private static void ValidateJwtKey(Dictionary<string, string> settings)
         {
-            if (string.IsNullOrEmpty(appSettings["JWTKey"]))
+            if (string.IsNullOrEmpty(settings["JWTKey"]))
             {
                 throw new Exception("Missing JWTKey in Environment Variables.");
             }
         }
 
-        private void ValidateWireEncryptionKeys()
+        private static void ValidateWireEncryptionKeys(Dictionary<string, string> settings)
         {
-            if (!appSettings["WireEnvelopeEncryption"].Equals("True", StringComparison.OrdinalIgnoreCase))
+            if (!settings["WireEnvelopeEncryption"].Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
-            if (string.IsNullOrEmpty(appSettings["WireEnvelopeEncryptionPrivateKey"]) ||
-                string.IsNullOrEmpty(appSettings["WireEnvelopeEncryptionPublicKey"]))
+            if (string.IsNullOrEmpty(settings["WireEnvelopeEncryptionPrivateKey"]) ||
+                string.IsNullOrEmpty(settings["WireEnvelopeEncryptionPublicKey"]))
             {
                 throw new Exception(
                     "WireEnvelopeEncryption is True but WireEnvelopeEncryptionPrivateKey and/or WireEnvelopeEncryptionPublicKey are not " +
@@ -2172,10 +2790,10 @@ namespace Jube.DynamicEnvironment
             }
         }
 
-        private void ValidateWireHttpCompression()
+        private static void ValidateWireHttpCompression(Dictionary<string, string> settings)
         {
-            var kind = appSettings["WireHttpCompression"];
-            var level = appSettings["WireHttpCompressionLevel"];
+            var kind = settings["WireHttpCompression"];
+            var level = settings["WireHttpCompressionLevel"];
 
             if (!new[] { "None", "Gzip", "Brotli" }.Contains(kind, StringComparer.OrdinalIgnoreCase))
             {
@@ -2190,9 +2808,9 @@ namespace Jube.DynamicEnvironment
             }
         }
 
-        private void ValidateWireCompression()
+        private static void ValidateWireCompression(Dictionary<string, string> settings)
         {
-            var compression = appSettings["WireMessagePackCompression"];
+            var compression = settings["WireMessagePackCompression"];
 
             if (!new[] { "None", "Lz4" }.Contains(compression, StringComparer.OrdinalIgnoreCase))
             {
@@ -2201,9 +2819,9 @@ namespace Jube.DynamicEnvironment
             }
         }
 
-        private void ValidateWireMode()
+        private static void ValidateWireMode(Dictionary<string, string> settings)
         {
-            var mode = appSettings["WireSerialisationMode"];
+            var mode = settings["WireSerialisationMode"];
 
             if (!new[] { "Json", "Mixed", "MessagePack" }.Contains(mode, StringComparer.OrdinalIgnoreCase))
             {
@@ -2212,15 +2830,15 @@ namespace Jube.DynamicEnvironment
             }
         }
 
-        private void ValidatePasswordAsymmetricEncryptionKeys()
+        private static void ValidatePasswordAsymmetricEncryptionKeys(Dictionary<string, string> settings)
         {
-            if (!appSettings["PasswordAsymmetricEncryption"].Equals("True", StringComparison.OrdinalIgnoreCase))
+            if (!settings["PasswordAsymmetricEncryption"].Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
-            if (string.IsNullOrEmpty(appSettings["PasswordAsymmetricEncryptionPrivateKey"]) ||
-                string.IsNullOrEmpty(appSettings["PasswordAsymmetricEncryptionPublicKey"]))
+            if (string.IsNullOrEmpty(settings["PasswordAsymmetricEncryptionPrivateKey"]) ||
+                string.IsNullOrEmpty(settings["PasswordAsymmetricEncryptionPublicKey"]))
             {
                 throw new Exception(
                     "PasswordAsymmetricEncryption is True but PasswordAsymmetricEncryptionPrivateKey and/or " +
@@ -2230,9 +2848,102 @@ namespace Jube.DynamicEnvironment
             }
         }
 
+        private static void ValidateRespOrchestrator(Dictionary<string, string> settings)
+        {
+            if (!string.Equals(settings["EnableRespOrchestrator"], "True", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            foreach (var key in respOrchestratorPositiveKeys)
+            {
+                var value = RespOrchestratorInteger(settings, key);
+
+                if (value < 1)
+                {
+                    throw new Exception($"{key} is '{value}' in Environment Variables but must be at least 1.");
+                }
+            }
+
+            var bootstrapMinimumNodes =
+                RespOrchestratorInteger(settings, "RespOrchestratorBootstrapMinimumNodes");
+
+            if (bootstrapMinimumNodes < 0)
+            {
+                throw new Exception(
+                    $"RespOrchestratorBootstrapMinimumNodes is '{bootstrapMinimumNodes}' in Environment Variables but must not be negative.");
+            }
+
+            var leaseSeconds = RespOrchestratorInteger(settings, "RespOrchestratorLeaseSeconds");
+
+            if (leaseSeconds is < 5 or > 60)
+            {
+                throw new Exception(
+                    $"RespOrchestratorLeaseSeconds is '{leaseSeconds}' in Environment Variables but must be between 5 and 60.");
+            }
+
+            var commandTimeout = RespOrchestratorInteger(settings, "RespOrchestratorCommandTimeoutMilliseconds");
+            var commandTimeoutLimit = (leaseSeconds - 2) * 1000 / 2;
+
+            if (commandTimeout >= commandTimeoutLimit)
+            {
+                throw new Exception(
+                    $"RespOrchestratorCommandTimeoutMilliseconds is '{commandTimeout}' in Environment Variables but must be less than {commandTimeoutLimit} for a RespOrchestratorLeaseSeconds of {leaseSeconds}.");
+            }
+
+            var probeInterval = RespOrchestratorInteger(settings, "RespOrchestratorProbeIntervalMilliseconds");
+            var hardConfirm = RespOrchestratorInteger(settings, "RespOrchestratorHardConfirmMilliseconds");
+
+            if (hardConfirm < probeInterval)
+            {
+                throw new Exception(
+                    $"RespOrchestratorHardConfirmMilliseconds is '{hardConfirm}' in Environment Variables but must not be less than RespOrchestratorProbeIntervalMilliseconds, which is {probeInterval}.");
+            }
+
+            var probeTimeout = RespOrchestratorInteger(settings, "RespOrchestratorProbeTimeoutMilliseconds");
+            var silentConfirm = RespOrchestratorInteger(settings, "RespOrchestratorSilentConfirmMilliseconds");
+
+            if (silentConfirm < 2L * probeTimeout)
+            {
+                throw new Exception(
+                    $"RespOrchestratorSilentConfirmMilliseconds is '{silentConfirm}' in Environment Variables but must be at least twice RespOrchestratorProbeTimeoutMilliseconds, which is {probeTimeout}.");
+            }
+
+            var clusterName = settings["RespOrchestratorClusterName"] ?? string.Empty;
+
+            if (!respOrchestratorClusterNamePattern.IsMatch(clusterName))
+            {
+                throw new Exception(
+                    $"RespOrchestratorClusterName is '{clusterName}' in Environment Variables but must be 1 to 64 letters, digits, underscores or hyphens.");
+            }
+
+            var topology = settings["RespOrchestratorTopology"];
+
+            if (!new[] { "Auto", "GarnetCluster", "RedisReplication" }.Contains(topology,
+                    StringComparer.OrdinalIgnoreCase))
+            {
+                throw new Exception(
+                    $"RespOrchestratorTopology is '{topology}' in Environment Variables but must be one of Auto, GarnetCluster or RedisReplication.");
+            }
+        }
+
+        private static int RespOrchestratorInteger(Dictionary<string, string> settings, string key)
+        {
+            return int.TryParse(settings[key], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : throw new Exception(
+                    $"{key} is '{settings[key]}' in Environment Variables but must be a whole number.");
+        }
+
         public string TryGetExplicit(string key)
         {
-            return explicitKeys.Contains(key) && appSettings.TryGetValue(key, out var value) ? value : null;
+            var current = Volatile.Read(ref snapshot);
+            var name = LegacyRespSettingAliases.CurrentName(key) ?? key;
+
+            return current.Sources.TryGetValue(name, out var source) && source != EnvironmentSettingSource.Default
+                   && current.Values.TryGetValue(name, out var value)
+                ? value
+                : null;
         }
 
         public string AppSettings(string[] keys)
@@ -2244,7 +2955,7 @@ namespace Jube.DynamicEnvironment
         {
             string value = null;
 
-            if (appSettings.TryGetValue(LegacyRespSettingAliases.CurrentName(key) ?? key, out var setting))
+            if (Volatile.Read(ref appSettings).TryGetValue(LegacyRespSettingAliases.CurrentName(key) ?? key, out var setting))
             {
                 value = setting;
             }

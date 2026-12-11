@@ -246,19 +246,19 @@ namespace Jube.Test.Service.EntityAnalysisModelList
         }
 
         [Fact]
-        public async Task DeletedRowStillAppearsInUnboundedGetAsyncPreExistingRepositoryQuirkAsync()
+        public async Task ADeletedRowNoLongerAppearsInTheUnboundedGetAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var saved = await service.InsertAsync(NewDto(model.Guid, UniqueName("DeleteAllQuirk")));
+            var saved = await service.InsertAsync(NewDto(model.Guid, UniqueName("DeleteAll")));
             createdIds.Add(saved.Id);
 
             await service.DeleteAsync(saved.Id);
 
             var all = await service.GetAsync();
-            all.Should().Contain(d => d.Id == saved.Id);
+            all.Should().NotContain(d => d.Id == saved.Id);
         }
 
         [Fact]
@@ -1012,6 +1012,33 @@ namespace Jube.Test.Service.EntityAnalysisModelList
             dto.Description = description;
 
             createdIds.Add((await service.InsertAsync(dto)).Id);
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent.Guid, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent.Guid, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent.Guid, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent.Guid, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

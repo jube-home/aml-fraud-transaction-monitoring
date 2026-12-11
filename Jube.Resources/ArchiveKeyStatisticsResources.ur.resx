@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی توثیق نہیں ہوئی ہے۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Archive Keys کے اعداد و شمار صرف پلیٹ فارم کا مالک ہی پڑھ سکتا ہے۔</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>Archive Keys پر انڈیکس {0} غلط ہے یا ابھی بن رہا ہے، اس لیے تلاش اسے استعمال نہیں کر سکتی۔</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>Archive Keys کا منفرد انڈیکس غائب یا غلط ہے، اس لیے دہری چابی نہیں روکی جاتی اور انجن سست راستہ اختیار کرتا ہے۔</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>انڈیکس {0} صرف فعال چابیوں تک محدود نہیں ہے، اس لیے ضرورت سے بڑا ہے۔</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>پہلے کا منفرد انڈیکس {0} اپنے متبادل کے ساتھ موجود ہے اور صرف ہر تحریر کی لاگت بڑھاتا ہے۔</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>اعداد و شمار آخری بار ری سیٹ ہونے کے بعد سے انڈیکس {0} اسکین نہیں ہوا۔</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>ٹیبل {0} کے اعداد و شمار پرانے یا غیر تازہ ہیں، اس لیے یہاں کے تخمینے غلط ہو سکتے ہیں۔</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>ٹیبل {0} میں مردہ قطاروں کا تناسب زیادہ ہے جو ویکیوم کے منتظر ہیں۔</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>{0} فیلڈز اپنی Archive Keys بنانے میں ناکام رہے اور ان کی دوبارہ درخواست کرنی ہوگی۔</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} فیلڈز {1} منٹ سے زیادہ سے مطابقت پذیری کے منتظر ہیں؛ ممکن ہے کسی انجن نوڈ نے منظور شدہ ماڈل لوڈ نہ کیا ہو۔</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>جب تک یہ درست نہ ہو، اسے استعمال کرنے والی تلاشیں ٹیبل کا زیادہ حصہ پڑھتی ہیں۔</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>اگر کوئی اپ گریڈ یا انڈیکس کی تعمیر ابھی جاری ہے تو اس کے مکمل ہونے کا انتظار کریں۔ ورنہ ڈیٹابیس منتظم سے اسے ایسے طریقے سے دوبارہ بنانے کو کہیں جو ٹیبل میں لکھنے کو نہ روکے۔</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>ڈیٹابیس میں کوئی چیز ایک ہی لین دین کے لیے ایک ہی کلید کو دو بار لکھے جانے سے نہیں روکتی۔</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>یہ انڈیکس اپ گریڈ بناتا ہے۔ ڈیٹابیس منتظم سے معلوم کرنے کو کہیں کہ یہ کیوں غائب یا غلط ہے اور اپ گریڈ دوبارہ چلانے کو کہیں۔</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>یہ فعال کلیدوں کے ساتھ ختم شدہ کلیدوں کو بھی انڈیکس کرتا ہے، اس لیے زیادہ جگہ لیتا ہے اور ہر تحریر پر زیادہ لاگت آتی ہے۔ تلاشیں اب بھی کام کرتی ہیں۔</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>اپ گریڈ اس کے ساتھ اسی نام کا فلٹر شدہ انڈیکس بناتا ہے جو _Partial پر ختم ہوتا ہے۔ اپ گریڈ دوبارہ چلائیں؛ کچھ بھی فوری نہیں۔</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>پلیٹ فارم اب اسے نہیں پڑھتا، لیکن ڈیٹابیس ہر تحریر پر اسے برقرار رکھتا ہے۔</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>پلیٹ فارم کبھی کوئی انڈیکس نہیں ہٹاتا۔ ڈیٹابیس منتظم اسے براہ راست ڈیٹابیس میں ہٹا سکتا ہے، ایسے طریقے سے جو ٹیبل میں لکھنے کو نہ روکے۔</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>اس کے ساتھ فلٹر شدہ انڈیکس {1} انہی تلاشوں کا جواب کم قطاروں سے دیتا ہے، اس لیے ڈیٹابیس اسے پڑھتا ہے۔ یہ پھر بھی جگہ لیتا ہے اور ہر تحریر پر برقرار رکھا جاتا ہے۔</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>پلیٹ فارم کے کام کرنے کے لیے کچھ ضروری نہیں۔ پلیٹ فارم کبھی کوئی انڈیکس نہیں ہٹاتا؛ ڈیٹابیس منتظم اسے براہ راست ڈیٹابیس میں ہٹا سکتا ہے، ایسے طریقے سے جو ٹیبل میں لکھنے کو نہ روکے۔</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>پلیٹ فارم یہ انڈیکس ایسی تلاش یا حذف کے لیے رکھتا ہے جو اعداد و شمار آخری بار ری سیٹ ہونے کے بعد سے نہیں ہوئی، مثلاً اس لیے کہ ابھی کسی آرکائیو کلید میں اس قسم کی قدر نہیں یا اعداد و شمار حال ہی میں ری سیٹ ہوئے۔</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>کچھ نہیں۔ انڈیکس رکھیں؛ ایسی تلاش ہوتے ہی یہ استعمال ہوگا۔</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>پلیٹ فارم یہ انڈیکس نہیں بناتا، اور اعداد و شمار آخری بار ری سیٹ ہونے کے بعد سے کسی نے اسے نہیں پڑھا۔ یہ جگہ لیتا ہے اور ہر تحریر پر برقرار رکھا جاتا ہے۔</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>اسے بنانے والے سے پوچھیں کہ کیا یہ اب بھی درکار ہے۔</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>اس صفحے کے اعداد اور ڈیٹابیس کی تلاش کی منصوبہ بندی انہی اعداد و شمار پر منحصر ہیں۔</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>ڈیٹابیس عموماً انہیں خود جمع کرتا ہے۔ اگر یہ برقرار رہے تو ڈیٹابیس منتظم سے ٹیبل پر ANALYZE چلانے اور autovacuum کے فعال ہونے کی جانچ کرنے کو کہیں۔</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>مردہ قطاریں صاف ہونے تک جگہ لیتی ہیں اور تلاشوں کو سست کرتی ہیں۔</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>ڈیٹابیس عموماً خود صفائی کرتا ہے۔ اگر حصہ زیادہ رہے تو ڈیٹابیس منتظم سے autovacuum جانچنے اور ٹیبل پر VACUUM چلانے کو کہیں۔</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>ان فیلڈز پر تلاشیں وہ لین دین چھوڑ دیتی ہیں جو فیلڈ کے آرکائیو کلید بننے سے پہلے آرکائیو ہوئے۔</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>متعلقہ ہر ماڈل کی آرکائیو کلیدیں کھولیں، حالت کو ناکام تک محدود کریں، وجہ پڑھنے کے لیے فیلڈ کھولیں، اسے درست کریں اور تاریخ دوبارہ لکھنا منتخب کریں۔</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>جب تک ہر فعال انجن نوڈ منظور شدہ ماڈل نہ لے لے، فیلڈ کی تاریخ نہیں لکھی جاتی، اس لیے تلاشیں پرانے لین دین چھوڑ دیتی ہیں۔</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>جانچیں کہ ہر انجن نوڈ چل رہا ہے اور اس نے منظور شدہ ماڈل لوڈ کر لیا ہے۔ اس کے بعد تاریخ خود شروع ہو جاتی ہے۔</value>
+  </data>
+</root>

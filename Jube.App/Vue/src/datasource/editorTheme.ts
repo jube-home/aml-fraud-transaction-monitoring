@@ -30,33 +30,46 @@ const highlight = HighlightStyle.define([
   { tag: tags.attributeValue, color: 'var(--color-info)' },
 ])
 
+const selection = 'color-mix(in oklab, var(--color-primary) 35%, transparent)'
+const unfocusedSelection = 'color-mix(in oklab, var(--color-base-content) 20%, transparent)'
+const activeLine = 'color-mix(in oklab, var(--color-base-content) 6%, transparent)'
+
+export function editorSurface() {
+  return EditorView.theme({
+    '&': {
+      backgroundColor: 'var(--color-base-100)',
+      color: 'var(--color-base-content)',
+      flex: '1 1 auto',
+      minHeight: '0',
+    },
+    '&.cm-focused': { outline: '2px solid var(--color-primary)' },
+    '.cm-scroller': {
+      fontFamily: 'var(--font-mono, monospace)',
+      overflow: 'auto',
+      flex: '1 1 auto',
+      minHeight: '0',
+    },
+    '.cm-content': { alignSelf: 'stretch' },
+    '.cm-gutters': {
+      height: 'auto',
+      alignSelf: 'stretch',
+      backgroundColor: 'var(--color-base-200)',
+      color: 'var(--color-secondary)',
+      borderRight: '1px solid var(--color-base-300)',
+    },
+    '.cm-activeLine': { backgroundColor: activeLine },
+    '.cm-activeLineGutter': { backgroundColor: 'var(--color-base-300)' },
+    '.cm-selectionLayer .cm-selectionBackground': { backgroundColor: unfocusedSelection },
+    '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+      backgroundColor: selection,
+    },
+    '.cm-selectionMatch': {
+      backgroundColor: 'color-mix(in oklab, var(--color-base-content) 12%, transparent)',
+    },
+    '.cm-cursor': { borderLeftColor: 'var(--color-base-content)' },
+  })
+}
+
 export function editorLook() {
-  return [
-    syntaxHighlighting(highlight, { fallback: false }),
-    EditorView.theme({
-      '&': {
-        backgroundColor: 'var(--color-base-100)',
-        color: 'var(--color-base-content)',
-        flex: '1 1 auto',
-        minHeight: '0',
-      },
-      '&.cm-focused': { outline: '2px solid var(--color-primary)' },
-      '.cm-scroller': {
-        fontFamily: 'var(--font-mono, monospace)',
-        overflow: 'auto',
-        flex: '1 1 auto',
-        minHeight: '0',
-      },
-      '.cm-content': { alignSelf: 'stretch' },
-      '.cm-gutters': {
-        height: 'auto',
-        alignSelf: 'stretch',
-        backgroundColor: 'var(--color-base-200)',
-        color: 'var(--color-secondary)',
-        borderRight: '1px solid var(--color-base-300)',
-      },
-      '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--color-base-200)' },
-      '.cm-cursor': { borderLeftColor: 'var(--color-base-content)' },
-    }),
-  ]
+  return [syntaxHighlighting(highlight, { fallback: false }), editorSurface()]
 }

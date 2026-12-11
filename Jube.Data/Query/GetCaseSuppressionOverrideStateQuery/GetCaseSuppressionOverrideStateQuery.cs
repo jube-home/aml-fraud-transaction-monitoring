@@ -18,8 +18,9 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideStateQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
+    using Repository;
+    using Repository.Models;
 
     public class GetCaseSuppressionOverrideStateQuery(DbContext dbContext)
     {
@@ -32,7 +33,8 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideStateQuery
                 : await dbContext.EntityAnalysisModelOverride.Where(w => modelOverrideIds.Contains(w.Id))
                     .Select(s => new GetCaseSuppressionOverrideStateQueryDto
                     {
-                        Id = s.Id, IsRule = false, Deleted = s.Deleted == 1, DeleteExpiryDate = s.DeleteExpiryDate
+                        Id = s.Id, IsRule = false, Deleted = s.Deleted == 1, DeleteExpiryDate = s.DeleteExpiryDate,
+                        Version = s.Version ?? 1
                     }).ToListAsync(token).ConfigureAwait(false);
 
             var rules = ruleOverrideIds.Count == 0
@@ -41,10 +43,37 @@ namespace Jube.Data.Query.GetCaseSuppressionOverrideStateQuery
                     .Where(w => ruleOverrideIds.Contains(w.Id))
                     .Select(s => new GetCaseSuppressionOverrideStateQueryDto
                     {
-                        Id = s.Id, IsRule = true, Deleted = s.Deleted == 1, DeleteExpiryDate = s.DeleteExpiryDate
+                        Id = s.Id, IsRule = true, Deleted = s.Deleted == 1, DeleteExpiryDate = s.DeleteExpiryDate,
+                        Version = s.Version ?? 1
                     }).ToListAsync(token).ConfigureAwait(false);
 
+            await ResolveAsync(models, EntityApprovalKind.EntityAnalysisModelOverride, token).ConfigureAwait(false);
+            await ResolveAsync(rules, EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, token)
+                .ConfigureAwait(false);
+
             return [.. models, .. rules];
+        }
+
+        private async Task ResolveAsync(List<GetCaseSuppressionOverrideStateQueryDto> rows, EntityApprovalKind kind,
+            CancellationToken token)
+        {
+            if (rows.Count == 0)
+            {
+                return;
+            }
+
+            var approvals = await new EntityApprovalRepository(dbContext)
+                .GetRowsByKindAndEntityIdsAsync(kind, [..rows.Select(r => r.Id)], token).ConfigureAwait(false);
+
+            foreach (var row in rows)
+            {
+                var own = approvals.Where(a => a.EntityId == row.Id).ToList();
+                var effective = EntityApprovalResolver.EffectiveVersion(own, row.Version);
+
+                row.Rejected = EntityApprovalResolver.IsRejected(own, row.Version);
+                row.Pending = !row.Rejected && effective != row.Version;
+                row.InForce = effective.HasValue && (effective != row.Version || !row.Deleted);
+            }
         }
     }
 }

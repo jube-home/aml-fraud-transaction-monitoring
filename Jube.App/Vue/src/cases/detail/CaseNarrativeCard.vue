@@ -21,8 +21,10 @@ import NarrativeFixControl from './NarrativeFixControl.vue'
 import NarrativeRefreshButton from './NarrativeRefreshButton.vue'
 import { noteSource, sourceOf, type NarrativeChain } from './noteGroups'
 import { plainText } from './text'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ chain: NarrativeChain; closed?: boolean }>()
+const cards = useCollapsedCards()
 
 const { t } = useI18n()
 const byAskJooby = computed(() => sourceOf(props.chain.shown) === noteSource.askJooby)
@@ -36,7 +38,7 @@ const { dateTime } = useFormat()
   >
     <header class="flex flex-wrap items-center gap-2">
       <NoteAvatar :note="chain.shown" />
-      <h3 class="text-sm font-semibold">{{ t('caseDetail.notes.narrative.title') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('caseDetail.notes.narrative.title') }}</h3>
       <span
         class="badge badge-sm"
         :class="byAskJooby ? 'badge-primary badge-soft' : 'badge-ghost'"
@@ -75,7 +77,12 @@ const { dateTime } = useFormat()
           : t('caseDetail.notes.narrative.readOnlyDemonstration')
       }}
     </p>
-    <details v-if="chain.earlier.length > 0" class="collapse border border-base-300 bg-base-100">
+    <details
+      v-if="chain.earlier.length > 0"
+      class="collapse border border-base-300 bg-base-100"
+      :open="cards.isOpen('caseNarrative:earlier')"
+      @toggle="cards.toggled('caseNarrative:earlier', $event)"
+    >
       <summary class="collapse-title min-h-0 py-2 text-sm font-medium">
         {{ t('caseDetail.notes.narrative.earlier', { n: chain.earlier.length }) }}
       </summary>

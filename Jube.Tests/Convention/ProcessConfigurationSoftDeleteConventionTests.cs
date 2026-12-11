@@ -40,7 +40,7 @@ namespace Jube.Test.Convention
             "WorkingCalendarDay", "WorkingCalendarHoliday", "WorkingCalendar", "ProcessTaskClaim",
             "ProcessTaskCompletion", "EntityApproval", "ArchiveKey", "CaseLink", "CaseSearchFilter",
             "CaseSimilarityComponent", "GraphNodeTag", "AdvancedAnalyticsCache", "VisualisationRegistryDatasourceSeries",
-            "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationNodeStatusEntry"
+            "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationNodeStatusEntry", "AskJoobyRagChunk"
         ];
 
         private static readonly Dictionary<string, string> byDesign = new()
@@ -53,6 +53,14 @@ namespace Jube.Test.Convention
                 "the retention purge, run on the purge connection (jube_purge), removes rows whether or not they were logically deleted",
             ["Jube.Data/Repository/EntityAnalysisModelSynchronisationNodeStatusEntryRepository.cs"] =
                 "the upserts find a node's row whatever its Deleted state, so an instance that restarts revives its own row",
+            ["Jube.Data/Query/UpsertRagCorpusChunkBatchQuery/UpsertRagCorpusChunkBatchQuery.cs"] =
+                "the RAG corpus sync inserts or revives a chunk by hash whatever its Deleted state, so a chunk that returns to the corpus is revived",
+            ["Jube.Data/Query/UpdateRagCorpusChunkMetadataBatchQuery/UpdateRagCorpusChunkMetadataBatchQuery.cs"] =
+                "the RAG corpus sync updates the metadata of live chunks by hash and reads no chunk for any other purpose",
+            ["Jube.Data/Query/RemoveRagCorpusChunkBatchQuery/RemoveRagCorpusChunkBatchQuery.cs"] =
+                "the RAG corpus sync logically deletes live chunks that are in no index of the corpus",
+            ["Jube.Data/Query/GetRagCorpusSyncChunksQuery/GetRagCorpusSyncChunksQuery.cs"] =
+                "the RAG corpus sync compares the corpus with every chunk row, live or logically deleted, to decide which to insert, revive, update or remove",
             ["Jube.Data/Query/Models/ErasureSubjectSql.cs"] =
                 "erasure must find every row of a data subject, logically deleted or not",
             ["Jube.Data/Query/ArchiveKeyLookup/ArchiveKeyLookupSql.cs"] =

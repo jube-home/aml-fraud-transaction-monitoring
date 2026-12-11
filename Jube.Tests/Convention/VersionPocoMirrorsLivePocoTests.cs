@@ -41,6 +41,8 @@ namespace Jube.Test.Convention
         {
             ["CaseReport"] = "CaseReportVersion holds the successive payloads of one report, not a copy of the superseded report row",
             ["AskJoobyAnalyticsTrainedModel"] = "AskJoobyAnalyticsTrainedModelVersion holds the trained model artefacts, not a copy of the superseded model row",
+            ["EnvironmentSetting"] = "EnvironmentSettingVersion records only the changes made to the override of a setting; the running value, its source and the reported date are written by the instance on every report and are not configuration history",
+            ["FirstResponderThreshold"] = "FirstResponderThresholdVersion records only the changes made to the override of a check, one row per set, reset and revert; a reset is its own action row, so the soft delete stamps of the live row are never copied",
             ["ProcessDefinition"] = "ProcessDefinitionVersion holds the successive deployed definition sources, the identity of the definition stays on the live row"
         };
 
@@ -56,10 +58,15 @@ namespace Jube.Test.Convention
             ["CaseWorkflowChecklist.CaseWorkflowStatusId"] = "denormalised parent id that never changes after creation and is derived from CaseWorkflowStatusGuid, which the version row does carry",
             ["CaseWorkflowChecklistItem.CaseWorkflowId"] = "denormalised parent id that never changes after creation and is derived from the parent guid, which the version row does carry",
             ["CaseWorkflowFormValidator.CaseWorkflowId"] = "denormalised parent id that never changes after creation and is derived from the parent guid, which the version row does carry",
-            ["CaseWorkflowReleaseHook.CaseWorkflowId"] = "denormalised parent id that never changes after creation and is derived from the parent guid, which the version row does carry",
             ["EntityAnalysisModelActivationRule.ForcedActivationCounter"] = "runtime counter incremented by the engine, not configuration",
             ["UserRegistry.WirePasswordHash"] = "credential hash that is deliberately not copied into history",
-            ["VisualisationRegistry.TenantRegistryId"] = "a version row is reached through its live row, which carries the tenant"
+            ["CaseWorkflowStatus.InheritedId"] = "the version table has no InheritedId column, so the inherited identity is recorded on the live row only",
+            ["UserRegistry.TokensValidFrom"] = "session invalidation state of the live row, not configuration, and the version table has no such column",
+            ["UserRegistry.TotpSecret"] = "authenticator secret that is deliberately not copied into history, and the version table has no such column",
+            ["UserRegistry.TotpEnrolledDate"] = "authenticator enrolment state of the live row, not copied into history, and the version table has no such column",
+            ["UserRegistry.TotpLastAcceptedStep"] = "authenticator replay guard of the live row, not copied into history, and the version table has no such column",
+            ["UserRegistry.TotpEnrolmentCodeHash"] = "credential hash that is deliberately not copied into history, and the version table has no such column",
+            ["UserRegistry.TotpEnrolmentCodeIssuedDate"] = "authenticator enrolment state of the live row, not copied into history, and the version table has no such column"
         };
 
         private static List<(string Live, Type LivePoco, Type VersionPoco)> Pairs()
@@ -68,13 +75,12 @@ namespace Jube.Test.Convention
                 .Where(w => w.Namespace == "Jube.Data.Poco")
                 .ToDictionary(k => k.Name, v => v, StringComparer.Ordinal);
 
-            return pocos
+            return [.. pocos
                 .Where(w => w.Key.EndsWith("Version", StringComparison.Ordinal)
                             && pocos.ContainsKey(w.Key[..^7])
                             && !pairsThatAreNotSnapshots.ContainsKey(w.Key[..^7]))
                 .Select(s => (s.Key[..^7], pocos[s.Key[..^7]], s.Value))
-                .OrderBy(o => o.Item1, StringComparer.Ordinal)
-                .ToList();
+                .OrderBy(o => o.Item1, StringComparer.Ordinal)];
         }
 
         [Fact]

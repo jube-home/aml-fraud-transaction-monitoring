@@ -58,7 +58,7 @@ function find(): void {
   >
     <div class="flex flex-wrap items-center gap-2">
       <Route class="size-4" aria-hidden="true" />
-      <h3 class="font-semibold">{{ t('graph.paths.title') }}</h3>
+      <h3 class="heading-title">{{ t('graph.paths.title') }}</h3>
       <span
         v-if="data?.from && data?.to"
         key="ends"

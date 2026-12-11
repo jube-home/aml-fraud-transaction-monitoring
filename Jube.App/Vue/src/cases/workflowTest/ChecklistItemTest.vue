@@ -20,14 +20,16 @@ import { useToasts } from '../../stores/toasts'
 import PanelCard from '../../components/PanelCard.vue'
 import { workflowTestApi, type SqlTestResult } from './api'
 import CaseTestResult from './CaseTestResult.vue'
+import CaseKeyFields from './CaseKeyFields.vue'
 
-const props = defineProps<{ itemId: number }>()
+const props = defineProps<{ itemId: number; caseWorkflowId: number }>()
 
 const { t } = useI18n()
 const toasts = useToasts()
 
 const conditionId = ref('1')
-const caseId = ref('0')
+const caseKey = ref('')
+const caseKeyValue = ref('')
 const result = ref<SqlTestResult | null>(null)
 
 const test = useMutation({
@@ -35,7 +37,8 @@ const test = useMutation({
     workflowTestApi.checklistItem(
       props.itemId,
       Number(conditionId.value),
-      Number(caseId.value) || 0,
+      caseKey.value.trim(),
+      caseKeyValue.value,
     ),
   onSuccess: (outcome) => {
     result.value = outcome
@@ -63,16 +66,12 @@ const test = useMutation({
             <option value="2">{{ t('caseTest.item.validate') }}</option>
           </select>
         </label>
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="label">{{ t('caseTest.caseId') }}</span>
-          <input
-            v-model="caseId"
-            type="number"
-            min="0"
-            class="input input-sm w-32"
-            data-testid="item-test-case"
-          />
-        </label>
+        <CaseKeyFields
+          v-model:case-key="caseKey"
+          v-model:case-key-value="caseKeyValue"
+          :case-workflow-id="caseWorkflowId"
+          testid-prefix="item-test"
+        />
         <button
           type="button"
           class="btn btn-sm btn-primary"

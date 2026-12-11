@@ -15,6 +15,14 @@ import { EditorState } from '@codemirror/state'
 
 export const maximumEditorCharacters = 65536
 
-export function editorLimit(maximum: number = maximumEditorCharacters) {
-  return EditorState.changeFilter.of((transaction) => transaction.newDoc.length <= maximum)
+export function editorLimit(refused?: () => void, maximum: number = maximumEditorCharacters) {
+  return EditorState.changeFilter.of((transaction) => {
+    const allowed =
+      transaction.newDoc.length <= maximum ||
+      transaction.newDoc.length <= transaction.startState.doc.length
+
+    if (!allowed && refused) queueMicrotask(refused)
+
+    return allowed
+  })
 }

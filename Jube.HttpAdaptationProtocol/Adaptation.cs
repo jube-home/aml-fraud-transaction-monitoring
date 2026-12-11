@@ -13,31 +13,40 @@
 
 namespace Jube.HttpAdaptationProtocol
 {
-    using System;
+    using MessagePack;
     using Calibration;
     using Contribution;
     using Journey;
     using Models;
     using Newtonsoft.Json;
 
+    [MessagePackObject]
     public sealed record Adaptation
     {
+        [Key(0)]
         public double? Value { get; init; }
+        [Key(1)]
         public string Error { get; init; }
+        [Key(2)]
         public string Narrative { get; init; }
+        [Key(3)]
         public string HumanLabel { get; init; }
+        [Key(4)]
         public string ProtocolVersion { get; init; }
+        [Key(5)]
         public ModelDescriptor Model { get; init; }
+        [Key(6)]
         public ResultDescriptor Result { get; init; }
+        [Key(7)]
         public CalibrationDescriptor Calibration { get; init; }
+        [Key(8)]
         public ContributionSet Contribution { get; init; }
+        [Key(9)]
         public JourneyDescriptor Journey { get; init; }
 
         [JsonIgnore]
-        public bool IsSuppressed
-        {
-            get { return Value is null || !String.IsNullOrEmpty(Error); }
-        }
+        [IgnoreMember]
+        public bool IsSuppressed => Value is null || !string.IsNullOrEmpty(Error);
 
         public static implicit operator double?(Adaptation adaptation)
         {

@@ -271,6 +271,8 @@ export interface GraphRegistryEdge {
   toKey: string | null
   fromNodeKey: string | null
   toNodeKey: string | null
+  toSameAsFrom?: boolean | null
+  joinNodes?: boolean | null
   amountKey: string | null
   restricted: boolean
 }
@@ -375,6 +377,7 @@ export interface GraphPatternListRequest {
   stateId?: number
   kindId?: number
   limit?: number
+  from?: string
 }
 
 export interface GraphPatternDecideRequest {

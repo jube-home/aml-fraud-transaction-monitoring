@@ -20,7 +20,7 @@ import PanelCard from '../components/PanelCard.vue'
 import { queryKeys } from '../api/queryKeys'
 import { useDebounced } from '../composables/useDebounced'
 import DatasourceCardView from './DatasourceCardView.vue'
-import DatasourceColumnStrip from './DatasourceColumnStrip.vue'
+import DatasourceColumnGrid from './DatasourceColumnGrid.vue'
 import DatasourceDisplayPicker from './DatasourceDisplayPicker.vue'
 import DatasourceSqlEditor from './DatasourceSqlEditor.vue'
 import DatasourceSqlStatus from './DatasourceSqlStatus.vue'
@@ -34,9 +34,11 @@ import {
   columnRoles,
   dropMissingColumns,
   isValid,
+  keepHidden,
   normaliseMapping,
   sameMapping,
   sqlState,
+  toggleHidden,
 } from './state'
 import type { CardParameter, DatasourceValue, MappingEntry } from './types'
 
@@ -55,6 +57,7 @@ const command = ref(props.initialValue?.command ?? '')
 const displayKindId = ref(props.initialValue?.displayKindId ?? 0)
 const includeGrid = ref(props.initialValue?.includeGrid ?? false)
 const mapping = ref<MappingEntry[]>(normaliseMapping(props.initialValue?.mapping ?? []))
+const gridHidden = ref<string[]>([...(props.initialValue?.gridHidden ?? [])])
 const templateText = ref(props.initialValue?.templateText ?? '')
 
 const definitionsQuery = useQuery({
@@ -189,6 +192,7 @@ const previewQuery = useQuery({
       mapping.value,
       settledTemplate.value,
       includeGrid.value,
+      gridHidden.value,
       previewParameters.value,
     ),
   ),
@@ -201,6 +205,7 @@ const previewQuery = useQuery({
         mapping: mapping.value,
         templateText: settledTemplate.value,
         includeGrid: includeGrid.value,
+        gridHidden: gridHidden.value,
         card: cardRequest(previewParameters.value, knownStylesheetVersion()),
       },
       signal,
@@ -224,6 +229,7 @@ const testMutation = useMutation({
       mapping: [],
       templateText: '',
       includeGrid: true,
+      gridHidden: [],
       card: cardRequest(parameters, knownStylesheetVersion()),
     }),
 })
@@ -244,6 +250,7 @@ const value = computed<DatasourceValue>(() => ({
   displayKindId: displayKindId.value,
   includeGrid: includeGrid.value,
   mapping: mapping.value,
+  gridHidden: gridHidden.value,
   templateText: templateText.value,
   valid: valid.value,
 }))
@@ -259,7 +266,22 @@ watch(columns, (next) => {
   )
 
   if (!sameMapping(kept, mapping.value)) mapping.value = kept
+
+  const stillHidden = keepHidden(
+    gridHidden.value,
+    next.map((column) => column.name),
+  )
+
+  if (stillHidden.length !== gridHidden.value.length) gridHidden.value = stillHidden
 })
+
+function toggleGrid(name: string): void {
+  gridHidden.value = toggleHidden(
+    gridHidden.value,
+    name,
+    columns.value.map((column) => column.name),
+  )
+}
 
 function setMapping(next: MappingEntry[]): void {
   mapping.value = next
@@ -328,7 +350,15 @@ defineExpose({ getValue: () => value.value })
     </PanelCard>
 
     <PanelCard :title="t('datasource.columns.title')" :step="2">
-      <DatasourceColumnStrip v-if="columns.length > 0" :columns="columns" :roles="roles" />
+      <DatasourceColumnGrid
+        v-if="columns.length > 0"
+        :columns="columns"
+        :roles="roles"
+        :include-grid="includeGrid"
+        :grid-hidden="gridHidden"
+        :locked="locked"
+        @toggle="toggleGrid"
+      />
       <p v-else key="none" class="text-sm text-secondary" data-testid="datasource-columns-empty">
         {{ t('datasource.columns.empty') }}
       </p>

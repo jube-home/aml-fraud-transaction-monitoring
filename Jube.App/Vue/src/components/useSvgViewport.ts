@@ -105,6 +105,13 @@ export function useSvgViewport(
     zoom.value = contained()
   }
 
+  function onWheel(event: WheelEvent): void {
+    if (event.shiftKey || event.deltaY === 0) return
+
+    event.preventDefault()
+    zoomBy(event.deltaY < 0 ? 1 : -1)
+  }
+
   function onPointerDown(event: PointerEvent): void {
     const target = scroller.value
 
@@ -162,5 +169,6 @@ export function useSvgViewport(
     onPointerMove,
     onPointerUp,
     onKey,
+    onWheel,
   }
 }

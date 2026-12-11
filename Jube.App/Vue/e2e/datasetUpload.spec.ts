@@ -73,6 +73,23 @@ const dataset = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
+const uploadRecord = (overrides: Record<string, unknown> = {}) => ({
+  guid: 'u-1',
+  kind: 'Csv',
+  name: 'Fraud labels',
+  source: 'labels.csv',
+  sizeBytes: 34000,
+  statusId: 1,
+  datasetId: null,
+  errors: [],
+  warnings: [],
+  errorMessage: null,
+  createdDate: '2026-11-26T10:00:00+00:00',
+  startDate: null,
+  endDate: null,
+  ...overrides,
+})
+
 const datasetEditor = 'exhaustiveDataset'
 
 const adaptationBase = modelOf({
@@ -117,6 +134,7 @@ const adaptationModel = {
 
 interface Seen {
   uploads: { path: string; body: string }[]
+  follows: string[]
   confirms: Record<string, unknown>[]
   deletes: string[]
 }
@@ -126,12 +144,13 @@ async function stub(
   options: {
     permissions?: number[]
     uploadStatus?: number
+    uploadOutcome?: Record<string, unknown>
     confirmStatus?: number
     deleteStatus?: number
     statusId?: number
   } = {},
 ) {
-  const seen: Seen = { uploads: [], confirms: [], deletes: [] }
+  const seen: Seen = { uploads: [], follows: [], confirms: [], deletes: [] }
   let confirmed = [{ id: 3, name: 'Existing', kind: 'Csv', statusId: 1 }]
 
   await page.route(
@@ -204,21 +223,46 @@ async function stub(
     })
   })
   await page.route('**/api/ExhaustiveInstanceCsv/9', (route) => {
-    seen.deletes.push('Csv/9')
+    if (route.request().method() === 'DELETE') {
+      seen.deletes.push('Csv/9')
 
-    return route.fulfill({ json: {} })
+      return route.fulfill({ json: {} })
+    }
+
+    return route.fulfill({ json: dataset() })
   })
+  await page.route('**/api/ExhaustiveInstanceJson/12', (route) =>
+    route.fulfill({ json: dataset({ kind: 'Json', id: 12 }) }),
+  )
   await page.route('**/api/ExhaustiveInstance*/Upload', (route) => {
     seen.uploads.push({
       path: new URL(route.request().url()).pathname,
       body: route.request().postData() ?? '',
     })
 
-    return options.uploadStatus && options.uploadStatus !== 200
+    const json = route.request().url().includes('Json')
+
+    return options.uploadStatus && options.uploadStatus !== 202
       ? route.fulfill({ status: options.uploadStatus, json: {} })
       : route.fulfill({
-          json: dataset(route.request().url().includes('Json') ? { kind: 'Json', id: 12 } : {}),
+          status: 202,
+          json: uploadRecord(json ? { guid: 'u-2', kind: 'Json' } : {}),
         })
+  })
+  await page.route('**/api/ExhaustiveInstanceDatasetUpload/ByGuid/*', (route) => {
+    const guid = new URL(route.request().url()).pathname.split('/').pop() ?? ''
+    const first = !seen.follows.includes(guid)
+    const json = guid === 'u-2'
+
+    seen.follows.push(guid)
+
+    return route.fulfill({
+      json: uploadRecord({
+        guid,
+        kind: json ? 'Json' : 'Csv',
+        ...(first ? {} : (options.uploadOutcome ?? { statusId: 3, datasetId: json ? 12 : 9 })),
+      }),
+    })
   })
   await page.route('**/api/ExhaustiveInstanceCsv/Confirm', (route) => {
     seen.confirms.push(route.request().postDataJSON())
@@ -363,6 +407,7 @@ test.describe('Dataset upload', () => {
     await upload(page)
 
     await page.getByTestId('dataset-cancel').click()
+    await page.getByTestId('confirm-host-confirm').click()
 
     await expect(page.getByTestId('dataset-inspection')).toHaveCount(0)
     expect(seen.deletes).toEqual(['Csv/9'])
@@ -381,6 +426,55 @@ test.describe('Dataset upload', () => {
     )
   })
 
+  test('follows the upload until it is read and then opens the mapping', async ({ page }) => {
+    const seen = await stub(page)
+    await open(page)
+
+    await page.getByTestId('dataset-new').click()
+    await page.getByTestId('file-upload-input').setInputFiles(csv())
+    await page.getByTestId('file-upload-send').click()
+
+    await expect(page.getByTestId('dataset-upload-status')).toContainText('waiting to be read')
+    await expect(page.getByTestId('dataset-inspection')).toBeVisible()
+    await expect(page.getByTestId('dataset-upload-status')).toHaveCount(0)
+    expect(seen.follows.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(seen.follows)).toEqual(new Set(['u-1']))
+  })
+
+  test('shows what was wrong with a rejected upload', async ({ page }) => {
+    await stub(page, {
+      uploadOutcome: {
+        statusId: 4,
+        errors: [
+          { code: 'RaggedRow', message: 'Row 3 has 4 columns.', row: 3, column: null, line: 4 },
+        ],
+        warnings: ['Column Notes looks like free text.'],
+      },
+    })
+    await open(page)
+
+    await page.getByTestId('dataset-new').click()
+    await page.getByTestId('file-upload-input').setInputFiles(csv())
+    await page.getByTestId('file-upload-send').click()
+
+    await expect(page.getByTestId('dataset-problems')).toContainText('Row 3 has 4 columns.')
+    await expect(page.getByTestId('dataset-problems')).toContainText('free text')
+    await expect(page.getByTestId('dataset-inspection')).toHaveCount(0)
+    await expect(page.getByTestId('dataset-upload-status')).toHaveCount(0)
+    await expect(page.getByTestId('file-upload-send')).toBeEnabled()
+  })
+
+  test('says when too many uploads are already waiting', async ({ page }) => {
+    await stub(page, { uploadStatus: 409 })
+    await open(page)
+
+    await page.getByTestId('dataset-new').click()
+    await page.getByTestId('file-upload-input').setInputFiles(csv())
+    await page.getByTestId('file-upload-send').click()
+
+    await expect(page.getByTestId('dataset-problems')).toContainText('Too many uploads')
+  })
+
   test('deletes the chosen dataset after confirmation', async ({ page }) => {
     const seen = await stub(page)
     await open(page)
@@ -388,7 +482,7 @@ test.describe('Dataset upload', () => {
     await page.getByTestId('dataset-picker').selectOption('Csv:3')
     await expect(page.getByTestId('dataset-summary')).toBeVisible()
     await page.getByTestId('dataset-delete').click()
-    await page.getByTestId('dataset-delete-yes').click()
+    await page.getByTestId('dataset-delete-confirm').click()
 
     await expect(page.getByTestId('dataset-picker')).toHaveValue('')
     expect(seen.deletes).toEqual(['Csv/3'])
@@ -400,7 +494,7 @@ test.describe('Dataset upload', () => {
 
     await page.getByTestId('dataset-picker').selectOption('Csv:3')
     await page.getByTestId('dataset-delete').click()
-    await page.getByTestId('dataset-delete-yes').click()
+    await page.getByTestId('dataset-delete-confirm').click()
 
     await expect(page.getByTestId('dataset-problems')).toContainText('still in use')
     await expect(page.getByTestId('dataset-picker')).toHaveValue('Csv:3')

@@ -40,7 +40,7 @@ namespace Jube.Test.Service.Agent
     [Collection("Database")]
     public sealed class PageAgentToolBinderBindTests(DatabaseFixture fx)
     {
-        private static IServiceProvider BuildServices()
+        private static ServiceProvider BuildServices()
         {
             var services = new ServiceCollection();
             services.AddSingleton<ILog>(TestLog.NoOp);
@@ -59,9 +59,8 @@ namespace Jube.Test.Service.Agent
         {
             using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tools = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagList"], TestLog.NoOp);
 
@@ -81,16 +80,14 @@ namespace Jube.Test.Service.Agent
             var services = BuildServices();
 
             var writable = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services,
-                    CancellationToken.None, false,
-                    Environment.GetEnvironmentVariable("JubeTestConnectionString")), ["EntityAnalysisModelTagCreate"],
+                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services, false,
+                    CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString")), ["EntityAnalysisModelTagCreate"],
                 TestLog.NoOp);
 
             writable.Should().ContainSingle().Which.RequiresSnapshot.Should().BeTrue();
 
             var readOnly = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services,
-                    CancellationToken.None, true), ["EntityAnalysisModelTagCreate"], TestLog.NoOp);
+                new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, services, true, CancellationToken.None), ["EntityAnalysisModelTagCreate"], TestLog.NoOp);
 
             readOnly.Should().BeEmpty();
         }
@@ -100,9 +97,8 @@ namespace Jube.Test.Service.Agent
         {
             using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagList"], TestLog.NoOp).Single();
             var schema = tool.Function.JsonSchema.GetRawText();
@@ -119,9 +115,8 @@ namespace Jube.Test.Service.Agent
         {
             await using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagList"], TestLog.NoOp).Single();
 
@@ -135,9 +130,8 @@ namespace Jube.Test.Service.Agent
         {
             await using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tools = PageAgentToolBinder.Bind(context,
                 ["EntityAnalysisModelActivationRuleProcesses", "VisualisationRegistryGetDirectorySummary"],
@@ -160,9 +154,8 @@ namespace Jube.Test.Service.Agent
         {
             await using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tools = PageAgentToolBinder.Bind(context,
                 [
@@ -204,9 +197,8 @@ namespace Jube.Test.Service.Agent
 
             try
             {
-                var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(),
-                    CancellationToken.None, false,
-                    Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+                var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission, BuildServices(), false,
+                    CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
                 var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagCreate"], TestLog.NoOp).Single();
 
@@ -239,9 +231,8 @@ namespace Jube.Test.Service.Agent
         {
             await using var dbContext = fx.GetDbContext();
 
-            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithoutPermission, BuildServices(),
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithoutPermission, BuildServices(), false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
 
             var tool = PageAgentToolBinder.Bind(context, ["EntityAnalysisModelTagList"], TestLog.NoOp).Single();
 

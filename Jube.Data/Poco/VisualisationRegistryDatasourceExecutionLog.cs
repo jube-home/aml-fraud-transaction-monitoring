@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,19 +20,55 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("One execution of a dashboard tile's query, with how long it took and how many records it returned.")]
+    [PrimaryKeyConstraint("PK_VisualisationRegistryDatasourceExecutionLog")]
+    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLog_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_VisualisationRegistryDatasourceExecutionLog_VisualisationReg", ["VisualisationRegistryDatasourceId"])]
     public class VisualisationRegistryDatasourceExecutionLog
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Error { get; set; }
-        [Column] [Nullable] [Key(2)] public int? Records { get; set; }
-        [Column] [Nullable] [Key(3)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(4)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(5)] public int? ResponseTime { get; set; }
-        [Column] [Nullable] [Key(6)] public int? VisualisationRegistryDatasourceId { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Error { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? Records { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(3)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(4)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? ResponseTime { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(6)]
+        public int? VisualisationRegistryDatasourceId { get; set; }
     }
 }

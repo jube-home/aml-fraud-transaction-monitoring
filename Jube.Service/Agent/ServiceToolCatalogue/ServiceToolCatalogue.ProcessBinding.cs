@@ -46,7 +46,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     ProcessBindingService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessBindingListProcesses", OperationKind.Read, true, false,
-                    "Lists the approved processes a binding may start, by definition key and name.",
+                    "Lists the approved processes a binding may start, by definition key, name and type.",
+                    ProcessBindingService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessBindingListProcessesByEntityGuid", OperationKind.Read, true, false,
+                    "Lists the approved processes that can be bound to one entity: approval processes for a model, " +
+                    "case processes and processes with no type for a case workflow entity.",
                     ProcessBindingService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessBindingSave", OperationKind.Write, false, false,

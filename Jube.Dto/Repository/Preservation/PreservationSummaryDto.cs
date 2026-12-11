@@ -37,5 +37,14 @@ namespace Jube.Dto.Repository.Preservation
         [Description("The fewest characters an export password may have; the server refuses a shorter one.")]
         [Key(2)]
         public int MinimumPasswordLength { get; set; }
+
+        [Description("The largest export package this installation will build, in bytes. Zero means no limit.")]
+        [Key(3)]
+        public long MaximumExportBytes { get; set; }
+
+        [Description("Warnings about the export as it stands now, for example Exhaustive instances that are queued " +
+                     "or still training and would be carried as they are.")]
+        [Key(4)]
+        public List<PreservationImportWarningDto> Warnings { get; set; } = [];
     }
 }

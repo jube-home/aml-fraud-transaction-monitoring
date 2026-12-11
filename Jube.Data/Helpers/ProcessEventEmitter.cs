@@ -13,16 +13,19 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetProcessEventRecordedQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 using Newtonsoft.Json;
@@ -35,6 +38,8 @@ namespace Jube.Data.Helpers
         private static int enabled;
 
         public static bool Enabled => Volatile.Read(ref enabled) == 1;
+
+        public static Action Written { get; set; }
 
         public static void Enable(bool on)
         {
@@ -88,6 +93,20 @@ namespace Jube.Data.Helpers
                     correlationId = processEvent.CorrelationId,
                     variables = exposed
                 }, token);
+
+            NotifyWritten();
+        }
+
+        private static void NotifyWritten()
+        {
+            try
+            {
+                Written?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"Process event: the drain could not be woken ({ex.GetType().Name}).");
+            }
         }
 
         private static async Task TrackAsync(DbContext dbContext, int? tenantRegistryId, ProcessEventKind kind,
@@ -129,7 +148,7 @@ namespace Jube.Data.Helpers
 
         public static async Task EmitCaseStatusEnteredAsync(DbContext dbContext, int caseId,
             Guid caseWorkflowGuid, Guid caseWorkflowStatusGuid, Guid? previousStatusGuid, bool created,
-            bool byEngine, bool escalated, string actor, CancellationToken token = default, bool reopened = false)
+            bool byEngine, bool escalated, string actor, bool reopened = false, CancellationToken token = default)
         {
             if (!Enabled)
             {
@@ -264,7 +283,7 @@ namespace Jube.Data.Helpers
             int entityAnalysisModelId, Guid entityAnalysisModelGuid, string entityAnalysisModelName,
             int activationRuleId, Guid activationRuleGuid, string activationRuleName, string processDefinitionKey,
             Guid entityAnalysisModelInstanceEntryGuid, double responseElevation, bool forced,
-            DateTime? referenceDate, CancellationToken token = default)
+            DateTime? referenceDate, bool throwOnFailure = false, CancellationToken token = default)
         {
             if (!Enabled)
             {
@@ -272,9 +291,17 @@ namespace Jube.Data.Helpers
             }
 
             var businessKey = entityAnalysisModelInstanceEntryGuid.ToString();
+            var correlationId = ActivationCorrelationId(entityAnalysisModelInstanceEntryGuid, activationRuleGuid,
+                processDefinitionKey);
 
             try
             {
+                if (await new GetProcessEventRecordedQuery(dbContext).ExecuteAsync(tenantRegistryId,
+                        ProcessEventKind.ActivationRuleMatched, businessKey, correlationId, token))
+                {
+                    return;
+                }
+
                 var variables = new Dictionary<string, object>
                 {
                     ["entityAnalysisModelInstanceEntryGuid"] = businessKey,
@@ -287,21 +314,39 @@ namespace Jube.Data.Helpers
                     ["processDefinitionKey"] = processDefinitionKey,
                     ["responseElevation"] = responseElevation,
                     ["forced"] = forced,
-                    ["referenceDate"] = referenceDate?.ToString("o")
+                    ["referenceDate"] = referenceDate?.ToString("o", CultureInfo.InvariantCulture)
                 };
 
                 await WriteAsync(dbContext, new ProcessEvent(tenantRegistryId, ProcessEventKind.ActivationRuleMatched,
-                    entityAnalysisModelId, businessKey, variables, null, ProcessEventOrigin.Current, Guid.NewGuid()),
+                    entityAnalysisModelId, businessKey, variables, null, ProcessEventOrigin.Current, correlationId),
                     token);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Warn($"Process event: the {ProcessEventKind.ActivationRuleMatched} event for {businessKey} could not be recorded ({ex.GetType().Name}).");
 
+                if (throwOnFailure)
+                {
+                    throw;
+                }
+
                 await TrackAsync(dbContext, tenantRegistryId, ProcessEventKind.ActivationRuleMatched, businessKey,
                     ProcessEmissionStatus.Failed, ex.GetType().Name, null,
                     new { activationRuleId, entityAnalysisModelId }, CancellationToken.None);
             }
+        }
+
+        private static Guid ActivationCorrelationId(Guid entityAnalysisModelInstanceEntryGuid,
+            Guid activationRuleGuid, string processDefinitionKey)
+        {
+            var name = Encoding.UTF8.GetBytes(processDefinitionKey ?? string.Empty);
+            var input = new byte[32 + name.Length];
+
+            entityAnalysisModelInstanceEntryGuid.TryWriteBytes(input);
+            activationRuleGuid.TryWriteBytes(input.AsSpan(16));
+            name.CopyTo(input, 32);
+
+            return new Guid(SHA256.HashData(input).AsSpan(0, 16));
         }
 
         public static async Task EmitCaseClosedAsync(DbContext dbContext, int caseId, bool byEngine, string actor,

@@ -103,9 +103,15 @@
     <value>ესკალაციის სამიზნეს უნდა ჰქონდეს ამ სტატუსზე მაღალი პრიორიტეტი, ანუ უფრო დაბალი პრიორიტეტის ნომერი.</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>სტატუსში ყოფნის მაქსიმალური დრო უნდა იყოს 1-დან 525600 წუთამდე, ან ცარიელი დარჩეს, თუ მიზანი არ არის.</value>
+    <value>სტატუსში ყოფნის მაქსიმალური დრო უნდა იყოს 1 წუთიდან 365 დღემდე, ან ცარიელი დარჩეს, თუ მიზანი არ არის.</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
   </data>
 </root>

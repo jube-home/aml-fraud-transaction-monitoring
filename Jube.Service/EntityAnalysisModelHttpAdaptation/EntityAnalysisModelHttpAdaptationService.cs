@@ -14,6 +14,7 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelHttpAdaptation;
 using Jube.Dto.Filter;
@@ -198,7 +199,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 EnsurePermitted(readPermissions, "EntityAnalysisModelHttpAdaptation.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelHttpAdaptationMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -597,6 +598,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -680,6 +682,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -725,6 +728,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelHttpAdaptation.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -1070,6 +1074,11 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelHttpAdaptationDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(int[] specs, string op)

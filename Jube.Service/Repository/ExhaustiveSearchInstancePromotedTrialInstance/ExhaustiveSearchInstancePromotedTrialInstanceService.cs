@@ -13,7 +13,6 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ExhaustiveSearchInstancePromotedTrialInstance;
 using Jube.Resources;
@@ -164,7 +163,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstancePromotedTrialInstance
                         return;
                     }
 
-                    if (await instances.IsLiveAsync(scope.Value.InstanceId, ApprovalsRequiredResolver.Default, token)
+                    if (await instances.IsLiveAsync(scope.Value.InstanceId, token)
                             .ConfigureAwait(false))
                     {
                         throw new ConflictException(

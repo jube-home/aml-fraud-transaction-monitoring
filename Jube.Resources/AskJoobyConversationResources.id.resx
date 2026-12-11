@@ -78,4 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>Terima kasih. Jawaban ini telah ditandai sebagai bukan yang Anda minta, sehingga dapat diperiksa.</value>
   </data>
+  <data name="FileNameRequired" xml:space="preserve">
+    <value>Nama berkas wajib diisi.</value>
+  </data>
+  <data name="FileNameMaxLength" xml:space="preserve">
+    <value>Nama berkas paling banyak {0} karakter.</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>Berkas kosong.</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>Isi berkas tidak sesuai dengan namanya, atau jenis berkas itu tidak diizinkan.</value>
+  </data>
+  <data name="TooManyFiles" xml:space="preserve">
+    <value>Satu pesan paling banyak membawa {0} berkas.</value>
+  </data>
+  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>Percakapan ini sudah berisi lampiran sebanyak batasnya: {0} MB.</value>
+  </data>
+  <data name="ImageUnreadable" xml:space="preserve">
+    <value>Gambar tidak dapat dibaca.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>Gambar terlalu besar: paling banyak {0} juta piksel.</value>
+  </data>
+  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>Lampiran gambar dimatikan.</value>
+  </data>
+  <data name="FileScanUnavailable" xml:space="preserve">
+    <value>Berkas tidak dapat diperiksa dari perangkat lunak berbahaya. Coba lagi nanti.</value>
+  </data>
+  <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>Berkas ditolak oleh pemindai perangkat lunak berbahaya.</value>
+  </data>
+  <data name="PdfEncrypted" xml:space="preserve">
+    <value>PDF dilindungi kata sandi.</value>
+  </data>
+  <data name="PdfTooManyPages" xml:space="preserve">
+    <value>PDF memiliki terlalu banyak halaman: paling banyak {0}.</value>
+  </data>
+  <data name="PdfUnreadable" xml:space="preserve">
+    <value>PDF tidak dapat dibaca.</value>
+  </data>
+  <data name="PdfEmpty" xml:space="preserve">
+    <value>PDF tidak memiliki teks atau gambar yang dapat dibaca.</value>
+  </data>
+  <data name="PdfTimedOut" xml:space="preserve">
+    <value>Membaca PDF memakan waktu terlalu lama.</value>
+  </data>
+  <data name="PdfBusy" xml:space="preserve">
+    <value>Terlalu banyak berkas sedang dibaca. Coba lagi.</value>
+  </data>
 </root>

@@ -20,8 +20,8 @@ namespace Jube.Preservation.Models
 {
     public sealed class ImportResult
     {
-        public static readonly ImportResult Empty = new();
-
+        public int ImportId { get; init; }
         public IReadOnlyList<SkippedProcessDefinition> SkippedProcessDefinitions { get; init; } = [];
+        public IReadOnlyList<InFlightInstance> InFlightInstances { get; init; } = [];
     }
 }

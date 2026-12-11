@@ -47,5 +47,21 @@ namespace Jube.Dto.Hold
         [Description("The HTTP status the hook answered with. Null when no hook was called or it gave no answer.")]
         [Key(5)]
         public int? HttpStatus { get; set; }
+
+        [Description("Where it was decided: 1 on a case, 2 on the held payments of the model.")]
+        [Key(6)]
+        public int? OriginId { get; set; }
+
+        [Description("Identifier of the approved request, for a decision made outside a case.")]
+        [Key(7)]
+        public int? RequestId { get; set; }
+
+        [Description("The users who approved the request. Null for a decision made on a case.")]
+        [Key(8)]
+        public List<string>? Approvers { get; set; }
+
+        [Description("Identifier of the case the decision was made on. Null when made outside a case.")]
+        [Key(9)]
+        public int? CaseId { get; set; }
     }
 }

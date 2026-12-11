@@ -198,9 +198,8 @@ function clearAll(): void {
       <template v-if="state.merge.length < maximumLanes">
         <button
           type="button"
-          class="btn btn-ghost btn-sm"
+          class="btn btn-ghost btn-sm [anchor-name:--journal-add-key]"
           popovertarget="journal-add-key"
-          style="anchor-name: --journal-add-key"
           data-testid="journal-lane-open"
         >
           <Plus class="size-4" aria-hidden="true" />
@@ -208,9 +207,8 @@ function clearAll(): void {
         </button>
         <form
           id="journal-add-key"
-          class="dropdown card card-sm z-1 w-72 bg-base-100 shadow-md"
+          class="dropdown card card-sm z-1 w-72 bg-base-100 shadow-md [position-anchor:--journal-add-key]"
           popover
-          style="position-anchor: --journal-add-key"
           @submit.prevent="addLane"
         >
           <div class="card-body gap-2">

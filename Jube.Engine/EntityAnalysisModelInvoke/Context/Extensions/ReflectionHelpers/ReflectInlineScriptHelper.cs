@@ -14,6 +14,7 @@
 using System;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers
 {
@@ -85,6 +86,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         continue;
                     }
 
+                    var writesKey = prop.Value.ReportTable
+                                    && !context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey(prop.Key);
+
                     switch (value)
                     {
                         case string s:
@@ -93,11 +97,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                             context.EntityAnalysisModel.ResolveDictionaryValueForField(context.Snapshot,
                                 context.EntityAnalysisModelInstanceEntryPayload, context.Log, prop.Key);
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueString = value == null ? null : Convert.ToString(value),
                                     EntityAnalysisModelInstanceEntryGuid =
@@ -111,11 +115,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         case int i:
                             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(prop.Key, i);
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueInteger = i,
                                     EntityAnalysisModelInstanceEntryGuid =
@@ -129,11 +133,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         case bool b:
                             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(prop.Key, b);
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueBoolean = (byte)(b ? 1 : 0),
                                     EntityAnalysisModelInstanceEntryGuid =
@@ -147,11 +151,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         case double d:
                             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(prop.Key, d);
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueFloat = d,
                                     EntityAnalysisModelInstanceEntryGuid =
@@ -165,11 +169,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         case DateTime dt:
                             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(prop.Key, dt);
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueDate = dt,
                                     EntityAnalysisModelInstanceEntryGuid =
@@ -183,11 +187,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                         default:
                             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(prop.Key, value.ToString());
 
-                            if (prop.Value.ReportTable)
+                            if (writesKey)
                             {
                                 context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                                 {
-                                    ProcessingTypeId = 1,
+                                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                                     Key = prop.Key,
                                     KeyValueString = value.ToString(),
                                     EntityAnalysisModelInstanceEntryGuid =

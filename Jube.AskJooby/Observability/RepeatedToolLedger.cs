@@ -20,7 +20,7 @@ namespace Jube.AskJooby.Observability
     {
         private static readonly string[] repeatable =
         [
-            "ListQueryableTables", "SearchRag", "InspectDataSchema", "PreviewDataRows",
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "SearchRag", "InspectDataSchema", "PreviewDataRows",
             "QueryCachedData", "ValidateSqlQuery", "ValidateRScript", "ExplainSqlQuery", "InspectTableStatistics",
             "AnalyseQueryHistory", "SearchCompactedHistory", "GetDemoDataset", "Recall",
             "FindGraphWorkflow", "GetGraphWorkflow"
@@ -71,7 +71,7 @@ namespace Jube.AskJooby.Observability
 
         private static string Key(string toolName, string argumentsJson)
         {
-            return toolName + "\u0000" + argumentsJson;
+            return toolName + "\0" + argumentsJson;
         }
     }
 }

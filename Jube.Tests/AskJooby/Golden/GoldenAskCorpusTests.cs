@@ -16,6 +16,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Newtonsoft.Json.Linq;
+using Jube.Service.Query.AskJoobyBenchmark;
+using Jube.Test.Rag;
 using Xunit;
 
 namespace Jube.Test.AskJooby.Golden
@@ -32,12 +34,12 @@ namespace Jube.Test.AskJooby.Golden
         private static readonly string[] areas =
         [
             "cases", "case-workflows", "models", "rules", "processes", "sanctions", "visualisation", "graph", "watcher",
-            "administration", "settings", "preservation", "observability", "ask-jooby"
+            "administration", "settings", "preservation", "observability", "ask-jooby", "calculation"
         ];
 
         private static JObject Matrix()
         {
-            var path = Path.Combine(GoldenCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
+            var path = Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "capabilities.json");
 
             return JObject.Parse(File.ReadAllText(path));
         }
@@ -88,7 +90,7 @@ namespace Jube.Test.AskJooby.Golden
         [Fact]
         public void EveryToolAMatrixRowNamesIsInTheInventoryOrIsANativeTool()
         {
-            var inventory = File.ReadAllText(Path.Combine(GoldenCorpus.RepositoryRoot(), "docs", "AgentHierarchy",
+            var inventory = File.ReadAllText(Path.Combine(CommittedCorpus.RepositoryRoot(), "docs", "AskJooby", "AgentHierarchy",
                 "tool-inventory.md"));
             var inventoried = Regex.Matches(inventory, "^\\| `(\\w+)`", RegexOptions.Multiline).Select(m => m.Groups[1].Value)
                 .ToHashSet();

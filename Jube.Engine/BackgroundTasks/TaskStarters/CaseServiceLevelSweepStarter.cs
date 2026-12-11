@@ -18,8 +18,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using CaseServiceLevel;
     using Context;
     using Data.Context;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class CaseServiceLevelSweepStarter(Context context)
     {
@@ -43,6 +42,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CaseServiceLevelSweepTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -58,14 +59,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(recorded);
 
-                        if (recorded == 0)
+                        switch (recorded)
                         {
-                            run.Skipped();
-                        }
-
-                        if (recorded > 0 && log.IsInfoEnabled)
-                        {
-                            log.Info($"Case Service Level Sweep: recorded {recorded} breaches.");
+                            case 0:
+                                run.Skipped();
+                                break;
+                            case > 0 when log.IsInfoEnabled:
+                                log.Info($"Case Service Level Sweep: recorded {recorded} breaches.");
+                                break;
                         }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)

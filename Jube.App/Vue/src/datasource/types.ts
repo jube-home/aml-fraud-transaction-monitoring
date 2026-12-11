@@ -158,6 +158,7 @@ export interface DatasourceValue {
   displayKindId: number
   includeGrid: boolean
   mapping: MappingEntry[]
+  gridHidden: string[]
   templateText: string
   valid: boolean
 }

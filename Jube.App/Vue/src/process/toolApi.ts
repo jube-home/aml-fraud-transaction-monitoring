@@ -22,6 +22,8 @@ export interface ToolParameter {
   jsonType: string
   required: boolean
   values: string[]
+  multiline?: boolean
+  placeholder?: string | null
 }
 
 export interface ProcessTool {

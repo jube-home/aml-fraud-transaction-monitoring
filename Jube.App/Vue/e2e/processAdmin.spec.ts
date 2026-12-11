@@ -143,7 +143,7 @@ test.describe('Process definitions page', () => {
   test('lists the definitions, the count, and those waiting for approval', async ({ page }) => {
     await stub(page, [44])
     await stubDefinitions(page, [definition(), dmn()])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await expect(page.getByTestId('process-table').locator('.tabulator-row')).toHaveCount(2)
     await expect(page.getByTestId('process-count')).toHaveText('2')
@@ -159,7 +159,7 @@ test.describe('Process definitions page', () => {
   test('filters the list by what is typed', async ({ page }) => {
     await stub(page, [44])
     await stubDefinitions(page, [definition(), dmn()])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await expect(page.getByTestId('process-count')).toHaveText('2')
 
     await page.getByTestId('process-search').fill('risk')
@@ -173,7 +173,7 @@ test.describe('Process definitions page', () => {
   test('shows the empty list', async ({ page }) => {
     await stub(page, [44])
     await stubDefinitions(page, [])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await expect(page.getByTestId('process-table')).toContainText('No process definitions yet.')
     await expect(page.getByTestId('process-count')).toHaveText('0')
@@ -183,7 +183,7 @@ test.describe('Process definitions page', () => {
   test('says the definitions could not be loaded when the server fails', async ({ page }) => {
     await stub(page, [44])
     await stubDefinitions(page, 500)
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await expect(page.getByTestId('process-failed')).toBeVisible()
     await expect(page.getByTestId('process-table')).toHaveCount(0)
@@ -200,7 +200,7 @@ test.describe('Process definitions page', () => {
 
       return route.fulfill({ json: [] })
     })
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await expect(page.getByTestId('process-denied')).toBeVisible()
     await expect(page.getByTestId('process-list')).toHaveCount(0)
@@ -211,7 +211,7 @@ test.describe('Process definitions page', () => {
     page,
   }) => {
     await stub(page, [86])
-    await page.goto('/administration/hubs/processes')
+    await page.goto('/administration/processes')
 
     await expect(page.getByTestId('hub-open-status')).toBeVisible()
     await expect(page.getByTestId('hub-open-definitions')).toHaveCount(0)
@@ -220,7 +220,7 @@ test.describe('Process definitions page', () => {
   test('offers upload and new process to an author and not to an approver', async ({ page }) => {
     await stub(page, [44])
     await stubDefinitions(page, [definition()])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await expect(page.getByTestId('process-table')).toBeVisible()
     await expect(page.getByTestId('process-upload-toggle')).toHaveCount(0)
     await expect(page.getByTestId('process-new')).toHaveCount(0)
@@ -248,7 +248,7 @@ test.describe('Process definitions page', () => {
         },
       }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await page.getByTestId('process-upload-toggle').click()
     const submit = page.getByTestId('process-upload-submit')
@@ -263,6 +263,7 @@ test.describe('Process definitions page', () => {
     expect((await upload).postDataJSON()).toEqual({
       kind: 2,
       name: 'Scripted',
+      processTypeId: null,
       content: '<definitions/>',
     })
     await expect(page.getByTestId('process-findings')).toContainText('JG014')
@@ -279,7 +280,7 @@ test.describe('Process definitions page', () => {
   }) => {
     await stub(page, [44])
     await stubDefinitions(page, [dmn()])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
 
     await page.getByTestId('process-waiting-open-2').click()
     await expect(page).toHaveURL(/path=/)
@@ -298,7 +299,7 @@ test.describe('Process definitions page', () => {
     await page.route('**/api/ProcessDefinition/Version/21/Approve', (route) =>
       route.fulfill({ json: version({ status: 3 }) }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-2').click()
 
     await expect(page.getByTestId('process-detail')).toBeVisible()
@@ -313,7 +314,7 @@ test.describe('Process definitions page', () => {
     await page.route('**/api/ProcessDefinition/Version/21/Reject', (route) =>
       route.fulfill({ json: version({ status: 4 }) }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-2').click()
 
     await page.getByTestId('grid-input-note').fill('Thresholds are wrong')
@@ -326,7 +327,7 @@ test.describe('Process definitions page', () => {
     await stubDefinitions(page, [dmn()], {
       2: [version({ createdUser: 'alex', submittedUser: 'alex' })],
     })
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-2').click()
 
     await expect(page.getByTestId('approval-panel')).toBeVisible()
@@ -343,7 +344,7 @@ test.describe('Process definitions page', () => {
     await page.route('**/api/ProcessDefinition/Version/21/Retract', (route) =>
       route.fulfill({ json: version({ status: 1 }) }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-2').click()
 
     await page.getByTestId('grid-action-retract').click()
@@ -359,7 +360,7 @@ test.describe('Process definitions page', () => {
     await page.route('**/api/ProcessDefinition/Version/21/Submit', (route) =>
       route.fulfill({ json: version({ status: 2 }) }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-2').click()
 
     await page.getByTestId('grid-action-submit').click()
@@ -383,7 +384,7 @@ test.describe('Process definitions page', () => {
     await page.route('**/api/ProcessDefinition/1/Retire', (route) =>
       route.fulfill({ json: definition({ latestStatus: 5 }) }),
     )
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await page.getByTestId('process-open-1').click()
 
     await page.getByTestId('process-retire-1').click()
@@ -397,99 +398,41 @@ test.describe('Process definitions page', () => {
   test('has no accessibility violations in light and dark', async ({ page }) => {
     await stub(page, [81, 44])
     await stubDefinitions(page, [definition(), dmn()])
-    await page.goto('/administration/processes')
+    await page.goto('/administration/processes?path=section:definitions')
     await expect(page.getByTestId('process-table').locator('.tabulator-row')).toHaveCount(2)
     await page.getByTestId('process-upload-toggle').click()
     await axeBothThemes(page)
   })
 })
 
-const hooksModel = {
-  ...modelOf({
-    area: 'ProcessHook',
-    fields: [{ name: 'name', type: 'string' }],
-  }),
-  listColumns: [
-    { field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false },
-  ],
-} as unknown as ReturnType<typeof modelOf>
-
-test.describe('Process hooks page', () => {
+test.describe('Process hooks page, folded into the Case Workflow', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  async function stubHooks(page: Page, permissions: number[], hooks: unknown = []) {
-    await stub(page, permissions)
-    await stubFormModels(page, [hooksModel])
-    await page.route('**/api/ProcessHook', (route) =>
-      typeof hooks === 'number'
-        ? route.fulfill({ status: hooks, json: {} })
-        : route.fulfill({ json: hooks }),
-    )
-  }
+  test('the old address lands on the process definitions and asks for no hooks', async ({
+    page,
+  }) => {
+    await stub(page, [44, 81, 85])
+    await stubDefinitions(page, [definition()])
 
-  test('lists only the hooks that apply to every case workflow', async ({ page }) => {
-    await stubHooks(
-      page,
-      [85],
-      [
-        { id: 1, name: 'Start KYC on create', scopeId: null },
-        { id: 2, name: 'Workflow only hook', scopeId: 9 },
-      ],
-    )
-    await page.goto('/administration/processes/hooks')
-
-    await expect(page.getByTestId('hooks-unscoped-note')).toContainText(
-      'apply to every case workflow',
-    )
-    await expect(page.getByTestId('crud-list')).toContainText('Start KYC on create')
-    await expect(page.getByTestId('crud-list')).not.toContainText('Workflow only hook')
-  })
-
-  test('shows the denied message and no list without the hook permission', async ({ page }) => {
     const asked: string[] = []
 
-    await stubHooks(page, [82])
-    await page.route('**/api/ProcessHook', (route) => {
-      asked.push(route.request().url())
-
-      return route.fulfill({ json: [] })
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/api/ProcessHook')) asked.push(request.url())
     })
     await page.goto('/administration/processes/hooks')
 
-    await expect(page.getByTestId('hooks-denied')).toBeVisible()
-    await expect(page.getByTestId('crud-panel')).toHaveCount(0)
+    await expect(page).toHaveURL(/\/administration\/processes\?path=section:definitions$/)
+    await expect(page.getByTestId('process-table')).toBeVisible()
     expect(asked).toEqual([])
   })
 
-  test('hides the hooks card from a hub reader without the permission', async ({ page }) => {
-    await stubHooks(page, [86])
-    await page.goto('/administration/hubs/processes')
+  test('the processes hub offers its other cards and none for hooks', async ({ page }) => {
+    await stub(page, [44, 81, 82, 85])
+    await page.goto('/administration/processes')
 
+    await expect(page.getByTestId('hub-open-definitions')).toBeVisible()
+    await expect(page.getByTestId('hub-open-hours')).toBeVisible()
     await expect(page.getByTestId('hub-open-hooks')).toHaveCount(0)
-  })
-
-  test('shows an empty list', async ({ page }) => {
-    await stubHooks(page, [85], [])
-    await page.goto('/administration/processes/hooks')
-
-    await expect(page.getByTestId('crud-list')).toBeVisible()
-    await expect(page.locator('.tabulator-row')).toHaveCount(0)
-  })
-
-  test('shows the server failure for the list', async ({ page }) => {
-    await stubHooks(page, [85], 500)
-    await page.goto('/administration/processes/hooks')
-
-    await expect(page.getByTestId('hooks-unscoped-note')).toBeVisible()
-    await expect(page.locator('.tabulator-row')).toHaveCount(0)
-    await expect(page.getByRole('alert').first()).toBeVisible()
-  })
-
-  test('has no accessibility violations in light and dark', async ({ page }) => {
-    await stubHooks(page, [85], [{ id: 1, name: 'Start KYC on create', scopeId: null }])
-    await page.goto('/administration/processes/hooks')
-    await expect(page.getByTestId('crud-list')).toContainText('Start KYC on create')
-    await axeBothThemes(page)
   })
 })
 
@@ -671,7 +614,7 @@ test.describe('Process status page', () => {
     )
     await page.goto('/administration/processes/status')
 
-    await page.getByTestId('requeue-77').click()
+    await page.getByTestId('status-dead').getByTestId('grid-action-requeue').click()
     expect((await requeue).method()).toBe('POST')
   })
 
@@ -680,7 +623,7 @@ test.describe('Process status page', () => {
     await page.goto('/administration/processes/status')
 
     await expect(page.getByTestId('status-dead')).toContainText('case-9')
-    await expect(page.getByTestId('requeue-77')).toHaveCount(0)
+    await expect(page.getByTestId('status-dead').getByTestId('grid-action-requeue')).toHaveCount(0)
   })
 
   test('shows no dead letters, no emission problems and no backlog when there are none', async ({
@@ -699,7 +642,7 @@ test.describe('Process status page', () => {
     await expect(page.getByTestId('status-backlog')).toContainText('No')
     await expect(page.getByTestId('status-dead')).toContainText('No')
     await expect(page.getByTestId('status-emissions')).toContainText('No')
-    await expect(page.getByTestId('requeue-77')).toHaveCount(0)
+    await expect(page.getByTestId('status-dead').getByTestId('grid-action-requeue')).toHaveCount(0)
   })
 
   test('shows step statistics to someone who may search, with links into the instances', async ({
@@ -707,6 +650,8 @@ test.describe('Process status page', () => {
   }) => {
     await stubStatus(page, [86, 82])
     await page.goto('/administration/processes/status')
+
+    await page.getByTestId('status-process-periodic-kyc-').getByTestId('grid-expand').click()
 
     const row = page.getByTestId('status-process-periodic-kyc-Collect documents')
 
@@ -764,16 +709,16 @@ test.describe('Process status page', () => {
 
   test('hides the status card from a hub reader without the permission', async ({ page }) => {
     await stub(page, [82])
-    await page.goto('/administration/hubs/processes')
+    await page.goto('/administration/processes')
 
-    await expect(page.getByTestId('hub-open-instances')).toBeVisible()
+    await expect(page.getByTestId('hub-open-search')).toBeVisible()
     await expect(page.getByTestId('hub-open-status')).toHaveCount(0)
   })
 
   test('has no accessibility violations in light and dark', async ({ page }) => {
     await stubStatus(page, [86, 84, 82])
     await page.goto('/administration/processes/status')
-    await expect(page.getByTestId('status-processes')).toContainText('Collect documents')
+    await expect(page.getByTestId('status-processes')).toContainText('Periodic KYC')
     await axeBothThemes(page)
   })
 })
@@ -803,7 +748,18 @@ const processMap = {
     { from: 'w1', to: 's2', label: null },
     { from: 's1', to: 'p1', label: 'On entering (off)' },
   ],
-  hosts: [],
+  hosts: [
+    {
+      hostKindId: 3,
+      hostName: 'Escalated',
+      workflowName: 'Review workflow',
+      starts: 'On entering',
+      processKey: 'Periodic KYC',
+      enabled: false,
+      running: 4,
+      runs24Hours: 9,
+    },
+  ],
 }
 
 test.describe('Process map page', () => {
@@ -821,32 +777,48 @@ test.describe('Process map page', () => {
         ? route.fulfill({ status: map, json: {} })
         : route.fulfill({ json: map }),
     )
+    await page.route('**/api/ProcessMap/Svg**', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100"><g data-node="p1"><text x="10" y="50">Periodic KYC</text></g></svg>',
+      }),
+    )
   }
 
-  test('draws the map as a graph and as a tree of what is attached', async ({ page }) => {
+  test('draws the map as a graph and as a table of what is attached', async ({ page }) => {
     await stubMap(page, [82])
     await page.goto('/administration/processes/map')
 
     await expect(page.getByTestId('process-map-graph')).toBeVisible()
-    await expect(page.getByTestId('map-node-p1')).toContainText('Periodic KYC')
-    await expect(page.getByTestId('map-node-p1')).toContainText('4')
-    await expect(page.getByTestId('tree-model-m1')).toContainText('Payments model')
-    await expect(page.getByTestId('tree-workflow-w1')).toContainText('Review workflow')
-    await expect(page.getByTestId('tree-item-s1')).toContainText('Periodic KYC')
-    await expect(page.getByTestId('tree-item-s1')).toContainText('Off')
-    await expect(page.getByTestId('tree-item-s2')).toContainText('Nothing attached')
+    await expect(page.getByTestId('process-map-chart').locator('[data-node="p1"]')).toContainText(
+      'Periodic KYC',
+    )
+    await expect(page.getByTestId('map-zoom-in')).toBeVisible()
+    await expect(page.getByTestId('process-map-count')).toHaveText('1')
+
+    const row = page.getByTestId('process-map-row-0')
+
+    await expect(row).toContainText('Escalated')
+    await expect(row).toContainText('Review workflow')
+    await expect(row).toContainText('Periodic KYC')
+    await expect(row).toContainText('Off')
+    await expect(page.getByTestId('process-map-row-1')).toHaveCount(0)
   })
 
-  test('narrows the tree to the items with a process', async ({ page }) => {
+  test('shows the items with nothing attached only when asked for all of them', async ({
+    page,
+  }) => {
     await stubMap(page, [82])
     await page.goto('/administration/processes/map')
 
-    await expect(page.getByTestId('tree-item-s2')).toBeVisible()
-    await page.getByTestId('process-map-show-attached').check()
-    await expect(page.getByTestId('tree-item-s2')).toHaveCount(0)
-    await expect(page.getByTestId('tree-item-s1')).toBeVisible()
-    await page.getByTestId('process-map-show-all').check()
-    await expect(page.getByTestId('tree-item-s2')).toBeVisible()
+    await expect(page.getByTestId('process-map-row-0')).toContainText('Escalated')
+    await expect(page.getByTestId('process-map-row-1')).toHaveCount(0)
+    await page.getByTestId('process-map-show-all').click()
+    await expect(page.getByTestId('process-map-row-1')).toContainText('Closed')
+    await expect(page.getByTestId('process-map-row-1')).toContainText('Nothing attached')
+    await page.getByTestId('process-map-show-attached').click()
+    await expect(page.getByTestId('process-map-row-1')).toHaveCount(0)
+    await expect(page.getByTestId('process-map-row-0')).toContainText('Escalated')
   })
 
   test('says so when no process is attached to anything', async ({ page }) => {
@@ -886,7 +858,7 @@ test.describe('Process map page', () => {
 
   test('hides the map card from a hub reader without the permission', async ({ page }) => {
     await stub(page, [86])
-    await page.goto('/administration/hubs/processes')
+    await page.goto('/administration/processes')
 
     await expect(page.getByTestId('hub-open-status')).toBeVisible()
     await expect(page.getByTestId('hub-open-map')).toHaveCount(0)

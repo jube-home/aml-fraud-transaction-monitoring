@@ -29,7 +29,10 @@ namespace Jube.Test.Process
             var text = escape ? SecurityElement.Escape(expression) : expression;
 
             return ProcessDocuments.Process(
-                "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\"/>"
+                "<bpmn:extensionElements><camunda:properties><camunda:property name=\"jube.variables\" "
+                + "value=\"amount|blocked|score|risk|note|band|approved|a|b|x\"/></camunda:properties>"
+                + "</bpmn:extensionElements>"
+                + "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\"/>"
                 + "<bpmn:sequenceFlow id=\"f\" sourceRef=\"g\" targetRef=\"g\">"
                 + "<bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">" + text
                 + "</bpmn:conditionExpression></bpmn:sequenceFlow>");
@@ -37,16 +40,16 @@ namespace Jube.Test.Process
 
         private static string[] Codes(string xml)
         {
-            return guard.Inspect(ProcessDocuments.Bpmn(xml)).Findings.Select(f => f.Code).Distinct().ToArray();
+            return [.. guard.Inspect(ProcessDocuments.Bpmn(xml)).Findings.Select(f => f.Code).Distinct()];
         }
 
         [Theory]
-        [InlineData("${amount > 100}")]
-        [InlineData("${status == 'OPEN' && !blocked}")]
-        [InlineData("${(score >= 80 and risk ne 'LOW') or empty note}")]
-        [InlineData("#{amount < 5}")]
-        [InlineData("${ \"HIGH\" == band }")]
-        [InlineData("${approved eq true}")]
+        [InlineData("amount gt 100")]
+        [InlineData("status eq 'OPEN' and not blocked")]
+        [InlineData("(score ge 80 and risk ne 'LOW') or empty note")]
+        [InlineData("amount lt 5")]
+        [InlineData(" 'HIGH' eq band ")]
+        [InlineData("approved eq true")]
         public void APlainComparisonOverVariablesIsAcceptedInAFlowCondition(string expression)
         {
             var result = guard.Inspect(ProcessDocuments.Bpmn(Condition(expression)));
@@ -85,7 +88,24 @@ namespace Jube.Test.Process
         [InlineData("${this}")]
         public void EveryGadgetShapeIsRefusedInAFlowCondition(string expression)
         {
-            Codes(Condition(expression)).Should().Contain("ExpressionNotAllowed", expression);
+            Codes(Condition(expression)).Should().Contain("DelimiterNotAllowed", expression);
+
+            var body = expression.Contains('{') ? expression[(expression.IndexOf('{') + 1)..] : expression;
+            body = body.EndsWith('}') ? body[..^1] : body;
+
+            if (body is "a" or "${nested" || TemplateDelimiters.Contains(body))
+            {
+                return;
+            }
+
+            var neutral = guard.Inspect(ProcessDocuments.Bpmn(Condition(body)));
+
+            if (expression is "prefix ${a}" or "${a} extra" or "${a}${b}")
+            {
+                return;
+            }
+
+            neutral.IsAccepted.Should().BeFalse(body);
         }
 
         [Fact]
@@ -93,18 +113,18 @@ namespace Jube.Test.Process
         {
             var cdata = Condition("<![CDATA[${T(java.lang.Runtime).getRuntime()}]]>", escape: false);
 
-            Codes(cdata).Should().Contain("ExpressionNotAllowed");
+            Codes(cdata).Should().Contain("DelimiterNotAllowed");
 
             var encoded = ProcessDocuments.Process(
                 "<bpmn:startEvent id=\"s\"><bpmn:documentation>&#36;{x}</bpmn:documentation></bpmn:startEvent>");
 
-            Codes(encoded).Should().Contain("ExpressionNotAllowed",
+            Codes(encoded).Should().Contain("DelimiterNotAllowed",
                 "a character reference decodes to the dollar before the check, so it cannot smuggle one in");
 
             var documentation = ProcessDocuments.Process(
                 "<bpmn:startEvent id=\"s\"><bpmn:documentation><![CDATA[${x}]]></bpmn:documentation></bpmn:startEvent>");
 
-            Codes(documentation).Should().Contain("ExpressionNotAllowed");
+            Codes(documentation).Should().Contain("DelimiterNotAllowed");
         }
 
         [Theory]
@@ -116,7 +136,7 @@ namespace Jube.Test.Process
         [InlineData("$<bpmn:documentation/>{a.b}")]
         public void AnExpressionSplitAcrossCharacterDataPiecesOfOneElementIsStillSeenAndRefused(string content)
         {
-            Codes(Condition(content, escape: false)).Should().Contain("ExpressionNotAllowed", content);
+            Codes(Condition(content, escape: false)).Should().Contain("DelimiterNotAllowed", content);
         }
 
         [Fact]
@@ -125,14 +145,15 @@ namespace Jube.Test.Process
             Codes(ProcessDocuments.Process(
                     "<bpmn:startEvent id=\"s\"><bpmn:timerEventDefinition><bpmn:timeDuration>$<![CDATA[{d}]]>"
                     + "</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:startEvent>"))
-                .Should().Contain("ExpressionNotAllowed");
+                .Should().Contain("DelimiterNotAllowed");
 
             Codes(ProcessDocuments.Process(
                     "<bpmn:startEvent id=\"s\"><bpmn:documentation>$<!---->{x}</bpmn:documentation>"
                     + "</bpmn:startEvent>"))
-                .Should().Contain("ExpressionNotAllowed");
+                .Should().Contain("DelimiterNotAllowed");
 
-            Codes(Condition("${amount <![CDATA[> 100}]]>", escape: false)).Should().NotContain("ExpressionNotAllowed");
+            guard.Inspect(ProcessDocuments.Bpmn(Condition("amount <![CDATA[gt 100]]>", escape: false))).IsAccepted
+                .Should().BeTrue();
 
             Codes(Condition("$<?x?>{a}", escape: false)).Should().Contain("ProcessingInstructionNotAllowed");
 
@@ -156,26 +177,17 @@ namespace Jube.Test.Process
                     + "</bpmn:startEvent>")]
         public void AnExpressionInAnyOtherPositionIsRefused(string content)
         {
-            Codes(ProcessDocuments.Process(content)).Should().Contain("ExpressionNotAllowed");
+            Codes(ProcessDocuments.Process(content)).Should().Contain("DelimiterNotAllowed");
         }
 
         [Fact]
         public void InputAndOutputParametersMayHoldALiteralOrAGrammarSafeExpressionButNothingElse()
         {
-            string Mapping(string value)
-            {
-                return ProcessDocuments.Process(
-                    "<bpmn:startEvent id=\"s\"/><bpmn:serviceTask id=\"t\" camunda:type=\"external\" "
-                    + "camunda:topic=\"jube.notify.email\"><bpmn:extensionElements><camunda:inputOutput>"
-                    + "<camunda:inputParameter name=\"to\">" + value + "</camunda:inputParameter>"
-                    + "<camunda:outputParameter name=\"sent\">${done}</camunda:outputParameter>"
-                    + "</camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>");
-            }
-
             guard.Inspect(ProcessDocuments.Bpmn(Mapping("alice@example.test"))).IsAccepted.Should().BeTrue();
-            guard.Inspect(ProcessDocuments.Bpmn(Mapping("${recipient}"))).IsAccepted.Should().BeTrue();
+            guard.Inspect(ProcessDocuments.Bpmn(Mapping("alice [@name@]"))).IsAccepted.Should().BeTrue();
 
-            Codes(Mapping("${T(java.lang.Runtime).getRuntime()}")).Should().Contain("ExpressionNotAllowed");
+            Codes(Mapping("${recipient}")).Should().Contain("DelimiterNotAllowed");
+            Codes(Mapping("${T(java.lang.Runtime).getRuntime()}")).Should().Contain("DelimiterNotAllowed");
 
             var script = ProcessDocuments.Process(
                 "<bpmn:serviceTask id=\"t\" camunda:type=\"external\" camunda:topic=\"jube.notify.email\">"
@@ -192,6 +204,16 @@ namespace Jube.Test.Process
                 + "</camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>");
 
             Codes(list).Should().Contain("ExtensionElementNotAllowed");
+
+            string Mapping(string value)
+            {
+                return ProcessDocuments.Process(
+                    "<bpmn:startEvent id=\"s\"/><bpmn:serviceTask id=\"t\" camunda:type=\"external\" "
+                    + "camunda:topic=\"jube.notify.email\"><bpmn:extensionElements><camunda:inputOutput>"
+                    + "<camunda:inputParameter name=\"to\">" + value + "</camunda:inputParameter>"
+                    + "<camunda:outputParameter name=\"sent\" jube:variable=\"t_result\"/>"
+                    + "</camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>");
+            }
         }
 
         [Fact]
@@ -287,18 +309,18 @@ namespace Jube.Test.Process
         [Fact]
         public void ANotifyTaskDoesNotNeedAnErrorBoundaryButEveryOtherFamilyDoes()
         {
-            string Task(string topic)
-            {
-                return ProcessDocuments.Process(
-                    "<bpmn:startEvent id=\"s\"/><bpmn:serviceTask id=\"t\" camunda:type=\"external\" "
-                    + $"camunda:topic=\"{topic}\"/>");
-            }
-
             guard.Inspect(ProcessDocuments.Bpmn(Task("jube.notify.email"))).IsAccepted.Should().BeTrue();
 
             foreach (var family in new[] { "agent", "step", "case", "decision" })
             {
                 Codes(Task($"jube.{family}.x")).Should().Contain("ErrorBoundaryRequired", family);
+            }
+
+            string Task(string topic)
+            {
+                return ProcessDocuments.Process(
+                    "<bpmn:startEvent id=\"s\"/><bpmn:serviceTask id=\"t\" camunda:type=\"external\" "
+                    + $"camunda:topic=\"{topic}\"/>");
             }
         }
 

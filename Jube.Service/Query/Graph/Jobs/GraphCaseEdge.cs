@@ -15,8 +15,6 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Seeding;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
@@ -42,17 +40,14 @@ namespace Jube.Service.Query.Graph.Jobs
                 var existing = await new GraphRegistryEdgeRepository(dbContext, tenant)
                     .GetFirstByGraphRegistryIdKindIdOrderByIdAsync(registry.Id, KindId, token).ConfigureAwait(false);
 
-                if (existing == null)
+                existing ??= await repository.InsertAsync(new GraphRegistryEdge
                 {
-                    existing = await repository.InsertAsync(new GraphRegistryEdge
-                    {
-                        Guid = SeedGuid.For(nameof(GraphRegistryEdge), $"{registry.Guid}/{Name}"),
-                        GraphRegistryId = registry.Id, Name = Name, KindId = KindId, FromKey = FromKey, ToKey = NodeKey,
-                        FromNodeKey = null, ToNodeKey = null, IconName = "briefcase", ToNodeIcon = "briefcase",
-                        HalfLifeDays = HalfLifeDays, KindPrior = 1, MinimumAmount = 0,
-                        Hard = 0, Restricted = 0, Active = 1, Locked = 1, Deleted = 0
-                    }, token).ConfigureAwait(false);
-                }
+                    Guid = SeedGuid.For(nameof(GraphRegistryEdge), $"{registry.Guid}/{Name}"),
+                    GraphRegistryId = registry.Id, Name = Name, KindId = KindId, FromKey = FromKey, ToKey = NodeKey,
+                    FromNodeKey = null, ToNodeKey = null, IconName = "briefcase", ToNodeIcon = "briefcase",
+                    HalfLifeDays = HalfLifeDays, HalfLifeInterval = "d", HalfLifeValue = HalfLifeDays, KindPrior = 1, MinimumAmount = 0,
+                    Hard = 0, Restricted = 0, Active = 1, Locked = 1, Deleted = 0
+                }, token).ConfigureAwait(false);
 
                 if (existing.Active == 1)
                 {

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Helpers;
+using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Repository.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -28,6 +29,9 @@ namespace Jube.Data.Repository
 {
     public class EntityAnalysisModelReprocessingRuleInstanceRepository
     {
+        private const int MaxRunsPerRule = 200;
+        private const long ModelLockKey = 0x52504D4900000000L;
+        private const long RuleLockKey = 0x5250524900000000L;
         private readonly DbContext dbContext;
         private readonly int? tenantRegistryId;
         private readonly string userName;
@@ -66,7 +70,9 @@ namespace Jube.Data.Repository
                     w.EntityAnalysisModelReprocessingRule.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                     && w.EntityAnalysisModelReprocessingRuleId == entityAnalysisModelsReprocessingRuleId &&
                     (w.Deleted == 0 || w.Deleted == null))
-                .OrderByDescending(o => o.Id).ToListAsync(token);
+                .OrderByDescending(o => o.Id)
+                .Take(MaxRunsPerRule)
+                .ToListAsync(token);
         }
 
         public Task<EntityAnalysisModelReprocessingRuleInstance> GetByIdAsync(int id, CancellationToken token = default)
@@ -100,6 +106,17 @@ namespace Jube.Data.Repository
             model.CompletedDate = null;
             model.ReferenceDate = null;
             model.UpdatedDate = null;
+            model.WindowFromDate = null;
+            model.WindowToDate = null;
+            model.SnapshotDate = null;
+            model.RuleScriptTypeId = null;
+            model.RuleScript = null;
+            model.ReprocessingSample = null;
+            model.RewrittenCount = null;
+            model.UnchangedCount = null;
+            model.NoGatewayMatchCount = null;
+            model.PartialHistoryCount = null;
+            model.FailureCategoryId = null;
         }
 
         public async Task<EntityAnalysisModelReprocessingRuleInstance> InsertByExistingUpdateUncompletedAsync(
@@ -110,15 +127,24 @@ namespace Jube.Data.Repository
 
             try
             {
+                var entityAnalysisModelId = await dbContext.EntityAnalysisModelReprocessingRule
+                    .Where(w => w.Id == model.EntityAnalysisModelReprocessingRuleId
+                                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                && (w.Deleted == 0 || w.Deleted == null))
+                    .Select(s => s.EntityAnalysisModelId)
+                    .FirstOrDefaultAsync(token);
+
+                await dbContext.ExecuteAsync("SELECT pg_advisory_xact_lock(@key)", token,
+                    new DataParameter("key", ModelLockKey + entityAnalysisModelId.GetValueOrDefault()));
+
                 await dbContext.ExecuteAsync("SELECT pg_advisory_xact_lock(@key)", token, new DataParameter("key",
-                    0x5250524900000000L + model.EntityAnalysisModelReprocessingRuleId.GetValueOrDefault()));
+                    RuleLockKey + model.EntityAnalysisModelReprocessingRuleId.GetValueOrDefault()));
 
                 var existing = await dbContext.EntityAnalysisModelReprocessingRuleInstance
                     .FirstOrDefaultAsync(w =>
                             w.EntityAnalysisModelReprocessingRule.EntityAnalysisModel.TenantRegistryId ==
                             tenantRegistryId
-                            && w.EntityAnalysisModelReprocessingRuleId
-                            == model.EntityAnalysisModelReprocessingRuleId
+                            && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId == entityAnalysisModelId
                             && (w.Deleted == 0 || w.Deleted == null)
                             && w.StatusId != 4
                             && w.StatusId != 5
@@ -126,7 +152,8 @@ namespace Jube.Data.Repository
 
                 if (existing != null)
                 {
-                    throw new KeyNotFoundException();
+                    throw new ReprocessingRunActiveException(
+                        existing.EntityAnalysisModelReprocessingRuleId.GetValueOrDefault());
                 }
 
                 model.CreatedUser = userName;
@@ -145,16 +172,19 @@ namespace Jube.Data.Repository
             }
         }
 
-        public async Task UpdateCountsAsync
-        (int id, int sampledCount, int matchedCount, int processedCount, int errorCount, DateTime referenceDate,
+        public async Task UpdateCountsAsync(int id, ReprocessingRunCounts counts, DateTime referenceDate,
             CancellationToken token = default)
         {
             var updated = await dbContext.EntityAnalysisModelReprocessingRuleInstance
                 .Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null))
-                .Set(s => s.SampledCount, sampledCount)
-                .Set(s => s.MatchedCount, matchedCount)
-                .Set(s => s.ProcessedCount, processedCount)
-                .Set(s => s.ErrorCount, errorCount)
+                .Set(s => s.SampledCount, counts.Sampled)
+                .Set(s => s.MatchedCount, counts.Matched)
+                .Set(s => s.ProcessedCount, counts.Processed)
+                .Set(s => s.ErrorCount, counts.Errors)
+                .Set(s => s.RewrittenCount, counts.Rewritten)
+                .Set(s => s.UnchangedCount, counts.Unchanged)
+                .Set(s => s.NoGatewayMatchCount, counts.NoGatewayMatch)
+                .Set(s => s.PartialHistoryCount, counts.PartialHistory)
                 .Set(s => s.ReferenceDate, referenceDate)
                 .Set(s => s.UpdatedDate, DateTime.UtcNow)
                 .Set(s => s.StatusId, (byte)3)
@@ -166,46 +196,19 @@ namespace Jube.Data.Repository
             }
         }
 
-        public async Task<EntityAnalysisModelReprocessingRuleInstance> UpdateAsync(
-            EntityAnalysisModelReprocessingRuleInstance model, CancellationToken token = default)
+        public Task UpdateRunRecordAsync(int id, ReprocessingRunRecord record, CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelReprocessingRuleInstance
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModel
-                                              .TenantRegistryId == tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null), token).ConfigureAwait(false);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-            model.Id = existing.Id;
-            model.StatusId = existing.StatusId is >= 1 and <= 3 ? 0 : existing.StatusId;
-            model.AvailableCount = existing.AvailableCount;
-            model.SampledCount = existing.SampledCount;
-            model.MatchedCount = existing.MatchedCount;
-            model.ProcessedCount = existing.ProcessedCount;
-            model.ErrorCount = existing.ErrorCount;
-            model.StartedDate = existing.StartedDate;
-            model.CompletedDate = existing.CompletedDate;
-            model.ReferenceDate = existing.ReferenceDate;
-            model.UpdatedDate = existing.UpdatedDate;
-
-            var id = await dbContext
-                .InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
-
-            await DeleteAsync(existing.Id, token).ConfigureAwait(false);
-
-            model.Id = id;
-
-            return model;
+            return dbContext.EntityAnalysisModelReprocessingRuleInstance
+                .Where(d =>
+                    d.Id == id && (d.Deleted == 0 || d.Deleted == null))
+                .Set(s => s.WindowFromDate, record.WindowFromDate)
+                .Set(s => s.WindowToDate, record.WindowToDate)
+                .Set(s => s.SnapshotDate, record.SnapshotDate)
+                .Set(s => s.RuleScriptTypeId, record.RuleScriptTypeId)
+                .Set(s => s.RuleScript, record.RuleScript)
+                .Set(s => s.ReprocessingSample, record.ReprocessingSample)
+                .Set(s => s.UpdatedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
         }
 
         public Task UpdateReferenceDateCountAsync(int id, long availableCount, DateTime referenceDate,
@@ -242,13 +245,14 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public Task UpdateFailedAsync(int id, CancellationToken token = default)
+        public Task UpdateFailedAsync(int id, byte failureCategoryId, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelReprocessingRuleInstance
                 .Where(d =>
                     d.Id == id && (d.Deleted == 0 || d.Deleted == null))
                 .Set(s => s.CompletedDate, DateTime.UtcNow)
                 .Set(s => s.StatusId, (byte)5)
+                .Set(s => s.FailureCategoryId, failureCategoryId)
                 .UpdateAsync(token);
         }
 

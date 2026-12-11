@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی توثیق نہیں ہوئی۔</value>
+  </data>
+<data name="PermissionDenied" xml:space="preserve">
+    <value>صرف لینڈلارڈ (landlord) ماڈل کی جانچ اور بینچ مارک چلا سکتا ہے۔</value>
+  </data>
+<data name="InstanceNotFound" xml:space="preserve">
+    <value>رن نہیں ملا۔</value>
+  </data>
+<data name="ProfileNotFound" xml:space="preserve">
+    <value>ماڈل پروفائل نہیں ملا۔</value>
+  </data>
+<data name="ProfileInactive" xml:space="preserve">
+    <value>ماڈل پروفائل فعال نہیں ہے۔</value>
+  </data>
+<data name="InstanceStillActive" xml:space="preserve">
+    <value>رن انتظار میں ہے یا چل رہا ہے، اس لیے اسے ہٹایا نہیں جا سکتا۔ پہلے اسے روکیں۔</value>
+  </data>
+<data name="QueueFull" xml:space="preserve">
+    <value>بہت سے رن پہلے ہی انتظار میں ہیں۔ کسی ایک کے مکمل ہونے کا انتظار کریں۔</value>
+  </data>
+<data name="EgressNotConfirmed" xml:space="preserve">
+    <value>تصدیق کریں کہ رن کے پرامپٹ پروفائل کے اینڈ پوائنٹ پر بھیجے جاتے ہیں۔</value>
+  </data>
+<data name="KindInvalid" xml:space="preserve">
+    <value>قسم 1، یعنی مطابقت کی جانچ، یا 2، یعنی بینچ مارک، ہونی چاہیے۔</value>
+  </data>
+<data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>تکرار 1 سے {0} کے درمیان ہونی چاہیے۔</value>
+  </data>
+<data name="AreaUnknown" xml:space="preserve">
+    <value>صلاحیت کے شعبوں میں سے ایک نامعلوم ہے۔</value>
+  </data>
+<data name="AskUnknown" xml:space="preserve">
+    <value>درخواست کی شناختوں میں سے ایک کارپس میں نہیں ہے۔</value>
+  </data>
+<data name="CompatibilityRequired" xml:space="preserve">
+    <value>پہلے اس پروفائل کی مطابقت کی جانچ چلائیں۔ بینچ مارک کے لیے مکمل جانچ درکار ہے۔</value>
+  </data>
+<data name="CompatibilityBlocked" xml:space="preserve">
+    <value>اس پروفائل کی تازہ ترین مطابقت کی جانچ ایک رکاوٹی پروب پر ناکام ہوئی۔ اسے ٹھیک کریں اور بینچ مارک سے پہلے جانچ دوبارہ چلائیں۔</value>
+  </data>
+<data name="TooManyToCompare" xml:space="preserve">
+    <value>ایک وقت میں زیادہ سے زیادہ 20 رن کا موازنہ کیا جا سکتا ہے۔</value>
+  </data>
+<data name="NothingToCompare" xml:space="preserve">
+    <value>موازنے کے لیے کم از کم ایک رن منتخب کریں۔</value>
+  </data>
+<data name="StopCauseCompleted" xml:space="preserve">
+    <value>رن مکمل ہو گیا۔</value>
+  </data>
+<data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>رن اپنی ٹوکن حد تک پہنچ گیا اور جزوی نتیجے کے ساتھ رک گیا۔</value>
+  </data>
+<data name="StopCauseCancelled" xml:space="preserve">
+    <value>رن روک دیا گیا۔</value>
+  </data>
+<data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>اینڈ پوائنٹ لگاتار بہت بار ناکام ہوا۔</value>
+  </data>
+<data name="StopCauseStale" xml:space="preserve">
+    <value>اسے چلانے والا نوڈ مکمل ہونے سے پہلے رک گیا۔</value>
+  </data>
+<data name="StopCauseShutdown" xml:space="preserve">
+    <value>اسے چلانے والا نوڈ بند کر دیا گیا۔</value>
+  </data>
+<data name="StopCauseFailed" xml:space="preserve">
+    <value>رن مکمل نہیں ہو سکا۔</value>
+  </data>
+<data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>اینڈ پوائنٹ نے لگاتار کئی بار درست جواب نہیں دیا۔</value>
+  </data>
+<data name="ErrorUnauthorised" xml:space="preserve">
+    <value>اینڈ پوائنٹ نے کلید مسترد کر دی۔</value>
+  </data>
+<data name="ErrorHostBlocked" xml:space="preserve">
+    <value>اینڈ پوائنٹ کا پتہ مجاز نہیں ہے۔</value>
+  </data>
+<data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>اینڈ پوائنٹ ایک غیر مجاز پتے پر حل ہوتا ہے۔</value>
+  </data>
+<data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>اینڈ پوائنٹ کا ہوسٹ نام حل نہیں ہو سکا۔</value>
+  </data>
+<data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>اینڈ پوائنٹ نے ری ڈائریکٹ کے ساتھ جواب دیا، جس کی پیروی نہیں کی جاتی۔</value>
+  </data>
+<data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>محفوظ کلید پڑھی نہیں جا سکی۔ کلید دوبارہ سیٹ کریں۔</value>
+  </data>
+<data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>ڈیمو ڈیٹا نصب نہیں ہے، اس لیے ناپنے کے لیے کچھ نہیں ہے۔</value>
+  </data>
+<data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>رن ڈیمو ٹیننٹ کے کسی صارف کی طرف سے شروع ہونا چاہیے۔</value>
+  </data>
+<data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>رن کے انتظار کے دوران ماڈل پروفائل حذف کر دیا گیا۔</value>
+  </data>
+<data name="ErrorStale" xml:space="preserve">
+    <value>اسے چلانے والا نوڈ مکمل ہونے سے پہلے رک گیا۔</value>
+  </data>
+<data name="ErrorUnexpected" xml:space="preserve">
+    <value>رن مکمل نہیں ہو سکا۔</value>
+  </data>
+<data name="AskErrorNone" xml:space="preserve">
+    <value>کوئی خرابی نہیں۔</value>
+  </data>
+<data name="AskErrorRateLimited" xml:space="preserve">
+    <value>اینڈ پوائنٹ نے درخواست کی شرح محدود کر دی۔</value>
+  </data>
+<data name="AskErrorTimeout" xml:space="preserve">
+    <value>درخواست کی مدت ختم ہو گئی۔</value>
+  </data>
+<data name="AskErrorTransport" xml:space="preserve">
+    <value>اینڈ پوائنٹ سے کنکشن ناکام ہوا۔</value>
+  </data>
+<data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>اینڈ پوائنٹ نے درخواست مسترد کر دی۔</value>
+  </data>
+<data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>رن اپنی ٹوکن حد تک پہنچ گیا۔</value>
+  </data>
+<data name="AskErrorCancelled" xml:space="preserve">
+    <value>درخواست کے دوران رن روک دیا گیا۔</value>
+  </data>
+<data name="FailureStopReason" xml:space="preserve">
+    <value>ٹرن ایسی وجہ سے رکا جسے درخواست قبول نہیں کرتی۔</value>
+  </data>
+<data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>متوقع ٹول نہیں بلایا گیا۔</value>
+  </data>
+<data name="FailureToolCallBudget" xml:space="preserve">
+    <value>درخواست کی اجازت سے زیادہ ٹول کالز کی گئیں۔</value>
+  </data>
+<data name="FailureDelegationBudget" xml:space="preserve">
+    <value>درخواست کی اجازت سے زیادہ تفویضات کی گئیں۔</value>
+  </data>
+<data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>درخواست کی اجازت سے زیادہ دستاویزات کی تلاشیں کی گئیں۔</value>
+  </data>
+<data name="FailureModelCallBudget" xml:space="preserve">
+    <value>درخواست کی اجازت سے زیادہ ماڈل کالز کی گئیں۔</value>
+  </data>
+<data name="FailureEffortTarget" xml:space="preserve">
+    <value>ٹرن کی کوشش وہ متناسب کوشش نہیں تھی جسے درخواست نشانہ بناتی ہے۔</value>
+  </data>
+<data name="FailureNoRootRun" xml:space="preserve">
+    <value>ٹرن نے کوئی رن درج نہیں کیا۔</value>
+  </data>
+</root>

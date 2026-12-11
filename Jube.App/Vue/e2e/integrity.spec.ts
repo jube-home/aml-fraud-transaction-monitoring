@@ -287,6 +287,10 @@ async function open(page: Page) {
   await expect(page.getByTestId('integrity-summary')).toBeVisible()
 }
 
+async function reveal(page: Page, section: string) {
+  await page.getByTestId(`integrity-section-${section}`).scrollIntoViewIfNeeded()
+}
+
 test.describe('Integrity', () => {
   test.use({ viewport: { width: 1500, height: 1300 } })
 
@@ -311,23 +315,23 @@ test.describe('Integrity', () => {
     await expect(page.getByText('Add a description.')).toBeVisible()
   })
 
-  test('leads with a verdict and starts with the findings and the engine open, the rest closed', async ({
+  test('leads with a verdict and shows every section, approvals not among them', async ({
     page,
   }) => {
     await stub(page)
     await open(page)
 
     await expect(page.getByTestId('integrity-verdict')).toHaveText('Not sound')
+
+    for (const section of ['status', 'findings', 'engine', 'dependencies']) {
+      await expect(page.getByTestId(`integrity-section-${section}`)).toBeVisible()
+    }
+
+    await expect(page.getByTestId('canvas-index')).toHaveCount(0)
+    await expect(page.getByTestId('canvas-pending')).toHaveCount(0)
     await expect(page.getByTestId('integrity-findings')).toBeVisible()
-    await expect(page.getByTestId('canvas-index').getByRole('button')).toHaveText([
-      'What is wrong',
-      'Is the engine running it',
-      'What it depends on',
-      'Where used',
-      'What is waiting for approval',
-    ])
-    await expect(page.getByTestId('integrity-tab-findings')).toHaveCount(0)
-    await expect(page.getByTestId('dependency-diagram')).toHaveCount(0)
+    await reveal(page, 'dependencies')
+    await expect(page.getByTestId('dependency-diagram')).toBeVisible()
   })
 
   test('the verdict is sound, or sound with warnings, when there are no errors', async ({
@@ -349,23 +353,13 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('integrity-verdict')).toHaveText('Sound')
   })
 
-  test('opening a closed section from the index records it in the address', async ({ page }) => {
-    await stub(page)
-    await open(page)
-
-    await page.getByTestId('canvas-index-pending').click()
-
-    await expect(page).toHaveURL(/section=pending/)
-    await expect(page.getByTestId('canvas-pending')).toBeVisible()
-  })
-
   test('the engine section shows each instance and what it has loaded, and schedules a synchronisation', async ({
     page,
   }) => {
     const seen = await stub(page)
 
     await open(page)
-    await page.getByTestId('canvas-index-engine').click()
+    await reveal(page, 'engine')
 
     await expect(page.locator('[aria-label="Engine instances"] .tabulator-row')).toHaveCount(1)
     await expect(
@@ -410,7 +404,7 @@ test.describe('Integrity', () => {
   }) => {
     await stub(page, { permissions: [60] })
     await open(page)
-    await page.getByTestId('canvas-index-engine').click()
+    await reveal(page, 'engine')
 
     await expect(page.getByTestId('model-synchronisation')).toContainText('node-a')
     await expect(page.getByTestId('sync-now')).toHaveCount(0)
@@ -420,7 +414,7 @@ test.describe('Integrity', () => {
   test('a schedule too far ahead is explained rather than failing silently', async ({ page }) => {
     await stub(page, { syncStatus: 400 })
     await open(page)
-    await page.getByTestId('canvas-index-engine').click()
+    await reveal(page, 'engine')
     await page.getByTestId('sync-now').click()
 
     await expect(page.getByTestId('sync-problems')).toContainText('too far in the future')
@@ -431,7 +425,7 @@ test.describe('Integrity', () => {
   }) => {
     await stub(page)
     await open(page)
-    await page.getByTestId('canvas-index-dependencies').click()
+    await reveal(page, 'dependencies')
 
     const chart = page.getByTestId('dependency-diagram').getByTestId('jube-chart')
 
@@ -474,7 +468,7 @@ test.describe('Integrity', () => {
       })
     })
     await open(page)
-    await page.getByTestId('canvas-index-dependencies').click()
+    await reveal(page, 'dependencies')
 
     const kinds = page.getByTestId('dependency-kinds')
 
@@ -519,7 +513,7 @@ test.describe('Integrity', () => {
   test('choosing show on the entity list selects it on the diagram', async ({ page }) => {
     await stub(page)
     await open(page)
-    await page.getByTestId('canvas-index-dependencies').click()
+    await reveal(page, 'dependencies')
 
     await page
       .locator('[aria-label="Entities in the model"] .tabulator-row', { hasText: 'High value' })
@@ -529,82 +523,17 @@ test.describe('Integrity', () => {
     await expect(page.getByTestId('dependency-selected')).toContainText('ActivationRule:5')
   })
 
-  test('pending approvals group by kind, approve and reject with the real reasons, and approve list values', async ({
-    page,
-  }) => {
-    const seen = await stub(page)
-
-    await open(page)
-    await page.getByTestId('canvas-index-pending').click()
-
-    await expect(
-      page.locator('[aria-label="Pending approvals by kind"] .tabulator-row'),
-    ).toHaveCount(2)
-
-    await page
-      .locator('[aria-label="Pending approvals by kind"] .tabulator-row', {
-        hasText: 'Activation rule',
-      })
-      .getByTestId('grid-expand')
-      .click()
-
-    const row = page.locator('[aria-label="Entities awaiting approval"] .tabulator-row', {
-      hasText: 'High value',
-    })
-
-    await row.getByTestId('grid-action-approve').click()
-    await expect.poll(() => seen.posts.length).toBe(1)
-    expect(seen.posts[0]).toEqual({
-      path: '/Approve',
-      body: { kind: 16, entityId: 5, version: 3, note: null },
-    })
-
-    await row.getByTestId('grid-action-reject').click()
-    await expect(page.getByTestId('pending-problems')).toContainText(
-      'The maker cannot reject their own change.',
-    )
-
-    await page
-      .locator('[aria-label="Pending approvals by kind"] .tabulator-row', { hasText: 'List' })
-      .getByTestId('grid-expand')
-      .click()
-    await page
-      .locator('[aria-label="Entities awaiting approval"] .tabulator-row', {
-        hasText: 'Watch list',
-      })
-      .getByTestId('grid-action-values')
-      .click()
-
-    await expect(page.getByTestId('pending-note')).toContainText('Approved 1 value(s).')
-    await expect(page.getByTestId('pending-problems')).toContainText(
-      'One value was already approved.',
-    )
-    expect(seen.posts.at(-1)).toEqual({ path: '/ApproveValues', body: { kind: 2, entityId: 10 } })
-  })
-
-  test('a user who may not see pending approvals is told so', async ({ page }) => {
-    await stub(page, { pendingStatus: 403 })
-    await open(page)
-    await page.getByTestId('canvas-index-pending').click()
-
-    await expect(page.getByTestId('pending-error')).toContainText(
-      'do not have permission to view pending approvals',
-    )
-  })
-
-  test('has no accessibility violations with every section opened from the index', async ({
-    page,
-  }) => {
+  test('has no accessibility violations with every section open', async ({ page }) => {
     await stub(page)
     await open(page)
 
-    for (const tab of ['findings', 'engine', 'dependencies', 'pending']) {
-      await page.getByTestId(`canvas-index-${tab}`).click()
+    for (const section of ['findings', 'engine', 'dependencies']) {
+      await reveal(page, section)
       await settleAnimations(page)
 
       const results = await new AxeBuilder({ page }).analyze()
 
-      expect(results.violations, tab).toEqual([])
+      expect(results.violations, section).toEqual([])
     }
   })
 

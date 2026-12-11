@@ -63,7 +63,7 @@ namespace Jube.Test.Service.Query.Graph
         {
             const string name = "GraphEdgeEvent_209901";
             await using var dbContext = fx.GetDbContext();
-            await dbContext.ExecuteAsync($"drop table if exists public.\"{name}\"");
+            await dbContext.ExecuteAsync($"drop table if exists \"{name}\"");
             var previous = CultureInfo.CurrentCulture;
 
             try
@@ -83,7 +83,7 @@ namespace Jube.Test.Service.Query.Graph
             finally
             {
                 CultureInfo.CurrentCulture = previous;
-                await dbContext.ExecuteAsync($"drop table if exists public.\"{name}\"");
+                await dbContext.ExecuteAsync($"drop table if exists \"{name}\"");
             }
         }
 
@@ -102,9 +102,9 @@ namespace Jube.Test.Service.Query.Graph
 
             try
             {
-                await dbContext.ExecuteAsync($"drop table if exists public.\"{blocked}\"");
+                await dbContext.ExecuteAsync($"drop table if exists \"{blocked}\"");
                 await dbContext.ExecuteAsync(
-                    "insert into public.\"GraphEdgeEvent\" (\"TenantRegistryId\", \"GraphEdgeId\", \"ArchiveId\", " +
+                    "insert into \"GraphEdgeEvent\" (\"TenantRegistryId\", \"GraphEdgeId\", \"ArchiveId\", " +
                     "\"EntityAnalysisModelInstanceEntryGuid\", \"Retracted\", \"OccurredDate\") " +
                     $"values (0, 0, 0, '{entry}', 0, '{month:yyyy-MM-dd} 12:00:00')");
 
@@ -124,7 +124,7 @@ namespace Jube.Test.Service.Query.Graph
             finally
             {
                 await dbContext.ExecuteAsync(
-                    $"delete from public.\"GraphEdgeEvent\" where \"EntityAnalysisModelInstanceEntryGuid\" = '{entry}'");
+                    $"delete from \"GraphEdgeEvent\" where \"EntityAnalysisModelInstanceEntryGuid\" = '{entry}'");
                 await job.RunOnceAsync();
             }
         }
@@ -164,13 +164,13 @@ namespace Jube.Test.Service.Query.Graph
             var seed = new GraphJobsSeed(fx);
             var log = new TestLog();
             await using var dbContext = fx.GetDbContext();
-            Jube.Data.Poco.GraphRegistry? other = null;
+            Data.Poco.GraphRegistry? other = null;
 
             try
             {
                 await seed.SetupAsync(dbContext);
                 other = await new Jube.Data.Repository.GraphRegistryRepository(dbContext, fx.Seed.UserTenantB)
-                    .InsertAsync(new Jube.Data.Poco.GraphRegistry
+                    .InsertAsync(new Data.Poco.GraphRegistry
                     {
                         Name = $"{DatabaseFixture.Prefix}GraphRegistryOther{Guid.NewGuid():N}"[..40], Active = 1,
                         Locked = 0, Deleted = 0, ContextKindId = 1, DefaultHops = 2, DefaultWindowDays = 30,
@@ -211,18 +211,18 @@ namespace Jube.Test.Service.Query.Graph
             Guid definition)
         {
             var now = DateTime.UtcNow;
-            var from = await dbContext.InsertWithInt64IdentityAsync(new Jube.Data.Poco.GraphNode
+            var from = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphNode
             {
                 TenantRegistryId = tenant, Key = seed.AccountKey, Value = "From" + tenant, FirstSeen = now,
                 LastSeen = now
             });
-            var to = await dbContext.InsertWithInt64IdentityAsync(new Jube.Data.Poco.GraphNode
+            var to = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphNode
             {
                 TenantRegistryId = tenant, Key = seed.BeneficiaryKey, Value = "To" + tenant, FirstSeen = now,
                 LastSeen = now
             });
 
-            await dbContext.InsertAsync(new Jube.Data.Poco.GraphEdge
+            await dbContext.InsertAsync(new Data.Poco.GraphEdge
             {
                 TenantRegistryId = tenant, GraphRegistryEdgeGuid = definition, KindId = 1, FromNodeId = from,
                 ToNodeId = to, Count = 1, AmountSum = 1, FirstSeen = now, LastSeen = now, DecayedCount = 1,
@@ -252,7 +252,7 @@ namespace Jube.Test.Service.Query.Graph
                     .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
 
                 var inDefault = await dbContext.QueryToListAsync<long>(
-                    "select count(*) from public.\"GraphEdgeEventDefault\" where \"EntityAnalysisModelInstanceEntryGuid\" = '"
+                    "select count(*) from \"GraphEdgeEventDefault\" where \"EntityAnalysisModelInstanceEntryGuid\" = '"
                     + old + "'");
                 inDefault.Single().Should().BeGreaterThan(0, "a twelve year old date is before every monthly partition");
 

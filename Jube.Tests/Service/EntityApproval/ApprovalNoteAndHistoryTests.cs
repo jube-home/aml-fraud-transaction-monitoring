@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
@@ -113,7 +114,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, 1);
+            EntityApprovalService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new Jube.Service.Reactivity.NullServiceChangeBus());
 
         [Fact]
         public async Task AnApprovalNoteIsRecordedAndShownInTheHistoryAsync()

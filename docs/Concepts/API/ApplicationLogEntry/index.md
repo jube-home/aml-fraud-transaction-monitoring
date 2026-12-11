@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Application Log Entry
-nav_order: 6
-parent: API
+nav_order: 2
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

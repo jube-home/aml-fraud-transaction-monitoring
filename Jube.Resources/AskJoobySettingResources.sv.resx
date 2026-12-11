@@ -37,64 +37,64 @@
         </value>
     </resheader>
         <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
-        <value>Tillåten tid för en tur</value>
+        <value>Tillåten tid för en körning</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
-        <value>Längsta tid för ett meddelande, inklusive specialister. Vid 70 procent styrs turen mot avslut, vid gränsen stannar den och svarar utifrån det som samlats.</value>
+        <value>Längsta tid för ett meddelande, inklusive specialister. Vid 70 procent styrs körningen mot avslut, vid gränsen stannar den och svarar utifrån det som samlats.</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
         <value>Tillåten tystnad från huvudagenten</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
-        <value>Hur länge huvudagenten får vara utan utdata innan turen stoppas som hängd.</value>
+        <value>Hur länge huvudagenten får vara utan utdata innan körningen stoppas som hängd.</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
-        <value>Tillåtna modellanrop per tur</value>
+        <value>Tillåtna modellanrop per körning</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
-        <value>Totalt antal anrop till språkmodellen i en tur. Bästa måttet på en tur som går i cirklar. Vanligtvis 5 till 30.</value>
+        <value>Totalt antal anrop till språkmodellen i en körning. Bästa måttet på en körning som går i cirklar. Vanligtvis 5 till 30.</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
-        <value>Tillåtna verktygsanrop per tur</value>
+        <value>Tillåtna verktygsanrop per körning</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
-        <value>Totalt antal verktygsanrop under hela turen. Att närma sig gränsen betyder nästan alltid sökning utan konvergens.</value>
+        <value>Totalt antal verktygsanrop under hela körningen. Att närma sig gränsen betyder nästan alltid sökning utan konvergens.</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
-        <value>Specialister som får skickas ut per tur</value>
+        <value>Specialister som får skickas ut per körning</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
-        <value>Hur många specialister turen får starta. Var och en är ett eget samtal med modellen. De flesta frågor behöver 0 till 3.</value>
+        <value>Hur många specialister körningen får starta. Var och en är ett eget samtal med modellen. De flesta frågor behöver 0 till 3.</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
         <value>Tid för ett stopp att runda av med ett svar</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
-        <value>När en tur stoppas, av användaren som trycker på Stoppa eller av en administratör, får Jooby så här lång tid på sig att skriva ett kort svar utifrån det som hittills samlats in. Om modellen inte svarar i tid byggs en sammanfattning från loggen utan modellen, så ett stopp avslutas alltid snabbt. Ett andra stopp tvingar fram det direkt.</value>
+        <value>När en körning stoppas, av användaren som trycker på Stoppa eller av en administratör, får Jooby så här lång tid på sig att skriva ett kort svar utifrån det som hittills samlats in. Om modellen inte svarar i tid byggs en sammanfattning från loggen utan modellen, så ett stopp avslutas alltid snabbt. Ett andra stopp tvingar fram det direkt.</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
-        <value>Hur ofta en pågående tur letar efter stopp eller vägledning</value>
+        <value>Hur ofta en pågående körning letar efter stopp eller vägledning</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
-        <value>Hur ofta, i sekunder, servern som kör en tur letar efter ett stopp eller vägledning som skickats från en annan server. Där tjänstebussen för ändringar finns sker kontrollen också direkt när ett stopp skickas, så detta är reservvägen. Lägre värden reagerar snabbare och kostar en liten fråga per aktiv tur och intervall.</value>
+        <value>Hur ofta, i sekunder, servern som kör en körning letar efter ett stopp eller vägledning som skickats från en annan server. Där tjänstebussen för ändringar finns sker kontrollen också direkt när ett stopp skickas, så detta är reservvägen. Lägre värden reagerar snabbare och kostar en liten fråga per aktiv körning och intervall.</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
-        <value>Tillåtna återlämningar per tur</value>
+        <value>Tillåtna återlämningar per körning</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
         <value>Hur många gånger specialister får lämna tillbaka frågan för att den inte är deras. Upprepade återlämningar betyder att routing och fråga inte stämmer.</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
-        <value>Punkt där en tur styrs mot avslut</value>
+        <value>Punkt där en körning styrs mot avslut</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
-        <value>Hur stor andel av en turgräns som gör att Jooby en gång ombeds sluta samla och svara. Lägre värden styr tidigare.</value>
+        <value>Hur stor andel av en körningsgräns som gör att Jooby en gång ombeds sluta samla och svara. Lägre värden styr tidigare.</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
         <value>Tolererade identiska anrop</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
-        <value>Hur många gånger samma verktyg får anropas med samma argument innan turen anses loopa och styrs mot svar.</value>
+        <value>Hur många gånger samma verktyg får anropas med samma argument innan körningen anses loopa och styrs mot svar.</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
         <value>Djup av specialister som anropar specialister</value>
@@ -106,7 +106,7 @@
         <value>Resonemangsiterationer för huvudagenten</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
-        <value>Flest modell- och verktygsiterationer huvudagenten får köra per begäran. Andra försvarslinjen bakom turgränserna.</value>
+        <value>Flest modell- och verktygsiterationer huvudagenten får köra per begäran. Andra försvarslinjen bakom körningsgränserna.</value>
     </data>
     <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
         <value>Resonemangsiterationer för en specialist</value>
@@ -127,16 +127,16 @@
         <value>Hur länge en specialist får vara utan utdata innan den stoppas och huvudagenten underrättas. Mycket längre eftersom analyser tar tid.</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
-        <value>Tillåtna tokens per tur</value>
+        <value>Tillåtna tokens per körning</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
-        <value>Viktad tokensumma, in och ut, över alla anrop i turen, varefter den stoppas. Ett kostnadstak, inte en kvalitetskontroll.</value>
+        <value>Viktad tokensumma, in och ut, över alla anrop i körningen, varefter den stoppas. Ett kostnadstak, inte en kvalitetskontroll.</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
         <value>Tillåtna tokens per specialist</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
-        <value>Samma tokentak för en enskild specialist så att den inte gör slut på hela turens budget.</value>
+        <value>Samma tokentak för en enskild specialist så att den inte gör slut på hela körningens budget.</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
         <value>Längsta enskilda modellsvar</value>
@@ -193,10 +193,10 @@
         <value>Avsnitt med lägre omrangerarpoäng tas bort. Standardvärdet -100 tar inte bort något, så en sökning ger alltid sina bästa avsnitt även när inget är relevant.</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
-        <value>Tillåtna dokumentationssökningar per tur</value>
+        <value>Tillåtna dokumentationssökningar per körning</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
-        <value>Hur många dokumentationssökningar en tur får göra. En tur som tömmer dem har sökt i stället för att svara.</value>
+        <value>Hur många dokumentationssökningar en körning får göra. En körning som tömmer dem har sökt i stället för att svara.</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
         <value>Längsta verktygsresultat som visas för modellen</value>
@@ -282,6 +282,24 @@
     <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
         <value>När det är på och resonemang är av bär begäran en uttrycklig instruktion att stänga av det, vilket vissa leverantörer behöver.</value>
     </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>Resonemangsdialekt för chattmodellen</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>Hur begäran ber modellen att resonera eller inte, eftersom servrar skiljer sig åt. Id: 1 DeepSeek (thinking.type och reasoning_effort), 2 None (inget skickas), 3 ReasoningEffort (endast reasoning_effort, ingen avstängning), 4 OpenRouterReasoning (reasoning.enabled och reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>Resonemangsdialekt för validatorn</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 betyder samma dialekt som chattmodellen; annars ett av id:n som anges under chattmodellens dialekt.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>Resonemangsdialekt för granskningsanalysen</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 betyder samma dialekt som chattmodellen; annars ett av id:n som anges under chattmodellens dialekt.</value>
+    </data>
     <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
         <value>Resonemangsläge för routing och sammanfattningar</value>
     </data>
@@ -337,22 +355,22 @@
         <value>Hur många meddelanden alla användare hos en hyresgäst tillsammans får skicka i fönstret.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
-        <value>Turer en användare får köra samtidigt</value>
+        <value>Körningar en användare får köra samtidigt</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
-        <value>Hur många av en användares turer som får pågå samtidigt.</value>
+        <value>Hur många av en användares körningar som får pågå samtidigt.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
-        <value>Turer en hyresgäst får köra samtidigt</value>
+        <value>Körningar en hyresgäst får köra samtidigt</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
-        <value>Hur många av en hyresgästs turer som får pågå samtidigt. Skyddar den delade modellslutpunkten från en enskild hyresgäst.</value>
+        <value>Hur många av en hyresgästs körningar som får pågå samtidigt. Skyddar den delade modellslutpunkten från en enskild hyresgäst.</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
         <value>Verktygsanrop som körs parallellt</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
-        <value>Hur många verktygsanrop en tur får köra samtidigt.</value>
+        <value>Hur många verktygsanrop en körning får köra samtidigt.</value>
     </data>
     <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
         <value>Resultat som returneras av en webbsökning</value>
@@ -389,6 +407,12 @@
     </data>
     <data name="EnableAskJoobyR.Description" xml:space="preserve">
         <value>När det är på får agenter skriva och köra R-analysskript där en R-server är konfigurerad.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>Ta emot bilder som bifogas en konversation</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>När True får en person bifoga bilder, och bilder i en bifogad PDF skickas till modellen tillsammans med texten. Bildinnehåll kan inte granskas av textvakten och skickas oförändrat till modelleverantören, inklusive metadata. Stäng av om modellen inte kan läsa bilder eller om bilder inte får lämna systemet.</value>
     </data>
     <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
         <value>Analysera granskade chattar med en modell</value>
@@ -589,28 +613,28 @@
         <value>Under förutsättning att EnableInfrastructureHealthMetricsPurge är True, antalet dagar som Ask Jooby-konversationsmeddelanden sparas. 2190, sex år, som standard; 0 sparar dem för alltid. Meddelanden i en konversation som hör till ett ärende under rättslig spärr tas aldrig bort. Endast meddelandena tas bort; konversationsraderna finns kvar.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
-        <value>Om en tur först måste skriva en plan</value>
+        <value>Om en körning först måste skriva en plan</value>
     </data>
     <data name="AskJoobyPlanMode.Description" xml:space="preserve">
-        <value>0 av, 1 rådgivande, 2 krav. Det rådgivande läget ber huvudagenten skriva en kort plan före en tur som kommer att göra flera anrop eller lämna över arbete, och räknar bara de turer där den inte gjorde det. Kravläget avvisar den första överlämningen, eller det tredje verktygsanropet, tills en plan finns, en gång per tur. Avstängt frågas det inte längre efter någon plan och agenten påminns inte om den; att skicka specialister till flera grupper samtidigt kräver fortfarande en.</value>
+        <value>0 av, 1 rådgivande, 2 krav. Det rådgivande läget ber huvudagenten skriva en kort plan före en körning som kommer att göra flera anrop eller lämna över arbete, och räknar bara de körningar där den inte gjorde det. Kravläget avvisar den första överlämningen, eller det tredje verktygsanropet, tills en plan finns, en gång per körning. Avstängt frågas det inte längre efter någon plan och agenten påminns inte om den; att skicka specialister till flera grupper samtidigt kräver fortfarande en.</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
-        <value>Antal gånger planen får ändras per tur</value>
+        <value>Antal gånger planen får ändras per körning</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
-        <value>Hur många gånger huvudagenten får ändra stegen i sin plan under en tur. Att markera steg som klara räknas inte; att lägga till, ta bort eller formulera om steg räknas. En ändring utöver detta avvisas med en påminnelse om steget agenten arbetar med, så att en tur inte kan fortsätta skriva om sitt eget mål.</value>
+        <value>Hur många gånger huvudagenten får ändra stegen i sin plan under en körning. Att markera steg som klara räknas inte; att lägga till, ta bort eller formulera om steg räknas. En ändring utöver detta avvisas med en påminnelse om steget agenten arbetar med, så att en körning inte kan fortsätta skriva om sitt eget mål.</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
         <value>Antal tillåtna steg i en plan</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
-        <value>Det största antalet steg en plan får ha. En lång plan är ett tecken på att frågan delas upp för finkornigt; åtta räcker för varje vanlig tur.</value>
+        <value>Det största antalet steg en plan får ha. En lång plan är ett tecken på att frågan delas upp för finkornigt; åtta räcker för varje vanlig körning.</value>
     </data>
     <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
-        <value>Påminna agenten om förfrågan under en tur</value>
+        <value>Påminna agenten om förfrågan under en körning</value>
     </data>
     <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
-        <value>0 av, 1 bara efter att en specialist rapporterat, 2 även enligt schemat nedan. Påminnelsen läggs till sist i det modellen läser för just det anropet, sparas aldrig och rör inte den cachade början av prompten. Den upprepar förfrågan, planen med varje steg markerat och de anrop som hittills använts. Den läggs aldrig till för en agent utan plan eller för en tur som bara behöver ett anrop.</value>
+        <value>0 av, 1 bara efter att en specialist rapporterat, 2 även enligt schemat nedan. Påminnelsen läggs till sist i det modellen läser för just det anropet, sparas aldrig och rör inte den cachade början av prompten. Den upprepar förfrågan, planen med varje steg markerat och de anrop som hittills använts. Den läggs aldrig till för en agent utan plan eller för en körning som bara behöver ett anrop.</value>
     </data>
     <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
         <value>Modellanrop mellan påminnelser</value>
@@ -634,37 +658,37 @@
         <value>Låt det första anropet tänka, för att planera</value>
     </data>
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
-        <value>När det är på använder huvudagentens första modellanrop, det som skriver planen, modellens resonemangsläge på den ansträngningsnivå som satts för agenter, och inget senare anrop gör det. Det är ett experiment för att se om det håller en tur på banan billigare att tänka en gång i början än att tänka hela tiden. Av som standard.</value>
+        <value>När det är på använder huvudagentens första modellanrop, det som skriver planen, modellens resonemangsläge på den ansträngningsnivå som satts för agenter, och inget senare anrop gör det. Det är ett experiment för att se om det håller en körning på banan billigare att tänka en gång i början än att tänka hela tiden. Av som standard.</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
-        <value>Specialister som en agent får skicka ut per tur</value>
+        <value>Specialister som en agent får skicka ut per körning</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
-        <value>Hur många specialister en enskild agent, huvudagenten eller en specialist själv, får starta under en tur. En begäran utöver detta nekas med en påminnelse om att svara utifrån de rapporter som redan kommit, och turen fortsätter. Det är motsvarigheten per agent till gränsen för hela turen ovan, och den hindrar en enskild agent från att skicka ut specialist efter specialist när de första svaren räckte.</value>
+        <value>Hur många specialister en enskild agent, huvudagenten eller en specialist själv, får starta under en körning. En begäran utöver detta nekas med en påminnelse om att svara utifrån de rapporter som redan kommit, och körningen fortsätter. Det är motsvarigheten per agent till gränsen för hela körningen ovan, och den hindrar en enskild agent från att skicka ut specialist efter specialist när de första svaren räckte.</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
         <value>Hur lika två uppgifter måste vara för att räknas som samma</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
-        <value>Innan en specialist skickas ut jämförs dess uppgift med de uppgifter som redan getts till samma sorts specialist under turen, ord för ord efter omvandling till gemener och borttagning av skiljetecken, som andelen gemensamma ord av alla ord som någon av dem använder. Vid eller över denna andel skickas specialisten inte igen: den som anropar får veta att den redan har rapporterat och får se början på rapporten. 1 betyder att bara identisk formulering räknas; lägre värden fångar friare omformuleringar och riskerar att neka en uppgift som verkligen är en annan.</value>
+        <value>Innan en specialist skickas ut jämförs dess uppgift med de uppgifter som redan getts till samma sorts specialist under körningen, ord för ord efter omvandling till gemener och borttagning av skiljetecken, som andelen gemensamma ord av alla ord som någon av dem använder. Vid eller över denna andel skickas specialisten inte igen: den som anropar får veta att den redan har rapporterat och får se början på rapporten. 1 betyder att bara identisk formulering räknas; lägre värden fångar friare omformuleringar och riskerar att neka en uppgift som verkligen är en annan.</value>
     </data>
     <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
         <value>Behåll en uppföljning hos samma specialist</value>
     </data>
     <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
-        <value>När True stannar ett meddelande som läses som en uppföljning av senaste turen hos specialisten som svarade i den turen, i stället för att dirigeras på nytt. Det läses som en uppföljning när det är kort, när det hänvisar bakåt (”ja, gör det”, ”och för den andra modellen?”) eller när det ligger nära i betydelse det specialisten hanterar. Ett meddelande som tydligt byter ämne dirigeras fortfarande till specialisten för det ämnet. Stäng av för att dirigera varje meddelande för sig.</value>
+        <value>När True stannar ett meddelande som läses som en uppföljning av senaste körningen hos specialisten som svarade i den körningen, i stället för att dirigeras på nytt. Det läses som en uppföljning när det är kort, när det hänvisar bakåt (”ja, gör det”, ”och för den andra modellen?”) eller när det ligger nära i betydelse det specialisten hanterar. Ett meddelande som tydligt byter ämne dirigeras fortfarande till specialisten för det ämnet. Stäng av för att dirigera varje meddelande för sig.</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
         <value>Längsta meddelande som räknas som en kort uppföljning</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
-        <value>Ett meddelande med så här många tecken eller färre behandlas som en uppföljning och stannar hos specialisten som svarade i senaste turen, om det inte tydligt hör till ett annat ämne. Korta svar som ”ja” eller ”kör” har inget eget ämne, så att dirigera dem för sig skickar dem fel.</value>
+        <value>Ett meddelande med så här många tecken eller färre behandlas som en uppföljning och stannar hos specialisten som svarade i senaste körningen, om det inte tydligt hör till ett annat ämne. Korta svar som ”ja” eller ”kör” har inget eget ämne, så att dirigera dem för sig skickar dem fel.</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
         <value>Likhet som håller kvar ett längre meddelande hos senaste specialisten</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
-        <value>Ett meddelande som är för långt för att räknas som kort och som inte hänvisar tillbaka till senaste turen stannar ändå hos specialisten som svarade när dess närhet i betydelse till specialistens exempelfrågor är minst detta värde. Det är lägre än värdet som krävs för att välja en specialist direkt, eftersom en uppföljning i samma ämne sällan upprepar orden. Högre värden gör dirigeringen mindre kvarhängande.</value>
+        <value>Ett meddelande som är för långt för att räknas som kort och som inte hänvisar tillbaka till senaste körningen stannar ändå hos specialisten som svarade när dess närhet i betydelse till specialistens exempelfrågor är minst detta värde. Det är lägre än värdet som krävs för att välja en specialist direkt, eftersom en uppföljning i samma ämne sällan upprepar orden. Högre värden gör dirigeringen mindre kvarhängande.</value>
     </data>
     <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
         <value>Senaste meddelanden som behålls ordagrant efter en sammanfattning</value>
@@ -682,37 +706,37 @@
         <value>Tid för att sammanfatta en konversation</value>
     </data>
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
-        <value>Längsta tid modellen får på sig att skriva sammanfattningen av en gammal konversation. Tar det längre tid, eller misslyckas det, lämnas konversationen som den var, felet loggas och en händelse Sammanfattning misslyckades registreras på turen som utlöste den, så att den syns i körningsmonitorn i stället för att tyst hoppas över. Nästa tur försöker igen.</value>
+        <value>Längsta tid modellen får på sig att skriva sammanfattningen av en gammal konversation. Tar det längre tid, eller misslyckas det, lämnas konversationen som den var, felet loggas och en händelse Sammanfattning misslyckades registreras på körningen som utlöste den, så att den syns i körningsmonitorn i stället för att tyst hoppas över. Nästa körning försöker igen.</value>
     </data>
     <data name="AskJoobyDriftMode.Label" xml:space="preserve">
-        <value>Vad som händer när en tur glider bort från begäran</value>
+        <value>Vad som händer när en körning glider bort från begäran</value>
     </data>
     <data name="AskJoobyDriftMode.Description" xml:space="preserve">
-        <value>0 av, 1 observera, 2 styr, 3 genomdriv. Observera registrerar bara att en tur har glidit bort från begäran, som händelser och ett Drift-märke i körningsmonitorn, och ändrar aldrig vad turen gör. Styr skickar dessutom huvudagenten en enda påminnelse om begäran och om steget den är på, och ger den ett kort fönster att komma tillbaka. Genomdriv avslutar dessutom en tur som fått påminnelsen och inte kommit tillbaka, och svarar utifrån den dokumentation som samlats in med orsaken Drift. Gå från observera till styr, och från styr till genomdriv, först när de registrerade upptäckterna har jämförts med turer som verkligen irrat bort sig.</value>
+        <value>0 av, 1 observera, 2 styr, 3 genomdriv. Observera registrerar bara att en körning har glidit bort från begäran, som händelser och ett Drift-märke i körningsmonitorn, och ändrar aldrig vad körningen gör. Styr skickar dessutom huvudagenten en enda påminnelse om begäran och om steget den är på, och ger den ett kort fönster att komma tillbaka. Genomdriv avslutar dessutom en körning som fått påminnelsen och inte kommit tillbaka, och svarar utifrån den dokumentation som samlats in med orsaken Drift. Gå från observera till styr, och från styr till genomdriv, först när de registrerade upptäckterna har jämförts med körningar som verkligen irrat bort sig.</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
         <value>Specialister utanför planen som räknas som avvikelse</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
-        <value>Hur många specialister huvudagenten får skicka ut som planen inte nämnde, efter den som hålls tillbaka en gång, innan turen räknas som avvikande från planen. En upprepning av en tidigare uppgift räknas inte här. Höj värdet för hyresgäster vars frågor legitimt ändrar form halvvägs.</value>
+        <value>Hur många specialister huvudagenten får skicka ut som planen inte nämnde, efter den som hålls tillbaka en gång, innan körningen räknas som avvikande från planen. En upprepning av en tidigare uppgift räknas inte här. Höj värdet för hyresgäster vars frågor legitimt ändrar form halvvägs.</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
         <value>Modellanrop utan framsteg i planen</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
-        <value>När en plan finns: hur många modellanrop som får passera utan att något steg byter status och utan att en specialist skickas ut för ett steg innan turen räknas som fastnad. Vanliga turer med plan byter steg med några anrop emellan, så en lång följd utan byte betyder att arbetet går runt i cirklar utan att nå nästa steg.</value>
+        <value>När en plan finns: hur många modellanrop som får passera utan att något steg byter status och utan att en specialist skickas ut för ett steg innan körningen räknas som fastnad. Vanliga körningar med plan byter steg med några anrop emellan, så en lång följd utan byte betyder att arbetet går runt i cirklar utan att nå nästa steg.</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
         <value>Verktygsanrop i följd som inte ger något nytt</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
-        <value>Hur många verktygsanrop i följd som får sakna nytt resultat innan turen räknas som att den slutat lära sig. Ett anrop ger inget nytt när det misslyckas, när resultatet är identiskt med ett tidigare resultat i turen, när en dokumentationssökning bara hittar bitar som redan getts, eller när rapporten kommer från en specialist som planen inte nämnde.</value>
+        <value>Hur många verktygsanrop i följd som får sakna nytt resultat innan körningen räknas som att den slutat lära sig. Ett anrop ger inget nytt när det misslyckas, när resultatet är identiskt med ett tidigare resultat i körningen, när en dokumentationssökning bara hittar bitar som redan getts, eller när rapporten kommer från en specialist som planen inte nämnde.</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
         <value>Modellanrop för att återhämta sig efter en påminnelse</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
-        <value>Efter en påminnelse i läge styr eller genomdriv: hur många modellanrop turen har på sig att visa att den är tillbaka på rätt spår, genom att ett plansteg byter status, en specialist skickas ut för ett steg eller något nytt blir känt. En tur som uppdaterar sin plan med angiven orsak räknas också som tillbaka på rätt spår. I läge genomdriv avslutas en tur som inte återhämtat sig när fönstret är slut och svarar utifrån det den har.</value>
+        <value>Efter en påminnelse i läge styr eller genomdriv: hur många modellanrop körningen har på sig att visa att den är tillbaka på rätt spår, genom att ett plansteg byter status, en specialist skickas ut för ett steg eller något nytt blir känt. En körning som uppdaterar sin plan med angiven orsak räknas också som tillbaka på rätt spår. I läge genomdriv avslutas en körning som inte återhämtat sig när fönstret är slut och svarar utifrån det den har.</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
         <value>Lägsta relevanspoäng för ett returnerat avsnitt</value>
@@ -736,7 +760,7 @@
         <value>Modellanrop en revidering får göra</value>
     </data>
     <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
-        <value>Det högsta antalet modellanrop som agenten som reviderar ett underkänt svar får göra. En revidering får inte skicka ut specialister, så detta begränsar ett litet arbete och inte en hel tur.</value>
+        <value>Det högsta antalet modellanrop som agenten som reviderar ett underkänt svar får göra. En revidering får inte skicka ut specialister, så detta begränsar ett litet arbete och inte en hel körning.</value>
     </data>
     <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
         <value>Revideringar tillåtna för ett svar</value>
@@ -745,87 +769,117 @@
         <value>Hur många gånger ett underkänt svar får skickas tillbaka för revidering och kontrolleras igen. Efter den sista tillåtna revideringen läggs en notering till. En räcker för de flesta svar; fler ger fler anrop efter att svaret redan visats.</value>
     </data>
     <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
-        <value>Låt en avbruten tur fortsätta</value>
+        <value>Låt en avbruten körning fortsätta</value>
     </data>
     <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
-        <value>När True behåller en tur som slutat av annan orsak än att slutföras sin plan och en kort sammanfattning av bevisen den samlat, och åtgärden Fortsätt, eller ett skrivet fortsätt, startar nästa tur från dem i stället för från början. Stäng av för att varje meddelande ska starta kallt.</value>
+        <value>När True behåller en körning som slutat av annan orsak än att slutföras sin plan och en kort sammanfattning av bevisen den samlat, och åtgärden Fortsätt, eller ett skrivet fortsätt, startar nästa körning från dem i stället för från början. Stäng av för att varje meddelande ska starta kallt.</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
         <value>Längd på bevissammanfattningen som sparas för fortsättning</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
-        <value>Högsta antal tecken i bevissammanfattningen som lagras med en tur som avslutats i förtid och ges till turen som fortsätter den. Sammanfattningen byggs av kod från turens logg, inte skriven av modellen. Längre behåller mer av det som hittats men skickas om i den fortsatta turens första modellanrop.</value>
+        <value>Högsta antal tecken i bevissammanfattningen som lagras med en körning som avslutats i förtid och ges till körningen som fortsätter den. Sammanfattningen byggs av kod från körningens logg, inte skriven av modellen. Längre behåller mer av det som hittats men skickas om i den fortsatta körningens första modellanrop.</value>
     </data>
     <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
-        <value>Visa turens hälsa</value>
+        <value>Visa körningens hälsa</value>
     </data>
     <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
-        <value>När True graderas varje tur som På rätt spår, Bevakas eller Utanför spåret, med en insatsgrad Proportionerlig, Tung eller Extrem, som visas vid chatten och i körningsövervakningen och finns för Ask Jooby som verktyg. Det informerar bara: det stoppar eller styr aldrig en tur, vilket enbart driftläget avgör.</value>
+        <value>När True graderas varje körning som På rätt spår, Bevakas eller Utanför spåret, med en insatsgrad Proportionerlig, Tung eller Extrem, som visas vid chatten och i körningsövervakningen och finns för Ask Jooby som verktyg. Det informerar bara: det stoppar eller styr aldrig en körning, vilket enbart driftläget avgör.</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
-        <value>Andel av en gräns där en tur bevakas</value>
+        <value>Andel av en gräns där en körning bevakas</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
-        <value>När någon turgräns, oavsett om det gäller modellanrop, verktygsanrop, sökningar, specialister, token eller tid, är förbrukad till denna procent graderas turen som Bevakas.</value>
+        <value>När någon körningsgräns, oavsett om det gäller modellanrop, verktygsanrop, sökningar, specialister, token eller tid, är förbrukad till denna procent graderas körningen som Bevakas.</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
-        <value>Andel av en gräns där en tur är utanför spåret</value>
+        <value>Andel av en gräns där en körning är utanför spåret</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
-        <value>När någon turgräns är förbrukad till denna procent graderas turen som Utanför spåret och rådet är att svara nu med det som hittats.</value>
+        <value>När någon körningsgräns är förbrukad till denna procent graderas körningen som Utanför spåret och rådet är att svara nu med det som hittats.</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
-        <value>Dokumentationssökningar som gör en tur tung</value>
+        <value>Dokumentationssökningar som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
-        <value>Hur många dokumentationssökningar i en tur som räknas som tung insats. Som standard räknas dubbelt så många som extrem. En fråga med känt svar behöver högst en.</value>
+        <value>Hur många dokumentationssökningar i en körning som räknas som tung insats. Som standard räknas dubbelt så många som extrem. En fråga med känt svar behöver högst en.</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
-        <value>Verktygsanrop som gör en tur tung</value>
+        <value>Verktygsanrop som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
-        <value>Hur många verktygsanrop i en tur som räknas som tung insats. Höj för hyresgäster vars frågor legitimt kräver långa utredningar.</value>
+        <value>Hur många verktygsanrop i en körning som räknas som tung insats. Höj för hyresgäster vars frågor legitimt kräver långa utredningar.</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
-        <value>Specialister som gör en tur tung</value>
+        <value>Specialister som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
-        <value>Hur många specialister som skickas ut i en tur som räknas som tung insats. De flesta frågor behöver noll till tre.</value>
+        <value>Hur många specialister som skickas ut i en körning som räknas som tung insats. De flesta frågor behöver noll till tre.</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
-        <value>Bortkastade anrop som gör en tur tung</value>
+        <value>Bortkastade anrop som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
         <value>Hur många verktygsanrop som upprepade ett tidigare anrop eller inte gav något nytt som räknas som tung insats.</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
-        <value>Anrop efter tillräckligt underlag som gör en tur tung</value>
+        <value>Anrop efter tillräckligt underlag som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
-        <value>Hur många anrop som gjordes sedan turen redan hade tillräckligt underlag för att svara som räknas som tung insats.</value>
+        <value>Hur många anrop som gjordes sedan körningen redan hade tillräckligt underlag för att svara som räknas som tung insats.</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
-        <value>Token per belägg som gör en tur tung</value>
+        <value>Token per belägg som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
         <value>Hur många token som förbrukas per funnet belägg som räknas som tung insats. Ett belägg är ett verktygsresultat som gav något nytt.</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
-        <value>Specialister utöver planen som gör en tur tung</value>
+        <value>Specialister utöver planen som gör en körning tung</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
-        <value>Hur många fler specialister än planen har steg för som räknas som tung insats. Gäller bara när turen skrev en plan.</value>
+        <value>Hur många fler specialister än planen har steg för som räknas som tung insats. Gäller bara när körningen skrev en plan.</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
-        <value>Multipel av tungt tröskelvärde som gör en tur extrem</value>
+        <value>Multipel av tungt tröskelvärde som gör en körning extrem</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
-        <value>En tur graderas som Extrem när något insatsmått når denna multipel av sitt tröskelvärde för tung, eller när tre mått är tunga samtidigt.</value>
+        <value>En körning graderas som Extrem när något insatsmått når denna multipel av sitt tröskelvärde för tung, eller när tre mått är tunga samtidigt.</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
         <value>Belägg som räcker för att svara</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
-        <value>Hur många nya belägg en tur behöver innan ytterligare anrop räknas som gjorda efter att underlaget räckte.</value>
+        <value>Hur många nya belägg en körning behöver innan ytterligare anrop räknas som gjorda efter att underlaget räckte.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Modellanrop tillåtna per automatiserad körning</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Det totala antalet modellanrop som en körning startad av ett bakgrundsjobb eller ett processteg får göra. Ersätter gränsen per körning när den är den lägre av de två.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tokens tillåtna per automatiserad körning</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>Den viktade tokensumman efter vilken en körning startad av ett bakgrundsjobb eller ett processteg stoppas. Ersätter budgeten per körning när den är den lägre av de två.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>Tokens tillåtna per dygn för automatiserade körningar</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>Den viktade tokensumma som ärendeberättelser, triage och agentsteg var för sig får förbruka för en hyresgäst under 24 timmar. Gäller när måttet är Tokens, eller Cost utan registrerad kostnad.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>Kostnad tillåten per dygn för automatiserade körningar</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>Kostnaden, i de konfigurerade avgifternas valuta, som ärendeberättelser, triage och agentsteg var för sig får dra på sig för en hyresgäst under 24 timmar. Gäller när måttet är Cost.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>Mått för den automatiserade dygnsbudgeten</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens eller Cost. Tokens håller automatiserade körningar till tokenbudgeten; Cost håller dem till kostnadsbudgeten och faller tillbaka på tokens när ingen kostnad registreras.</value>
     </data>
 </root>

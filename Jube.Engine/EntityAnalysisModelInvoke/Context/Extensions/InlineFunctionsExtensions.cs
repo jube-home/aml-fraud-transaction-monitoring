@@ -14,9 +14,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading.Tasks;
 using Jube.Cryptography;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.InlineScriptEvents;
@@ -130,7 +132,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     context.EntityAnalysisModelInstanceEntryPayload, context.Log, inlineFunction.Name);
             }
 
-            if (inlineFunction.ReportTable)
+            if (inlineFunction.ReportTable && writtenToPayload)
             {
                 PopulateArchiveKeys(context, inlineFunction, output);
             }
@@ -144,7 +146,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 1:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
                         KeyValueString = output == null ? null : Convert.ToString(output),
                         EntityAnalysisModelInstanceEntryGuid =
@@ -160,7 +162,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     {
                         context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                         {
-                            ProcessingTypeId = 3,
+                            ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                             Key = inlineFunction.Name,
                             KeyValueInteger = (int)output,
                             EntityAnalysisModelInstanceEntryGuid =
@@ -175,9 +177,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 3:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
-                        KeyValueFloat = Convert.ToDouble(output),
+                        KeyValueFloat = Convert.ToDouble(output, CultureInfo.InvariantCulture),
                         EntityAnalysisModelInstanceEntryGuid =
                             context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid
                     });
@@ -189,9 +191,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 4:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
-                        KeyValueDate = DateTime.SpecifyKind(Convert.ToDateTime(output), DateTimeKind.Utc),
+                        KeyValueDate = DateTime.SpecifyKind(Convert.ToDateTime(output, CultureInfo.InvariantCulture),
+                            DateTimeKind.Utc),
                         EntityAnalysisModelInstanceEntryGuid =
                             context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid
                     });
@@ -203,7 +206,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 case 5:
                     context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                     {
-                        ProcessingTypeId = 3,
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.InlineFunction,
                         Key = inlineFunction.Name,
                         KeyValueBoolean = Convert.ToByte(output),
                         EntityAnalysisModelInstanceEntryGuid =
@@ -242,7 +245,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         break;
                     case 3:
                         context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(inlineFunction.Name,
-                            Convert.ToDouble(output));
+                            Convert.ToDouble(output, CultureInfo.InvariantCulture));
 
                         context.TraceLog(
                             $"has invoked inline function {inlineFunction.Id} but has added to payload as name {inlineFunction.Name} with value of {output} as double.");
@@ -251,7 +254,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     case 4:
                         context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd(
                             inlineFunction.Name,
-                            DateTime.SpecifyKind(Convert.ToDateTime(output), DateTimeKind.Utc));
+                            DateTime.SpecifyKind(Convert.ToDateTime(output, CultureInfo.InvariantCulture),
+                                DateTimeKind.Utc));
 
                         context.TraceLog(
                             $"has invoked inline function {inlineFunction.Id} but has added to payload as name {inlineFunction.Name} with value of {output} as date.");

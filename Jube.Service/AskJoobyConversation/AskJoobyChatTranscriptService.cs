@@ -111,6 +111,8 @@ namespace Jube.Service.AskJoobyConversation
             throw new ForbiddenException(strings[AskJoobyConversationResources.PermissionDenied], []);
         }
 
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
         public static Task<AskJoobyChatTranscriptService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)

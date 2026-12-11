@@ -28,6 +28,9 @@ using Jube.Service.Repository.CaseFile;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModel.CapturingBus;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
@@ -35,9 +38,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
-using Jube.Service.Repository.CaseFile.Interfaces;
 using Jube.Service.Repository.CaseFile.Models;
-using Jube.Test.Service.Repository.CaseFile.Models;
 
 namespace Jube.Test.Service.Repository.CaseFile
 {
@@ -91,10 +92,10 @@ namespace Jube.Test.Service.Repository.CaseFile
         private static Task<CaseFileService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
             IServiceChangeBus? serviceChangeBus = null, Jube.DynamicEnvironment.DynamicEnvironment? environment = null,
-            ICaseFileScanner? scanner = null)
+            IUploadScanGate? uploadScanGate = null)
         {
             return CaseFileService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
-                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp, environment, scanner);
+                serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp, environment, uploadScanGate);
         }
 
         private async Task<int> CreateModelAsync(DbContext dbContext, string createdUser)
@@ -107,7 +108,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -134,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -145,7 +146,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseWorkflowStatusGuid = Guid.NewGuid();
@@ -160,7 +161,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -171,7 +172,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return (caseWorkflowGuid, caseWorkflowStatusGuid);
@@ -188,7 +189,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 CaseKeyValue = $"acc-{Guid.NewGuid():N}"[..20],
                 Json = "{}",
                 Rating = 1,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdCaseIds.Add(caseId);
@@ -207,7 +208,7 @@ namespace Jube.Test.Service.Repository.CaseFile
 
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseFile
             {
-                Object = content ?? Encoding.UTF8.GetBytes("ZzTest file content"),
+                Object = content ?? "ZzTest file content"u8.ToArray(),
                 CaseNoteId = noteId,
                 CaseId = caseId,
                 CaseKey = caseKey,
@@ -217,7 +218,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 ContentType = "text/plain",
                 Size = 20,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = createdUser,
+                CreatedUser = createdUser
             }).ConfigureAwait(false);
 
             createdCaseFileIds.Add(id);
@@ -313,7 +314,7 @@ namespace Jube.Test.Service.Repository.CaseFile
             result.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
 
             var saved = await dbContext.GetTable<Data.Poco.CaseFile>().FirstAsync(w => w.Id == result.Id);
-            saved.Object.Should().Equal(Encoding.UTF8.GetBytes("%PDF-1.4 test"));
+            saved.Object.Should().Equal("%PDF-1.4 test"u8.ToArray());
 
             bus.Published.Should().ContainSingle(e => e.EntityId == result.Id && e.Kind == ServiceChangeKind.Created);
         }
@@ -422,33 +423,37 @@ namespace Jube.Test.Service.Repository.CaseFile
             var (workflowGuid, statusGuid) = await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid);
 
-            var rejecting = new DelegateCaseFileScanner(_ => CaseFileScanResult.Rejected("EICAR"));
-            var failing = new DelegateCaseFileScanner(_ => throw new InvalidOperationException("scanner offline"));
-            var passing = new DelegateCaseFileScanner(_ => CaseFileScanResult.Passed);
+            var rejecting = new DelegateUploadScanGate((_, _) => UploadScanOutcome.Infected);
+            var unavailable = new DelegateUploadScanGate((_, _) => UploadScanOutcome.Unavailable);
+            var failing = new DelegateUploadScanGate((_, _) => throw new InvalidOperationException("scanner offline"));
+            var passing = new DelegateUploadScanGate();
 
-            var rejected = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, scanner: rejecting);
-            var broken = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, scanner: failing);
-            var clean = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, scanner: passing);
+            foreach (var (gate, code) in new[]
+                     {
+                         (rejecting, "FileRejectedByScanner"), (unavailable, "FileScanUnavailable"),
+                         (failing, "FileScanUnavailable")
+                     })
+            {
+                var refusing = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, uploadScanGate: gate);
 
-            (await ((Func<Task>)(() => rejected.UploadAsync([NonEmptyFile()], "account", "value", caseId)))
-                .Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Single().ErrorCode
-                .Should().Be("FileRejectedByScanner");
-
-            (await ((Func<Task>)(() => broken.UploadAsync([NonEmptyFile()], "account", "value", caseId)))
-                .Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Single().ErrorCode
-                .Should().Be("FileScanUnavailable");
+                (await ((Func<Task>)(() => refusing.UploadAsync([NonEmptyFile()], "account", "value", caseId)))
+                    .Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Single().ErrorCode
+                    .Should().Be(code);
+            }
 
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
             (await dbContext.GetTable<Data.Poco.CaseFile>().CountAsync(w => w.CaseId == caseId)).Should().Be(0);
+
+            var clean = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, uploadScanGate: passing);
 
             createdCaseFileIds.Add((await clean.UploadAsync([NonEmptyFile("scan.pdf", "%PDF-1.4")], "account", "value",
                 caseId)).Required().Id);
 
             var seen = passing.Requests.Should().ContainSingle().Subject;
-            seen.FileName.Should().Be("scan.pdf");
-            seen.SniffedContentType.Should().Be("application/pdf");
-            seen.UserName.Should().Be(fx.Seed.UserWithPermission);
-            seen.Content.Should().Equal(Encoding.UTF8.GetBytes("%PDF-1.4"));
+            seen.Subject.Source.Should().Be(UploadScanSource.CaseFile);
+            seen.Subject.Extension.Should().Be(".pdf");
+            seen.Subject.UserName.Should().Be(fx.Seed.UserWithPermission);
+            seen.Content.Should().Equal("%PDF-1.4"u8.ToArray());
         }
 
         [Fact]
@@ -612,7 +617,7 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var (workflowGuid, statusGuid) = await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
             var caseId = await CreateCaseAsync(dbContext, workflowGuid, statusGuid);
-            var content = Encoding.UTF8.GetBytes("ZzTest binary content");
+            var content = "ZzTest binary content"u8.ToArray();
 
             var fileId = await CreateCaseFileAsync(dbContext, caseId, "account", "value",
                 fx.Seed.UserWithPermission, content);

@@ -29,6 +29,7 @@ namespace Jube.Engine.Exhaustive.Models
         public string Name { get; set; }
         public bool ResponsePayload { get; set; }
         public bool ReportTable { get; set; }
+        public double? MonitoringThreshold { get; set; }
         public int Id { get; init; }
         public Guid Guid { get; init; }
         public ActivationNetwork TopologyNetwork { get; set; }

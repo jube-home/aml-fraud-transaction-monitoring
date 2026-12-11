@@ -574,6 +574,12 @@ describe('the keys a graph can be seeded from', () => {
     ).toEqual(['AccountId'])
   })
 
+  it('files the to end under the from node when the edge says they are the same kind of thing', () => {
+    expect(
+      seedKeyChoices([{ ...edge(2, 'AccountId', 'ToAccountId'), toSameAsFrom: true }]),
+    ).toEqual(['AccountId'])
+  })
+
   it('leaves out the from side of the case edge, which is never a node key', () => {
     expect(seedKeyChoices([edge(1, 'DeviceId', 'AccountId'), edge(5, 'CaseKey', 'Case')])).toEqual([
       'AccountId',

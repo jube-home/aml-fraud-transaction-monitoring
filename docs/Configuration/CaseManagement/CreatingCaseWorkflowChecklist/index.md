@@ -20,7 +20,7 @@ The terms used throughout are as follows:
 | Item                 | One step of a checklist, presented on the case as a box to be ticked.                                                                                                 |
 | Show condition       | An optional SQL statement deciding whether the item applies to a given case. In its absence the item applies to every case in the status.                            |
 | Validation condition | An optional SQL statement deciding whether the item may be ticked for a given case. In its absence the item can always be ticked.                                    |
-| Service level        | An optional number of minutes allowed between the item being shown on a case and its being ticked, abbreviated to SLA in the user interface.                         |
+| Service level        | An optional time allowed between the item being shown on a case and its being ticked, abbreviated to SLA in the user interface.                        |
 | Gate                 | The refusal to move, escalate or close a case while any item showing for its status is unticked.                                                                      |
 
 ## Where it lives
@@ -79,7 +79,7 @@ A checklist is brought up to date when it is read (by the case page, by Ask Joob
 
 ## Fields of an item
 
-The fields are arranged in the groups Identity, Show, Validation and Service Level, with a collapsed Audit group showing who created and last changed the item, when, and its version. Show and Validation are each presented as a card with a switch, and the fields dependent upon the switch are presented only once it is on. For a new item, as for a new checklist, Active is off, and it follows that neither is shown on any case until Active has been switched on and saved. Both switches of a new item are off also, the Priority is 0 and there is no service level, which is to say that a new item left as it is, once active, is shown on every case in the status and can always be ticked.
+The fields are arranged in the groups Identity, Show, Validation and Service Level, with an Audit group showing who created and last changed the item, when, and its version. Show and Validation are each presented as a card with a switch, and the fields dependent upon the switch are presented only once it is on. For a new item, as for a new checklist, Active is off, and it follows that neither is shown on any case until Active has been switched on and saved. Both switches of a new item are off also, the Priority is 0 and there is no service level, which is to say that a new item left as it is, once active, is shown on every case in the status and can always be ticked.
 
 | Value             | Description                                                                                                                                                                                                                                             | Example                                                      |
 |-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
@@ -92,7 +92,7 @@ The fields are arranged in the groups Identity, Show, Validation and Service Lev
 | Enable validation | Whether the validation condition is run upon the item being ticked. When off, the item can always be ticked, and any Validate SQL and Validate message are retained yet not used.                                                                      | True                                                         |
 | Validate SQL      | The validation condition. Required when Enable validation is on, limited to 8000 characters.                                                                                                                                                            | See the example below                                        |
 | Validate message  | The text shown to the analyst beneath the item when a tick is refused by the validation condition. Optional, limited to 500 characters. Where blank, the message is The condition for ticking this item is not met.                                    | Add at least one note to the case before ticking this item. |
-| Sla minutes       | The service level: the minutes allowed from the item being shown on a case to its being ticked. A whole number greater than zero, or blank for no service level.                                                                                       | 60                                                           |
+| SLA               | The time allowed from the item being shown on a case to its being ticked: a unit (minutes, hours or days) and a value, as described under [Durations](../CreatingCaseWorkflows/index.html#durations). Empty value for no service level. |
 
 ## Show SQL and Validate SQL
 
@@ -115,6 +115,8 @@ The SQL uses the parameter @Amount, which is not available. Use @Id or @CaseKeyV
 
 It is a simple matter of joining from the case to arrive at anything else: the payload of the event \ transaction that created the case is the `Json` column of the `Case` table, the notes are in `CaseNote`, and the submitted forms are in `CaseWorkflowFormEntry`, as the examples below show.
 
+Show SQL and Validate SQL are each written in an SQL editor card that lists the parameters bound to them and states that the SQL reads the rows of the organisation whatever the table permissions of the person on the case, only true or false coming back.
+
 ### How a condition is run
 
 A condition is run read only, against the rows of the tenant alone, and against the reporting connection where the ReportConnectionString Environment Variable is set. It is allowed three seconds, after which it is abandoned.
@@ -136,7 +138,7 @@ Upon a checklist item being saved with SQL in either condition, the statement is
 
 ## The item test facility
 
-A saved item can be tried against a real case without ticking anything, for the purposes of confirming that a condition returns what was intended before analysts meet it. The facility is presented on the record of a saved item, in the Try this item panel beneath its properties, where the condition (Show SQL or Validate SQL) and the Case Id are chosen and Run the test shows the verdict, code, message and milliseconds. It is an operation of the API, and is available to Ask Jooby as the operation CaseWorkflowChecklistItemTest:
+A saved item can be tried against a real case without ticking anything, for the purposes of confirming that a condition returns what was intended before analysts meet it. The facility is presented on the record of a saved item, in the Try this item panel beneath its properties, where the condition (Show SQL or Validate SQL) is chosen, along with the Case key and Case key value of a real case: the value is passed as `@CaseKeyValue`, and the latest case of the workflow with that key and value supplies `@Id`, which is 0 when there is none. Run the test shows the verdict, code, message, case used and milliseconds. It is an operation of the API, and is available to Ask Jooby as the operation CaseWorkflowChecklistItemTest:
 
 ```http
 POST /api/CaseWorkflowChecklistItem/Test
@@ -200,7 +202,7 @@ An item is refused where:
 | The Name is longer than 100 characters.                     | The name must be 100 characters or fewer.                                             |
 | The Description is longer than 500 characters. | The description must be 500 characters or fewer. |
 | The Priority is less than zero.                             | The priority must be zero or more.                                                    |
-| Sla minutes is given and is not greater than zero.          | The SLA must be a whole number of minutes greater than zero, or blank.                |
+| The SLA value is given and is not greater than zero.        | Enter a whole number from 1 to the largest the unit allows, as stated in the message. |
 | The Validate message is longer than 500 characters.         | The validation message must be 500 characters or fewer.                               |
 | Enable show is on and Show SQL is blank.                    | Enter the show SQL, or switch the show condition off.                                 |
 | Enable validation is on and Validate SQL is blank.          | Enter the validation SQL, or switch the validation condition off.                     |
@@ -212,7 +214,7 @@ An item is refused where:
 
 A clean installation carries demonstration checklists on the Case Workflow named Detailed Account Financial Transactions Cases, which serve as the worked example. Three statuses have a checklist each:
 
-| Status            | Checklist           | Item                                 | Priority | Show condition | Validation condition | Sla minutes |
+| Status            | Checklist           | Item                                 | Priority | Show condition | Validation condition | SLA (minutes) |
 |-------------------|---------------------|--------------------------------------|----------|----------------|----------------------|-------------|
 | First Line Review | Initial Triage      | Review the triggering transactions   | 1        | None           | None                 |             |
 | First Line Review | Initial Triage      | Record an investigation note         | 2        | None           | Yes                  | 60          |

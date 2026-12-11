@@ -17,8 +17,9 @@ export type FieldValues = Record<string, string>
 
 export type FieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
+const groupClasses = 'flex flex-col gap-3'
+
 const fieldClasses: Record<string, string> = {
-  form: 'flex flex-col gap-3',
   fieldset: 'fieldset',
   legend: 'fieldset-legend',
   label: 'label text-sm',
@@ -56,6 +57,12 @@ export function clean(parent: Node): void {
 
     restrictClass(element)
 
+    if (element.localName === 'form') {
+      clean(element)
+      element.replaceWith(ungrouped(element))
+      continue
+    }
+
     if (element.localName === 'input') {
       const type = element.getAttribute('type') ?? 'text'
 
@@ -69,6 +76,17 @@ export function clean(parent: Node): void {
 
     clean(element)
   }
+}
+
+function ungrouped(form: Element): Element {
+  const group = form.ownerDocument.createElement('div')
+
+  for (const attribute of [...form.attributes]) group.setAttribute(attribute.name, attribute.value)
+
+  group.setAttribute('class', [form.getAttribute('class'), groupClasses].filter(Boolean).join(' '))
+  group.replaceChildren(...form.childNodes)
+
+  return group
 }
 
 export function isField(element: Element): element is FieldElement {

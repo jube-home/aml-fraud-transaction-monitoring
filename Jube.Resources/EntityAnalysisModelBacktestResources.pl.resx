@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>Backtest ma status {0} i nie ma wyniku.</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>Wynik backtestu nie zawiera niczego do narysowania na tym wykresie.</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>Natychmiastowy backtest zatrzymuje się po {0} s; zawęź zakres lub zmniejsz limit albo uruchom go w tle.</value>
   </data>

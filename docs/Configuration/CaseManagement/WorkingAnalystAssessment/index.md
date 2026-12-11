@@ -14,41 +14,41 @@ The view is kept beside the computed likelihood, which is to say that it never r
 
 ## Where it lives
 
-Navigate to a case record from the Cases page. The assessment is presented in two places, in keeping with the canvas of the case page being read only and all actions being taken in the Decide pane:
+Navigate to a case record from the Cases page. The assessment is presented in two places, the view being read in the canvas and recorded in a lightbox:
 
-* The card titled Your assessment in the Decide pane, under On this case, is where a view is recorded and withdrawn.
+* The tile titled Your assessment in the Decide pane, under Your view, shows the view of the signed in analyst, or No view recorded, and opens the Your assessment lightbox, where a view is recorded and withdrawn, and the same lightbox is opened by the Your assessment button in the heading of the Analyst assessment panel. The lightbox can also be opened from the command palette or from an address ending in `?action=assessment`.
 * The panel titled Analyst assessment, at the foot of the Case detail views section, is where the views recorded on the case are read.
 
 {% comment %}SHOT id=case-analyst-assessment-panel
      route=/cases
      steps=open-demo-case, scroll-to:Analyst assessment
      frame=section:Analyst assessment
-     state=a demonstration case with a High view recorded by the signed in analyst, the Analyst assessment panel in the Case detail views section showing the view, who recorded it and when, the reason, the computed likelihood at the time and one earlier view marked Withdrawn, with the Your assessment card visible in the Decide pane carrying a High badge
+     state=a demonstration case with a High view recorded by the signed in analyst, the Analyst assessment panel in the Case detail views section showing the view, who recorded it and when, the reason, the computed likelihood at the time and one earlier view marked Withdrawn, with the Your assessment tile visible in the Decide pane reading High
      conveys=the view of the analyst is recorded in the Decide pane and read in the canvas, beside the computed likelihood and never in place of it
-     alt=A case page with the Analyst assessment panel showing a High view with its reason and the computed likelihood at the time, an earlier withdrawn view beneath it, and the Your assessment card in the Decide pane{% endcomment %}
+     alt=A case page with the Analyst assessment panel showing a High view with its reason and the computed likelihood at the time, an earlier withdrawn view beneath it, and the Your assessment tile in the Decide pane{% endcomment %}
 
-![A case page with the Analyst assessment panel showing a High view with its reason and the computed likelihood at the time, an earlier withdrawn view beneath it, and the Your assessment card in the Decide pane](case-analyst-assessment-panel.png)
+![A case page with the Analyst assessment panel showing a High view with its reason and the computed likelihood at the time, an earlier withdrawn view beneath it, and the Your assessment tile in the Decide pane](case-analyst-assessment-panel.png)
 
 ## Recording a view
 
-The Your assessment card takes the following:
+The Your assessment lightbox takes the following:
 
 | Value                       | Description                                                                               | Example                                             |
 |-----------------------------|-------------------------------------------------------------------------------------------|-----------------------------------------------------|
 | Your view of the likelihood | The view of the analyst, being one of Low, Medium or High.                                | High                                                |
 | Why you hold this view      | The reason for the view. Required, and limited to 1,000 characters.                       | Third new device in a week, payee never seen before. |
 
-The view is chosen from three buttons side by side, reading Low, Medium and High, none of which is chosen upon the card being drawn, and the reason is typed beneath, in a box that will not accept more than 1,000 characters. The help mark beside the title reads "Record your own view of how likely this case is to be confirmed. It is kept beside the computed likelihood, never replaces it and never changes where the case is ranked. Only you can withdraw a view you recorded."
+The view is chosen from three buttons side by side, reading Low, Medium and High, none of which is chosen upon the lightbox being opened, and the reason is typed beneath, in a box that will not accept more than 1,000 characters. The help mark beside the title reads "Record your own view of how likely this case is to be confirmed. It is kept beside the computed likelihood, never replaces it and never changes where the case is ranked. Only you can withdraw a view you recorded."
 
 Record assessment is not available until a view has been chosen and a reason given, a reason of spaces alone not being counted. It is not necessary to hold the case to record a view, keeping in mind that the view changes nothing about the case itself, and for the same reason a view may be recorded on a case that is closed.
 
 The three views are deliberately coarse. Low is to be read as the analyst expecting the case to be closed as not confirmed, High as expecting it to be confirmed, and Medium as being unable to say either way. The computed likelihood is a percentage, and the view is not asked for as one, as the purpose is to capture which way the judgement of a person leans and not to have a person imitate a model.
 
-Upon being recorded, the message Assessment recorded is shown, the buttons and the reason are cleared ready for another, and the view is shown in the Analyst assessment panel with the analyst having recorded it and the time, the reason, and the computed likelihood in force at that moment, presented as Computed likelihood at the time. The Likelihood figure at the top of the Case detail views section gains a line, for example "Analyst view: High", so that the two can be read together. The Your assessment card carries the analyst's own view as a badge for as long as it is the current view.
+Upon being recorded, the message Assessment recorded is shown, the lightbox closes, and the view is shown in the Analyst assessment panel with the analyst having recorded it and the time, the reason, and the computed likelihood in force at that moment, presented as Computed likelihood at the time. The Likelihood figure at the top of the Case detail views section gains a line, for example "Analyst view: High", so that the two can be read together. The Your assessment tile carries the analyst's own view as its state line for as long as it is the current view. A refusal by the server is shown at the top of the lightbox, which stays open with what was chosen and typed, and closing the lightbox with a view or a reason entered asks first.
 
 Recording another view makes the new one current. The earlier views stay listed in the panel under Earlier views, and the 20 most recent views on the case are presented.
 
-A case has one current view at a time, being the most recent view that has not been withdrawn, whoever recorded it. It follows that where a second analyst records a view, theirs becomes the current view of the case and the view of the first analyst moves to Earlier views, where it remains to be read. The badge on the Your assessment card, and the Withdraw button, are shown only to the analyst whose view is the current one.
+A case has one current view at a time, being the most recent view that has not been withdrawn, whoever recorded it. It follows that where a second analyst records a view, theirs becomes the current view of the case and the view of the first analyst moves to Earlier views, where it remains to be read. The state line of the Your assessment tile, and the Withdraw button, are shown only to the analyst whose view is the current one.
 
 ## Reading the panel
 
@@ -66,11 +66,11 @@ Before any view has been recorded, the panel states No analyst has recorded a vi
 
 The point of placing the computed likelihood beside the view is the comparison. A view of High recorded against a computed likelihood of 20% is a disagreement between the person and the evidence as the system weighed it, and it is those disagreements, once the case has been decided, that say whether the scoring or the analyst was the better guide.
 
-By way of illustration, an analyst reading the demonstration case on AccountId ACC-441 notices the purchase in London forty minutes after one in Cairo, chooses High, types "Card present in two countries within the hour", and selects Record assessment. The Your assessment card then carries a High badge, the panel shows High with the name, the time, the reason and the computed likelihood at the time, the Likelihood figure gains the line "Analyst view: High", and the Events of the case gain Analyst assessment recorded. The priority of the case, and its place in the queue, are exactly as they were.
+By way of illustration, an analyst reading the demonstration case on AccountId ACC-441 notices the purchase in London forty minutes after one in Cairo, chooses High, types "Card present in two countries within the hour", and selects Record assessment. The Your assessment tile then reads High, the panel shows High with the name, the time, the reason and the computed likelihood at the time, the Likelihood figure gains the line "Analyst view: High", and the Events of the case gain Analyst assessment recorded. The priority of the case, and its place in the queue, are exactly as they were.
 
 ## Withdrawing a view
 
-The analyst having recorded the current view is offered Withdraw in the Your assessment card, for example upon having recorded it on the wrong case. Withdraw acts at once, without asking for confirmation, and the message Assessment withdrawn is shown. A withdrawn view stays in Earlier views, marked Withdrawn, and the view before it becomes current again.
+The analyst having recorded the current view is offered Withdraw in the Your assessment lightbox, for example upon having recorded it on the wrong case. Withdraw acts at once, without asking for confirmation, and the message Assessment withdrawn is shown. A withdrawn view stays in Earlier views, marked Withdrawn, and the view before it becomes current again.
 
 It is not possible to withdraw a view recorded by someone else, and a request to do so is refused by the server with the message Only the analyst who recorded an assessment can withdraw it. An analyst holding a different view records their own instead. A view cannot be edited, the manner of correcting one being to record another, or to withdraw it.
 

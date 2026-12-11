@@ -12,29 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useQuery } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
 import { directionFor } from '../i18n'
-import { useApprovalState } from '../composables/useApprovalState'
-import { approvalKey, useRecordApprovals } from '../composables/useRecordApprovals'
 import { overrideApi } from './api'
-import { approvalBadgeCell, choiceCell, expiryCell, switchCell } from './cells'
-import {
-  approvalStateOf,
-  awaitingCount,
-  forceTargets,
-  isGoverned,
-  ruleOverrideArea,
-} from './forceApproval'
+import { choiceCell, expiryCell, switchCell } from './cells'
+import { ruleOverrideArea } from './forceApproval'
+import { useOverrideApprovals } from './useOverrideApprovals'
 import { kindKey, offeredKinds } from './state'
 import type { OverrideSelection } from './selection'
 import type { OverrideActions } from './useOverrideActions'
 import type { OverrideRule, OverrideScope } from './types'
 import DataGrid from '../components/DataGrid.vue'
-import OverrideApprovalReview from './OverrideApprovalReview.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import ProblemAlert from '../components/ProblemAlert.vue'
+import type { GridColumn } from '../components/dataGridTypes'
 
 const props = withDefaults(
   defineProps<{
@@ -52,10 +45,6 @@ const { t, locale } = useI18n()
 const direction = computed(() => directionFor(locale.value))
 
 const isolate = (cell: unknown) => (cell == null ? '' : `\u2068${String(cell)}\u2069`)
-
-const queryClient = useQueryClient()
-const approvalState = useApprovalState()
-const reviewing = ref<{ id: number; name: string }>()
 
 const rules = useQuery({
   queryKey: computed(() => queryKeys.overrideRules(props.scope, props.entityAnalysisModelGuid)),
@@ -76,51 +65,14 @@ const baseRows = computed(() =>
   })),
 )
 
-const statuses = useRecordApprovals(
-  computed(() => (props.selection ? [] : forceTargets(baseRows.value, ruleOverrideArea))),
+const approvals = useOverrideApprovals(
+  ruleOverrideArea,
+  baseRows,
+  () => props.selection !== undefined,
 )
 
-const rows = computed(() =>
-  baseRows.value.map((row) => ({
-    ...row,
-    approvalState: isGoverned(row)
-      ? approvalStateOf(
-          statuses.value.get(approvalKey(ruleOverrideArea.approval.kind, row.overrideId)),
-        )
-      : undefined,
-  })),
-)
-
-const awaiting = computed(() => awaitingCount(rows.value.map((row) => row.approvalState)))
-
-function drawApproval(row: object): Element {
-  const state = (row as { approvalState?: Parameters<typeof approvalState.label>[0] }).approvalState
-
-  return approvalBadgeCell(
-    state ? approvalState.label(state) : undefined,
-    state ? approvalState.tone(state) : 'neutral',
-    t('override.approval.note'),
-  )
-}
-
-function reviewActions(row: object) {
-  const rule = row as OverrideRule
-
-  return !props.selection && isGoverned(rule)
-    ? [{ id: 'review', label: t('override.approval.review') }]
-    : []
-}
-
-function onAction(event: GridActionEvent): void {
-  const rule = event.row as OverrideRule
-
-  reviewing.value = { id: rule.overrideId, name: rule.name }
-}
-
-async function reviewed(): Promise<void> {
-  await queryClient.invalidateQueries({ queryKey: ['override'] })
-  await queryClient.invalidateQueries({ queryKey: ['approval'] })
-}
+const rows = approvals.rows
+const awaiting = approvals.awaiting
 
 function draw(field: 'switch' | 'kind' | 'expiry') {
   return (row: object): Element => {
@@ -160,33 +112,22 @@ function draw(field: 'switch' | 'kind' | 'expiry') {
   }
 }
 
-const columns = computed<GridColumn[]>(() =>
-  [
-    { field: 'hasOverride', title: t('override.col.override'), width: 110, draw: draw('switch') },
-    { field: 'overrideKind', title: t('override.col.kind'), width: 150, draw: draw('kind') },
-    {
-      field: 'deleteExpiryDate',
-      title: t('override.col.expiry'),
-      width: 230,
-      draw: draw('expiry'),
-    },
-    { field: 'name', title: t('override.col.rule'), minWidth: 200, format: isolate },
-    { field: 'approvalState', title: t('override.col.approval'), width: 150, draw: drawApproval },
-    {
-      field: 'review',
-      title: '',
-      hiddenTitle: t('override.col.actions'),
-      width: 100,
-      actions: reviewActions,
-    },
-  ].filter(
-    (column) =>
-      !props.selection ||
-      (column.field !== 'deleteExpiryDate' &&
-        column.field !== 'approvalState' &&
-        column.field !== 'review'),
-  ),
-)
+const columns = computed<GridColumn[]>(() => [
+  { field: 'hasOverride', title: t('override.col.override'), width: 110, draw: draw('switch') },
+  { field: 'overrideKind', title: t('override.col.kind'), width: 150, draw: draw('kind') },
+  ...(props.selection
+    ? []
+    : [
+        {
+          field: 'deleteExpiryDate',
+          title: t('override.col.expiry'),
+          width: 230,
+          draw: draw('expiry'),
+        },
+      ]),
+  { field: 'name', title: t('override.col.rule'), minWidth: 200, format: isolate },
+  ...approvals.columns.value,
+])
 </script>
 
 <template>
@@ -203,6 +144,11 @@ const columns = computed<GridColumn[]>(() =>
       >
         {{ t('override.approval.awaiting', awaiting) }}
       </p>
+      <ProblemAlert
+        v-if="approvals.reasons.value.length > 0"
+        key="refused"
+        :reasons="approvals.reasons.value"
+      />
       <DataGrid
         key="grid"
         :columns="columns"
@@ -210,18 +156,9 @@ const columns = computed<GridColumn[]>(() =>
         :direction="direction"
         :empty-text="t('override.noRules')"
         :label="t('override.rulesLabel')"
-        auto-height
-        @action="onAction"
+        @action="approvals.onAction"
+        @input="approvals.onInput"
       />
     </template>
-    <OverrideApprovalReview
-      v-if="reviewing"
-      key="review"
-      :area="ruleOverrideArea"
-      :entity-id="reviewing.id"
-      :name="reviewing.name"
-      @changed="reviewed"
-      @close="reviewing = undefined"
-    />
   </div>
 </template>

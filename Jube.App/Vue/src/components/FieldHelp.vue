@@ -41,11 +41,11 @@ const position = computed(() => `position-anchor: --${popId}`)
     <div
       :id="popId"
       popover
-      class="dropdown z-50 mt-2 w-80 max-w-[90vw] rounded-box border border-base-300 bg-base-100 p-3 text-start text-sm font-normal text-base-content shadow-md"
+      class="dropdown z-50 mt-2 w-80 max-w-[90vw] overflow-visible rounded-box border border-base-300 bg-base-100 p-3 text-start text-sm font-normal wrap-break-word whitespace-normal text-base-content shadow-md"
       :style="position"
       data-testid="field-help-text"
     >
-      <p class="mb-1 font-semibold text-primary">{{ props.label }}</p>
+      <p class="heading-title mb-1">{{ props.label }}</p>
       <p v-for="(paragraph, index) in paragraphs" :key="index" class="mt-1">{{ paragraph }}</p>
     </div>
   </span>

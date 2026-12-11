@@ -25,13 +25,14 @@ namespace Jube.Dto.Repository.CaseWorkflowDisplay
 {
     [FormEndpoint("CaseWorkflowDisplay")]
     [CaseSqlEditor(Sql = nameof(Sql))]
+    [CaseTemplateEditor(Html = nameof(Html))]
     [FormRoles]
     [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Template", Order = 20)]
-    [FormGroup("Sql", Order = 5, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Sql", Order = 15, Label = "SQL for the case")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowDisplayDto : IUpdated, IActivatable, ILockable
     {
@@ -64,7 +65,7 @@ namespace Jube.Dto.Repository.CaseWorkflowDisplay
 
         [Description("HTML template rendered on the Case page, with token substitution against the Case's " +
                      "archived transaction data. Required.")]
-        [FormField(Group = "Template", Order = 10, Widget = "code")]
+        [FormField(Group = "Template", Order = 10, Widget = "code", Placeholder = "<p>[@Payload.AccountId@]</p>")]
         [Key(5)]
         public string? Html { get; set; }
 
@@ -104,7 +105,7 @@ namespace Jube.Dto.Repository.CaseWorkflowDisplay
 
         [Description("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows " +
                      "the layout and the notification and HTTP templates are drawn from, as rows, with tokens such " +
-                     "as [@ rows[0].Name @]. It may use the bound parameters @Id, the id of the case, and " +
+                     "as [@rows[0].Name@]. It may use the bound parameters @Id, the id of the case, and " +
                      "@CaseKeyValue. When empty, the earlier behaviour of drawing from the case's stored payload " +
                      "applies. Authoring SQL needs its own permission.")]
         [FormField(Group = "Sql", Order = 10, Widget = "code")]

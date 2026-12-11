@@ -494,9 +494,6 @@ namespace Jube.Test.AskJooby
             var newerConversationId =
                 await SeedConversationAsync(dbContext, tenantId, now.AddMinutes(-5));
 
-            var conversationRepository =
-                new AskJoobyConversationRepository(dbContext, tenantId, DatabaseFixture.Prefix);
-
             var conversations = await ListAsync(dbContext, tenantId, DatabaseFixture.Prefix);
 
             conversations.Select(c => c.Id).Should().Equal(
@@ -612,7 +609,7 @@ namespace Jube.Test.AskJooby
                 Extension = ".txt", Size = 1, Object = [.. "x"u8]
             });
 
-            await fileRepository.AttachToMessageAsync([foreign.Id], message.Id, default, conversationId);
+            await fileRepository.AttachToMessageAsync([foreign.Id], message.Id, conversationId);
 
             (await fileRepository.ListByMessageIdsAsync([message.Id])).Should().BeEmpty();
         }

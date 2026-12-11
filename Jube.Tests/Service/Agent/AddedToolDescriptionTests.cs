@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -42,7 +41,6 @@ namespace Jube.Test.Service.Agent
             "GraphEntityMatchList",
             "GraphEntityMatchListByNodeId",
             "GraphEntityMatchDecide",
-            "AskJoobyAnalyticsInstanceSetActive",
             "CaseLinkListByCaseId",
             "CaseLinkLink",
             "CaseLinkUnlink",
@@ -120,6 +118,9 @@ namespace Jube.Test.Service.Agent
             "ProcessHookSave",
             "ProcessHookDelete",
             "ProcessBindingListByEntityGuid",
+            "ProcessBindingListProcessesByEntityGuid",
+            "ProcessHookListProcesses",
+            "ProcessHookListByCaseWorkflowId",
             "ProcessBindingGetById",
             "ProcessBindingListDecisions",
             "ProcessBindingListProcesses",
@@ -136,6 +137,8 @@ namespace Jube.Test.Service.Agent
             "ProcessDryRunRun",
             "ProcessBacktestListScopes",
             "ProcessBacktestRun",
+            "ProcessDryRunRunVersion",
+            "ProcessBacktestRunVersion",
             "ProcessInstanceCancel",
             "ProcessInstanceRetryIncident",
             "ProcessMonitoringRequeueOutbox",
@@ -150,7 +153,7 @@ namespace Jube.Test.Service.Agent
             "CaseWorkflowFilterListVersions",
             "CaseWorkflowFormListVersions",
             "CaseWorkflowMacroListVersions",
-            "CaseWorkflowReleaseHookListVersions",
+            "EntityAnalysisModelReleaseHookListVersions",
             "CaseWorkflowStatusListVersions",
             "CaseWorkflowListVersions",
             "CaseWorkflowXPathListVersions",

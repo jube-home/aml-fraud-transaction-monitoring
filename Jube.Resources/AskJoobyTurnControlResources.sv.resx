@@ -55,6 +55,6 @@
     <value>Den konversationen finns inte.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Den turen finns inte.</value>
+    <value>Den körningen finns inte.</value>
   </data>
 </root>

@@ -22,6 +22,7 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Jube.Data.Repository.Models;
 
@@ -46,6 +47,56 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
+        private async Task<CaseWorkflowFormValidator> UpdateVersionedAsync(CaseWorkflowFormValidator model,
+            CancellationToken token)
+        {
+            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowFormValidator>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CaseWorkflowFormGuid = existing.CaseWorkflowFormGuid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            await dbContext.InsertAsync(new CaseWorkflowFormValidatorVersion
+            {
+                CaseWorkflowFormValidatorId = existing.Id,
+                Guid = existing.Guid,
+                CaseWorkflowFormGuid = existing.CaseWorkflowFormGuid,
+                Name = existing.Name,
+                Description = existing.Description,
+                FieldName = existing.FieldName,
+                KindId = existing.KindId,
+                Argument1 = existing.Argument1,
+                Argument2 = existing.Argument2,
+                Sql = existing.Sql,
+                Message = existing.Message,
+                Active = existing.Active,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version
+            }, token: token);
+
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+
+            return model;
+        }
+
         private IQueryable<CaseWorkflowFormValidatorVisibility> Visible()
         {
             return from v in dbContext.CaseWorkflowFormValidator
@@ -58,12 +109,12 @@ namespace Jube.Data.Repository
 
         private static List<CaseWorkflowFormValidator> Stamp(IEnumerable<CaseWorkflowFormValidatorVisibility> rows)
         {
-            return rows.Select(r =>
+            return [.. rows.Select(r =>
             {
                 r.Row.CaseWorkflowId = r.WorkflowId;
 
                 return r.Row;
-            }).ToList();
+            })];
         }
 
         private IQueryable<CaseWorkflowForm> VisibleForms()
@@ -101,6 +152,13 @@ namespace Jube.Data.Repository
                 .ToListAsync(token));
         }
 
+        public async Task<List<CaseWorkflowFormValidator>> GetByCaseWorkflowFormGuidAsync(Guid caseWorkflowFormGuid,
+            CancellationToken token = default)
+        {
+            return Stamp(await Visible().Where(w => w.FormGuid == caseWorkflowFormGuid)
+                .OrderBy(o => o.Row.Id).ToListAsync(token));
+        }
+
         public async Task<List<CaseWorkflowFormValidator>> GetByCaseWorkflowFormGuidActiveOnlyAsync(Guid caseWorkflowFormGuid,
             CancellationToken token = default)
         {
@@ -133,53 +191,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowFormValidator> UpdateAsync(CaseWorkflowFormValidator model,
+        public Task<CaseWorkflowFormValidator> UpdateAsync(CaseWorkflowFormValidator model,
             CancellationToken token = default)
         {
-            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CaseWorkflowFormGuid = existing.CaseWorkflowFormGuid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            await dbContext.InsertAsync(new CaseWorkflowFormValidatorVersion
-            {
-                CaseWorkflowFormValidatorId = existing.Id,
-                Guid = existing.Guid,
-                CaseWorkflowFormGuid = existing.CaseWorkflowFormGuid,
-                Name = existing.Name,
-                Description = existing.Description,
-                FieldName = existing.FieldName,
-                KindId = existing.KindId,
-                Argument1 = existing.Argument1,
-                Argument2 = existing.Argument2,
-                Sql = existing.Sql,
-                Message = existing.Message,
-                Active = existing.Active,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version
-            }, token: token);
-
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)

@@ -25,7 +25,11 @@ import { isolate, joinIsolated } from './isolate'
 import type { CaseEventSummary, CaseSummary } from './types'
 
 const props = withDefaults(
-  defineProps<{ caseId: number; data: CaseSummary; part?: 'all' | 'brief' | 'story' | 'record' }>(),
+  defineProps<{
+    caseId: number
+    data: CaseSummary
+    part?: 'all' | 'brief' | 'story' | 'record' | 'lane'
+  }>(),
   { part: 'all' },
 )
 
@@ -33,6 +37,7 @@ const { t } = useI18n()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 const { number, percent, dateTime, fixed } = useFormat()
+const story = computed(() => props.part !== 'record' && props.part !== 'lane')
 
 const context = computed<CellContext>(() => ({ t, number, percent, nowMs: Date.now() }))
 
@@ -51,7 +56,11 @@ function eventText(event: CaseEventSummary): string {
     :class="part === 'story' ? 'grid gap-x-6 gap-y-5 md:grid-cols-2' : 'flex flex-col gap-3'"
     data-testid="case-summary-body"
   >
-    <section v-if="part === 'all' || part === 'brief'" key="lane" class="flex flex-col gap-1">
+    <section
+      v-if="part === 'all' || part === 'brief' || part === 'lane'"
+      key="lane"
+      class="flex flex-col gap-1"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <span :class="toneClass[laneTone(data.case.risk.lane)]">
           {{ t(laneKeys[data.case.risk.lane] ?? 'cases.lane.standard') }}
@@ -87,13 +96,8 @@ function eventText(event: CaseEventSummary): string {
       </p>
     </section>
 
-    <section
-      v-if="part !== 'record'"
-      key="since"
-      class="flex flex-col gap-1"
-      data-testid="cases-peek-since"
-    >
-      <h3 class="text-sm font-semibold">{{ t('cases.peek.since') }}</h3>
+    <section v-if="story" key="since" class="flex flex-col gap-1" data-testid="cases-peek-since">
+      <h3 class="text-sm heading-title">{{ t('cases.peek.since') }}</h3>
       <p v-if="data.since.firstLook" key="first" class="text-sm">
         {{ t('cases.peek.firstLook') }}
       </p>
@@ -136,12 +140,12 @@ function eventText(event: CaseEventSummary): string {
     </section>
 
     <section
-      v-if="part !== 'record'"
+      v-if="story"
       key="contributions"
       class="flex flex-col gap-1"
       data-testid="cases-peek-contributions"
     >
-      <h3 class="text-sm font-semibold">{{ t('cases.peek.contributions') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('cases.peek.contributions') }}</h3>
       <p v-if="data.contributions.length === 0" key="none" class="text-sm text-base-content/70">
         {{ t('cases.peek.noEvidence') }}
       </p>
@@ -176,12 +180,12 @@ function eventText(event: CaseEventSummary): string {
     </section>
 
     <section
-      v-if="part !== 'record' && data.impact"
+      v-if="story && data.impact"
       key="impact"
       class="flex flex-col gap-1"
       data-testid="cases-peek-impact"
     >
-      <h3 class="text-sm font-semibold">{{ t('cases.peek.impactWorking.title') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('cases.peek.impactWorking.title') }}</h3>
       <dl class="flex flex-col">
         <div class="flex items-baseline justify-between gap-3 border-b border-base-200 py-1">
           <dt class="text-sm">{{ t('cases.peek.impactWorking.typology') }}</dt>
@@ -243,7 +247,7 @@ function eventText(event: CaseEventSummary): string {
       class="flex flex-col gap-1"
       data-testid="cases-peek-stays"
     >
-      <h3 class="text-sm font-semibold">{{ t('cases.peek.stays') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('cases.peek.stays') }}</h3>
       <StayBar :stays="data.stays" />
     </section>
 
@@ -252,7 +256,7 @@ function eventText(event: CaseEventSummary): string {
       key="history"
       class="flex flex-col gap-1"
     >
-      <h3 class="text-sm font-semibold">{{ t('cases.peek.history') }}</h3>
+      <h3 class="text-sm heading-title">{{ t('cases.peek.history') }}</h3>
       <RiskTimeline :items="data.riskHistory" />
     </section>
   </div>

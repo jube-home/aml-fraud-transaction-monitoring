@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -43,37 +44,45 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("CaseWorkflowForm");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces<List<CaseWorkflowFormDto>>()
                 .WithName("CaseWorkflowFormList");
 
             group.MapGet("ByCasesWorkflowIdActiveOnly/{id:int}", GetByCasesWorkflowIdActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowFormService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowFormDto>>()
                 .WithName("CaseWorkflowFormListByWorkflowIdActiveOnly");
 
             group.MapGet("ByCasesWorkflowGuidActiveOnly/{guid:guid}", GetByCasesWorkflowGuidActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowFormService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowFormDto>>()
                 .WithName("CaseWorkflowFormListByWorkflowGuidActiveOnly");
 
             group.MapGet("ByCasesWorkflowId/{casesWorkflowId:int}", GetByCaseWorkflowIdAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces<List<CaseWorkflowFormDto>>()
                 .WithName("CaseWorkflowFormListByWorkflow");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces<CaseWorkflowFormDto>()
                 .WithName("CaseWorkflowFormGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces<CaseWorkflowFormDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("CaseWorkflowFormCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces<CaseWorkflowFormDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowFormUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(CaseWorkflowFormService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowFormDelete");

@@ -24,7 +24,8 @@ namespace Jube.Dto.Hold
     [MessagePackObject]
     public class ResponseHoldLeg
     {
-        [Description("What was sent: 1 Email, 2 SMS, 3 Web hook, 4 Release hook, 5 Refuse hook.")]
+        [Description("What was sent: 1 Email, 2 SMS, 3 Web hook, 4 Release hook, 5 Refuse hook, " +
+                     "6 Email after a release or refusal, 7 SMS after a release or refusal.")]
         [Key(0)]
         public int KindId { get; set; }
 

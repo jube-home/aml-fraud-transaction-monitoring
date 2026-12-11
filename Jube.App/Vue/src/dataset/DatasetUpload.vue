@@ -20,21 +20,31 @@ import { describeApiError } from '../api/problems'
 import { queryKeys } from '../api/queryKeys'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { directionFor } from '../i18n'
 import { datasetApi } from './api'
 import {
   canInclude,
   confirmBody,
+  datasetUploadStatus,
   initialMapping,
+  isUploadFinal,
   mappingProblems,
   parseReference,
   pickable,
   processingTypes,
   reference,
+  rejectionLines,
+  uploadRefetchInterval,
+  uploadStatusLabelKey,
   type ColumnMapping,
   type Dataset,
   type DatasetColumn,
+  type DatasetUpload,
 } from './model'
+import ApiAlert from '../components/ApiAlert.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridColumn, GridInputEvent } from '../components/dataGridTypes'
 import FileUpload from '../components/FileUpload.vue'
@@ -58,8 +68,18 @@ const opened = ref(false)
 const draft = ref<Dataset | null>(null)
 const problems = ref<string[]>([])
 const saving = ref(false)
-const dialog = ref<HTMLDialogElement>()
+const deleting = ref(false)
+const followedGuid = ref('')
 let mapping: ColumnMapping[] = []
+
+const unconfirmed = computed(() => draft.value !== null)
+const ask = useDiscardAsk()
+
+useDirtyGuard(unconfirmed, () => t('crud.leave'))
+
+async function mayDrop(): Promise<boolean> {
+  return !unconfirmed.value || (await ask())
+}
 
 const list = useQuery({
   queryKey: queryKeys.datasets(),
@@ -83,14 +103,61 @@ const inspected = computed(() => draft.value ?? (selected.value ? detail.data.va
 const editable = computed(() => draft.value !== null && !props.locked)
 const showPanel = computed(() => opened.value || inspected.value !== undefined)
 
+const followed = useQuery({
+  queryKey: computed(() => queryKeys.datasetUpload(followedGuid.value)),
+  queryFn: () => datasetApi.getUpload(followedGuid.value),
+  enabled: computed(() => followedGuid.value !== ''),
+  refetchInterval: (query) => uploadRefetchInterval(query.state.data?.statusId),
+  retry: false,
+})
+
+const following = computed(() => followedGuid.value !== '')
+const current = computed(() => (following.value ? (followed.data.value ?? null) : null))
+
 watch(
   () => props.modelValue,
   () => {
     problems.value = []
+    stopFollowing()
 
     if (draft.value) void discard()
   },
 )
+
+watch(
+  () => current.value?.statusId,
+  (statusId) => {
+    if (current.value && isUploadFinal(statusId)) void settle(current.value)
+  },
+)
+
+function stopFollowing(): void {
+  followedGuid.value = ''
+}
+
+async function settle(finished: DatasetUpload): Promise<void> {
+  if (finished.statusId === datasetUploadStatus.succeeded && finished.datasetId !== null) {
+    try {
+      const dataset = await datasetApi.get(finished.kind, finished.datasetId)
+
+      if (followedGuid.value !== finished.guid) return
+
+      draft.value = dataset
+      mapping = initialMapping(dataset.columns)
+      opened.value = true
+    } catch (error) {
+      if (followedGuid.value === finished.guid) fail(error, t('dataset.uploadFailed'))
+    }
+  } else if (finished.statusId === datasetUploadStatus.rejected) {
+    const lines = rejectionLines(finished)
+
+    problems.value = lines.length > 0 ? lines : [t('dataset.uploadRejected')]
+  } else {
+    problems.value = [finished.errorMessage ?? t('dataset.uploadReadFailed')]
+  }
+
+  if (followedGuid.value === finished.guid) stopFollowing()
+}
 
 function fail(error: unknown, fallback: string): void {
   if (error instanceof ApiError && error.status === 413) {
@@ -102,14 +169,27 @@ function fail(error: unknown, fallback: string): void {
   }
 }
 
+function failUpload(error: unknown): void {
+  if (error instanceof ApiError && error.kind === 'conflict') {
+    problems.value = [t('dataset.uploadQueueFull')]
+  } else {
+    fail(error, t('dataset.uploadFailed'))
+  }
+}
+
 async function upload(file: File): Promise<void> {
   problems.value = []
 
-  const dataset = await datasetApi.upload(file)
+  const queued = await datasetApi.upload(file)
 
-  draft.value = dataset
-  mapping = initialMapping(dataset.columns)
-  opened.value = true
+  if (!queued) {
+    problems.value = [t('dataset.uploadFailed')]
+
+    return
+  }
+
+  queryClient.setQueryData(queryKeys.datasetUpload(queued.guid), queued)
+  followedGuid.value = queued.guid
 }
 
 async function discard(): Promise<void> {
@@ -123,8 +203,11 @@ async function discard(): Promise<void> {
 }
 
 async function cancel(): Promise<void> {
+  if (!(await mayDrop())) return
+
   problems.value = []
   opened.value = false
+  stopFollowing()
   await discard()
 }
 
@@ -167,15 +250,29 @@ async function confirm(): Promise<void> {
   }
 }
 
-function pick(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
+async function pick(event: Event): Promise<void> {
+  const select = event.target as HTMLSelectElement
+  const value = select.value
+
+  if (unconfirmed.value && !(await ask())) {
+    select.value = props.modelValue
+
+    return
+  }
 
   opened.value = false
   emit('update:modelValue', value)
 }
 
-function startUpload(): void {
+async function askDelete(): Promise<void> {
+  if (await mayDrop()) deleting.value = true
+}
+
+async function startUpload(): Promise<void> {
+  if (!(await mayDrop())) return
+
   problems.value = []
+  stopFollowing()
   void discard()
   opened.value = true
 }
@@ -183,7 +280,7 @@ function startUpload(): void {
 async function remove(): Promise<void> {
   const target = selected.value
 
-  dialog.value?.close()
+  deleting.value = false
 
   if (!target) return
 
@@ -394,7 +491,7 @@ function distinctOf(id: unknown) {
             class="btn btn-sm btn-error"
             :disabled="locked || selected === null"
             data-testid="dataset-delete"
-            @click="dialog?.showModal()"
+            @click="askDelete"
           >
             {{ t('dataset.delete') }}
           </button>
@@ -406,8 +503,45 @@ function distinctOf(id: unknown) {
           :label="t('dataset.file')"
           :extensions="['.csv', '.txt', '.json']"
           :upload="upload"
-          @failed="(error) => fail(error, t('dataset.uploadFailed'))"
+          :disabled="following"
+          @failed="failUpload"
         />
+
+        <div
+          v-if="following"
+          key="following"
+          class="flex min-w-0 flex-col gap-2"
+          data-testid="dataset-upload-following"
+        >
+          <div class="flex flex-wrap items-center gap-3">
+            <p
+              class="flex items-center gap-2 text-sm"
+              role="status"
+              data-testid="dataset-upload-status"
+            >
+              <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+              {{ t(uploadStatusLabelKey(current?.statusId)) }}
+            </p>
+            <button
+              type="button"
+              class="btn btn-xs"
+              data-testid="dataset-upload-cancel"
+              @click="stopFollowing"
+            >
+              {{ t('dataset.cancel') }}
+            </button>
+          </div>
+
+          <ApiAlert
+            v-if="followed.isError.value"
+            key="follow"
+            kind="warning"
+            class="text-sm"
+            data-testid="dataset-upload-follow-failed"
+          >
+            {{ t('dataset.uploadFollowFailed') }}
+          </ApiAlert>
+        </div>
 
         <ProblemAlert
           v-if="problems.length > 0"
@@ -457,7 +591,6 @@ function distinctOf(id: unknown) {
             :empty-text="t('dataset.noColumns')"
             :label="t('dataset.title')"
             row-key="index"
-            auto-height
             :expand-labels="expandLabels"
             @input="onInput"
           >
@@ -468,7 +601,6 @@ function distinctOf(id: unknown) {
                 :direction="direction"
                 :empty-text="t('dataset.distinct.none')"
                 :label="t('dataset.distinct.show')"
-                auto-height
               />
             </template>
           </DataGrid>
@@ -495,33 +627,16 @@ function distinctOf(id: unknown) {
         </section>
       </template>
 
-      <dialog ref="dialog" class="modal" data-testid="dataset-confirm-delete">
-        <div class="modal-box">
-          <h3 class="text-lg font-bold">{{ t('dataset.deleteTitle') }}</h3>
-          <p class="py-4">{{ t('dataset.deleteBody') }}</p>
-          <div class="modal-action">
-            <button
-              type="button"
-              class="btn btn-sm"
-              data-testid="dataset-delete-no"
-              @click="dialog?.close()"
-            >
-              {{ t('dataset.cancel') }}
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-error"
-              data-testid="dataset-delete-yes"
-              @click="remove"
-            >
-              {{ t('dataset.delete') }}
-            </button>
-          </div>
-        </div>
-        <form method="dialog" class="modal-backdrop">
-          <button type="submit">{{ t('dataset.cancel') }}</button>
-        </form>
-      </dialog>
+      <ConfirmDialog
+        id="dataset-delete"
+        :open="deleting"
+        :title="t('dataset.deleteTitle')"
+        :body="t('dataset.deleteBody')"
+        :confirm-label="t('dataset.delete')"
+        :cancel-label="t('dataset.cancel')"
+        @confirm="remove"
+        @cancel="deleting = false"
+      />
     </div>
   </PanelCard>
 </template>

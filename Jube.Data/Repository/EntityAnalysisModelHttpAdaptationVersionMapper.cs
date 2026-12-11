@@ -38,7 +38,10 @@ namespace Jube.Data.Repository
                 HttpEndpoint = source.HttpEndpoint,
                 Guid = source.Guid,
                 Priority = source.Priority,
-                Description = source.Description
+                MonitoringThreshold = source.MonitoringThreshold,
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -62,7 +65,10 @@ namespace Jube.Data.Repository
                 HttpEndpoint = version.HttpEndpoint,
                 Guid = version.Guid,
                 Priority = version.Priority,
-                Description = version.Description
+                MonitoringThreshold = version.MonitoringThreshold,
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

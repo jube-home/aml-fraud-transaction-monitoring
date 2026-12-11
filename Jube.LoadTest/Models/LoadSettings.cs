@@ -45,6 +45,7 @@ namespace Jube.LoadTest.Models
         public long KeyPoolSize { get; init; } = 1_000_000;
         public double KeySkew { get; init; } = 0.8;
         public bool UseUniformKeyDistribution { get; init; }
+        public double DuplicateRate { get; init; }
         public IReadOnlyList<ContainerRole> ContainerRoles { get; init; } = DefaultContainerRoles;
         public bool ContainerNamePatternsAreRegex { get; init; }
         public bool SampleContainerStats { get; init; } = true;

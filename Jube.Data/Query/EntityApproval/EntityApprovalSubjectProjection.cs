@@ -44,6 +44,8 @@ namespace Jube.Data.Query.EntityApproval
                 EntityApprovalKind.ExhaustiveSearchInstance => ExhaustiveSearchInstanceSubjects(),
                 EntityApprovalKind.EntityAnalysisModelActivationRule => ActivationRuleSubjects(),
                 EntityApprovalKind.EntityAnalysisModelTag => TagSubjects(),
+                EntityApprovalKind.EntityAnalysisModelReleaseHook => ReleaseHookSubjects(),
+                EntityApprovalKind.EntityAnalysisModelHoldDecision => HoldDecisionSubjects(),
                 EntityApprovalKind.EntityAnalysisModelResponseElevationRange => ResponseElevationRangeSubjects(),
                 EntityApprovalKind.AskJoobyAnalyticsInstance => AskJoobyAnalyticsInstanceSubjects(),
                 EntityApprovalKind.EntityAnalysisModelGraphRecall => GraphRecallSubjects(),
@@ -231,6 +233,26 @@ namespace Jube.Data.Query.EntityApproval
                     x.DeletedUser ?? "", m.Id);
         }
 
+        private IQueryable<EntityApprovalSubject> ReleaseHookSubjects()
+        {
+            return from x in dbContext.EntityAnalysisModelReleaseHook
+                join m in dbContext.EntityAnalysisModel on x.EntityAnalysisModelId equals m.Id
+                where m.TenantRegistryId == tenantRegistryId
+                select new EntityApprovalSubject(EntityApprovalKind.EntityAnalysisModelReleaseHook, x.Id,
+                    x.Name ?? "", x.Active == 1, x.Deleted == 1, x.Version ?? 1, x.CreatedUser ?? "",
+                    x.DeletedUser ?? "", m.Id);
+        }
+
+        private IQueryable<EntityApprovalSubject> HoldDecisionSubjects()
+        {
+            return from x in dbContext.EntityAnalysisModelHoldDecision
+                join m in dbContext.EntityAnalysisModel on x.EntityAnalysisModelId equals m.Id
+                where m.TenantRegistryId == tenantRegistryId && x.Deleted == 0
+                select new EntityApprovalSubject(EntityApprovalKind.EntityAnalysisModelHoldDecision, x.Id,
+                    (x.ActionId == 2 ? "Refuse " : "Release ") + (x.EntryKeyValue ?? ""), true, false,
+                    x.Version ?? 1, x.CreatedUser ?? "", x.DeletedUser ?? "", m.Id);
+        }
+
         private IQueryable<EntityApprovalSubject> ResponseElevationRangeSubjects()
         {
             return from x in dbContext.EntityAnalysisModelResponseElevationRange
@@ -265,21 +287,23 @@ namespace Jube.Data.Query.EntityApproval
         {
             return from x in dbContext.EntityAnalysisModelOverride
                 join m in ResolvableModels() on x.EntityAnalysisModelGuid equals m.Guid
-                where m.TenantRegistryId == tenantRegistryId && x.OverrideKind == 1
+                where m.TenantRegistryId == tenantRegistryId
                 select new EntityApprovalSubject(EntityApprovalKind.EntityAnalysisModelOverride, x.Id,
                     (x.OverrideKey ?? "") + " = " + (x.OverrideKeyValue ?? ""), true, x.Deleted == 1,
-                    x.Version ?? 1, x.CreatedUser ?? "", x.DeletedUser ?? "", m.Id);
+                    x.Version ?? 1, x.CreatedUser ?? "", x.DeletedUser ?? "", m.Id, null, x.OverrideKey ?? "",
+                    x.OverrideKeyValue ?? "");
         }
 
         private IQueryable<EntityApprovalSubject> ActivationRuleOverrideSubjects()
         {
             return from x in dbContext.EntityAnalysisModelActivationRuleOverride
                 join m in ResolvableModels() on x.EntityAnalysisModelGuid equals m.Guid
-                where m.TenantRegistryId == tenantRegistryId && x.OverrideKind == 1
+                where m.TenantRegistryId == tenantRegistryId
                 select new EntityApprovalSubject(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, x.Id,
                     (x.OverrideKey ?? "") + " = " + (x.OverrideKeyValue ?? "") + " / " +
                     (x.EntityAnalysisModelActivationRuleName ?? ""), true, x.Deleted == 1, x.Version ?? 1,
-                    x.CreatedUser ?? "", x.DeletedUser ?? "", m.Id);
+                    x.CreatedUser ?? "", x.DeletedUser ?? "", m.Id, null, x.OverrideKey ?? "",
+                    x.OverrideKeyValue ?? "");
         }
 
         private IQueryable<EntityApprovalSubject> AskJoobyAnalyticsInstanceSubjects()

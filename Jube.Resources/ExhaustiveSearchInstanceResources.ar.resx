@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>يستخدم عامل التصفية حقلاً أو معاملاً أو قيمة غير متاحة لبيانات التدريب هذه. أعد إنشاء عامل التصفية ثم احفظ مرة أخرى.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>يجب أن يكون حد المراقبة رقمًا.</value>
+  </data>
 </root>

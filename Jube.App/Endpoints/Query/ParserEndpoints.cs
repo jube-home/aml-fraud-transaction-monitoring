@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -39,6 +40,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("Parser");
 
             group.MapPost("", ParseAsync)
+                .RequirePermission(ParserService.RequiredPermissions)
                 .Produces<ParseRuleResultDto>()
                 .WithName("ParserParse");
         }
@@ -61,7 +63,7 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 var service = await ParserService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, token, dynamicEnvironment);
+                    serviceChangeBus, dynamicEnvironment, token);
 
                 return TypedResults.Ok(await service.ParseAsync(parseRuleRequestDto, token));
             }

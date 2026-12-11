@@ -14,12 +14,18 @@ import { describe, expect, it } from 'vitest'
 import {
   canInclude,
   confirmBody,
+  datasetUploadInterval,
   initialMapping,
+  isDatasetUpload,
+  isUploadFinal,
   kindOfFile,
   mappingProblems,
   parseReference,
   pickable,
   reference,
+  rejectionLines,
+  uploadRefetchInterval,
+  uploadStatusLabelKey,
   type ColumnMapping,
   type DatasetColumn,
 } from '../model'
@@ -133,5 +139,74 @@ describe('pickable', () => {
         { id: 2, name: 'b', kind: 'Csv', statusId: 1 },
       ]).map((dataset) => dataset.id),
     ).toEqual([2])
+  })
+})
+
+describe('isDatasetUpload', () => {
+  it('recognises an upload record by its identifier and status', () => {
+    expect(isDatasetUpload({ guid: 'u-1', statusId: 1 })).toBe(true)
+  })
+
+  it.each([undefined, null, '', {}, { guid: 'u-1' }, { statusId: 1 }, { guid: 1, statusId: 1 }])(
+    'rejects %j',
+    (value) => {
+      expect(isDatasetUpload(value)).toBe(false)
+    },
+  )
+})
+
+describe('isUploadFinal', () => {
+  it.each([
+    [undefined, false],
+    [1, false],
+    [2, false],
+    [3, true],
+    [4, true],
+    [5, true],
+  ] as const)('status %s gives %s', (statusId, expected) => {
+    expect(isUploadFinal(statusId)).toBe(expected)
+  })
+})
+
+describe('uploadRefetchInterval', () => {
+  it('reads the upload again every second until it is final', () => {
+    expect(datasetUploadInterval).toBe(1000)
+    expect(uploadRefetchInterval(1)).toBe(1000)
+    expect(uploadRefetchInterval(2)).toBe(1000)
+    expect(uploadRefetchInterval(3)).toBe(false)
+    expect(uploadRefetchInterval(4)).toBe(false)
+    expect(uploadRefetchInterval(5)).toBe(false)
+  })
+})
+
+describe('uploadStatusLabelKey', () => {
+  it('says waiting for a pending upload and reading for anything after it', () => {
+    expect(uploadStatusLabelKey(1)).toBe('dataset.uploadPending')
+    expect(uploadStatusLabelKey(2)).toBe('dataset.uploadRunning')
+    expect(uploadStatusLabelKey(3)).toBe('dataset.uploadRunning')
+    expect(uploadStatusLabelKey(undefined)).toBe('dataset.uploadRunning')
+  })
+})
+
+describe('rejectionLines', () => {
+  const error = (message: string | null) => ({
+    code: 'Invalid',
+    message,
+    row: null,
+    column: null,
+    line: null,
+  })
+
+  it('lists the message of each error and then the warnings', () => {
+    expect(
+      rejectionLines({
+        errors: [error('Row 3 has 4 columns.'), error('No numeric column.')],
+        warnings: ['Column Notes looks like free text.'],
+      }),
+    ).toEqual(['Row 3 has 4 columns.', 'No numeric column.', 'Column Notes looks like free text.'])
+  })
+
+  it('leaves out an error with no message', () => {
+    expect(rejectionLines({ errors: [error(null), error('')], warnings: [] })).toEqual([])
   })
 })

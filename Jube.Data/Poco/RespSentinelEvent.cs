@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,18 +20,50 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Messages published by Redis Sentinel, which is where a failover announces itself.")]
+    [PrimaryKeyConstraint("PK_RespSentinelEvent")]
+    [TableIndex("IX_RespSentinelEvent_Channel_Trgm", ["(lower(\"Channel\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespSentinelEvent_Message_Trgm", ["(lower(\"Message\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespSentinelEvent_OccurredDate", ["OccurredDate"])]
     public class RespSentinelEvent
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public DateTime? OccurredDate { get; set; }
-        [Column] [Nullable] [Key(2)] public string Channel { get; set; }
-        [Column] [Nullable] [Key(3)] public string Message { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(1)]
+        public DateTime? OccurredDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("character varying(128)")]
+        [Nullable]
+        [Key(2)]
+        public string Channel { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("character varying(2048)")]
+        [Nullable]
+        [Key(3)]
+        public string Message { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(5)]
+        public string Instance { get; set; }
     }
 }

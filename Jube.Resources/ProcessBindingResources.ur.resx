@@ -58,19 +58,19 @@
     <value>RequiredApprovers 1 سے 10 تک ہونا چاہیے۔</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>منظوری کی میعاد ختم نہیں ہوتی: ExpireAfterHours خالی ہونا چاہیے۔</value>
+    <value>منظوری کی میعاد ختم نہیں ہوتی: میعاد کی قدر خالی چھوڑیں۔</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>صرف ماڈل کی تبدیلیوں کی منظوری ہی عام Approve اور Reject بٹنوں سے انکار کر سکتی ہے۔</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours 1 سے 8760 (ایک سال) تک، یا خالی ہونا چاہیے۔</value>
+    <value>میعاد 1 گھنٹے سے 365 دن تک ہونی چاہیے، یا خالی۔</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>صرف فیصلہ کرنے والے عمل کو منظوری دینے والوں کی ضرورت ہوتی ہے: RequiredApprovers 1 ہونا چاہیے۔</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>صرف فیصلہ کرنے والے عمل کی میعاد ختم ہو سکتی ہے: ExpireAfterHours خالی ہونا چاہیے۔</value>
+    <value>صرف فیصلہ کرنے والے عمل کی میعاد ختم ہو سکتی ہے: میعاد کی قدر خالی چھوڑیں۔</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy 0 (کچھ نہیں) یا 1 (عمل کے چلنے کے دوران کیس بند نہیں کیا جا سکتا) ہونا چاہیے؛ حالت کی بائنڈنگ 2 بھی استعمال کر سکتی ہے (کیس حالت نہیں چھوڑ سکتا)۔</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>ہستی کے استعمال پر شروع ہونے والے عمل کے لیے Mode 1 ہی واحد موڈ ہے۔</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>عمل {0} ایسی قسم کا ہے جو یہاں استعمال نہیں ہو سکتی۔</value>
   </data>
 </root>

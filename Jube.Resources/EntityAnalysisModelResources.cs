@@ -35,6 +35,10 @@ namespace Jube.Resources
         public const string XPathInvalid = nameof(XPathInvalid);
         public const string JsonPathInvalid = nameof(JsonPathInvalid);
         public const string PayloadFormatRequestPathsInvalid = nameof(PayloadFormatRequestPathsInvalid);
+        public const string ApprovalRequirementKindInvalid = nameof(ApprovalRequirementKindInvalid);
+        public const string ApprovalRequirementRange = nameof(ApprovalRequirementRange);
+        public const string ApprovalRequirementDuplicate = nameof(ApprovalRequirementDuplicate);
+        public const string ApprovalRequirementLoweredWhilePending = nameof(ApprovalRequirementLoweredWhilePending);
         public const string ReferenceDatePayloadLocationTypeIdInvalid =
             nameof(ReferenceDatePayloadLocationTypeIdInvalid);
 

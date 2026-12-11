@@ -49,18 +49,9 @@
     <value>वह टूल कॉल मौजूद नहीं है।</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>वह टर्न मौजूद नहीं है।</value>
+    <value>वह रन मौजूद नहीं है।</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>वह टेनेंट मौजूद नहीं है।</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>स्थिति पहचानकर्ता 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) या 6 (Abandoned) में से कोई नहीं है।</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>रुकने के कारण का पहचानकर्ता मान्य नहीं है।</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>स्वास्थ्य बैज का पहचानकर्ता मान्य नहीं है।</value>
   </data>
 </root>

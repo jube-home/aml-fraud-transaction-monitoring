@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { GitCompareArrows, History, Play, TriangleAlert } from 'lucide-vue-next'
@@ -25,6 +25,7 @@ import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
 import { comparable, replayApi, replayKey } from './replayApi'
 import { replayColumns } from './replayListGrid'
+import { useBeatContext } from '../story/beatContext'
 
 const emit = defineEmits<{
   open: [guid: string]
@@ -48,7 +49,10 @@ const replays = useQuery({
 })
 
 const rows = computed(() => replays.data.value ?? [])
-const selected = ref<string[]>([])
+const comparing = useBeatContext<{ selected: string[] }>('compareSelection', () => ({
+  selected: [],
+}))
+const selected = toRef(comparing, 'selected')
 
 const columns = computed(() =>
   replayColumns(
@@ -80,7 +84,7 @@ function compare(): void {
 </script>
 
 <template>
-  <PanelCard :title="t('replay.title')" :level="2" :flush="rows.length > 0">
+  <PanelCard :level="2" :flush="rows.length > 0">
     <template #icon>
       <History class="size-4" />
     </template>
@@ -142,7 +146,6 @@ function compare(): void {
         :empty-text="t('replay.none')"
         :label="t('replay.title')"
         :expand-labels="expandLabels"
-        auto-height
         row-key="guid"
       />
     </div>

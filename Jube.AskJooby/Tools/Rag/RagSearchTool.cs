@@ -33,7 +33,8 @@ namespace Jube.AskJooby.Tools.Rag
         string? runId = null,
         double? relevanceFloor = null,
         IAgentGuardRejectionLedger? guardRejectionLedger = null,
-        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null)
+        IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules = null,
+        string? routingDomain = null)
     {
         private const string ResultGuardPipelineName = "askjooby-rag-withheld";
         private const int MaxAllowedBites = 8;
@@ -45,12 +46,14 @@ namespace Jube.AskJooby.Tools.Rag
             "writing anything that depends on Jube-specific knowledge -- a token/extension name, " +
             "a rule structure, a table name -- rather than relying on what you already believe " +
             "about Jube. " +
-            "Two searches run underneath, a keyword one and a meaning-based one, and their two " +
-            "rankings are merged by reciprocal rank fusion before you see anything. That is worth " +
-            "knowing when you read the order: a Bite near the top is one BOTH searches liked, " +
-            "which is a stronger signal than a high score from either alone, and a Bite further " +
+            "Two searches run underneath, a keyword one and a meaning-based one, and their " +
+            "rankings are merged by reciprocal rank fusion before you see anything; when you work within " +
+            "a domain, a third meaning-based search over that domain's Bites joins the merge, so Bites of " +
+            "your own domain rank a little higher without anything else being left out. That is worth " +
+            "knowing when you read the order: a Bite near the top is one several searches liked, " +
+            "which is a stronger signal than a high score from any one alone, and a Bite further " +
             "down may still be the one that answers you -- it may simply have been found by only " +
-            "one of the two. Read what came back and judge it, rather than taking the first Bite " +
+            "one of them. Read what came back and judge it, rather than taking the first Bite " +
             "as the answer. " +
             "A reranker is also in place, and it changes how wide you should search. After the two " +
             "searches are merged, it reads your query against every candidate together and keeps the " +
@@ -85,9 +88,31 @@ namespace Jube.AskJooby.Tools.Rag
                        + "clarifying question -- do not keep searching.";
             }
 
+            var result = await SearchAllowedAsync(query, maxBites, candidates, token);
+            var notice = await CorpusNoticeAsync(token);
+
+            return string.IsNullOrWhiteSpace(notice) ? result : result + Environment.NewLine + Environment.NewLine + notice;
+        }
+
+        private async Task<string?> CorpusNoticeAsync(CancellationToken token)
+        {
+            try
+            {
+                return await rag.CorpusNoticeAsync(token);
+            }
+            catch (Exception) when (!token.IsCancellationRequested)
+            {
+                return null;
+            }
+        }
+
+        private async Task<string> SearchAllowedAsync(string query, int? maxBites, int? candidates,
+            CancellationToken token)
+        {
             var effectiveTopK = maxBites.HasValue ? Math.Clamp(maxBites.Value, 1, MaxAllowedBites) : topK;
             var width = candidates.HasValue ? Math.Clamp(candidates.Value, 1, MaxAllowedCandidates) : 0;
-            var found = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, token);
+            var found = await rag.SearchAsync(query, effectiveTopK, minScore, width, recorder, runId, routingDomain,
+                token);
 
             if (found.Count == 0)
             {

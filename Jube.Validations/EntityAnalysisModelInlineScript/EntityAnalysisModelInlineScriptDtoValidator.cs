@@ -12,6 +12,7 @@
  */
 
 using FluentValidation;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelInlineScript;
 using Jube.Resources;
@@ -65,6 +66,7 @@ namespace Jube.Validations.EntityAnalysisModelInlineScript
                 .WithErrorCode("NameDuplicate");
 
             RuleFor(p => p.EntityAnalysisInlineScriptId)
+                .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelInlineScriptResources.EntityAnalysisInlineScriptIdRequired])
@@ -77,7 +79,25 @@ namespace Jube.Validations.EntityAnalysisModelInlineScript
                 })
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelInlineScriptResources.EntityAnalysisInlineScriptIdInvalid])
-                .WithErrorCode("EntityAnalysisInlineScriptIdInvalid");
+                .WithErrorCode("EntityAnalysisInlineScriptIdInvalid")
+                .MustAsync(async (dto, id, context, cancellation) =>
+                {
+                    if (dto.Id > 0
+                        && (await repository.GetByIdAsync(dto.Id, cancellation))?.EntityAnalysisInlineScriptId == id)
+                    {
+                        return true;
+                    }
+
+                    var script = await entityAnalysisInlineScriptRepository.GetByIdAsync(id, cancellation);
+
+                    var names = InlineScriptPropertyNames.ThatAreNotTokens(script.Code, script.LanguageId == 2);
+
+                    context.MessageFormatter.AppendArgument("Names", string.Join(", ", names));
+
+                    return names.Count == 0;
+                })
+                .WithMessage(_ => localiser[EntityAnalysisModelInlineScriptResources.InlineScriptPropertyNameNotToken])
+                .WithErrorCode("InlineScriptPropertyNameNotToken");
         }
     }
 }

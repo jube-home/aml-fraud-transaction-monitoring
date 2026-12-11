@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Dto.Options;
 using System.ComponentModel;
 using Jube.Dto.Forms;
 using Jube.Dto.Interfaces;
@@ -29,7 +30,7 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
     [FormGroup("Show", Order = 20)]
     [FormGroup("Validation", Order = 30)]
     [FormGroup("ServiceLevel", Order = 40, Label = "Service Level")]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowChecklistItemDto : IUpdated, IActivatable
     {
@@ -80,7 +81,7 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
                      "bound parameters @Id, the case id, and @CaseKeyValue. It runs read only, against the tenant's " +
                      "own rows, with a short timeout, and any failure counts as not shown. Authoring SQL needs its " +
                      "own permission.")]
-        [FormField(Group = "Show", Order = 20, Widget = "code")]
+        [FormField(Group = "Show", Order = 20, Widget = "sql", Placeholder = "select count(*) > 0 from \"Case\" where \"Id\" = @Id")]
         [VisibleWhen(nameof(EnableShow), true)]
         [RequiredWhen(nameof(EnableShow), true)]
         [Key(6)]
@@ -97,7 +98,7 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
                      "true. Required when EnableValidation is true, and retained when it is false. Same parameters " +
                      "and limits as the show condition; any failure counts as a failed validation. Authoring SQL " +
                      "needs its own permission.")]
-        [FormField(Group = "Validation", Order = 20, Widget = "code")]
+        [FormField(Group = "Validation", Order = 20, Widget = "sql", Placeholder = "select count(*) > 0 from \"Case\" where \"Id\" = @Id")]
         [VisibleWhen(nameof(EnableValidation), true)]
         [RequiredWhen(nameof(EnableValidation), true)]
         [Key(8)]
@@ -110,9 +111,20 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
         [Key(9)]
         public string? ValidateMessage { get; set; }
 
-        [Description("Optional. Minutes allowed from the moment the item is shown on a case to its being ticked; " +
-                     "the item is shown in red once breached. Leave blank for no SLA.")]
-        [FormField(Group = "ServiceLevel", Order = 10, Widget = "number", Placeholder = "e.g. 60")]
+        [Description("Unit of the value that follows: n minutes, h hours, d days. Send SlaInterval with SlaValue. Optional. The time allowed from the moment the item is shown on a case to its being ticked; the item is shown in red once breached. Leave the value empty for no SLA.")]
+        [FormField(Group = "ServiceLevel", Order = 10, Label = "SLA", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day)]
+        [NewDefault("n")]
+        [Key(21)]
+        public string? SlaInterval { get; set; }
+
+        [Description("How many SlaInterval units. Optional. The time allowed from the moment the item is shown on a case to its being ticked; the item is shown in red once breached. Leave the value empty for no SLA.")]
+        [FormField(Group = "ServiceLevel", Order = 11, Label = "SLA value", Widget = "number", Placeholder = "e.g. 60")]
+        [Key(22)]
+        public int? SlaValue { get; set; }
+
+        [Description("Calculated by the server from SlaInterval and SlaValue. Read-only: a value sent on update is ignored. " +
+                     "On insert only, when SlaValue is empty, a value here is converted to the pair.")]
         [ListColumn(Order = 30, Title = "SLA minutes")]
         [Key(10)]
         public int? SlaMinutes { get; set; }

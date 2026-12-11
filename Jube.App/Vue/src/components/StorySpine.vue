@@ -12,8 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { hubStoryKey } from '../composables/hubStoryKey'
+import { provideBeatContexts } from '../story/beatContext'
 import { whereOf, type Beat } from '../story/model'
 import StoryBeat from './StoryBeat.vue'
 
@@ -21,19 +23,30 @@ const props = defineProps<{ beats: Beat[] }>()
 
 const emit = defineEmits<{ reopen: [index: number] }>()
 
+const hub = inject(hubStoryKey, undefined)
+const lead = computed(() => hub?.lead() ?? [])
+const all = computed(() => [...lead.value, ...props.beats])
+
+function reopen(index: number): void {
+  if (index < lead.value.length) hub?.reopen(index)
+  else emit('reopen', index - lead.value.length)
+}
+
 defineSlots<{ default(props: { beat: Beat; index: number }): unknown }>()
 
 const { t } = useI18n()
 const announcement = ref('')
+const contexts = provideBeatContexts()
 
-const last = computed(() => props.beats.length - 1)
+const last = computed(() => all.value.length - 1)
 
 watch(
-  () => props.beats.map((beat) => beat.id).join(','),
+  () => all.value.map((beat) => beat.id).join(','),
   async (now, before) => {
+    contexts.keep(all.value.map((beat) => beat.id))
     if (before === undefined || now === before) return
 
-    const current = props.beats[last.value]
+    const current = all.value[last.value]
 
     announcement.value = current ? t('story.showing', { where: whereOf(current) }) : ''
     await nextTick()
@@ -54,7 +67,7 @@ watch(
     </p>
 
     <ol class="flex flex-col gap-3" :aria-label="t('story.list')">
-      <template v-for="(beat, index) in beats" :key="beat.id">
+      <template v-for="(beat, index) in all" :key="beat.id">
         <StoryBeat
           v-if="index === last"
           key="working"
@@ -66,7 +79,7 @@ watch(
           :unsaved="beat.unsaved"
           :working="true"
         >
-          <slot :beat="beat" :index="index" />
+          <slot :beat="beat" :index="index - lead.length" />
         </StoryBeat>
         <StoryBeat
           v-else
@@ -77,7 +90,7 @@ watch(
           :facts="beat.facts"
           :changed="beat.changed"
           :working="false"
-          @reopen="emit('reopen', index)"
+          @reopen="reopen(index)"
         />
       </template>
     </ol>

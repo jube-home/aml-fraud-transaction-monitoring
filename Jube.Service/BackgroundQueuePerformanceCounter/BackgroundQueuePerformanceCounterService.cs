@@ -14,7 +14,6 @@
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
-using Jube.Data.Repository.Models;
 using Jube.Dto.BackgroundQueuePerformanceCounter;
 using Jube.Dto.Payload;
 using Jube.Resources;
@@ -107,7 +106,7 @@ namespace Jube.Service.BackgroundQueuePerformanceCounter
                      + "visible instead of absent. Each row carries Depth (items waiting at sample time), MaximumDepth (the "
                      + "highest seen in the minute where the queue tracks it), Enqueued, Dequeued and Dropped for the minute "
                      + "(zero where the queue does not count them) and OldestMilliseconds (age of the oldest waiting item, "
-                     + "empty where unknown). Queues include CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, "
+                     + "empty where unknown). Queues include CaseNarrativeRefreshQueue, WafAttackCapture, "
                      + "ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue "
                      + "backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges, capped at "
                      + "'take' rows (max 100000, default 100000). Each of from/to defaults independently to the last hour "

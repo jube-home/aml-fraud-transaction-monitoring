@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,18 +20,49 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Periodic snapshots of a gateway rule's evaluation and activation counters per instance.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelGatewayRuleCounterHistory")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRuleCounterHistory_EntityAnalysisM", ["EntityAnalysisModelGatewayRuleId"], "EntityAnalysisModelGatewayRule", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelGatewayRuleCounterHistory_EntityAnalysisM", ["EntityAnalysisModelGatewayRuleId"])]
     public class EntityAnalysisModelGatewayRuleCounterHistory
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelGatewayRuleId { get; set; }
-        [Column] [Nullable] [Key(2)] public long? EvaluationCounter { get; set; }
-        [Column] [Nullable] [Key(3)] public long? ActivationCounter { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? EntityAnalysisModelGatewayRuleId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(2)]
+        public long? EvaluationCounter { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(3)]
+        public long? ActivationCounter { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public string Instance { get; set; }
     }
 }

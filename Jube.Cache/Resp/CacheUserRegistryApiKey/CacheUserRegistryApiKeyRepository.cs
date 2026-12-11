@@ -14,6 +14,7 @@
 using System.Net;
 using Jube.Cache.Observability;
 using Jube.Cache.Resp.CacheUserRegistryApiKey.Events;
+using Jube.ResilientRespConnection;
 using Jube.ResilientRespConnection.Interfaces;
 using log4net;
 using StackExchange.Redis;
@@ -22,16 +23,16 @@ namespace Jube.Cache.Resp.CacheUserRegistryApiKey
 {
     public class CacheUserRegistryApiKeyRepository
     {
-        private readonly ConnectionMultiplexer connectionMultiplexer;
+        private readonly RespConnectionHolder connectionHolder;
         private readonly ILog log;
         private readonly IHybridResilientRespDatabase resilientRespResilientRespDatabase;
 
-        public CacheUserRegistryApiKeyRepository(ConnectionMultiplexer connectionMultiplexer,
+        public CacheUserRegistryApiKeyRepository(RespConnectionHolder connectionHolder,
             IHybridResilientRespDatabase resilientRespResilientRespDatabase,
             ILog log)
         {
-            this.connectionMultiplexer =
-                connectionMultiplexer ?? throw new ArgumentNullException(nameof(connectionMultiplexer));
+            this.connectionHolder =
+                connectionHolder ?? throw new ArgumentNullException(nameof(connectionHolder));
 
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
             this.log = log;
@@ -94,17 +95,13 @@ namespace Jube.Cache.Resp.CacheUserRegistryApiKey
 
             void SubscribeToSet()
             {
-                var subscriber = connectionMultiplexer.GetSubscriber();
-
-                subscriber.Subscribe(RedisChannel.Pattern("UserRegistryApiKeySet:*"),
+                connectionHolder.Subscribe(RedisChannel.Pattern("UserRegistryApiKeySet:*"),
                     (_, value) => HandleSetMessage(value));
             }
 
             void SubscribeToRemove()
             {
-                var subscriber = connectionMultiplexer.GetSubscriber();
-
-                subscriber.Subscribe(RedisChannel.Pattern("UserRegistryApiKeyRemove:*"),
+                connectionHolder.Subscribe(RedisChannel.Pattern("UserRegistryApiKeyRemove:*"),
                     (_, value) => HandleRemoveMessage(value));
             }
         }

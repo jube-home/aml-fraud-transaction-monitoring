@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>Begäran löpte ut utan beslut. Be den som gjorde begäran att dra tillbaka och skicka in den igen.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>Den som gjorde begäran har inte längre den behörighet som krävs för att tillämpa den.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} gjorde den här begäran men är inte en användare här, så den kan inte tillämpas. Avvisa den och be om att få den gjord på nytt från ärendet.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} gjorde den här begäran men är låst eller avstängd, så den kan inte tillämpas. Återställ användaren och godkänn igen, eller avvisa den.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} gjorde den här begäran men arbetar i en annan tenant, så den kan inte tillämpas. Godkänn igen när {0} är tillbaka i den här tenanten, eller avvisa den.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} gjorde den här begäran men har inte längre {1} (behörighet {2}), som behövs för att tillämpa den. Återställ behörigheten och godkänn igen, eller avvisa den.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>En annan åsidosättning gäller redan för {0}; ta bort den först.</value>

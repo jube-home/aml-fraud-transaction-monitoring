@@ -16,10 +16,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
-using Jube.Migrations.Branches.ForceOverrideApproval;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -86,7 +87,7 @@ namespace Jube.Test.Migrations
             ruleOverrideIds.Add(liveRuleForce);
         }
 
-        private async Task<int> InsertModelOverrideAsync(Jube.Data.Context.DbContext db, byte kind, byte deleted)
+        private async Task<int> InsertModelOverrideAsync(DbContext db, byte kind, byte deleted)
         {
             var id = await db.InsertWithInt32IdentityAsync(new OverridePoco
             {
@@ -121,28 +122,24 @@ namespace Jube.Test.Migrations
             await db.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
         }
 
-        private async Task BackfillAsync(int approvers)
+        private async Task BackfillAsync()
         {
             await using var db = fx.GetDbContext();
-            await db.ExecuteAsync(BackfillEntityApprovalForForceOverrides.BuildBackfillSql(approvers));
+            await db.ExecuteAsync(ModelData.BuildOverrideApprovalSql());
         }
 
-        [Theory]
-        [InlineData(1)]
-        [InlineData(2)]
-        [InlineData(3)]
-        [InlineData(5)]
-        public async Task EveryLiveForceOverrideStaysLiveWhateverTheApprovalsRequiredAsync(int approvalsRequired)
+        [Fact]
+        public async Task EveryLiveOverrideStaysLiveAfterTheBackfillAsync()
         {
-            await BackfillAsync(BackfillEntityApprovalForForceOverrides.MinimumSystemApprovers);
+            await BackfillAsync();
 
             await using var db = fx.GetDbContext();
 
             var models = (await new EntityAnalysisModelOverrideRepository(db, tenantRegistryId)
-                .GetApprovedByEntityAnalysisModelIdAsync(modelId, approvalsRequired)).Select(s => s.Id).ToList();
+                .GetApprovedByEntityAnalysisModelIdAsync(modelId)).Select(s => s.Id).ToList();
 
             var rules = (await new EntityAnalysisModelActivationRuleOverrideRepository(db, tenantRegistryId)
-                .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid, approvalsRequired))
+                .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid))
                 .Select(s => s.Id).ToList();
 
             models.Should().Contain(liveForce).And.Contain(suppress).And.NotContain(removedForce);
@@ -150,10 +147,21 @@ namespace Jube.Test.Migrations
         }
 
         [Fact]
-        public async Task TheBackfillStampsDistinctSystemApproversOnlyOnLiveForceRowsAndIsRepeatableAsync()
+        public async Task ASuppressOverrideWithoutAnApprovalDoesNotActUntilTheBackfillStampsItAsync()
         {
-            await BackfillAsync(3);
-            await BackfillAsync(3);
+            await using var db = fx.GetDbContext();
+
+            var before = (await new EntityAnalysisModelOverrideRepository(db, tenantRegistryId)
+                .GetApprovedByEntityAnalysisModelIdAsync(modelId)).Select(s => s.Id).ToList();
+
+            before.Should().NotContain(suppress);
+        }
+
+        [Fact]
+        public async Task TheBackfillStampsOneRecordedApprovalOnEveryLiveOverrideAndIsRepeatableAsync()
+        {
+            await BackfillAsync();
+            await BackfillAsync();
 
             await using var db = fx.GetDbContext();
 
@@ -161,24 +169,71 @@ namespace Jube.Test.Migrations
                                                           && modelOverrideIds.Contains(w.EntityId ?? 0)).ToListAsync();
 
             rows.Where(w => w.EntityId == liveForce).Select(s => s.CreatedUser).Should()
-                .BeEquivalentTo("Administrator", "Administrator2", "Administrator3");
+                .BeEquivalentTo("Administrator");
+            rows.Where(w => w.EntityId == suppress).Select(s => s.CreatedUser).Should()
+                .BeEquivalentTo("Administrator");
 
-            rows.Should().NotContain(w => w.EntityId == suppress || w.EntityId == removedForce);
+            rows.Should().NotContain(w => w.EntityId == removedForce);
             rows.All(a => a.StateId == (int)EntityApprovalState.Approved && a.EntityVersion == 1).Should().BeTrue();
+            rows.All(a => a.RequiredApprovals == 1).Should().BeTrue();
             rows.All(a => a.TenantRegistryId == tenantRegistryId).Should().BeTrue();
         }
 
         [Fact]
-        public async Task ARequirementRaisedAboveTheStampedApproversWithholdsTheOverrideUntilMoreApprovalsExistAsync()
+        public async Task ExistingApprovalsWithoutARecordedRequirementTakeTheConfiguredOneAsync()
         {
-            await BackfillAsync(2);
-
             await using var db = fx.GetDbContext();
 
-            var models = (await new EntityAnalysisModelOverrideRepository(db, tenantRegistryId)
-                .GetApprovedByEntityAnalysisModelIdAsync(modelId, 3)).Select(s => s.Id).ToList();
+            await db.BeginTransactionAsync();
 
-            models.Should().NotContain(liveForce);
+            try
+            {
+                await db.InsertAsync(new EntityApproval
+                {
+                    TenantRegistryId = tenantRegistryId,
+                    EntityApprovalKindId = 22,
+                    EntityId = liveForce,
+                    EntityVersion = 1,
+                    StateId = (int)EntityApprovalState.Approved,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "ZzEarlierChecker",
+                    Guid = Guid.NewGuid(),
+                    Deleted = 0
+                });
+
+                await db.ExecuteAsync(ModelData.BuildRequirementSql(2).Replace("where ",
+                    $"where \"EntityId\" = {liveForce} and \"EntityApprovalKindId\" = 22 and "));
+
+                var models = (await new EntityAnalysisModelOverrideRepository(db, tenantRegistryId)
+                    .GetApprovedByEntityAnalysisModelIdAsync(modelId)).Select(s => s.Id).ToList();
+
+                models.Should().NotContain(liveForce,
+                    "one approval of the two the installation required is still short");
+            }
+            finally
+            {
+                await db.RollbackTransactionAsync();
+            }
+        }
+
+        [Fact]
+        public async Task OverridesWithoutAGuidEachGetTheirOwnApprovalAsync()
+        {
+            await using var db = fx.GetDbContext();
+
+            var second = await InsertModelOverrideAsync(db, 1, 0);
+
+            await db.EntityAnalysisModelOverride.Where(w => w.Id == liveForce || w.Id == second)
+                .Set(s => s.Guid, (Guid?)null).UpdateAsync();
+
+            await BackfillAsync();
+
+            var approvals = await db.EntityApproval
+                .Where(w => w.EntityApprovalKindId == 22 && (w.EntityId == liveForce || w.EntityId == second) && w.Deleted == 0)
+                .Select(s => s.Guid).ToListAsync();
+
+            approvals.Should().HaveCount(2);
+            approvals.Distinct().Should().HaveCount(2);
         }
     }
 }

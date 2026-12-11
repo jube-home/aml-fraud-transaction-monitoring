@@ -43,10 +43,10 @@
     <value>آپ کو یہ کرنے کی اجازت نہیں ہے۔</value>
   </data>
     <data name="ManagedByBindingChange" xml:space="preserve">
-    <value>یہ ہک کسی فارم، میکرو یا حالت پر عمل کی بائنڈنگ کے ذریعے منظم ہے۔ اس کے بجائے بائنڈنگ تبدیل کریں۔</value>
+    <value>یہ کیس واقعہ فارم، میکرو یا حالت پر لگی بائنڈنگ سے چلتا ہے۔ بائنڈنگ تبدیل کریں۔</value>
   </data>
     <data name="ManagedByBindingRemove" xml:space="preserve">
-    <value>یہ ہک کسی فارم، میکرو یا حالت پر عمل کی بائنڈنگ کے ذریعے منظم ہے۔ اس کے بجائے بائنڈنگ ہٹائیں۔</value>
+    <value>یہ کیس واقعہ فارم، میکرو یا حالت پر لگی بائنڈنگ سے چلتا ہے۔ بائنڈنگ ہٹائیں۔</value>
   </data>
     <data name="NameLength" xml:space="preserve">
     <value>Name 1 سے {0} حروف کا ہونا چاہیے۔</value>
@@ -61,7 +61,7 @@
     <value>Mode شروع کرنے کے لیے 1 یا پیغام مربوط کرنے کے لیے 2 ہونا چاہیے۔</value>
   </data>
     <data name="MessageNameRequired" xml:space="preserve">
-    <value>مربوط کرنے والے ہک کے لیے زیادہ سے زیادہ {0} حروف کا MessageName درکار ہے۔</value>
+    <value>مربوط کرنے والے کیس واقعے کو {0} حروف تک MessageName درکار ہے۔</value>
   </data>
     <data name="MaxStartsPerMinuteRange" xml:space="preserve">
     <value>MaxStartsPerMinute 1 سے {0} تک ہونا چاہیے۔</value>
@@ -73,7 +73,7 @@
     <value>CompletionPolicy 0 (کچھ نہیں) یا 1 (اس کے چلنے کے دوران کیس بند نہیں کیا جا سکتا) ہونا چاہیے۔</value>
   </data>
     <data name="CompletionPolicyStartOnly" xml:space="preserve">
-    <value>صرف عمل شروع کرنے والا ہک ہی کیس کو مکمل ہونے تک روک سکتا ہے۔</value>
+    <value>صرف عمل شروع کرنے والا کیس واقعہ تکمیل تک کیس روک سکتا ہے۔</value>
   </data>
     <data name="VariableNameNotAllowed" xml:space="preserve">
     <value>میپ کیے گئے متغیر کا نام '{0}' قابل قبول نہیں ہے۔</value>
@@ -85,9 +85,30 @@
     <value>'{0}' کلید والا کوئی عمل نہیں ہے۔</value>
   </data>
     <data name="DefinitionNotApproved" xml:space="preserve">
-    <value>عمل '{0}' کا کوئی منظور شدہ ورژن نہیں ہے، اس لیے ہک اس کا نام نہیں لے سکتا۔</value>
+    <value>عمل '{0}' کا کوئی منظور شدہ ورژن نہیں، اس لیے کیس واقعہ اسے نامزد نہیں کر سکتا۔</value>
   </data>
     <data name="HookNotFound" xml:space="preserve">
-    <value>کوئی عمل ہک {0} نہیں ہے۔</value>
+    <value>کیس واقعہ {0} موجود نہیں۔</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>عمل {0} ایسی قسم کا ہے جو یہاں استعمال نہیں ہو سکتی۔</value>
+  </data>
+  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>کیس واقعہ کیس ورک فلو سے تعلق رکھتا ہے: اسے ورک فلو پر بنائیں۔</value>
+  </data>
+  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>کیس ورک فلو موجود نہیں۔</value>
+  </data>
+  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>ایکٹیویشن قاعدے کا ملاپ قاعدے پر طے ہوتا ہے، کیس واقعے کے طور پر نہیں۔</value>
+  </data>
+  <data name="EventKindFixed" xml:space="preserve">
+    <value>واقعہ تبدیل نہیں کیا جا سکتا۔ نیا کیس واقعہ بنائیں۔</value>
+  </data>
+  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>ہر کیس ورک فلو</value>
+  </data>
+  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>یہ کیس ورک فلو</value>
   </data>
 </root>

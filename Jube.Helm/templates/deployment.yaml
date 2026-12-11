@@ -71,6 +71,8 @@ spec:
           env:
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:{{ $root.Values.service.port }}"
+            - name: AllowedHosts
+              value: {{ include "jube.allowedHosts" $root | quote }}
             - name: SecretsPath
               value: /run/secrets/
             - name: ConnectionString
@@ -95,6 +97,24 @@ spec:
               value: {{ ternary "True" "False" $root.Values.askJooby.enabled | quote }}
             - name: AskJoobyApiKey
               value: "[@ASK_JOOBY_API_KEY@]"
+            - name: EnableRespOrchestrator
+              value: {{ ternary "True" "False" $root.Values.respOrchestrator.enabled | quote }}
+            {{- if $root.Values.respOrchestrator.enabled }}
+            - name: RespOrchestratorEtcdUsername
+              value: {{ $root.Values.respOrchestrator.etcdUsername | quote }}
+            - name: RespOrchestratorEtcdPassword
+              value: "[@RESP_ORCHESTRATOR_ETCD_PASSWORD@]"
+            {{- end }}
+            {{- if $root.Values.uploadScan.scanner.enabled }}
+            - name: EnableUploadScan
+              value: "True"
+            - name: UploadScanProvider
+              value: "ClamAv"
+            - name: UploadScanHost
+              value: {{ printf "%s-upload-scanner" (include "jube.fullname" $root) | quote }}
+            - name: UploadScanMaxBytes
+              value: {{ $root.Values.uploadScan.scanner.maxBytes | quote }}
+            {{- end }}
             {{- if ne $role "ui" }}
             - name: RServerUrl
               value: {{ $root.Values.rServerUrl | quote }}
@@ -107,6 +127,9 @@ spec:
             httpGet:
               path: /api/ready
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
@@ -114,6 +137,9 @@ spec:
             httpGet:
               path: /api/ready
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 20
             timeoutSeconds: 5
             failureThreshold: 6
@@ -121,6 +147,9 @@ spec:
             httpGet:
               path: /api/ready
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
             failureThreshold: 90
           {{- with $roleValues.resources }}

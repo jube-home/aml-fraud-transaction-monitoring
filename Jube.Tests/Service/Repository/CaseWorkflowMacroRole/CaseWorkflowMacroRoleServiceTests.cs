@@ -94,7 +94,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -116,7 +116,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -136,11 +136,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
-                Javascript = "console.log('test');",
                 EnableHttpEndpoint = 0,
                 EnableNotification = 0,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdMacroIds.Add(macroId);
@@ -201,7 +200,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             }));
 
             (await dbContext.GetTable<Data.Poco.CaseWorkflowMacroRole>()
@@ -228,7 +227,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var saved = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             saved.Id.Should().BeGreaterThan(0);
@@ -246,7 +245,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = Guid.Empty,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -262,7 +261,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = Guid.NewGuid(),
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -279,7 +278,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuidB,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -295,7 +294,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = Guid.Empty,
+                RoleRegistryGuid = Guid.Empty
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -312,7 +311,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -331,7 +330,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var saved = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             bus.Published.Should().ContainSingle();
@@ -350,7 +349,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = Guid.Empty,
-                RoleRegistryGuid = Guid.Empty,
+                RoleRegistryGuid = Guid.Empty
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -368,7 +367,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             var grants = await service.GetByCaseWorkflowMacroGuidAsync(macroGuid);
@@ -399,7 +398,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             await serviceB.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuidB,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
@@ -419,7 +418,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var saved = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(saved.Id);
@@ -441,7 +440,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var saved = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(saved.Id);
@@ -475,7 +474,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var savedB = await serviceB.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuidB,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
@@ -517,7 +516,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var act = () => service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = Guid.NewGuid(),
-                RoleRegistryGuid = Guid.NewGuid(),
+                RoleRegistryGuid = Guid.NewGuid()
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -541,7 +540,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             capturingAuditLog.Entries.Should().ContainSingle();
@@ -572,7 +571,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             names.Should().BeEquivalentTo([
                 "CaseWorkflowMacroRoleListByCaseWorkflowMacroGuid",
                 "CaseWorkflowMacroRoleCreate",
-                "CaseWorkflowMacroRoleDelete",
+                "CaseWorkflowMacroRoleDelete"
             ]);
 
             names.Should().OnlyHaveUniqueItems();
@@ -589,12 +588,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var first = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
             var second = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             second.Id.Should().Be(first.Id);
@@ -615,7 +614,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var first = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(first.Id);
@@ -623,7 +622,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var again = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             again.Id.Should().NotBe(first.Id, "a soft-deleted grant must not block granting again");
@@ -644,13 +643,13 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             var repeated = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(repeated.Id);
@@ -674,12 +673,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var one = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
             var two = await service.InsertAsync(new CaseWorkflowMacroRoleDto
             {
                 CaseWorkflowMacroGuid = macroGuidTwo,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             two.Id.Should().NotBe(one.Id);
@@ -709,7 +708,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
                 var saved = await raceService.InsertAsync(new CaseWorkflowMacroRoleDto
                 {
                     CaseWorkflowMacroGuid = macroGuid,
-                    RoleRegistryGuid = roleRegistryGuid,
+                    RoleRegistryGuid = roleRegistryGuid
                 });
                 ids.Add(saved.Id);
             }));

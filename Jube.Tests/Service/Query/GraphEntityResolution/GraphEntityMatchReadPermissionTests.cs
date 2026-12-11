@@ -36,10 +36,10 @@ namespace Jube.Test.Service.Query.GraphEntityResolution
 
             directory.Should().NotBeNull();
 
-            var hubs = File.ReadAllText(Path.Combine(directory!.FullName, "Jube.App", "Vue", "src", "layout",
-                "adminHubs.ts"));
+            var roots = File.ReadAllText(Path.Combine(directory!.FullName, "Jube.App", "Vue", "src", "graph",
+                "adminRoots.ts"));
 
-            var card = Regex.Match(hubs, @"key: 'resolution',.*?permissions: \[([0-9, ]+)\]", RegexOptions.Singleline);
+            var card = Regex.Match(roots, @"id: 'resolution',.*?permissions: \[([0-9, ]+)\]", RegexOptions.Singleline);
 
             card.Success.Should().BeTrue();
 

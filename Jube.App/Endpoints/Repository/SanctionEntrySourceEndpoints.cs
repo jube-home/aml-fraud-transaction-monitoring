@@ -18,7 +18,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
+using Jube.Dto.Repository.SanctionEntryImport;
 using Jube.Dto.Repository.SanctionEntrySource;
 using Jube.Service.Exceptions.Repository.SanctionEntrySource;
 using Jube.Service.Reactivity.Interfaces;
@@ -40,6 +42,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("SanctionEntrySource");
 
             group.MapGet("", GetAsync)
@@ -51,6 +54,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithMetadata(new RequestSizeLimitAttribute(SanctionEntrySourceService.MaximumImportBytes + 65536))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.OK)
+                .Produces<SanctionEntryImportDto>((int)HttpStatusCode.Accepted)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("SanctionEntrySourceImport");
@@ -136,9 +140,9 @@ namespace Jube.App.Endpoints.Repository
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 await using var stream = files?.OpenReadStream();
-                await service.ImportAsync(stream, files?.Length ?? 0, id, token);
+                var queued = await service.ImportAsync(stream, files?.Length ?? 0, id, files?.FileName, token);
 
-                return TypedResults.Ok();
+                return queued is null ? TypedResults.Ok() : TypedResults.Accepted((string)null, queued);
             }
             catch (NotAuthenticatedException)
             {

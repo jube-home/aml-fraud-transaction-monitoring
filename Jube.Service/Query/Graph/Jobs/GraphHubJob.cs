@@ -24,14 +24,11 @@ using Jube.Data.Query.UpdateGraphNodeHubNeighbourCountQuery;
 using Jube.Data.Query.UpdateGraphNodeHubsQuery;
 using Jube.Data.Repository;
 using Jube.Service.Query.Graph.Jobs.Models;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphHubJob(string connectionString, ILog log, double percentile, int minimumDegree)
+    public sealed class GraphHubJob(ConnectionStringSource connectionString, ILog log, double percentile, int minimumDegree)
     {
         public async Task<GraphHubResult> RunOnceAsync(CancellationToken token = default)
         {
@@ -100,7 +97,7 @@ namespace Jube.Service.Query.Graph.Jobs
             if (hubs.Count > 0)
             {
                 await new UpdateGraphNodeHubsQuery(dbContext)
-                    .ExecuteAsync(tenant, hubs.Select(h => h.Node).ToArray(), hubs.Select(h => h.Def).ToArray(), token)
+                    .ExecuteAsync(tenant, [.. hubs.Select(h => h.Node)], [.. hubs.Select(h => h.Def)], token)
                     .ConfigureAwait(false);
             }
 

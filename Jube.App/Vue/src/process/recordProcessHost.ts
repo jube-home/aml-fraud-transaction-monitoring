@@ -15,20 +15,40 @@ import { kindStatus, kindWorkflow } from './bindingApi'
 
 export interface RecordProcessHost {
   kind: number
-  combined?: boolean
 }
 
 const hosts: Record<string, RecordProcessHost> = {
-  CaseWorkflow: { kind: kindWorkflow, combined: true },
+  CaseWorkflow: { kind: kindWorkflow },
   CaseWorkflowStatus: { kind: kindStatus },
 }
 
-const hiddenChildren: Record<string, string[]> = {
-  CaseWorkflow: ['ProcessHook', 'ProcessBinding'],
+const processChildren = ['ProcessHook', 'ProcessBinding', 'ModelApprovalProcess']
+
+const operateChildren: Record<string, string[]> = {
+  EntityAnalysisModel: ['EntityAnalysisModelReprocessingRule', 'ModelApprovalProcess'],
 }
 
-export function hiddenProcessChildren(area: string | undefined): string[] | undefined {
-  return area === undefined ? undefined : hiddenChildren[area]
+export function operateProcessChildren(area: string | undefined): string[] | undefined {
+  return area === undefined ? undefined : operateChildren[area]
+}
+
+const referenceChildren: Record<string, string[]> = {
+  EntityAnalysisModel: [
+    'EntityAnalysisModelResponseElevationRange',
+    'EntityAnalysisModelReleaseHook',
+    'EntityAnalysisModelTag',
+  ],
+}
+
+export function referenceRecordChildren(area: string | undefined): string[] | undefined {
+  return area === undefined ? undefined : referenceChildren[area]
+}
+
+export function hiddenProcessChildren(
+  area: string | undefined,
+  unavailable: boolean,
+): string[] | undefined {
+  return area !== undefined && unavailable ? processChildren : undefined
 }
 
 export function recordProcessHost(area: string | undefined): RecordProcessHost | undefined {

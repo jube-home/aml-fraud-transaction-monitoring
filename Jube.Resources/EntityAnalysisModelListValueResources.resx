@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>This value already exists in the list.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>The value cannot contain a comma, because a comma separates the values of a list.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>A valid List is required.</value>
   </data>

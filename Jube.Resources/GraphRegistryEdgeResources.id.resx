@@ -94,4 +94,19 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+  <data name="ModelRequired" xml:space="preserve">
+    <value>Model wajib diisi.</value>
+  </data>
+  <data name="ModelNotFound" xml:space="preserve">
+    <value>Model tidak ditemukan.</value>
+  </data>
+  <data name="FieldNotOnModel" xml:space="preserve">
+    <value>Bidang tersebut bukan bidang dari model yang dipilih.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Pilih salah satu satuan yang tersedia.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Masukkan bilangan bulat dari {0} sampai {1}.</value>
+  </data>
 </root>

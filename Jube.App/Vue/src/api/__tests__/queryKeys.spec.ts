@@ -23,13 +23,7 @@ describe('queryKeys', () => {
   it('builds a key from the area and the identifiers it was given, in order', () => {
     expect(queryKeys.formRecord('Widget', 7)).toEqual(['service', 'Widget', 'record', 7])
     expect(queryKeys.valueGrid('/api/Grid', 3)).toEqual(['valueGrid', '/api/Grid', 3])
-    expect(queryKeys.approvalCompare('/api/Rule', 4, 9)).toEqual([
-      'approval',
-      '/api/Rule',
-      'compare',
-      4,
-      9,
-    ])
+    expect(queryKeys.approvalChanges(3, 7, 4, null)).toEqual(['approval', 'changes', 3, 7, 4, null])
   })
 
   it('uses zero as the parent of a record list that has none', () => {

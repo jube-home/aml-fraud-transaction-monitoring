@@ -69,4 +69,13 @@
     <data name="FailingStepsInvalid" xml:space="preserve">
     <value>بہت زیادہ ناکام مراحل ہیں، یا کسی مرحلے کا نام بہت لمبا ہے۔</value>
   </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>ورژن نہیں ملا۔</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>صرف عمل چلایا جا سکتا ہے، فیصلہ جدول نہیں۔</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>محفوظ دستاویز محفوظ کرتے وقت درج ہیش سے میل نہیں کھاتی، اس لیے نہیں چلائی گئی۔</value>
+  </data>
 </root>

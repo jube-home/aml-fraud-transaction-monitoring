@@ -133,9 +133,13 @@ namespace Jube.Service.Process.Library
                                     END LOOP;
                                 END IF;
 
-                                INSERT INTO "CaseWorkflowReleaseHook" ("Guid", "CaseWorkflowGuid", "Name", "Active", "Locked", "SourceField", "SourceValue", "ReleaseUrl", "RefuseUrl", "HttpEndpointTypeId", "CreatedDate", "CreatedUser", "Deleted", "Version")
-                                SELECT pg_temp.seed_model_key('CaseWorkflowReleaseHook', 'Demonstration hold (nothing is called)'), v_workflow, 'Demonstration hold (nothing is called)', 1, 0, 'ChannelId', 'HoldDemo', NULL, NULL, 1, now() at time zone 'utc', 'Administrator', 0, 1
-                                WHERE NOT EXISTS (SELECT 1 FROM "CaseWorkflowReleaseHook" h WHERE h."CaseWorkflowGuid" = v_workflow AND h."Name" = 'Demonstration hold (nothing is called)');
+                                INSERT INTO "EntityAnalysisModelReleaseHook" ("Guid", "EntityAnalysisModelId", "Name", "Active", "Locked", "SourceField", "SourceValue", "ReleaseUrl", "RefuseUrl", "HttpEndpointTypeId", "CreatedDate", "CreatedUser", "Deleted", "Version")
+                                SELECT pg_temp.seed_model_key('EntityAnalysisModelReleaseHook', 'Demonstration hold (nothing is called)'), v_model, 'Demonstration hold (nothing is called)', 1, 0, 'ChannelId', 'HoldDemo', NULL, NULL, 1, now() at time zone 'utc', 'Administrator', 0, 1
+                                WHERE NOT EXISTS (SELECT 1 FROM "EntityAnalysisModelReleaseHook" h WHERE h."EntityAnalysisModelId" = v_model AND h."Name" = 'Demonstration hold (nothing is called)');
+
+                                PERFORM pg_temp.seed_approval(v_tenant, 25, h."Id")
+                                FROM "EntityAnalysisModelReleaseHook" h
+                                WHERE h."EntityAnalysisModelId" = v_model AND h."Name" = 'Demonstration hold (nothing is called)';
 
                                 INSERT INTO "ProcessOffer" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "SortOrder", "CreatedUser", "CreatedDate")
                                 SELECT pg_temp.seed_guid('ProcessOffer', o.key || '/4/' || v_workflow::text), v_tenant, 4, v_workflow, o.key, 20 + o.sort, 'Administrator', now() at time zone 'utc'
@@ -143,7 +147,7 @@ namespace Jube.Service.Process.Library
                                 WHERE EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = o.key)
                                 ON CONFLICT DO NOTHING;
 
-                                UPDATE "ProcessBinding" b SET "DefinitionKey" = {hold}, "Enabled" = true, "RequiredApprovers" = 2
+                                UPDATE "ProcessBinding" b SET "DefinitionKey" = {hold}, "RequiredApprovers" = 2
                                 WHERE b."TenantRegistryId" = v_tenant AND b."Deleted" = 0 AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow AND b."DecisionKindId" IN (4, 5)
                                   AND b."DefinitionKey" = 'decision-review' AND b."Enabled" = false AND b."UpdatedUser" IS NULL
                                   AND EXISTS (SELECT 1 FROM "ProcessDefinition" d WHERE d."TenantRegistryId" = v_tenant AND d."Deleted" = 0 AND d."DefinitionKey" = {hold});
@@ -206,7 +210,8 @@ namespace Jube.Service.Process.Library
                 $"({Literal(c.Key)}, {Literal(c.Status)}, {(c.Held ? "true" : "false")}, {i + 10})"));
 
             var offered = ProcessScenarioCatalogue.LibraryKeys
-                .Where(k => k is not ProcessScenarioLibrary.ModelChangeControlKey and not ProcessScenarioLibrary.PaymentHoldKey)
+                .Where(k => k is not ProcessScenarioLibrary.ModelChangeControlKey and not ProcessScenarioLibrary.PaymentHoldKey
+                    and not ProcessScenarioLibrary.LanguageModelSummaryKey)
                 .Select((k, i) => $"({Literal(k)}, {i})");
 
             var sql = new StringBuilder(For(Cases, CasesSeedName))

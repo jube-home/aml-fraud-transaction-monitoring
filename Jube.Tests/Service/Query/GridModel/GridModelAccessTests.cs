@@ -28,7 +28,8 @@ namespace Jube.Test.Service.Query.GridModel
         private static readonly string[] landlordOnlyAreas =
         [
             "ApplicationLogEntry", "ArchiverStagePerformanceCounter", "ArchiverWarning",
-            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "CachePayloadLatestRemovalBatch",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "RespMessageQueuePerformanceCounter",
+            "CachePayloadLatestRemovalBatch",
             "CachePayloadRemovalBatch", "CacheTtlCounterEntryRemovalBatch", "CaptureQueueHealth",
             "CaseCreationStagePerformanceCounter", "CaseCreationWarning", "ContainerLogEntry", "DockerContainerMetric",
             "DockerEvent", "DockerHostMetric", "DotNetRuntimeMetric", "DynamicSqlPerformanceCounter", "DynamicSqlQueryLog", "EntityAnalysisAsynchronousQueueBalance",
@@ -41,6 +42,7 @@ namespace Jube.Test.Service.Query.GridModel
             "PatroniMemberStatus", "PostgresActivity", "PostgresIndexStatistics", "PostgresLogEntry",
             "PostgresMetric", "PostgresReplicationStatus", "PostgresStatementStatistics", "PostgresTableStatistics",
             "RespCallCounter", "RespConnectionEvent", "RespConnectionMultiplexerMetric", "RespMetric",
+            "RespOrchestratorEvent", "RespOrchestratorQuorum", "RespOrchestratorStatus",
             "RespSentinelEvent", "RespSentinelStatus", "RespSlowOperation", "VisualisationRegistryDatasourceExecutionLog",
             "WafAttack"
         ];

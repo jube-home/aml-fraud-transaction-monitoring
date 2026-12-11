@@ -20,7 +20,7 @@ namespace Jube.Preservation
     {
         private const sbyte Lz4BlockArrayTypeCode = 98;
 
-        internal static void EnsureWithin(byte[] compressed, long maximumDecompressedBytes)
+        internal static void EnsureWithin(ReadOnlyMemory<byte> compressed, long maximumDecompressedBytes)
         {
             if (DeclaredBytes(compressed) > maximumDecompressedBytes)
             {
@@ -28,7 +28,7 @@ namespace Jube.Preservation
             }
         }
 
-        private static long DeclaredBytes(byte[] compressed)
+        internal static long DeclaredBytes(ReadOnlyMemory<byte> compressed)
         {
             try
             {

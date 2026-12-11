@@ -14,6 +14,7 @@
 import type { AppNotification } from './notifications'
 import type { ServerNotification } from './api'
 import { caseLabel } from '../cases/labels'
+import { governancePath } from '../governance/governanceApi'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -30,6 +31,7 @@ const decisionSettled = 10
 const processTaskOverdue = 11
 const caseTakenOver = 12
 const sanctionExemptionAwaitingApproval = 13
+const modelReviewDue = 14
 
 function numberArgument(argumentsJson: string | null, name: string): number {
   if (!argumentsJson) return 0
@@ -79,10 +81,13 @@ function reportDetail(kindId: number, argumentsJson: string | null, t: Translate
 function taskTarget(
   argumentsJson: string | null,
   itemCaseId: number | null,
-): { caseId: number } | { route: string } {
+): { caseId: number; caseAction?: string; caseRef?: string } | { route: string } {
   const caseId = itemCaseId ?? numberArgument(argumentsJson, 'caseId')
+  const taskId = stringArgument(argumentsJson, 'taskId')
 
-  return caseId > 0 ? { caseId } : { route: '/tasks' }
+  if (caseId <= 0) return { route: '/tasks' }
+
+  return taskId === '' ? { caseId } : { caseId, caseAction: 'step', caseRef: taskId }
 }
 
 function dimensionOf(argumentsJson: string | null): number {
@@ -192,6 +197,17 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
     }
   }
 
+  if (item.kindId === modelReviewDue) {
+    return {
+      id: item.guid,
+      title: t('notifications.kinds.14', { count: numberArgument(item.argumentsJson, 'count') }),
+      route: '/models',
+      severity: 'info',
+      at: item.createdDate,
+      read: item.read,
+    }
+  }
+
   if (item.kindId === modelDrift) {
     return {
       id: item.guid,
@@ -199,7 +215,16 @@ export function fromServer(item: ServerNotification, t: Translate): AppNotificat
         model: stringArgument(item.argumentsJson, 'model'),
         score: stringArgument(item.argumentsJson, 'score'),
         psi: numberArgument(item.argumentsJson, 'psi'),
+        action: t(
+          numberArgument(item.argumentsJson, 'source') === 4
+            ? 'notifications.driftAction.backtest'
+            : 'notifications.driftAction.retrain',
+        ),
       }),
+      route:
+        numberArgument(item.argumentsJson, 'modelId') > 0
+          ? `/models?path=${governancePath(numberArgument(item.argumentsJson, 'modelId'))}`
+          : '/models',
       severity: 'warning',
       at: item.createdDate,
       read: item.read,

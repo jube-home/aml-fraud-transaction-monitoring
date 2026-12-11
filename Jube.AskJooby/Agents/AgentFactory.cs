@@ -81,6 +81,7 @@ namespace Jube.AskJooby.Agents
                 : new PersistedChatClient(budgetedChatClient, context.Recorder, runId,
                     context.RecordPromptPrefixHash);
 
+            loggedChatClient = new InlineThinkChatClient(loggedChatClient);
             loggedChatClient = new ProviderMarkupChatClient(loggedChatClient);
 
             var planning = context.Planning ?? PlanningOptions.Default;
@@ -101,7 +102,8 @@ namespace Jube.AskJooby.Agents
 
             if (canPlan && depth == 0 && planning.PlanningCallThinking && !context.EnableThinking)
             {
-                loggedChatClient = new PlanningThinkingChatClient(loggedChatClient, context.ThinkingEffort);
+                loggedChatClient = new PlanningThinkingChatClient(loggedChatClient, context.ThinkingEffort,
+                    context.ThinkingDialect);
             }
 
             if (context.GuidanceExchange is not null && context.ConversationId is not null)
@@ -284,11 +286,8 @@ namespace Jube.AskJooby.Agents
 
                     MaxOutputTokens = context.MaxOutputTokens,
 
-                    RawRepresentationFactory = context.EnableThinking
-                        ? _ => ThinkingOptions.RawOptions(context.ThinkingEffort)
-                        : context.DisableThinkingExplicitly
-                            ? _ => ThinkingOptions.DisabledOptions()
-                            : null
+                    RawRepresentationFactory = ThinkingOptions.Factory(context.ThinkingDialect,
+                        context.EnableThinking, context.ThinkingEffort, context.DisableThinkingExplicitly)
                 },
                 DisableWebSearch = true,
                 DisableFileMemory = true,

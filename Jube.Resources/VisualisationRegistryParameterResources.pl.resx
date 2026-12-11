@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>Tej nazwy nie można użyć jako parametru w SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>Nie można zmienić nazwy, ponieważ używa jej zablokowany kafelek „{0}”.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>Kafelek „{0}” już używa @{1} bez deklaracji, więc zmiana nazwy na tę zmieniłaby to, co odczytuje ten kafelek.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>Nie udało się zaktualizować SQL kafelka „{0}” dla nowej nazwy.</value>
+  </data>
 </root>

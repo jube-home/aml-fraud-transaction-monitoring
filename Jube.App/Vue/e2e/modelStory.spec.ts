@@ -210,7 +210,7 @@ test.describe('Model story', () => {
     await expect(page.getByTestId('beat-model')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('beat-model')).toContainText('Fraud model')
     await expect(page.getByTestId('beat-model')).toContainText('v14')
-    await expect(page.getByTestId('beat-models')).toHaveCount(0)
+    await expect(page.getByTestId('beat-models')).toHaveAttribute('data-state', 'receipt')
     await expect(page.getByTestId('hub-EntityAnalysisModelTag')).toBeVisible()
     await expect(page.getByTestId('hub-pill-EntityAnalysisModelTag')).toHaveText('1 awaiting')
     await expect(page.getByTestId('hub-CaseWorkflow')).toBeVisible()
@@ -500,6 +500,57 @@ test.describe('Model story', () => {
     )
   })
 
+  test('an extraction picks its source from the model and previews it', async ({ page }) => {
+    await page.goto('/models?path=EntityAnalysisModel:12,CaseWorkflow:5,CaseWorkflowXPath:9')
+
+    const leaf = page.getByTestId('beat-CaseWorkflowXPath:5#record')
+
+    await leaf.getByTestId('field-sourceGuid').click()
+    await leaf.getByTestId('extraction-source-search').fill('amount')
+    await leaf.locator('[data-source="Payload.Amount"]').click()
+
+    await expect(leaf.getByTestId('field-sourceGuid')).toContainText('Payload / Amount / Value')
+    await expect(leaf.getByTestId('extraction-source-path')).toHaveText('payload.Amount')
+    await expect(leaf.getByTestId('extraction-source-preview')).toContainText('48 of 50')
+    await expect(leaf.getByTestId('field-sourceMemberId')).toHaveCount(0)
+  })
+
+  test('an extraction composes a value and previews the result', async ({ page }) => {
+    await page.route('**/api/CaseWorkflowXPath/Preview', (route) => {
+      const body = route.request().postDataJSON() as { compositionKindId?: number }
+
+      return route.fulfill({
+        json: {
+          rowCount: 50,
+          members: [],
+          result: body.compositionKindId
+            ? {
+                guid: '00000000-0000-0000-0000-000000000000',
+                memberId: 0,
+                memberName: '',
+                path: '',
+                dataTypeId: 3,
+                coverage: 47,
+                samples: ['13'],
+                masked: false,
+              }
+            : null,
+        },
+      })
+    })
+    await page.goto('/models?path=EntityAnalysisModel:12,CaseWorkflow:5,CaseWorkflowXPath:9')
+
+    const leaf = page.getByTestId('beat-CaseWorkflowXPath:5#record')
+
+    await leaf.getByTestId('extraction-composition-kind').selectOption('3')
+    await leaf.getByTestId('extraction-input').locator('select').selectOption('Payload.Amount')
+    await leaf.getByTestId('extraction-add-step').click()
+    await leaf.getByTestId('extraction-step').locator('select').first().selectOption('round')
+
+    await expect(leaf.getByTestId('extraction-source-result')).toContainText('47 of 50')
+    await expect(leaf.getByTestId('extraction-source-result')).toContainText('13')
+  })
+
   test('integrity and sample are beats of their own with the model fixed', async ({ page }) => {
     await page.goto('/models')
     await page
@@ -580,7 +631,7 @@ test.describe('Model story', () => {
   })
 
   test('hides the operate cards from someone without the permissions', async ({ page }) => {
-    await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [] } }))
+    await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, permissions: [3] } }))
     await page.goto('/models')
     await page
       .getByRole('grid', { name: 'Models' })
@@ -869,5 +920,123 @@ test.describe('Model story load states', () => {
     await page.goto('/models')
 
     await expect(page.getByRole('alert')).toContainText('You do not have permission to see models.')
+  })
+})
+
+test.describe('Archive keys of a model', () => {
+  test.use({ viewport: { width: 1500, height: 1100 } })
+
+  const modelGuid = '0b000000-0000-4000-8000-000000000001'
+  const fieldGuid = '0a000000-0000-4000-8000-000000000001'
+
+  const field = (statusId: number, patch: Record<string, unknown> = {}) => ({
+    guid: fieldGuid,
+    entityAnalysisModelGuid: modelGuid,
+    entityAnalysisModelName: 'Payments',
+    tenantName: 'Acme',
+    sourceKindId: 6,
+    sourceGuid: '0c000000-0000-4000-8000-000000000001',
+    key: 'Amount',
+    statusId,
+    statusPhrase: null,
+    requestKindId: 1,
+    requestedDate: '2026-11-26T09:00:00Z',
+    requestedUser: 'Administrator',
+    eligibleDate: null,
+    startedDate: null,
+    completedDate: statusId === 4 ? '2026-11-26T09:30:00Z' : null,
+    heartbeatDate: null,
+    continuing: false,
+    runCount: 1,
+    errorCode: null,
+    errorMessage: null,
+    highWaterMarkId: 100,
+    lastArchiveId: statusId === 4 ? 100 : 20,
+    percent: statusId === 4 ? 100 : 20,
+    scanned: 100,
+    withValue: 90,
+    inserted: 90,
+    updated: 0,
+    castFailed: 0,
+    sampleCompared: 10,
+    sampleMismatched: 0,
+    ...patch,
+  })
+
+  const statistics = {
+    readDate: '2026-11-26T09:00:00Z',
+    archiveKeyTable: {
+      tableName: 'ArchiveKey',
+      estimatedRows: 1500000,
+      tableSizeBytes: 100000000,
+      totalSizeBytes: 250000000,
+      deadTupleRatio: 0.02,
+      lastVacuumDate: null,
+      lastAnalyseDate: null,
+    },
+    archiveTable: {
+      tableName: 'Archive',
+      estimatedRows: 500000,
+      tableSizeBytes: 1,
+      totalSizeBytes: 1,
+      deadTupleRatio: 0,
+      lastVacuumDate: null,
+      lastAnalyseDate: null,
+    },
+    keysPerArchivedTransaction: 3,
+    indexes: [
+      {
+        indexName: 'IX_ArchiveKey_EntryGuid',
+        indexSizeBytes: 5000,
+        indexScans: 7,
+        isUnique: false,
+        isValid: true,
+        predicate: null,
+        definition: 'x',
+      },
+    ],
+    findings: [],
+    keyEstimates: [{ key: 'Amount', frequency: 0.2, estimatedRows: 300000 }],
+    fields: [],
+  }
+
+  async function open(page: Page, landlord: boolean) {
+    await stub(page)
+    await page.route('**/api/Me', (route) =>
+      route.fulfill({ json: { ...me, landlord, permissions: [5, 6] } }),
+    )
+    await page.route('**/api/ArchiveKeyStatistics', (route) => route.fulfill({ json: statistics }))
+    await page.route('**/api/ArchiveKeyReindex?**', (route) =>
+      route.fulfill({ json: [{ ...field(4), entityAnalysisModelGuid: 'g12' }] }),
+    )
+    await page.goto('/models?path=EntityAnalysisModel:12,~archive-keys')
+  }
+
+  test('is denied to someone who is not the landlord', async ({ page }) => {
+    await open(page, false)
+
+    await expect(page.getByTestId('archive-keys-denied')).toBeVisible()
+    await expect(page.getByTestId('archive-keys-table')).toHaveCount(0)
+  })
+
+  test('keeps the spine and shows the fields of the model and the platform storage', async ({
+    page,
+  }) => {
+    await open(page, true)
+
+    await expect(page.getByTestId('beat-models')).toBeVisible()
+    await expect(page.getByTestId('beat-model')).toBeVisible()
+    await expect(page.getByTestId('archive-keys-table')).toContainText('Amount')
+    await expect(page.getByTestId('archive-keys-platform')).toBeVisible()
+    await expect(page.getByTestId('archive-keys-storage-table')).toContainText(
+      'IX_ArchiveKey_EntryGuid',
+    )
+  })
+
+  test('the old administration address lands on the models page', async ({ page }) => {
+    await stub(page)
+    await page.goto('/administration/archive-keys')
+
+    await expect(page).toHaveURL(/\/models/)
   })
 })

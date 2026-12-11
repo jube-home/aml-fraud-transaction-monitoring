@@ -35,6 +35,7 @@ import {
 import { graphApi } from './api'
 import GraphCanvas from './GraphCanvas.vue'
 import GraphExplode from './GraphExplode.vue'
+import GraphExplorerLayout from './GraphExplorerLayout.vue'
 import GraphFlow from './GraphFlow.vue'
 import GraphLegend from './GraphLegend.vue'
 import GraphNodePanel from './GraphNodePanel.vue'
@@ -92,8 +93,18 @@ const props = withDefaults(
     workflow?: string
     window?: GraphWindow | null
     selection?: number | null
+    framed?: boolean
+    inspectorHost?: HTMLElement | null
   }>(),
-  { embedded: false, caseId: undefined, workflow: '', window: null, selection: null },
+  {
+    embedded: false,
+    caseId: undefined,
+    workflow: '',
+    window: null,
+    selection: null,
+    framed: false,
+    inspectorHost: null,
+  },
 )
 
 const emit = defineEmits<{
@@ -463,7 +474,7 @@ watch(
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-3" data-testid="graph-explorer">
+  <section class="@container flex min-w-0 flex-col gap-3" data-testid="graph-explorer">
     <p
       v-if="noSeed"
       key="noSeed"
@@ -517,7 +528,7 @@ watch(
       <RouterLink
         v-if="canAuthor"
         key="configure"
-        :to="{ name: 'adminGraphs' }"
+        :to="{ name: 'adminGraphs', query: { path: 'adminGraphs' } }"
         class="btn btn-sm"
         data-testid="graph-configure"
       >
@@ -526,193 +537,201 @@ watch(
       </RouterLink>
     </div>
 
-    <template v-else>
-      <GraphToolbar
-        :view="address.view"
-        :hops="shownHops"
-        :layout="layout"
-        :edges="address.edges"
-        :definitions="definitions"
-        :hidden-hubs="graph?.hiddenHubs ?? 0"
-        :include-hubs="includeHubs"
-        :minimum-amount="minimumAmountDraft"
-        :nodes="graph?.nodes.length ?? 0"
-        :cap="cap"
-        :explode="address.explode"
-        :can-capture="caseId !== undefined"
-        :capturing="capturing"
-        :disabled="queries.render.isPending.value"
-        :flow-available="selectedNode !== null"
-        :flow-direction="address.flow?.direction ?? null"
-        :flow-window-hours="address.flowWindowHours"
-        :flow-tolerance="address.flowTolerance"
-        @update:view="onView"
-        @update:hops="onHops"
-        @update:layout="onLayout"
-        @toggle-edge="onToggleEdge"
-        @update:include-hubs="includeHubs = $event"
-        @update:minimum-amount="minimumAmountDraft = $event"
-        @update:explode="onExplode"
-        @update:flow-direction="onFlowDirection"
-        @update:flow-window-hours="onFlowHours"
-        @update:flow-tolerance="onFlowTolerance"
-        @capture="capture"
-      />
-
-      <div
-        v-if="graph && !graph.builtDate"
-        key="notBuilt"
-        role="status"
-        class="alert alert-warning alert-soft text-sm"
-        data-testid="graph-not-built"
-      >
-        <AlertTriangle class="size-4" aria-hidden="true" />
-        <span>{{ t('graph.explorer.notBuilt') }}</span>
-      </div>
-      <div
-        v-else-if="staleHours !== null && staleHours > 24"
-        key="stale"
-        role="status"
-        class="alert alert-warning alert-soft text-sm"
-        data-testid="graph-stale"
-      >
-        <AlertTriangle class="size-4" aria-hidden="true" />
-        <span>{{ t('graph.explorer.stale', { when: dateTime(graph!.builtDate!) }) }}</span>
-      </div>
-
-      <p
-        v-if="notNode"
-        key="notNode"
-        role="status"
-        class="text-sm text-secondary"
-        data-testid="graph-not-node"
-      >
-        {{ t('graph.explorer.notNode', { key: seedKey, value: seedValue }) }}
-      </p>
-
-      <p
-        v-if="graph && graph.overCap > 0"
-        key="overCap"
-        class="text-xs text-secondary"
-        data-testid="graph-over-cap"
-      >
-        {{
-          graph.relevance
-            ? t('graph.explorer.overCapRelevance', { count: graph.overCap })
-            : t('graph.explorer.overCap', { count: graph.overCap })
-        }}
-      </p>
-
-      <div
-        class="grid min-w-0 gap-3"
-        :class="{ 'xl:grid-cols-[minmax(0,1fr)_18rem]': hasSelection }"
-        data-testid="graph-workbench"
-      >
-        <div class="flex min-w-0 flex-col gap-3">
-          <GraphExplode
-            v-if="address.explode"
-            key="explode"
-            :data="queries.explode.data.value"
-            :pending="queries.explode.isPending.value"
-            :failed="queries.explode.isError.value"
-            :selected="address.selected"
-            :window="state.window"
-            :workflow="workflow"
-            :by-interest="address.view === 'relevance'"
-            @select="pick"
-            @pivot="onPivot"
-          />
-          <GraphCanvas
-            v-else
-            key="canvas"
-            :svg="result?.svg ?? null"
-            :selected="address.selected"
-            :selected-edge="selectedEdge"
-            :hidden="hidden"
-            :emphasised="emphasised"
-            :skeleton="queries.renderSkeleton.value"
-            :refreshing="queries.render.isFetching.value && !queries.render.isPending.value"
-            :picking="pathsPicking"
-            @pick="pick"
-            @pick-edge="pickEdge"
-          />
-
-          <GraphFlow
-            v-if="flowing"
-            key="flow"
-            :data="queries.flow.data.value"
-            :pending="queries.flow.isPending.value"
-            :failed="queries.flow.isError.value"
-            :selected-depth="trancheDepth"
-            :journal="embedded"
-            @tranche="trancheDepth = $event"
-            @filter-journal="emit('filterJournal', $event)"
-            @leave="onLeaveFlow"
-          />
-
-          <GraphPaths
-            v-if="showPaths"
-            key="paths"
-            :picking="pathsPicking"
-            :data="queries.paths.data.value"
-            :pending="queries.paths.isPending.value"
-            :failed="queries.paths.isError.value"
-            :not-found="pathsNotFound"
-            :selected-index="pathIndex"
-            @cancel="pathsPicking = false"
-            @clear="onPathsClear"
-            @pick="pathIndex = $event"
-            @target="onPathsTarget"
-          />
-
-          <GraphTimeStrip
-            :svg="queries.timeStrip.data.value ?? null"
-            :cursor="address.cursor"
-            :pending="queries.timeStrip.isPending.value"
-            :failed="queries.timeStrip.isError.value"
-            @update:window="onWindow"
-            @update:cursor="onCursor"
-            @reset="onReset"
-          />
-
-          <GraphLegend :definitions="definitions" :keys="keys" :seed-key="graph?.seed?.key" />
+    <GraphExplorerLayout
+      v-else
+      key="workspace"
+      :framed="framed"
+      :split="hasSelection && inspectorHost === null"
+    >
+      <template #toolbar>
+        <GraphToolbar
+          :view="address.view"
+          :hops="shownHops"
+          :layout="layout"
+          :edges="address.edges"
+          :definitions="definitions"
+          :hidden-hubs="graph?.hiddenHubs ?? 0"
+          :include-hubs="includeHubs"
+          :minimum-amount="minimumAmountDraft"
+          :nodes="graph?.nodes.length ?? 0"
+          :cap="cap"
+          :explode="address.explode"
+          :can-capture="caseId !== undefined"
+          :capturing="capturing"
+          :disabled="queries.render.isPending.value"
+          :flow-available="selectedNode !== null"
+          :flow-direction="address.flow?.direction ?? null"
+          :flow-window-hours="address.flowWindowHours"
+          :flow-tolerance="address.flowTolerance"
+          @update:view="onView"
+          @update:hops="onHops"
+          @update:layout="onLayout"
+          @toggle-edge="onToggleEdge"
+          @update:include-hubs="includeHubs = $event"
+          @update:minimum-amount="minimumAmountDraft = $event"
+          @update:explode="onExplode"
+          @update:flow-direction="onFlowDirection"
+          @update:flow-window-hours="onFlowHours"
+          @update:flow-tolerance="onFlowTolerance"
+          @capture="capture"
+        />
+      </template>
+      <template #notices>
+        <div
+          v-if="graph && !graph.builtDate"
+          key="notBuilt"
+          role="status"
+          class="alert alert-warning alert-soft text-sm"
+          data-testid="graph-not-built"
+        >
+          <AlertTriangle class="size-4" aria-hidden="true" />
+          <span>{{ t('graph.explorer.notBuilt') }}</span>
+        </div>
+        <div
+          v-else-if="staleHours !== null && staleHours > 24"
+          key="stale"
+          role="status"
+          class="alert alert-warning alert-soft text-sm"
+          data-testid="graph-stale"
+        >
+          <AlertTriangle class="size-4" aria-hidden="true" />
+          <span>{{ t('graph.explorer.stale', { when: dateTime(graph!.builtDate!) }) }}</span>
         </div>
 
-        <GraphNodePanel
-          v-if="hasSelection"
-          :node-id="address.selected"
-          :node="selectedNode"
-          :combo="combo"
-          :facts="queries.node.data.value"
-          :pending="queries.node.isPending.value && queries.selectedNodeId.value !== null"
-          :failed="queries.node.isError.value"
-          :expanded="expanded"
-          :adds="adds"
-          :can-capture="caseId !== undefined"
-          :reseeds="!embedded"
-          :paths-picking="pathsPicking"
-          :flowing="flowing && address.flow?.seed === address.selected"
-          @expand="onExpand"
-          @pivot="onPivot"
-          @link="emit('link', $event)"
-          @open-case="emit('openCase', $event)"
-          @capture="capture"
-          @explode-combo="onExplodeCombo"
-          @paths="onPaths"
-          @follow="onFollow"
-          @pattern="onPattern"
-          @community="onCommunity"
-        />
         <p
-          v-else
-          key="hint"
-          class="text-xs text-secondary"
+          v-if="notNode"
+          key="notNode"
           role="status"
-          data-testid="graph-panel-hint"
+          class="text-sm text-secondary"
+          data-testid="graph-not-node"
         >
-          {{ t('graph.panel.hint') }}
+          {{ t('graph.explorer.notNode', { key: seedKey, value: seedValue }) }}
         </p>
-      </div>
-    </template>
+
+        <p
+          v-if="graph && graph.overCap > 0"
+          key="overCap"
+          class="text-xs text-secondary"
+          data-testid="graph-over-cap"
+        >
+          {{
+            graph.relevance
+              ? t('graph.explorer.overCapRelevance', { count: graph.overCap })
+              : t('graph.explorer.overCap', { count: graph.overCap })
+          }}
+        </p>
+      </template>
+      <template #canvas>
+        <GraphExplode
+          v-if="address.explode"
+          key="explode"
+          :data="queries.explode.data.value"
+          :pending="queries.explode.isPending.value"
+          :failed="queries.explode.isError.value"
+          :selected="address.selected"
+          :window="state.window"
+          :workflow="workflow"
+          :by-interest="address.view === 'relevance'"
+          @select="pick"
+          @pivot="onPivot"
+        />
+        <GraphCanvas
+          v-else
+          key="canvas"
+          :svg="result?.svg ?? null"
+          :selected="address.selected"
+          :selected-edge="selectedEdge"
+          :hidden="hidden"
+          :emphasised="emphasised"
+          :skeleton="queries.renderSkeleton.value"
+          :refreshing="queries.render.isFetching.value && !queries.render.isPending.value"
+          :picking="pathsPicking"
+          :tall="framed"
+          @pick="pick"
+          @pick-edge="pickEdge"
+        />
+
+        <GraphFlow
+          v-if="flowing"
+          key="flow"
+          :data="queries.flow.data.value"
+          :pending="queries.flow.isPending.value"
+          :failed="queries.flow.isError.value"
+          :selected-depth="trancheDepth"
+          :journal="embedded"
+          @tranche="trancheDepth = $event"
+          @filter-journal="emit('filterJournal', $event)"
+          @leave="onLeaveFlow"
+        />
+
+        <GraphPaths
+          v-if="showPaths"
+          key="paths"
+          :picking="pathsPicking"
+          :data="queries.paths.data.value"
+          :pending="queries.paths.isPending.value"
+          :failed="queries.paths.isError.value"
+          :not-found="pathsNotFound"
+          :selected-index="pathIndex"
+          @cancel="pathsPicking = false"
+          @clear="onPathsClear"
+          @pick="pathIndex = $event"
+          @target="onPathsTarget"
+        />
+      </template>
+      <template #time>
+        <GraphTimeStrip
+          :svg="queries.timeStrip.data.value ?? null"
+          :cursor="address.cursor"
+          :pending="queries.timeStrip.isPending.value"
+          :failed="queries.timeStrip.isError.value"
+          @update:window="onWindow"
+          @update:cursor="onCursor"
+          @reset="onReset"
+        />
+      </template>
+      <template #legend>
+        <GraphLegend :definitions="definitions" :keys="keys" :seed-key="graph?.seed?.key" />
+      </template>
+      <template #panel>
+        <Teleport :to="inspectorHost" :disabled="inspectorHost === null">
+          <GraphNodePanel
+            v-if="hasSelection"
+            :node-id="address.selected"
+            :node="selectedNode"
+            :combo="combo"
+            :facts="queries.node.data.value"
+            :pending="queries.node.isPending.value && queries.selectedNodeId.value !== null"
+            :failed="queries.node.isError.value"
+            :expanded="expanded"
+            :adds="adds"
+            :can-capture="caseId !== undefined"
+            :reseeds="!embedded"
+            :paths-picking="pathsPicking"
+            :flowing="flowing && address.flow?.seed === address.selected"
+            :bare="inspectorHost !== null"
+            @expand="onExpand"
+            @pivot="onPivot"
+            @link="emit('link', $event)"
+            @open-case="emit('openCase', $event)"
+            @capture="capture"
+            @explode-combo="onExplodeCombo"
+            @paths="onPaths"
+            @follow="onFollow"
+            @pattern="onPattern"
+            @community="onCommunity"
+          />
+          <p
+            v-else
+            key="hint"
+            class="text-xs text-secondary"
+            role="status"
+            data-testid="graph-panel-hint"
+          >
+            {{ t('graph.panel.hint') }}
+          </p>
+        </Teleport>
+      </template>
+    </GraphExplorerLayout>
   </section>
 </template>

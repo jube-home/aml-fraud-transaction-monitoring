@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.MakerChecker
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260929120600)]
-    public class BackfillEntityApprovalForAdvancedAnalyticsInstances : Migration
+    public class BackfillEntityApprovalForAdvancedAnalyticsInstances : AnnouncedMigration
     {
         private const string ApprovedBy = "Administrator";
 

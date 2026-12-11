@@ -12,7 +12,9 @@
  */
 
 using Jube.Data.Context;
+using Jube.Data.Query;
 using Jube.Data.Query.GetEntityApprovalSubjectByEntityIdQuery;
+using Jube.Data.Query.GetModelApprovalRequirementsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.EntityApproval;
@@ -21,8 +23,6 @@ using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.EntityApproval
@@ -34,7 +34,7 @@ namespace Jube.Service.EntityApproval
         private static readonly int[] permissions =
             [EntityApprovalService.AllowApprovalPermission, EntityApprovalService.ViewPendingApprovalsPermission];
 
-        private readonly int approvalsRequired;
+        private readonly ApprovalRequirements approvalRequirements;
         private readonly DbContext dbContext;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -42,14 +42,14 @@ namespace Jube.Service.EntityApproval
         private readonly string userName;
 
         private ApprovalProcessService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, int approvalsRequired)
+            PermissionValidation permissionValidation, ILog log, ApprovalRequirements approvalRequirements)
         {
             this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             this.log = log;
-            this.approvalsRequired = approvalsRequired;
+            this.approvalRequirements = approvalRequirements;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -60,7 +60,8 @@ namespace Jube.Service.EntityApproval
         }
 
         public static async Task<ApprovalProcessService> CreateAsync(
-            DbContext dbContext, string? userName, ILog log, int approvalsRequired, CancellationToken token = default)
+            DbContext dbContext, string? userName, ILog log, ApprovalRequirements approvalRequirements,
+            CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
@@ -74,7 +75,7 @@ namespace Jube.Service.EntityApproval
                 .ConfigureAwait(false);
 
             return new ApprovalProcessService(dbContext, userName, tenant, permissionValidation, log,
-                Math.Max(1, approvalsRequired));
+                approvalRequirements);
         }
 
         public async Task<EntityApprovalProcessStartedDto> StartAsync(
@@ -122,6 +123,9 @@ namespace Jube.Service.EntityApproval
 
             var key = BusinessKey(kind, entityId, version);
 
+            var required = (await new GetModelApprovalRequirementsQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(subject.ModelId, approvalRequirements, token).ConfigureAwait(false)).For(kind);
+
             var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, mapper).StartAsync(
                 new StartProcessCommand(binding.DefinitionKey, key, key, new Dictionary<string, object?>
                 {
@@ -132,7 +136,7 @@ namespace Jube.Service.EntityApproval
                     ["modelId"] = subject.ModelId,
                     ["maker"] = subject.MakerUser,
                     ["requester"] = userName,
-                    ["requiredApprovers"] = Math.Max(binding.RequiredApprovers, approvalsRequired)
+                    ["requiredApprovers"] = Math.Max(binding.RequiredApprovers, required)
                 }, userName, null), token).ConfigureAwait(false);
 
             log.Info($"ApprovalProcess.Start: {kind} {entityId} version {version} sent to '{binding.DefinitionKey}' " +

@@ -29,7 +29,7 @@ namespace Jube.Dto.EntityAnalysisModelInlineScript
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Script", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelInlineScriptDto : IUpdated, IActivatable, ILockable, ITreeChild
     {

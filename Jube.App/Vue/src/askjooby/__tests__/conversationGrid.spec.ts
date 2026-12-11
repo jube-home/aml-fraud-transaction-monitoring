@@ -16,9 +16,8 @@ import type { ConversationRow } from '../conversationSearchApi'
 import {
   conversationCell,
   conversationColumns,
-  conversationFacts,
-  conversationStats,
   excerptElement,
+  healthCell,
   marksCell,
   originCell,
   startedCell,
@@ -29,8 +28,6 @@ function conversation(patch: Partial<ConversationRow> = {}): ConversationRow {
   return {
     id: 12,
     guid: null,
-    tenantRegistryId: null,
-    tenantName: null,
     title: 'Why was this flagged',
     createdUser: 'analyst',
     runAsUser: null,
@@ -47,6 +44,13 @@ function conversation(patch: Partial<ConversationRow> = {}): ConversationRow {
     excerpt: null,
     caseId: null,
     processInstanceId: null,
+    liveTurns: 0,
+    healthLevel: null,
+    healthEffort: null,
+    health: [],
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedInputTokens: 0,
     ...patch,
   }
 }
@@ -54,10 +58,11 @@ function conversation(patch: Partial<ConversationRow> = {}): ConversationRow {
 function context(patch: Partial<ConversationGridContext> = {}): ConversationGridContext {
   return {
     t: (key, named) => (named ? `${key}:${JSON.stringify(named)}` : key),
-    landlord: false,
     when: (value) => (value === null ? '' : `when(${value})`),
     href: (id) => `/askjooby/conversations/${id}`,
     open: vi.fn(),
+    canReadTranscript: true,
+    canReadTurns: false,
     ...patch,
   }
 }
@@ -71,21 +76,6 @@ describe('startedCell', () => {
 
     expect(cell.textContent).toContain('when(2026-11-01T10:00:00Z)')
     expect(cell.textContent).toContain('analyst')
-  })
-
-  it('shows the tenant only for a landlord and only when the row has one', () => {
-    const row = conversation({ tenantName: 'Acme' })
-
-    expect(
-      byTestId(startedCell(row, context({ landlord: true })), 'conversations-tenant-12')
-        ?.textContent,
-    ).toBe('Acme')
-    expect(
-      byTestId(startedCell(row, context({ landlord: false })), 'conversations-tenant-12'),
-    ).toBeNull()
-    expect(
-      byTestId(startedCell(conversation(), context({ landlord: true })), 'conversations-tenant-12'),
-    ).toBeNull()
   })
 
   it('leaves the user blank when there is none', () => {
@@ -207,6 +197,89 @@ describe('marksCell', () => {
   })
 })
 
+describe('a reader of runs who may not read what was said', () => {
+  it('names an untitled conversation by its number, never as untitled', () => {
+    const cell = conversationCell(
+      conversation({ title: null }),
+      context({ canReadTranscript: false }),
+    )
+
+    expect(byTestId(cell, 'conversations-open-12')?.textContent).toBe(
+      'askJoobyConversations.numbered:{"id":12}',
+    )
+  })
+})
+
+describe('the live mark', () => {
+  it('leads the marks of a conversation with a run still going', () => {
+    const cell = marksCell(conversation({ liveTurns: 1, flagged: true }), context())
+
+    expect(cell.children).toHaveLength(2)
+    expect(cell.children[0]!.textContent).toBe('askJoobyRuns.states.Live')
+    expect(cell.children[0]!.className).toContain('badge-info')
+  })
+})
+
+describe('healthCell', () => {
+  it('shows a dash for a conversation with no graded run', () => {
+    expect(healthCell(conversation(), context()).textContent).toBe('—')
+  })
+
+  it('shows the worst level, and the effort only when it is not proportionate', () => {
+    const quiet = healthCell(conversation({ healthLevel: 'Watching' }), context())
+    const loud = healthCell(
+      conversation({ healthLevel: 'OffTrack', healthEffort: 'Extreme' }),
+      context(),
+    )
+
+    expect(quiet.dataset.testid).toBe('conversations-health-12')
+    expect(quiet.children).toHaveLength(1)
+    expect(quiet.textContent).toBe('turnHealth.levels.Watching')
+    expect([...loud.children].map((chip) => chip.textContent)).toEqual([
+      'turnHealth.levels.OffTrack',
+      'turnHealth.efforts.Extreme',
+    ])
+  })
+})
+
+describe('the run columns', () => {
+  it('follow the run count, before the marks, only for someone who may read runs', () => {
+    expect(
+      conversationColumns(context({ canReadTurns: true })).map((column) => column.field),
+    ).toEqual([
+      'createdDate',
+      'title',
+      'origin',
+      'lastActivityDate',
+      'messages',
+      'turns',
+      'healthLevel',
+      'health',
+      'inputTokens',
+      'deleted',
+      '',
+    ])
+  })
+
+  it('draw the health chips, a badge for each flag and the three token sums', () => {
+    const columns = conversationColumns(context({ canReadTurns: true }))
+    const row = conversation({
+      healthLevel: 'Watching',
+      health: ['Drift', 'WrapUp'],
+      inputTokens: 3500,
+      outputTokens: 250,
+      cachedInputTokens: 1_400_000,
+    })
+
+    expect(columns[6]!.draw?.(row).textContent).toBe('turnHealth.levels.Watching')
+    expect(byTestId(columns[7]!.draw!(row), 'conversations-badge-12-Drift')?.className).toContain(
+      'badge-error',
+    )
+    expect(byTestId(columns[7]!.draw!(row), 'conversations-badge-12-WrapUp')).not.toBeNull()
+    expect(columns[8]!.draw?.(row).textContent).toBe('3.5k / 250 / 1.4M')
+  })
+})
+
 describe('conversationColumns', () => {
   it('lists the started, conversation, origin, activity, counts, marks and action columns in order', () => {
     expect(conversationColumns(context()).map((column) => column.field)).toEqual([
@@ -245,56 +318,5 @@ describe('conversationColumns', () => {
     expect(columns[5]!.type).toBe('number')
     expect(columns[7]!.pinned).toBe(true)
     expect(columns[7]!.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
-  })
-})
-
-describe('conversationStats', () => {
-  it('lists the message and turn counts and the last activity', () => {
-    expect(conversationStats(conversation(), context())).toEqual([
-      { label: 'askJoobyConversations.col.messages', value: '4' },
-      { label: 'askJoobyConversations.col.turns', value: '2' },
-      { label: 'askJoobyConversations.col.lastActivity', value: 'when(2026-11-02T10:00:00Z)' },
-    ])
-  })
-
-  it('shows a dash when there has been no activity', () => {
-    expect(conversationStats(conversation({ lastActivityDate: null }), context())[2]!.value).toBe(
-      '—',
-    )
-  })
-})
-
-describe('conversationFacts', () => {
-  it('lists the title, the user and the origin', () => {
-    expect(conversationFacts(conversation(), context())).toEqual([
-      { label: 'askJoobyConversations.col.conversation', value: 'Why was this flagged' },
-      { label: 'askJoobyConversations.filters.user', value: 'analyst' },
-      { label: 'askJoobyConversations.col.origin', value: 'askJoobyConversations.origins.User' },
-    ])
-  })
-
-  it('adds the run as user when there is one', () => {
-    const facts = conversationFacts(conversation({ runAsUser: 'service' }), context())
-
-    expect(facts).toContainEqual({ label: 'askJoobyConversations.col.runAs', value: 'service' })
-  })
-
-  it('adds who deleted it and when for a deleted conversation', () => {
-    const facts = conversationFacts(
-      conversation({ deleted: true, deletedUser: 'admin', deletedDate: '2026-11-03' }),
-      context(),
-    )
-
-    expect(facts.at(-1)).toEqual({
-      label: 'askJoobyConversations.marks.deleted',
-      value: 'askJoobyConversations.deletedBy:{"user":"admin","when":"when(2026-11-03)"}',
-    })
-  })
-
-  it('uses the untitled wording and a dash when title and user are missing', () => {
-    const facts = conversationFacts(conversation({ title: null, createdUser: null }), context())
-
-    expect(facts[0]!.value).toBe('askJooby.untitled')
-    expect(facts[1]!.value).toBe('—')
   })
 })

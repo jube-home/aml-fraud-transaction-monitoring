@@ -13,6 +13,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Engine.GraphRecall.Models;
 
@@ -37,7 +38,8 @@ namespace Jube.Engine.GraphRecall
         public int Beyond => DistanceCap + 1;
         public bool Any => Entities.Count > 0;
 
-        public static GraphRecallPlan Build(IEnumerable<EntityAnalysisModelGraphRecall> rows, int distanceCap)
+        public static GraphRecallPlan Build(IEnumerable<EntityAnalysisModelGraphRecall> rows, int distanceCap,
+            IReadOnlyList<GraphRecallEdgeKeys> edges = null, Guid modelGuid = default)
         {
             var configured = rows
                 .Where(r => r is { Active: 1 } && (r.Deleted ?? 0) == 0 && !string.IsNullOrWhiteSpace(r.Name) &&
@@ -51,7 +53,7 @@ namespace Jube.Engine.GraphRecall
 
             var entities = configured.Select(r =>
             {
-                var field = r.RequestXPathName.Trim().Replace(" ", "_");
+                var field = TokenName.Escape(r.RequestXPathName);
                 var counterpart = string.IsNullOrWhiteSpace(r.CounterpartName) ? null : r.CounterpartName.Trim();
 
                 var counterpartIndex = counterpart == null
@@ -59,12 +61,27 @@ namespace Jube.Engine.GraphRecall
                     : names.FindIndex(n => string.Equals(n, counterpart, StringComparison.OrdinalIgnoreCase));
 
                 return new GraphRecallEntity(r.Name.Trim(), field,
-                    string.IsNullOrWhiteSpace(r.NodeKey) ? field : r.NodeKey.Trim(), r.GraphRegistryGuid,
+                    string.IsNullOrWhiteSpace(r.NodeKey)
+                        ? Inferred(r.RequestXPathName.Trim(), field, modelGuid, r.GraphRegistryGuid, edges)
+                        : r.NodeKey.Trim(), r.GraphRegistryGuid,
                     counterpart, r.ResponsePayload == 1, (r.ReportTable ?? 1) == 1,
                     counterpartIndex == names.IndexOf(r.Name.Trim()) ? -1 : counterpartIndex);
             }).ToList();
 
             return new GraphRecallPlan(entities, distanceCap);
+        }
+
+        private static string Inferred(string requestField, string field, Guid modelGuid, Guid? registryGuid,
+            IReadOnlyList<GraphRecallEdgeKeys> edges)
+        {
+            if (edges == null)
+            {
+                return field;
+            }
+
+            var node = GraphRecallNodeKeyResolver.Resolve(requestField, modelGuid, registryGuid, edges);
+
+            return node == requestField ? field : node;
         }
 
         public static int ResolveDistanceCap(string setting)

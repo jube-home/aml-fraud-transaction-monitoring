@@ -33,9 +33,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "outcome of the training rows that reached it. Averaging every tree's prediction gives a continuous " +
             "estimate that is far steadier and harder to overfit than any single tree's. Unlike the classifier " +
             "families, a regression forest's output is never calibrated: it is already on the scale of the outcome " +
-            "being predicted. Give the predictor rows and the continuous outcome for each row inline. To follow the " +
-            "run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, " +
-            "Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the " +
+            "being predicted. Give the predictor rows and the continuous outcome for each row inline. To get the " +
+            "outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to " +
+            "finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes the " +
             "resulting version live.")]
         public async Task<TrainingRunSubmissionView> SubmitRandomForestRegressorTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to, " +

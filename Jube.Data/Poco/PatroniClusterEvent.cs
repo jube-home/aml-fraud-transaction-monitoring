@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,24 +20,91 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Changes observed in the Patroni cluster, such as a leader change, with the previous and new value and the timeline it happened on.")]
+    [PrimaryKeyConstraint("PK_PatroniClusterEvent")]
+    [TableIndex("IX_PatroniClusterEvent_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_PatroniClusterEvent_EventTypeId", ["EventTypeId"])]
+    [TableIndex("IX_PatroniClusterEvent_Name_Trgm", ["(lower(\"Name\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniClusterEvent_NewValue_Trgm", ["(lower(\"NewValue\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniClusterEvent_OccurredDate", ["OccurredDate"])]
+    [TableIndex("IX_PatroniClusterEvent_PreviousValue_Trgm", ["(lower(\"PreviousValue\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniClusterEvent_Reason_Trgm", ["(lower(\"Reason\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_PatroniClusterEvent_Scope_Trgm", ["(lower(\"Scope\")) gin_trgm_ops"], Method = "gin")]
     public class PatroniClusterEvent
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public DateTime? OccurredDate { get; set; }
-        [Column] [Nullable] [Key(2)] public string Scope { get; set; }
-        [Column] [Nullable] [Key(3)] public string Name { get; set; }
-        [Column] [Nullable] [Key(4)] public int? EventTypeId { get; set; }
-        [Column] [Nullable] [Key(5)] public string PreviousValue { get; set; }
-        [Column] [Nullable] [Key(6)] public string NewValue { get; set; }
-        [Column] [Nullable] [Key(7)] public string Reason { get; set; }
-        [Column] [Nullable] [Key(8)] public int? TimelineId { get; set; }
-        [Column] [Nullable] [Key(9)] public long? LsnBytes { get; set; }
-        [Column] [Nullable] [Key(10)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(11)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(1)]
+        public DateTime? OccurredDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(2)]
+        public string Scope { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(3)]
+        public string Name { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int? EventTypeId { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(5)]
+        public string PreviousValue { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(6)]
+        public string NewValue { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(7)]
+        public string Reason { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(8)]
+        public int? TimelineId { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(9)]
+        public long? LsnBytes { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(10)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(11)]
+        public string Instance { get; set; }
     }
 }

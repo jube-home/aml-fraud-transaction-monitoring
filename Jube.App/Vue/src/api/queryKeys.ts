@@ -19,6 +19,8 @@ import type { SanctionParams } from '../sanction/types'
 export const typeModelFamily = 'typeModel'
 
 export const queryKeys = {
+  defaultProvision: (areaId: number) => ['defaultProvision', areaId] as const,
+  visualisationTile: (id: number) => ['visualisationTile', id] as const,
   datasourceChartKinds: () => ['datasource', 'chartKinds', apiLanguage.value] as const,
   datasourceIntrospect: (
     registryId: number,
@@ -46,6 +48,7 @@ export const queryKeys = {
     mapping: MappingEntry[],
     templateText: string,
     includeGrid: boolean,
+    gridHidden: string[],
     parameters: unknown,
   ) =>
     [
@@ -57,6 +60,7 @@ export const queryKeys = {
       mapping,
       templateText,
       includeGrid,
+      gridHidden,
       parameters,
       apiLanguage.value,
     ] as const,
@@ -64,6 +68,7 @@ export const queryKeys = {
   datasourceList: (registryId: number) => ['datasource', 'list', registryId] as const,
   datasourceRecord: (id: number) => ['datasource', 'record', id] as const,
   visualisationDirectory: () => ['visualisation', 'directory'] as const,
+  visualisationAll: () => ['visualisation', 'all'] as const,
   visualisationSummary: () => ['visualisation', 'summary'] as const,
   visualisationRegistry: (guid: string) => ['visualisation', 'registry', guid] as const,
   visualisationParameters: (registryId: number) =>
@@ -87,11 +92,12 @@ export const queryKeys = {
   permissionGrants: (roleRegistryId: number) => ['permissions', 'grants', roleRegistryId] as const,
   roleAllocation: (baseEndpoint: string, guid: string) =>
     ['roleAllocation', baseEndpoint, guid] as const,
+  approvalAll: () => ['approval'] as const,
   approval: (endpoint: string, entityId: number) => ['approval', endpoint, entityId] as const,
   approvalStatus: (kind: number, entityId: number) =>
     ['approval', 'status', kind, entityId] as const,
-  approvalCompare: (endpoint: string, fromId: number, toId: number) =>
-    ['approval', endpoint, 'compare', fromId, toId] as const,
+  approvalChanges: (kind: number, entityId: number, version: number, against: number | null) =>
+    ['approval', 'changes', kind, entityId, version, against] as const,
   valueGrid: (endpoint: string, parentId: number) => ['valueGrid', endpoint, parentId] as const,
   formModels: () => [typeModelFamily, 'form', apiLanguage.value] as const,
   gridModel: (area: string) => [typeModelFamily, 'grid', area, apiLanguage.value] as const,
@@ -122,11 +128,15 @@ export const queryKeys = {
   analyticsCompare: (a: number, b: number) => ['analytics', 'compare', a, b] as const,
   datasets: () => ['datasets', 'list'] as const,
   datasetDetail: (kind: string, id: number) => ['datasets', 'detail', kind, id] as const,
+  datasetUpload: (guid: string) => ['datasets', 'upload', guid] as const,
   sanctionSources: () => ['sanctions', 'sources'] as const,
+  sanctionImports: (sourceId: number) => ['sanctions', 'imports', sourceId] as const,
+  sanctionImport: (guid: string) => ['sanctions', 'import', guid] as const,
   sampleModels: () => ['sample', 'models'] as const,
   integrityReport: (modelId: number) => ['integrity', 'report', modelId] as const,
   integrityEngine: (modelId: number) => ['integrity', 'engine', modelId] as const,
   integrityGraph: (modelId: number) => ['integrity', 'graph', modelId] as const,
+  integrityPendingAll: () => ['integrity', 'pending'] as const,
   integrityPending: (modelId: number) => ['integrity', 'pending', modelId] as const,
   integritySchedule: (modelId?: number) => ['integrity', 'schedule', modelId ?? 'tenant'] as const,
   integritySyncNodes: () => ['integrity', 'syncNodes'] as const,

@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429125012)]
-    public class AddRoleRegistryPermissionTableIndex : Migration
+    public class AddRoleRegistryPermissionTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

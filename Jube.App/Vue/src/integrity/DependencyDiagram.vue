@@ -21,6 +21,7 @@ import { integrityApi } from './api'
 import { entityKindLabel } from './labels'
 import { clusterKind, dependencyKinds, encodeExpanded, toggleKind } from './expansion'
 import { useUiStore } from '../stores/ui'
+import DiagramZoom from '../components/DiagramZoom.vue'
 import JubeChart from '../components/JubeChart.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import { useSvgViewport } from '../components/useSvgViewport'
@@ -120,32 +121,12 @@ function onPick(id: string | null): void {
       >
         {{ t('integrity.deps.unconnected', { count: unconnected }) }}
       </p>
-      <div class="join ms-auto" role="group" :aria-label="t('integrity.deps.zoom')">
-        <button
-          type="button"
-          class="btn btn-sm join-item"
-          data-testid="diagram-zoom-out"
-          @click="viewport.zoomOut()"
-        >
-          {{ t('integrity.deps.zoomOut') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm join-item"
-          data-testid="diagram-zoom-fit"
-          @click="viewport.fit()"
-        >
-          {{ t('integrity.deps.fit') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm join-item"
-          data-testid="diagram-zoom-in"
-          @click="viewport.zoomIn()"
-        >
-          {{ t('integrity.deps.zoomIn') }}
-        </button>
-      </div>
+      <DiagramZoom
+        testid="diagram-zoom"
+        @zoom-out="viewport.zoomOut()"
+        @fit="viewport.fit()"
+        @zoom-in="viewport.zoomIn()"
+      />
     </div>
 
     <div

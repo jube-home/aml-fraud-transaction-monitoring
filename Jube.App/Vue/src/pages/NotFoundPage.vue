@@ -28,7 +28,7 @@ const canGoBack =
     id="main"
     class="flex min-h-screen flex-col items-center justify-center gap-4 bg-base-200 px-4 text-base-content"
   >
-    <h1 class="text-2xl font-semibold text-primary">{{ t('notFound.title') }}</h1>
+    <h1 class="text-2xl heading-title text-primary">{{ t('notFound.title') }}</h1>
     <button
       v-if="canGoBack"
       type="button"

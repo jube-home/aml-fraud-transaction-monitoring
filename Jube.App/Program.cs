@@ -14,18 +14,23 @@
 namespace Jube.App
 {
     using System;
+    using System.Runtime.InteropServices;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Code;
+    using Jube.BackgroundJobs.PlatformHold;
+    using log4net;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Server.Kestrel.Core;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
-    using Middlewares;
     using TaskCancellation;
     using TaskCancellation.Interfaces;
 
     public static class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             Data.Context.UtcTimestampStorage.Apply();
 
@@ -36,35 +41,71 @@ namespace Jube.App
                 return;
             }
 
+            if (Rag.RagGeneration.Handles(args))
+            {
+                Environment.ExitCode = Rag.RagGeneration.Run(args, Console.WriteLine, Console.Error.WriteLine);
+
+                return;
+            }
+
+            if (Schema.SchemaConstitutionGeneration.Handles(args))
+            {
+                Environment.ExitCode = Schema.SchemaConstitutionGeneration.Run(args, Console.WriteLine, Console.Error.WriteLine);
+
+                return;
+            }
+
             var host = CreateHostBuilder(args).Build();
 
             var lifetime = host.Services.GetRequiredService<IHostApplicationLifetime>();
-            lifetime.ApplicationStopping.Register(OnShutdown);
+            PlatformHoldShutdown.Bind(lifetime.ApplicationStopping);
 
             Console.CancelKeyPress += (_, e) =>
             {
-                OnShutdown();
                 e.Cancel = true;
+                lifetime.StopApplication();
             };
 
-            host.Run();
-
-            return;
-
-            void OnShutdown()
+            using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
             {
-#pragma warning disable VSTHRD002
-                host.StopAsync().GetAwaiter().GetResult();
+                context.Cancel = true;
+                lifetime.StopApplication();
+            });
 
-                RequestTrackingMiddleware.WaitForRequestsToDrainAsync().GetAwaiter().GetResult();
+            try
+            {
+                Startup.StartJobsNeededBeforeListening(host.Services);
+                await host.Services.GetRequiredService<SvirfdStartup>()
+                    .WaitForIndexAsync(lifetime.ApplicationStopping).ConfigureAwait(false);
 
-                var cancellationTokenProvider = host.Services.GetService<ICancellationTokenProvider>();
-                cancellationTokenProvider?.Cancel();
-
-                var taskCoordinator = host.Services.GetService<TaskCoordinator>();
-                taskCoordinator?.StillRunningAsync().GetAwaiter().GetResult();
-#pragma warning restore VSTHRD002
+                if (!lifetime.ApplicationStopping.IsCancellationRequested)
+                {
+                    await host.StartAsync().ConfigureAwait(false);
+                }
             }
+            catch
+            {
+                host.Dispose();
+
+                throw;
+            }
+
+            await Task.Delay(Timeout.Infinite, lifetime.ApplicationStopping)
+                .ConfigureAwait(ConfigureAwaitOptions.ForceYielding | ConfigureAwaitOptions.SuppressThrowing);
+            await ShutDownAsync(host, CancellationToken.None).ConfigureAwait(false);
+        }
+
+        private static async Task ShutDownAsync(IHost host, CancellationToken token)
+        {
+            var log = host.Services.GetRequiredService<ILog>();
+            var budget = Startup.ShutdownBudgetFor(
+                host.Services.GetRequiredService<DynamicEnvironment.DynamicEnvironment>(), log);
+
+            var sequence = new ShutdownSequence(host.Services.GetRequiredService<TaskCoordinator>(),
+                host.Services.GetRequiredService<ICancellationTokenProvider>(), log);
+
+            await sequence.RunAsync(budget, host.StopAsync, token).ConfigureAwait(false);
+            await sequence.DisposeHostAsync(budget, host, token).ConfigureAwait(false);
         }
 
         public static long? ParseConnectionLimit(string value)

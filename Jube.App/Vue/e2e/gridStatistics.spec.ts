@@ -53,6 +53,13 @@ const statistics = {
       mean: 96.4,
       median: 60,
       standardDeviation: 88.12,
+      count: 322,
+      firstQuartile: 22.5,
+      thirdQuartile: 131.25,
+      lowerWhisker: 0,
+      upperWhisker: 288,
+      outlierCount: 0,
+      outliers: [],
       histogram: [
         { bin: 0, frequency: 120 },
         { bin: 41.2, frequency: 80 },
@@ -73,9 +80,19 @@ const statistics = {
       median: 0,
       standardDeviation: 0,
       histogram: [],
+      count: 0,
+      firstQuartile: 0,
+      thirdQuartile: 0,
+      lowerWhisker: 0,
+      upperWhisker: 0,
+      outlierCount: 0,
+      outliers: [],
     },
   },
 }
+
+const chart =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
 
 async function open(page: Page) {
   await page.route('**/api/Me', (route) => route.fulfill({ json: { ...me, landlord: true } }))
@@ -105,7 +122,7 @@ async function open(page: Page) {
     }),
   )
   await page.goto('/administration/performance?path=family:Engine,area:HttpProcessingCounter')
-  await page.getByTestId('payload-statistics').locator('summary').click()
+  await expect(page.getByTestId('payload-statistics')).toHaveAttribute('open', '')
   await expect(page.getByTestId('payload-statistics').locator('.tabulator-row')).toHaveCount(2)
 }
 
@@ -115,7 +132,7 @@ const statisticRows = (page: Page) =>
 test.describe('GridStatistics', () => {
   test.use({ viewport: { width: 1600, height: 1000 } })
 
-  test('shows a histogram and figures per column, and says when a column has no values', async ({
+  test('shows the figures per column without a chart, and a dash where there are no values', async ({
     page,
   }) => {
     await open(page)
@@ -123,25 +140,53 @@ test.describe('GridStatistics', () => {
     const rows = statisticRows(page)
 
     await expect(rows.nth(0)).toContainText('droppedCount')
-    await expect(rows.nth(0)).toContainText('No values')
     await expect(rows.nth(0)).not.toContainText('0.00')
     await expect(rows.nth(0)).toContainText('–')
     await expect(rows.nth(1)).toContainText('Queue depth')
+    await expect(rows.nth(1)).toContainText('322')
+    await expect(rows.nth(1)).toContainText('22.50')
+    await expect(rows.nth(1)).toContainText('131.25')
     await expect(rows.nth(1)).toContainText('412.00')
-    await expect(rows.nth(1)).toContainText('96.40')
-    await expect(rows.nth(1).locator('svg rect')).toHaveCount(10)
+    await expect(rows.nth(1).locator('svg[role=img]')).toHaveCount(0)
   })
 
-  test('describes each histogram to assistive technology and gives each bar a title', async ({
-    page,
-  }) => {
+  test('draws a histogram and a box plot when a row is expanded', async ({ page }) => {
+    const drawn: string[] = []
+
+    await page.route('**/api/Chart/PayloadStatistics/*', (route) => {
+      drawn.push(new URL(route.request().url()).pathname.split('/').pop()!)
+
+      return route.fulfill({ contentType: 'image/svg+xml', body: chart })
+    })
     await open(page)
 
-    const svg = statisticRows(page).nth(1).locator('svg')
+    await statisticRows(page).nth(1).getByTestId('grid-expand').click()
 
-    await expect(svg).toHaveAttribute('role', 'img')
-    await expect(svg).toHaveAttribute('aria-label', /10 bins from 0\.00 to 412\.00/)
-    await expect(svg.locator('rect title').first()).toHaveText('0.00: 120')
+    const detail = page.getByTestId('statistics-detail')
+
+    await expect(detail.getByTestId('jube-chart').locator('svg')).toHaveCount(2)
+    await expect(detail.getByTestId('statistics-summary')).toContainText('108.75')
+    expect(drawn.sort()).toEqual(['BoxPlot', 'Histogram'])
+
+    await settleAnimations(page)
+
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  })
+
+  test('says when a column has no values and asks for no chart', async ({ page }) => {
+    let calls = 0
+
+    await page.route('**/api/Chart/PayloadStatistics/*', (route) => {
+      calls += 1
+
+      return route.fulfill({ contentType: 'image/svg+xml', body: chart })
+    })
+    await open(page)
+
+    await statisticRows(page).nth(0).getByTestId('grid-expand').click()
+
+    await expect(page.getByTestId('statistics-detail')).toContainText('No values')
+    expect(calls).toBe(0)
   })
 
   test('shows the display name, and the column name when there is none', async ({ page }) => {

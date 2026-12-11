@@ -57,7 +57,7 @@ namespace Jube.Test.Service.ModelScaffolding
 
             await using var command = new NpgsqlCommand(
                 "SELECT cl.relname, a.attname, pl.relname FROM pg_constraint c " +
-                "JOIN pg_class cl ON cl.oid = c.conrelid JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = 'public' " +
+                "JOIN pg_class cl ON cl.oid = c.conrelid JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = current_schema() " +
                 "JOIN pg_class pl ON pl.oid = c.confrelid " +
                 "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] " +
                 "WHERE c.contype = 'f' AND array_length(c.conkey, 1) = 1", connection);
@@ -113,7 +113,7 @@ namespace Jube.Test.Service.ModelScaffolding
             }
 
             await using var guidTables = new NpgsqlCommand(
-                "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' " +
+                "SELECT table_name FROM information_schema.columns WHERE table_schema = current_schema() " +
                 "AND column_name = 'EntityAnalysisModelGuid' AND data_type = 'uuid' " +
                 "AND table_name NOT IN ('EntityAnalysisModel', 'EntityAnalysisModelRole')", connection);
 
@@ -307,7 +307,7 @@ namespace Jube.Test.Service.ModelScaffolding
             var tables = new List<string>();
 
             await using var command = new NpgsqlCommand(
-                "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' " +
+                "SELECT table_name FROM information_schema.columns WHERE table_schema = current_schema() " +
                 "AND column_name = 'EntityAnalysisModelGuid' AND data_type = 'uuid'", connection);
 
             await using var reader = await command.ExecuteReaderAsync();
@@ -329,7 +329,7 @@ namespace Jube.Test.Service.ModelScaffolding
             Assert.NotEqual(first.ModelGuid, second.ModelGuid);
             Assert.NotEqual(first.ModelId, second.ModelId);
             Assert.NotEqual(first.TenantRegistryId, second.TenantRegistryId);
-            Assert.Equal(first.CopiedRows.OrderBy(k => k.Key), second.CopiedRows.OrderBy(k => k.Key));
+            Assert.Equal(first.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal), second.CopiedRows.OrderBy(k => k.Key, StringComparer.Ordinal));
 
             await second.DisposeAsync();
 

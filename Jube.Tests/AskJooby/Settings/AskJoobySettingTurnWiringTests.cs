@@ -56,7 +56,7 @@ namespace Jube.Test.AskJooby.Settings
             var clock = Stopwatch.StartNew();
 
             var turn = await scenario.RunAsync(HangAfterOneCall(), new Dictionary<string, string>(),
-                tenantId: tenant, userName: user, resolver: scenario.Resolver());
+                tenantId: tenant, userName: user, resolver: TurnScenario.Resolver());
 
             clock.Stop();
 
@@ -74,7 +74,7 @@ namespace Jube.Test.AskJooby.Settings
 
             await scenario.WriteOverrideAsync(tunedTenant, "AskJoobyMaxModelCallsPerTurn", "40");
 
-            var resolver = scenario.Resolver();
+            var resolver = TurnScenario.Resolver();
 
             var answer = new ScriptedModelClient((_, _) => new ScriptStep.Text("Plain answer."));
 

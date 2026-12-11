@@ -17,9 +17,9 @@ A: An activation rule can create a case with a case workflow, a status, and a ca
 
 A: Only one open case per case-key value per workflow. Further matches don't create new cases unless the case is closed. A higher-priority status elevates the existing case; it is never lowered.
 
-**Q: What is the difference between peek, opening a case and Take next (formerly skim)?**
+**Q: What is the difference between peek, opening a case and Take next?**
 
-A: A peek, from a row of the queue, presents a summary of the case without opening it, and is recorded in the events of the case as Peeked. Opening a case presents the case page. Neither locks the case. Take next, which was known as Skim in earlier versions, takes the very first case of the queue in view that is free and locks it to the user, which is the advisable manner of working where several users share a queue. Next case, in the header of the case page, does the same without returning to the Cases page. See [Working Skim, Lock and Next](../Configuration/CaseManagement/WorkingSkimLockNext/index.html).
+A: A peek, from a row of the queue, presents a summary of the case without opening it, and is recorded in the events of the case as Peeked. Opening a case presents the case page. Neither locks the case. Take next takes the very first case of the queue in view that is free and locks it to the user, which is the advisable manner of working where several users share a queue. Next case, in the header of the case page, does the same without returning to the Cases page. See [Working Skim, Lock and Next](../Configuration/CaseManagement/WorkingSkimLockNext/index.html).
 
 **Q: What does "lock" mean on a case?**
 
@@ -37,7 +37,7 @@ A: A diary date with Suspend Open returns the case to Open when the date passes,
 
 **Q: Why don't I see my case in the queue?**
 
-A: In earlier versions a missing default Case Workflow Filter was the usual cause. That is no longer so, as the Cases page has filters built in, All cases being the default. The usual causes are now that the role is not allocated to the case workflow or to the status the case is in, that the wrong Workflow is selected at the top of the Cases page, or that the case is not Open or Suspend Open, which is all that the built in filters return. Keep in mind also that the first 100 cases matching a filter are listed, and a Load more button beneath the list adds the next 100.
+A: The Cases page has filters built in, All cases being the default, so a missing default Case Workflow Filter is not a cause. The usual causes are that the role is not allocated to the case workflow or to the status the case is in, that the wrong Workflow is selected at the top of the Cases page, or that the case is not Open or Suspend Open, which is all that the built in filters return. Keep in mind also that the first 100 cases matching a filter are listed, and a Load more button beneath the list adds the next 100.
 
 **Q: Who can see a case?**
 
@@ -59,11 +59,11 @@ A: Not the transaction that has already been answered. The real-time decision is
 
 **Q: Can case actions call back to my systems?**
 
-A: Yes, via the HTTP Endpoint that can be set on a case workflow status, action, form, macro and release hook. Everything sent for a case key is listed in the Messages section of the case page. See [Creating Automation](../Configuration/CaseManagement/CreatingAutomation/index.html).
+A: Yes, via the HTTP Endpoint that can be set on a case workflow status, action, form and macro, and via the release hooks of a model. Everything sent for a case key is listed in the Messages section of the case page. See [Creating Automation](../Configuration/CaseManagement/CreatingAutomation/index.html).
 
 **Q: What other case features exist?**
 
-A: Notes and research with files, forms, checklists, macros, displays (HTML with token substitution), typed diaries, linked and similar cases, a triage recommendation, the analyst's own assessment, quality review, regulatory reports, legal hold and embedded visualisation dashboards. Checklists were at one time approximated with forms; they are now a feature of their own, configured beneath a case workflow status, and their items must be ticked in the Decide pane before a case in that status can be moved, escalated or closed. See [Creating a Case Workflow Status](../Configuration/CaseManagement/CreatingCaseWorkflowStatus/index.html).
+A: Notes and research with files, forms, checklists, macros, displays (HTML with token substitution), typed diaries, linked and similar cases, a triage recommendation, the analyst's own assessment, quality review, regulatory reports, legal hold and embedded visualisation dashboards. Checklists are a feature of their own, configured beneath a case workflow status, and their items must be ticked in the Decide pane before a case in that status can be moved, escalated or closed. See [Creating a Case Workflow Status](../Configuration/CaseManagement/CreatingCaseWorkflowStatus/index.html).
 
 **Q: How are email notifications configured?**
 

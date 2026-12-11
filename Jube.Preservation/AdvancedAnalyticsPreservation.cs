@@ -15,6 +15,7 @@ using Jube.Data.Repository.Models;
 using System.Reflection;
 using System.Text.Json;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Query.AdvancedAnalyticsPreservationCurvePointsQuery;
 using Jube.Data.Query.AdvancedAnalyticsPreservationIterationsQuery;
@@ -303,13 +304,13 @@ namespace Jube.Preservation
                 RequireDefined(curvePoint.Split, "TrainingRunCurvePoints.Split");
             }
 
-            var instanceGuids = await ResolveGuidsAsync(instances.Select(s => s.Guid).ToList(),
+            var instanceGuids = await ResolveGuidsAsync([..instances.Select(s => s.Guid)],
                 repository.InstanceGuidsInUseAsync, token).ConfigureAwait(false);
-            var trainedModelGuids = await ResolveGuidsAsync(trainedModels.Select(s => s.Guid).ToList(),
+            var trainedModelGuids = await ResolveGuidsAsync([..trainedModels.Select(s => s.Guid)],
                 repository.TrainedModelGuidsInUseAsync, token).ConfigureAwait(false);
-            var versionGuids = await ResolveGuidsAsync(versions.Select(s => s.Guid).ToList(),
+            var versionGuids = await ResolveGuidsAsync([..versions.Select(s => s.Guid)],
                 repository.TrainedModelVersionGuidsInUseAsync, token).ConfigureAwait(false);
-            var runGuids = await ResolveGuidsAsync(runs.Select(s => s.Guid).ToList(),
+            var runGuids = await ResolveGuidsAsync([..runs.Select(s => s.Guid)],
                 repository.TrainingRunGuidsInUseAsync, token).ConfigureAwait(false);
 
             var newInstanceIds = new Dictionary<int, int>();
@@ -329,11 +330,13 @@ namespace Jube.Preservation
                 newInstanceIds[oldId] = await repository.InsertInstanceAsync(instance, newModelId, token)
                     .ConfigureAwait(false);
 
-                if (oldVersion > 1)
+                if (oldVersion <= 1)
                 {
-                    instance.Version = oldVersion;
-                    await dbContext.UpdateAsync(instance, token: token).ConfigureAwait(false);
+                    continue;
                 }
+
+                instance.Version = oldVersion;
+                await dbContext.UpdateAsync(instance, token: token).ConfigureAwait(false);
             }
 
             var newRunIds = new Dictionary<int, int>();
@@ -441,6 +444,7 @@ namespace Jube.Preservation
                 var oldId = trainedModel.Id;
 
                 trainedModel.Guid = trainedModelGuids.Next(trainedModel.Guid);
+                trainedModel.Name = TokenName.Escape(trainedModel.Name);
                 trainedModel.AskJoobyAnalyticsInstanceId = newInstanceIds[trainedModel.AskJoobyAnalyticsInstanceId];
 
                 newTrainedModelIds[oldId] = await repository.InsertTrainedModelAsync(trainedModel, token)
@@ -491,27 +495,16 @@ namespace Jube.Preservation
                     $"{what} holds more than {AdvancedAnalyticsPreservationLimits.MaximumRowsPerCollection} rows.");
             }
 
-            if (list.Any(a => a == null))
-            {
-                throw Invalid($"{what} holds an empty row.");
-            }
-
-            return list;
+            return list.Any(a => a == null) ? throw Invalid($"{what} holds an empty row.") : list;
         }
 
         private static Dictionary<long, T> UniqueIds<T>(List<T> rows, Func<T, long> id, string what)
         {
             var byId = new Dictionary<long, T>(rows.Count);
 
-            foreach (var row in rows)
-            {
-                if (!byId.TryAdd(id(row), row))
-                {
-                    throw Invalid($"{what} holds the same row identifier more than once.");
-                }
-            }
-
-            return byId;
+            return rows.Any(row => !byId.TryAdd(id(row), row))
+                ? throw Invalid($"{what} holds the same row identifier more than once.")
+                : byId;
         }
 
         private static void RequireParent<T>(Dictionary<long, T> parents, long id, string what, string parent)
@@ -669,28 +662,29 @@ namespace Jube.Preservation
 
             public Guid Next(Guid candidate)
             {
-                if (candidate == Guid.Empty || inUse.Contains(candidate) || !seen.Add(candidate))
+                if (candidate != Guid.Empty && !inUse.Contains(candidate) && seen.Add(candidate))
                 {
-                    var fresh = Guid.NewGuid();
-                    seen.Add(fresh);
-
-                    return fresh;
+                    return candidate;
                 }
 
-                return candidate;
+                var fresh = Guid.NewGuid();
+                seen.Add(fresh);
+
+                return fresh;
             }
         }
 
         private static class StringProperties<T>
         {
             public static readonly IReadOnlyList<(PropertyInfo Property, int Limit)> All =
-                typeof(T).GetProperties()
+            [
+                ..typeof(T).GetProperties()
                     .Where(w => w.PropertyType == typeof(string) && w.CanRead
                                                                  && w.GetCustomAttribute<ColumnAttribute>() != null)
                     .Select(s => (s, IsJson(s)
                         ? AdvancedAnalyticsPreservationLimits.MaximumJsonCharacters
                         : AdvancedAnalyticsPreservationLimits.MaximumTextCharacters))
-                    .ToList();
+            ];
 
             private static bool IsJson(PropertyInfo property)
             {

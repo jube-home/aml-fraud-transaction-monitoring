@@ -39,7 +39,8 @@ namespace Jube.Data.Repository
                 DeletedUser = source.DeletedUser,
                 Version = source.Version,
                 Active = source.Active,
-                InheritedId = source.InheritedId
+                InheritedId = source.InheritedId,
+                Guid = source.Guid
             };
         }
     }

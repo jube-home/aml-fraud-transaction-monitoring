@@ -12,6 +12,7 @@
  */
 
 import type { Component } from 'vue'
+import type { RecordValues } from '../formModel/types'
 
 export interface AreaRoot {
   id: string
@@ -21,4 +22,6 @@ export interface AreaRoot {
   area?: string
   extras?: boolean
   icon?: Component
+  rowFilter?: (row: RecordValues) => boolean
+  hideChildren?: string[]
 }

@@ -35,13 +35,13 @@ namespace Jube.Dto.Repository.CaseWorkflowStatus
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Display", Order = 20)]
-    [FormGroup("HttpEndpoint", Order = 30, Collapsed = true)]
-    [FormGroup("Notification", Order = 40, Collapsed = true)]
-    [FormGroup("Outcome", Order = 50, Collapsed = true)]
-    [FormGroup("ServiceLevel", Order = 60, Collapsed = true)]
-    [FormGroup("Escalation", Order = 70, Collapsed = true)]
-    [FormGroup("Sql", Order = 5, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("HttpEndpoint", Order = 30)]
+    [FormGroup("Notification", Order = 40)]
+    [FormGroup("Outcome", Order = 50)]
+    [FormGroup("ServiceLevel", Order = 60, Label = "Service Level")]
+    [FormGroup("Escalation", Order = 70)]
+    [FormGroup("Sql", Order = 25, Label = "SQL for the case")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowStatusDto : IUpdated, IActivatable, ILockable
     {
@@ -91,9 +91,20 @@ namespace Jube.Dto.Repository.CaseWorkflowStatus
         [Key(5)]
         public int OutcomeId { get; set; }
 
-        [Description("Service level: the most minutes a Case may stay in this Status before it counts as overdue " +
-                     "there. Leave empty for no target.")]
-        [FormField(Group = "ServiceLevel", Order = 10, Placeholder = "e.g. 240")]
+        [Description("Unit of the value that follows: n minutes, h hours, d days. Send MaxDwellInterval with MaxDwellValue. Service level: the longest a Case may stay in this status before it counts as overdue there. Leave the value empty for no target.")]
+        [FormField(Group = "ServiceLevel", Order = 10, Label = "Longest stay", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day)]
+        [NewDefault("h")]
+        [Key(32)]
+        public string? MaxDwellInterval { get; set; }
+
+        [Description("How many MaxDwellInterval units. Service level: the longest a Case may stay in this status before it counts as overdue there. Leave the value empty for no target.")]
+        [FormField(Group = "ServiceLevel", Order = 11, Label = "Longest stay value", Widget = "number", Placeholder = "e.g. 4")]
+        [Key(33)]
+        public int? MaxDwellValue { get; set; }
+
+        [Description("Calculated by the server from MaxDwellInterval and MaxDwellValue. Read-only: a value sent on update is ignored. " +
+                     "On insert only, when MaxDwellValue is empty, a value here is converted to the pair.")]
         [Key(6)]
         public int? MaxDwellMinutes { get; set; }
 
@@ -198,7 +209,7 @@ namespace Jube.Dto.Repository.CaseWorkflowStatus
 
         [Description("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows " +
                      "the layout and the notification and HTTP templates are drawn from, as rows, with tokens such " +
-                     "as [@ rows[0].Name @]. It may use the bound parameters @Id, the id of the case, and " +
+                     "as [@rows[0].Name@]. It may use the bound parameters @Id, the id of the case, and " +
                      "@CaseKeyValue. When empty, the earlier behaviour of drawing from the case's stored payload " +
                      "applies. Authoring SQL needs its own permission.")]
         [FormField(Group = "Sql", Order = 10, Widget = "code")]

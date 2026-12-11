@@ -58,7 +58,9 @@ namespace Jube.Dto.EntityAnalysisModelProcessingCounter
         [property: Key(8)] [property: Description("Count of activation-watcher triggers in this interval.")]
         [property: ListColumn(Order = 70, Format = GridFormat.Decimal)]
         double ActivationWatcher,
-        [property: Key(9)] [property: Description("The configured response-elevation trigger limit in effect for this interval.")]
+        [property: Key(9)]
+        [property: Description("Count in this interval of transactions withheld by the model's response elevation " +
+                               "limit, plus elevations clipped to a Gateway Rule's maximum.")]
         [property: ListColumn(Order = 80, Format = GridFormat.Integer)]
         int ResponseElevationLimit,
         [property: Key(10)] [property: Description("Total Model response time (microseconds) summed across this interval's invocations.")]
@@ -70,10 +72,7 @@ namespace Jube.Dto.EntityAnalysisModelProcessingCounter
         [property: Key(12)] [property: Description("Maximum single-invocation response time (microseconds) observed in this interval.")]
         [property: ListColumn(Order = 120, Title = "Max Response Time", Unit = "µs", Format = GridFormat.Integer)]
         long? MaxResponseTimeMicroseconds,
-        [property: Key(13)] [property: Description("Count of archive write-ahead-log entries still pending at the end of this interval.")]
-        [property: ListColumn(Order = 130, Format = GridFormat.Integer)]
-        int? ArchiveWalPendingCount,
-        [property: Key(14)] [property: Description("Identifier of the Entity Analysis Model this row's processing counters belong to.")]
+        [property: Key(13)] [property: Description("Identifier of the Entity Analysis Model this row's processing counters belong to.")]
         [property: ListColumn(Hidden = true)]
         Guid EntityAnalysisModelGuid);
 }

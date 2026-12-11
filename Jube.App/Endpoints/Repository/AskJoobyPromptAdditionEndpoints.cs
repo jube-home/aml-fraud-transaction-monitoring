@@ -20,6 +20,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.AskJoobyPromptAddition;
 using Jube.Service.Repository.AskJoobyPromptAddition;
@@ -43,29 +44,20 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("AskJoobyPromptAddition");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.RequiredPermissions)
                 .Produces<AskJoobyPromptAdditionListDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyPromptAdditionList");
 
-            group.MapGet("ByTenantRegistryId/{tenantRegistryId:int}", ListByTenantRegistryIdAsync)
-                .Produces<AskJoobyPromptAdditionListDto>()
-                .Produces((int)HttpStatusCode.Forbidden)
-                .WithName("AskJoobyPromptAdditionListByTenantRegistryId");
-
             group.MapGet("{guid:guid}/Versions", VersionsAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.RequiredPermissions)
                 .Produces<List<AskJoobyPromptAdditionVersionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyPromptAdditionVersions");
 
-            group.MapGet("{guid:guid}/Versions/ByTenantRegistryId/{tenantRegistryId:int}",
-                    VersionsByTenantRegistryIdAsync)
-                .Produces<List<AskJoobyPromptAdditionVersionDto>>()
-                .Produces((int)HttpStatusCode.Forbidden)
-                .Produces((int)HttpStatusCode.NotFound)
-                .WithName("AskJoobyPromptAdditionVersionsByTenantRegistryId");
-
             group.MapPost("", CreateAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyPromptAdditionViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -74,6 +66,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyPromptAdditionCreate");
 
             group.MapPut("{guid:guid}", UpdateAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyPromptAdditionViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -83,6 +76,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyPromptAdditionUpdate");
 
             group.MapPost("{guid:guid}/Delete", DeleteAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -92,6 +86,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyPromptAdditionDelete");
 
             group.MapPost("{guid:guid}/Revert", RevertAsync)
+                .RequirePermission(AskJoobyPromptAdditionService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyPromptAdditionViewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -105,31 +100,14 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
         {
             return ExecuteAsync("GET", Base, context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(null, token)), token);
-        }
-
-        private static Task<IResult> ListByTenantRegistryIdAsync(int tenantRegistryId, HttpContext context, ILog log,
-            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
-        {
-            return ExecuteAsync("GET", $"{Base}/ByTenantRegistryId/{tenantRegistryId}", context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(tenantRegistryId, token)), token);
+                async service => TypedResults.Ok(await service.ListAsync(token)), token);
         }
 
         private static Task<IResult> VersionsAsync(Guid guid, HttpContext context,
             ILog log, DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
         {
             return ExecuteAsync("GET", $"{Base}/{guid}/Versions", context, log, environment,
-                async service => TypedResults.Ok(await service.VersionsAsync(guid, null, token)),
-                token);
-        }
-
-        private static Task<IResult> VersionsByTenantRegistryIdAsync(Guid guid, int tenantRegistryId,
-            HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment,
-            CancellationToken token)
-        {
-            return ExecuteAsync("GET", $"{Base}/{guid}/Versions/ByTenantRegistryId/{tenantRegistryId}", context, log,
-                environment,
-                async service => TypedResults.Ok(await service.VersionsAsync(guid, tenantRegistryId, token)),
+                async service => TypedResults.Ok(await service.VersionsAsync(guid, token)),
                 token);
         }
 
@@ -139,7 +117,7 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("POST", Base, context, log, environment,
                 async service =>
-                    TypedResults.Ok(await service.CreateAdditionAsync(request.TenantRegistryId, request, token)),
+                    TypedResults.Ok(await service.CreateAdditionAsync(request, token)),
                 token);
         }
 
@@ -149,7 +127,7 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("PUT", $"{Base}/{guid}", context, log, environment,
                 async service =>
-                    TypedResults.Ok(await service.UpdateAsync(guid, request.TenantRegistryId, request, token)),
+                    TypedResults.Ok(await service.UpdateAsync(guid, request, token)),
                 token);
         }
 
@@ -160,7 +138,7 @@ namespace Jube.App.Endpoints.Repository
             return ExecuteAsync("POST", $"{Base}/{guid}/Delete", context, log, environment,
                 async service =>
                 {
-                    await service.DeleteAsync(guid, request.TenantRegistryId, request, token);
+                    await service.DeleteAsync(guid, request, token);
 
                     return TypedResults.NoContent();
                 }, token);
@@ -172,7 +150,7 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("POST", $"{Base}/{guid}/Revert", context, log, environment,
                 async service =>
-                    TypedResults.Ok(await service.RevertAsync(guid, request.TenantRegistryId, request, token)),
+                    TypedResults.Ok(await service.RevertAsync(guid, request, token)),
                 token);
         }
 

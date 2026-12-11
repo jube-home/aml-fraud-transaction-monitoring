@@ -12,12 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { RefreshCw } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useFormat } from '../composables/useFormat'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
@@ -27,6 +29,7 @@ import { allocatedModelIds, instanceRows, type InstanceRow } from './model'
 import type { TrainedModel } from './types'
 import type { ValueState } from '../valueGrid/model'
 import AskJoobyAnalyticsModels from './AskJoobyAnalyticsModels.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
 import type {
   GridActionEvent,
@@ -61,7 +64,6 @@ const reasons = ref<string[]>([])
 const approvalNotes = ref<Record<number, string>>({})
 const returnNotes = ref<Record<number, string>>({})
 const pendingDelete = ref<InstanceRow>()
-const dialog = ref<HTMLDialogElement>()
 
 const instances = useQuery({
   queryKey: queryKeys.analyticsInstances(),
@@ -126,6 +128,26 @@ const stateTone: Record<ValueState, GridBadge['tone']> = {
   unavailable: 'warning',
 }
 
+const dirty = computed(() =>
+  [...Object.values(approvalNotes.value), ...Object.values(returnNotes.value)].some(
+    (note) => note.trim() !== '',
+  ),
+)
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+function forget(id: number): void {
+  delete approvalNotes.value[id]
+  delete returnNotes.value[id]
+}
+
+async function openModel(model: TrainedModel, id: unknown): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('open', model, rowOf(id)!)
+}
+
 function refresh(): void {
   reasons.value = []
   void queryClient.invalidateQueries({ queryKey: ['analytics'] })
@@ -152,6 +174,7 @@ const decide = useMutation({
     )
   },
   onSuccess: (_result, input) => {
+    forget(input.row.id)
     toasts.success(
       input.action === 'Approve'
         ? t('analytics.instances.approved')
@@ -166,6 +189,7 @@ const act = useMutation({
   mutationFn: (input: { row: InstanceRow; action: 'Resubmit' | 'Retract' }) =>
     analyticsApi.act(input.row.id, input.action, returnNotes.value[input.row.id]?.trim() || null),
   onSuccess: (_result, input) => {
+    forget(input.row.id)
     toasts.success(
       input.action === 'Resubmit'
         ? t('analytics.instances.resubmitted')
@@ -178,7 +202,8 @@ const act = useMutation({
 
 const remove = useMutation({
   mutationFn: (row: InstanceRow) => analyticsApi.remove(row.id),
-  onSuccess: () => {
+  onSuccess: (_result, row) => {
+    forget(row.id)
     toasts.success(t('analytics.instances.deleted'))
     refresh()
   },
@@ -195,11 +220,6 @@ const approveAll = useMutation({
     reasons.value = refusals
   },
   onError: (error) => toasts.apiError(error),
-})
-
-watch(pendingDelete, (row) => {
-  if (row) dialog.value?.showModal()
-  else dialog.value?.close()
 })
 
 function mayDelete(row: InstanceRow): boolean {
@@ -419,7 +439,6 @@ useJoobyPageContext(() => ({ pageName: 'AdvancedAnalytics', state: 'list', recor
       :label="t('analytics.instances.title')"
       :page-size="10"
       :pager-labels="pagerLabels"
-      auto-height
       :expand-labels="expandLabels"
       @input="onInput"
       @action="onAction"
@@ -427,43 +446,19 @@ useJoobyPageContext(() => ({ pageName: 'AdvancedAnalytics', state: 'list', recor
       <template #summary="{ id: id }">
         <AskJoobyAnalyticsModels
           :instance-id="Number(id)"
-          @open="(model) => emit('open', model, rowOf(id)!)"
+          @open="(model) => openModel(model, id)"
         />
       </template>
     </DataGrid>
-    <dialog
-      ref="dialog"
-      class="modal"
-      data-testid="analytics-confirm"
-      @close="pendingDelete = undefined"
-    >
-      <div class="modal-box">
-        <h3 class="text-lg font-bold">
-          {{ t('analytics.instances.confirmTitle', { name: pendingDelete?.name ?? '' }) }}
-        </h3>
-        <p class="py-4">{{ t('analytics.instances.confirmBody') }}</p>
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-testid="analytics-confirm-no"
-            @click="pendingDelete = undefined"
-          >
-            {{ t('analytics.instances.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-error"
-            data-testid="analytics-confirm-yes"
-            @click="confirmDelete"
-          >
-            {{ t('analytics.instances.delete') }}
-          </button>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button type="submit">{{ t('analytics.instances.cancel') }}</button>
-      </form>
-    </dialog>
+    <ConfirmDialog
+      id="analytics-delete"
+      :open="pendingDelete !== undefined"
+      :title="t('analytics.instances.confirmTitle', { name: pendingDelete?.name ?? '' })"
+      :body="t('analytics.instances.confirmBody')"
+      :confirm-label="t('analytics.instances.delete')"
+      :cancel-label="t('analytics.instances.cancel')"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = undefined"
+    />
   </div>
 </template>

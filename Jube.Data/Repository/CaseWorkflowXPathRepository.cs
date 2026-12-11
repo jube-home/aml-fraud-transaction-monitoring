@@ -11,10 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Query.ArchiveKeyLookup;
 
-using Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
+using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery;
+using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Models;
 
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
@@ -69,18 +70,20 @@ namespace Jube.Data.Repository
                     && f.Name.ToLower() == name.ToLower(), token);
         }
 
-        public async Task<ArchiveKeyField> GetSourceByCaseWorkflowIdSourceGuidAsync(int caseWorkflowId, Guid? sourceGuid,
-            CancellationToken token = default)
+        public async Task<CaseField> GetSourceByCaseWorkflowIdSourceGuidAsync(int caseWorkflowId, Guid? sourceGuid,
+            int sourceMemberId, CancellationToken token = default)
         {
             if (sourceGuid is null || sourceGuid == Guid.Empty)
             {
                 return null;
             }
 
-            return (await GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token)).FirstOrDefault(f => f.Guid == sourceGuid.Value);
+            return (await GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token))
+                .FirstOrDefault(f => f.Guid == sourceGuid.Value && (int)f.Member == sourceMemberId);
         }
 
-        public async Task<List<ArchiveKeyField>> GetSourcesByCaseWorkflowIdAsync(int caseWorkflowId, CancellationToken token = default)
+        public async Task<List<CaseField>> GetSourcesByCaseWorkflowIdAsync(int caseWorkflowId,
+            CancellationToken token = default)
         {
             var modelId = await dbContext.CaseWorkflow
                 .Where(w => w.Id == caseWorkflowId && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
@@ -89,7 +92,8 @@ namespace Jube.Data.Repository
 
             return modelId is null
                 ? []
-                : await new GetArchiveKeyFieldsByEntityAnalysisModelIdQuery(dbContext).ExecuteAsync(modelId.Value, token);
+                : await new GetCaseFieldCatalogueByEntityAnalysisModelIdQuery(dbContext)
+                    .ExecuteAsync(modelId.Value, token);
         }
 
         public async Task<IEnumerable<CaseWorkflowXPath>> GetAsync(CancellationToken token = default)
@@ -254,73 +258,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowXPath> UpdateAsync(CaseWorkflowXPath model, CancellationToken token = default)
+        public Task<CaseWorkflowXPath> UpdateAsync(CaseWorkflowXPath model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowXPath
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-            model.InheritedId = existing.InheritedId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new CaseWorkflowXPathVersion
-            {
-                CaseWorkflowXPathId = existing.Id,
-                CaseWorkflowId = existing.CaseWorkflowId,
-                Name = existing.Name,
-                Description = existing.Description,
-                XPath = existing.XPath,
-                SourceKindId = existing.SourceKindId,
-                SourceGuid = existing.SourceGuid,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                InheritedId = existing.InheritedId,
-                ConditionalRegularExpressionFormatting = existing.ConditionalRegularExpressionFormatting,
-                ConditionalFormatForeColor = existing.ConditionalFormatForeColor,
-                ConditionalFormatBackColor = existing.ConditionalFormatBackColor,
-                RegularExpression = existing.RegularExpression,
-                ForeRowColorScope = existing.ForeRowColorScope,
-                BackRowColorScope = existing.BackRowColorScope,
-                Drill = existing.Drill,
-                BoldLineFormatForeColor = existing.BoldLineFormatForeColor,
-                BoldLineFormatBackColor = existing.BoldLineFormatBackColor,
-                BoldLineMatched = existing.BoldLineMatched,
-                RoleId = existing.RoleId,
-                Segment = existing.Segment,
-                Guid = existing.Guid,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Deleted = existing.Deleted,
-                DeletedUser = existing.DeletedUser,
-                DeletedDate = existing.DeletedDate,
-                Version = existing.Version
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -359,6 +299,79 @@ namespace Jube.Data.Repository
             return dbContext.CaseWorkflowXPath
                 .Where(w => w.CaseWorkflowId == caseWorkflowId && (w.Deleted == null || w.Deleted == 0))
                 .ToListAsync(token);
+        }
+
+        private async Task<CaseWorkflowXPath> UpdateVersionedAsync(CaseWorkflowXPath model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowXPath
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowXPath>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.InheritedId = existing.InheritedId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new CaseWorkflowXPathVersion
+            {
+                CaseWorkflowXPathId = existing.Id,
+                CaseWorkflowId = existing.CaseWorkflowId,
+                Name = existing.Name,
+                Description = existing.Description,
+                XPath = existing.XPath,
+                SourceKindId = existing.SourceKindId,
+                SourceGuid = existing.SourceGuid,
+                SourceMemberId = existing.SourceMemberId,
+                CompositionKindId = existing.CompositionKindId,
+                Composition = existing.Composition,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                InheritedId = existing.InheritedId,
+                ConditionalRegularExpressionFormatting = existing.ConditionalRegularExpressionFormatting,
+                ConditionalFormatForeColor = existing.ConditionalFormatForeColor,
+                ConditionalFormatBackColor = existing.ConditionalFormatBackColor,
+                RegularExpression = existing.RegularExpression,
+                ForeRowColorScope = existing.ForeRowColorScope,
+                BackRowColorScope = existing.BackRowColorScope,
+                Drill = existing.Drill,
+                BoldLineFormatForeColor = existing.BoldLineFormatForeColor,
+                BoldLineFormatBackColor = existing.BoldLineFormatBackColor,
+                BoldLineMatched = existing.BoldLineMatched,
+                RoleId = existing.RoleId,
+                Segment = existing.Segment,
+                Guid = existing.Guid,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Deleted = existing.Deleted,
+                DeletedUser = existing.DeletedUser,
+                DeletedDate = existing.DeletedDate,
+                Version = existing.Version
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

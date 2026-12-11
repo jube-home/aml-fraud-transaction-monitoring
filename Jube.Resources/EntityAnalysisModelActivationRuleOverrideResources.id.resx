@@ -87,4 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>Aturan Aktivasi terikat pada Kunci Override yang berbeda.</value>
   </data>
+  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>Penimpaan ini sedang dihapus dan penghapusannya menunggu persetujuan, sehingga masih berlaku. Minta penghapusan disetujui, atau ditolak lalu ditarik kembali, sebelum menambahkannya lagi.</value>
+  </data>
 </root>

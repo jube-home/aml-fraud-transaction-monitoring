@@ -18,6 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
@@ -158,59 +159,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<GraphRegistry> UpdateAsync(GraphRegistry model, CancellationToken token = default)
+        public Task<GraphRegistry> UpdateAsync(GraphRegistry model, CancellationToken token = default)
         {
-            var existing = await dbContext.GraphRegistry.FirstOrDefaultAsync(w => w.Id == model.Id
-                && w.TenantRegistryId == tenantRegistryId
-                && (w.Deleted == 0 || w.Deleted == null)
-                && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.TenantRegistryId = tenantRegistryId;
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new GraphRegistryVersion
-            {
-                GraphRegistryId = existing.Id,
-                TenantRegistryId = existing.TenantRegistryId,
-                Name = existing.Name,
-                Description = existing.Description,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                ContextKindId = existing.ContextKindId,
-                DefaultLayoutId = existing.DefaultLayoutId,
-                DefaultHops = existing.DefaultHops,
-                DefaultWindowDays = existing.DefaultWindowDays,
-                RenderCap = existing.RenderCap,
-                HubPolicyId = existing.HubPolicyId,
-                CreatedUser = existing.CreatedUser,
-                CreatedDate = existing.CreatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                Deleted = existing.Deleted,
-                DeletedUser = existing.DeletedUser,
-                DeletedDate = existing.DeletedDate,
-                Version = existing.Version,
-                InheritedId = existing.InheritedId,
-                ImportId = existing.ImportId
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -250,6 +201,64 @@ namespace Jube.Data.Repository
                 .Where(w => w.Active == 1 && (w.Deleted == null || w.Deleted == 0) && w.TenantRegistryId != null)
                 .Select(s => s.TenantRegistryId.Value).Distinct().OrderBy(o => o)
                 .ToListAsync(token);
+        }
+
+        private async Task<GraphRegistry> UpdateVersionedAsync(GraphRegistry model, CancellationToken token)
+        {
+            var existing = await dbContext.GraphRegistry.FirstOrDefaultAsync(w => w.Id == model.Id
+                && w.TenantRegistryId == tenantRegistryId
+                && (w.Deleted == 0 || w.Deleted == null)
+                && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.TenantRegistryId = tenantRegistryId;
+            await OptimisticConcurrency.ClaimAsync<GraphRegistry>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new GraphRegistryVersion
+            {
+                GraphRegistryId = existing.Id,
+                TenantRegistryId = existing.TenantRegistryId,
+                Name = existing.Name,
+                Description = existing.Description,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                ContextKindId = existing.ContextKindId,
+                DefaultLayoutId = existing.DefaultLayoutId,
+                DefaultHops = existing.DefaultHops,
+                DefaultWindowDays = existing.DefaultWindowDays,
+                DefaultWindowInterval = existing.DefaultWindowInterval,
+                DefaultWindowValue = existing.DefaultWindowValue,
+                RenderCap = existing.RenderCap,
+                HubPolicyId = existing.HubPolicyId,
+                CreatedUser = existing.CreatedUser,
+                CreatedDate = existing.CreatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                Deleted = existing.Deleted,
+                DeletedUser = existing.DeletedUser,
+                DeletedDate = existing.DeletedDate,
+                Version = existing.Version,
+                InheritedId = existing.InheritedId,
+                ImportId = existing.ImportId
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

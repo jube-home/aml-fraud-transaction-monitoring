@@ -1,3 +1,4 @@
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
@@ -77,37 +78,11 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelDictionaryCsvFileUpload> UpdateAsync(
-            EntityAnalysisModelDictionaryCsvFileUpload
-                model, CancellationToken token = default)
+        public Task<EntityAnalysisModelDictionaryCsvFileUpload> UpdateAsync(
+            EntityAnalysisModelDictionaryCsvFileUpload model,
+            CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelDictionaryCsvFileUpload
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.EntityAnalysisModelDictionary.Deleted == 0 ||
-                                              w.EntityAnalysisModelDictionary.Deleted == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-            model.InheritedId = existing.Id;
-
-            await DeleteAsync(existing.Id, token);
-
-            var id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
-
-            model.Id = id;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -126,6 +101,40 @@ namespace Jube.Data.Repository
             {
                 throw new KeyNotFoundException();
             }
+        }
+
+        private async Task<EntityAnalysisModelDictionaryCsvFileUpload> UpdateVersionedAsync(
+            EntityAnalysisModelDictionaryCsvFileUpload model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelDictionaryCsvFileUpload
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.EntityAnalysisModelDictionary.Deleted == 0 ||
+                                              w.EntityAnalysisModelDictionary.Deleted == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelDictionaryCsvFileUpload>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version + 1;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+            model.InheritedId = existing.Id;
+
+            await DeleteAsync(existing.Id, token);
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
+
+            model.Id = id;
+
+            return model;
         }
     }
 }

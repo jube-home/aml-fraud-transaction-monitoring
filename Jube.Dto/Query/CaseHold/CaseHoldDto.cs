@@ -78,13 +78,18 @@ namespace Jube.Dto.Query.CaseHold
         [Key(11)]
         public List<ResponseHoldLeg> Legs { get; set; } = [];
 
-        [Description("Name of the release hook that would release this payment, or null when no active release " +
-                     "hook of the Case Workflow handles it.")]
+        [Description("Name of the release hook that would release this payment, or null when no approved, active release " +
+                     "hook of the model handles it.")]
         [Key(12)]
         public string? ReleaseHookName { get; set; }
 
         [Description("True when the release hook has a refuse URL, so that refusing also calls the payment system.")]
         [Key(13)]
         public bool RefuseCallsHook { get; set; }
+
+        [Description("When the hold should be released or refused by, from the hold period of the range that " +
+                     "held it, or null. Nothing happens by itself when it passes.")]
+        [Key(14)]
+        public DateTimeOffset? DueDate { get; set; }
     }
 }

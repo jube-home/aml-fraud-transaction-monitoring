@@ -111,6 +111,26 @@ describe('useDirtyGuard', () => {
     await expect(answer).resolves.toBe(true)
   })
 
+  it('asks once for one navigation however many guards ask, and again for the next', async () => {
+    mount()
+    dirty.value = true
+
+    const to = at('tile:1')
+    const first = guards.update?.(to, at()) as Promise<boolean>
+
+    confirm.answer(true)
+    await expect(first).resolves.toBe(true)
+
+    await expect(guards.update?.(to, at()) as Promise<boolean>).resolves.toBe(true)
+    expect(confirm.request).toBeUndefined()
+
+    const next = guards.update?.(at('tile:1'), at()) as Promise<boolean>
+
+    expect(confirm.request).toBeDefined()
+    confirm.answer(false)
+    await expect(next).resolves.toBe(false)
+  })
+
   it('refuses to leave when the question is answered no', async () => {
     mount()
     dirty.value = true

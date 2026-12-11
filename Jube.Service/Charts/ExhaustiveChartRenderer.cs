@@ -30,6 +30,7 @@ namespace Jube.Service.Charts
         public const string PositiveSeriesName = "Positive class";
         public const string NegativeSeriesName = "Negative class";
         public const string EmptyMessage = ChartEmptyState.Message;
+        public const string DetailNotCarriedMessage = ChartEmptyState.Message + ". Detail may not be carried.";
         public const int MaximumScatterPointsPerSeries = 5000;
         public const int MaximumSensitivityBars = 20;
         private const double PositiveThreshold = 0.5;
@@ -137,11 +138,15 @@ namespace Jube.Service.Charts
                 builder.Series(PositiveSeriesName, sample.Select(p => p.Predicted), sample.Select(p => p.Actual));
             }
 
-            if (negative.Count > 0)
+            if (negative.Count <= 0)
             {
-                var sample = Thin(negative);
-                builder.Series(NegativeSeriesName, sample.Select(p => p.Predicted), sample.Select(p => p.Actual));
+                return builder.StyleMode(styleMode).Id(id)
+                    .Render();
             }
+
+            var negativeSample = Thin(negative);
+            builder.Series(NegativeSeriesName, negativeSample.Select(p => p.Predicted),
+                negativeSample.Select(p => p.Actual));
 
             return builder.StyleMode(styleMode).Id(id)
                 .Render();
@@ -345,7 +350,8 @@ namespace Jube.Service.Charts
         public static string Empty(string title, string xAxisTitle, string yAxisTitle, double width = 640,
             double height = 420, ChartStyleMode styleMode = ChartStyleMode.External, string? id = null)
         {
-            return ChartEmptyState.Render(title, EmptyMessage, EmptyMessage, xAxisTitle, yAxisTitle, width, height,
+            return ChartEmptyState.Render(title, DetailNotCarriedMessage, DetailNotCarriedMessage, xAxisTitle, yAxisTitle,
+                width, height,
                 styleMode, id);
         }
 
@@ -363,7 +369,7 @@ namespace Jube.Service.Charts
 
             var stride = (source.Count + MaximumScatterPointsPerSeries - 1) / MaximumScatterPointsPerSeries;
 
-            return source.Where((_, i) => i % stride == 0).ToList();
+            return [.. source.Where((_, i) => i % stride == 0)];
         }
     }
 }

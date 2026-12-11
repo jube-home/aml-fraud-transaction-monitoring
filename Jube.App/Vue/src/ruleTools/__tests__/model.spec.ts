@@ -225,14 +225,8 @@ describe('figures and chartBody', () => {
     expect(Object.values(rates).every((value) => value === null)).toBe(true)
   })
 
-  it('hands the server the counts, the theme and the tags to chart', () => {
-    expect(chartBody(result(), true)).toMatchObject({
-      dark: true,
-      scanned: 1000,
-      truePositives: 80,
-      classDefined: true,
-      tags: [{ name: 'Fraud', count: 7 }],
-    })
+  it('hands the server only the theme and the stored backtest to draw, never figures', () => {
+    expect(chartBody(7, true)).toEqual({ dark: true, entityAnalysisModelBacktestInstanceId: 7 })
   })
 })
 

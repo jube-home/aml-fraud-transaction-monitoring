@@ -15,6 +15,8 @@ import { describe, expect, it } from 'vitest'
 import {
   approvalHistoryRoute,
   approvalKindOf,
+  awaitingByKind,
+  awaitingByRecord,
   dependencyRows,
   engineModelState,
   engineRows,
@@ -242,7 +244,7 @@ describe('pendingGroups', () => {
     expect(approvalKindOf(99)).toBeUndefined()
   })
 
-  it('knows the two Force override kinds and normalises a bare history route', () => {
+  it('knows the two override kinds and normalises a bare history route', () => {
     expect(approvalKindOf(22)).toMatchObject({
       endpoint: '/api/EntityAnalysisModelOverride',
       historyRoute: 'EntityAnalysisModelOverrideVersionHistory',
@@ -266,5 +268,52 @@ describe('verdictOf', () => {
     [{ errors: 0, warnings: 0 }, 'sound'],
   ] as const)('%j is %s', (report, verdict) => {
     expect(verdictOf(report)).toBe(verdict)
+  })
+})
+
+describe('awaiting by record and by kind', () => {
+  const row = (overrides: Partial<PendingRow>): PendingRow => ({
+    kind: 2,
+    entityId: 1,
+    name: 'n',
+    version: 2,
+    deleted: false,
+    makerUser: 'maker',
+    parentId: 12,
+    ...overrides,
+  })
+
+  const rows = [
+    row({ entityId: 4 }),
+    row({ entityId: 5, deleted: true }),
+    row({ kind: 3, entityId: 70, parentId: 4 }),
+    row({ kind: 3, entityId: 71, parentId: 6 }),
+    row({ kind: 3, entityId: 72, parentId: 6 }),
+    row({ kind: 16, entityId: 4 }),
+  ]
+
+  it('marks the records of a kind that await approval and counts their values', () => {
+    expect([...awaitingByRecord(rows, 2)]).toEqual([
+      [4, { own: true, deletion: false, values: 1 }],
+      [5, { own: true, deletion: true, values: 0 }],
+      [6, { own: false, deletion: false, values: 2 }],
+    ])
+    expect([...awaitingByRecord(rows, 16)]).toEqual([
+      [4, { own: true, deletion: false, values: 0 }],
+    ])
+    expect(awaitingByRecord(rows, 4).size).toBe(0)
+  })
+
+  it('counts the values of a kind with the kind, so the rows add up to the card', () => {
+    const counts = awaitingByKind(rows)
+    const marked = [...awaitingByRecord(rows, 2).values()].reduce(
+      (total, entry) => total + (entry.own ? 1 : 0) + entry.values,
+      0,
+    )
+
+    expect(counts.get(2)).toBe(5)
+    expect(marked).toBe(5)
+    expect(counts.get(16)).toBe(1)
+    expect((counts.get(2) ?? 0) + (counts.get(16) ?? 0)).toBe(rows.length)
   })
 })

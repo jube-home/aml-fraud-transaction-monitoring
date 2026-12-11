@@ -55,6 +55,8 @@ async function mountGrid(
   return mounted
 }
 
+type Header = (value: unknown, count: number) => HTMLElement
+
 function renderedNames(): string[] {
   const table = (TabulatorFull.findTable('.tabulator') as TabulatorFull[])[0]!
 
@@ -67,6 +69,29 @@ afterEach(() => {
 })
 
 describe('DataGrid', () => {
+  it('heads each group with its value and count, and with the given text where there is none', async () => {
+    await mountGrid({
+      rows: [
+        { name: 'Alpha', model: 'Payments' },
+        { name: 'Beta', model: null },
+        { name: 'Gamma', model: 'Payments' },
+      ],
+      groupBy: 'model',
+      groupEmptyText: 'Any model',
+    })
+
+    const table = (TabulatorFull.findTable('.tabulator') as TabulatorFull[])[0]!
+    const header = (table.options as unknown as { groupHeader: Header }).groupHeader
+
+    expect(
+      table.getGroups().map((group) => {
+        const key = group.getKey() as unknown
+
+        return header(key, group.getRows().length).textContent
+      }),
+    ).toEqual(['Payments (2)', 'Any model (1)'])
+  })
+
   it.each([
     ['en', 'Actions'],
     ['pl', 'Akcje'],
@@ -157,6 +182,45 @@ describe('DataGrid', () => {
 
     expect(document.querySelector('.tabulator-tableholder')?.getAttribute('role')).toBe('rowgroup')
     expect(document.querySelector('.tabulator')?.hasAttribute('aria-owns')).toBe(false)
+  })
+
+  it.each([
+    ['paginated', 25],
+    ['unpaginated', undefined],
+  ])('bounds a %s grid in a port that scrolls on both axes', async (_, pageSize) => {
+    await mountGrid({ pageSize })
+
+    const grid = document.querySelector<HTMLElement>('.tabulator')!
+
+    expect(grid.className).toContain(
+      '[&>.tabulator-tableholder]:max-h-[var(--grid-port,max(24rem,calc(100dvh-16rem)))]',
+    )
+    expect(grid.className).toContain('in-data-detail:[&>.tabulator-tableholder]:max-h-96')
+    expect(grid.className).not.toContain('sticky')
+  })
+
+  it('leaves a filling grid to the height of its parent', async () => {
+    await mountGrid({ fill: true })
+
+    expect(document.querySelector<HTMLElement>('.tabulator')!.className).not.toContain('grid-port')
+  })
+
+  it('keeps the pager in flow under the port', async () => {
+    await mountGrid({
+      pageSize: 2,
+      pagerLabels: {
+        navigation: 'Pages',
+        pageSize: 'Rows per page',
+        first: 'First',
+        previous: 'Previous',
+        next: 'Next',
+        last: 'Last',
+        page: (page: number) => `Page ${page}`,
+        summary: (from: number, to: number) => `${from}-${to}`,
+      },
+    })
+
+    expect(document.querySelector('[data-testid="grid-pager"]')!.classList).not.toContain('sticky')
   })
 
   it('destroys Tabulator on unmount', async () => {

@@ -37,9 +37,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "itself, directly in the outcome's own units, with no calibration step of any kind, since a continuous " +
             "target has no probability to calibrate; a customer-facing explanation can therefore read a feature's " +
             "contribution as an exact addition or subtraction of that many units of the outcome. Give the predictor " +
-            "rows and the continuous outcome for each row inline. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "rows and the continuous outcome for each row inline. To get the outcome, call " +
+            "GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to finish and " +
+            "returns the result in one call, so there is no need to poll GetAdvancedAnalyticsTrainingRunStatus. " +
+            "Training never makes the resulting version " +
             "live.")]
         public async Task<TrainingRunSubmissionView> SubmitGradientBoostingRegressorTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]

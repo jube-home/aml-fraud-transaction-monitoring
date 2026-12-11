@@ -572,6 +572,10 @@
         <value>يسمّي التعيين العمود «{0}» الذي لا يُرجعه أمر SQL.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>تُخفي الشبكة العمود «{0}» الذي لا يُرجعه أمر SQL.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>إدخال التعيين فارغ.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>النتيجة أكبر من الحد البالغ {0} بايت. قم بالتجميع أو التصفية في SQL.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>كُتب هذا القالب بترميز الإصدار 1. ما زال يُقرأ كما كان ويمكن حفظه دون تغيير، لكن أي تغيير يجب أن يُكتب بلغة القوالب الحالية: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

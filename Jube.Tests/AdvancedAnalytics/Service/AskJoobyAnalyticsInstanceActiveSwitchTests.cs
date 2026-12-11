@@ -68,16 +68,18 @@ namespace Jube.Test.AdvancedAnalytics.Service
             TrackInstance(created.Id);
             var allocated = await service.AllocateToModelAsync(created.Id, modelId);
 
-            if (live)
+            if (!live)
             {
-                allocated = await service.SetActiveAsync(created.Id, true);
-                await ApproveActiveAsync(created.Id, allocated.Version);
+                return (allocated, modelId);
             }
+
+            allocated = await service.SetActiveAsync(created.Id, true);
+            await ApproveActiveAsync(created.Id, allocated.Version);
 
             return (allocated, modelId);
         }
 
-        private Task ApproveActiveAsync(int instanceId, int version)
+        private Task<int> ApproveActiveAsync(int instanceId, int version)
         {
             return Db.InsertAsync(new EntityApproval
             {
@@ -328,12 +330,12 @@ namespace Jube.Test.AdvancedAnalytics.Service
         }
 
         [Fact]
-        public void TheOperationIsAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven()
+        public void TheOperationIsNotAnLlmToolAndCarriesItsDescriptionAndPermissionFortySeven()
         {
             var method = typeof(AskJoobyAnalyticsInstanceService).GetMethod(nameof(
                 AskJoobyAnalyticsInstanceService.SetActiveAsync))!;
 
-            method.GetCustomAttribute<ServiceOperationAttribute>()!.Name.Should().Be("AskJoobyAnalyticsInstanceSetActive");
+            method.GetCustomAttribute<ServiceOperationAttribute>().Should().BeNull();
 
             method.GetCustomAttribute<DescriptionAttribute>()!.Description
                 .Should().Contain("Promote Model");
@@ -434,12 +436,14 @@ namespace Jube.Test.AdvancedAnalytics.Service
                     {
                         var value = AdvancedAnalyticsExtensions.Recall([model], guid, Body());
 
-                        if (Math.Abs(value - expected) > 0.0001)
+                        if (!(Math.Abs(value - expected) > 0.0001))
                         {
-                            lock (failures)
-                            {
-                                failures.Add(new InvalidOperationException($"unexpected value {value}"));
-                            }
+                            continue;
+                        }
+
+                        lock (failures)
+                        {
+                            failures.Add(new InvalidOperationException($"unexpected value {value}"));
                         }
                     }
                     catch (KeyNotFoundException)

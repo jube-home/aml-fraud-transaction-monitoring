@@ -10,45 +10,78 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.BackgroundJobs.Interfaces;
 using Jube.Svirfd;
-using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class SvirfdStartup(SvirfdHost host, SvirfdSettings settings, ILog log, IBackgroundJobRegistry backgroundJobs) : IHostedService
+    public sealed class SvirfdStartup(
+        SvirfdHost host,
+        SvirfdSettings settings,
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs) : IAsyncDisposable
     {
-        private Task started = Task.CompletedTask;
+        private readonly TaskCompletionSource loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public async Task StartAsync(CancellationToken cancellationToken)
+        public bool Prepare()
         {
             if (!host.Enabled)
             {
-                return;
+                return false;
             }
 
-            started = ObservedStartAsync();
+            backgroundJobs.Register("SvirfdStartup:Start", oneShot: true);
 
-            if (!settings.WaitForReady)
+            return true;
+        }
+
+        public async Task StartAsync(CancellationToken token)
+        {
+            var job = backgroundJobs.Register("SvirfdStartup:Start", oneShot: true);
+
+            using var run = job.Start();
+
+            try
+            {
+                await host.StartAsync(token).ConfigureAwait(false);
+
+                run.Items(1);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+                run.Failed(ex);
+
+                log.Error("Svirfd: loading the index failed, so lookups will not answer.", ex);
+
+                throw;
+            }
+            finally
+            {
+                loaded.TrySetResult();
+            }
+        }
+
+        public async Task WaitForIndexAsync(CancellationToken token)
+        {
+            if (!host.Enabled || !settings.WaitForReady)
             {
                 return;
             }
 
-            var finished = await Task.WhenAny(started, Task.Delay(settings.StartupWait, cancellationToken))
-                .ConfigureAwait(false);
+            await loaded.Task.WaitAsync(settings.StartupWait, token)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 
-            if (finished != started && log.IsWarnEnabled)
+            if (!loaded.Task.IsCompleted && !token.IsCancellationRequested && log.IsWarnEnabled)
             {
                 log.Warn($"Svirfd: the index did not load within {settings.StartupWait}; the host starts without it and lookups answer once it is ready.");
             }
         }
 
-        public async Task StopAsync(CancellationToken cancellationToken)
+        public async ValueTask DisposeAsync()
         {
             try
             {
@@ -60,35 +93,6 @@ namespace Jube.App.Code
                 {
                     log.Warn("Svirfd: disposing the client failed.", ex);
                 }
-            }
-        }
-
-        private async Task ObservedStartAsync()
-        {
-            var job = backgroundJobs.Register("SvirfdStartup:Start", oneShot: true);
-            job.Started();
-
-            using var run = job.Start();
-            Exception ended = null;
-
-            try
-            {
-                await host.StartAsync(CancellationToken.None).ConfigureAwait(false);
-
-                run.Items(1);
-            }
-            catch (Exception ex)
-            {
-                ended = ex;
-                run.Failed(ex);
-
-                log.Error("Svirfd: loading the index failed, so lookups will not answer.", ex);
-
-                throw;
-            }
-            finally
-            {
-                job.Ended(ended, true);
             }
         }
     }

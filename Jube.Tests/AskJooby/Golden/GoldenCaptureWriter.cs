@@ -20,7 +20,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Jube.Test.AskJooby.Golden.Models;
+using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {

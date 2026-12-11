@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260617191000)]
-    public class AddWirePasswordHashToUserRegistry : Migration
+    public class AddWirePasswordHashToUserRegistry : AnnouncedMigration
     {
         public override void Up()
         {

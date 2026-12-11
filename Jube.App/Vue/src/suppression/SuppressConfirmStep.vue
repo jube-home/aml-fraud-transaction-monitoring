@@ -51,7 +51,7 @@ const lines = computed(() =>
 <template>
   <div class="flex flex-col gap-4" data-testid="suppress-confirm">
     <section class="flex flex-col gap-2" :aria-label="t('suppression.confirm.summary')">
-      <h4 class="text-sm font-semibold">{{ t('suppression.confirm.summary') }}</h4>
+      <h4 class="text-sm heading-title">{{ t('suppression.confirm.summary') }}</h4>
       <p class="text-sm">
         {{ t('suppression.confirm.on', { key: isolate(overrideKey) }) }}
         <span class="font-mono" dir="auto">{{ overrideValue }}</span>

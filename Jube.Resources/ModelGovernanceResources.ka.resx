@@ -46,7 +46,7 @@
     <value>მოდელი ვერ მოიძებნა.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>მოდელის სახეობა უნდა იყოს ერთეულის ანალიზის მოდელი ან ამომწურავი ადაპტაცია.</value>
+    <value>მოდელის სახეობა უნდა იყოს ერთეულის ანალიზის მოდელი, ამომწურავი ადაპტაცია, გაფართოებული ანალიტიკის გაწვრთნილი მოდელი ან HTTP ადაპტაცია.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>მფლობელი სავალდებულოა.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>განცხადება სხვამ შეცვალა. შეამოწმეთ და სცადეთ ხელახლა.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>ამ პერიოდში არაფერი ამოქმედებულა.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>ტრანზაქციები</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>გააქტიურებული</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>ზღვარი გადალახულია</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>ყველა ტრანზაქცია თვეების მიხედვით</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} თვეების მიხედვით</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>ტრანზაქციები, რომლებზეც ამოქმედდა, და რამდენს აქვს თითოეული ჭდე</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>თვე</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>მფლობელი უნდა იყოს აქტიური მომხმარებელი, რომელსაც აქვს Read Write Model.</value>
   </data>
 </root>

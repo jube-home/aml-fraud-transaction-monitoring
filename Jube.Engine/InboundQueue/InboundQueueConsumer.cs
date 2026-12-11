@@ -20,13 +20,14 @@ using Jube.Data.Repository;
 using Jube.Engine.InboundQueue.Models;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;
+using Jube.BackgroundJobs.PlatformHold;
 using log4net;
 using Jube.Data.Repository.Models;
 
 namespace Jube.Engine.InboundQueue
 {
     public sealed class InboundQueueConsumer(
-        string connectionString,
+        Func<string> connectionString,
         ILog log,
         InboundQueueOptions options,
         string node,
@@ -36,6 +37,19 @@ namespace Jube.Engine.InboundQueue
         IBackgroundJobRegistry backgroundJobs = null)
     {
         private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
+        public InboundQueueConsumer(
+            string connectionString,
+            ILog log,
+            InboundQueueOptions options,
+            string node,
+            Func<bool> modelsLoaded,
+            Func<Guid, InboundModelState> modelState,
+            Func<Guid, byte[], CancellationToken, Task<bool>> invoke,
+            IBackgroundJobRegistry backgroundJobs = null)
+            : this(() => connectionString, log, options, node, modelsLoaded, modelState, invoke, backgroundJobs)
+        {
+        }
 
         public const int MaximumBackoffSeconds = 300;
 
@@ -50,6 +64,15 @@ namespace Jube.Engine.InboundQueue
 
             while (!token.IsCancellationRequested)
             {
+                try
+                {
+                    await PlatformHoldGate.WaitAsync("InboundQueueTask", token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+
                 using var run = job.Start();
                 var processed = 0;
 
@@ -99,7 +122,9 @@ namespace Jube.Engine.InboundQueue
                 return 0;
             }
 
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
+            await PlatformHoldGate.WaitWithinRunAsync("InboundQueueTask", token).ConfigureAwait(false);
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(),
                 log);
 
             var repository = new TransactionInboundQueueRepository(dbContext);
@@ -121,7 +146,7 @@ namespace Jube.Engine.InboundQueue
 
         private async Task ProcessAsync(ClaimedInboundRow row, SemaphoreSlim gate, CancellationToken token)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(),
                 log);
 
             var repository = new TransactionInboundQueueRepository(dbContext);

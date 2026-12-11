@@ -26,7 +26,7 @@ using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.TtlCounterAdministration;
 using Jube.Extensions;
 using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 
@@ -45,6 +45,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("TtlCounterAdministrationTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -207,12 +209,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                                     tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                                         TaskType.ProcessTtlCounterDeprecation, () =>
-                                            ProcessTtlCounterDeprecationWithConcurrencyLimitAsync(concurrencyLimiter,
-                                                context.Services.TaskCoordinator.CancellationToken, entityAnalysisModel,
+                                            ProcessTtlCounterDeprecationWithConcurrencyLimitAsync(concurrencyLimiter, entityAnalysisModel,
                                                 ttlCounterAdministrationCacheService, ttlCounterWithinLoop,
                                                 expiredTtlCounterEntry,
                                                 cacheTtlCounterEntryRemovalBatchEntryList,
-                                                cacheTtlCounterEntryRemovalBatch)));
+                                                cacheTtlCounterEntryRemovalBatch, context.Services.TaskCoordinator.CancellationToken)));
                                 }
 
                                 await Task.WhenAll(tasks).ConfigureAwait(false);
@@ -289,11 +290,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
         }
 
         internal static async Task ProcessTtlCounterDeprecationWithConcurrencyLimitAsync(
-            SemaphoreSlim concurrencyLimiter, CancellationToken token, EntityAnalysisModel entityAnalysisModel,
+            SemaphoreSlim concurrencyLimiter, EntityAnalysisModel entityAnalysisModel,
             TtlCounterAdministrationCacheService ttlCounterAdministrationCacheService,
             EntityAnalysisModelTtlCounter ttlCounterWithinLoop, ExpiredTtlCounterEntry expiredTtlCounterEntry,
             ConcurrentBag<CacheTtlCounterEntryRemovalBatchEntry> cacheTtlCounterEntryRemovalBatchEntryList,
-            CacheTtlCounterEntryRemovalBatch cacheTtlCounterEntryRemovalBatch)
+            CacheTtlCounterEntryRemovalBatch cacheTtlCounterEntryRemovalBatch, CancellationToken token)
         {
             var waitStopwatch = Stopwatch.StartNew();
             await concurrencyLimiter.WaitAsync(token).ConfigureAwait(false);

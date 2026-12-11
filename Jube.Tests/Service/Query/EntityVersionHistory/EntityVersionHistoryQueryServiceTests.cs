@@ -40,7 +40,7 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
                 NullLoggerFactory.Instance);
 
         [Fact]
-        public async Task TenantRegistry_IdDateRangeLatestAndCompareBehaveCorrectlyAsync()
+        public async Task TenantRegistry_IdDateRangeAndLatestBehaveCorrectlyAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var repository = new TenantRegistryRepository(dbContext, fx.Seed.UserWithPermission);
@@ -101,10 +101,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
 
             var latest = (await service.GetLatestAsync(tenant.Id)).Required();
             latest.Id.Should().Be(secondVersionId);
-
-            var changes = await service.CompareAsync(firstVersionId, secondVersionId);
-            changes.Should().Contain(c => c.PropertyName == "Name");
-            changes.Should().NotContain(c => c.PropertyName == "TenantRegistryId");
         }
 
         [Theory]
@@ -376,9 +372,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
                 DateTime.UtcNow.AddDays(1))).Should().BeEmpty();
 
             (await otherTenantService.GetLatestAsync(status.Id)).Should().BeNull();
-
-            var changes = await otherTenantService.CompareAsync(versionId, versionId);
-            changes.Should().BeEmpty();
         }
     }
 }

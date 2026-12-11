@@ -14,12 +14,15 @@
 <script setup vapor lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FlaskConical } from 'lucide-vue-next'
+import PanelCard from '../../components/PanelCard.vue'
 import { createMarkers } from './tryItMarkers'
 import TryItBacktest from './TryItBacktest.vue'
 import TryItDryRun from './TryItDryRun.vue'
+import type { TryItTarget } from './tryItApi'
 import type { ModelerHandle } from './useBpmnModeler'
 
-const props = defineProps<{ handle: ModelerHandle }>()
+const props = defineProps<{ handle: ModelerHandle; target: TryItTarget }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
@@ -43,20 +46,22 @@ onBeforeUnmount(() => markers.clear())
 </script>
 
 <template>
-  <section
-    class="border-base-300 flex min-w-0 flex-col gap-3 rounded border p-3"
+  <PanelCard
+    :title="t('editor.tryIt.heading')"
+    compact
     :aria-label="t('editor.tryIt.heading')"
     data-testid="editor-try-it"
   >
-    <div class="flex flex-wrap items-center gap-2">
-      <h2 class="text-base font-semibold">{{ t('editor.tryIt.heading') }}</h2>
-      <div role="tablist" class="tabs tabs-box tabs-sm">
+    <template #icon>
+      <FlaskConical class="size-4" />
+    </template>
+    <template #actions>
+      <div class="join" role="group" :aria-label="t('editor.tryIt.heading')">
         <button
           type="button"
-          role="tab"
-          class="tab"
-          :class="{ 'tab-active': mode === 'dry' }"
-          :aria-selected="mode === 'dry'"
+          class="btn btn-sm join-item"
+          :class="{ 'btn-active': mode === 'dry' }"
+          :aria-pressed="mode === 'dry'"
           data-testid="try-mode-dry"
           @click="pick('dry')"
         >
@@ -64,10 +69,9 @@ onBeforeUnmount(() => markers.clear())
         </button>
         <button
           type="button"
-          role="tab"
-          class="tab"
-          :class="{ 'tab-active': mode === 'back' }"
-          :aria-selected="mode === 'back'"
+          class="btn btn-sm join-item"
+          :class="{ 'btn-active': mode === 'back' }"
+          :aria-pressed="mode === 'back'"
           data-testid="try-mode-back"
           @click="pick('back')"
         >
@@ -82,10 +86,10 @@ onBeforeUnmount(() => markers.clear())
       >
         {{ t('editor.tryIt.close') }}
       </button>
-    </div>
+    </template>
     <p class="text-base-content/70 text-xs">{{ t('editor.tryIt.hint') }}</p>
 
-    <TryItDryRun v-if="mode === 'dry'" :handle="handle" :markers="markers" />
-    <TryItBacktest v-else :handle="handle" :markers="markers" />
-  </section>
+    <TryItDryRun v-if="mode === 'dry'" :handle="handle" :markers="markers" :target="target" />
+    <TryItBacktest v-else :handle="handle" :markers="markers" :target="target" />
+  </PanelCard>
 </template>

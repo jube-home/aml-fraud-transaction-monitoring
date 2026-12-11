@@ -13,7 +13,12 @@
 
 import { describe, expect, it } from 'vitest'
 import type { Me } from '../../auth/me'
-import { deniedOperations, operationPermitted, reprocessingPermission } from '../areaOperations'
+import {
+  areaOperationPermissions,
+  deniedOperations,
+  operationPermitted,
+  reprocessingPermission,
+} from '../areaOperations'
 import { areaOf } from '../areas'
 
 function me(permissions: number[]): Me {
@@ -46,11 +51,10 @@ describe('the reprocessing permission split', () => {
     }
   })
 
-  it('lets only the trigger permission create or change a run and only stop delete one', () => {
+  it('lets only the trigger permission create a run, only stop delete one, and names no update', () => {
     expect(operationPermitted(instance, 'create', me([73]))).toBe(true)
-    expect(operationPermitted(instance, 'update', me([73]))).toBe(true)
+    expect(areaOperationPermissions[instance]).not.toHaveProperty('update')
     expect(operationPermitted(instance, 'create', me([26, 74]))).toBe(false)
-    expect(operationPermitted(instance, 'update', me([26, 74]))).toBe(false)
     expect(operationPermitted(instance, 'delete', me([74]))).toBe(true)
     expect(operationPermitted(instance, 'delete', me([26, 73]))).toBe(false)
   })

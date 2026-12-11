@@ -42,6 +42,9 @@
     <data name="EntityIdRequired" xml:space="preserve">
     <value>En entitet måste anges.</value>
   </data>
+    <data name="OverrideKeyRequired" xml:space="preserve">
+    <value>En åsidosättningsnyckel måste anges.</value>
+  </data>
     <data name="VersionRequired" xml:space="preserve">
     <value>En version måste anges.</value>
   </data>

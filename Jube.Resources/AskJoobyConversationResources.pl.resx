@@ -78,4 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>Dziękujemy. Ta odpowiedź została oznaczona jako niezgodna z Twoim pytaniem, aby można było ją sprawdzić.</value>
   </data>
+  <data name="FileNameRequired" xml:space="preserve">
+    <value>Nazwa pliku jest wymagana.</value>
+  </data>
+  <data name="FileNameMaxLength" xml:space="preserve">
+    <value>Nazwa pliku może mieć najwyżej {0} znaków.</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>Plik jest pusty.</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>Zawartość pliku nie zgadza się z nazwą albo ten typ pliku jest niedozwolony.</value>
+  </data>
+  <data name="TooManyFiles" xml:space="preserve">
+    <value>Wiadomość może zawierać najwyżej {0} plików.</value>
+  </data>
+  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>Ta rozmowa ma już maksymalną ilość załączników: {0} MB.</value>
+  </data>
+  <data name="ImageUnreadable" xml:space="preserve">
+    <value>Nie udało się odczytać obrazu.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>Obraz jest zbyt duży: najwyżej {0} milionów pikseli.</value>
+  </data>
+  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>Załączniki graficzne są wyłączone.</value>
+  </data>
+  <data name="FileScanUnavailable" xml:space="preserve">
+    <value>Nie udało się sprawdzić pliku pod kątem złośliwego oprogramowania. Spróbuj później.</value>
+  </data>
+  <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>Plik został odrzucony przez skaner złośliwego oprogramowania.</value>
+  </data>
+  <data name="PdfEncrypted" xml:space="preserve">
+    <value>Plik PDF jest zabezpieczony hasłem.</value>
+  </data>
+  <data name="PdfTooManyPages" xml:space="preserve">
+    <value>Plik PDF ma zbyt wiele stron: najwyżej {0}.</value>
+  </data>
+  <data name="PdfUnreadable" xml:space="preserve">
+    <value>Nie udało się odczytać pliku PDF.</value>
+  </data>
+  <data name="PdfEmpty" xml:space="preserve">
+    <value>Plik PDF nie zawiera czytelnego tekstu ani obrazów.</value>
+  </data>
+  <data name="PdfTimedOut" xml:space="preserve">
+    <value>Odczyt pliku PDF trwał zbyt długo.</value>
+  </data>
+  <data name="PdfBusy" xml:space="preserve">
+    <value>Trwa odczyt zbyt wielu plików. Spróbuj ponownie.</value>
+  </data>
 </root>

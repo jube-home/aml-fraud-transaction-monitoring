@@ -15,6 +15,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQuery;
 using Jube.Data.Reporting;
@@ -257,11 +258,11 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                      "logged. The SQL itself is never returned.")]
         [ServiceOperation("VisualisationRegistryDatasourceCommandExecutionCard", OperationKind.Read,
             Idempotent = true)]
-        public async Task<DatasourceCardDto> CardAsync(
+        public async Task<VisualisationRegistryDatasourceCardDto> CardAsync(
             [Description("Id of the Visualisation Registry Datasource to draw.")]
             int id,
             [Description("Parameter values, theme, style and size for the card.")]
-            DatasourceCardRequestDto? request,
+            VisualisationRegistryDatasourceCardRequestDto? request,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("VisualisationRegistryDatasourceCommandExecution", "Card", userName,
@@ -276,7 +277,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
             {
                 EnsurePermitted("VisualisationRegistryDatasourceCommandExecution.Card");
 
-                request = DatasourceInput.Maybe(request) ?? new DatasourceCardRequestDto();
+                request = DatasourceInput.Maybe(request) ?? new VisualisationRegistryDatasourceCardRequestDto();
 
                 var parameters = (DatasourceInput.Maybe(request.Parameters) ?? [])
                     .Select(p => DatasourceInput.Maybe(p) ?? throw new InvalidParametersException(
@@ -302,8 +303,10 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
 
                 var overrides = series.Where(s => s.RoleId != null).GroupBy(s => (DatasourceChartRole)s.RoleId!.Value)
                     .ToDictionary(g => g.Key,
-                        g => (IReadOnlyList<string>)g.OrderBy(s => s.RoleOrder).Select(s => s.Name ?? string.Empty)
-                            .ToList());
+                        IReadOnlyList<string> (g) =>
+                            [.. g.OrderBy(s => s.RoleOrder).Select(s => s.Name ?? string.Empty)]);
+
+                var gridHidden = series.Where(s => s.GridHidden == 1).Select(s => s.Name ?? string.Empty).ToList();
 
                 DatasourceDisplayKind? kind =
                     datasource.DisplayKindId is > 0 &&
@@ -317,7 +320,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
 
                 var supplied = parameters.Where(p => p.Value != null).ToDictionary(p => p.Id, p => p.Value!);
                 var includeGrid = datasource.IncludeGrid == 1;
-                DatasourceCardDto card;
+                VisualisationRegistryDatasourceCardDto card;
 
                 try
                 {
@@ -329,13 +332,13 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                             dynamicEnvironment.AppSettings("ReportConnectionString") ??
                             dynamicEnvironment.AppSettings("ConnectionString"),
                             log, AllowedTablesOrNullForDenyMode(), DatasourceCardAssembler.MaximumRows,
-                            request.ContextId, token, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
+                            request.ContextId, ReportLimits.From(dynamicEnvironment.AppSettings("ReportStatementTimeoutSeconds"),
                                 dynamicEnvironment.AppSettings("ReportMaximumCellBytes"),
-                                dynamicEnvironment.AppSettings("ReportMaximumResultBytes")))
+                                dynamicEnvironment.AppSettings("ReportMaximumResultBytes")), token)
                         .ConfigureAwait(false);
 
                     card = DatasourceCardAssembler.Build(identity, executed.Result, executed.Milliseconds, null, kind,
-                        overrides, includeGrid, request, chartText, datasource.TemplateText);
+                        overrides, includeGrid, request, chartText, datasource.TemplateText, gridHidden);
 
                     await StoreAuditAsync(id, card.RowCount, null, executed.Milliseconds,
                         supplied.Select(p => new KeyValuePair<int, string?>(p.Key, p.Value)), token)
@@ -448,17 +451,16 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
 
             var parametersByName = new Dictionary<string, object>();
 
-            foreach (var parameter in parametersByParsedId)
+            foreach (var (parsedId, value) in parametersByParsedId)
             {
-                var registryParameter = registryParameters.FirstOrDefault(f => f.Id == parameter.Key);
+                var registryParameter = registryParameters.FirstOrDefault(f => f.Id == parsedId);
 
                 if (registryParameter == null)
                 {
                     continue;
                 }
 
-                var cleanName = registryParameter.Name.Replace(" ", "_");
-                var value = parameter.Value;
+                var cleanName = TokenName.Escape(registryParameter.Name);
 
                 switch (registryParameter.DataTypeId)
                 {
@@ -496,7 +498,7 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
                         break;
                     default:
                         parametersByName.Add(cleanName,
-                            value == null ? registryParameter.DefaultValue : value.ToString());
+                            value == null ? registryParameter.DefaultValue ?? string.Empty : value.ToString());
 
                         break;
                 }
@@ -507,13 +509,10 @@ namespace Jube.Service.Query.VisualisationRegistryDatasourceCommandExecution
 
         private IReadOnlyDictionary<string, string>? AllowedTablesOrNullForDenyMode()
         {
-            if (!dynamicEnvironment.AppSettings("EnableVisualisationDatasourceTableAllowList")
-                    .Equals("True", StringComparison.OrdinalIgnoreCase))
-            {
-                return null;
-            }
-
-            return DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName, permissionValidation.Validate);
+            return dynamicEnvironment.AppSettings("EnableVisualisationDatasourceTableAllowList")
+                .Equals("True", StringComparison.OrdinalIgnoreCase)
+                ? DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName, permissionValidation.Validate)
+                : null;
         }
 
         private void EnsurePermitted(string op)

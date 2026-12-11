@@ -112,6 +112,24 @@
     <value>The graph registry could not be found.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>A service level target must be between 1 and 525600 minutes, or left empty for no target.</value>
+    <value>A service level target must be from 1 minute to 365 days, or left empty for no target.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>Value field must be {0} characters or fewer.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>Value field must name an active Integer or Float request field of the model.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>Typology severity must be a value from 1 to 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>The resolution target must not be shorter than the first view or ownership target.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choose one of the units offered.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Enter a whole number from {0} to {1}.</value>
   </data>
 </root>

@@ -1,15 +1,16 @@
 ---
 layout: default
 title: Web Application Firewall
-nav_order: 13
-parent: Concepts
+nav_order: 3
+parent: Security and Governance
+grand_parent: Concepts
 ---
 
 # Web Application Firewall
 
 Jube ships a content-level Web Application Firewall (WAF), being a small, table-driven layer that inspects the content of incoming requests against a set of regular expression signatures, records every match to a `WafAttack` table in bulk and, for signatures marked to do so, refuses the request. It is aimed at the OWASP Top 10 content classes (injection, cross-site scripting, path traversal, template injection, XXE, null-byte) rather than network-level signatures. It is not a substitute for the structural defences upon which Jube already relies, which is to say parameterised queries, the rule-language token allow-list, output encoding, authentication and authorisation, and is instead a defence-in-depth and audit layer on top of them.
 
-It is enabled by default, the `WafEnabled` Environment Variable being True unless set otherwise. Keeping in mind that a dropping signature rejects matching requests with `403 Forbidden`, and that a fraud or AML payload can legitimately contain text that looks like an attack (a transaction narrative or a name containing an apostrophe, angle brackets or SQL-looking words), the seeded signatures should be reviewed, and any needed exceptions added, as part of a deployment.
+It is enabled by default, the `WafEnabled` Environment Variable being True unless set otherwise. Keeping in mind that a dropping signature rejects matching requests with `403 Forbidden`, and that a fraud or AML payload can legitimately contain text that looks like an attack (a transaction narrative or a name containing an apostrophe, angle brackets or SQL-looking words), the shipped signatures should be reviewed, and any needed exceptions added, as part of a deployment.
 
 ## What is inspected
 
@@ -27,11 +28,13 @@ The inspection core is transport-agnostic and is intended to be reached from two
 * The HTTP middleware, for ordinary requests. This also covers the path and query string of the Server-Sent Events streaming endpoints (`/api/Watcher/Stream`, `/api/ServiceChange/Stream`), since they are reached through the same pipeline, although nothing currently inspects the events written onto an open stream once it is established.
 * Any future streaming handler, which could call the inspector for each event or frame written onto an open stream.
 
+**The firewall is not the control for any field.** A MessagePack body, a body larger than `WafMaxInspectBytes` and text that only becomes a signature after a later decoding step, such as an XML character reference inside a JSON string, are not seen by it. Whatever is dangerous is refused by the service that reads it, and the firewall is an audit and defence-in-depth layer over that. Process definitions are an example: the deployment guard parses every condition, binding and decision cell and refuses any template marker, whether or not the firewall saw the request, and the firewall inspects their routes with no exception. See [Condition Syntax](../../Configuration/Models/Processes/ConditionSyntax/index.html).
+
 ## Tables
 
 ### WafSignature
 
-The signatures. Each row is a `Name`, an OWASP `Category`, a `Description`, a `Pattern` (a .NET regular expression), a `TargetScope` (the bitmask above), a `MatchTimeoutMilliseconds`, a `Drop` flag and an `Active` flag. A signature whose `Drop` is set causes a match to reject the request, whereas a signature with `Drop` cleared is detect-only, which is to say that the match is recorded but the request continues. Invalid patterns are logged and skipped at load, henceforth one bad row cannot stop the WAF loading. The migration seeds a starter set covering SQL injection (union, tautology, stacked, timing), cross-site scripting (script tag, `javascript:` URI, inline event handler), path traversal, OS command injection, template injection, XXE and null-byte.
+The signatures. Each row is a `Name`, an OWASP `Category`, a `Description`, a `Pattern` (a .NET regular expression), a `TargetScope` (the bitmask above), a `MatchTimeoutMilliseconds`, a `Drop` flag and an `Active` flag. A signature whose `Drop` is set causes a match to reject the request, whereas a signature with `Drop` cleared is detect-only, which is to say that the match is recorded but the request continues. Invalid patterns are logged and skipped at load, henceforth one bad row cannot stop the WAF loading. The migration supplies a starter set covering SQL injection (union, tautology, stacked, timing), cross-site scripting (script tag, `javascript:` URI, inline event handler), path traversal, OS command injection, template injection, XXE and null-byte.
 
 ### WafException
 
@@ -47,7 +50,7 @@ The WAF is switched off with `WafEnabled=False`, and on again with `WafEnabled=T
 
 A refused request receives `403 Forbidden` with a plain text body reading *The request was refused because it matched a web application firewall signature.* The body names no signature, field or pattern, which stay in `WafAttack`; the browser shows it as a message saying the firewall refused the request.
 
-One exception is installed with the product. The archive `json` of a case is a stored transaction and can legitimately contain double braces, which the template delimiter signature `OWASP-SSTI-BRACES` would drop. The row named Case archive json exempts that one signature on the field `$.json` of the route `/api/Case`, and nothing else, so a client that updates a case by sending it back whole is not refused. The server ignores `json` on a case update, so nothing exempted is ever stored. The row can be disabled like any other.
+No exception is installed with the product.
 
 Signatures and exceptions are added, edited or disabled directly in the tables, there being no page for them in the user interface, and changes take effect at the next poll, on the interval given by `WafRefreshInterval` and `WafRefreshIntervalValue`, with no restart.
 

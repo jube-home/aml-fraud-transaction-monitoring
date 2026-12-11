@@ -30,7 +30,7 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Field", Order = 20)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelSvirfdDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -44,9 +44,10 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
         public Guid Guid { get; set; }
 
         [Description("The entry name rules read the IP intelligence record by, as Svirfd.{Name}.{Member}, for example " +
-                     "Svirfd.Customer.Privacy.Vpn. Letters and digits only, starting with a letter; unique within the " +
-                     "model.")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Customer")]
+                     "Svirfd.Customer.Privacy.Vpn. Stored as a token, because it is a key of the response and archive " +
+                     "payloads and a word of rule code: every character other than a letter, a digit or _ becomes _, " +
+                     "so Customer Device is stored as Customer_Device. Unique within the model.")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Customer", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
@@ -70,7 +71,7 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
         public bool Locked { get; set; }
 
         [Description("The request field of this model, of data type IP, whose value is the address looked up.")]
-        [FormField(Group = "Field", Order = 10, Widget = "select")]
+        [FormField(Group = "Field", Order = 10, Widget = "select", Token = true)]
         [ListColumn(Order = 30, Title = "Field")]
         [Lookup("/api/EntityAnalysisModelSvirfd/Fields", TextField = "label", ValueField = "key", ParentField = nameof(EntityAnalysisModelId))]
         [Key(5)]
@@ -85,14 +86,14 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSvirfd
         [Description("When true, the record is written into the archive JSON for reporting, training and the case " +
                      "journal, which compares it with a fresh lookup to show drift.")]
         [FormField(Group = "Output", Order = 20, Widget = "switch", Label = "Archive")]
-        [NewDefault(true)]
+        [NewDefault(false)]
         [Key(7)]
         public bool ReportTable { get; set; }
 
         [Description("When true, the plain-English narrative is rendered onto the record, so it is returned in the " +
                      "response and archived with it. Turn off to keep the record to data alone.")]
         [FormField(Group = "Output", Order = 30, Widget = "switch", Label = "Narrative")]
-        [NewDefault(true)]
+        [NewDefault(false)]
         [Key(16)]
         public bool Narrative { get; set; }
 

@@ -16,6 +16,7 @@ using Jube.Dto.Forms;
 using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using MessagePack;
+using Jube.Dto.Repository.CaseWorkflowFormValidator;
 using Jube.Dto.Repository.ProcessBinding;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -25,18 +26,20 @@ using Jube.Dto.Repository.ProcessBinding;
 
 namespace Jube.Dto.Repository.CaseWorkflowForm
 {
+    [FormChild(typeof(CaseWorkflowFormValidatorDto), Label = "Validators", Hub = "", Order = 10)]
     [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
     [FormEndpoint("CaseWorkflowForm")]
     [CaseSqlEditor(Sql = nameof(Sql))]
+    [CaseTemplateEditor(Html = nameof(Html))]
     [FormRoles]
     [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Template", Order = 20)]
-    [FormGroup("HttpEndpoint", Order = 30, Collapsed = true)]
-    [FormGroup("Notification", Order = 40, Collapsed = true)]
-    [FormGroup("Sql", Order = 5, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("HttpEndpoint", Order = 30)]
+    [FormGroup("Notification", Order = 40)]
+    [FormGroup("Sql", Order = 15, Label = "SQL for the case")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowFormDto : IUpdated, IActivatable, ILockable
     {
@@ -68,7 +71,8 @@ namespace Jube.Dto.Repository.CaseWorkflowForm
         public bool Locked { get; set; }
 
         [Description("The HTML template rendered on the Case page. Required.")]
-        [FormField(Group = "Template", Order = 10, Widget = "code")]
+        [FormField(Group = "Template", Order = 10, Widget = "code",
+            Placeholder = "<label>Amount <input name=\"amount\" type=\"number\"></label>")]
         [Key(5)]
         public string? Html { get; set; }
 
@@ -128,7 +132,7 @@ namespace Jube.Dto.Repository.CaseWorkflowForm
 
         [Description("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows " +
                      "the layout and the notification and HTTP templates are drawn from, as rows, with tokens such " +
-                     "as [@ rows[0].Name @]. It may use the bound parameters @Id, the id of the case, and " +
+                     "as [@rows[0].Name@]. It may use the bound parameters @Id, the id of the case, and " +
                      "@CaseKeyValue. When empty, the earlier behaviour of drawing from the case's stored payload " +
                      "applies. Authoring SQL needs its own permission.")]
         [FormField(Group = "Sql", Order = 10, Widget = "code")]

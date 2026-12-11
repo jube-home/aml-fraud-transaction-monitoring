@@ -31,7 +31,7 @@ namespace Jube.Test.Service.Query.FormModel
     {
         private static readonly string[] builderRoles = ["scriptType", "builder", "builderJson", "coder"];
 
-        private static readonly string[] knownFieldEditors = ["ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql", "aggregationParameters"];
+        private static readonly string[] knownFieldEditors = ["ruleBuilder", "caseFilter", "exhaustiveDataset", "exhaustiveFilter", "datasource", "caseSql", "caseTemplate", "aggregationParameters", "outcome"];
 
         private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
@@ -60,7 +60,7 @@ namespace Jube.Test.Service.Query.FormModel
         }
 
         [Fact]
-        public void TheDatasourceEditorStandsInForTheFivePropertiesThatMakeUpADatasourceDisplay()
+        public void TheDatasourceEditorStandsInForTheSixPropertiesThatMakeUpADatasourceDisplay()
         {
             var model = Model("VisualisationRegistryDatasource");
             var editor = model.Editors.Should().ContainSingle(e => e.Kind == "datasource").Subject;
@@ -71,10 +71,12 @@ namespace Jube.Test.Service.Query.FormModel
                 ["displayKind"] = "displayKindId",
                 ["grid"] = "includeGrid",
                 ["template"] = "templateText",
-                ["mapping"] = "mapping"
+                ["mapping"] = "mapping",
+                ["gridHidden"] = "gridHidden"
             });
             model.Fields.Where(field => field.Editor == "datasource").Select(field => field.Name)
-                .Should().BeEquivalentTo("command", "includeGrid", "displayKindId", "templateText", "mapping");
+                .Should().BeEquivalentTo("command", "includeGrid", "displayKindId", "templateText", "mapping",
+                    "gridHidden");
             model.Fields.Single(field => field.Name == "mapping").Type.Should().Be("json");
         }
 
@@ -192,22 +194,87 @@ namespace Jube.Test.Service.Query.FormModel
         }
 
         [Fact]
-        public void TheExhaustiveFilterEditorClaimsTheThreeFilterPropertiesAndReadsTheDataSource()
+        public void TheExhaustiveFilterEditorClaimsTheFilterRulesAloneAndReadsTheDataSource()
         {
             var editor = Model("ExhaustiveSearchInstance").Editors.Single(candidate => candidate.Kind == "exhaustiveFilter");
 
-            editor.Roles.Should().Equal(new Dictionary<string, string>
-            {
-                ["filterJson"] = "filterJson",
-                ["filterSql"] = "filterSql",
-                ["filterTokens"] = "filterTokens"
-            });
+            editor.Roles.Should().Equal(new Dictionary<string, string> { ["filterJson"] = "filterJson" });
             editor.Reads.Should().Equal(new Dictionary<string, string>
             {
                 ["source"] = "dataSourceId",
                 ["csv"] = "exhaustiveInstanceCsvId",
                 ["json"] = "exhaustiveInstanceJsonId"
             });
+        }
+
+        [Fact]
+        public void TheExhaustiveFormDrawsNoDerivedOrApiOnlyProperty()
+        {
+            var model = Model("ExhaustiveSearchInstance");
+
+            model.Fields.Select(field => field.Name).Should()
+                .NotContain(["filterSql", "filterTokens", "categoricalOptionsJson", "anomalyReportJson"]);
+            model.Groups.Select(group => group.Path).Should().NotContain("Categorical Variables");
+            model.Fields.Single(field => field.Name == "filterJson").Label.Should().Be("Filter rules");
+        }
+
+        [Fact]
+        public void TheCaseWorkflowFilterFormDrawsNoFilterTokensAndKeepsItsFilterEditor()
+        {
+            var model = Model("CaseWorkflowFilter");
+
+            model.Fields.Select(field => field.Name).Should().NotContain("filterTokens");
+            model.Editors.Should().ContainSingle(editor => editor.Kind == "caseFilter");
+        }
+
+        [Theory]
+        [InlineData("CaseWorkflowAction", "HttpEndpoint")]
+        [InlineData("CaseWorkflowMacro", "HttpEndpoint")]
+        [InlineData("CaseWorkflowDisplay", "Template")]
+        [InlineData("CaseWorkflowForm", "Template")]
+        [InlineData("CaseWorkflowStatus", "HttpEndpoint")]
+        public void TheCaseSqlCardFollowsIdentityAndLeadsWhatConsumesItsRows(string area, string consumer)
+        {
+            var paths = Model(area).Groups.Select(group => group.Path).ToList();
+
+            paths[0].Should().Be("Identity");
+            paths.IndexOf("Sql").Should().BeLessThan(paths.IndexOf(consumer));
+            Model(area).Groups.Single(group => group.Path == "Sql").Label.Should().Be("SQL for the case");
+        }
+
+        [Theory]
+        [InlineData("CaseWorkflowFormValidator", "sql")]
+        [InlineData("CaseWorkflowChecklistItem", "showSql")]
+        [InlineData("CaseWorkflowChecklistItem", "validateSql")]
+        public void ABooleanSqlMemberIsDrawnAsASqlBoxWithAnExample(string area, string name)
+        {
+            var field = Model(area).Fields.Single(candidate => candidate.Name == name);
+
+            field.Widget.Should().Be("sql");
+            field.Placeholder.Should().StartWith("select ");
+        }
+
+        [Theory]
+        [InlineData("CaseWorkflowDisplay")]
+        [InlineData("CaseWorkflowForm")]
+        public void TheCaseTemplateEditorClaimsTheHtmlOfADisplayAndAForm(string area)
+        {
+            var editor = Model(area).Editors.Single(candidate => candidate.Kind == "caseTemplate");
+
+            editor.Roles.Should().ContainSingle().Which.Should()
+                .Be(new KeyValuePair<string, string>("html", "html"));
+        }
+
+        [Theory]
+        [MemberData(nameof(WithEditors))]
+        public void NoFieldAnEditorWritesIsReadOnlyBecauseTheFormWouldNeverSendIt(string area)
+        {
+            var model = Model(area);
+            var written = model.Editors.SelectMany(editor => editor.Roles.Values).ToHashSet();
+
+            model.Fields.Where(field => written.Contains(field.Name) && field.ReadOnly)
+                .Select(field => field.Name)
+                .Should().BeEmpty($"{area} must send every property its editors write");
         }
 
         [Fact]
@@ -259,8 +326,8 @@ namespace Jube.Test.Service.Query.FormModel
                     or RuleParseType.AbstractionRule or RuleParseType.ActivationRule;
 
                 editor.Roles.Keys.Should().Contain("coder");
-                editor.Roles.Keys.OrderBy(role => role).Should().Equal(
-                    (builderCapable ? builderRoles : ["coder"]).OrderBy(role => role));
+                editor.Roles.Keys.OrderBy(role => role, StringComparer.Ordinal).Should().Equal(
+                    (builderCapable ? builderRoles : ["coder"]).OrderBy(role => role, StringComparer.Ordinal));
             }
         }
 
@@ -274,7 +341,7 @@ namespace Jube.Test.Service.Query.FormModel
             {
                 model.Keys.Parent.Should().Be(editor.Kind switch
                 {
-                    "ruleBuilder" or "ruleTools" or "exhaustiveDataset" or "exhaustiveFilter" or "aggregationParameters" =>
+                    "ruleBuilder" or "ruleTools" or "exhaustiveDataset" or "exhaustiveFilter" or "aggregationParameters" or "outcome" =>
                         "entityAnalysisModelId",
                     "datasource" => "visualisationRegistryId",
                     _ => "caseWorkflowId"

@@ -46,7 +46,6 @@ test.describe('Main navigation permission gate', () => {
 
   const entries: [number, string][] = [
     [1, 'Cases'],
-    [2, 'Override'],
     [5, 'Models'],
     [28, 'Visualisation'],
     [49, 'Graph'],
@@ -66,6 +65,17 @@ test.describe('Main navigation permission gate', () => {
       await expect(nav.getByRole('link')).toHaveText(['Ask Jooby', label])
     })
   }
+
+  test('permission 2 alone offers Models, where Override now lives, and no other page', async ({
+    page,
+  }) => {
+    await stubShell(page, { permissions: [2] })
+    await page.goto('/ask-jooby')
+
+    const nav = page.getByRole('navigation', { name: 'Main navigation' })
+
+    await expect(nav.getByRole('link')).toHaveText(['Ask Jooby', 'Models'])
+  })
 
   test('a user with no permission is offered only Ask Jooby, and Administration is absent', async ({
     page,
@@ -95,7 +105,7 @@ const whenOn = [{ property: 'enableProcess', op: 'equals', values: [true], match
 const processModel = modelOf({
   area: 'OpenTelemetryLogCounter',
   keys: { id: 'id', parent: null, naturalKey: 'name' },
-  groups: [{ path: 'Process', label: 'Process', order: 10, collapsed: false, widget: 'default' }],
+  groups: [{ path: 'Process', label: 'Process', order: 10, widget: 'default' }],
   fields: [
     formField({ name: 'name', label: 'Name', required: true, order: 5, group: 'Process' }),
     formField({

@@ -35,6 +35,11 @@ export const exhaustiveApi = {
   stop: (guid: string) => useApi(`${instances}/stop/${guid}`, { method: 'PUT', body: {} }),
   setActive: (id: number, active: boolean) =>
     useApi(`${instances}/${id}/active`, { method: 'PUT', body: { active } }),
+  setMonitoringThreshold: (id: number, monitoringThreshold: number | null) =>
+    useApi(`${instances}/${id}/monitoringThreshold`, {
+      method: 'PUT',
+      body: { monitoringThreshold },
+    }),
   narrative: (id: number) => useApi<NarrativeResult>(`/api/Chart/Exhaustive/Narrative/${id}`),
   variables: (id: number) =>
     useApi<TrainingVariable[]>(`/api/GetExhaustiveSearchInstanceVariableQuery/${id}`),

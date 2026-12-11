@@ -12,13 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { Download, Paperclip } from 'lucide-vue-next'
+import { Download, Eye, ExternalLink, Paperclip } from 'lucide-vue-next'
+import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
-import { useApiDownload } from '../../api/useApi'
 import { useFormat } from '../../composables/useFormat'
 import { filenameFromDisposition, saveBlob } from '../../download/file'
 import { useToasts } from '../../stores/toasts'
+import CaseFilePreview from './CaseFilePreview.vue'
+import { fileApi } from './fileApi'
+import { previewable, previewKind } from './filePreview'
 import type { CaseFileEntry } from './types'
 
 defineProps<{ files: CaseFileEntry[] }>()
@@ -29,12 +32,46 @@ const { dateTime } = useFormat()
 
 const download = useMutation({
   mutationFn: async (file: CaseFileEntry) => {
-    const result = await useApiDownload('/api/CaseFile', { query: { id: file.id } })
+    const result = await fileApi.fetch(file.id)
 
     saveBlob(result.blob, filenameFromDisposition(result.disposition, file.name ?? 'file'))
   },
   onError: (error) => toasts.apiError(error),
 })
+
+interface Shown {
+  blob: Blob | null
+}
+
+const shown = shallowRef<Record<number, Shown>>({})
+
+function hide(id: number): void {
+  const rest = { ...shown.value }
+
+  delete rest[id]
+  shown.value = rest
+}
+
+const view = useMutation({
+  mutationFn: async (file: CaseFileEntry) => {
+    const { blob } = await fileApi.fetch(file.id)
+
+    shown.value = {
+      ...shown.value,
+      [file.id]: { blob: previewable(blob.type, blob.size) ? blob : null },
+    }
+  },
+  onError: (error) => toasts.apiError(error),
+})
+
+function toggle(file: CaseFileEntry): void {
+  if (shown.value[file.id]) hide(file.id)
+  else if (!view.isPending.value) view.mutate(file)
+}
+
+function address(id: number): string {
+  return `/api/CaseFile?id=${id}`
+}
 
 function kilobytes(size: number): string {
   return t('caseDetail.notes.fileSize', { n: Math.max(1, Math.round(size / 1024)) })
@@ -59,6 +96,30 @@ function kilobytes(size: number): string {
         dateTime(file.createdDate ?? '')
       }}</span>
       <button
+        v-if="previewKind(file.contentType) !== 'none'"
+        key="view"
+        type="button"
+        class="btn btn-ghost btn-xs btn-square"
+        :aria-label="t('caseDetail.notes.preview.view', { name: file.name ?? '' })"
+        :aria-expanded="Boolean(shown[file.id])"
+        data-testid="case-note-file-view"
+        @click="toggle(file)"
+      >
+        <Eye class="size-4" aria-hidden="true" />
+      </button>
+      <a
+        v-if="previewKind(file.contentType) === 'pdf'"
+        key="tab"
+        class="btn btn-ghost btn-xs btn-square"
+        :href="address(file.id)"
+        target="_blank"
+        rel="noopener noreferrer"
+        :aria-label="t('caseDetail.notes.preview.newTab', { name: file.name ?? '' })"
+        data-testid="case-note-file-tab"
+      >
+        <ExternalLink class="size-4" aria-hidden="true" />
+      </a>
+      <button
         type="button"
         class="btn btn-ghost btn-xs btn-square"
         :aria-label="t('caseDetail.notes.download', { name: file.name ?? '' })"
@@ -68,6 +129,17 @@ function kilobytes(size: number): string {
       >
         <Download class="size-4" aria-hidden="true" />
       </button>
+      <div v-if="shown[file.id]" key="preview" class="w-full min-w-0">
+        <CaseFilePreview
+          v-if="shown[file.id]?.blob"
+          key="shown"
+          :blob="shown[file.id]!.blob!"
+          :name="file.name ?? ''"
+        />
+        <p v-else key="refused" class="text-xs" data-testid="case-note-file-refused">
+          {{ t('caseDetail.notes.preview.unavailable') }}
+        </p>
+      </div>
     </li>
   </ul>
 </template>

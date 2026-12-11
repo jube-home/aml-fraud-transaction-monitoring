@@ -14,7 +14,9 @@
 import type { CardStyle } from './types'
 import { styleMode } from './types'
 
-const elementId = 'jube-chart-stylesheet'
+let sheet: CSSStyleSheet | null = null
+
+let installed: string | null = null
 
 let known: string | null = null
 
@@ -24,29 +26,28 @@ export function knownStylesheetVersion(): string | null {
 
 export function resetStylesheet(): void {
   known = null
-  document.getElementById(elementId)?.remove()
+  installed = null
+
+  if (sheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet)
+
+  sheet = null
 }
 
 export function adoptStylesheet(style: CardStyle): void {
   if (style.modeId !== styleMode.external || !style.version) return
 
   if (style.css) {
-    let element = document.getElementById(elementId)
-
-    if (!element) {
-      element = document.createElement('style')
-      element.id = elementId
-      document.head.append(element)
+    if (!sheet) {
+      sheet = new CSSStyleSheet()
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
     }
 
-    element.textContent = style.css
-    element.setAttribute('data-version', style.version)
+    sheet.replaceSync(style.css)
+    installed = style.version
     known = style.version
 
     return
   }
 
-  if (document.getElementById(elementId)?.getAttribute('data-version') === style.version) {
-    known = style.version
-  }
+  if (installed === style.version) known = style.version
 }

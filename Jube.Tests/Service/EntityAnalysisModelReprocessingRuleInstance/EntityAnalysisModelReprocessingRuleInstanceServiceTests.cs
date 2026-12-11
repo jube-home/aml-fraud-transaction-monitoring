@@ -40,6 +40,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Jube.BackgroundJobs;
 
 namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
 {
@@ -197,7 +198,8 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var ruleAId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
-            var ruleBId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var otherModelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleBId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, otherModelId);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var savedA = await service.InsertAsync(NewDto(ruleAId));
@@ -208,35 +210,6 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             var forRuleA = await service.GetByEntityAnalysisModelReprocessingIdAsync(ruleAId);
             forRuleA.Should().Contain(d => d.Id == savedA.Id);
             forRuleA.Should().NotContain(d => d.Id == savedB.Id);
-        }
-
-        [Fact]
-        public async Task UpdateSupersedesRowWithNewIdAndIncrementsVersionAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-
-            var saved = await service.InsertAsync(NewDto(ruleId));
-            createdInstanceIds.Add(saved.Id);
-
-            var dto = NewDto(ruleId);
-            dto.Id = saved.Id;
-            dto.StatusId = 3;
-            dto.SampledCount = 5;
-
-            var updated = await service.UpdateAsync(dto);
-            createdInstanceIds.Add(updated.Id);
-
-            updated.Id.Should().NotBe(saved.Id);
-            updated.Version.Should().Be(2);
-            updated.StatusId.Should().Be(0);
-            updated.SampledCount.Should().Be(0);
-
-            var oldRow = await dbContext.GetTable<Data.Poco.EntityAnalysisModelReprocessingRuleInstance>()
-                .FirstAsync(w => w.Id == saved.Id);
-            oldRow.Deleted.Should().Be(1);
         }
 
         [Fact]
@@ -309,9 +282,6 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(ruleId)));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByIdAsync(seedRow.Id));
 
-            var updateDto = NewDto(ruleId);
-            updateDto.Id = seedRow.Id;
-            await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(seedRow.Id));
 
             var afterCount = await dbContext.GetTable<Data.Poco.EntityAnalysisModelReprocessingRuleInstance>()
@@ -356,7 +326,7 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Fact]
-        public async Task UserInTenantBCannotGetUpdateOrDeleteTenantARowAsync()
+        public async Task UserInTenantBCannotGetOrDeleteTenantARowAsync()
         {
             await using var ownerDb = fx.GetDbContext();
             var modelId = await CreateParentModelAsync(ownerDb, fx.Seed.UserWithPermission);
@@ -365,21 +335,12 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             var saved = await owner.InsertAsync(NewDto(ruleId));
             createdInstanceIds.Add(saved.Id);
 
-            await using var otherOwnerDb = fx.GetDbContext();
-            var otherModelId = await CreateParentModelAsync(otherOwnerDb, fx.Seed.UserTenantB);
-
-            var otherRuleId =
-                await CreateParentReprocessingRuleAsync(otherOwnerDb, fx.Seed.UserTenantB, otherModelId);
-
             await using var dbContext = fx.GetDbContext();
             var otherTenant = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
             var byId = await otherTenant.GetByIdAsync(saved.Id);
             byId.Should().BeNull();
 
-            var updateDto = NewDto(otherRuleId);
-            updateDto.Id = saved.Id;
-            await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.UpdateAsync(updateDto));
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.DeleteAsync(saved.Id));
 
             var stillThere = await owner.GetByIdAsync(saved.Id);
@@ -421,30 +382,6 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             var rows = await dbContext.GetTable<Data.Poco.EntityAnalysisModelReprocessingRuleInstance>()
                 .CountAsync(w => w.EntityAnalysisModelReprocessingRuleId == ruleId);
             rows.Should().Be(0);
-        }
-
-        [Fact]
-        public async Task CrossTenantEntityAnalysisModelReprocessingRuleIdIsRejectedOnUpdateAsync()
-        {
-            await using var ownerDb = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(ownerDb, fx.Seed.UserWithPermission);
-            var ruleAId = await CreateParentReprocessingRuleAsync(ownerDb, fx.Seed.UserWithPermission, modelId);
-            var owner = await BuildServiceAsync(ownerDb, fx.Seed.UserWithPermission);
-            var saved = await owner.InsertAsync(NewDto(ruleAId));
-            createdInstanceIds.Add(saved.Id);
-
-            await using var otherDb = fx.GetDbContext();
-            var otherModelId = await CreateParentModelAsync(otherDb, fx.Seed.UserTenantB);
-            var ruleBId = await CreateParentReprocessingRuleAsync(otherDb, fx.Seed.UserTenantB, otherModelId);
-
-            await using var dbContext = fx.GetDbContext();
-            var owningTenant = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-
-            var dto = NewDto(ruleBId);
-            dto.Id = saved.Id;
-
-            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => owningTenant.UpdateAsync(dto));
-            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "EntityAnalysisModelReprocessingRuleIdNotFound");
         }
 
         [Fact]
@@ -510,59 +447,6 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
 
             saved.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             saved.Version.Should().Be(1);
-        }
-
-        [Fact]
-        public async Task TamperedIdentityAndAuditFieldsOnUpdateHaveNoEffectAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-
-            var saved = await service.InsertAsync(NewDto(ruleId));
-            createdInstanceIds.Add(saved.Id);
-
-            var dto = NewDto(ruleId);
-            dto.Id = saved.Id;
-            dto.CreatedUser = "someone-else";
-
-            var updated = await service.UpdateAsync(dto);
-            createdInstanceIds.Add(updated.Id);
-
-            updated.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
-            updated.Version.Should().Be(2);
-        }
-
-        [Fact]
-        public async Task UpdateOfSoftDeletedRowThrowsNotFoundAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var saved = await service.InsertAsync(NewDto(ruleId));
-            createdInstanceIds.Add(saved.Id);
-
-            await service.DeleteAsync(saved.Id);
-
-            var dto = NewDto(ruleId);
-            dto.Id = saved.Id;
-            await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
-        }
-
-        [Fact]
-        public async Task UpdateOfNeverExistedIdThrowsNotFoundAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-
-            var dto = NewDto(ruleId);
-            dto.Id = int.MaxValue - 1;
-
-            await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(dto));
         }
 
         [Fact]
@@ -766,7 +650,6 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
                 "EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId",
                 "EntityAnalysisModelReprocessingRuleInstanceCreate",
                 "EntityAnalysisModelReprocessingRuleInstanceInsertByExistingUpdateUncompleted",
-                "EntityAnalysisModelReprocessingRuleInstanceUpdate",
                 "EntityAnalysisModelReprocessingRuleInstanceDelete"
             ]);
         }
@@ -775,12 +658,11 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
         public async Task ListAsyncClampsTakeAndPaginatesDeterministicallyAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
-            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             for (var i = 0; i < 3; i++)
             {
+                var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
                 var rule = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
                 var saved = await service.InsertAsync(NewDto(rule));
                 createdInstanceIds.Add(saved.Id);
@@ -818,48 +700,119 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
         }
 
         [Fact]
-        public async Task UpdateIgnoresClientSuppliedRunStateAndRequeuesAnInstanceThatWasRunningAsync()
+        public async Task ARunOnOneRuleRefusesARunOnAnotherRuleOfTheModelUntilItIsFinishedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var firstRuleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var secondRuleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var first = await service.InsertAsync(NewDto(firstRuleId));
+            createdInstanceIds.Add(first.Id);
+
+            await Assert.ThrowsAsync<ConflictException>(() => service.InsertAsync(NewDto(secondRuleId)));
+            await Assert.ThrowsAsync<ConflictException>(() =>
+                service.InsertByExistingUpdateUncompletedAsync(NewDto(secondRuleId)));
+
+            await dbContext.EntityAnalysisModelReprocessingRuleInstance.Where(w => w.Id == first.Id)
+                .Set(s => s.StatusId, (byte)4).UpdateAsync();
+
+            var second = await service.InsertByExistingUpdateUncompletedAsync(NewDto(secondRuleId));
+            createdInstanceIds.Add(second.Id);
+
+            second.StatusId.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task TwoRequestsAtOnceOnTwoRulesOfOneModelAdmitOneAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleIds = new[]
+            {
+                await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId),
+                await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId)
+            };
+
+            var outcomes = await Task.WhenAll(ruleIds.Select(async ruleId =>
+            {
+                await using var own = fx.GetDbContext();
+
+                try
+                {
+                    var saved = await (await BuildServiceAsync(own, fx.Seed.UserWithPermission))
+                        .InsertAsync(NewDto(ruleId));
+
+                    return saved.Id;
+                }
+                catch (ConflictException)
+                {
+                    return 0;
+                }
+            }));
+
+            createdInstanceIds.AddRange(outcomes.Where(id => id != 0));
+            outcomes.Count(id => id != 0).Should().Be(1);
+        }
+
+        [Theory]
+        [InlineData("rule", "RuleInactive")]
+        [InlineData("model", "ModelInactive")]
+        [InlineData("deleted model", "ModelInactive")]
+        public async Task ARunIsRefusedWhenTheRuleOrItsModelIsNotInUseAsync(string what, string code)
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+
+            if (what == "rule")
+            {
+                await dbContext.EntityAnalysisModelReprocessingRule.Where(w => w.Id == ruleId)
+                    .Set(s => s.Active, (byte)0).UpdateAsync();
+            }
+            else if (what == "model")
+            {
+                await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                    .Set(s => s.Active, (byte)0).UpdateAsync();
+            }
+            else
+            {
+                await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                    .Set(s => s.Deleted, (byte)1).UpdateAsync();
+            }
+
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var saved = await service.InsertAsync(NewDto(ruleId));
-            createdInstanceIds.Add(saved.Id);
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(NewDto(ruleId)));
 
-            await dbContext.GetTable<Data.Poco.EntityAnalysisModelReprocessingRuleInstance>()
-                .Where(w => w.Id == saved.Id)
-                .Set(s => s.StatusId, (byte)4)
-                .Set(s => s.ProcessedCount, 77)
-                .UpdateAsync();
+            ex.Result.Errors.Select(e => e.ErrorCode).Should().Contain(code);
+            (await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                .CountAsync(w => w.EntityAnalysisModelReprocessingRuleId == ruleId)).Should().Be(0);
+        }
 
-            var forged = NewDto(ruleId);
-            forged.Id = saved.Id;
-            forged.Version = saved.Version;
-            forged.StatusId = 0;
-            forged.ProcessedCount = 1;
+        [Fact]
+        public async Task TheRunsOfARuleAreNewestFirstAndAtMostTwoHundredAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
 
-            var completedUpdate = await service.UpdateAsync(forged);
-            createdInstanceIds.Add(completedUpdate.Id);
+            for (var i = 0; i < 205; i++)
+            {
+                createdInstanceIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.EntityAnalysisModelReprocessingRuleInstance
+                    {
+                        EntityAnalysisModelReprocessingRuleId = ruleId, StatusId = 4, CreatedDate = DateTime.UtcNow,
+                        CreatedUser = fx.Seed.UserWithPermission, Deleted = 0, Version = 1
+                    }));
+            }
 
-            completedUpdate.StatusId.Should().Be(4);
-            completedUpdate.ProcessedCount.Should().Be(77);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            await dbContext.GetTable<Data.Poco.EntityAnalysisModelReprocessingRuleInstance>()
-                .Where(w => w.Id == completedUpdate.Id)
-                .Set(s => s.StatusId, (byte)3)
-                .UpdateAsync();
+            var rows = await service.GetByEntityAnalysisModelReprocessingIdAsync(ruleId);
 
-            var running = NewDto(ruleId);
-            running.Id = completedUpdate.Id;
-            running.Version = completedUpdate.Version;
-            running.StatusId = 4;
-
-            var restarted = await service.UpdateAsync(running);
-            createdInstanceIds.Add(restarted.Id);
-
-            restarted.StatusId.Should().Be(0);
+            rows.Should().HaveCount(200);
+            rows.Select(r => r.Id).Should().BeInDescendingOrder().And.StartWith(createdInstanceIds[^1]);
         }
 
         [Fact]
@@ -876,6 +829,39 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
 
             (await service.GetAsync()).Should().NotContain(d => d.Id == saved.Id);
             (await service.ListAsync(200)).Items.Should().NotContain(d => d.Id == saved.Id);
+        }
+
+        [Fact]
+        public async Task AGetThatWaitsAnswersWhenReprocessingEndsAndOtherwiseReturnsTheInstanceAsItStandsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.Reprocessing, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
+
+            var saved = await service.InsertAsync(NewDto(ruleId));
+            createdInstanceIds.Add(saved.Id);
+
+            (await woken).Should().BeTrue();
+
+            (await service.GetByIdAsync(saved.Id, 1))!.StatusId.Should().Be(0);
+
+            var finishing = Task.Run(async () =>
+            {
+                await Task.Delay(300);
+
+                await using var worker = fx.GetDbContext();
+
+                await worker.EntityAnalysisModelReprocessingRuleInstance.Where(w => w.Id == saved.Id)
+                    .Set(s => s.StatusId, (byte?)4).UpdateAsync();
+            });
+
+            (await service.GetByIdAsync(saved.Id, 30))!.StatusId.Should().Be(4);
+
+            await finishing;
         }
     }
 }

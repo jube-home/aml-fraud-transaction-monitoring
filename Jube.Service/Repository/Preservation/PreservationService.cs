@@ -29,6 +29,10 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.Service.Repository.PreservationSnapshot;
 using Jube.Service.Security;
+using Jube.UploadScan;
+using Jube.UploadScan.Exceptions;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -54,6 +58,7 @@ namespace Jube.Service.Repository.Preservation
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
+        private IUploadScanGate uploadScanGate = UploadScanGateProvider.Current;
 
         private PreservationService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
@@ -124,6 +129,30 @@ namespace Jube.Service.Repository.Preservation
             bool skipInvalidProcessDefinitions = false,
             CancellationToken token = default)
         {
+            return (await RunImportAsync(async ct =>
+                {
+                    if (files.Count <= 0)
+                    {
+                        throw new NoFileException(strings[PreservationResources.NoFileSupplied]);
+                    }
+
+                    return await ReadBoundedAsync(files[0].Content, ct).ConfigureAwait(false);
+                }, ImportOptionsFor(password, null, skipInvalidProcessDefinitions), false, token, token)
+                .ConfigureAwait(false)).Result;
+        }
+
+        internal Task<(PreservationImportResultDto Result, int ImportId)> ImportStoredAsync(
+            Func<CancellationToken, Task<byte[]>> read, byte[] keyMaterial, bool skipInvalidProcessDefinitions,
+            CancellationToken token, CancellationToken followUpToken)
+        {
+            return RunImportAsync(read, ImportOptionsFor(null, keyMaterial, skipInvalidProcessDefinitions), true, token, followUpToken);
+        }
+
+        private async Task<(PreservationImportResultDto Result, int ImportId)> RunImportAsync(
+            Func<CancellationToken, Task<byte[]>> read, ImportOptions options, bool committedImportStands,
+            CancellationToken token,
+            CancellationToken followUpToken)
+        {
             using var op = OperationScope.Start("Preservation", "Import", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
@@ -136,31 +165,23 @@ namespace Jube.Service.Repository.Preservation
             {
                 EnsurePermitted("Preservation.Import");
 
-                if (files.Count <= 0)
-                {
-                    op.Outcome("no-file");
-                    throw new NoFileException(strings[PreservationResources.NoFileSupplied]);
-                }
-
-                var bytes = await ReadBoundedAsync(files[0].Content, token).ConfigureAwait(false);
+                var bytes = await read(token).ConfigureAwait(false);
 
                 var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
 
-                var result = await library.ImportAsync(bytes, new ImportOptions
-                {
-                    Password = password,
-                    SkipInvalidProcessDefinitions = skipInvalidProcessDefinitions,
-                    MaximumDecompressedBytes = limits.MaximumDecompressedBytes,
-                    LegacySalt = limits.LegacyPackageSalt,
-                    LegacyFixedInitialisationVectorEnabled = limits.LegacyFixedInitialisationVectorEnabled
-                }, token).ConfigureAwait(false);
+                var result = await library.ImportAsync(bytes, options, token).ConfigureAwait(false);
 
                 op.Rows(1);
-                await ReconcileProcessDefinitionsAsync(token).ConfigureAwait(false);
-                await PublishImportedAsync(token).ConfigureAwait(false);
 
-                await PreservationSnapshotRetention.RunAsync(dbContext, userName, tenantRegistryId, limits, log,
-                    auditLog, serviceChangeBus, token).ConfigureAwait(false);
+                try
+                {
+                    await AfterImportAsync(followUpToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (committedImportStands)
+                {
+                    log.Error($"Preservation.Import: the import is committed but a step after it failed user={userName}",
+                        ex);
+                }
 
                 if (result.SkippedProcessDefinitions.Count > 0 && auditLog.IsInfoEnabled)
                 {
@@ -171,8 +192,9 @@ namespace Jube.Service.Repository.Preservation
                                 $"{s.DefinitionKey} version={s.VersionNumber} codes={string.Join(",", s.Codes)}")));
                 }
 
-                return new PreservationImportResultDto
+                return (new PreservationImportResultDto
                 {
+                    Warnings = PreservationInFlightWarning.ForImport(strings, result.InFlightInstances),
                     SkippedProcessDefinitions =
                     [
                         .. result.SkippedProcessDefinitions.Select(s => new PreservationSkippedProcessDefinitionDto
@@ -182,7 +204,7 @@ namespace Jube.Service.Repository.Preservation
                             Codes = [.. s.Codes]
                         })
                     ]
-                };
+                }, result.ImportId);
             }
             catch (ForbiddenException)
             {
@@ -191,6 +213,8 @@ namespace Jube.Service.Repository.Preservation
             }
             catch (NoFileException)
             {
+                op.Outcome("no-file");
+
                 if (log.IsWarnEnabled)
                 {
                     log.Warn($"Preservation.Import: no file supplied user={userName}");
@@ -217,7 +241,9 @@ namespace Jube.Service.Repository.Preservation
 
                 throw new ProcessDefinitionRefusedPreservationException(
                     string.Format(System.Globalization.CultureInfo.CurrentUICulture,
-                        strings[PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
+                        strings[ex.FindingCodes.Contains("DelimiterNotAllowed")
+                            ? PreservationResources.ProcessDefinitionEarlierForm
+                            : PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
                         string.Join(", ", ex.FindingCodes)), ex.DefinitionKey, ex.FindingCodes, ex);
             }
             catch (PackageTooLargeImportException)
@@ -231,6 +257,14 @@ namespace Jube.Service.Repository.Preservation
                 op.Outcome("too-large");
                 throw;
             }
+            catch (BeforeImportSnapshotFailedException ex)
+            {
+                op.Outcome("snapshot-failed");
+                log.Error($"Preservation.Import: the safety snapshot could not be taken user={userName}", ex);
+
+                throw new BeforeImportSnapshotFailedPreservationException(
+                    PreservationSnapshotRefusalSentence.Describe(strings, ex), ex);
+            }
             catch (PrivilegeEscalationImportException)
             {
                 op.Outcome("forbidden");
@@ -242,7 +276,13 @@ namespace Jube.Service.Repository.Preservation
 
                 throw new ForbiddenException(strings[PreservationResources.PermissionDenied], permissions);
             }
+            catch (UploadScanRefusedException ex)
+            {
+                op.Outcome("refused-by-scan");
+                throw ScanRefused(ex);
+            }
             catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException
+                                           or InvalidExhaustiveInstanceDatasetUploadPreservationException
                                            or InvalidProcessPreservationException)
             {
                 op.Outcome("invalid-file");
@@ -284,6 +324,28 @@ namespace Jube.Service.Repository.Preservation
             bool skipInvalidProcessDefinitions = false,
             CancellationToken token = default)
         {
+            return await RunImportPreviewAsync(async ct =>
+            {
+                if (files.Count <= 0)
+                {
+                    throw new NoFileException(strings[PreservationResources.NoFileSupplied]);
+                }
+
+                return await ReadBoundedAsync(files[0].Content, ct).ConfigureAwait(false);
+            }, password, null, skipInvalidProcessDefinitions, token).ConfigureAwait(false);
+        }
+
+        internal Task<PreservationImportPreviewDto> ImportPreviewStoredAsync(
+            Func<CancellationToken, Task<byte[]>> read, byte[] keyMaterial, bool skipInvalidProcessDefinitions,
+            CancellationToken token)
+        {
+            return RunImportPreviewAsync(read, null, keyMaterial, skipInvalidProcessDefinitions, token);
+        }
+
+        private async Task<PreservationImportPreviewDto> RunImportPreviewAsync(
+            Func<CancellationToken, Task<byte[]>> read, string? password, byte[]? keyMaterial,
+            bool skipInvalidProcessDefinitions, CancellationToken token)
+        {
             using var op = OperationScope.Start("Preservation", "ImportPreview", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
@@ -291,16 +353,12 @@ namespace Jube.Service.Repository.Preservation
             {
                 EnsurePermitted("Preservation.ImportPreview");
 
-                if (files.Count <= 0)
-                {
-                    op.Outcome("no-file");
-                    throw new NoFileException(strings[PreservationResources.NoFileSupplied]);
-                }
-
-                var bytes = await ReadBoundedAsync(files[0].Content, token).ConfigureAwait(false);
+                var bytes = await read(token).ConfigureAwait(false);
 
                 var preview = await Comparer()
-                    .PreviewPackageAsync(bytes, password, skipInvalidProcessDefinitions, token).ConfigureAwait(false);
+                    .PreviewPackageAsync(bytes, password, keyMaterial, skipInvalidProcessDefinitions, InspectFilesAsync,
+                        token)
+                    .ConfigureAwait(false);
 
                 op.Rows(preview.Diff.Entries.Count);
 
@@ -313,6 +371,7 @@ namespace Jube.Service.Repository.Preservation
             }
             catch (NoFileException)
             {
+                op.Outcome("no-file");
                 throw;
             }
             catch (PackageTooLargeImportException)
@@ -326,7 +385,13 @@ namespace Jube.Service.Repository.Preservation
                 op.Outcome("too-large");
                 throw;
             }
+            catch (UploadScanRefusedException ex)
+            {
+                op.Outcome("refused-by-scan");
+                throw ScanRefused(ex);
+            }
             catch (Exception ex) when (ex is InvalidDecryptionException or InvalidAdvancedAnalyticsPreservationException
+                                           or InvalidExhaustiveInstanceDatasetUploadPreservationException
                                            or InvalidProcessPreservationException)
             {
                 op.Outcome("invalid-file");
@@ -348,9 +413,13 @@ namespace Jube.Service.Repository.Preservation
         }
 
         [Description("Describes what an export of the caller's own tenant would carry, section by section, with how " +
-                     "many entities and how many bytes each include switch adds, the total size, and the fewest " +
-                     "characters an export password may have. Nothing is exported or changed, and it can be " +
-                     "repeated freely. Exporting and importing take a password or a file and are not tools.")]
+                     "many entities and how many bytes each include switch adds (including the three large switches, " +
+                     "Exhaustive training detail, Exhaustive dataset rows and dataset upload content, which are on " +
+                     "by default and need Exhaustive), the total size, the largest package it will export, a " +
+                     "warning naming any Exhaustive instances that are queued or still training, and the fewest " +
+                     "characters an export password may have. " +
+                     "Nothing is exported or changed, and it can be repeated freely. Exporting and importing take " +
+                     "a password or a file and are not tools.")]
         [ServiceOperation("PreservationSummary", OperationKind.Read, Idempotent = true)]
         public async Task<PreservationSummaryDto> SummaryAsync(CancellationToken token = default)
         {
@@ -393,6 +462,27 @@ namespace Jube.Service.Repository.Preservation
             ImportExportOptionsDto model,
             CancellationToken token = default)
         {
+            return (await RunExportAsync(model, new ExportOptions
+            {
+                Password = model.Password,
+                MaximumBytes = limits.SynchronousExportBytes
+            }, token).ConfigureAwait(false)).Export;
+        }
+
+        internal Task<(PreservationExportDto Export, int ExportId)> ExportStoredAsync(ImportExportOptionsDto model,
+            byte[] keyMaterial, byte[] header, CancellationToken token)
+        {
+            return RunExportAsync(model, new ExportOptions
+            {
+                KeyMaterial = keyMaterial,
+                Header = header,
+                MaximumBytes = limits.MaximumExportBytes
+            }, token);
+        }
+
+        private async Task<(PreservationExportDto Export, int ExportId)> RunExportAsync(ImportExportOptionsDto model,
+            ExportOptions options, CancellationToken token)
+        {
             using var op = OperationScope.Start("Preservation", "Export", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
@@ -407,26 +497,47 @@ namespace Jube.Service.Repository.Preservation
 
                 var library = new Library(dbContext, userName);
 
-                var export = await library.ExportAsync(new ExportOptions
-                {
-                    Password = model.Password,
-                    Exhaustive = model.Exhaustive,
-                    Lists = model.Lists,
-                    Dictionaries = model.Dictionaries,
-                    Visualisations = model.Visualisations,
-                    Roles = model.Roles,
-                    AdvancedAnalytics = model.AdvancedAnalytics
-                }, token).ConfigureAwait(false);
+                options.Exhaustive = model.Exhaustive;
+                options.Lists = model.Lists;
+                options.Dictionaries = model.Dictionaries;
+                options.Visualisations = model.Visualisations;
+                options.Roles = model.Roles;
+                options.AdvancedAnalytics = model.AdvancedAnalytics;
+                options.ExhaustiveTrainingDetail = model.ExhaustiveTrainingDetail;
+                options.DatasetUploadContent = model.DatasetUploadContent;
+                options.ExhaustiveDatasetRows = model.ExhaustiveDatasetRows;
+                options.MaximumDecompressedBytes = limits.MaximumDecompressedBytes;
+
+                var export = await library.ExportAsync(options, token).ConfigureAwait(false);
 
                 op.Rows(1);
 
-                return new PreservationExportDto { Guid = export.Guid, EncryptedBytes = export.EncryptedBytes };
+                return (new PreservationExportDto
+                {
+                    Guid = export.Guid, EncryptedBytes = export.EncryptedBytes,
+                    Warnings = PreservationInFlightWarning.ForExport(strings, library.InFlight)
+                }, export.Id);
             }
             catch (InvalidPasswordException ex)
             {
                 op.Outcome("weak-password");
 
                 throw new WeakPasswordException(strings[PreservationResources.PasswordTooShort], ex);
+            }
+            catch (ExportRefusedException ex)
+            {
+                op.Outcome("export-refused");
+
+                if (auditLog.IsWarnEnabled)
+                {
+                    auditLog.Warn(
+                        $"area=Preservation op=Export actor={userName} tenant={tenantRegistryId} " +
+                        $"outcome=export-refused reason={ex.Reason} option={ex.OptionKey} " +
+                        $"estimatedBytes={ex.EstimatedBytes} limitBytes={ex.LimitBytes}");
+                }
+
+                throw new ExportRefusedPreservationException(PreservationExportRefusalSentence.Describe(strings, ex),
+                    ex.Reason, ex.OptionKey, ex);
             }
             catch (ForbiddenException)
             {
@@ -446,11 +557,81 @@ namespace Jube.Service.Repository.Preservation
             }
         }
 
+        internal bool ActiveUser => permissionValidation.ActiveUser;
+
+        internal int TenantRegistryId => tenantRegistryId;
+
+        internal PreservationService WithUploadScanGate(IUploadScanGate gate)
+        {
+            uploadScanGate = gate;
+
+            return this;
+        }
+
         public PreservationService WithLimits(PreservationLimits value)
         {
             limits = value;
 
             return this;
+        }
+
+        private ImportOptions ImportOptionsFor(string? password, byte[]? keyMaterial,
+            bool skipInvalidProcessDefinitions)
+        {
+            return new ImportOptions
+            {
+                Password = password,
+                KeyMaterial = keyMaterial,
+                SkipInvalidProcessDefinitions = skipInvalidProcessDefinitions,
+                MaximumDecompressedBytes = limits.MaximumDecompressedBytes,
+                MaximumSnapshotBytes = limits.MaximumSnapshotBytes,
+                LegacySalt = limits.LegacyPackageSalt,
+                LegacyFixedInitialisationVectorEnabled = limits.LegacyFixedInitialisationVectorEnabled,
+                InspectFiles = InspectFilesAsync
+            };
+        }
+
+        private async Task InspectFilesAsync(IReadOnlyList<ReadOnlyMemory<byte>> files, CancellationToken token)
+        {
+            foreach (var content in files)
+            {
+                try
+                {
+                    await uploadScanGate.EnsureCleanAsync(
+                        new UploadScanSubject(UploadScanSource.PreservationPackage, tenantRegistryId, userName),
+                        content, token).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not (OperationCanceledException or UploadScanRefusedException))
+                {
+                    log.Error($"Preservation: the upload scan failed user={userName}", ex);
+
+                    throw new UploadScanRefusedException(UploadScanOutcome.Unavailable);
+                }
+            }
+        }
+
+        private PackageScanRefusedPreservationException ScanRefused(UploadScanRefusedException exception)
+        {
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"Preservation: package refused by the upload scan outcome={exception.Outcome} " +
+                         $"user={userName}");
+            }
+
+            return exception.Outcome is UploadScanOutcome.Infected or UploadScanOutcome.Blocked
+                ? new PackageScanRefusedPreservationException(
+                    strings[PreservationResources.PackageRejectedByScanner], "FileRejectedByScanner", exception)
+                : new PackageScanRefusedPreservationException(
+                    strings[PreservationResources.PackageScanUnavailable], "FileScanUnavailable", exception);
+        }
+
+        private async Task AfterImportAsync(CancellationToken token)
+        {
+            await ReconcileProcessDefinitionsAsync(token).ConfigureAwait(false);
+            await PublishImportedAsync(token).ConfigureAwait(false);
+
+            await PreservationSnapshotRetention.RunAsync(dbContext, userName, tenantRegistryId, limits, log,
+                auditLog, serviceChangeBus, token).ConfigureAwait(false);
         }
 
         private async Task<byte[]> ReadBoundedAsync(Stream content, CancellationToken token)
@@ -461,7 +642,7 @@ namespace Jube.Service.Repository.Preservation
 
             while ((read = await content.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
             {
-                if (ms.Length + read > limits.MaximumPackageBytes)
+                if (ms.Length + read > limits.SynchronousImportBytes)
                 {
                     throw new PackageTooLargeException(strings[PreservationResources.PackageTooLarge]);
                 }

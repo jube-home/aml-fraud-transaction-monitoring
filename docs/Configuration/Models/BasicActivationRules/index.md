@@ -55,18 +55,18 @@ The rule is written in the Builder or the Coder, as described in [Rule and Code 
 
 ## Fields
 
-The form is arranged in the groups Identity, Rule, Override, Case Workflow, Process, Response Elevation, TTL Counter (collapsed), Output and Sampling, Activity (collapsed) and Audit (collapsed). Fields that are subject to a switch are presented only where that switch is on.
+The form is arranged in the groups Identity, Rule, Override, Case Workflow, Process, Response Elevation, TTL Counter, Output and Sampling, Activity and Audit. Fields that are subject to a switch are presented only where that switch is on.
 
 | Value | Description | Example |
 |-------|-------------|---------|
-| Name | The name of the Activation Rule, by which it appears in the response payload and by which later Activation Rules refer to it. | Volume1DayUSDForIPOver100 |
+| Name | The name of the Activation Rule, by which it appears in the response payload and by which later Activation Rules refer to it. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Over 100` is saved as `Over_100` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)). | Volume1DayUSDForIPOver100 |
 | Description | An optional free text description of what the Activation Rule is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | Flags a high value in a day |
 | Active | Whether the Activation Rule is taken up by the engine. Active is off for a new Activation Rule and must be switched on. | True |
 | Locked | Whether the Activation Rule is protected from change. | False |
 | Priority | The order of evaluation for Activation Rules for the purpose of Activation Rule Chaining given the availability of Activation Rule Match in the invocation context, and as set out above. | 0 |
 | Enable override | A flag indicating whether this rule may be overridden at all. A rule without it is never suppressed and never forced, whatever overrides exist against the payload. See [Activation Rules Override](../ActivationRulesOverride/index.html). | False |
 | Enable force | Subject to Enable override being set, a flag indicating whether this rule may additionally be forced rather than only suppressed. Forcing treats the rule as matched without evaluating it, so its consequences fire. | False |
-| Override key | Subject to Enable override being set, the single Request XPath whose values may override this rule. Left empty, any override enabled key may override it. A rule that would need to answer to two keys is two rules. | Empty |
+| Override key | Subject to Enable override being set, the single Request XPath whose values may override this rule. Left empty, any override enabled key may override it. A rule that would need to answer to two keys is two rules. Stored as the token of the field, like the Case key and the Response elevation key, so `Account Id` is saved as `Account_Id`, the name the payload holds it by. | Empty |
 | Cases | A flag that indicates if a Case is to be created as a consequence of this Activation Rule matching. | True |
 | Case workflow | Subject to Cases being enabled, the Case Workflow that the new case will be assigned to. | Fraud Management |
 | Case workflow status | Subject to Cases being enabled, the Case Workflow Status, rolling up to the Case Workflow, that the new case will be assigned to. | First Line Defence |
@@ -91,8 +91,8 @@ The form is arranged in the groups Identity, Rule, Override, Case Workflow, Proc
 | Activation sample | A percentage value, between 0 and 1, detailing the sample that should be allowed for Activation. The sample will only be taken in the event that the Rule returns as true. For example, if the Activation Sample is set to 20%, it would imply that only 20% of the matching transactions will be persisted to the database. It is extremely useful where there is a large volume of transactions or events, yet it is not practical for each transaction or event to be reviewed, hence a representative sample of the large universe is adequate. | 20% |
 | Visible | A flag to indicate if the occurrence of the rule match is to be displayed in the Case Management system. In some cases, especially when incrementing TTL Counters, it is not required that the activation be visible. Visible is on for a new Activation Rule. | False |
 | Shadow | A flag that runs the Activation Rule in shadow mode: it is evaluated and every match is recorded, but a match has no effect. See Shadow Mode below. | False |
-| Enable reprocessing | A flag to indicate if this Activation Rule should be subject and visible to a reprocessing job. | False |
-| Archive Key | Whether every match of the Activation Rule is promoted for the purposes of reporting, as described in [Report Table](../../../Navigation/ReportTable/index.html). | False |
+| Enable reprocessing | A flag to indicate if this Activation Rule takes part in a reprocessing job. Only a flagged rule is evaluated again on a replay. A rule without the flag keeps the outcome it recorded for the transaction, and the elevation, count and prevailing rule stored in the archive are recomputed over the flagged and the kept rules together. See [Reprocessing Eligibility](../../Reprocessing/ReprocessingEligibility/index.html). | False |
+| Archive Key | Whether every match of the Activation Rule is promoted for the purposes of reporting, as described in [Archive Key](../../../Navigation/ArchiveKey/index.html). | False |
 | Response payload | Whether a match on the Activation Rule is returned in the response to the transaction, as described in [Response Payload](../../../Navigation/ResponsePayload/index.html). | True |
 | Evaluation counter | The number of transactions or events tested against the Activation Rule. Shown for information in the Activity group. | 1200 |
 | Activation counter | The number of matches of the Activation Rule, with the Activation counter date being that of the most recent. Shown for information in the Activity group. | 14 |
@@ -105,10 +105,7 @@ In reading the Activity group, the Evaluation counter is the number of times the
 
 The evaluation, activation and forced activation counters are owned by the server, which is to say that a save from the form or through the API never changes them.
 
-Two fields formerly in this form are no longer present:
-
-* The Activation Rule Review Status, whereby only the Approved By Review status allowed the rule to be activated, has been deleted alongside its permission. The purpose it served, "Maker Checker", is now accomplished for every child object by approval, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html), in that a rule can be constructed, yet is not taken up by the engine until approved by a second user.
-* The Notification fields have been removed from the Activation Rule, and are configured on a Response Elevation Range instead, as described in [Activation Rule Notifications](../ActivationRuleNotifications/index.html).
+Approval of a rule is by [Maker Checker](../../../Concepts/MakerChecker/index.html), in that a rule can be constructed yet is not taken up by the engine until approved by a second user. Notifications are configured on a Response Elevation Range, as described in [Activation Rule Notifications](../ActivationRuleNotifications/index.html).
 
 ## Validation
 
@@ -208,7 +205,7 @@ It can be seen from the response JSON that an Activation entry has been created,
 
 ## Starting a process
 
-Upon Start a process being on and a Process chosen, a match of the rule starts that BPMN process, as described in the [Designer's Guide](../../../Process/DesignersGuide/index.html). The process is started on a business key that is the Entity Analysis Model Instance Entry Guid of the transaction that matched, and no Case is attached to it, which is deliberate: Cases are a separate concern, and a process that needs a Case is started from the Case instead. Steps that act on a Case are therefore not available to a process started this way.
+Upon Start a process being on and a Process chosen, a match of the rule starts that BPMN process, as described in the [Designer's Guide](../Processes/DesignersGuide/index.html). The process is started on a business key that is the Entity Analysis Model Instance Entry Guid of the transaction that matched, and no Case is attached to it, which is deliberate: Cases are a separate concern, and a process that needs a Case is started from the Case instead. Steps that act on a Case are therefore not available to a process started this way.
 
 The choice of Process lists only the approved BPMN processes of the tenant. Like every other change to an Activation Rule, the switch and the Process are versioned and subject to approval, and take effect only once approved and synchronised to the engine at its next cycle.
 
@@ -219,9 +216,9 @@ A match starts no process where:
 * The transaction is being reprocessed.
 * The application setting `EnableProcess` is not True.
 
-Starts are capped for each process of a tenant by the application settings `ProcessActivationRuleMaxStartsPerMinute` (default 600) and `ProcessActivationRuleMaxConcurrentInstances` (default 1000). A match over a cap is deferred with the reason `CapacityLimit` and retried shortly, so it is delayed rather than lost. See the [Operator's Guide](../../../Process/OperatorsGuide/index.html).
+Starts are capped for each process of a tenant by the application settings `ProcessActivationRuleMaxStartsPerMinute` (default 600) and `ProcessActivationRuleMaxConcurrentInstances` (default 1000). A match over a cap is deferred with the reason `CapacityLimit` and retried shortly, so it is delayed rather than lost. See the [Operator's Guide](../Processes/OperatorsGuide/index.html).
 
-Where `ActivationRuleIdempotency` is on, a match that has already been seen for the transaction does not start a second process. The engine does not wait for the process: the match is queued, written as the process event Activation rule matched and the process started by the process outbox, such that a slow or unavailable process engine never delays the response to the transaction. See the [Operator's Guide](../../../Process/OperatorsGuide/index.html) for the queue, and for where each launch is observed.
+Where `ActivationRuleIdempotency` is on, a match that has already been seen for the transaction does not start a second process. The engine does not wait for the process: the match is queued, written as the process event Activation rule matched and the process started by the process outbox, such that a slow or unavailable process engine never delays the response to the transaction. See the [Operator's Guide](../Processes/OperatorsGuide/index.html) for the queue, and for where each launch is observed.
 
 ## Shadow Mode
 
@@ -233,7 +230,7 @@ A new or retuned Activation Rule can be run against live traffic without consequ
 * The rule does not appear under `Activation` in the response payload, does not count towards the activation count, never becomes the prevailing rule and cannot be chained into by later rules that test `Activation`.
 * No Archive Key is written for it.
 
-A shadow match is shown in the [Case Key Journal](../../CaseManagement/WorkingCaseKeyJournal/index.html) marked as Shadow, beside Forced, on the Rules lens, the activation cards and the What fired drawer. Overrides (suppress or force) are not applied to the recorded matches of a shadow rule.
+A shadow match is shown in the [Case Key Journal](../../CaseManagement/WorkingCaseKeyJournal/index.html) marked as Shadow, beside Forced, on the Rules lens, the activation cards and the What fired tab of the transaction panel. Overrides (suppress or force) are not applied to the recorded matches of a shadow rule.
 
 To promote the rule, Shadow is switched off and the change approved in the usual way, such that the rule is live from the next synchronisation. To delete it, the rule is deactivated.
 
@@ -243,4 +240,4 @@ The archive already holds everything needed to judge a shadow rule. For example,
 
 Reading and writing Activation Rules requires permission 17, Read Write Activation Rule. A user without it receives 403, and an unauthenticated request receives 401. Every mutation also needs the antiforgery token for cookie sessions. Activation Rules are scoped to the tenant of the caller through the parent Model.
 
-Permission 41, which formerly governed the Activation Rule Review Status under the name Allow Approved By Review, is deleted and has no effect, and is named Deleted - no effect (the Activation Rule Review Status is deleted).
+Permission 41 has no effect and is named Deleted - no effect (the Activation Rule Review Status is deleted).

@@ -120,6 +120,25 @@ describe('attachmentsHtml', () => {
     expect(html).toContain('href="/files/4"')
     expect(html).not.toContain('"><x>')
   })
+
+  it('draws an image attachment as a linked image with an escaped name', () => {
+    const html = attachmentsHtml(
+      [{ id: 4, name: '"><script>.png', kind: 'Image' }],
+      (id) => `/files/${id}`,
+    )
+
+    expect(html).toContain('<img class="jooby-attachment-image" src="/files/4"')
+    expect(html).toContain('href="/files/4"')
+    expect(html).not.toContain('<script>')
+    expect(html).not.toContain('jooby-chip')
+  })
+
+  it('keeps a document a chip and an image without an address a chip', () => {
+    expect(attachmentsHtml([{ id: 1, name: 'a.pdf', kind: 'Pdf' }], () => '/f')).toContain(
+      'jooby-chip',
+    )
+    expect(attachmentsHtml([{ id: 1, name: 'a.png', kind: 'Image' }])).not.toContain('<img')
+  })
 })
 
 describe('svgDiagramHtml', () => {

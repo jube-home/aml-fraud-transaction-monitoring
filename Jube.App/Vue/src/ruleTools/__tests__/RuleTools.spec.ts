@@ -48,16 +48,15 @@ afterEach(() => {
 })
 
 describe('RuleTools', () => {
-  it('offers all three tools collapsed when every permission is held', async () => {
+  it('offers all three tools open when every permission is held', async () => {
     await mount({ canBacktest: true, canCheckIntegrity: true, canDependencies: true })
 
     expect(has('rule-tools-backtest')).toBe(true)
     expect(has('rule-tools-dependencies')).toBe(true)
     expect(has('rule-tools-integrity')).toBe(true)
     expect(has('rule-tools-denied')).toBe(false)
-    expect(mounted!.root.querySelectorAll('details[open]')).toHaveLength(0)
-    expect(has('backtest-panel')).toBe(false)
-    expect(has('rule-integrity')).toBe(false)
+    expect(mounted!.root.querySelectorAll('details[open]')).toHaveLength(3)
+    expect(has('rule-integrity')).toBe(true)
   })
 
   it('leaves out the tools the user may not use', async () => {
@@ -75,11 +74,13 @@ describe('RuleTools', () => {
     expect(mounted!.root.querySelectorAll('details')).toHaveLength(0)
   })
 
-  it('mounts a tool only when it is first opened, so closed tools make no request', async () => {
+  it('keeps a tool that is collapsed mounted, so what was entered is not lost', async () => {
     await mount({ canBacktest: false, canCheckIntegrity: true, canDependencies: false })
     const details = mounted!.root.querySelector('details') as HTMLDetailsElement
 
     details.open = true
+    details.dispatchEvent(new Event('toggle'))
+    details.open = false
     details.dispatchEvent(new Event('toggle'))
     await nextTick()
 

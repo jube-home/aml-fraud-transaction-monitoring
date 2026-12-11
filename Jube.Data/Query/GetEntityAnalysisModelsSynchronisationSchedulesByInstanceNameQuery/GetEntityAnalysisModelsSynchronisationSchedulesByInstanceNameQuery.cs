@@ -29,10 +29,19 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
         {
             var now = DateTime.UtcNow;
 
-            var scheduled = await dbContext.EntityAnalysisModelSynchronisationSchedule
+            var scheduledTenants = dbContext.EntityAnalysisModelSynchronisationSchedule
                 .Where(w => w.TenantRegistryId != null)
-                .Select(s => s.TenantRegistryId.Value)
-                .Distinct()
+                .Select(s => s.TenantRegistryId.Value);
+
+            var modelTenants = dbContext.EntityAnalysisModel
+                .Where(w => w.TenantRegistryId != null && (w.Deleted == 0 || w.Deleted == null))
+                .Select(s => s.TenantRegistryId.Value);
+
+            var scheduled = await dbContext.TenantRegistry
+                .Where(w => w.Active == 1 && (w.Deleted == 0 || w.Deleted == null)
+                            && (scheduledTenants.Contains(w.Id) || modelTenants.Contains(w.Id)))
+                .Select(s => s.Id)
+                .OrderBy(o => o)
                 .ToListAsync(token).ConfigureAwait(false);
 
             var pending = await (from s in dbContext.EntityAnalysisModelSynchronisationSchedule
@@ -50,21 +59,24 @@ namespace Jube.Data.Query.GetEntityAnalysisModelsSynchronisationSchedulesByInsta
                     })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return scheduled.Select(tenantRegistryId =>
-            {
-                var rows = pending.Where(w => w.TenantRegistryId == tenantRegistryId).ToList();
-                var wholeTenant = rows.Any(a => a.EntityAnalysisModelId == null);
-
-                return new GetEntityAnalysisModelsSynchronisationSchedulesByInstanceNameQueryDto
+            return
+            [
+                ..scheduled.Select(tenantRegistryId =>
                 {
-                    TenantRegistryId = tenantRegistryId,
-                    SynchronisationPending = rows.Count > 0,
-                    ObservedDate = now,
-                    EntityAnalysisModelIds = rows.Count == 0 || wholeTenant
-                        ? null
-                        : rows.Select(s => s.EntityAnalysisModelId.Value).Distinct().ToArray()
-                };
-            }).ToList();
+                    var rows = pending.Where(w => w.TenantRegistryId == tenantRegistryId).ToList();
+                    var wholeTenant = rows.Any(a => a.EntityAnalysisModelId == null);
+
+                    return new GetEntityAnalysisModelsSynchronisationSchedulesByInstanceNameQueryDto
+                    {
+                        TenantRegistryId = tenantRegistryId,
+                        SynchronisationPending = rows.Count > 0,
+                        ObservedDate = now,
+                        EntityAnalysisModelIds = rows.Count == 0 || wholeTenant
+                            ? null
+                            : [..rows.Select(s => s.EntityAnalysisModelId.Value).Distinct()]
+                    };
+                })
+            ];
         }
     }
 }

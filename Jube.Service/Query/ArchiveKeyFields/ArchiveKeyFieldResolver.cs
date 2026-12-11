@@ -18,8 +18,6 @@ using Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.ArchiveKeyFields.Models;
-using LinqToDB.Async;
-using LinqToDB;
 
 namespace Jube.Service.Query.ArchiveKeyFields
 {
@@ -64,7 +62,7 @@ namespace Jube.Service.Query.ArchiveKeyFields
 
             foreach (var modelId in modelIds.Where(id => id.HasValue))
             {
-                var resolution = await ResolveAsync(modelId!.Value, key, value, token).ConfigureAwait(false);
+                var resolution = await ResolveAsync(modelId!.Value, key, value, token: token).ConfigureAwait(false);
 
                 if (resolution.State != ArchiveKeyResolutionState.NotArchiveKey)
                 {
@@ -84,12 +82,13 @@ namespace Jube.Service.Query.ArchiveKeyFields
             }
 
             return (await FieldsAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                .FirstOrDefault(f => string.Equals(f.Name, key, StringComparison.Ordinal));
+                .FirstOrDefault(f => f.Matches(key));
         }
 
         public async Task<ArchiveKeyResolution> ResolveAsync(int entityAnalysisModelId, string? key, string? value,
-            CancellationToken token = default, ArchiveKeyLookupOperator op = ArchiveKeyLookupOperator.Equal,
-            string? upper = null)
+            ArchiveKeyLookupOperator op = ArchiveKeyLookupOperator.Equal,
+            string? upper = null,
+            CancellationToken token = default)
         {
             var field = await FindAsync(entityAnalysisModelId, key, token).ConfigureAwait(false);
 
@@ -181,13 +180,13 @@ namespace Jube.Service.Query.ArchiveKeyFields
                         return true;
                     }
 
-                    if (text.Equals("false", StringComparison.OrdinalIgnoreCase) || text == "0")
+                    if (!text.Equals("false", StringComparison.OrdinalIgnoreCase) && text != "0")
                     {
-                        value = (short)0;
-                        return true;
+                        return false;
                     }
 
-                    return false;
+                    value = (short)0;
+                    return true;
                 case ArchiveKeyValueColumn.Date:
                     if (!DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
                             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date))
@@ -197,6 +196,7 @@ namespace Jube.Service.Query.ArchiveKeyFields
 
                     value = DateTime.SpecifyKind(date.UtcDateTime, DateTimeKind.Unspecified);
                     return true;
+                case ArchiveKeyValueColumn.String:
                 default:
                     if (text.Length == 0)
                     {

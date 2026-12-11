@@ -140,17 +140,31 @@ describe('CasesFindBox', () => {
     expect(update).toHaveBeenLastCalledWith('AccountId:')
   })
 
-  it('closes the list with Escape', async () => {
+  it('closes the list with Escape and keeps what was typed', async () => {
     await mount()
     const field = await type('c')
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
 
     expect(harness!.byTestId('case-find-options')).not.toBeNull()
 
-    field.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-    )
+    field.dispatchEvent(escape)
     await harness!.settle()
 
     expect(harness!.byTestId('case-find-option-Channel')).toBeNull()
+    expect(escape.defaultPrevented).toBe(true)
+  })
+})
+
+describe('the find a case search card', () => {
+  it('sends a search from the submit button inside the card', async () => {
+    const search = vi.fn()
+
+    api = stubApi([['GET', /\/api\/Completions/, () => ({ status: 200, body: [] })]])
+    harness = await mountWith(CasesFindBox, { workflow: 'w1', modelValue: '', onSearch: search })
+    await harness.settle()
+    ;(harness.byTestId('case-find-submit') as HTMLElement).click()
+
+    expect(harness.byTestId('case-find-form')?.contains(harness.byTestId('case-find'))).toBe(true)
+    expect(search).toHaveBeenCalledTimes(1)
   })
 })

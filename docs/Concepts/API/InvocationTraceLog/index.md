@@ -1,8 +1,8 @@
 ---
 layout: default
 title: HTTP API Invocation Trace Log
-nav_order: 5
-parent: API
+nav_order: 3
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

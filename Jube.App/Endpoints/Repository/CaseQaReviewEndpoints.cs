@@ -18,6 +18,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseQaReview;
 using Jube.Service.Reactivity.Interfaces;
@@ -36,7 +37,10 @@ namespace Jube.App.Endpoints.Repository
 
         public static void MapCaseQaReviewEndpoints(this IEndpointRouteBuilder endpoints)
         {
-            var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("CaseQaReview");
+            var group = endpoints.MapGroup(Base)
+                .RequireAuthorization()
+                .RequirePermission(CaseQaReviewService.RequiredPermissions)
+                .WithTags("CaseQaReview");
 
             group.MapGet("ByCaseId/{caseId:int}", ListAsync)
                 .Produces<CaseQaReviewStateDto>()

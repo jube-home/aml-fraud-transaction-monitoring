@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>जोड़ किसी और ने बदल दिया था। इसे फिर से लोड करें और पुनः प्रयास करें।</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>वह टेनेंट मौजूद नहीं है।</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>एक जोड़ आवश्यक है।</value>
   </data>

@@ -47,10 +47,7 @@ namespace Jube.AskJooby.Health
 
             var signals = input.Exempt ? [] : input.DriftSignals.Distinct().ToList();
 
-            foreach (var signal in signals)
-            {
-                reasons.Add(DriftReason(signal, signals.Count));
-            }
+            reasons.AddRange(signals.Select(signal => DriftReason(signal, signals.Count)));
 
             var flags = (TurnHealthRunFlag)input.RunFlags;
 
@@ -99,7 +96,8 @@ namespace Jube.AskJooby.Health
                     "The turn was ended because it moved away from the request."));
             }
 
-            var effort = Effort(input, t, reasons);
+            var measures = new List<TurnEffortMeasure>();
+            var effort = Effort(input, t, reasons, measures);
 
             level = reasons.Count == 0 ? level : reasons.Max(r => r.Severity);
 
@@ -116,7 +114,8 @@ namespace Jube.AskJooby.Health
             var ordered = reasons.OrderByDescending(r => r.Severity).ThenBy(r => (int)r.Code).ToList();
             var advice = Advise(level, effort, signals, meters, t, input);
 
-            return new TurnHealthReport(level, effort, advice, ordered, meters, Summary(level, effort, advice));
+            return new TurnHealthReport(level, effort, advice, ordered, meters, Summary(level, effort, advice),
+                measures);
         }
 
         public static TurnHealthLevel Peak(TurnHealthLevel left, TurnHealthLevel right)
@@ -179,7 +178,7 @@ namespace Jube.AskJooby.Health
         }
 
         private static TurnEffortGrade Effort(TurnHealthInput input, TurnHealthThresholds t,
-            List<TurnHealthReason> reasons)
+            List<TurnHealthReason> reasons, List<TurnEffortMeasure> measures)
         {
             var wasted = Math.Max(input.RepeatedCalls, input.NoNewResults);
 
@@ -208,12 +207,11 @@ namespace Jube.AskJooby.Health
                     $"{overPlan} more specialists were sent out than the plan has steps for.")
             };
 
+            measures.AddRange(graded.Select(g => g.Measure));
+
             var offending = graded.Where(g => g.Grade != TurnEffortGrade.Proportionate).ToList();
 
-            foreach (var item in offending)
-            {
-                reasons.Add(item.Reason!);
-            }
+            reasons.AddRange(offending.Select(item => item.Reason!));
 
             var worst = offending.Count == 0 ? TurnEffortGrade.Proportionate : offending.Max(o => o.Grade);
 
@@ -222,18 +220,20 @@ namespace Jube.AskJooby.Health
                 : worst;
         }
 
-        private static (TurnEffortGrade Grade, TurnHealthReason? Reason) Grade(TurnHealthReasonCode code, long value,
-            long heavy, TurnHealthThresholds t, string text)
+        private static (TurnEffortGrade Grade, TurnHealthReason? Reason, TurnEffortMeasure Measure) Grade(
+            TurnHealthReasonCode code, long value, long heavy, TurnHealthThresholds t, string text)
         {
             if (heavy <= 0 || value < heavy)
             {
-                return (TurnEffortGrade.Proportionate, null);
+                return (TurnEffortGrade.Proportionate, null,
+                    new TurnEffortMeasure(code, value, Math.Max(0, heavy), TurnEffortGrade.Proportionate));
             }
 
             var extreme = value >= Math.Ceiling(heavy * Math.Max(1.0, t.ExtremeMultiplier));
             var grade = extreme ? TurnEffortGrade.Extreme : TurnEffortGrade.Heavy;
 
-            return (grade, new TurnHealthReason(code, TurnHealthLevel.Watching, value, heavy, text));
+            return (grade, new TurnHealthReason(code, TurnHealthLevel.Watching, value, heavy, text),
+                new TurnEffortMeasure(code, value, heavy, grade));
         }
 
         private static TurnHealthAdvice Advise(TurnHealthLevel level, TurnEffortGrade effort,

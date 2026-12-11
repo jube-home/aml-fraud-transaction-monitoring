@@ -21,6 +21,9 @@ namespace Jube.Service.Process.Library
 
         private static readonly FrozenDictionary<string, string> notes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["case-summary-by-language-model/doneReviewed"] = "A supervisor read the urgent summary.",
+            ["case-summary-by-language-model/doneRecorded"] = "The summary is kept with the process and nothing more is asked of anyone.",
+            ["case-summary-by-language-model/doneNoSummary"] = "The language model could not be asked or its answer was not accepted, so the process ends without a summary.",
             ["approval-review/doneApproved"] = "The change was approved and is now in force.",
             ["approval-review/doneRejected"] = "The change was rejected and stays as it was.",
             ["approval-review/doneWaiting"] = "Nobody reviewed the change in seven days, so the process ends and the change waits for ordinary approval.",
@@ -50,7 +53,12 @@ namespace Jube.Service.Process.Library
             ["periodic-kyc-refresh/received"] = "The process carries on as soon as the customer sends the documents.",
             ["periodic-kyc-refresh/doneUnchanged"] = "The reviewer confirmed that nothing about the customer has changed.",
             ["periodic-kyc-refresh/doneChanged"] = "The customer details were updated.",
-            ["periodic-kyc-refresh/doneRerated"] = "The customer was given a new risk rating.",
+            ["periodic-kyc-refresh/doneRerated"] = "The chosen rating was proposed and waits for a second person.",
+            ["periodic-kyc-refresh/doneKept"] = "The supervisor kept the present rating.",
+            ["periodic-kyc-refresh/doneByHand"] = "The proposal was refused and was dealt with by hand.",
+            ["periodic-kyc-refresh/proposeLowFailed"] = "The proposal was refused, so a person takes it on.",
+            ["periodic-kyc-refresh/proposeMediumFailed"] = "The proposal was refused, so a person takes it on.",
+            ["periodic-kyc-refresh/proposeHighFailed"] = "The proposal was refused, so a person takes it on.",
             ["periodic-kyc-refresh/doneChased"] = "No documents arrived in time and the customer was chased, so the process ends.",
             ["escalate-on-breach/done"] = "The reviewer found the breach resolved, so nothing more is needed.",
             ["escalate-on-breach/escalated"] = "The reviewer escalated the breach.",
@@ -103,7 +111,7 @@ namespace Jube.Service.Process.Library
             ["platform-health-review/doneAcknowledged"] = "The summary was read and acknowledged.",
             ["platform-health-review/doneFalseAlarm"] = "The summary was read and judged a false alarm.",
             ["platform-health-review/doneEscalated"] = "The review was escalated and engineering was told.",
-            ["platform-health-review/doneNotTold"] = "The review was escalated but the email could not be sent.",
+            ["platform-health-review/doneNotTold"] = "The review was escalated but the email could not be sent."
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
         public static string? For(string processId, string elementId)

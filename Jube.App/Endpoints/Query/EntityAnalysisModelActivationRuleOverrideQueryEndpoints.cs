@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Dto.Query.EntityAnalysisModelActivationRuleOverrideQuery;
 using Jube.Service.Exceptions.Query.EntityAnalysisModelActivationRuleOverrideQuery;
 using Jube.Service.Query.EntityAnalysisModelActivationRuleOverrideQuery;
@@ -42,6 +42,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelActivationRuleOverrideQuery");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleOverrideQueryService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleOverrideQueryDto>>()
                 .WithName("EntityAnalysisModelActivationRuleOverrideQueryGet");
         }
@@ -68,8 +69,6 @@ namespace Jube.App.Endpoints.Query
                     user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                service.ApprovalsRequired =
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired"));
 
                 return TypedResults.Ok(await service.GetAsync(entityAnalysisModelGuid ?? Guid.Empty, overrideKey,
                     overrideKeyValue, token));

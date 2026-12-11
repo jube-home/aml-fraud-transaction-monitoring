@@ -132,3 +132,127 @@ describe('DecideNoteDialog', () => {
     expect((harness.byTestId('case-note-add') as HTMLButtonElement).disabled).toBe(false)
   })
 })
+
+describe('DecideNoteDialog files and refusals', () => {
+  const chooseFile = async () => {
+    const input = harness!.byTestId('case-note-files-input') as HTMLInputElement
+
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [new File(['a'], 'one.txt'), new File(['b'], 'two.txt')],
+    })
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await harness!.settle()
+  }
+
+  const write = async (routes: Parameters<typeof stubApi>[0]) => {
+    stub = stubApi(routes)
+    harness = await mountWith(
+      DecideNoteDialog,
+      {
+        open: true,
+        detail: record as unknown as CaseDetail,
+        actions: [{ id: 3, name: 'Contact customer' }],
+        priorities: [{ id: 1, name: 'Normal' }],
+      },
+      ['close'],
+    )
+
+    const action = harness.byTestId('case-note-action') as HTMLSelectElement
+
+    action.value = '3'
+    action.dispatchEvent(new Event('change', { bubbles: true }))
+
+    const priority = harness.byTestId('case-note-priority') as HTMLSelectElement
+
+    priority.value = '1'
+    priority.dispatchEvent(new Event('change', { bubbles: true }))
+
+    const text = harness.byTestId('case-note-text-input') as HTMLTextAreaElement
+
+    text.value = 'Called the customer'
+    text.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness.settle()
+  }
+
+  const press = async (id: string) => {
+    ;(harness!.byTestId(id) as HTMLButtonElement).click()
+    await harness!.settle()
+    await harness!.settle()
+  }
+
+  const posts = (path: string) =>
+    stub!.calls.filter((call) => call.method === 'POST' && call.path === path)
+
+  it('says why Add is disabled and lets a chosen file be removed', async () => {
+    await write([])
+    await chooseFile()
+
+    expect(harness!.root.querySelectorAll('[data-testid="case-note-chosen-file"]')).toHaveLength(2)
+
+    await press('case-note-remove-file')
+
+    expect(harness!.root.querySelectorAll('[data-testid="case-note-chosen-file"]')).toHaveLength(1)
+    expect(harness!.byTestId('case-note-add')!.getAttribute('title')).toBeNull()
+
+    const text = harness!.byTestId('case-note-text-input') as HTMLTextAreaElement
+
+    text.value = ''
+    text.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness!.settle()
+
+    expect(harness!.byTestId('case-note-add')!.getAttribute('title')).toContain('Note')
+  })
+
+  it('stays open on a failed file and retries only that file on the saved note', async () => {
+    let uploads = 0
+
+    await write([
+      ['POST', /^\/api\/CaseNote$/, () => ({ status: 200, body: { id: 21 } })],
+      [
+        'POST',
+        /CaseFile\/Upload/,
+        () =>
+          ++uploads === 2
+            ? {
+                status: 400,
+                body: { errors: [{ propertyName: 'file', errorMessage: 'Type refused' }] },
+              }
+            : { status: 200, body: {} },
+      ],
+    ])
+    await chooseFile()
+    await press('case-note-add')
+
+    expect(harness!.byTestId('case-note-failed-file')!.textContent).toContain('two.txt')
+    expect(harness!.byTestId('case-note-failed-file')!.textContent).toContain('Type refused')
+    expect(harness!.mounted.emitted.close).toBeUndefined()
+
+    await press('case-note-retry')
+
+    expect(posts('/api/CaseNote')).toHaveLength(1)
+    expect(posts('/api/CaseFile/Upload')).toHaveLength(3)
+    expect(posts('/api/CaseFile/Upload')[2]!.body).toMatchObject({
+      caseNoteId: 21,
+      fileName: 'two.txt',
+    })
+    expect(harness!.mounted.emitted.close).toHaveLength(1)
+  })
+
+  it('puts a field refusal under its field and stays open', async () => {
+    await write([
+      [
+        'POST',
+        /^\/api\/CaseNote$/,
+        () => ({
+          status: 400,
+          body: { errors: [{ propertyName: 'Note', errorMessage: 'Too short' }] },
+        }),
+      ],
+    ])
+    await press('case-note-add')
+
+    expect(harness!.byTestId('case-note-text-problem')!.textContent).toContain('Too short')
+    expect(harness!.mounted.emitted.close).toBeUndefined()
+  })
+})

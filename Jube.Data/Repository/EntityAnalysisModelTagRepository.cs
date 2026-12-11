@@ -83,7 +83,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelTag>> GetByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelTag
                 .Where(w =>
@@ -142,40 +142,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelTag> UpdateAsync(EntityAnalysisModelTag model,
-            CancellationToken token = default)
+        public Task<EntityAnalysisModelTag> UpdateAsync(EntityAnalysisModelTag model, CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelTag
-                .FirstOrDefaultAsync(w => w.Id == model.Id
-                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelTagVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelTagId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -197,7 +166,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelTag>> GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, int approvalsRequired = 1,
+            int entityAnalysisModelId,
             CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelTag
@@ -210,7 +179,44 @@ namespace Jube.Data.Repository
             return await new GetApprovedEntityQuery<EntityAnalysisModelTag, EntityAnalysisModelTagVersion>(dbContext,
                     EntityApprovalKind.EntityAnalysisModelTag,
                     nameof(EntityAnalysisModelTagVersion.EntityAnalysisModelTagId), tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelTag> UpdateVersionedAsync(EntityAnalysisModelTag model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelTag
+                .FirstOrDefaultAsync(w => w.Id == model.Id
+                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelTag>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelTagVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelTagId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

@@ -81,7 +81,7 @@ namespace Jube.Data.Query.CaseQuery
                 {
                     SessionCaseSearchCompiledSqlId = modelCompiled.Id,
                     Records = 1,
-                    ResponseTime = sw.Elapsed.Milliseconds
+                    ResponseTime = (int)sw.ElapsedMilliseconds
                 };
 
                 await sessionCaseSearchCompiledSqlExecutionRepository.InsertAsync(modelInsertNotFound, token);
@@ -98,7 +98,7 @@ namespace Jube.Data.Query.CaseQuery
             {
                 SessionCaseSearchCompiledSqlId = modelCompiled.Id,
                 Records = 1,
-                ResponseTime = sw.Elapsed.Milliseconds
+                ResponseTime = (int)sw.ElapsedMilliseconds
             };
 
             await sessionCaseSearchCompiledSqlExecutionRepository.InsertAsync(modelInsertFound, token);

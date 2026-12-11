@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using ActivationWatcher = Jube.Data.Poco.ActivationWatcher;
+using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.RespMessageQueue.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -33,6 +36,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
     [Trait("Category", "Unit")]
     public sealed class ActivationRuleActivationWatcherExtensionsTests
     {
+        private static Task<List<ActivationWatcher>> WatchersAsync(Context context)
+        {
+            return TestRespMessageQueues.TakeAllAsync(
+                context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync, context.QueueOwner());
+        }
+
         private static Context NewContext(double randomDraw = 0.1,
             IReadOnlyDictionary<string, string>? environmentOverrides = null)
         {
@@ -41,7 +50,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 JsonSerializationHelper = new JsonSerializationHelper(),
                 Instance =
                 {
-                    TenantRegistryId = 7
+                    TenantRegistryId = 7,
+                    Guid = Guid.NewGuid()
                 },
                 Flags =
                 {
@@ -53,6 +63,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                     ActivationWatcherSample = 1
                 }
             };
+
+            entityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync =
+                TestRespMessageQueues.Queue<ActivationWatcher>(RespMessageQueueName.ActivationWatcher,
+                    new RespMessageQueueOwner(7, entityAnalysisModel.Instance.Guid));
 
             return new Context
             {
@@ -83,7 +97,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             };
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenTheRuleIsNotFlaggedForTheWatcherAsync()
         {
             var context = NewContext();
@@ -91,10 +105,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenSuppressedAsync()
         {
             var context = NewContext();
@@ -102,10 +116,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, true, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenThisIsAReprocessingRunAsync()
         {
             var context = NewContext();
@@ -114,10 +128,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenTheModelHasActivationWatcherDisabledAsync()
         {
             var context = NewContext();
@@ -126,10 +140,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenTheWatchCountHasReachedTheThresholdAsync()
         {
             var context = NewContext();
@@ -139,10 +153,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNothingWhenTheRandomSampleDrawFailsAsync()
         {
             var context = NewContext(0.99);
@@ -151,10 +165,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task PersistsToTheWatcherQueueWithFieldsCopiedFromTheRuleWhenPersistIsAllowedAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -167,7 +181,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            var watcher = context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single();
+            var watcher = (await WatchersAsync(context)).Single();
             watcher.ActivationRuleSummary.Should().Be("HighValueTransaction");
             watcher.ResponseElevation.Should().Be(50);
             watcher.ResponseElevationContent.Should().Be("Blocked");
@@ -176,7 +190,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             watcher.TenantRegistryId.Should().Be(7);
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNotPersistToTheWatcherQueueWhenPersistIsDisallowedAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -189,10 +203,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task UsesTheResponseElevationKeyValueFromThePayloadWhenPresentAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -205,12 +219,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            var watcher = context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single();
+            var watcher = (await WatchersAsync(context)).Single();
             watcher.Key.Should().Be("AccountId");
             watcher.KeyValue.Should().Be("Test5");
         }
 
-        [Fact]
+        [RespFact]
         public async Task FallsBackToMissingForTheKeyValueWhenThePayloadDoesNotHaveItAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -223,12 +237,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(rule, false, null);
 
-            var watcher = context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single();
+            var watcher = (await WatchersAsync(context)).Single();
             watcher.Key.Should().Be("AccountId");
             watcher.KeyValue.Should().Be("Missing");
         }
 
-        [Fact]
+        [RespFact]
         public async Task PublishesToRespAndIncrementsTheCounterWhenStreamingIsEnabledAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -247,7 +261,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModel.Counters.ActivationWatcherCount.Should().Be(1);
         }
 
-        [Fact]
+        [RespFact]
         public async Task DoesNotPublishToRespOrIncrementTheCounterWhenStreamingIsDisabledAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -265,7 +279,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModel.Counters.ActivationWatcherCount.Should().Be(0);
         }
 
-        [Fact]
+        [RespFact]
         public async Task ARespFailureIsSwallowedInsideTheCacheRepositorySoTheCounterStillIncrementsAsync()
         {
             var context = NewContext(environmentOverrides: new Dictionary<string, string>
@@ -317,7 +331,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             return context;
         }
 
-        [Fact]
+        [RespFact]
         public async Task CarriesTheEntitysPreviousLocationOntoTheNextRecordedActivationAsync()
         {
             var cacheService = TestCacheService.Create(out _);
@@ -328,8 +342,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await firstContext.ActivationRuleActivationWatcherAsync(rule, false, cacheService);
             await secondContext.ActivationRuleActivationWatcherAsync(rule, false, cacheService);
 
-            var first = firstContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single();
-            var second = secondContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single();
+            var first = (await WatchersAsync(firstContext)).Single();
+            var second = (await WatchersAsync(secondContext)).Single();
 
             first.PreviousLatitude.Should().BeNull();
             second.PreviousLatitude.Should().Be(51.5);
@@ -337,7 +351,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             second.PreviousCreatedDate.Should().NotBeNull();
         }
 
-        [Fact]
+        [RespFact]
         public async Task EveryRuleMatchingOneTransactionCarriesTheSamePreviousLocationAsync()
         {
             var cacheService = TestCacheService.Create(out _);
@@ -351,16 +365,16 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await secondContext.ActivationRuleActivationWatcherAsync(firstRule, false, cacheService);
             await secondContext.ActivationRuleActivationWatcherAsync(secondRule, false, cacheService);
 
-            firstContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().HaveCount(2)
+            (await WatchersAsync(firstContext)).Should().HaveCount(2)
                 .And.OnlyContain(w => w.PreviousLatitude == null,
                     "the second rule of the first transaction does not take the first rule as where the entity was before");
 
-            secondContext.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().HaveCount(2)
+            (await WatchersAsync(secondContext)).Should().HaveCount(2)
                 .And.OnlyContain(w => w.PreviousLatitude == 51.5 && w.PreviousLongitude == -0.12,
                     "both rules of the second transaction show the journey from the first");
         }
 
-        [Fact]
+        [RespFact]
         public async Task RemembersTheLocationEvenWhenTheSampleDeclinesToRecordTheActivationAsync()
         {
             var cacheService = TestCacheService.Create(out _);
@@ -371,12 +385,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await unsampled.ActivationRuleActivationWatcherAsync(rule, false, cacheService);
             await sampled.ActivationRuleActivationWatcherAsync(rule, false, cacheService);
 
-            unsampled.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
-            sampled.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single().PreviousLatitude
+            (await WatchersAsync(unsampled)).Should().BeEmpty();
+            (await WatchersAsync(sampled)).Single().PreviousLatitude
                 .Should().Be(51.5);
         }
 
-        [Fact]
+        [RespFact]
         public async Task KeepsEntitiesApartAndIgnoresAnActivationWithNoLocationOrNoKeyValueAsync()
         {
             var cacheService = TestCacheService.Create(out var resp);
@@ -389,7 +403,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await other.ActivationRuleActivationWatcherAsync(rule, false, cacheService);
 
-            other.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Single().PreviousLatitude
+            (await WatchersAsync(other)).Single().PreviousLatitude
                 .Should().BeNull();
 
             var missing = LocatedContext(40.7, -74);
@@ -403,7 +417,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             (await resp.StringGetAsync("ActivationWatcherLastLocation:7:AccountId:ACC-2")).HasValue.Should().BeTrue();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanAlterTheActivationWatcherDispatchAsync()
         {
             var context = LocatedContext(51.50735, -0.12776);
@@ -415,11 +429,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(NewRule(), false, TestCacheService.Create(out _));
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().ContainSingle()
+            (await WatchersAsync(context)).Should().ContainSingle()
                 .Which.Latitude.Should().Be(51.5);
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanVetoTheActivationWatcherDispatchAsync()
         {
             var context = LocatedContext(51.50735, -0.12776);
@@ -431,7 +445,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ActivationRuleActivationWatcherAsync(NewRule(), false, TestCacheService.Create(out _));
 
-            context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Should().BeEmpty();
+            (await WatchersAsync(context)).Should().BeEmpty();
         }
     }
 }

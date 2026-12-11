@@ -103,7 +103,7 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
         private async Task CreateRowAsync(DbContext dbContext, Guid entityAnalysisModelGuid, int modelInvoke = 0,
             double? responseElevationSum = null, double? activationWatcher = null,
             long? minResponseTimeMicroseconds = null, long? maxResponseTimeMicroseconds = null,
-            int? archiveWalPendingCount = null, DateTime? createdDate = null, string? instance = null)
+            DateTime? createdDate = null, string? instance = null)
         {
             var id = await dbContext.InsertWithInt32IdentityAsync(
                 new Data.Poco.EntityAnalysisModelProcessingCounter
@@ -114,7 +114,6 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
                     ActivationWatcher = activationWatcher,
                     MinResponseTimeMicroseconds = minResponseTimeMicroseconds,
                     MaxResponseTimeMicroseconds = maxResponseTimeMicroseconds,
-                    ArchiveWalPendingCount = archiveWalPendingCount,
                     CreatedDate = createdDate ?? DateTime.UtcNow,
                     Instance = instance ?? $"{DatabaseFixture.Prefix}Instance"
                 }).ConfigureAwait(false);
@@ -291,7 +290,7 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
             await CreateRowAsync(dbContext, otherGuid, 2);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: searchToken.ToLower());
+            var result = await service.ListAsync(search: searchToken.ToLowerInvariant());
 
             var mine = result.Rows
                 .Where(r => r.EntityAnalysisModelGuid == matchingGuid || r.EntityAnalysisModelGuid == otherGuid)
@@ -396,13 +395,13 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
         }
 
         [Fact]
-        public async Task ListProjectsMinAndMaxResponseTimeMicrosecondsAndArchiveWalPendingCountAsync()
+        public async Task ListProjectsMinAndMaxResponseTimeMicrosecondsAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (_, modelGuid) = await CreateModelAsync(dbContext, fx.Seed.LandlordUser);
 
             await CreateRowAsync(dbContext, modelGuid, minResponseTimeMicroseconds: 1200,
-                maxResponseTimeMicroseconds: 9800, archiveWalPendingCount: 42);
+                maxResponseTimeMicroseconds: 9800);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
             var result = await service.ListAsync();
@@ -410,7 +409,6 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
             var mine = result.Rows.Single(r => r.EntityAnalysisModelGuid == modelGuid);
             mine.MinResponseTimeMicroseconds.Should().Be(1200);
             mine.MaxResponseTimeMicroseconds.Should().Be(9800);
-            mine.ArchiveWalPendingCount.Should().Be(42);
         }
 
         [Fact]
@@ -498,7 +496,7 @@ namespace Jube.Test.Service.EntityAnalysisModelProcessingCounter
             result.Statistics.Columns.Keys.Should().BeEquivalentTo(
                 "modelInvoke", "gatewayMatch", "responseElevation", "responseElevationSum",
                 "activationWatcher", "responseElevationLimit", "modelTotalResponseTime",
-                "minResponseTimeMicroseconds", "maxResponseTimeMicroseconds", "archiveWalPendingCount");
+                "minResponseTimeMicroseconds", "maxResponseTimeMicroseconds");
         }
     }
 }

@@ -78,6 +78,10 @@ export interface CaseSuppression {
   createdDate: string | null
   decidedUser: string | null
   decidedDate: string | null
+  canApprove: boolean
+  decideBlockId: number
+  applyBlockId: number
+  applyBlockPermissionId: number | null
 }
 
 export interface CandidateKey {

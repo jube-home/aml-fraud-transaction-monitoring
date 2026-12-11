@@ -128,6 +128,26 @@ describe('ValueGrid repeated clicks', () => {
   })
 })
 
+describe('ValueGrid row buttons', () => {
+  it('offers the decision alone on a value the user can decide', async () => {
+    harness = await mount(true)
+
+    expect(harness.byTestId('value-approve-5')).not.toBeNull()
+    expect(harness.byTestId('value-reject-5')).not.toBeNull()
+    expect(harness.byTestId('value-edit-5')).toBeNull()
+    expect(harness.byTestId('value-delete-5')).toBeNull()
+  })
+
+  it('offers Edit and Delete alone on a value with nothing to decide', async () => {
+    harness = await mount(false)
+
+    expect(harness.byTestId('value-edit-5')).not.toBeNull()
+    expect(harness.byTestId('value-delete-5')).not.toBeNull()
+    expect(harness.byTestId('value-approve-5')).toBeNull()
+    expect(harness.byTestId('value-reject-5')).toBeNull()
+  })
+})
+
 describe('ValueGrid CSV upload', () => {
   it('offers no CSV upload when the config names none', async () => {
     harness = await mount(false)
@@ -152,5 +172,33 @@ describe('ValueGrid CSV upload', () => {
     expect(harness.byTestId('value-csv-template')?.getAttribute('href')).toBe(
       '/templates/EntityAnalysisModelListValueTemplate.csv',
     )
+  })
+})
+
+describe('ValueGrid create button', () => {
+  it('is the one primary action, last in the toolbar above the grid', async () => {
+    harness = await mount(false)
+
+    const toolbar = harness.byTestId('value-toolbar')!
+    const buttons = [...toolbar.querySelectorAll('button')]
+
+    expect(buttons.at(-1)?.dataset.testid).toBe('value-add')
+    expect(toolbar.querySelectorAll('.btn-primary')).toHaveLength(1)
+    expect(toolbar.nextElementSibling?.getAttribute('data-testid')).toBe('grid-stub')
+  })
+
+  it('is disabled with its reason while a row is open', async () => {
+    harness = await mount(false)
+    const add = harness.byTestId('value-add') as HTMLButtonElement
+
+    expect(add.disabled).toBe(false)
+    expect(add.parentElement?.getAttribute('title')).toBeNull()
+
+    press('value-add')
+    await harness.settle()
+
+    expect(add.disabled).toBe(true)
+    expect(add.parentElement?.getAttribute('title')).toBeTruthy()
+    expect(harness.byTestId('value-save-0')).not.toBeNull()
   })
 })

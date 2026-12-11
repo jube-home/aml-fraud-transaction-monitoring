@@ -12,7 +12,10 @@
  */
 
 using FluentValidation;
+using Jube.Data.Query;
+using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModel;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
@@ -33,7 +36,7 @@ namespace Jube.Validations.EntityAnalysisModel
         {
             return format == 2
                 ? !string.IsNullOrWhiteSpace(path) && IsValidXPath(path)
-                : Jube.Data.Helpers.BoundedJsonPath.IsValid(path);
+                : Data.Helpers.BoundedJsonPath.IsValid(path);
         }
 
         private static bool IsValidXPath(string? path)
@@ -50,9 +53,71 @@ namespace Jube.Validations.EntityAnalysisModel
         }
 
         public EntityAnalysisModelDtoValidator(EntityAnalysisModelRepository repository, IStringLocalizer localiser,
-            EntityAnalysisModelRequestXpathRepository? requestXPathRepository = null)
+            EntityAnalysisModelRequestXpathRepository? requestXPathRepository = null,
+            GetPendingEntityApprovalEntityIdsQuery? pendingQuery = null, ApprovalRequirements? approvalDefaults = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelDto>());
+
+            RuleForEach(p => p.ApprovalRequirements)
+                .Must(m => Enum.IsDefined(typeof(EntityApprovalKind), m.EntityApprovalKindId))
+                .WithMessage((_, m) => string.Format(
+                    localiser[EntityAnalysisModelResources.ApprovalRequirementKindInvalid], m.EntityApprovalKindId))
+                .WithErrorCode("ApprovalRequirementKindInvalid")
+                .Must(m => m.RequiredApprovals is >= ApprovalRequirements.Minimum and <= ApprovalRequirements.Maximum)
+                .WithMessage(_ => string.Format(localiser[EntityAnalysisModelResources.ApprovalRequirementRange],
+                    ApprovalRequirements.Minimum, ApprovalRequirements.Maximum))
+                .WithErrorCode("ApprovalRequirementRange");
+
+            RuleFor(p => p.ApprovalRequirements)
+                .Must(m => m!.Select(s => s.EntityApprovalKindId).Distinct().Count() == m!.Count)
+                .WithMessage(_ => localiser[EntityAnalysisModelResources.ApprovalRequirementDuplicate])
+                .WithErrorCode("ApprovalRequirementDuplicate")
+                .When(p => p.ApprovalRequirements != null);
+
+            RuleFor(p => p.ApprovalRequirements)
+                .CustomAsync(async (requested, context, cancellation) =>
+                {
+                    var dto = context.InstanceToValidate;
+                    var current = await repository.GetByIdAsync(dto.Id, cancellation);
+
+                    if (current == null)
+                    {
+                        return;
+                    }
+
+                    var defaults = approvalDefaults ?? ApprovalRequirements.Defaults;
+                    var before = defaults.WithModel(current.ApprovalRequirements);
+
+                    var after = defaults.WithModel(ApprovalRequirements.Format(requested!
+                        .Where(w => Enum.IsDefined(typeof(EntityApprovalKind), w.EntityApprovalKindId))
+                        .GroupBy(g => (EntityApprovalKind)g.EntityApprovalKindId)
+                        .ToDictionary(k => k.Key, v => v.Last().RequiredApprovals)));
+
+                    foreach (var kind in Enum.GetValues<EntityApprovalKind>())
+                    {
+                        if (after.For(kind) >= before.For(kind))
+                        {
+                            continue;
+                        }
+
+                        var pending = await pendingQuery!.ExecuteAsync(kind, dto.Id, cancellation);
+
+                        if (pending.Count == 0)
+                        {
+                            continue;
+                        }
+
+                        context.AddFailure(new FluentValidation.Results.ValidationFailure(
+                            nameof(EntityAnalysisModelDto.ApprovalRequirements),
+                            string.Format(
+                                localiser[EntityAnalysisModelResources.ApprovalRequirementLoweredWhilePending],
+                                kind, pending.Count))
+                        {
+                            ErrorCode = "ApprovalRequirementLoweredWhilePending"
+                        });
+                    }
+                })
+                .When(p => pendingQuery != null && p.Id > 0 && p.ApprovalRequirements != null);
 
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
@@ -136,7 +201,7 @@ namespace Jube.Validations.EntityAnalysisModel
                     }
 
                     var offenders = (await requestXPathRepository.GetByEntityAnalysisModelIdOrderByIdAsync(dto.Id,
-                            cancellation))
+                            token: cancellation))
                         .Where(w => w.Active == 1 && !IsValidFor(newFormat, w.XPath))
                         .Select(w => w.Name)
                         .ToList();
@@ -164,26 +229,26 @@ namespace Jube.Validations.EntityAnalysisModel
                 .When(p => requestXPathRepository != null && p.Id > 0 && p.EntryPayloadLocationTypeId is 0 or 1 or 2);
 
             RuleFor(p => p.EntryXPath)
-                .Must(x => IsValidXPath(x))
+                .Must(IsValidXPath)
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.XPathInvalid])
                 .WithErrorCode("EntryXPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId == 2 && !string.IsNullOrEmpty(p.EntryXPath));
 
             RuleFor(p => p.ReferenceDateXPath)
-                .Must(x => IsValidXPath(x))
+                .Must(IsValidXPath)
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.XPathInvalid])
                 .WithErrorCode("ReferenceDateXPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId == 2 && p.ReferenceDatePayloadLocationTypeId != 3 &&
                            !string.IsNullOrEmpty(p.ReferenceDateXPath));
 
             RuleFor(p => p.EntryXPath)
-                .Must(x => Jube.Data.Helpers.BoundedJsonPath.IsValid(x))
+                .Must(x => Data.Helpers.BoundedJsonPath.IsValid(x))
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
                 .WithErrorCode("EntryJsonPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId != 2 && !string.IsNullOrEmpty(p.EntryXPath));
 
             RuleFor(p => p.ReferenceDateXPath)
-                .Must(x => Jube.Data.Helpers.BoundedJsonPath.IsValid(x))
+                .Must(x => Data.Helpers.BoundedJsonPath.IsValid(x))
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
                 .WithErrorCode("ReferenceDateJsonPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId != 2 && p.ReferenceDatePayloadLocationTypeId != 3 &&

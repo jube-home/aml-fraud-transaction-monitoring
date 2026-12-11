@@ -71,8 +71,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             var repository = new EntityAnalysisModelOverrideRepository(context.Services.DbContext);
 
             var records = await repository
-                .GetApprovedByEntityAnalysisModelIdAsync(key, context.ApprovalsRequired,
-                    context.Services.CancellationToken).ConfigureAwait(false);
+                .GetApprovedByEntityAnalysisModelIdAsync(key, context.Services.CancellationToken).ConfigureAwait(false);
 
             foreach (var record in records)
             {
@@ -111,7 +110,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             var records = await repository
                 .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(entityAnalysisModelGuid,
-                    context.ApprovalsRequired, context.Services.CancellationToken).ConfigureAwait(false);
+                    context.Services.CancellationToken).ConfigureAwait(false);
 
             foreach (var record in records)
             {

@@ -23,6 +23,7 @@ const { start, generation, remember } = useStoryPath()
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminReplay-page">
     <h1 class="sr-only">{{ t('replay.title') }}</h1>
+    <p class="text-sm text-base-content/70" data-testid="replay-lede">{{ t('replay.lede') }}</p>
 
     <ReplayStory :key="generation" :path="start" @path="remember" />
   </section>

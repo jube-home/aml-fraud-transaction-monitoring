@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -45,6 +46,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseAnalytics");
 
             group.MapPost("Summary", GetAsync)
+                .RequirePermission(CaseAnalyticsService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseAnalyticsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -54,6 +56,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseAnalyticsGet");
 
             group.MapPost("Chart/{kind}", ChartAsync)
+                .RequirePermission(CaseAnalyticsService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces<string>(contentType: "text/plain")
@@ -83,10 +86,9 @@ namespace Jube.App.Endpoints.Query
                 {
                     var report = await service.GetAsync(request.Request, token);
 
-                    return Results.Content(
+                    return ChartResponse.Svg(httpContext,
                         CaseAnalyticsChartRenderer.Render(kind, report, request.Dark,
-                            stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))),
-                        "image/svg+xml");
+                            stringLocalizerFactory.Create(typeof(CaseAnalyticsChartResources))));
                 }, token);
         }
 

@@ -80,10 +80,15 @@ namespace Jube.Test.Retention
                 values[key] = value;
             }
 
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = new TestLog(false);
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider(), null, registry);
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(values);
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
+            {
+                Services =
+                {
+                    Log = new TestLog(false),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider(), null, registry),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(values)
+                }
+            };
 
             var starter = new InfrastructureHealthMetricsPurgeStarter(context);
             var purge = typeof(InfrastructureHealthMetricsPurgeStarter)
@@ -92,7 +97,7 @@ namespace Jube.Test.Retention
             return (Task)purge.Invoke(starter, [CancellationToken.None])!;
         }
 
-        private static Task ExecAsync(DbContext dbContext, string sql, params DataParameter[] parameters)
+        private static Task<int> ExecAsync(DbContext dbContext, string sql, params DataParameter[] parameters)
         {
             return dbContext.ExecuteAsync(sql, parameters);
         }
@@ -173,7 +178,7 @@ namespace Jube.Test.Retention
             await RunPurgeAsync([]);
 
             (await dbContext.QueryToListAsync<long>("SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g", new DataParameter("g", counter)))
-                .Should().Equal([recentId]);
+                .Should().Equal(recentId);
             (await CountAsync(dbContext, "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchEntry\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i", new DataParameter("i", recentId)))
                 .Should().Be(2);
             (await CountAsync(dbContext, "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchResponseTime\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i", new DataParameter("i", recentId)))
@@ -326,17 +331,6 @@ namespace Jube.Test.Retention
                 await ExecAsync(db, "DELETE FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker));
             });
 
-            async Task<int> RunAsync(DateTime created, int? parent)
-            {
-                var id = (await dbContext.QueryToListAsync<int>(
-                    "INSERT INTO \"AskJoobyRun\" (\"CreatedUser\", \"CreatedDate\", \"ParentAskJoobyRunId\") VALUES (@m, @c, @p) RETURNING \"Id\"",
-                    new DataParameter("m", marker), new DataParameter("c", created), new DataParameter("p", parent))).Single();
-
-                await ExecAsync(dbContext, "INSERT INTO \"AskJoobyToolCall\" (\"AskJoobyRunId\", \"CreatedDate\") VALUES (@i, @c)", new DataParameter("i", id), new DataParameter("c", created));
-
-                return id;
-            }
-
             var plain = await RunAsync(old, null);
             var parent = await RunAsync(old, null);
             var liveChild = await RunAsync(future, parent);
@@ -349,6 +343,17 @@ namespace Jube.Test.Retention
                     "the old run with no children goes with its tool call, the old parent of a live child run stays so no foreign key is violated, and recent runs stay");
             (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i", new DataParameter("i", plain))).Should().Be(0);
             (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i", new DataParameter("i", parent))).Should().Be(1);
+
+            async Task<int> RunAsync(DateTime created, int? parent)
+            {
+                var id = (await dbContext.QueryToListAsync<int>(
+                    "INSERT INTO \"AskJoobyRun\" (\"CreatedUser\", \"CreatedDate\", \"ParentAskJoobyRunId\") VALUES (@m, @c, @p) RETURNING \"Id\"",
+                    new DataParameter("m", marker), new DataParameter("c", created), new DataParameter("p", parent))).Single();
+
+                await ExecAsync(dbContext, "INSERT INTO \"AskJoobyToolCall\" (\"AskJoobyRunId\", \"CreatedDate\") VALUES (@i, @c)", new DataParameter("i", id), new DataParameter("c", created));
+
+                return id;
+            }
         }
 
         [Fact]
@@ -363,6 +368,15 @@ namespace Jube.Test.Retention
                 await ExecAsync(db, "DELETE FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m", new DataParameter("m", marker));
             });
 
+            var oldJob = await JobAsync(old);
+            var recentJob = await JobAsync(future);
+
+            await RunPurgeAsync(new Dictionary<string, string> { ["CaseKeyJournalJobRetentionDays"] = TenYears });
+
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", oldJob))).Should().Be(0);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", recentJob))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m", new DataParameter("m", marker))).Should().Be(2);
+
             async Task<long> JobAsync(DateTime finished)
             {
                 var id = (await dbContext.QueryToListAsync<long>(
@@ -373,15 +387,6 @@ namespace Jube.Test.Retention
 
                 return id;
             }
-
-            var oldJob = await JobAsync(old);
-            var recentJob = await JobAsync(future);
-
-            await RunPurgeAsync(new Dictionary<string, string> { ["CaseKeyJournalJobRetentionDays"] = TenYears });
-
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", oldJob))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", recentJob))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m", new DataParameter("m", marker))).Should().Be(2);
         }
 
         [Fact]
@@ -410,9 +415,9 @@ namespace Jube.Test.Retention
             await RunPurgeAsync(new Dictionary<string, string> { ["ProcessRecordRetentionDays"] = TenYears });
 
             (await dbContext.QueryToListAsync<string>("SELECT \"RecipientUser\" FROM \"ProcessTaskEmail\" WHERE \"RecipientUser\" LIKE @m", new DataParameter("m", marker + "%")))
-                .Should().Equal([marker + "future"]);
+                .Should().Equal(marker + "future");
             (await dbContext.QueryToListAsync<string>("SELECT \"CompletedUser\" FROM \"ProcessTaskCompletion\" WHERE \"CompletedUser\" LIKE @m ORDER BY 1", new DataParameter("m", marker + "%")))
-                .Should().Equal([marker + "future", marker + "open"]);
+                .Should().Equal(marker + "future", marker + "open");
         }
 
         [Fact]
@@ -420,7 +425,7 @@ namespace Jube.Test.Retention
         {
             await using var dbContext = fx.GetDbContext();
             var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
-            var upTo = 1_900_000_000;
+            const int upTo = 1_900_000_000;
 
             cleanups.Add(async db =>
             {
@@ -456,7 +461,7 @@ namespace Jube.Test.Retention
             await RunPurgeAsync(new Dictionary<string, string> { ["OperationalLogRetentionDays"] = TenYears });
 
             (await dbContext.QueryToListAsync<string>("SELECT \"ScreenedName\" FROM \"SanctionRescreenHit\" WHERE \"ScreenedName\" LIKE @m", new DataParameter("m", marker + "%")))
-                .Should().Equal([marker + "future"]);
+                .Should().Equal(marker + "future");
             (await dbContext.QueryToListAsync<int>("SELECT \"UpToImportId\" FROM \"SanctionRescreenRun\" WHERE \"UpToImportId\" BETWEEN @a AND @b ORDER BY 1", new DataParameter("a", upTo), new DataParameter("b", upTo + 10)))
                 .Should().Equal([upTo + 2], "the run holding the highest watermark is never purged, whatever its age, since the next pass starts from it");
             (await dbContext.QueryToListAsync<string>("SELECT \"ScoreName\" || ' ' || to_char(\"ObservedDate\", 'YYYY') FROM \"ModelDriftObservation\" WHERE \"ScoreName\" LIKE @m ORDER BY 1", new DataParameter("m", marker + "%")))
@@ -502,7 +507,7 @@ namespace Jube.Test.Retention
             foreach (var (table, column) in expected)
             {
                 var found = await CountAsync(dbContext,
-                    "SELECT count(*) FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = ('public.\"' || @t || '\"')::regclass AND a.attname = @c AND i.indisvalid",
+                    "SELECT count(*) FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = ('\"' || @t || '\"')::regclass AND a.attname = @c AND i.indisvalid",
                     new DataParameter("t", table), new DataParameter("c", column));
 
                 if (found == 0)
@@ -514,7 +519,7 @@ namespace Jube.Test.Retention
             missing.Should().BeEmpty("each of these columns must lead a valid index");
 
             var unindexed = await dbContext.QueryToListAsync<string>(
-                "SELECT c.conrelid::regclass::text || '.' || a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace AND array_length(c.conkey, 1) = 1 AND (c.conrelid::regclass::text IN ('\"GraphEdge\"', '\"ProcessInstance\"', '\"ArchiveKeyVersion\"', '\"ArchiveTagVersion\"', '\"ArchiveVersion\"', '\"CaseFile\"', '\"AskJoobyTurnCommand\"') OR c.conrelid::regclass::text LIKE '\"ExhaustiveSearch%' OR c.confrelid::regclass::text = '\"Import\"') AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indisvalid AND i.indpred IS NULL AND i.indkey[0] = c.conkey[1])");
+                "SELECT c.conrelid::regclass::text || '.' || a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace AND array_length(c.conkey, 1) = 1 AND (c.conrelid::regclass::text IN ('\"GraphEdge\"', '\"ProcessInstance\"', '\"ArchiveKeyVersion\"', '\"ArchiveTagVersion\"', '\"ArchiveVersion\"', '\"CaseFile\"', '\"AskJoobyTurnCommand\"') OR c.conrelid::regclass::text LIKE '\"ExhaustiveSearch%' OR c.confrelid::regclass::text = '\"Import\"') AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indisvalid AND i.indpred IS NULL AND i.indkey[0] = c.conkey[1])");
 
             unindexed.Should().BeEmpty("every foreign key the migration set out to index, including every ImportId and ExhaustiveSearch column, must lead a valid, non partial index");
         }
@@ -543,7 +548,7 @@ namespace Jube.Test.Retention
             await ExecAsync(dbContext, "INSERT INTO \"ActivationWatcher\" (\"Key\", \"KeyValue\", \"ActivationRuleSummary\", \"ResponseElevationContent\", \"BackColor\", \"ForeColor\", \"CreatedDate\") VALUES (@m, 'v', 's', 'c', 'b', 'f', @o)",
                 new DataParameter("m", marker), new DataParameter("o", old));
 
-            foreach (var (user, created, resolved) in new (string, DateTime, bool)[]
+            foreach (var (user, created, resolved) in new[]
                      {
                          ("resolved-old", old, true), ("open-old", old, false), ("resolved-future", future, true)
                      })

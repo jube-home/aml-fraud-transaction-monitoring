@@ -64,6 +64,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
                     Context.TraceLog(
                         $"for grouping key {DistinctSearchKey.SearchKey} has parsed {documents.Count} from the database. Elapsed {sw.ElapsedMilliseconds}.");
 
+                    var oldestFetched = Context.Effects.IsReplay ? OldestReferenceDate(documents) : null;
+
                     documents.Add(CachePayloadDocument);
 
                     Context.TraceLog(
@@ -103,6 +105,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
                                     $"abstraction rule id {evaluateAbstractionRule.Id} logic hash {evaluateAbstractionRule.LogicHash} run now and added to logic cache - {matched} matched. Elapsed {sw.ElapsedMilliseconds}.");
                             }
 
+                            if (Context.Effects.IsReplay)
+                            {
+                                var limit = EntityAnalysisModel.Cache.CacheTtlLimit < DistinctSearchKey.SearchKeyFetchLimit
+                                    ? EntityAnalysisModel.Cache.CacheTtlLimit
+                                    : DistinctSearchKey.SearchKeyFetchLimit;
+
+                                EntityAnalysisModelInstanceEntryPayload.AbstractionCoverage?.Assess(
+                                    evaluateAbstractionRule.Id, DistinctSearchKey.SearchKey, SortedSetKeys.Count,
+                                    limit, oldestFetched, fromDate);
+                            }
+
                             abstractionRuleMatches[evaluateAbstractionRule.Id] = finalMatches;
 
                             Context.TraceLog(
@@ -137,6 +150,23 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
             {
                 return Task.FromException(exception);
             }
+        }
+
+        private DateTime? OldestReferenceDate(List<DictionaryNoBoxing<string>> documents)
+        {
+            DateTime? oldest = null;
+
+            foreach (var document in documents)
+            {
+                var date = document[EntityAnalysisModel.References.ReferenceDateName].AsDateTime();
+
+                if (!oldest.HasValue || date < oldest.Value)
+                {
+                    oldest = date;
+                }
+            }
+
+            return oldest;
         }
 
         private DateTime GetFromDate(EntityAnalysisModelAbstractionRule evaluateAbstractionRule)

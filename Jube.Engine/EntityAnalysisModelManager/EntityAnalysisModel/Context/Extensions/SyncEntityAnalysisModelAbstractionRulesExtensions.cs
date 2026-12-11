@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -54,8 +55,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository
-                        .GetApprovedByEntityAnalysisModelIdOrderByIdDescAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdOrderByIdDescAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
                     var shadowEntityModelAbstractionRule = new List<EntityAnalysisModelAbstractionRule>();
@@ -86,12 +86,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             var modelAbstractionRule = new EntityAnalysisModelAbstractionRule
                             {
-                                Id = record.Id
+                                Id = record.Id,
+                                Guid = record.Guid
                             };
 
                             if (record.Name != null)
                             {
-                                modelAbstractionRule.Name = record.Name.Replace(" ", "_");
+                                modelAbstractionRule.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -650,7 +651,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     Path.Combine(context.Paths.BinaryPath ?? throw new InvalidOperationException(),
                                         "log4net.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
-                                    Path.Combine(context.Paths.BinaryPath, "Svirfd.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.Svirfd.dll")
                                 ], Compile.Language.Vb);
 

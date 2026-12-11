@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,6 +45,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseChecklist");
 
             group.MapGet("{caseId:int}", GetAsync)
+                .RequirePermission(CaseChecklistService.RequiredPermissions)
                 .Produces<CaseChecklistDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -51,6 +53,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseChecklistGet");
 
             group.MapGet("{caseId:int}/History", HistoryAsync)
+                .RequirePermission(CaseChecklistService.RequiredPermissions)
                 .Produces<List<CaseChecklistHistoryEntryDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -58,6 +61,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseChecklistHistory");
 
             group.MapPost("{caseId:int}/Check/{itemId:long}", CheckAsync)
+                .RequirePermission(CaseChecklistService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseChecklistDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -68,6 +72,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseChecklistCheck");
 
             group.MapPost("{caseId:int}/Uncheck/{itemId:long}", UncheckAsync)
+                .RequirePermission(CaseChecklistService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseChecklistDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -77,6 +82,8 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseChecklistUncheck");
 
             group.MapPost("{caseId:int}/Override", OverrideAsync)
+                .RequirePermission(CaseChecklistService.RequiredPermissions)
+                .RequirePermission(CaseChecklistService.OverridePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseChecklistOverrideDto>()

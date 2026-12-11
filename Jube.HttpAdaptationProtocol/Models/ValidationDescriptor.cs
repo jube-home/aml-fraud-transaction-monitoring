@@ -18,18 +18,29 @@
 
 namespace Jube.HttpAdaptationProtocol.Models
 {
+    using MessagePack;
     using System;
 
+    [MessagePackObject]
     public sealed record ValidationDescriptor
     {
+        [Key(0)]
         public DateTime? Date { get; init; }
+        [Key(1)]
         public int? Sample { get; init; }
+        [Key(2)]
         public double? Auc { get; init; }
+        [Key(3)]
         public double? Gini { get; init; }
+        [Key(4)]
         public double? Ks { get; init; }
+        [Key(5)]
         public double? Brier { get; init; }
+        [Key(6)]
         public double? PopulationStabilityIndex { get; init; }
+        [Key(7)]
         public DateTime? NextReviewDate { get; init; }
+        [Key(8)]
         public bool? Stale { get; init; }
     }
 }

@@ -11,10 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Dto.Query.EntityAnalysisModelIntegrity;
+using Jube.Service.Query.EntityAnalysisModelIntegrity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -32,10 +34,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelIntegrity");
 
             group.MapGet("Models", ModelsAsync)
+                .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
                 .Produces<List<IntegrityModelDto>>()
                 .WithName("EntityAnalysisModelIntegrityModels");
 
             group.MapGet("{entityAnalysisModelId:int}", CheckAsync)
+                .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
                 .Produces<ModelIntegrityReportDto>()
                 .WithName("EntityAnalysisModelIntegrityCheck");
         }

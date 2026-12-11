@@ -60,7 +60,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<(SanctionEntry Entry, SanctionEntryUpsertOutcome Outcome)> UpsertAsync(SanctionEntry model,
-            CancellationToken token = default, int? importId = null)
+            int? importId = null,
+            CancellationToken token = default)
         {
             var existing =
                 await dbContext.SanctionEntry.FirstOrDefaultAsync(w =>

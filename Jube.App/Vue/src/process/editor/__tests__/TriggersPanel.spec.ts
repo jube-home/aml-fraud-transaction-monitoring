@@ -61,6 +61,7 @@ async function mount(
   listed: object[] = triggers,
 ): Promise<void> {
   const routes = [
+    ['GET', /^\/api\/CaseWorkflow$/, () => ({ status: 200, body: [{ id: 7, name: 'Alerts' }] })],
     ['GET', /^\/api\/ProcessTrigger\/ByDefinitionKey\//, () => ({ status: 200, body: listed })],
     [
       'GET',
@@ -70,6 +71,7 @@ async function mount(
         body: [
           { kind: 1, name: 'Case created', variables: ['caseId', 'status'] },
           { kind: 4, name: 'Case note added', variables: ['caseId', 'noteId'] },
+          { kind: 17, name: 'Activation rule matched', variables: ['payload'] },
         ],
       }),
     ],
@@ -151,6 +153,14 @@ describe('TriggersPanel', () => {
     expect(harness!.root.textContent).toContain('The process receives: caseId, status.')
 
     await set('editor-trigger-event', '1')
+    expect((harness!.byTestId('editor-trigger-add') as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      [...harness!.byTestId('editor-trigger-event')!.querySelectorAll('option')].map(
+        (option) => option.value,
+      ),
+    ).toEqual(['1', '4'])
+
+    await set('editor-trigger-workflow', '7')
     await harness!.byTestId('editor-trigger-add')!.click()
     await harness!.settle()
 
@@ -161,13 +171,13 @@ describe('TriggersPanel', () => {
     expect(post.body).toEqual({
       definitionKey: 'review-alert',
       eventKindId: 1,
-      scopeId: null,
+      scopeId: 7,
       modeId: 1,
       messageName: null,
     })
   })
 
-  it('adds a message hook with a name offered from the existing hooks and an optional case workflow', async () => {
+  it('adds a message hook with a name offered from the existing hooks and its case workflow', async () => {
     await mount({ saved: true, canAdd: true })
 
     await set('editor-trigger-event', '4')
@@ -181,7 +191,7 @@ describe('TriggersPanel', () => {
     expect((harness!.byTestId('editor-trigger-add') as HTMLButtonElement).disabled).toBe(true)
 
     await set('editor-trigger-message', 'info-in')
-    await set('editor-trigger-scope', '7')
+    await set('editor-trigger-workflow', '7')
     await harness!.byTestId('editor-trigger-add')!.click()
     await harness!.settle()
 
@@ -194,5 +204,29 @@ describe('TriggersPanel', () => {
       modeId: 2,
       messageName: 'info-in',
     })
+  })
+})
+
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+
+  return event.defaultPrevented
+}
+
+describe('TriggersPanel unsaved trigger', () => {
+  it('counts a half built trigger as unsaved until it is added', async () => {
+    await mount({ saved: true, canAdd: true })
+
+    expect(unloadBlocked()).toBe(false)
+
+    await set('editor-trigger-workflow', '7')
+
+    expect(unloadBlocked()).toBe(true)
+
+    harness!.byTestId('editor-trigger-add')!.click()
+    await harness!.settle()
+
+    expect(unloadBlocked()).toBe(false)
   })
 })

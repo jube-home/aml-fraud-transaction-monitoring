@@ -13,6 +13,7 @@
 
 import { useApi, useApiStream } from '../api/useApi'
 import { readStreamItems } from './stream'
+import type { ConversationRow } from './conversationSearchApi'
 import type { StartupStats } from './offlineWelcome'
 import type {
   ConversationPage,
@@ -42,6 +43,7 @@ export const joobyApi = {
   create: () => useApi<ConversationSummary>(base, { method: 'POST' }),
   remove: (id: number) => useApi(`${base}/${id}`, { method: 'DELETE' }),
   messages: (id: number) => useApi<TranscriptEntry[]>(`${base}/${id}/Messages`),
+  summary: (id: number) => useApi<ConversationRow>(`${base}/${id}/Summary`),
   startupStats: () => useApi<StartupStats>(`${base}/StartupStats`),
   stop: (id: number) => useApi<StopResult>(`${base}/${id}/Stop`, { method: 'POST' }),
   guidance: (id: number, guidance: string) =>
@@ -60,13 +62,15 @@ export const joobyApi = {
       method: 'POST',
       body: { approve },
     }),
-  upload: (conversationId: number, file: File) => {
-    const formData = new FormData()
-
-    formData.append('files', file)
-
-    return useApi<UploadedFile>(`${base}/${conversationId}/Files`, { method: 'POST', formData })
-  },
+  upload: async (conversationId: number, file: File) =>
+    useApi<UploadedFile>(`${base}/${conversationId}/Files`, {
+      method: 'POST',
+      body: {
+        fileName: file.name,
+        contentType: file.type,
+        content: new Uint8Array(await file.arrayBuffer()),
+      },
+    }),
   removeFile: (fileId: number) => useApi(`${base}/Files/${fileId}`, { method: 'DELETE' }),
   fileText: (fileId: number) => useApi<string>(`${base}/Files/${fileId}`),
   fileUrl: (fileId: number) => `${base}/Files/${fileId}`,

@@ -18,9 +18,11 @@ import { directionFor } from '../i18n'
 import { useFormat } from '../composables/useFormat'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
+import { areaListShapes } from '../formModel/areaListShapes'
 import { areaName } from '../formModel/areaName'
 import { optionLabel } from '../formModel/recordFacts'
 import type { FormModel, RecordValues } from '../formModel/types'
+import type { RecordAwaiting } from '../integrity/model'
 import type { StoryStep } from '../story/path'
 import DataGrid from './DataGrid.vue'
 import RecordSummary from './RecordSummary.vue'
@@ -30,9 +32,9 @@ const props = defineProps<{
   model: FormModel
   rows: RecordValues[]
   canOpen: boolean
+  awaiting?: Map<number, RecordAwaiting>
   filterText?: string
   expandable?: boolean
-  autoHeight?: boolean
   stateKey?: string
 }>()
 
@@ -56,9 +58,62 @@ const filterField = computed(
 )
 
 const direction = computed(() => directionFor(locale.value))
+const shape = computed(() => areaListShapes(props.model.area))
 
-const columns = computed<GridColumn[]>(() => [
-  ...props.model.listColumns
+function awaitingLabels(row: RecordValues): string[] {
+  const found = props.awaiting?.get(row[props.model.keys.id] as number)
+
+  if (!found) return []
+
+  return [
+    ...(found.own
+      ? [found.deletion ? t('approval.state.deletionAwaiting') : t('approval.state.awaiting')]
+      : []),
+    ...(found.values > 0 ? [t('hierarchy.valuesAwaiting', { count: found.values })] : []),
+  ]
+}
+
+function awaitingCell(row: RecordValues): Element {
+  const cell = document.createElement('span')
+
+  cell.className = 'flex flex-wrap gap-1'
+
+  for (const label of awaitingLabels(row)) {
+    const pill = document.createElement(props.canOpen ? 'button' : 'span')
+
+    pill.className = props.canOpen
+      ? 'badge badge-sm badge-warning cursor-pointer'
+      : 'badge badge-sm badge-warning'
+    pill.textContent = label
+    pill.dataset.testid = 'row-awaiting'
+
+    if (pill instanceof HTMLButtonElement) {
+      pill.type = 'button'
+      pill.title = t('crud.open')
+      pill.addEventListener('click', () => emit('open', row[props.model.keys.id] as number))
+    }
+
+    cell.append(pill)
+  }
+
+  return cell
+}
+
+const awaitingColumn = computed<GridColumn[]>(() =>
+  props.awaiting === undefined
+    ? []
+    : [
+        {
+          field: 'awaitingApproval',
+          title: t('models.col.approval'),
+          width: 230,
+          draw: (row) => awaitingCell(row as RecordValues),
+        },
+      ],
+)
+
+const dataColumns = computed<GridColumn[]>(() =>
+  props.model.listColumns
     .filter((column) => !column.hidden)
     .map((column): GridColumn => {
       const field = props.model.fields.find((candidate) => candidate.name === column.field)
@@ -69,6 +124,7 @@ const columns = computed<GridColumn[]>(() => [
         field: column.field,
         title: column.title,
         minWidth: 140,
+        draw: shape.value?.draw[column.field] as GridColumn['draw'],
         mono: type === 'integer' || type === 'number' || type === 'datetime' || type === 'guid',
         align: type === 'integer' || type === 'number' ? 'end' : undefined,
         type:
@@ -91,6 +147,12 @@ const columns = computed<GridColumn[]>(() => [
             : undefined,
       }
     }),
+)
+
+const columns = computed<GridColumn[]>(() => [
+  ...dataColumns.value.slice(0, 1),
+  ...awaitingColumn.value,
+  ...dataColumns.value.slice(1),
   ...(props.canOpen
     ? [
         {
@@ -124,9 +186,10 @@ function onAction(event: GridActionEvent): void {
     :label="t('crud.list', { area: areaName(model.area) })"
     :expandable="expandable"
     :state-key="stateKey"
-    :auto-height="autoHeight"
     :expand-labels="expandLabels"
     :row-key="model.keys.id"
+    :group-by="shape?.groupBy"
+    :group-empty-text="shape ? t(shape.emptyGroupKey) : undefined"
     @action="onAction"
     @expand="(event) => emit('expand', event)"
     @visible-rows="(count) => emit('visible', count)"

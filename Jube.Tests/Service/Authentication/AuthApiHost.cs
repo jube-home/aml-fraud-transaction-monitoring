@@ -68,7 +68,8 @@ public sealed class AuthApiHost : IAsyncDisposable
         {
             ["ConnectionString"] = ConnectionString,
             ["JWTKey"] = "an-adequately-long-unit-test-signing-key-0123456789",
-            ["PasswordHashingKey"] = AuthenticationTestBase.HashKey
+            ["PasswordHashingKey"] = AuthenticationTestBase.HashKey,
+            ["LoginIpRateLimitAttempts"] = "1000000"
         };
 
         foreach (var (key, value) in env)

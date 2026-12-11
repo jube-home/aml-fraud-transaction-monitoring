@@ -27,5 +27,16 @@ namespace Jube.AskJooby.Tools.Rag.Interfaces
         {
             return SearchAsync(query, topK, minScore, candidates, token);
         }
+
+        Task<IReadOnlyList<RagChunk>> SearchAsync(string query, int topK, double minScore, int candidates,
+            IRunRecorder? recorder, string? runId, string? routingDomain, CancellationToken token = default)
+        {
+            return SearchAsync(query, topK, minScore, candidates, recorder, runId, token);
+        }
+
+        Task<string?> CorpusNoticeAsync(CancellationToken token = default)
+        {
+            return Task.FromResult<string?>(null);
+        }
     }
 }

@@ -42,3 +42,11 @@ export function prepareInitialRules(
     return { group: undefined, dropped: [], failed: true }
   }
 }
+
+export function storedJson(stored: string | BuilderGroup | null | undefined): string {
+  if (stored === undefined || stored === null || stored === '') {
+    return JSON.stringify(emptyGroup, null, 2)
+  }
+
+  return typeof stored === 'string' ? stored : JSON.stringify(stored, null, 2)
+}

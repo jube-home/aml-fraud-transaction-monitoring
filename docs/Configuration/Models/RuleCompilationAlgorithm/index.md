@@ -83,6 +83,7 @@ rule** - they only ever exist after translation. The full mapping, verified agai
 | `Abstraction.FieldName`            | `Abstraction("FieldName")`                                                                                                                    |
 | `AbstractionCalculation.FieldName` | `Calculation("FieldName")`                                                                                                                    |
 | `Activation.FieldName`             | `Activation.Contains("FieldName")`                                                                                                            |
+| `ThresholdBreach.FieldName`        | `ThresholdBreach.Contains("FieldName")`                                                                                                       |
 | `TTLCounter.FieldName`             | `TTLCounter("FieldName")`                                                                                                                     |
 | `List.FieldName`                   | `List("FieldName")`                                                                                                                           |
 | `Dictionary.FieldName`             | `KVP("FieldName")`                                                                                                                            |
@@ -108,7 +109,7 @@ There are some default tokens which are embedded into the parser already, suppor
 internal names produced by the translation above. The following tokens are hard coded (verified against
 `Jube.Parser.Parser`'s constructor), to which the name of every method of `Jube.Dictionary.Extensions.Extensions` is added, as described under Extensions below:
 
-{"Return","Matched","If","Then","End If","False","True","Payload","Abstraction","Activation","ExhaustiveAdaptation",
+{"Return","Matched","If","Then","End If","False","True","Payload","Abstraction","Activation","ThresholdBreach","ExhaustiveAdaptation",
 "HttpAdaptation","Value","?","Else","ElseIf","AdvancedAnalyticsAdaptation","Graph","Svirfd","Select","Case","End Select",
 "Contains","StartsWith","EndsWith","Sanctions","KVP","List","TTLCounter","String","Double","Integer","DateTime","AsString",
 "AsInt","AsDouble","AsDateTime","AsBool","Data","Calculation","Not","AND","OR","GetValueOrThrow"}

@@ -92,6 +92,8 @@ export function topicMessage(topic: string): Message {
 
   if (known) return { key: `processDiagram.topics.${known}` }
 
+  if (topic === 'jube.tool.LlmPrompt') return { key: 'processDiagram.topics.llmPrompt' }
+
   if (topic.startsWith('jube.agent.') && topic.length > 'jube.agent.'.length) {
     return {
       key: 'processDiagram.topics.agent',
@@ -424,7 +426,7 @@ export function inputFromXmlElement(element: Element): ElementInput {
   const timerNode =
     definition === undefined
       ? undefined
-      : childElements(definition).find((child) => /^time/.test(child.localName))
+      : childElements(definition).find((child) => child.localName.startsWith('time'))
   const documentation =
     childElements(element).find((child) => child.localName === 'documentation')?.textContent ?? null
   const type = `bpmn:${element.localName.charAt(0).toUpperCase()}${element.localName.slice(1)}`

@@ -35,11 +35,14 @@ using System.Xml;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
 using Jube.Engine.Exhaustive.Extensions;
 using Jube.Engine.Sanctions;
+using Jube.Engine.Sanctions.Models;
+using Jube.RespMessageQueue.Models;
 using Jube.Service.Exceptions.Invoke;
+using Jube.Service.Invoke.Interfaces;
+using Jube.Service.Invoke.Models;
 using Jube.Service.Query.Parser;
 using Jube.Service.Repository.ExhaustiveInstanceDataset;
 using Jube.Validations.Invoke;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -51,6 +54,8 @@ namespace Jube.Service.Invoke
 {
     public sealed class InvokeService
     {
+        private const string RetryAfterHeader = "Retry-After";
+        private const string RetryAfterSeconds = "1";
         internal const int ExhaustivePermissionSpecificationId = 16;
         internal const int AdvancedAnalyticsRecallPermissionSpecificationId = 46;
         private readonly Func<DbContext>? dbContextFactory;
@@ -59,11 +64,14 @@ namespace Jube.Service.Invoke
         private readonly IStringLocalizer localiser;
         private readonly ILog log;
         private readonly string? userName;
+        private readonly IInvokeUserStateSource? userStates;
 
         public InvokeService(Engine.Engine? engine,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, string? userName,
-            IStringLocalizer localiser, Func<DbContext>? dbContextFactory = null)
+            IStringLocalizer localiser, Func<DbContext>? dbContextFactory = null,
+            IInvokeUserStateSource? userStates = null)
         {
+            this.userStates = userStates;
             this.localiser = localiser;
             this.engine = engine;
             this.log = log;
@@ -158,6 +166,30 @@ namespace Jube.Service.Invoke
             }
         }
 
+        private async Task<T> AuthorisedAsync<T>(Func<InvokeUserState, T> fromState,
+            Func<Func<DbContext>, Task<T>> fromDatabase)
+        {
+            if (userStates == null || string.IsNullOrWhiteSpace(userName))
+            {
+                return await fromDatabase(dbContextFactory!).ConfigureAwait(false);
+            }
+
+            InvokeUserState state;
+
+            try
+            {
+                state = await userStates.GetAsync(userName).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                log.Warn($"The state of user {userName} is not held and could not be read; refusing: {ex.Message}");
+
+                state = InvokeUserState.Refused;
+            }
+
+            return fromState(state);
+        }
+
         private async Task<bool> CallerBelongsToTenantOfCallbackAsync(int tenantRegistryId,
             CancellationToken token)
         {
@@ -166,11 +198,37 @@ namespace Jube.Service.Invoke
                 return false;
             }
 
-            await using var dbContext = dbContextFactory();
+            return await AuthorisedAsync(state => state.TenantRegistryIds.Contains(tenantRegistryId),
+                    factory => ReadMembershipAsync(factory, tenantRegistryId, token))
+                .ConfigureAwait(false);
+        }
+
+        private async Task<bool> ReadMembershipAsync(Func<DbContext> factory, int tenantRegistryId,
+            CancellationToken token)
+        {
+            await using var dbContext = factory();
 
             return await dbContext.UserInTenant.AnyAsync(
                     w => w.User == userName && w.TenantRegistryId == tenantRegistryId, token)
                 .ConfigureAwait(false);
+        }
+
+        private async Task<int?> CallerTenantRegistryIdAsync(CancellationToken token)
+        {
+            if (dbContextFactory == null || string.IsNullOrWhiteSpace(userName))
+            {
+                return null;
+            }
+
+            return await AuthorisedAsync(state => state.FirstTenantRegistryId, async factory =>
+            {
+                await using var dbContext = factory();
+
+                return await dbContext.UserInTenant.Where(w => w.User == userName)
+                    .Select(s => (int?)s.TenantRegistryId)
+                    .FirstOrDefaultAsync(token)
+                    .ConfigureAwait(false);
+            }).ConfigureAwait(false);
         }
 
         private async Task<bool> CallerMayRecallAsync(
@@ -187,18 +245,26 @@ namespace Jube.Service.Invoke
                 return false;
             }
 
-            if (!await CallerBelongsToTenantOfCallbackAsync(model.Instance.TenantRegistryId, CancellationToken.None)
-                    .ConfigureAwait(false))
-            {
-                return false;
-            }
+            var tenantRegistryId = model.Instance.TenantRegistryId;
 
-            await using var dbContext = dbContextFactory();
+            return await AuthorisedAsync(
+                state => state.TenantRegistryIds.Contains(tenantRegistryId)
+                         && state.Permissions.Contains(permissionSpecificationId),
+                async factory =>
+                {
+                    if (!await ReadMembershipAsync(factory, tenantRegistryId, CancellationToken.None)
+                            .ConfigureAwait(false))
+                    {
+                        return false;
+                    }
 
-            var permissions = await new PermissionValidation()
-                .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
+                    await using var dbContext = factory();
 
-            return permissions.Permissions.Contains(permissionSpecificationId);
+                    var permissions = await new PermissionValidation()
+                        .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
+
+                    return permissions.Permissions.Contains(permissionSpecificationId);
+                }).ConfigureAwait(false);
         }
 
         private async Task<(ExhaustiveSearchInstance? Exhaustive, InvokeResult? Failure)>
@@ -339,7 +405,8 @@ namespace Jube.Service.Invoke
                     return InvokeResult.Empty(429);
                 }
 
-                var validationResult = new SanctionSearchRequestDtoValidator(localiser).Validate(request);
+                var validationResult = await new SanctionSearchRequestDtoValidator(localiser).ValidateAsync(request, token)
+                    .ConfigureAwait(false);
 
                 if (!validationResult.IsValid)
                 {
@@ -354,6 +421,7 @@ namespace Jube.Service.Invoke
 
                 var maxDistanceRatio = ParseOptionalDouble(request.MaxDistanceRatio);
                 var maxCoverageRatio = ParseOptionalDouble(request.MaxCoverageRatio);
+                var matchOptions = SanctionMatchOptionsOf(request);
 
                 Interlocked.Increment(ref engine.Context.Counters.HttpCounterSanction);
 
@@ -370,10 +438,11 @@ namespace Jube.Service.Invoke
                 if (log.IsInfoEnabled)
                 {
                     log.Info(
-                        $"Sanction Fetch: Reached Sanction Get controller with distance of {distance}, max distance ratio of {effectiveMaxDistanceRatio}, max coverage ratio of {effectiveMaxCoverageRatio} and string of {multiPartString}.");
+                        $"Sanction Fetch: Reached Sanction Get controller with distance of {distance}, max distance ratio of {effectiveMaxDistanceRatio}, max coverage ratio of {effectiveMaxCoverageRatio}, match options {matchOptions} and string of {multiPartString}.");
                 }
 
-                var sanctionEntryReturns = new LevenshteinDistance(effectiveMaxDistanceRatio, effectiveMaxCoverageRatio)
+                var sanctionEntryReturns = new LevenshteinDistance(effectiveMaxDistanceRatio, effectiveMaxCoverageRatio,
+                        matchOptions)
                     .CheckMultipartString(multiPartString, distance, engine.Context.Sanctions.SanctionsEntries,
                         engine.Context.Sanctions.SanctionsStopTokens);
 
@@ -418,7 +487,7 @@ namespace Jube.Service.Invoke
                             Confidence = SanctionAggregationCalculator.CalculateConfidence(sourceMatches)
                         };
                     })
-                    .OrderBy(sourceAggregation => sourceAggregation.SourceName)
+                    .OrderBy(sourceAggregation => sourceAggregation.SourceName, StringComparer.CurrentCulture)
                     .ToList();
 
                 var total = new SanctionAggregationDto
@@ -460,6 +529,18 @@ namespace Jube.Service.Invoke
             }
         }
 
+        internal static SanctionMatchOptions SanctionMatchOptionsOf(SanctionSearchRequestDto request)
+        {
+            var defaults = new SanctionMatchOptions();
+
+            return new SanctionMatchOptions(
+                string.IsNullOrWhiteSpace(request.MatchAlgorithmId)
+                    ? defaults.AlgorithmId
+                    : byte.Parse(request.MatchAlgorithmId, CultureInfo.InvariantCulture),
+                ParseOptionalDouble(request.MinimumSimilarity) ?? defaults.MinimumSimilarity,
+                bool.TryParse(request.Transliterate, out var transliterate) ? transliterate : defaults.Transliterate);
+        }
+
         private int SanctionSetting(string key, int fallback)
         {
             return int.TryParse(dynamicEnvironment.AppSettings(key), NumberStyles.Integer,
@@ -475,14 +556,22 @@ namespace Jube.Service.Invoke
                 return false;
             }
 
-            await using var dbContext = dbContextFactory();
+            var allowed = await AuthorisedAsync(
+                state => state.ActiveUser && state.Permissions.Contains(SanctionPermissionSpecificationId),
+                async factory =>
+            {
+                await using var dbContext = factory();
 
-            var permissions = await new PermissionValidation()
-                .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
+                var permissions = await new PermissionValidation()
+                    .GetPermissionsAsync(dbContext, userName, log).ConfigureAwait(false);
+
+                return permissions.ActiveUser &&
+                       permissions.Permissions.Contains(SanctionPermissionSpecificationId);
+            }).ConfigureAwait(false);
 
             token.ThrowIfCancellationRequested();
 
-            return permissions.ActiveUser && permissions.Permissions.Contains(SanctionPermissionSpecificationId);
+            return allowed;
         }
 
         private static double? ParseOptionalDouble(string? value)
@@ -490,7 +579,7 @@ namespace Jube.Service.Invoke
             return string.IsNullOrWhiteSpace(value) ? null : double.Parse(value, CultureInfo.InvariantCulture);
         }
 
-        public InvokeResult Tag(ArchiveTagDto? model)
+        public async Task<InvokeResult> TagAsync(ArchiveTagDto? model, CancellationToken token = default)
         {
             try
             {
@@ -522,10 +611,23 @@ namespace Jube.Service.Invoke
                 {
                     Tag = model.Tag,
                     EntityAnalysisModelInstanceEntryGuid = model.EntityAnalysisModelInstanceEntryGuid,
-                    UserName = userName
+                    UserName = userName,
+                    EnqueuedDate = DateTime.UtcNow
                 };
 
-                engine.Context.ConcurrentQueues.PendingTagging.Enqueue(tag);
+                if (model.Tag != null && model.EntityAnalysisModelInstanceEntryGuid != Guid.Empty)
+                {
+                    var tenantRegistryId = await CallerTenantRegistryIdAsync(token).ConfigureAwait(false);
+
+                    if (tenantRegistryId == null)
+                    {
+                        return InvokeResult.Forbidden();
+                    }
+
+                    await engine.Context.ConcurrentQueues.PendingTagging
+                        .EnqueueAsync(new RespMessageQueueOwner(tenantRegistryId.Value, null), tag, token)
+                        .ConfigureAwait(false);
+                }
 
                 if (log.IsInfoEnabled)
                 {
@@ -542,10 +644,7 @@ namespace Jube.Service.Invoke
                     "Tagging: An error has been created while tagging guid " +
                     $"{model?.EntityAnalysisModelInstanceEntryGuid} as {ex}.");
 
-                if (engine?.Context != null)
-                {
-                    engine.Context.Counters.HttpCounterAllError += 1;
-                }
+                engine?.Context?.Counters.HttpCounterAllError += 1;
 
                 return InvokeResult.Empty(500);
             }
@@ -553,20 +652,17 @@ namespace Jube.Service.Invoke
 
         private InvokeResult ErrorFor(string? guidRouteValue, int statusCode, string message)
         {
-            if (Guid.TryParse(guidRouteValue, out var guid)
-                && engine?.Context?.Tasks?.EntityAnalysisModelManager?.Context?.EntityAnalysisModels
-                    ?.ActiveEntityAnalysisModels is { } models)
+            if (!Guid.TryParse(guidRouteValue, out var guid)
+                || engine?.Context?.Tasks?.EntityAnalysisModelManager?.Context?.EntityAnalysisModels
+                    ?.ActiveEntityAnalysisModels is not { } models)
             {
-                var model = models.Values.FirstOrDefault(m => m.Instance.Guid == guid
-                                                              && m.Snapshot.Users.Contains(userName));
-
-                if (model != null)
-                {
-                    return ModelError(model, statusCode, message);
-                }
+                return InvokeResult.Json(statusCode, message);
             }
 
-            return InvokeResult.Json(statusCode, message);
+            var model = models.Values.FirstOrDefault(m => m.Instance.Guid == guid
+                                                          && m.Snapshot.Users.Contains(userName));
+
+            return model != null ? ModelError(model, statusCode, message) : InvokeResult.Json(statusCode, message);
         }
 
         private static InvokeResult ModelError(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model, int statusCode, string message)
@@ -577,8 +673,28 @@ namespace Jube.Service.Invoke
                 : InvokeResult.Json(statusCode, message);
         }
 
+        private static InvokeResult DuplicateOf(
+            Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel model,
+            DuplicateInvocationException duplicate)
+        {
+            if (duplicate.HasResponse)
+            {
+                var contentType = duplicate.ResponseContentType ?? ResponseTranscoder.JsonContentType;
+
+                return InvokeResult.Content(IdempotentReplayMarker.Mark(duplicate.ResponseBody!, contentType),
+                    contentType);
+            }
+
+            var result = ModelError(model, 409, duplicate.InProgress
+                ? "Duplicate request, the original is still being processed."
+                : "Duplicate request, the original has already been processed.");
+
+            return duplicate.InProgress ? result.WithHeader(RetryAfterHeader, RetryAfterSeconds) : result;
+        }
+
         public async Task<InvokeResult> InvokeModelAsync(string? guidRouteValue, string? asyncRouteValue,
-            Func<int, Task<MemoryStream>> readBodyAsync, bool hasContentLength)
+            Func<int, Task<MemoryStream>> readBodyAsync, bool hasContentLength,
+            IReadOnlyList<string?>? idempotencyKeyValues = null)
         {
             try
             {
@@ -589,7 +705,12 @@ namespace Jube.Service.Invoke
 
                 if (engine?.Context is not { Ready: true })
                 {
-                    return InvokeResult.Empty(503);
+                    return InvokeResult.Empty(503).WithHeader(RetryAfterHeader, RetryAfterSeconds);
+                }
+
+                if (!IdempotencyKeyHeader.TryParse(idempotencyKeyValues, out var idempotencyKey))
+                {
+                    return ErrorFor(guidRouteValue, 400, "The Idempotency-Key header is not valid.");
                 }
 
                 Interlocked.Increment(ref engine.Context.Counters.HttpCounterModel);
@@ -630,7 +751,7 @@ namespace Jube.Service.Invoke
                         .ActiveEntityAnalysisModels
                         .Where(modelKvp => guid == modelKvp.Value.Instance.Guid).ToList();
 
-                    if (!foundModels.Any())
+                    if (foundModels.Count == 0)
                     {
                         return InvokeResult.Empty(404);
                     }
@@ -663,21 +784,41 @@ namespace Jube.Service.Invoke
                                     value,
                                     ms,
                                     maxRequestBytes,
-                                    async).ConfigureAwait(false);
+                                    async,
+                                    idempotencyKey).ConfigureAwait(false);
 
                                 var (bytes, contentType) = ResponseFinaliser.Resolve(context);
 
-                                if (bytes == null || bytes.Length == 0)
+                                if (bytes != null && bytes.Length != 0)
                                 {
-                                    log.Error(
-                                        $"HTTP Handler Entity: The engine processed the request for model id {value.Instance.Id} but produced no response as it hit an error (see the engine log). Returning 500.");
-
-                                    Interlocked.Increment(ref engine.Context.Counters.HttpCounterAllError);
-
-                                    return InvokeResult.Empty(500);
+                                    return InvokeResult.Content(bytes, contentType);
                                 }
 
-                                return InvokeResult.Content(bytes, contentType);
+                                log.Error(
+                                    $"HTTP Handler Entity: The engine processed the request for model id {value.Instance.Id} but produced no response as it hit an error (see the engine log). Returning 500.");
+
+                                Interlocked.Increment(ref engine.Context.Counters.HttpCounterAllError);
+
+                                return InvokeResult.Empty(500);
+                            }
+                            catch (DuplicateInvocationException ex)
+                            {
+                                Interlocked.Increment(ref engine.Context.Counters.HttpCounterModelDuplicate);
+
+                                return DuplicateOf(value, ex);
+                            }
+                            catch (InvokeIdempotencyUnavailableException)
+                            {
+                                Interlocked.Increment(ref engine.Context.Counters.HttpCounterAllError);
+
+                                return ModelError(value, 503,
+                                        "The request could not be checked for duplication, try again.")
+                                    .WithHeader(RetryAfterHeader, RetryAfterSeconds);
+                            }
+                            catch (IdempotencyKeyMismatchException)
+                            {
+                                return ModelError(value, 422,
+                                    "The Idempotency-Key has already been used with a different request body.");
                             }
                             catch (ExceededBytesException)
                             {
@@ -685,7 +826,8 @@ namespace Jube.Service.Invoke
                             }
                             catch (ExceededQueueLengthException)
                             {
-                                return ModelError(value, 429, "Too many asynchronous requests in the queue.");
+                                return ModelError(value, 429, "Too many asynchronous requests in the queue.")
+                                    .WithHeader(RetryAfterHeader, RetryAfterSeconds);
                             }
                             catch (ReferenceDateInFutureException)
                             {
@@ -757,10 +899,7 @@ namespace Jube.Service.Invoke
                 log.Error(
                     $"HTTP Handler Entity: Error as {ex}.  Returning 500.");
 
-                if (engine != null)
-                {
-                    engine.Context.Counters.HttpCounterAllError += 1;
-                }
+                engine?.Context.Counters.HttpCounterAllError += 1;
 
                 return InvokeResult.Empty(500);
             }
@@ -922,17 +1061,15 @@ namespace Jube.Service.Invoke
             {
                 log.Error($"Exhaustive Recall:  An error has been raised as {ex}.  Returning 500.");
 
-                if (engine?.Context != null)
-                {
-                    engine.Context.Counters.HttpCounterAllError += 1;
-                }
+                engine?.Context?.Counters.HttpCounterAllError += 1;
 
                 return InvokeResult.Empty(500);
             }
         }
 
-        public async Task<InvokeResult> ExhaustiveSearchInstanceBatchAsync(string? guidRouteValue, DatasetKind kind,
-            Stream body, CancellationToken token = default)
+        public async Task<InvokeResult> ExhaustiveSearchInstanceBatchAsync(string? guidRouteValue,
+            Func<Func<DatasetKind, Stream, Task<InvokeResult>>, Task<InvokeResult>> readUploadAsync,
+            CancellationToken token = default)
         {
             try
             {
@@ -959,118 +1096,8 @@ namespace Jube.Service.Invoke
                     return failure ?? InvokeResult.Empty(404);
                 }
 
-                var limits = DatasetLimitsFactory.FromEnvironment(dynamicEnvironment) with
-                {
-                    MaxRows = MaxBatchRecallRows()
-                };
-
-                var rows = new List<(long RowNumber, DatasetCell[] Cells)>();
-
-                ValueTask SinkAsync(DatasetRow row, CancellationToken _)
-                {
-                    rows.Add((row.RowNumber, (DatasetCell[])row.Cells.Clone()));
-
-                    return ValueTask.CompletedTask;
-                }
-
-                DatasetParseReport report;
-
-                try
-                {
-                    report = kind == DatasetKind.Csv
-                        ? await DatasetCsvParser.ParseAsync(body, limits, SinkAsync, token).ConfigureAwait(false)
-                        : await DatasetJsonParser.ParseAsync(body, limits, SinkAsync, token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    return InvokeResult.Json(400, new { code = "UploadRejected", message = ex.Message });
-                }
-
-                if (!report.Success)
-                {
-                    return InvokeResult.Json(400, new
-                    {
-                        code = "UploadRejected",
-                        errors = report.Errors.Select(e => e.Message).ToList()
-                    });
-                }
-
-                var headers = report.Columns.Select(c => c.Header).ToArray();
-
-                var result = new ExhaustiveBatchRecallResultDto
-                {
-                    RowCount = report.RowCount,
-                    Warnings = report.Warnings
-                };
-
-                foreach (var variable in exhaustive.NetworkVariablesInOrder)
-                {
-                    var key = variable.IsCategorical ? variable.CategoricalSourceName : variable.Name;
-
-                    (headers.Contains(key, StringComparer.Ordinal) ? result.MappedVariables : result.UnmappedVariables)
-                        .Add(key);
-                }
-
-                foreach (var (rowNumber, cells) in rows)
-                {
-                    var jObject = new JObject();
-
-                    for (var i = 0; i < headers.Length && i < cells.Length; i++)
-                    {
-                        jObject[headers[i]] = cells[i].Kind switch
-                        {
-                            DatasetCellKind.Number => new JValue(cells[i].Number),
-                            DatasetCellKind.Text => new JValue(cells[i].Text),
-                            _ => JValue.CreateNull()
-                        };
-                    }
-
-                    if (!RecallBodyHasValidTypes(exhaustive, jObject))
-                    {
-                        result.Rows.Add(new ExhaustiveBatchRecallRowDto
-                        {
-                            RowNumber = rowNumber,
-                            Error = "One or more mapped values could not be interpreted as the trained variable's " +
-                                    "type."
-                        });
-
-                        continue;
-                    }
-
-                    var (recalled, relevance) = engine.Context.RecallExhaustiveWithExplainability(exhaustive, jObject);
-
-                    if (!double.IsFinite(recalled))
-                    {
-                        result.Rows.Add(new ExhaustiveBatchRecallRowDto
-                        {
-                            RowNumber = rowNumber,
-                            Error = "The recall for this row was not a finite number."
-                        });
-
-                        continue;
-                    }
-
-                    result.Rows.Add(new ExhaustiveBatchRecallRowDto
-                    {
-                        RowNumber = rowNumber,
-                        Score = Math.Round(recalled, 4),
-                        BaseValue = relevance?.BaseValue ?? 0,
-                        Relevance = relevance?.Variables.Select(v => new ExhaustiveRecallVariableRelevanceDto
-                        {
-                            Name = v.Name,
-                            ConnectionWeight = v.ConnectionWeight,
-                            LrpRelevance = v.LrpRelevance
-                        }).ToList() ?? []
-                    });
-
-                    result.ScoredCount++;
-                }
-
-                return InvokeResult.Json(200, result);
+                return await readUploadAsync((kind, body) => RecallBatchAsync(exhaustive, kind, body, token))
+                    .ConfigureAwait(false);
             }
             catch (ClientRequestException ex)
             {
@@ -1080,12 +1107,125 @@ namespace Jube.Service.Invoke
             {
                 log.Error($"Exhaustive Batch Recall:  An error has been raised as {ex}.  Returning 500.");
 
-                if (engine?.Context != null)
-                {
-                    engine.Context.Counters.HttpCounterAllError += 1;
-                }
+                engine?.Context?.Counters.HttpCounterAllError += 1;
 
                 return InvokeResult.Empty(500);
+            }
+        }
+
+        private async Task<InvokeResult> RecallBatchAsync(ExhaustiveSearchInstance exhaustive, DatasetKind kind,
+            Stream body, CancellationToken token)
+        {
+            var limits = DatasetLimitsFactory.FromEnvironment(dynamicEnvironment) with
+            {
+                MaxRows = MaxBatchRecallRows()
+            };
+
+            var rows = new List<(long RowNumber, DatasetCell[] Cells)>();
+
+            DatasetParseReport report;
+
+            try
+            {
+                report = kind == DatasetKind.Csv
+                    ? await DatasetCsvParser.ParseAsync(body, limits, SinkAsync, token).ConfigureAwait(false)
+                    : await DatasetJsonParser.ParseAsync(body, limits, SinkAsync, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                return InvokeResult.Json(400, new { code = "UploadRejected", message = ex.Message });
+            }
+
+            if (!report.Success)
+            {
+                return InvokeResult.Json(400, new
+                {
+                    code = "UploadRejected",
+                    errors = report.Errors.Select(e => e.Message).ToList()
+                });
+            }
+
+            var headers = report.Columns.Select(c => c.Header).ToArray();
+
+            var result = new ExhaustiveBatchRecallResultDto
+            {
+                RowCount = report.RowCount,
+                Warnings = report.Warnings
+            };
+
+            foreach (var key in exhaustive.NetworkVariablesInOrder.Select(variable =>
+                         variable.IsCategorical ? variable.CategoricalSourceName : variable.Name))
+            {
+                (headers.Contains(key, StringComparer.Ordinal) ? result.MappedVariables : result.UnmappedVariables)
+                    .Add(key);
+            }
+
+            foreach (var (rowNumber, cells) in rows)
+            {
+                var jObject = new JObject();
+
+                for (var i = 0; i < headers.Length && i < cells.Length; i++)
+                {
+                    jObject[headers[i]] = cells[i].Kind switch
+                    {
+                        DatasetCellKind.Number => new JValue(cells[i].Number),
+                        DatasetCellKind.Text => new JValue(cells[i].Text),
+                        _ => JValue.CreateNull()
+                    };
+                }
+
+                if (!RecallBodyHasValidTypes(exhaustive, jObject))
+                {
+                    result.Rows.Add(new ExhaustiveBatchRecallRowDto
+                    {
+                        RowNumber = rowNumber,
+                        Error = "One or more mapped values could not be interpreted as the trained variable's " +
+                                "type."
+                    });
+
+                    continue;
+                }
+
+                var (recalled, relevance) = engine!.Context.RecallExhaustiveWithExplainability(exhaustive, jObject);
+
+                if (!double.IsFinite(recalled))
+                {
+                    result.Rows.Add(new ExhaustiveBatchRecallRowDto
+                    {
+                        RowNumber = rowNumber,
+                        Error = "The recall for this row was not a finite number."
+                    });
+
+                    continue;
+                }
+
+                result.Rows.Add(new ExhaustiveBatchRecallRowDto
+                {
+                    RowNumber = rowNumber,
+                    Score = Math.Round(recalled, 4),
+                    BaseValue = relevance?.BaseValue ?? 0,
+                    Relevance = relevance?.Variables.Select(v => new ExhaustiveRecallVariableRelevanceDto
+                    {
+                        Name = v.Name,
+                        ConnectionWeight = v.ConnectionWeight,
+                        LrpRelevance = v.LrpRelevance
+                    }).ToList() ?? []
+                });
+
+                result.ScoredCount++;
+            }
+
+            return InvokeResult.Json(200, result);
+
+            ValueTask SinkAsync(DatasetRow row, CancellationToken _)
+            {
+                rows.Add((row.RowNumber, (DatasetCell[])row.Cells.Clone()));
+
+                return ValueTask.CompletedTask;
             }
         }
 
@@ -1250,10 +1390,7 @@ namespace Jube.Service.Invoke
             {
                 log.Error($"Advanced Analytics Recall: An error has been raised as {ex}. Returning 500.");
 
-                if (engine?.Context != null)
-                {
-                    engine.Context.Counters.HttpCounterAllError += 1;
-                }
+                engine?.Context?.Counters.HttpCounterAllError += 1;
 
                 return InvokeResult.Empty(500);
             }

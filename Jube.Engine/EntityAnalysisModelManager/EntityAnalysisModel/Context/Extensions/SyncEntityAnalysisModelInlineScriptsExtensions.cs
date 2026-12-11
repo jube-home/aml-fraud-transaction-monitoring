@@ -47,7 +47,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     if (context.Services.Log.IsDebugEnabled)
@@ -56,6 +55,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var shadowEntityAnalysisModelInlineScripts = new List<EntityAnalysisModelInlineScript>();
+                    var shadowInlineScriptRegistrationGuids = new Dictionary<int, Guid>();
 
                     foreach (var record in records)
                     {
@@ -112,20 +112,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 {
                                     shadowEntityAnalysisModelInlineScriptProperties.TryAdd(publicProperty.Key,
                                         publicProperty.Value.DataTypeId);
-
-                                    var databaseType = publicProperty.Value.DataTypeId switch
-                                    {
-                                        2 => "::int",
-                                        3 => "::float8",
-                                        4 => "::timestamp",
-                                        5 => "::boolean",
-                                        6 => "::float8",
-                                        7 => "::float8",
-                                        _ => ""
-                                    };
-
-                                    value.References.ArchivePayloadSqlSelect +=
-                                        $",(a.\"Json\" -> 'payload' ->> '{publicProperty.Key}'){databaseType} AS \"{publicProperty.Key}\"";
                                 }
 
                                 if (context.Services.Log.IsDebugEnabled)
@@ -172,6 +158,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 }
 
                                 shadowEntityAnalysisModelInlineScripts.Add(inlineScript);
+                                shadowInlineScriptRegistrationGuids[inlineScript.Id] = record.Guid;
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -192,6 +179,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                     context.Snapshots.Builder(key, value).EntityAnalysisModelInlineScripts =
                         shadowEntityAnalysisModelInlineScripts;
+
+                    context.Snapshots.Builder(key, value).InlineScriptRegistrationGuids =
+                        shadowInlineScriptRegistrationGuids;
 
                     if (context.Services.Log.IsDebugEnabled)
                     {

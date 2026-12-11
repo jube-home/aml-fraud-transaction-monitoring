@@ -210,7 +210,7 @@ test.describe('CaseFilterBuilder', () => {
 test.describe('ExhaustiveFilterBuilder', () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
-  test('produces the SQL, its parameters and the rules as the filter is built, treating a double as a real number', async ({
+  test('produces the rules as the filter is built and sends no SQL or parameters', async ({
     page,
   }) => {
     const sent = await stub(page, 'exhaustive')
@@ -230,8 +230,8 @@ test.describe('ExhaustiveFilterBuilder', () => {
 
     const body = await save(page, sent)
 
-    expect(body.filterSql).toBe(`"Json" ->> 'Amount' > @1`)
-    expect(body.filterTokens).toBe('[\n  1.5\n]')
+    expect(body).not.toHaveProperty('filterSql')
+    expect(body).not.toHaveProperty('filterTokens')
     expect(String(body.filterJson)).toContain('Payload.Amount')
   })
 

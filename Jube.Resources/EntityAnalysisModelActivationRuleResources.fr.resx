@@ -153,4 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>Le processus doit être un processus BPMN dont une version est approuvée dans ce locataire.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Choisissez un processus de type transaction : ce processus est d’un autre type.</value>
+  </data>
 </root>

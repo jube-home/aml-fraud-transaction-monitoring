@@ -72,11 +72,6 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
                 .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
-            var datasourceGuids = dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
-                .Where(d => createdDatasourceIds.Contains(d.Id)).Select(d => d.Guid);
-
-            await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceRole>()
-                .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
                 .Where(w => createdDatasourceIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
@@ -123,7 +118,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                 TestLog.NoOp, localizers, new NullServiceChangeBus(), dynamicEnvironment, TestLog.NoOp);
         }
 
-        private async Task<int> TenantOfAsync(DbContext dbContext, string userName)
+        private static async Task<int> TenantOfAsync(DbContext dbContext, string userName)
         {
             return (await dbContext.GetTable<Data.Poco.UserInTenant>().FirstAsync(u => u.User == userName))
                 .TenantRegistryId;
@@ -186,16 +181,6 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                     Version = 1
                 });
 
-                await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceRole
-                {
-                    Guid = Guid.NewGuid(),
-                    VisualisationRegistryDatasourceGuid = datasource.Guid,
-                    RoleRegistryGuid = roleGuid,
-                    CreatedUser = DatabaseFixture.Prefix,
-                    CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
-                    Version = 1
-                });
             }
 
             return (datasource, registryId);
@@ -304,7 +289,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         {
             var (_, service, datasource, _) = await ArrangeAsync(FiveDays, 0, true);
 
-            var card = await service.CardAsync(datasource.Id, new DatasourceCardRequestDto());
+            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto());
 
             card.Display.Should().BeNull();
             card.Grid!.Rows.Should().HaveCount(5);
@@ -340,13 +325,42 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         }
 
         [Fact]
+        public async Task AColumnStoredAsHiddenIsLeftOutOfTheGridButStillDrawnAsync()
+        {
+            var (dbContext, service, datasource, _) = await ArrangeAsync(
+                "SELECT 'a' AS \"Day\", 1.5 AS \"Alpha\", 7 AS \"Beta\"", DatasourceDisplayKind.Column, true);
+
+            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceSeries
+            {
+                VisualisationRegistryDatasourceId = datasource.Id, Name = "Day", DataTypeId = 1, Ordinal = 1
+            });
+
+            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceSeries
+            {
+                VisualisationRegistryDatasourceId = datasource.Id, Name = "Alpha", DataTypeId = 3, Ordinal = 2,
+                GridHidden = 1
+            });
+
+            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceSeries
+            {
+                VisualisationRegistryDatasourceId = datasource.Id, Name = "Beta", DataTypeId = 2, Ordinal = 3
+            });
+
+            var card = await service.CardAsync(datasource.Id, null);
+
+            card.Grid!.Columns.Select(c => c.Name).Should().Equal("Day", "Beta");
+            card.Grid.Rows[0].Should().HaveCount(2);
+            card.Display!.Markup.Should().Contain("Alpha");
+        }
+
+        [Fact]
         public async Task TheStylesheetIsOnlySentToACallerWhoDoesNotAlreadyHoldItsVersionAsync()
         {
             var (_, service, datasource, _) = await ArrangeAsync(FiveDays, DatasourceDisplayKind.Line, false);
 
             var first = await service.CardAsync(datasource.Id, null);
             var second = await service.CardAsync(datasource.Id,
-                new DatasourceCardRequestDto { KnownStylesheetVersion = first.Style.Version });
+                new VisualisationRegistryDatasourceCardRequestDto { KnownStylesheetVersion = first.Style.Version });
 
             first.Style.Css.Should().NotBeNullOrEmpty();
             second.Style.Css.Should().BeNull();
@@ -365,7 +379,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             var caseId = await CreateCaseOfTenantAsync(dbContext, await TenantOfAsync(dbContext,
                 fx.Seed.UserWithPermission));
 
-            var card = await service.CardAsync(datasource.Id, new DatasourceCardRequestDto { ContextId = caseId });
+            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = caseId });
 
             card.StateId.Should().Be((int)DatasourceCardState.Ready);
             card.Grid!.Rows.Should().HaveCount(1);
@@ -384,9 +398,9 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             var other = await CreateCaseOfTenantAsync(dbContext, await TenantOfAsync(dbContext,
                 fx.Seed.UserTenantB));
 
-            var card = await service.CardAsync(datasource.Id, new DatasourceCardRequestDto { ContextId = other });
+            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = other });
 
-            card.Grid!.Rows[0].Should().Equal(new object?[] { null });
+            card.Grid!.Rows[0].Should().ContainSingle().Which.Should().BeNull();
         }
 
         [Fact]
@@ -394,7 +408,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         {
             var (_, service, datasource, _) = await ArrangeAsync("SELECT @Id::integer AS \"I\"", 0, true);
 
-            var card = await service.CardAsync(datasource.Id, new DatasourceCardRequestDto { ContextId = 1 });
+            var card = await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { ContextId = 1 });
 
             card.StateId.Should().Be((int)DatasourceCardState.Error);
         }
@@ -407,9 +421,9 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
 
             var parameterId = await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5");
 
-            await service.CardAsync(datasource.Id, new DatasourceCardRequestDto
+            await service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto
             {
-                Parameters = [new DatasourceCardParameterDto { Id = parameterId, Value = "9" }]
+                Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = parameterId, Value = "9" }]
             });
 
             var log = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceExecutionLog>()
@@ -587,22 +601,22 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             var (dbContext, service, datasource, registryId) = await ArrangeAsync("SELECT @Threshold::integer AS \"T\"", 0, true);
             var parameterId = await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5");
 
-            var wrongType = () => service.CardAsync(datasource.Id, new DatasourceCardRequestDto
+            var wrongType = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto
             {
-                Parameters = [new DatasourceCardParameterDto { Id = parameterId, Value = "abc" }]
+                Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = parameterId, Value = "abc" }]
             });
 
-            var foreign = () => service.CardAsync(datasource.Id, new DatasourceCardRequestDto
+            var foreign = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto
             {
-                Parameters = [new DatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }]
+                Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }]
             });
 
-            var twice = () => service.CardAsync(datasource.Id, new DatasourceCardRequestDto
+            var twice = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto
             {
                 Parameters =
                 [
-                    new DatasourceCardParameterDto { Id = parameterId, Value = "1" },
-                    new DatasourceCardParameterDto { Id = parameterId, Value = "2" }
+                    new VisualisationRegistryDatasourceCardParameterDto { Id = parameterId, Value = "1" },
+                    new VisualisationRegistryDatasourceCardParameterDto { Id = parameterId, Value = "2" }
                 ]
             });
 
@@ -616,7 +630,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         {
             var (_, service, datasource, _) = await ArrangeAsync(FiveDays, 0, true);
 
-            var act = () => service.CardAsync(datasource.Id, new DatasourceCardRequestDto { Parameters = [null!] });
+            var act = () => service.CardAsync(datasource.Id, new VisualisationRegistryDatasourceCardRequestDto { Parameters = [null!] });
 
             await act.Should().ThrowAsync<InvalidParametersException>();
         }

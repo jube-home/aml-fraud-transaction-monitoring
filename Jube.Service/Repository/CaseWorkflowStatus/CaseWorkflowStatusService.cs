@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Helpers;
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
@@ -680,6 +681,7 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowStatus.Insert", permissions);
+                AdoptLegacyDurations(model);
 
                 if (!sqlGuard.MayAuthor(model.Sql, null))
                 {
@@ -758,6 +760,11 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowStatus.Validate", permissions);
+
+                if (model.Id == 0)
+                {
+                    AdoptLegacyDurations(model);
+                }
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
@@ -948,6 +955,18 @@ namespace Jube.Service.Repository.CaseWorkflowStatus
             }
 
             throw new ForbiddenException(strings[CaseWorkflowStatusResources.PermissionDenied], specs);
+        }
+
+        private static void AdoptLegacyDurations(CaseWorkflowStatusDto model)
+        {
+            if (model.MaxDwellValue is not null ||
+                IntervalDuration.FromMinutes(model.MaxDwellMinutes) is not { } maxDwell)
+            {
+                return;
+            }
+
+            model.MaxDwellInterval = maxDwell.Interval;
+            model.MaxDwellValue = maxDwell.Value;
         }
     }
 }

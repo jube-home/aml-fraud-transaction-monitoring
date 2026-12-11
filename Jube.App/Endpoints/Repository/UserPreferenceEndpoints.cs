@@ -41,7 +41,6 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("{key}", GetAsync)
                 .Produces<UserPreferenceDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
@@ -72,7 +71,7 @@ namespace Jube.App.Endpoints.Repository
                 var dto = await service.GetAsync(key, token);
 
                 return dto is null
-                    ? TypedResults.StatusCode((int)HttpStatusCode.NoContent)
+                    ? TypedResults.NotFound()
                     : TypedResults.Ok(dto);
             }
             catch (DtoValidationException ex)

@@ -18,13 +18,13 @@ export function safeVariable(id: string): string {
 export function outcomeCondition(taskId: string, key: string): string {
   const variable = `${safeVariable(taskId)}_outcome`
 
-  return '${!empty ' + variable + ' && ' + variable + " == '" + key + "'}"
+  return `not empty ${variable} and ${variable} eq '${key}'`
 }
 
 export function verdictCondition(stepId: string, verdict: string): string {
   const variable = `${safeVariable(stepId)}_verdict`
 
-  return '${!empty ' + variable + ' && ' + variable + " == '" + verdict + "'}"
+  return `not empty ${variable} and ${variable} eq '${verdict}'`
 }
 
 export const verdicts = ['OK', 'DEGRADED', 'CRITICAL'] as const

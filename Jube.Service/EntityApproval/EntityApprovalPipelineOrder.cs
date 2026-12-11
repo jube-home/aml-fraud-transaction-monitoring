@@ -46,6 +46,8 @@ namespace Jube.Service.EntityApproval
             EntityApprovalKind.EntityAnalysisModelActivationRule,
             EntityApprovalKind.EntityAnalysisModelOverride,
             EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
+            EntityApprovalKind.EntityAnalysisModelReleaseHook,
+            EntityApprovalKind.EntityAnalysisModelHoldDecision,
             EntityApprovalKind.EntityAnalysisModelTag
         ];
 

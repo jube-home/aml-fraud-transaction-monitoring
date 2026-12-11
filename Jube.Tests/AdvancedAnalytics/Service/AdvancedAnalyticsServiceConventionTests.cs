@@ -50,7 +50,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         {
             var catalogue = ServiceToolCatalogue.All.ToDictionary(t => t.Name);
             var operations = Operations().ToList();
-            operations.Should().HaveCount(23);
+            operations.Should().HaveCount(22);
 
             foreach (var method in operations)
             {
@@ -69,7 +69,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             ServiceToolCatalogue.All.Select(t => t.Name).Should().OnlyHaveUniqueItems();
             ServiceToolCatalogue.All.Count(t =>
                     t.Name.StartsWith("AdvancedAnalytics") || t.Name.StartsWith("AskJoobyAnalytics"))
-                .Should().Be(25);
+                .Should().Be(24);
         }
 
         [Fact]
@@ -116,10 +116,10 @@ namespace Jube.Test.AdvancedAnalytics.Service
         public void EveryDtoPropertyCarriesADescription()
         {
             var dtoTypes = typeof(AskJoobyAnalyticsInstanceDto).Assembly.GetTypes()
-                .Where(t => (t.Namespace == "Jube.Service.Repository.AskJoobyAnalyticsModel.Models" && t.IsPublic)
-                            || ((t.Namespace == "Jube.Service.Repository.AskJoobyAnalyticsInstance.Models" ||
-                                 t.Namespace == "Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models" ||
-                                 t.Namespace == "Jube.Service.Query.AnalyticsTrainingRun.Models") && t.IsPublic &&
+                .Where(t => t is { Namespace: "Jube.Service.Repository.AskJoobyAnalyticsModel.Models", IsPublic: true }
+                            || (t.Namespace is "Jube.Service.Repository.AskJoobyAnalyticsInstance.Models" or
+                                 "Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models" or
+                                 "Jube.Service.Query.AnalyticsTrainingRun.Models" && t.IsPublic &&
                                 t.Name.EndsWith("Dto")))
                 .ToList();
             dtoTypes.Should().HaveCountGreaterThan(8);

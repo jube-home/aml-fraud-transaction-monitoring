@@ -28,6 +28,7 @@ using Jube.TaskCancellation.Interfaces;
 using log4net;
 using RabbitMQ.Client;
 using Jube.Analytics;
+using Jube.RespMessageQueue;
 using Jube.Svirfd;
 using Jube.Svirfd.Interfaces;
 
@@ -40,10 +41,10 @@ namespace Jube.Engine
         ILog log,
         IConnection rabbitMqConnection,
         CacheService cacheService,
+        RespMessageQueueConnection respMessageQueueConnection,
         JsonSerializationHelper jsonSerializationHelper,
         ITaskCoordinator taskCoordinator,
         IImplicitAsyncInvocationTracker implicitAsyncInvocationTracker,
-        string reportConnectionString = null,
         OpenTelemetryExcludeCache openTelemetryExcludeCache = null,
         LogCounterRuleCache logCounterRuleCache = null,
         ISvirfdLookup svirfdLookup = null)
@@ -57,9 +58,9 @@ namespace Jube.Engine
                 Log = log,
                 RabbitMqConnection = rabbitMqConnection,
                 CacheService = cacheService,
+                RespMessageQueueConnection = respMessageQueueConnection,
                 TaskCoordinator = taskCoordinator,
                 ImplicitAsyncInvocationTracker = implicitAsyncInvocationTracker,
-                ReportConnectionString = reportConnectionString,
                 OpenTelemetryExcludeCache = openTelemetryExcludeCache,
                 LogCounterRuleCache = logCounterRuleCache,
                 Svirfd = svirfdLookup ?? new SvirfdNullLookup()
@@ -112,6 +113,7 @@ namespace Jube.Engine
                 StartInfrastructureHealthMetrics();
                 StartInfrastructureHealthMetricsPurge();
                 StartTaggingStorage();
+                StartHoldLegStorage();
                 StartExhaustiveTrainingServer();
                 StartAdvancedAnalyticsTrainingServer();
                 StartCaseCreation();
@@ -327,7 +329,7 @@ namespace Jube.Engine
                 Context.JsonSerializationHelper, Context.Services.BackgroundJobs);
 
             Context.Tasks.ExhaustiveTrainingTask = Context.Services.TaskCoordinator.RunAsync("ExhaustiveTrainingTask",
-                token => exhaustiveTrainingStarter.StartAsync(token));
+                exhaustiveTrainingStarter.StartAsync);
 
             if (Context.Services.Log.IsInfoEnabled)
             {
@@ -351,11 +353,10 @@ namespace Jube.Engine
                 Context.Services.Log.Debug("Start: Starting Advanced Analytics Training Server.");
             }
 
-            var connectionString = Context.Services.DynamicEnvironment.AppSettings("ConnectionString");
-
             var advancedAnalyticsTrainingWorker = new AdvancedAnalyticsTrainingWorker(Context.Services.Log,
                 AdvancedAnalyticsTrainingSettings.Current,
-                () => DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
+                () => DataConnectionDbContext.GetResilientDbContextDataConnection(
+                    Context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
                     Context.Services.Log),
                 backgroundJobs: Context.Services.BackgroundJobs);
 
@@ -366,6 +367,14 @@ namespace Jube.Engine
             {
                 Context.Services.Log.Info("Start: Starting Advanced Analytics Training Server.");
             }
+        }
+
+        private void StartHoldLegStorage()
+        {
+            var holdLegStarter = new HoldLegStarter(Context);
+
+            Context.Tasks.HoldLegTask =
+                Context.Services.TaskCoordinator.RunAsync("HoldLegTask", _ => holdLegStarter.StartAsync());
         }
 
         private void StartTaggingStorage()
@@ -712,6 +721,8 @@ namespace Jube.Engine
 
             Context.Tasks.EntityAnalysisModelManager =
                 new EntityAnalysisModelManager.EntityAnalysisModelManager(Context);
+
+            Context.Services.BackgroundJobs.Register("EntityAnalysisModelManagerTask", oneShot: true);
 
             Context.Tasks.EntityAnalysisModelManagerTask = Context.Services.TaskCoordinator.RunAsync(
                 "EntityAnalysisModelManagerTask", _ => Context.Tasks.EntityAnalysisModelManager.StartAsync());

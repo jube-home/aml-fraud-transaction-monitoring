@@ -30,11 +30,31 @@ namespace Jube.AskJooby.Settings
 
         public string Stamp { get; }
 
-        public IReadOnlyCollection<ResolvedAskJoobySetting> All => values.Values.ToList();
+        public IReadOnlyCollection<ResolvedAskJoobySetting> All => [..values.Values];
 
         public static AskJoobySettingsSnapshot FromEnvironment(Func<string, string?>? explicitEnvironment)
         {
             return AskJoobySettingResolver.Resolve([], explicitEnvironment ?? (_ => null));
+        }
+
+        public AskJoobySettingsSnapshot ForAutomatedTurn()
+        {
+            var tightened = new Dictionary<string, ResolvedAskJoobySetting>(values);
+
+            Tighten(tightened, "AskJoobyMaxModelCallsPerTurn", "AskJoobyAutomatedMaxModelCallsPerTurn");
+            Tighten(tightened, "AskJoobyTurnTokenBudget", "AskJoobyAutomatedTurnTokenBudget");
+
+            return new AskJoobySettingsSnapshot(tightened);
+        }
+
+        private void Tighten(Dictionary<string, ResolvedAskJoobySetting> tightened, string key, string automatedKey)
+        {
+            var automated = Whole(automatedKey);
+
+            if (automated < Whole(key))
+            {
+                tightened[key] = Get(key) with { Value = automated.ToString(CultureInfo.InvariantCulture) };
+            }
         }
 
         public ResolvedAskJoobySetting Get(string key)

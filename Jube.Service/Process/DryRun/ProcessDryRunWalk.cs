@@ -80,7 +80,7 @@ namespace Jube.Service.Process.DryRun
 
         public ProcessDryRunResult Run()
         {
-            var start = model.Nodes.FirstOrDefault(n => n.Kind == "startEvent" && n.EventKind is null)
+            var start = model.Nodes.FirstOrDefault(n => n is { Kind: "startEvent", EventKind: null })
                         ?? model.Nodes.FirstOrDefault(n => n.Kind == "startEvent");
 
             if (start is null)
@@ -277,25 +277,19 @@ namespace Jube.Service.Process.DryRun
 
         private string? Chosen(string key)
         {
-            return input.Choices.TryGetValue(key, out var value) ? value : null;
+            return input.Choices.GetValueOrDefault(key);
         }
 
         private void UserTask(ProcessDiagramNode node)
         {
             var policy = policies.GetValueOrDefault(node.Id);
-            var options = new List<ProcessDryRunOption>();
+            var options = (policy?.Outcomes ?? []).Select(item => new ProcessDryRunOption(item.Key, item.Label))
+                .ToList();
 
-            foreach (var item in policy?.Outcomes ?? [])
-            {
-                options.Add(new ProcessDryRunOption(item.Key, item.Label));
-            }
-
-            foreach (var boundary in model.Nodes.Where(n => n.Kind == "boundaryEvent" && n.AttachedTo == node.Id
-                                                            && n.EventKind is "timer" or "message"))
-            {
-                options.Add(new ProcessDryRunOption(BoundaryPrefix + boundary.Id,
-                    $"{(boundary.EventKind == "timer" ? "Time runs out" : "Message arrives")}: {boundary.Label}"));
-            }
+            options.AddRange(model.Nodes.Where(n => n.Kind == "boundaryEvent" && n.AttachedTo == node.Id
+                                                    && n.EventKind is "timer" or "message")
+                .Select(boundary => new ProcessDryRunOption(BoundaryPrefix + boundary.Id,
+                    $"{(boundary.EventKind == "timer" ? "Time runs out" : "Message arrives")}: {boundary.Label}")));
 
             if (options.Count == 0)
             {
@@ -334,15 +328,15 @@ namespace Jube.Service.Process.DryRun
                 return;
             }
 
-            variables[ProcessStepWorker.Prefix(node.Id, "completedBy")] = "(simulated)";
+            variables[ProcessVariableNames.Prefix(node.Id, "completedBy")] = "(simulated)";
 
             if (policy is { Outcomes.Count: > 0 })
             {
-                variables[ProcessStepWorker.Prefix(node.Id, "outcome")] = used;
+                variables[ProcessVariableNames.Prefix(node.Id, "outcome")] = used;
 
                 if (policy.Outcomes.First(o => o.Key == used).NeedsReason)
                 {
-                    variables[ProcessStepWorker.Prefix(node.Id, "reason")] = "(simulated reason)";
+                    variables[ProcessVariableNames.Prefix(node.Id, "reason")] = "(simulated reason)";
                 }
 
                 Record(node, $"'{node.Label}' asks {who} to choose an outcome. The simulation chose '{picked.Label}'.{instruction}");
@@ -392,14 +386,16 @@ namespace Jube.Service.Process.DryRun
                     return null;
                 }
 
-                if (result ?? true)
+                if (result is false)
                 {
-                    matched.Add(flow);
+                    continue;
+                }
 
-                    if (firstOnly)
-                    {
-                        break;
-                    }
+                matched.Add(flow);
+
+                if (firstOnly)
+                {
+                    break;
                 }
             }
 
@@ -410,19 +406,17 @@ namespace Jube.Service.Process.DryRun
         {
             var leaving = Leaving(node.Id);
 
-            if (leaving.Count == 0)
+            switch (leaving.Count)
             {
-                Record(node, $"'{node.Label}' has nothing leaving it.");
+                case 0:
+                    Record(node, $"'{node.Label}' has nothing leaving it.");
 
-                return;
-            }
+                    return;
+                case 1 when string.IsNullOrWhiteSpace(leaving[0].Condition):
+                    Record(node, $"'{node.Label}' passes straight on along '{leaving[0].Label}'.", leaving[0].Id);
+                    Take(leaving[0]);
 
-            if (leaving.Count == 1 && string.IsNullOrWhiteSpace(leaving[0].Condition))
-            {
-                Record(node, $"'{node.Label}' passes straight on along '{leaving[0].Label}'.", leaving[0].Id);
-                Take(leaving[0]);
-
-                return;
+                    return;
             }
 
             var matched = Matching(node, true);
@@ -559,7 +553,12 @@ namespace Jube.Service.Process.DryRun
             }
 
             var options = targets.Select(t => new ProcessDryRunOption(t.Target!.Id,
-                $"{t.Target.Label} ({(t.Target.EventKind == "timer" ? "timer " + t.Target.EventDetail : t.Target.EventKind == "message" ? "message " + t.Target.EventDetail : t.Target.Kind)})"))
+                $"{t.Target.Label} ({(t.Target.EventKind switch
+                {
+                    "timer" => "timer " + t.Target.EventDetail,
+                    "message" => "message " + t.Target.EventDetail,
+                    _ => t.Target.Kind
+                })})"))
                 .ToList();
 
             var used = Chosen(node.Id) ?? options[0].Key;
@@ -591,20 +590,19 @@ namespace Jube.Service.Process.DryRun
 
             foreach (var parameter in node.Inputs)
             {
-                var text = parameter.Value.Trim();
                 string shown;
 
-                if (!ProcessExpressionEvaluator.ContainsExpression(text))
+                if (parameter.Variable is null)
                 {
                     shown = parameter.Value;
                 }
                 else
                 {
-                    var evaluation = ProcessExpressionEvaluator.Evaluate(text, variables);
+                    var evaluation = ProcessExpressionEvaluator.EvaluateVariable(parameter.Variable, variables);
 
                     shown = evaluation.Succeeded
                         ? ProcessDryRunValues.Display(evaluation.Value)
-                        : $"(could not be worked out: {evaluation.Problem}) {text}";
+                        : $"(could not be worked out: {evaluation.Problem})";
                 }
 
                 arguments.Add(new ProcessDryRunVariable(parameter.Name, shown));
@@ -668,10 +666,20 @@ namespace Jube.Service.Process.DryRun
                 var access = spec is null ? "Unknown" : spec.IsWrite ? "Write" : "Read";
 
                 simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "tool", tool, access, arguments, result));
-                variables[ProcessStepWorker.Prefix(node.Id, "ok")] = true;
-                variables[ProcessStepWorker.Prefix(node.Id, "result")] = value;
+                variables[ProcessVariableNames.Prefix(node.Id, "ok")] = true;
+                variables[ProcessVariableNames.Prefix(node.Id, "result")] = value;
 
-                Record(node, $"'{node.Label}' would call the tool {tool} ({(access == "Write" ? "it changes data" : access == "Read" ? "it only reads" : "not in the catalogue")}) with {shown}. Nothing is run; the simulated result is {ProcessDryRunValues.Display(value)}.");
+                if (tool == ProcessNativeTools.LlmPromptName)
+                {
+                    ApplyAnswer(node, arguments, result, value);
+                }
+
+                Record(node, $"'{node.Label}' would call the tool {tool} ({(access switch
+                {
+                    "Write" => "it changes data",
+                    "Read" => "it only reads",
+                    _ => "not in the catalogue"
+                })}) with {shown}. Nothing is run; the simulated result is {ProcessDryRunValues.Display(value)}.");
             }
             else if (topic.StartsWith(ProcessTopicCatalogue.NotifyPrefix, StringComparison.Ordinal))
             {
@@ -696,14 +704,29 @@ namespace Jube.Service.Process.DryRun
 
             foreach (var output in node.Outputs)
             {
-                var evaluation = ProcessExpressionEvaluator.Evaluate(output.Value.Trim(), variables);
-
-                variables[output.Name] = evaluation.Succeeded
-                    ? evaluation.Value
-                    : ProcessExpressionEvaluator.ContainsExpression(output.Value) ? null : output.Value;
+                variables[output.Name] = output.Variable is null
+                    ? output.Value
+                    : ProcessExpressionEvaluator.EvaluateVariable(output.Variable, variables).Value;
             }
 
             Continue(node);
+        }
+
+        private void ApplyAnswer(ProcessDiagramNode node, List<ProcessDryRunVariable> arguments, string answer,
+            object? value)
+        {
+            variables[ProcessVariableNames.Prefix(node.Id, LlmStepExecutor.AnswerVariable)] =
+                value as string ?? answer;
+
+            var fields = LlmPromptOutputs.Fields(
+                arguments.FirstOrDefault(a => a.Name == LlmPromptTemplate.ResponseFieldsVariable)?.Value) ?? [];
+            var parsed = value as Newtonsoft.Json.Linq.JObject ?? new Newtonsoft.Json.Linq.JObject();
+
+            foreach (var field in fields)
+            {
+                variables[ProcessVariableNames.Prefix(node.Id, LlmPromptOutputs.VariableName(field))] =
+                    LlmPromptOutputs.FieldValue(parsed, field);
+            }
         }
 
         private void ApplyObject(ProcessDiagramNode node, object? value)
@@ -712,13 +735,13 @@ namespace Jube.Service.Process.DryRun
             {
                 foreach (var property in properties.Properties())
                 {
-                    variables[ProcessStepWorker.Prefix(node.Id, property.Name)] =
+                    variables[ProcessVariableNames.Prefix(node.Id, property.Name)] =
                         ProcessDryRunValues.FromToken(property.Value);
                 }
             }
             else if (value is not null)
             {
-                variables[ProcessStepWorker.Prefix(node.Id, "result")] = value;
+                variables[ProcessVariableNames.Prefix(node.Id, "result")] = value;
             }
         }
 

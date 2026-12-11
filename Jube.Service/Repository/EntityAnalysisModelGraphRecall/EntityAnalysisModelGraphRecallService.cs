@@ -14,10 +14,14 @@
 using System.ComponentModel;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
+using Jube.Data.Naming;
+using Jube.Data.Query.GetGraphRecallDefinitionsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.EntityAnalysisModelGraphRecall;
 using Jube.Dto.Validation;
+using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
@@ -28,8 +32,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Repository.EntityAnalysisModelGraphRecall;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using RecallRepository = Jube.Data.Repository.EntityAnalysisModelGraphRecallRepository;
@@ -403,12 +405,27 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
                 var rows = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
                         .GetByEntityAnalysisModelIdOrderByNameAsync(entityAnalysisModelId, token).ConfigureAwait(false))
                     .Where(w => w.Active == 1).ToList();
+                var model = await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
+                    .GetByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false);
+                var edges = (await new GetGraphRecallDefinitionsQuery(dbContext)
+                        .ExecuteAsync(tenantRegistryId, token).ConfigureAwait(false))
+                    .Select(d => new GraphRecallEdgeKeys(d.RegistryGuid, d.EntityAnalysisModelGuid, d.FromKey, d.ToKey,
+                        d.FromNodeKey, d.ToNodeKey))
+                    .ToList();
 
-                var dtos = rows.Where(r => !string.IsNullOrWhiteSpace(r.Name)).Select(r => new EntityAnalysisModelGraphRecallFieldDto
+                var dtos = rows.Where(r => !string.IsNullOrWhiteSpace(r.Name)).Select(r =>
                 {
-                    Key = r.Name,
-                    ReportTable = r.ReportTable == 1,
-                    Label = r.ReportTable == 1 ? r.Name : $"{r.Name} (not flagged Archive Key)"
+                    var label = r.ReportTable == 1 ? r.Name : $"{r.Name} (not flagged Archive Key)";
+                    var node = model is null
+                        ? r.Name
+                        : GraphRecallNodeKeyResolver.Resolve(r.Name, model.Guid, null, edges);
+
+                    return new EntityAnalysisModelGraphRecallFieldDto
+                    {
+                        Key = r.Name,
+                        ReportTable = r.ReportTable == 1,
+                        Label = node == r.Name ? label : $"{label}, filed as {node}"
+                    };
                 }).ToList();
                 op.Rows(dtos.Count);
 
@@ -444,6 +461,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Insert", writePermissions);
+                EscapeTokens(model);
                 using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -512,6 +530,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Validate", writePermissions);
+                EscapeTokens(model);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
 
@@ -547,6 +566,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelGraphRecall.Update", writePermissions);
+                EscapeTokens(model);
                 using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|EntityAnalysisModelGraphRecall|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -815,6 +835,17 @@ namespace Jube.Service.Repository.EntityAnalysisModelGraphRecall
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelGraphRecallDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+            model.RequestXPathName = TokenName.Escape(model.RequestXPathName);
+
+            if (model.CounterpartName != null)
+            {
+                model.CounterpartName = TokenName.Escape(model.CounterpartName);
+            }
         }
 
         private void EnsurePermitted(string op, int[] specs)

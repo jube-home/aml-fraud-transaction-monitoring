@@ -17,6 +17,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
+using Jube.Cache.Resp.Interfaces;
+using log4net;
 using Jube.ResilientRespConnection.Interfaces;
 using Jube.Test.Infrastructure;
 using Xunit;
@@ -108,9 +110,30 @@ namespace Jube.Test.Cache.Resp
             journalMembers.Should().Contain(m => m.ToString() == expectedKey);
         }
 
+        [Fact]
+        public async Task OnUnderlyingFailureMidClaimTheTtlCounterReturnsFalseSinceTheClaimMayNotHaveBeenRecordedAsync()
+        {
+            var log = new TestLog();
+            var fake = new FakeHybridResilientRespDatabase
+            {
+                ThrowOnMethod = nameof(IHybridResilientRespDatabase.SetAddAsync)
+            };
+
+            var result = await new CacheTtlCounterIdempotencyRepository(fake, log).CheckAndClaimIdempotencyAsync(1,
+                Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+
+            result.Should().BeFalse("fail-closed: a counter must not be incremented twice");
+            log.Entries.Should().Contain(e => e.Level == "ERROR");
+        }
+
+        public static IEnumerable<object[]> ActivationRepositories()
+        {
+            return Repositories().Where(w => (string)w[0] != "TtlCounterIdempotency");
+        }
+
         [Theory]
-        [MemberData(nameof(Repositories))]
-        public async Task OnUnderlyingFailureMidClaimReturnsFalseSinceTheClaimMayNotHaveBeenRecordedAsync(
+        [MemberData(nameof(ActivationRepositories))]
+        public async Task OnUnderlyingFailureAnActivationClaimFailsClosedAsync(
             string keyPrefix, Func<FakeHybridResilientRespDatabase, IdempotencyRepositoriesLogAdapter, CheckAndClaim> factory)
         {
             _ = keyPrefix;
@@ -125,8 +148,41 @@ namespace Jube.Test.Cache.Resp
 
             var result = await checkAndClaim(1, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
-            result.Should().BeFalse("fail-closed: an underlying error must not be treated as a fresh claim");
+            result.Should().BeFalse("fail-closed: RESP availability is held by failover, not by acting without a claim");
             log.Entries.Should().Contain(e => e.Level == "ERROR");
+        }
+
+        public static IEnumerable<object[]> ActivationClaimRepositories()
+        {
+            yield return
+            [
+                (Func<FakeHybridResilientRespDatabase, ILog, ICacheActivationIdempotencyRepository>)((fake, log) =>
+                    new CacheActivationCaseIdempotencyRepository(fake, log))
+            ];
+            yield return
+            [
+                (Func<FakeHybridResilientRespDatabase, ILog, ICacheActivationIdempotencyRepository>)((fake, log) =>
+                    new CacheActivationNotificationIdempotencyRepository(fake, log))
+            ];
+        }
+
+        [Theory]
+        [MemberData(nameof(ActivationClaimRepositories))]
+        public async Task AReleasedClaimCanBeTakenAgainAndLeavesOtherTransactionsClaimedAsync(
+            Func<FakeHybridResilientRespDatabase, ILog, ICacheActivationIdempotencyRepository> factory)
+        {
+            var repository = factory(new FakeHybridResilientRespDatabase(), TestLog.NoOp);
+            var modelGuid = Guid.NewGuid();
+            var ruleGuid = Guid.NewGuid();
+            var released = Guid.NewGuid();
+            var kept = Guid.NewGuid();
+            await repository.CheckAndClaimIdempotencyAsync(1, modelGuid, ruleGuid, released);
+            await repository.CheckAndClaimIdempotencyAsync(1, modelGuid, ruleGuid, kept);
+
+            await repository.ReleaseAsync(1, modelGuid, ruleGuid, released);
+
+            (await repository.CheckAndClaimIdempotencyAsync(1, modelGuid, ruleGuid, released)).Should().BeTrue();
+            (await repository.CheckAndClaimIdempotencyAsync(1, modelGuid, ruleGuid, kept)).Should().BeFalse();
         }
 
         [Theory]

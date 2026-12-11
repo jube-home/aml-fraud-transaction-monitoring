@@ -30,9 +30,9 @@ using Jube.Service.Repository.CaseAgentReplay;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 using System.Threading;
+using Jube.BackgroundJobs;
 
 namespace Jube.Test.Service.Repository.CaseAgentReplay
 {
@@ -127,15 +127,6 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             var first = await StartAsync(service);
             var second = await StartAsync(service);
 
-            async Task AddAsync(Guid replay, int caseId, short human, short? recommended)
-            {
-                await dbContext.InsertAsync(new CaseAgentReplayResult
-                {
-                    ReplayGuid = replay, CaseId = caseId, HumanOutcomeId = human, RecommendedOutcomeId = recommended,
-                    AsOfDate = DateTime.UtcNow
-                });
-            }
-
             await AddAsync(first, 900001, 1, 1);
             await AddAsync(first, 900002, 2, 1);
             await AddAsync(first, 900003, 1, 2);
@@ -148,6 +139,15 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             (comparison.CommonCases, comparison.SameRecommendation, comparison.FirstAgreed, comparison.SecondAgreed)
                 .Should().Be((2, 1, 1, 2));
             (comparison.First!.MissedRisk, comparison.First.OverEscalation, comparison.First.Agreed).Should().Be((1, 1, 1));
+
+            async Task AddAsync(Guid replay, int caseId, short human, short? recommended)
+            {
+                await dbContext.InsertAsync(new CaseAgentReplayResult
+                {
+                    ReplayGuid = replay, CaseId = caseId, HumanOutcomeId = human, RecommendedOutcomeId = recommended,
+                    AsOfDate = DateTime.UtcNow
+                });
+            }
         }
 
         [Fact]
@@ -186,6 +186,35 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UnknownUser));
+        }
+
+        [Fact]
+        public async Task AGetThatWaitsAnswersWhenTheReplayEndsAndOtherwiseReturnsItStillPendingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildAsync(dbContext, User);
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.CaseTriageReplay, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
+
+            var guid = await StartAsync(service);
+
+            (await woken).Should().BeTrue();
+
+            (await service.GetAsync(guid, 1)).StatusId.Should().Be((int)CaseAgentReplayStatus.Pending);
+
+            var finishing = Task.Run(async () =>
+            {
+                await Task.Delay(300);
+
+                await using var worker = fx.GetDbContext();
+
+                await worker.CaseAgentReplay.Where(w => w.Guid == guid)
+                    .Set(s => s.StatusId, (short)CaseAgentReplayStatus.Completed).UpdateAsync();
+            });
+
+            (await service.GetAsync(guid, 30)).StatusId.Should().Be((int)CaseAgentReplayStatus.Completed);
+
+            await finishing;
         }
     }
 }

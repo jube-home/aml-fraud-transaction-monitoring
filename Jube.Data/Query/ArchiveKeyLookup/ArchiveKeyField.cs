@@ -14,6 +14,8 @@
 namespace Jube.Data.Query.ArchiveKeyLookup
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Text.RegularExpressions;
     using Dto.Options;
 
@@ -24,20 +26,60 @@ namespace Jube.Data.Query.ArchiveKeyLookup
         int DataTypeId,
         ArchiveKeyValueColumn Column,
         byte ProcessingTypeId,
-        string Facet,
+        IReadOnlyList<string> PathSegments,
+        ArchiveKeyExtraction Extraction,
         bool IsArchiveKey,
         int? EncryptionId)
     {
         private static readonly Regex plain = new("^[A-Za-z0-9_]+$", RegexOptions.CultureInvariant);
 
+        public string DisplayName
+        {
+            get => field ?? Name;
+            init;
+        }
+
         public bool IsEntryKey => Kind == ArchiveKeySourceKind.EntryKey;
 
         public bool AllowsRange => ArchiveKeyPredicate.AllowsRange(Column);
 
-        public string JsonPath => $"{Facet}.{Name}";
+        public string Facet => PathSegments[0];
 
-        public string SelectTokenPath => plain.IsMatch(Name)
-            ? $"{Facet}.{Name}"
-            : $"{Facet}['{Name.Replace("\\", "\\\\").Replace("'", "\\'")}']";
+        public string JsonPath => string.Join(".", PathSegments);
+
+        public string SelectTokenPath => PathSegments[0] + string.Concat(PathSegments.Skip(1).Select(Segment));
+
+        public bool Matches(string key)
+        {
+            return string.Equals(Name, key, StringComparison.Ordinal)
+                   || string.Equals(DisplayName, key, StringComparison.Ordinal)
+                   || (!IsEntryKey && key is not null
+                                   && string.Equals(Name, ArchiveKeyKindDescriptor.KeyOf(key),
+                                       StringComparison.Ordinal));
+        }
+
+        public static ArchiveKeyField Of(ArchiveKeySourceKind kind, Guid guid, string name, int? declaredDataTypeId,
+            bool isArchiveKey, int? encryptionId)
+        {
+            var descriptor = ArchiveKeyKindDescriptor.For(kind);
+
+            return new ArchiveKeyField(kind, guid, ArchiveKeyKindDescriptor.KeyOf(name),
+                descriptor.DataTypeId(declaredDataTypeId), descriptor.ValueColumn(declaredDataTypeId),
+                descriptor.ProcessingTypeId, descriptor.PathSegments(name), descriptor.Extraction, isArchiveKey,
+                encryptionId) { DisplayName = name };
+        }
+
+        public static ArchiveKeyField ForEntryKey(Guid guid, string name)
+        {
+            return new ArchiveKeyField(ArchiveKeySourceKind.EntryKey, guid, name, 1, ArchiveKeyValueColumn.String, 0,
+                ["payload", name], ArchiveKeyExtraction.Value, true, null);
+        }
+
+        private static string Segment(string segment)
+        {
+            return plain.IsMatch(segment)
+                ? $".{segment}"
+                : $"['{segment.Replace("\\", "\\\\").Replace("'", "\\'")}']";
+        }
     }
 }

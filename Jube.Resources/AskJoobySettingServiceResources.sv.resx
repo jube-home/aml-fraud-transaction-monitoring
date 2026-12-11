@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>Värdet är inte godtagbart.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Den hyresgästen finns inte.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>Den inställningen kan bara ändras i miljön och börjar gälla när tjänsten startas om.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>Den inställningen kan bara ändras för alla hyresgäster av en hyresvärd.</value>
+    <value>Endast en hyresvärd kan ändra den inställningen.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>En hyresgäst får bara skärpa den här gränsen. Värdet får inte överstiga {0}, som kommer från {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>global åsidosättning</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>miljö</value>

@@ -40,7 +40,11 @@ namespace Jube.Data.Query.Models
             "System monitoring of case creation. It carries no data about a data subject and is removed by the " +
             "infrastructure health metrics purge.";
 
-        private static readonly IReadOnlyDictionary<Type, string> CaseConfiguration = Reason(ConfigurationReason,
+        private const string LegacyLogReason =
+            "A log of case search commands, with their timing and error, from earlier versions. Nothing in the platform " +
+            "writes to it now, it is denied to dynamic SQL, and it is a record of the search and not of a data subject.";
+
+        private static readonly IReadOnlyDictionary<Type, string> caseConfiguration = Reason(ConfigurationReason,
             typeof(CaseWorkflow), typeof(CaseWorkflowVersion), typeof(CaseWorkflowRole), typeof(CaseWorkflowAction),
             typeof(CaseWorkflowActionRole), typeof(CaseWorkflowActionVersion), typeof(CaseWorkflowChecklist),
             typeof(CaseWorkflowChecklistVersion), typeof(CaseWorkflowChecklistItem),
@@ -49,16 +53,16 @@ namespace Jube.Data.Query.Models
             typeof(CaseWorkflowFilterVersion), typeof(CaseWorkflowForm), typeof(CaseWorkflowFormRole),
             typeof(CaseWorkflowFormVersion), typeof(CaseWorkflowFormValidator),
             typeof(CaseWorkflowFormValidatorVersion), typeof(CaseWorkflowMacro), typeof(CaseWorkflowMacroRole),
-            typeof(CaseWorkflowMacroVersion), typeof(CaseWorkflowReleaseHook), typeof(CaseWorkflowReleaseHookVersion),
+            typeof(CaseWorkflowMacroVersion),
             typeof(CaseWorkflowStatus), typeof(CaseWorkflowStatusRole), typeof(CaseWorkflowStatusVersion),
             typeof(CaseWorkflowXPath), typeof(CaseWorkflowXPathRole), typeof(CaseWorkflowXPathVersion),
             typeof(CaseReportProfile));
 
-        private static readonly IReadOnlyDictionary<Type, string> CaseRecords = Reason(CaseRecordReason,
+        private static readonly IReadOnlyDictionary<Type, string> caseRecords = Reason(CaseRecordReason,
             typeof(CaseAgentReplay), typeof(CaseAgentReplayResult), typeof(CaseAgentReplayResultNote),
             typeof(CaseAgentRun), typeof(CaseAnalystAssessment), typeof(CaseChecklistEvent),
             typeof(CaseChecklistItem), typeof(CaseChecklistOverride), typeof(CaseEvent), typeof(CaseFile),
-            typeof(CaseKeyJournalKeyIndex), typeof(CaseKeyJournalPeer), typeof(CaseKeyJournalPin),
+            typeof(CaseKeyJournalPeer), typeof(CaseKeyJournalPin),
             typeof(CaseKeyJournalReplay), typeof(CaseKeyJournalTagJob), typeof(CaseKeyJournalTagJobRow),
             typeof(CaseLink), typeof(CaseNote), typeof(CaseQaReview), typeof(CaseResearch),
             typeof(CaseResearchCitation), typeof(CaseRiskAssessment), typeof(CaseSearchFilter),
@@ -68,13 +72,16 @@ namespace Jube.Data.Query.Models
             typeof(CaseTag), typeof(CaseView), typeof(CaseWorkflowDispatch), typeof(CaseWorkflowFormEntry),
             typeof(CaseWorkflowFormEntryValue));
 
-        private static readonly IReadOnlyDictionary<Type, string> CaseReports = Reason(ReportReason,
+        private static readonly IReadOnlyDictionary<Type, string> caseReports = Reason(ReportReason,
             typeof(CaseReport), typeof(CaseReportVersion), typeof(CaseReportApproval), typeof(CaseReportFeedback));
 
-        private static readonly IReadOnlyDictionary<Type, string> Telemetry = Reason(TelemetryReason,
+        private static readonly IReadOnlyDictionary<Type, string> telemetry = Reason(TelemetryReason,
             typeof(CaseCreationStagePerformanceCounter), typeof(CaseCreationWarning));
 
-        private static readonly IReadOnlyDictionary<Type, string> Purged = new Dictionary<Type, string>
+        private static readonly IReadOnlyDictionary<Type, string> legacyLogs = Reason(LegacyLogReason,
+            typeof(CaseExecutionLog));
+
+        private static readonly IReadOnlyDictionary<Type, string> purged = new Dictionary<Type, string>
         {
             [typeof(SanctionRescreenRun)] =
                 "A count of one rescreen pass and the import watermark it reached; no name is held. Purged by OperationalLogRetentionDays.",
@@ -151,6 +158,6 @@ namespace Jube.Data.Query.Models
             [typeof(WorkingCalendar)] = "Configuration. Working hours of a tenant; no subject data.",
             [typeof(WorkingCalendarDay)] = "Configuration. Working hours of a tenant; no subject data.",
             [typeof(WorkingCalendarHoliday)] = "Configuration. Holidays of a tenant; no subject data."
-        }, CaseConfiguration, CaseRecords, CaseReports, Telemetry, Purged);
+        }, caseConfiguration, caseRecords, caseReports, telemetry, legacyLogs, purged);
     }
 }

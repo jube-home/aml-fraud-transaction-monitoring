@@ -162,6 +162,23 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
         }
 
         [Fact]
+        public async Task TheMultipartStringDataNameIsStoredAndReturnedAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("Token"));
+            dto.MultipartStringDataName = "Joined Name";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.MultipartStringDataName.Should().Be("Joined_Name");
+            (await dbContext.EntityAnalysisModelSanction.Where(w => w.Id == saved.Id)
+                .Select(s => s.MultipartStringDataName).FirstAsync()).Should().Be("Joined_Name");
+        }
+
+        [Fact]
         public async Task GetAllReturnsCreatedRowAndGetByIdReturnsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -1043,6 +1060,33 @@ namespace Jube.Test.Service.EntityAnalysisModelSanction
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

@@ -64,7 +64,7 @@
     <value>Prioriteten måste vara noll eller mer.</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>SLA måste vara ett heltal minuter större än noll, eller tomt.</value>
+    <value>SLA måste vara ett heltal större än noll, eller tomt.</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>Valideringsmeddelandet får vara högst 500 tecken.</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Välj en av de erbjudna enheterna.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Ange ett heltal från {0} till {1}.</value>
   </data>
 </root>

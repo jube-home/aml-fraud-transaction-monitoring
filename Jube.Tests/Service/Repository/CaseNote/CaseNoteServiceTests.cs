@@ -99,7 +99,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 ["ConnectionString"] = Environment.GetEnvironmentVariable("JubeTestConnectionString")
                                        ?? Environment.GetEnvironmentVariable("ConnectionString")
                                        ??
-                                       "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;",
+                                       "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;"
             });
 
         private static Task<CaseNoteService> BuildServiceAsync(
@@ -121,7 +121,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -148,7 +148,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -159,7 +159,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseWorkflowStatusGuid = Guid.NewGuid();
@@ -174,7 +174,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -185,7 +185,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return (caseWorkflowGuid, caseWorkflowStatusGuid, modelId);
@@ -213,7 +213,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 EnableNotification = enableNotification,
                 EnableHttpEndpoint = enableHttpEndpoint,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowActionIds.Add(actionId);
 
@@ -224,7 +224,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return actionId;
@@ -240,7 +240,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseKey = caseKey,
                 CaseKeyValue = caseKeyValue,
                 Json = "{}",
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -279,7 +279,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -308,7 +308,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -328,7 +328,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -348,7 +348,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "",
+                Payload = ""
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -368,7 +368,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = int.MaxValue,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -397,7 +397,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -428,7 +428,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -459,7 +459,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(saved.Id);
 
@@ -501,7 +501,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(saved.Id);
 
@@ -509,6 +509,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             bus.Published[0].Area.Should().Be("CaseNote");
             bus.Published[0].Kind.Should().Be(ServiceChangeKind.Created);
             bus.Published[0].EntityId.Should().Be(saved.Id);
+            bus.Published[0].SubjectId.Should().Be(caseId);
         }
 
         [Fact]
@@ -526,7 +527,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -558,7 +559,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(first.Id);
 
@@ -570,7 +571,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(second.Id);
 
@@ -603,7 +604,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseIdB,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(noteB.Id);
 
@@ -649,7 +650,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = 1,
                 CaseKey = "account",
                 CaseKeyValue = "acc-1",
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -684,7 +685,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CaseId = caseId,
                 CaseKey = "account",
                 CaseKeyValue = caseKeyValue,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseNoteIds.Add(saved.Id);
 

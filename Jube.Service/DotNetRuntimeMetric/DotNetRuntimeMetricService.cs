@@ -116,7 +116,7 @@ namespace Jube.Service.DotNetRuntimeMetric
                      "DTO's continuous measured columns (ProcessorCount, Gen0/1/2CollectionCount, " +
                      "TotalAllocatedBytes, HeapSizeBytes, FragmentedBytes, MemoryLoadBytes, " +
                      "HighMemoryLoadThresholdBytes, WorkingSetBytes, PrivateMemoryBytes, ThreadCount, " +
-                     "ThreadPoolWorkerThreadsAvailable, ThreadPoolWorkerThreadsMax, " +
+                     "ThreadPoolWorkerThreadsAvailable, ThreadPoolWorkerThreadsMax, ThreadPoolWorkerThreadsBusy, " +
                      "ThreadPoolCompletionPortThreadsAvailable, ThreadPoolCompletionPortThreadsMax, " +
                      "ThreadPoolQueueLength, CpuTimeMicroseconds, RuntimeAvailableMemoryBytes, " +
                      "RuntimeCommittedMemoryBytes, ContainerCpuLimitCores, ContainerCpuUsageMicroseconds, " +
@@ -188,7 +188,8 @@ namespace Jube.Service.DotNetRuntimeMetric
                     r.ContainerCpuLimitCores, r.ContainerCpuUsageMicroseconds, r.ContainerCpuThrottledPeriods,
                     r.ContainerCpuThrottledMicroseconds, r.ContainerMemoryLimitBytes,
                     r.ContainerMemoryUsageBytes, r.GcPauseTimeMicroseconds.GetValueOrDefault(),
-                    r.LockContentionCount.GetValueOrDefault())).ToList();
+                    r.LockContentionCount.GetValueOrDefault(),
+                    r.ThreadPoolWorkerThreadsBusy.GetValueOrDefault())).ToList();
 
                 var total = await repository.CountAsync(from, to, search, clampedSamplePercentage, token)
                     .ConfigureAwait(false);

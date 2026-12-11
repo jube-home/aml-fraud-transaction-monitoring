@@ -113,6 +113,54 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
         }
 
         [Fact]
+        public async Task TheIpFieldIsStoredAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
+            {
+                EntityAnalysisModelId = modelId, Name = ipField + "_b", XPath = "$.b", DataTypeId = 8, Active = 1,
+                Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = authorA,
+                Guid = Guid.NewGuid()
+            }));
+            var service = await BuildServiceAsync(dbContext, authorA);
+
+            var created = await service.InsertAsync(ValidDto("Token", ipField + " b"));
+            createdSvirfdIds.Add(created.Id);
+
+            created.RequestXPathName.Should().Be(ipField + "_b");
+            (await dbContext.EntityAnalysisModelSvirfd.Where(w => w.Id == created.Id)
+                .Select(s => s.RequestXPathName).FirstAsync()).Should().Be(ipField + "_b");
+        }
+
+        [Fact]
+        public async Task TheNameIsStoredAsItsTokenAndAnotherSpellingIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+            var stem = $"Cus{Guid.NewGuid():N}"[..12];
+
+            var typed = ValidDto("Customer", ipField);
+            typed.Name = $" {stem} device-a ";
+            var saved = await service.InsertAsync(typed);
+            createdSvirfdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_device_a");
+            (await dbContext.EntityAnalysisModelSvirfd.Where(w => w.Id == saved.Id)
+                .Select(s => s.Name).FirstAsync()).Should().Be($"{stem}_device_a");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_device_a");
+
+            var again = ValidDto("Customer", ipField);
+            again.Id = saved.Id;
+            again.Version = saved.Version;
+            again.Name = saved.Name;
+            (await service.ValidateAsync(again)).Errors.Should().BeEmpty();
+
+            var duplicate = ValidDto("Customer", ipField);
+            duplicate.Name = $"{stem}.device a";
+            (await service.ValidateAsync(duplicate)).Errors.Select(e => e.ErrorCode).Should().Contain("NameDuplicate");
+        }
+
+        [Fact]
         public async Task ValidatesTheNameAndTheIpFieldAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -121,7 +169,7 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelSvirfd
             createdSvirfdIds.Add(existing.Id);
             var bad = ValidDto("Cust omer", "");
             (await service.ValidateAsync(bad)).Errors.Select(e => e.ErrorCode).Should()
-                .Contain(["NameNotIdentifier", "RequestXPathNameNotEmpty"]);
+                .Contain("RequestXPathNameNotEmpty");
             var stringField = ValidDto("Device", "AccountId");
             (await service.ValidateAsync(stringField)).Errors.Select(e => e.ErrorCode).Should().Contain("RequestXPathNotIp");
             var good = ValidDto("Device", ipField);

@@ -46,7 +46,7 @@
     <value>تعذر العثور على النموذج.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>يجب أن يكون نوع النموذج نموذج تحليل كيان أو تكيفًا شاملًا.</value>
+    <value>يجب أن يكون نوع النموذج نموذج تحليل كيان أو تكيفًا شاملًا أو نموذجًا مدربًا للتحليلات المتقدمة أو تكيف HTTP.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>المالك مطلوب.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>تم تغيير البيان من قبل شخص آخر. تحقق منه وحاول مرة أخرى.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>لم يُفعَّل شيء في هذه الفترة.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>المعاملات</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>مُفعَّلة</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>تجاوزت الحد</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>جميع المعاملات حسب الشهر</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} حسب الشهر</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>المعاملات التي انطبق عليها، وعدد ما يحمل منها كل وسم</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>يجب أن يكون المالك مستخدمًا نشطًا يملك صلاحية Read Write Model.</value>
   </data>
 </root>

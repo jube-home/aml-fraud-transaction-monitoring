@@ -25,7 +25,7 @@ namespace Jube.Data.Query.ArchiveKeyLookup
         object Upper = null,
         bool EntryKey = false)
     {
-        public const byte RequestXPathProcessingTypeId = 1;
+        public const byte RequestXPathProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload;
 
         public string ColumnName => ColumnNameOf(Column);
 
@@ -50,7 +50,6 @@ namespace Jube.Data.Query.ArchiveKeyLookup
                 3 or 6 or 7 => ArchiveKeyValueColumn.Float,
                 4 => ArchiveKeyValueColumn.Date,
                 5 => ArchiveKeyValueColumn.Boolean,
-                8 => ArchiveKeyValueColumn.String,
                 _ => ArchiveKeyValueColumn.String
             };
         }

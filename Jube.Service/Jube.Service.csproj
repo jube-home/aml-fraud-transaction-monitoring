@@ -8,6 +8,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="DemoDataset\Mock.csv"/>
+        <EmbeddedResource Include="Query\AskJoobyBenchmark\Corpus\golden-asks.json"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -18,6 +19,7 @@
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
         <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
+        <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
         <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
         <ProjectReference Include="..\Jube.Graph\Jube.Graph.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
@@ -26,8 +28,10 @@
         <ProjectReference Include="..\Jube.Engine\Jube.Engine.csproj"/>
         <ProjectReference Include="..\Jube.RegulatoryReport\Jube.RegulatoryReport.csproj"/>
         <ProjectReference Include="..\Jube.Preservation\Jube.Preservation.csproj"/>
+        <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
         <ProjectReference Include="..\Jube.Resources\Jube.Resources.csproj"/>
         <ProjectReference Include="..\Jube.Validations\Jube.Validations.csproj"/>
+        <ProjectReference Include="..\Jube.UploadScan\Jube.UploadScan.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -41,6 +45,7 @@
         <PackageReference Include="FluentValidation" Version="10.3.6"/>
         <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="10.0.0"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+        <PackageReference Include="PdfPig" Version="0.1.16"/>
         <PackageReference Include="OpenTelemetry" Version="1.18.0"/>
         <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15">
             <PrivateAssets>all</PrivateAssets>

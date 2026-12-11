@@ -96,4 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>Klassningen ändrades av någon annan; skicka den igen.</value>
   </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>Ärendet hittades inte eller saknar en nyckel att klassa.</value>
+  </data>
 </root>

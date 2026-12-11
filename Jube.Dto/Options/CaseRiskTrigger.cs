@@ -26,6 +26,7 @@ namespace Jube.Dto.Options
         [Description("Finding recorded")] FindingRecorded = 7,
         [Description("Typology changed")] TypologyChanged = 8,
         [Description("Risk model changed")] ModelChanged = 9,
-        [Description("Scheduled sweep")] ScheduledSweep = 10
+        [Description("Scheduled sweep")] ScheduledSweep = 10,
+        [Description("Entity rating changed")] EntityRatingChanged = 11
     }
 }

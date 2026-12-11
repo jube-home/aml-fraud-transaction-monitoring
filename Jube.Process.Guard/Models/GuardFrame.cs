@@ -11,20 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
-using System.Xml;
-using Jube.Process.Abstractions;
-using Jube.Process.Abstractions.Interfaces;
-using Jube.Process.Abstractions.Models;
 
 namespace Jube.Process.Guard.Models
 {
     internal sealed record GuardFrame(string Namespace, string Local, string? AttachedTo, GuardTracked? Element)
     {
         public StringBuilder Text { get; } = new();
-        public int TextLine { get; set; }
-        public int TextColumn { get; set; }
+        public string? BoundVariable { get; init; }
+        public int Line { get; init; }
+        public int Column { get; init; }
+        public bool HasTextChild { get; set; }
     }
 }

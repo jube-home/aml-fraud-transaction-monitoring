@@ -15,8 +15,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { Plus, Trash2 } from 'lucide-vue-next'
 import type { FormField, RecordValues } from '../formModel/types'
 import { eventsKey, hookApi, toMapping, toRows, type MappingRow } from './hookApi'
+import TablePort from '../components/TablePort.vue'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
@@ -75,59 +77,97 @@ function remove(index: number): void {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2" :data-testid="`field-${field.name}`">
-    <p class="text-xs text-secondary">
-      {{ t('processHooks.mappingNote', { variables: exposed.join(', ') }) }}
-    </p>
-    <div
-      v-for="(row, index) in rows"
-      :key="index"
-      class="flex gap-2"
-      data-testid="hook-mapping-row"
+  <div
+    class="flex min-w-0 flex-col gap-3 rounded-box border border-base-300 p-3"
+    :data-testid="`field-${field.name}`"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="min-w-0 flex-1 text-xs text-secondary">
+        {{ t('processHooks.mappingNote', { variables: exposed.join(', ') }) }}
+      </p>
+      <span
+        class="inline-flex"
+        :title="exposed.length === 0 ? t('processHooks.noVariables') : undefined"
+      >
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="disabled || exposed.length === 0"
+          data-testid="hook-add-mapping"
+          @click="add"
+        >
+          <Plus aria-hidden="true" class="size-4" />
+          {{ t('processHooks.addMapping') }}
+        </button>
+      </span>
+    </div>
+
+    <p
+      v-if="rows.length === 0"
+      key="empty"
+      class="text-sm text-secondary"
+      data-testid="hook-mapping-empty"
     >
-      <input
-        type="text"
-        :value="row.target"
-        class="input input-sm"
-        maxlength="64"
-        :placeholder="t('processHooks.target')"
-        :aria-label="t('processHooks.target')"
-        :disabled="disabled"
-        data-testid="hook-mapping-target"
-        @input="setTarget(index, $event)"
-      />
-      <select
-        class="select select-sm"
-        :value="row.source"
-        :aria-label="t('processHooks.source')"
-        :disabled="disabled"
-        data-testid="hook-mapping-source"
-        @change="setSource(index, $event)"
-      >
-        <option v-for="name in exposed" :key="name" :value="name" :selected="name === row.source">
-          {{ name }}
-        </option>
-      </select>
-      <button
-        type="button"
-        class="btn btn-xs"
-        :disabled="disabled"
-        data-testid="hook-mapping-remove"
-        @click="remove(index)"
-      >
-        {{ t('processHooks.remove') }}
-      </button>
-    </div>
-    <div>
-      <button
-        type="button"
-        class="btn btn-xs"
-        :disabled="disabled"
-        data-testid="hook-add-mapping"
-        @click="add"
-      >
-        {{ t('processHooks.addMapping') }}
-      </button>
-    </div>
+      {{ t('processHooks.mappingEmpty') }}
+    </p>
+    <TablePort v-else key="rows">
+      <table class="table table-sm table-zebra table-pin-rows jube-table">
+        <thead>
+          <tr>
+            <th>{{ t('processHooks.source') }}</th>
+            <th>{{ t('processHooks.target') }}</th>
+            <th class="w-px">{{ t('crud.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, index) in rows" :key="index" data-testid="hook-mapping-row">
+            <td>
+              <select
+                class="select select-sm w-full min-w-40"
+                :value="row.source"
+                :aria-label="t('processHooks.source')"
+                :disabled="disabled"
+                data-testid="hook-mapping-source"
+                @change="setSource(index, $event)"
+              >
+                <option
+                  v-for="name in exposed"
+                  :key="name"
+                  :value="name"
+                  :selected="name === row.source"
+                >
+                  {{ name }}
+                </option>
+              </select>
+            </td>
+            <td>
+              <input
+                type="text"
+                :value="row.target"
+                class="input input-sm w-full min-w-40 font-mono"
+                maxlength="64"
+                :placeholder="t('processHooks.targetExample')"
+                :aria-label="t('processHooks.target')"
+                :disabled="disabled"
+                data-testid="hook-mapping-target"
+                @input="setTarget(index, $event)"
+              />
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-error btn-outline"
+                :disabled="disabled"
+                data-testid="hook-mapping-remove"
+                @click="remove(index)"
+              >
+                <Trash2 aria-hidden="true" class="size-4" />
+                {{ t('processHooks.remove') }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </TablePort>
   </div>
 </template>

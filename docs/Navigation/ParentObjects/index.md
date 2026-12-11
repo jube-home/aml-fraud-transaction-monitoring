@@ -67,7 +67,7 @@ The model step is presented in three parts, from the top:
 | Part            | Description                                                                                                                                                                                                                                        |
 |-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Operating cards | Sample, which downloads a random sample of archived transactions for the model as described in [Sampling](../../Configuration/Models/Sampling/index.html), and Integrity, which presents the findings, engine state, dependencies and synchronisation of the model as described in [Model Integrity](../../Configuration/Models/ModelIntegrity/index.html). The Integrity card carries the verdict for the model. |
-| Hub cards       | One hub card for each type of child object available to the model, in the order in which the engine processes them, starting with Request XPath, followed by Svirfd, and concluding with Reprocessing and then the Processes card, which is last on every parent that can bind a process. The hub cards are described in [Child Objects](../ChildObjects/index.html). An AskJooby Analytics card sits among them, between Exhaustive Adaptation and HTTP Adaptation where the engine runs it, opening the statistical and machine learning models trained for the model. |
+| Hub cards       | One hub card for each type of child object available to the model, Reprocessing is among the operate cards at the top, a References card holds Response Elevation Ranges, Release Hooks and Tags, and the Invocation pipeline card holds the rest in the order in which the engine processes them, starting with Request XPath. The Processes card is last on every parent that can bind a process. The hub cards are described in [Child Objects](../ChildObjects/index.html). An AskJooby Analytics card sits among them, between Exhaustive Adaptation and HTTP Adaptation where the engine runs it, opening the statistical and machine learning models trained for the model. |
 | Properties      | The form of the model itself.                                                                                                                                                                                                                      |
 
 The Integrity card carries the verdict as a badge, read as follows: Sound, in green, where no check has failed; Sound, with warnings, in amber, where there are warnings yet no errors; and Not sound, in red, where at least one check has returned an error, in which case the model should be opened in Integrity before anything further is approved. Each card carries a line of explanation beneath its title: Download a random sample of archived transactions for this model. for Sample, and Findings, engine state, dependencies and synchronisation. for Integrity.
@@ -88,7 +88,7 @@ The address in the browser follows the story, such that a model can be linked to
 
 The Properties form of a model is generated from the definition of the model in the server, in the same manner as the form of any child object, and it follows that the numbered groups, the Required badges, the information button against each field, Save changes, Delete, the safeguards against the loss of work and the Approval section all behave as described in [Child Objects](../ChildObjects/index.html).
 
-The fields of a model are arranged in groups as follows, of which Identity and Entry & Reference Date are open and the remainder start collapsed:
+The fields of a model are arranged in groups as follows:
 
 | Group                    | Purpose                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------|
@@ -143,7 +143,7 @@ The Model is not the only parent object. Several of the pages under Administrati
 | Administration >> Platform >> Tenants             | Tenant         | None.                       |
 | Administration >> Platform >> Security            | User, and Role | Users, beneath a Role.      |
 | Administration >> Data and integration >> Visualisation setup | Visualisation  | Parameters and Datasources. |
-| Administration >> Data and integration >> Graph setup         | Graph          | Edges.                      |
+| Administration >> Data and integration >> Graph               | Graph          | Edges.                      |
 
 For these pages the address takes the same form, and creating, changing and deleting a record follows the common manner described in [Child Objects](../ChildObjects/index.html). Where a page has something of its own, such as the granting of permissions to a role, it is described in the documentation for that page.
 

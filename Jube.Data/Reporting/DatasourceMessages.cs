@@ -45,6 +45,7 @@ namespace Jube.Data.Reporting
         public const string CardEmpty = "CardEmpty";
         public const string CardFailed = "CardFailed";
         public const string MappingColumnUnknown = "MappingColumnUnknown";
+        public const string GridHiddenColumnUnknown = "GridHiddenColumnUnknown";
         public const string MappingEntryEmpty = "MappingEntryEmpty";
         public const string ParameterEmpty = "ParameterEmpty";
         public const string ParameterDuplicate = "ParameterDuplicate";
@@ -80,6 +81,7 @@ namespace Jube.Data.Reporting
         public const string FormInputTypeInvalid = "FormInputTypeInvalid";
         public const string FormOptionsFixed = "FormOptionsFixed";
         public const string FormLabelTargetUnknown = "FormLabelTargetUnknown";
+        public const string TemplateVersionOneChanged = "TemplateVersionOneChanged";
 
         private static readonly Dictionary<string, string> english = new(StringComparer.Ordinal)
         {
@@ -107,6 +109,7 @@ namespace Jube.Data.Reporting
             ["CardEmpty"] = "The query returned no rows.",
             ["CardFailed"] = "The card could not be produced.",
             ["MappingColumnUnknown"] = "The mapping names the column \"{0}\", which the SQL command does not return.",
+            ["GridHiddenColumnUnknown"] = "The grid hides the column \"{0}\", which the SQL command does not return.",
             ["MappingEntryEmpty"] = "A mapping entry is empty.",
             ["ParameterEmpty"] = "A parameter is empty.",
             ["ParameterDuplicate"] = "A parameter is supplied more than once.",
@@ -142,6 +145,7 @@ namespace Jube.Data.Reporting
             ["FormInputTypeInvalid"] = "Template line {0}, column {1}: the input type \"{2}\" is not allowed.",
             ["FormOptionsFixed"] = "Template line {0}, column {1}: the field \"{2}\" needs fixed options, each with a plain value and none inside a v-for.",
             ["FormLabelTargetUnknown"] = "Template line {0}, column {1}: the label is for \"{2}\", which is not a field in this form.",
+            ["TemplateVersionOneChanged"] = "This template was written as version 1 markup. It is still read as it was and can be saved unchanged, but a change must be written in the current template language: {0}"
         };
 
         public static readonly MessageTerm NeedsNumeric = new("Term.Needs.Numeric", "a numeric column");

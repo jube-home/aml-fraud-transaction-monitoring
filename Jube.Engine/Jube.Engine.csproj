@@ -45,6 +45,7 @@
         <ProjectReference Include="..\Accord.Statistics\Accord.Statistics.csproj"/>
         <ProjectReference Include="..\Jube.Analytics\Jube.Analytics.csproj"/>
         <ProjectReference Include="..\Jube.Cache\Jube.Cache.csproj"/>
+        <ProjectReference Include="..\Jube.RespMessageQueue\Jube.RespMessageQueue.csproj"/>
         <ProjectReference Include="..\Jube.Case\Jube.Case.csproj"/>
         <ProjectReference Include="..\Jube.CaseRisk\Jube.CaseRisk.csproj"/>
         <ProjectReference Include="..\Jube.Cryptography\Jube.Cryptography.csproj"/>
@@ -57,6 +58,7 @@
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>
         <ProjectReference Include="..\Jube.Parser\Jube.Parser.csproj"/>
         <ProjectReference Include="..\Jube.TaskCancellation\Jube.TaskCancellation.csproj"/>
+        <ProjectReference Include="..\Jube.UploadScan\Jube.UploadScan.csproj"/>
     </ItemGroup>
     <ItemGroup>
         <None Remove="Exhaustive\Mock.csv"/>

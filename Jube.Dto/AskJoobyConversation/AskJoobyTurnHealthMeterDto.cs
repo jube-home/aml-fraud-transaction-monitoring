@@ -28,7 +28,7 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(0)]
         public string Key { get; set; } = string.Empty;
 
-        [Description("How much of it the turn has used so far. Elapsed is in seconds.")]
+        [Description("How much of it the run has used so far. Elapsed is in seconds.")]
         [Key(1)]
         public long Used { get; set; }
 

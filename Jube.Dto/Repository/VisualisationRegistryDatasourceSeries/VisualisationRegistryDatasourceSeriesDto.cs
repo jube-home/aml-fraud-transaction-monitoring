@@ -54,5 +54,10 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasourceSeries
         [Description("Order among the columns assigned to the same role, counting from 1. Null when RoleId is null.")]
         [Key(5)]
         public int? RoleOrder { get; set; }
+
+        [Description("When true the column is left out of the grid of the Datasource, while the chart still draws it. " +
+                     "Set by the In grid switch of the Datasource builder.")]
+        [Key(6)]
+        public bool GridHidden { get; set; }
     }
 }

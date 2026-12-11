@@ -107,8 +107,8 @@
         <value>SMS</value>
     </data>
     <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
-        <value>Nom d'affichage de cette étiquette. Unique au sein du modèle (sans distinction des majuscules et minuscules). Fusionné dans la section des étiquettes de la charge utile d'archive pour l'EntityAnalysisModelEntityInstanceGuid correspondant.</value>
-        <comment>a46002d2</comment>
+        <value>Nom de cette étiquette. Enregistré sous forme de jeton, car le moteur l'utilise comme clé et le code des règles peut y faire référence : tout caractère autre qu'une lettre, un chiffre ou _ devient _, ainsi Reviewed by compliance est enregistré sous la forme Reviewed_by_compliance. Unique au sein du modèle (sans distinction des majuscules et minuscules). Fusionné dans la section des étiquettes de la charge utile d'archive pour l'EntityAnalysisModelEntityInstanceGuid correspondant.</value>
+        <comment>6fcf0519</comment>
     </data>
     <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
         <value>Lorsque la valeur est vraie, cette étiquette peut être appliquée à la charge utile d'archive.</value>
@@ -151,15 +151,15 @@
         <comment>68166826</comment>
     </data>
     <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
-        <value>p. ex. Vérifié par la conformité</value>
-        <comment>2ebb83c4</comment>
+        <value>p. ex. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
         <value>Nom</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
-        <value>Nom sous lequel les règles lisent l'entité, sous la forme Graph.{Nom}, par exemple AccountId ou Payee. Lettres et chiffres uniquement, en commençant par une lettre ; unique au sein du modèle.</value>
-        <comment>4a7fc4f0</comment>
+        <value>Nom sous lequel les règles lisent l'entité, sous la forme Graph.{Nom}, par exemple AccountId ou Payee. Enregistré sous forme de jeton, car c'est une clé de la charge utile de la réponse et de l'archive et un mot du code des règles : tout caractère autre qu'une lettre, un chiffre ou _ devient _, ainsi Payee Account est enregistré sous la forme Payee_Account. Unique au sein du modèle.</value>
+        <comment>ea08f5ca</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
         <value>p. ex. Payee</value>
@@ -189,35 +189,28 @@
         <value>Champ</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
-        <value>Champ de requête de ce modèle, marqué Clé d'archive, dont la valeur identifie l'entité dans le graphe, tel que AccountId ou ToAccountId.</value>
-        <comment>af382e5f</comment>
+        <value>Champ de requête de ce modèle, marqué Clé d'archive, dont la valeur identifie l'entité dans le graphe, tel que AccountId ou ToAccountId. La liste indique sous quel nœud la valeur est classée lorsque les arêtes du graphe la classent sous un autre nom.</value>
+        <comment>e7f6f811</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
         <value>Champ</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey" xml:space="preserve">
-        <value>Clé de nœud</value>
-    </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey.description" xml:space="preserve">
-        <value>Clé de nœud du graphe sous laquelle la valeur est classée lorsqu'elle diffère du nom du champ, comme le fait le To Node Key d'une définition d'arête : une valeur ToAccountId est classée comme un nœud AccountId. Laissez vide pour utiliser le nom du champ.</value>
-        <comment>49a08603</comment>
-    </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
-        <value>Contrepartie</value>
+        <value>Apparié avec</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
-        <value>Nom d'une autre entité de ce modèle à laquelle celle-ci est reliée pour les faits d'arête (nombre, montant, première occurrence) et la détection de ponts, par exemple une entité Payer reliée à son Payee. Les jointures sont explicites et jamais devinées ; laissez vide s'il n'y en a pas.</value>
-        <comment>60120df2</comment>
+        <value>L'autre extrémité de l'arête dont on veut les faits (nombre, montant, première occurrence) et le pont : le nom d'une autre entité de ce modèle, par exemple un Payer apparié avec son Payee. Laissez vide s'il n'y en a pas.</value>
+        <comment>102a96f7</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
-        <value>Contrepartie</value>
+        <value>Apparié avec</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
-        <value>Registre de graphe</value>
+        <value>Graphe</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
-        <value>Registre de graphe dont les définitions d'arête délimitent les faits d'arête par rapport à la contrepartie. Laissez vide pour utiliser toutes les définitions actives du locataire.</value>
-        <comment>d48d9af2</comment>
+        <value>Graphe dont les arêtes nomment le nœud et donnent les faits par rapport à l'entité appariée. Laissez vide pour utiliser toutes les arêtes actives du locataire.</value>
+        <comment>a3a53da6</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
         <value>Charge utile de la réponse</value>
@@ -271,14 +264,23 @@
     <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
         <value>Identité</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.group.Entity" xml:space="preserve">
-        <value>Entité</value>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>Nœud</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>Paire</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
         <value>Sortie</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
         <value>Audit</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>Références</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>Retraitement</value>
     </data>
     <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
         <value>Réseau</value>
@@ -293,12 +295,19 @@
         <value>Champ du modèle lu par l'extraction, choisi parmi les XPath de requête, les fonctions intégrées, les règles d'abstraction, les calculs d'abstraction, les compteurs TTL, les adaptations HTTP et les règles d'activation du modèle du flux de travail (le modèle lui-même représente sa clé d'entrée). Le chemin JSON, la clé d'archive et le type de données en découlent, et l'extraction peut être explorée en détail précisément lorsque le champ est marqué Clé d'archive.</value>
         <comment>9af5ba6a</comment>
     </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>Membre source</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>Valeur de la source qui est lue : 0 la valeur elle-même ; pour une règle d'activation 1 visible, 2 forcée, 3 fantôme ; pour une adaptation HTTP 4 erreur, 5 libellé ; pour le modèle, 10 et au-delà désignent une donnée du modèle. Utilisez un couple Guid et membre renvoyé par CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
     <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
         <value>Nom</value>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
-        <value>Nom d'entrée sous lequel les règles lisent l'enregistrement d'intelligence IP, sous la forme Svirfd.{Nom}.{Composante}, par exemple Svirfd.Customer.Privacy.Vpn. Lettres et chiffres uniquement, en commençant par une lettre ; unique au sein du modèle.</value>
-        <comment>26ee861d</comment>
+        <value>Nom d'entrée sous lequel les règles lisent l'enregistrement d'intelligence IP, sous la forme Svirfd.{Nom}.{Composante}, par exemple Svirfd.Customer.Privacy.Vpn. Enregistré sous forme de jeton, car c'est une clé de la charge utile de la réponse et de l'archive et un mot du code des règles : tout caractère autre qu'une lettre, un chiffre ou _ devient _, ainsi Customer Device est enregistré sous la forme Customer_Device. Unique au sein du modèle.</value>
+        <comment>68cce695</comment>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
         <value>p. ex. Customer</value>
@@ -733,9 +742,6 @@
     <data name="ProcessHook.eventKind" xml:space="preserve">
         <value>Événement</value>
     </data>
-    <data name="ProcessHook.scopeId" xml:space="preserve">
-        <value>Uniquement pour cet identifiant de workflow (vide pour tous)</value>
-    </data>
     <data name="ProcessHook.mode" xml:space="preserve">
         <value>Action</value>
     </data>
@@ -755,7 +761,7 @@
         <value>Activé</value>
     </data>
     <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
-        <value>Une instance par clé métier</value>
+        <value>Une instance par dossier</value>
     </data>
     <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
         <value>Démarrages par minute</value>
@@ -798,9 +804,6 @@
     </data>
     <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
         <value>Géré par une liaison</value>
-    </data>
-    <data name="ProcessHook.column.scopeId" xml:space="preserve">
-        <value>Workflow</value>
     </data>
     <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
         <value>Démarre un processus</value>
@@ -951,7 +954,7 @@
         <comment>2b5f270e</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
-        <value>Nom stable de la file, du tampon, de l'arriéré ou de la jauge, p. ex. CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses ou ConnectionPool:Busy. Une ligne est écrite chaque minute même si la file est vide.</value>
+        <value>Nom stable de la file, du tampon, de l'arriéré ou de la jauge, p. ex. CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses ou ConnectionPool:Busy. Une ligne est écrite chaque minute même si la file est vide.</value>
         <comment>472c40ca</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
@@ -1425,4 +1428,355 @@
     <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
         <value>Échec</value>
     </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>Modèle</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>Départ</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>Arrivée</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>Montant</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>L'arrivée est du même type que le départ</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>Rejoindre un nœud qui porte un autre nom</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>Le départ est le même que</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>L'arrivée est la même que</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>Relie</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>Modèle</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>Départ</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>Arrivée</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Modèle dont les transactions forment cette arête. Départ, Arrivée et Montant sont des champs de ce modèle. Deux modèles alimentent le même nœud lorsque leurs arêtes nomment le même nœud.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>Lorsque la valeur est vraie, la valeur d'arrivée est classée sous le même nœud que le départ, par exemple un compte qui paie un compte, afin que les chaînes se relient. Un appelant qui n'envoie ni ceci ni Rejoindre un nœud qui porte un autre nom voit From Node Key et To Node Key enregistrés tels qu'envoyés.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>Lorsque la valeur est vraie, le départ ou l'arrivée peut être classé sous un nœud que ce graphe possède déjà sous un autre nom, pour deux modèles qui nomment différemment la même chose.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>Début de la fenêtre des dates de référence archivées lue par l'exécution. Nul lorsqu'il n'est pas enregistré. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>Fin de la fenêtre des dates de référence archivées lue par l'exécution. Nul lorsqu'elle n'est pas enregistrée. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>Horodatage (UTC) auquel ou avant lequel un enregistrement Archive devait avoir été créé pour être lu par l'exécution. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>Forme de la règle utilisée par l'exécution : 1 = Builder, 2 = Coder. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>Texte de la règle avec lequel l'exécution a testé chaque enregistrement. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>Pourcentage (0-100) des enregistrements de la fenêtre tirés avant que la règle ne soit testée. Attribué par le serveur ; copie prise lorsque le moteur a pris en charge l'exécution.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>Nombre d'enregistrements Archive correspondants dont le rejeu différait et qui ont été réécrits. Attribué par le serveur.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>Nombre d'enregistrements Archive correspondants dont le rejeu était identique à l'enregistrement archivé. Attribué par le serveur.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>Nombre d'enregistrements Archive correspondants laissés tels quels parce que le rejeu ne correspondait à aucune Gateway Rule. Attribué par le serveur.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>Nombre d'enregistrements Archive correspondants pour lesquels une abstraction a conservé sa valeur archivée ou a été calculée sur un historique partiel. Attribué par le serveur.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>Raison de l'échec d'une exécution : 1 = Erreur inattendue, 2 = Règle non chargée, 3 = Règle vide ou non analysable, 4 = Règle non compilée, 5 = Aucune fonction Match, 6 = Intervalle non valide. Nul sauf si l'exécution a échoué. Attribué par le serveur.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>Phrase correspondant à FailureCategoryId dans la langue de l'appelant. Nul sauf si l'exécution a échoué. Attribué par le serveur.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>Événements de dossier</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>Concerne</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>Décisions de processus</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>Processus d'approbation</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>Processus</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>Processus</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>Activé</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>Activé</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>Personnes devant accomplir une tâche</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>Personnes devant accomplir une tâche</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>Approuver et Rejeter fonctionnent aussi en dehors du processus</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>Approbation</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>Le processus BPMN qui prend en charge l'approbation des changements de ce modèle. Sa dernière version doit être approuvée.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>Faux désactive le processus d'approbation sans le supprimer.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>Combien de personnes différentes, autres que le demandeur, doivent avoir accompli une tâche du processus avant que l'étape d'approbation agisse, de 1 à 10. Le diagramme peut en demander plus, jamais moins.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>Indique si les boutons ordinaires Approuver et Rejeter fonctionnent aussi à côté du processus.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>Nom affiché du point d'accroche de libération, montré à la personne qui libère un paiement retenu.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>p. ex. Libération des paiements instantanés</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>Description libre facultative de l'usage de ce point d'accroche de libération, saisie par l'utilisateur. Renvoyée aux outils Ask Jooby. 500 caractères au maximum.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>Lorsque activé, le point d'accroche de libération sert à libérer ou à refuser les paiements retenus sur les dossiers du Modèle. Une modification prend effet une fois approuvée.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>Lorsque activé, le point d'accroche de libération est verrouillé en lecture seule et ne peut être ni modifié ni supprimé.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>Nom facultatif d'un champ de la charge utile de la transaction retenue qui décide si ce point d'accroche la traite, par exemple le système source. Laisser vide pour un point d'accroche qui traite toute transaction qu'aucun point d'accroche plus précis ne traite.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>p. ex. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>Valeur que le champ de la charge utile désigné par SourceField doit égaler, sans tenir compte de la casse, pour que ce point d'accroche traite la transaction. Obligatoire lorsque SourceField est renseigné.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>p. ex. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>URL appelée pour libérer le paiement ; seule une réponse valant exactement 200 compte comme une libération. Le schéma, l'hôte et le port doivent être écrits littéralement. Les jetons [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@] et [@Hold.EntryGuid@] ne sont autorisés que dans le chemin et la requête.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>URL facultative appelée pour refuser le paiement, selon les mêmes règles que ReleaseUrl. Lorsqu'elle est vide, un refus est enregistré sans rien appeler.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>Méthode HTTP utilisée pour l'appel : 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>Modèle de corps facultatif pour un POST. Les jetons de l'URL ainsi que [@Decision.Action@], [@Decision.Reason@] et [@Decision.User@] peuvent être utilisés et chaque valeur est échappée pour JSON. Lorsqu'il est vide, un corps JSON fixe est envoyé.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>Nom facultatif de l'en-tête de requête qui porte l'identifiant secret, par exemple Authorization ou X-Api-Key. Défini conjointement avec CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>Nom facultatif de la variable d'environnement qui contient l'identifiant secret. Il doit commencer par JUBE_HOOK_T suivi du numéro du locataire et d'un trait de soulignement. L'identifiant secret lui-même n'est jamais conservé dans la configuration.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>Horodatage de création attribué par le serveur. Lecture seule.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>Utilisateur, attribué par le serveur, qui a créé ce point d'accroche de libération. Lecture seule.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>Utilisateur, attribué par le serveur, qui a mis à jour ce point d'accroche de libération en dernier. Lecture seule.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>Horodatage de la dernière mise à jour attribué par le serveur. Lecture seule.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>Numéro de version attribué par le serveur, incrémenté à chaque mise à jour. Lecture seule.</value>
+        <comment>da32c3e6</comment>
+    </data>
+  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>Confiance dans les indices</value>
+  </data>
+  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>valeur par défaut de l'environnement</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>Décote de recoupement</value>
+  </data>
+  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>valeur par défaut de l'environnement</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>Dossiers a priori</value>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>valeur par défaut de l'environnement</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>Taux de confirmation a priori</value>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>valeur par défaut de l'environnement</value>
+    <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>Lorsque activé, un message est envoyé après la libération ou le refus d’un paiement traité par ce webhook. Réfléchissez avant d’informer le payeur : si le paiement est retenu pour soupçon de blanchiment, l’informer peut être illégal ; laissez désactivé ou employez une formulation neutre.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>Canal du message : 1 e-mail, 2 SMS. Obligatoire lorsque EnableNotification est activé.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>Destination du message : adresses e-mail ou numéro de téléphone. Un jeton tel que [@Payload.Email@] doit donner exactement une valeur. Obligatoire lorsque EnableNotification est activé.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>Objet de l’e-mail envoyé après une libération.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>Corps du message après une libération ; laisser vide pour ne rien envoyer. Les jetons [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] et [@Decision.Action@] sont utilisables. Le motif et l’utilisateur décideur ne sont jamais disponibles.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>Objet de l’e-mail envoyé après un refus.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>Corps du message après un refus ; laisser vide pour ne rien envoyer. Les mêmes jetons que pour la libération sont utilisables.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Votre paiement a été envoyé</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>Votre paiement [@Payload.PaymentId@] a été envoyé.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>À propos de votre paiement</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>Votre paiement [@Payload.PaymentId@] n’a pas été envoyé. Contactez-nous.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>Unité de la durée de retenue : h heures, d jours. Uniquement pour une plage qui retient. À envoyer avec HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>Nombre d’unités HoldPeriodInterval après la retenue dans lequel le paiement devrait être libéré ou refusé, 365 jours au maximum. Le paiement retenu affiche l’échéance et est listé en premier une fois celle-ci passée ; rien n’est libéré ni refusé tout seul. Vide pour aucune échéance.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>vide pour aucune échéance</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>Les rôles déterminent quels utilisateurs peuvent envoyer des transactions à ce modèle et quelles requêtes de reporting voient ses données. Ils ne masquent pas le modèle dans la configuration.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>Les rôles déterminent qui voit et utilise cet élément lors du traitement d’un dossier.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>Les rôles déterminent qui peut ouvrir cet élément.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>Seuil de surveillance</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>Seuil de surveillance</value>
+  </data>
 </root>

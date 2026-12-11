@@ -174,7 +174,7 @@ const dataset: FormEditor = {
 const exhaustiveFilter: FormEditor = {
   kind: 'exhaustiveFilter',
   parseType: null,
-  roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
+  roles: { filterJson: 'filterJson' },
   reads: {
     source: 'dataSourceId',
     csv: 'exhaustiveInstanceCsvId',
@@ -244,18 +244,9 @@ describe('exhaustive filter editor', () => {
     })
   })
 
-  it('writes the json, the sql and the tokens to their properties', () => {
-    expect(
-      exhaustiveFilterChanges(exhaustiveFilter, {
-        filterJson: 'j',
-        filterSql: 's',
-        filterTokens: 't',
-        valid: true,
-      }),
-    ).toEqual([
+  it('writes the filter rules alone', () => {
+    expect(exhaustiveFilterChanges(exhaustiveFilter, { filterJson: 'j', valid: true })).toEqual([
       ['filterJson', 'j'],
-      ['filterSql', 's'],
-      ['filterTokens', 't'],
     ])
   })
 })
@@ -269,6 +260,7 @@ const datasource: FormEditor = {
     grid: 'includeGrid',
     template: 'templateText',
     mapping: 'mapping',
+    gridHidden: 'gridHidden',
   },
   reads: {},
 }
@@ -280,14 +272,16 @@ describe('datasource editor', () => {
     includeGrid: true,
     templateText: null,
     mapping: [{ roleId: 1, columns: ['a'] }],
+    gridHidden: ['b'],
   }
 
-  it('reads the five properties into one value', () => {
+  it('reads the six properties into one value', () => {
     expect(datasourceInitial(datasource, values)).toEqual({
       command: 'select 1',
       displayKindId: 2,
       includeGrid: true,
       mapping: [{ roleId: 1, columns: ['a'] }],
+      gridHidden: ['b'],
       templateText: '',
       valid: false,
     })
@@ -298,6 +292,7 @@ describe('datasource editor', () => {
 
     expect(initial.displayKindId).toBe(0)
     expect(initial.mapping).toEqual([])
+    expect(initial.gridHidden).toEqual([])
     expect(initial.includeGrid).toBe(false)
   })
 
@@ -319,12 +314,14 @@ describe('datasource editor', () => {
       ...datasourceInitial(datasource, values),
       command: 'select 2',
       mapping: [],
+      gridHidden: [],
       valid: true,
     }
 
     expect(datasourceChanges(datasource, value, values)).toEqual([
       ['command', 'select 2'],
       ['mapping', []],
+      ['gridHidden', []],
     ])
   })
 })

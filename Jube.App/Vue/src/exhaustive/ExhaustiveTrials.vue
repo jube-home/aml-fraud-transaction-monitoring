@@ -116,7 +116,6 @@ const columns = computed<GridColumn[]>(() => [
       :label="t('exhaustive.trials.title')"
       :page-size="25"
       :pager-labels="pagerLabels"
-      auto-height
       @action="act"
     />
 
@@ -124,7 +123,7 @@ const columns = computed<GridColumn[]>(() => [
       {{ t('exhaustive.trials.choose') }}
     </p>
     <section v-else key="evidence" class="flex min-w-0 flex-col gap-3" data-testid="trial-evidence">
-      <h4 class="text-sm font-semibold">
+      <h4 class="text-sm heading-title">
         {{
           t('exhaustive.trials.evidenceTitle', {
             type: modelTypeLabel(selected.kind),

@@ -29,7 +29,7 @@ import {
 import { useFormModels } from '../formModel/useFormModels'
 import type { FormChild, FormModel, RecordValues } from '../formModel/types'
 import { recordFacts, type FactLabels } from '../story/facts'
-import { useListFacts } from '../story/useListFacts'
+import { summaryFacts, useListFacts } from '../story/useListFacts'
 import { whereOf, type Beat } from '../story/model'
 import type { StoryStep } from '../story/path'
 import AreaRecordBeat from './AreaRecordBeat.vue'
@@ -46,11 +46,14 @@ const props = defineProps<{
   roots: AreaRoot[]
   views: Record<string, string>
   solo?: boolean
+  startNew?: boolean
+  direct?: boolean
 }>()
 
-const emit = defineEmits<{ path: [text: string] }>()
+const emit = defineEmits<{ path: [text: string]; exit: []; created: [record: OpenedRecord] }>()
 
 defineSlots<{
+  toolbar?(props: { rootId: string }): unknown
   extra?(props: {
     rootId: string
     record: OpenedRecord
@@ -97,7 +100,7 @@ const labels = computed<FactLabels>(() => ({
 const lookup = useQuery({
   queryKey: computed(() => queryKeys.formRecords(root.value?.area ?? '', undefined)),
   queryFn: () => formModelApi.records(rootForm.value!, undefined),
-  enabled: computed(() => wanted.value !== undefined && rootForm.value !== undefined),
+  enabled: computed(() => root.value?.area !== undefined && rootForm.value !== undefined),
   retry: false,
 })
 
@@ -167,6 +170,19 @@ function isNewBeat(id: string): boolean {
 
 const listFacts = useListFacts(levels, modelOf)
 
+const rootFacts = computed(() => {
+  const rows = lookup.data.value
+  const filter = root.value?.rowFilter
+
+  if (!rows) return []
+
+  return summaryFacts(
+    (key, named) => t(key, named ?? {}),
+    rootForm.value,
+    filter ? rows.filter(filter) : rows,
+  )
+})
+
 const builtBeats = computed<Beat[]>(() => {
   const list: Beat[] = solo.value ? [] : [{ id: 'entry', title: props.title, facts: [] }]
   const current = root.value
@@ -178,7 +194,7 @@ const builtBeats = computed<Beat[]>(() => {
     return list
   }
 
-  list.push({ id: 'root', title: current.title, facts: [] })
+  if (props.direct !== true) list.push({ id: 'root', title: current.title, facts: rootFacts.value })
 
   if (creating.value) {
     list.push({ id: 'create', title: current.singular, name: t('story.newName'), facts: [] })
@@ -200,6 +216,7 @@ const builtBeats = computed<Beat[]>(() => {
     list.push({
       id: `view:${recordView.value}`,
       title: props.views[recordView.value] ?? recordView.value,
+      name: opened.name,
       facts: [],
     })
     return list
@@ -247,6 +264,9 @@ onMounted(() => {
   wanted.value = address.recordId
   wantedView.value = address.view
   pending.value = address.steps
+
+  if (props.startNew === true && root.value?.area && address.recordId === undefined)
+    creating.value = true
 })
 
 function levelFor(child: FormChild, startNew: boolean, initialId?: number): Level {
@@ -400,7 +420,9 @@ function goto(id: string, recordId: number): void {
 function backToRoot(): void {
   guarded(() => {
     clearRecord()
-    publish()
+
+    if (props.direct === true) emit('exit')
+    else publish()
   })
 }
 
@@ -508,11 +530,19 @@ function recordUpdated(updated: OpenedRecord): void {
 function cancelCreate(): void {
   guarded(() => {
     creating.value = false
-    publish()
+
+    if (props.direct === true) emit('exit')
+    else publish()
   })
 }
 
 function createdOpened(created: OpenedRecord): void {
+  if (props.direct === true) {
+    emit('created', created)
+
+    return
+  }
+
   record.value = created
   creating.value = false
   recordView.value = undefined
@@ -552,6 +582,7 @@ function createdOpened(created: OpenedRecord): void {
         v-else-if="beat.id === 'root' && root?.area"
         :key="`list-${root.id}`"
         :area="root.area"
+        :row-filter="root.rowFilter"
         :back-label="index > 0 ? whereOf(beats[index - 1]!) : undefined"
         external-new
         @back="reopen(index - 1)"
@@ -559,7 +590,11 @@ function createdOpened(created: OpenedRecord): void {
         @opened="chooseRecord"
         @create="creating = true"
         @dirty="setDirty"
-      />
+      >
+        <template v-if="slots.toolbar" #toolbar>
+          <slot name="toolbar" :root-id="root.id" />
+        </template>
+      </CrudPanel>
 
       <NewRecordBeat
         v-else-if="beat.id === 'create' && root?.area"
@@ -578,6 +613,7 @@ function createdOpened(created: OpenedRecord): void {
         :model="rootForm"
         :models="models"
         :back-label="root.title"
+        :hidden="root.hideChildren"
         @child="fromHub"
         @back="backToRoot"
         @opened="recordUpdated"

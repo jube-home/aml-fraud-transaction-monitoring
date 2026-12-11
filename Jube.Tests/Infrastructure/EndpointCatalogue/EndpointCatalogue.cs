@@ -27,9 +27,10 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
 
         private readonly List<RouteEntry> routes;
 
-        private EndpointCatalogue(List<RouteEntry> routes, List<string> failures)
+        private EndpointCatalogue(List<RouteEntry> routes, List<RouteEndpoint> endpoints, List<string> failures)
         {
             this.routes = routes;
+            Endpoints = endpoints;
             Failures = failures;
         }
 
@@ -38,6 +39,8 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
         public IReadOnlyList<string> Failures { get; }
 
         public IReadOnlyList<RouteEntry> Routes => routes;
+
+        public IReadOnlyList<RouteEndpoint> Endpoints { get; }
 
         public bool Has(string method, string route)
         {
@@ -83,9 +86,12 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                 }
             }
 
-            var entries = application.DataSources
+            var endpoints = application.DataSources
                 .SelectMany(source => source.Endpoints)
                 .OfType<RouteEndpoint>()
+                .ToList();
+
+            var entries = endpoints
                 .SelectMany(endpoint =>
                 {
                     var methods = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [];
@@ -98,10 +104,10 @@ namespace Jube.Test.Infrastructure.EndpointCatalogue
                 .Distinct()
                 .ToList();
 
-            return new EndpointCatalogue(entries, failures);
+            return new EndpointCatalogue(entries, endpoints, failures);
         }
 
-        private static string Normalise(RoutePattern pattern)
+        public static string Normalise(RoutePattern pattern)
         {
             var text = pattern.RawText ?? string.Empty;
 

@@ -14,8 +14,6 @@
 using Jube.Data.Helpers;
 using Jube.Service.CaseDispatch.Exceptions;
 using Jube.Service.Charts.Datasource.Exceptions;
-using LinqToDB;
-using LinqToDB.Async;
 using Jube.Process.Abstractions.Models;
 using System.ComponentModel;
 using Jube.Data.Context;
@@ -55,8 +53,6 @@ using RuleRepository = Jube.Data.Repository.CaseWorkflowFormEntryRepository;
 namespace Jube.Service.Repository.CaseWorkflowFormEntry
 {
     using EntryPayload = EntityAnalysisModelInstanceEntryPayload;
-    using EntryPayloadExtensions =
-        EntityAnalysisModelInstanceEntryPayloadExtensions;
 
     public sealed class CaseWorkflowFormEntryService
     {
@@ -281,7 +277,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                 var toInsert = CaseWorkflowFormEntryMapper.ToPoco(model);
                 toInsert.CaseKey = existingCase.CaseKey;
                 toInsert.CaseKeyValue = existingCase.CaseKeyValue;
-                toInsert.Template = caseWorkflowForm.Html;
+                toInsert.Template = VersionOneTemplateReader.Effective(caseWorkflowForm.Html,
+                    caseWorkflowForm.TemplateDialectId);
 
                 if (!string.IsNullOrWhiteSpace(caseWorkflowForm.Sql))
                 {
@@ -307,6 +304,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                 }
 
                 op.Entity(saved.Id);
+                op.Subject(saved.CaseId);
                 op.Created();
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, model.CaseId,
@@ -333,22 +331,24 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                     caseWorkflowForm.NotificationBody, caseWorkflowForm.EnableHttpEndpoint == 1,
                     caseWorkflowForm.HttpEndpoint, caseWorkflowForm.HttpEndpointTypeId ?? 1);
 
-                if (formSource.Wanted)
+                if (!formSource.Wanted)
                 {
-                    var payload = formSource.UsesSql
-                        ? null
-                        : JsonConvert.DeserializeObject<EntryPayload>(existingCase.Json,
-                            jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
-
-                    await dispatcher.DispatchAsync(formSource,
-                        new DispatchCase(existingCase.Id, existingCase.CaseKey, existingCase.CaseKeyValue),
-                        formPayload.ToDictionary(v => v.Key, v => v.Value?.ToString()),
-                        payload is null
-                            ? null
-                            : new LegacyRender(text => EntryPayloadExtensions.ReplaceTokens(payload, text),
-                                () => PreparePostBodyString(saved, formPayload, existingCase, caseWorkflowStatus,
-                                    caseWorkflowForm, payload)), rows, token).ConfigureAwait(false);
+                    return CaseWorkflowFormEntryMapper.ToDto(saved);
                 }
+
+                var payload = formSource.UsesSql
+                    ? null
+                    : JsonConvert.DeserializeObject<EntryPayload>(existingCase.Json,
+                        jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
+
+                await dispatcher.DispatchAsync(formSource,
+                    new DispatchCase(existingCase.Id, existingCase.CaseKey, existingCase.CaseKeyValue),
+                    formPayload.ToDictionary(v => v.Key, v => v.Value?.ToString()),
+                    payload is null
+                        ? null
+                        : new LegacyRender(text => payload.ReplaceTokens(text),
+                            () => PreparePostBodyString(saved, formPayload, existingCase, caseWorkflowStatus,
+                                caseWorkflowForm, payload)), rows, token).ConfigureAwait(false);
 
                 return CaseWorkflowFormEntryMapper.ToDto(saved);
             }
@@ -456,8 +456,11 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
 
             try
             {
-                schema = DatasourceTemplate.CompileForm(caseWorkflowForm.Html, dialect);
-                visible = DatasourceTemplate.RenderForm(caseWorkflowForm.Html, roots, submitted, false, dialect)
+                var html = VersionOneTemplateReader.Effective(caseWorkflowForm.Html,
+                    caseWorkflowForm.TemplateDialectId);
+
+                schema = DatasourceTemplate.CompileForm(html, dialect);
+                visible = DatasourceTemplate.RenderForm(html, roots, submitted, false, dialect)
                     .VisibleFields;
                 result = FormSubmissionValidator.Validate(schema, visible, submitted);
             }
@@ -502,35 +505,37 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntry
                 .Select(r => new FormValidatorRule(r.Id, r.FieldName, (CaseWorkflowFormValidatorKind)r.KindId.GetValueOrDefault(),
                     r.Argument1, r.Argument2, r.Sql, r.Message)).ToList();
 
-            if (rules.Count > 0)
+            if (rules.Count == 0)
             {
-                var modelGuid = await validatorRepository.GetModelGuidOfFormAsync(caseWorkflowForm.Guid, token)
-                    .ConfigureAwait(false);
-
-                var problems = await FormValidatorEngine.ValidateAsync(schema, visible, result.Accepted, rules,
-                    existingCase.CaseKeyValue ?? string.Empty, existingCase.Id,
-                    FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.GetValueOrDefault(),
-                        dynamicEnvironment),
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), token).ConfigureAwait(false);
-
-                if (problems.Count > 0)
-                {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn($"CaseWorkflowFormEntry.Insert: submission failed the form validators " +
-                                 $"user={userName} fields=[{string.Join(",", problems.Select(e => e.Name))}]");
-                    }
-
-                    throw new DtoValidationException(new ValidationResult(problems.Select(e =>
-                        new ValidationFailure($"{nameof(model.Payload)}.{e.Name}",
-                            FormValidatorMessages.For(e.Code, e.Message, strings))
-                        {
-                            ErrorCode = e.Code
-                        })));
-                }
+                return (result.Accepted.ToDictionary(a => a.Key, object? (a) => a.Value), rows);
             }
 
-            return (result.Accepted.ToDictionary(a => a.Key, a => (object?)a.Value), rows);
+            var modelGuid = await validatorRepository.GetModelGuidOfFormAsync(caseWorkflowForm.Guid, token)
+                .ConfigureAwait(false);
+
+            var problems = await FormValidatorEngine.ValidateAsync(schema, visible, result.Accepted, rules,
+                existingCase.CaseKeyValue ?? string.Empty, existingCase.Id,
+                FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.GetValueOrDefault(),
+                    dynamicEnvironment),
+                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log), token).ConfigureAwait(false);
+
+            if (problems.Count == 0)
+            {
+                return (result.Accepted.ToDictionary(a => a.Key, object? (a) => a.Value), rows);
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"CaseWorkflowFormEntry.Insert: submission failed the form validators " +
+                         $"user={userName} fields=[{string.Join(",", problems.Select(e => e.Name))}]");
+            }
+
+            throw new DtoValidationException(new ValidationResult(problems.Select(e =>
+                new ValidationFailure($"{nameof(model.Payload)}.{e.Name}",
+                    FormValidatorMessages.For(e.Code, e.Message, strings))
+                {
+                    ErrorCode = e.Code
+                })));
         }
 
         private string FieldMessage(string code)

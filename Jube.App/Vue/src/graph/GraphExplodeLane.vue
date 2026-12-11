@@ -190,7 +190,6 @@ const useJournal = computed(() => props.workflow !== '' && props.seedKey !== '')
         :direction="direction"
         :empty-text="t('graph.explode.lane.empty')"
         :label="t('graph.explode.lane.label')"
-        auto-height
       />
       <DataGrid
         v-else
@@ -200,7 +199,6 @@ const useJournal = computed(() => props.workflow !== '' && props.seedKey !== '')
         :direction="direction"
         :empty-text="t('graph.explode.lane.empty')"
         :label="t('graph.explode.lane.label')"
-        auto-height
       />
     </template>
   </div>

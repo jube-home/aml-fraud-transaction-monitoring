@@ -30,10 +30,11 @@ internal sealed class ParserJsonToSqlCase
     public static async Task<ParserJsonToSqlCase> CreateAsync(QueryBuilderRule? rule, DbContext dbContext,
         Guid caseWorkflowGuid, string userName, CancellationToken token = default)
     {
-        var parser = new ParserJsonToSqlCase();
-
-        parser.completionDto = await LoadCompletionsAsync(dbContext, caseWorkflowGuid, userName, token)
-            .ConfigureAwait(false);
+        var parser = new ParserJsonToSqlCase
+        {
+            completionDto = await LoadCompletionsAsync(dbContext, caseWorkflowGuid, userName, token)
+                .ConfigureAwait(false)
+        };
 
         parser.ExtractRule(rule);
 
@@ -142,7 +143,7 @@ internal sealed class ParserJsonToSqlCase
             "not_equal" => $"not {field} = (@{Tokens.Count})",
             "less" => $"{field} < (@{Tokens.Count})",
             "less_or_equal" => $"{field} <= (@{Tokens.Count})",
-            "greater" => $"{field} >= (@{Tokens.Count})",
+            "greater" => $"{field} > (@{Tokens.Count})",
             "greater_or_equal" => $"{field} >= (@{Tokens.Count})",
             "like" => $"{field} like (@{Tokens.Count})",
             "not_like" => $"not {field} like (@{Tokens.Count})",
@@ -176,7 +177,7 @@ internal sealed class ParserJsonToSqlCase
                 Tokens.Add(int.Parse(value));
                 break;
             case "double":
-                Tokens.Add(double.Parse(value));
+                Tokens.Add(double.Parse(value, CultureInfo.InvariantCulture));
                 break;
             case "string":
                 Tokens.Add(value);
@@ -211,12 +212,9 @@ internal sealed class ParserJsonToSqlCase
 
         var matched = completionDto.FirstOrDefault(f => f.Name == id);
 
-        if (matched != null)
-        {
-            return matched.ValueSqlPath;
-        }
-
-        throw new InvalidOperationException($"Not found {id} in completions list.");
+        return matched != null
+            ? matched.ValueSqlPath
+            : throw new InvalidOperationException($"Not found {id} in completions list.");
     }
 
     private static string? IsCaseWorkflowStatusField(string? name)

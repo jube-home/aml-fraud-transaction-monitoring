@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260523081600)]
-    public class CreationOfCacheTableAndImprovedCaseIndexing : Migration
+    public class CreationOfCacheTableAndImprovedCaseIndexing : AnnouncedMigration
     {
         public override void Up()
         {

@@ -152,7 +152,7 @@ namespace Jube.Test.Service.RoleGrantAccess
                     await db.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowMacro
                     {
                         Name = name, Guid = childGuid, CaseWorkflowId = workflowId, Active = 1, Locked = 0,
-                        Deleted = 0, Javascript = "console.log('test');", EnableHttpEndpoint = 0,
+                        Deleted = 0, EnableHttpEndpoint = 0,
                         EnableNotification = 0, CreatedUser = createdUser, CreatedDate = now
                     });
 

@@ -11,16 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import type { Extension } from '@codemirror/state'
-import { StateField, type EditorState } from '@codemirror/state'
+import { Prec, StateField, type EditorState } from '@codemirror/state'
 import {
   EditorView,
   hoverTooltip,
+  keymap,
   showTooltip,
+  type Command,
   type Tooltip,
   type TooltipView,
 } from '@codemirror/view'
 import {
+  acceptCompletion,
+  currentCompletions,
+  selectedCompletion,
+  setSelectedCompletion,
   snippet,
+  startCompletion,
   type Completion as CodeMirrorCompletion,
   type CompletionContext,
   type CompletionResult,
@@ -418,6 +425,45 @@ function hover(options: IntellisenseOptions): Extension {
   })
 }
 
+function throughDelimiter(typed: string, text: string): string | null {
+  if (!text.toLowerCase().startsWith(typed.toLowerCase())) return null
+
+  const delimiter = text.indexOf('.', typed.length)
+
+  return delimiter < 0 || delimiter === text.length - 1 ? null : text.slice(0, delimiter + 1)
+}
+
+const completeOnTab: Command = (view) => {
+  if (currentCompletions(view.state).length === 0) return false
+
+  if (!selectedCompletion(view.state)) view.dispatch({ effects: setSelectedCompletion(0) })
+
+  const chosen = selectedCompletion(view.state)
+  const head = view.state.selection.main.head
+  const typed = /[\w.]*$/.exec(lineBefore(view.state, head))?.[0] ?? ''
+  const segment =
+    chosen && typeof chosen.apply !== 'function' && view.state.selection.ranges.length === 1
+      ? throughDelimiter(typed, chosen.apply ?? chosen.label)
+      : null
+
+  if (segment === null) {
+    acceptCompletion(view)
+
+    return true
+  }
+
+  const from = head - typed.length
+
+  view.dispatch({
+    changes: { from, to: head, insert: segment },
+    selection: { anchor: from + segment.length },
+    userEvent: 'input.complete',
+  })
+  startCompletion(view)
+
+  return true
+}
+
 export function ruleIntellisense(options: IntellisenseOptions): Extension[] {
   const signatureHelp = StateField.define<readonly Tooltip[]>({
     create: (state) => signatureTooltips(options, state),
@@ -429,6 +475,7 @@ export function ruleIntellisense(options: IntellisenseOptions): Extension[] {
   })
 
   return [
+    Prec.high(keymap.of([{ key: 'Tab', run: completeOnTab }])),
     signatureHelp,
     hover(options),
     EditorView.theme({

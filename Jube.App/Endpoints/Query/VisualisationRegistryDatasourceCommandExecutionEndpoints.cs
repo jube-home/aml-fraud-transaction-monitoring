@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -55,7 +56,8 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("VisualisationRegistryDatasourceCommandExecution")
                 .MapPost("{id:int}/Card", CardAsync)
-                .Produces<DatasourceCardDto>()
+                .RequirePermission(VisualisationRegistryDatasourceCommandExecutionService.RequiredPermissions)
+                .Produces<VisualisationRegistryDatasourceCardDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("VisualisationRegistryDatasourceCommandExecutionCard");
@@ -64,6 +66,7 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("VisualisationRegistryDatasourceCommandExecution")
                 .MapPost("{id:int}", ExecuteAsync)
+                .RequirePermission(VisualisationRegistryDatasourceCommandExecutionService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK, contentType: "application/json")
                 .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("VisualisationRegistryDatasourceCommandExecutionExecute");
@@ -163,7 +166,7 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> CardAsync(int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] DatasourceCardRequestDto request,
+        private static async Task<IResult> CardAsync(int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] VisualisationRegistryDatasourceCardRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)

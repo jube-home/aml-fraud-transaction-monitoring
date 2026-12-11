@@ -61,7 +61,7 @@ const reasons = computed(() =>
 <template>
   <section class="flex flex-col gap-3" data-testid="journal-svirfd">
     <header class="flex items-center justify-between gap-2">
-      <h4 dir="auto" class="text-sm font-semibold">
+      <h4 dir="auto" class="text-sm heading-title">
         {{ t('journal.svirfd.title', { ip: data?.ip ?? '' }) }}
       </h4>
       <button

@@ -31,5 +31,11 @@ namespace Jube.Dto.Invoke
         public string? MaxDistanceRatio { get; set; }
         [Key(3)]
         public string? MaxCoverageRatio { get; set; }
+        [Key(4)]
+        public string? MatchAlgorithmId { get; set; }
+        [Key(5)]
+        public string? MinimumSimilarity { get; set; }
+        [Key(6)]
+        public string? Transliterate { get; set; }
     }
 }

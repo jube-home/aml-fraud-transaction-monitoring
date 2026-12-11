@@ -17,18 +17,19 @@ export interface SqlTestResult {
   code: string | null
   message: string | null
   milliseconds: number
+  caseId?: number
 }
 
 export const workflowTestApi = {
-  validator: (id: number, caseId: number, values: Record<string, string>) =>
+  validator: (id: number, caseKey: string, caseKeyValue: string, values: Record<string, string>) =>
     useApi<SqlTestResult>('/api/CaseWorkflowFormValidator/Test', {
       method: 'POST',
-      body: { id, caseId, values },
+      body: { id, caseKey, caseKeyValue, values },
     }),
-  checklistItem: (id: number, conditionId: number, caseId: number) =>
+  checklistItem: (id: number, conditionId: number, caseKey: string, caseKeyValue: string) =>
     useApi<SqlTestResult>('/api/CaseWorkflowChecklistItem/Test', {
       method: 'POST',
-      body: { id, conditionId, caseId },
+      body: { id, conditionId, caseKey, caseKeyValue },
     }),
 }
 

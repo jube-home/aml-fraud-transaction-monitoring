@@ -7,19 +7,19 @@
         <CopyRefAssembliesToPublishDirectory>false</CopyRefAssembliesToPublishDirectory>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
-        <DefaultItemExcludes>$(DefaultItemExcludes);Vue/node_modules/**</DefaultItemExcludes>
+        <DefaultItemExcludes>$(DefaultItemExcludes);Vue/node_modules/**;Rag/Corpus/**</DefaultItemExcludes>
     </PropertyGroup>
 
     <PropertyGroup>
         <WireGeneratedDirectory>$(MSBuildProjectDirectory)/Vue/src/generated</WireGeneratedDirectory>
-        <WireGeneratedStamp>$(IntermediateOutputPath)wire.generated.stamp</WireGeneratedStamp>
+        <WireGeneratedStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)wire.generated.stamp</WireGeneratedStamp>
     </PropertyGroup>
 
     <Target Name="GenerateWireDecoders" AfterTargets="Build"
             Condition="'$(DesignTimeBuild)' != 'true' And '$(WireGenerate)' != 'false' And Exists('$(MSBuildProjectDirectory)/Vue/src')"
             Inputs="$(TargetPath);$(OutDir)Jube.Dto.dll"
             Outputs="$(WireGeneratedStamp)">
-        <Exec Command="dotnet &quot;$(TargetPath)&quot; --wire-generate &quot;$(WireGeneratedDirectory)&quot;"/>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; --wire-generate &quot;$(WireGeneratedDirectory)&quot;" EnvironmentVariables="DOTNET_hostBuilder__reloadConfigOnChange=false"/>
         <Touch Files="$(WireGeneratedStamp)" AlwaysCreate="true"/>
     </Target>
 
@@ -79,11 +79,14 @@
         <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
         <ProjectReference Include="..\Jube.Process.Fluxnova\Jube.Process.Fluxnova.csproj"/>
         <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
+        <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
+        <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
         <ProjectReference Include="..\Jube.Service\Jube.Service.csproj"/>
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>
         <ProjectReference Include="..\Jube.TaskCancellation\Jube.TaskCancellation.csproj"/>
         <ProjectReference Include="..\Jube.Validations\Jube.Validations.csproj"/>
+        <ProjectReference Include="..\Jube.UploadScan\Jube.UploadScan.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -129,6 +132,67 @@
     <Target Name="RenderDocsShots" AfterTargets="BuildVue"
             Condition="'$(DesignTimeBuild)' != 'true' And '$(DocsShots)' == 'true'">
         <Exec Command="npm run docs:shots" WorkingDirectory="$(VueDirectory)"/>
+    </Target>
+
+    <PropertyGroup>
+        <SchemaRepositoryDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</SchemaRepositoryDirectory>
+        <SchemaConstitutionStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)schema.constitution.stamp</SchemaConstitutionStamp>
+    </PropertyGroup>
+
+    <Target Name="CollectSchemaInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(SchemaConstitute)' != 'false' And Exists('$(SchemaRepositoryDirectory)/docs')">
+        <ItemGroup>
+            <SchemaPage Include="$(SchemaRepositoryDirectory)/docs/Schema/**/*.md"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="ConstituteSchema" AfterTargets="Build" DependsOnTargets="CollectSchemaInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(SchemaConstitute)' != 'false' And Exists('$(SchemaRepositoryDirectory)/docs')"
+            Inputs="@(SchemaPage);$(OutDir)Jube.Data.dll;$(OutDir)Jube.Schema.dll;$(MSBuildProjectFullPath)"
+            Outputs="$(SchemaConstitutionStamp)">
+        <PropertyGroup>
+            <SchemaConstitutionFlag>--schema-constitute</SchemaConstitutionFlag>
+            <SchemaConstitutionFlag Condition="'$(CI)' == 'true' Or '$(SchemaCheck)' == 'true'">--schema-check</SchemaConstitutionFlag>
+            <SchemaConstitutionArguments></SchemaConstitutionArguments>
+            <SchemaConstitutionArguments Condition="'$(SchemaStrictCurrent)' == 'true'">$(SchemaConstitutionArguments) --strict-current</SchemaConstitutionArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(SchemaConstitutionFlag) &quot;$(SchemaRepositoryDirectory)&quot;$(SchemaConstitutionArguments)"/>
+        <Touch Files="$(SchemaConstitutionStamp)" AlwaysCreate="true"/>
+    </Target>
+
+    <PropertyGroup>
+        <RagRepositoryDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</RagRepositoryDirectory>
+        <RagGeneratedDirectory>$(RagRepositoryDirectory)/Jube.App/Rag/Corpus</RagGeneratedDirectory>
+        <RagExcludedDirectories>Accord.Core;Accord.Genetic;Accord.MachineLearning;Accord.Math;Accord.Math.Core;Accord.Neuro;Accord.Statistics</RagExcludedDirectories>
+        <RagCorpusStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)rag.corpus.stamp</RagCorpusStamp>
+    </PropertyGroup>
+
+    <Target Name="CollectRagInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(RagCorpus)' != 'false' And Exists('$(RagRepositoryDirectory)/docs')">
+        <ItemGroup>
+            <RagExcludedName Include="$(RagExcludedDirectories)"/>
+            <RagInput Include="$(RagRepositoryDirectory)/**/*.cs;$(RagRepositoryDirectory)/**/*.md;$(RagRepositoryDirectory)/**/*.markdown;$(RagRepositoryDirectory)/**/*.yml;$(RagRepositoryDirectory)/**/*.yaml;$(RagRepositoryDirectory)/Jube.Cluster/**"
+                      Exclude="$(RagRepositoryDirectory)/**/bin/**;$(RagRepositoryDirectory)/**/obj/**;$(RagRepositoryDirectory)/**/node_modules/**;$(RagRepositoryDirectory)/**/.*/**;$(RagGeneratedDirectory)/**;@(RagExcludedName->'$(RagRepositoryDirectory)/**/%(Identity)/**')"/>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="ForceRagCorpusForEmbed" BeforeTargets="BuildRagCorpus" Condition="'$(RagEmbed)' == 'true'">
+        <Delete Files="$(RagCorpusStamp)"/>
+    </Target>
+
+    <Target Name="BuildRagCorpus" AfterTargets="Build" DependsOnTargets="ConstituteSchema;CollectRagInput"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(RagCorpus)' != 'false' And Exists('$(RagRepositoryDirectory)/docs')"
+            Inputs="@(RagInput);$(OutDir)Jube.Rag.dll;$(MSBuildProjectFullPath)" Outputs="$(RagCorpusStamp)">
+        <PropertyGroup>
+            <RagCorpusFlag>--rag-corpus</RagCorpusFlag>
+            <RagCorpusFlag Condition="'$(CI)' == 'true' Or '$(RagCheck)' == 'true'">--rag-check</RagCorpusFlag>
+            <RagCorpusArguments></RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagStrictCurrent)' == 'true'">$(RagCorpusArguments) --strict-current</RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagStrictVectors)' == 'true'">$(RagCorpusArguments) --strict-vectors</RagCorpusArguments>
+            <RagCorpusArguments Condition="'$(RagEmbed)' == 'true'">$(RagCorpusArguments) --embed</RagCorpusArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(RagCorpusFlag) &quot;$(RagRepositoryDirectory)&quot; --exclude-dir &quot;$(RagExcludedDirectories.Replace(';', ','))&quot;$(RagCorpusArguments)"/>
+        <Touch Files="$(RagCorpusStamp)" AlwaysCreate="true"/>
     </Target>
 
     <Target Name="PublishVue" AfterTargets="ComputeFilesToPublish">

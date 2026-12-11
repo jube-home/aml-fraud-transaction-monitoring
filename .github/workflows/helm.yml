@@ -1,23 +1,22 @@
 name: Helm chart
 
+# Called by the pull request gate and by develop.yml when Jube.Helm changes.
 on:
-  push:
-    paths:
-      - 'Jube.Helm/**'
-      - '.github/workflows/helm.yml'
-  pull_request:
-    paths:
-      - 'Jube.Helm/**'
-      - '.github/workflows/helm.yml'
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   lint-and-render:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
 
       - uses: azure/setup-helm@v4
         with:
@@ -31,3 +30,6 @@ jobs:
 
       - name: Render with ingress, a created secret and a read replica
         run: helm template jube Jube.Helm --set ingress.enabled=true --set secrets.create=true --set postgres.replicaHost=replica --set postgres.replicaPort=5433 > /dev/null
+
+      - name: Render with the upload scanner
+        run: helm template jube Jube.Helm --set uploadScan.scanner.enabled=true > /dev/null

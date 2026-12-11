@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>ليس لديك صلاحية تنفيذ هذا الإجراء.</value>
+    </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>يجب تسجيل الدخول إلى مستأجر لتنفيذ هذا الإجراء.</value>
+    </data>
+    <data name="NotFound" xml:space="preserve">
+        <value>لم يتم العثور على الدفعة المحتجزة أو طلبها.</value>
+    </data>
+    <data name="ModelRequired" xml:space="preserve">
+        <value>النموذج مطلوب.</value>
+    </data>
+    <data name="EntryRequired" xml:space="preserve">
+        <value>المعاملة المحتجزة مطلوبة.</value>
+    </data>
+    <data name="ActionInvalid" xml:space="preserve">
+        <value>يجب أن يكون الإجراء إفراجاً أو رفضاً.</value>
+    </data>
+    <data name="ReasonRequired" xml:space="preserve">
+        <value>السبب مطلوب.</value>
+    </data>
+    <data name="ReasonTooLong" xml:space="preserve">
+        <value>يجب ألا يتجاوز السبب 1000 حرف.</value>
+    </data>
+    <data name="NoReleaseHook" xml:space="preserve">
+        <value>لا يوجد خطاف إفراج معتمد ونشط في النموذج يعالج هذه الدفعة، لذا لا يمكن الإفراج عنها.</value>
+    </data>
+    <data name="NotHeld" xml:space="preserve">
+        <value>الدفعة لم تعد محتجزة، لذا لا يمكن الإفراج عنها أو رفضها.</value>
+    </data>
+    <data name="RequestExists" xml:space="preserve">
+        <value>يوجد طلب مفتوح لهذه الدفعة بالفعل.</value>
+    </data>
+    <data name="NotMaker" xml:space="preserve">
+        <value>يمكن لمُنشئ الطلب فقط تنفيذ ذلك.</value>
+    </data>
+    <data name="NotApproved" xml:space="preserve">
+        <value>لم تتم الموافقة على الطلب، لذا لم يتم إجراء أي استدعاء.</value>
+    </data>
+    <data name="NotRetractable" xml:space="preserve">
+        <value>لا يمكن سحب طلب تم تنفيذه.</value>
+    </data>
+    <data name="NotRejected" xml:space="preserve">
+        <value>يمكن إعادة تقديم الطلب المرفوض فقط.</value>
+    </data>
+  <data name="FilterInvalid" xml:space="preserve">
+    <value>إحدى قيم التصفية غير متاحة.</value>
+  </data>
+</root>

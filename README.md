@@ -7,11 +7,9 @@
 **Open-source agentic AI for transaction monitoring. “Just ask Jooby.”** Real-time AML and fraud monitoring, run by a
 Herd of AI agents called Joobriks, with outcomes a regulator can follow.
 
-[![Jube Build and Unit Tests](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/jube-build-unit-tests.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/jube-build-unit-tests.yml)
-[![Jube Build and End-to-End Tests](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/jube-build-end-to-end-tests.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/jube-build-end-to-end-tests.yml)
+[![Pull request gate](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml/badge.svg?branch=develop&event=pull_request)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/pull-request.yml?query=event%3Apull_request+branch%3Adevelop)
 [![CodeQL](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/github-code-scanning/codeql)
 [![Trivy Container Scan](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/trivy.yml)
-[![OWASP ZAP DAST](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/zap.yml/badge.svg?branch=master)](https://github.com/jube-home/aml-fraud-transaction-monitoring/actions/workflows/zap.yml)
 
 **Ask Jooby.** No menu to learn, no query language, no ticket to raise. Type the question the way you'd ask a colleague,
 and the Herd does the legwork, showing every step. 150+ Joobriks across five domains, 700+ real platform functions, and
@@ -46,8 +44,8 @@ docker compose up -d
 2. **Open [localhost:5001](http://localhost:5001).** Sign in as `Administrator / Administrator` and change it on first
    login.
 
-**Want Ask Jooby?** DigitalOcean Serverless Inference is the default provider, but it can be changed to any
-OpenAI-compatible endpoint. Put $20 in a prepaid DigitalOcean account, paste in your inference key, set
+**Want Ask Jooby?** OpenRouter is the default provider, but it can be changed to any OpenAI-compatible endpoint.
+Put $20 on an OpenRouter account, paste in your key as `DockerComposeAskJoobyApiKey`, set
 `DockerComposeEnableAskJooby=True`, and Ask Jooby is alive.
 
 **Ready for production?** The single-node stack is for evaluation; [Jube Cluster](https://www.jube.io/docs/GettingStarted/DeployingWithJubeCluster/) takes the same platform to

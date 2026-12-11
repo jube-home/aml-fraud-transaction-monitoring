@@ -28,7 +28,6 @@ using Jube.Engine.Exhaustive.Utilities;
 using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using log4net;
@@ -106,8 +105,8 @@ namespace Jube.Test.Exhaustive
             CategoricalPlan? plan = null;
 
             var (variables, negatives) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]",
-                false, TestLog.NoOp, ConnectionString, CancellationToken.None, Options(), p => plan = p,
-                classJson);
+                false, TestLog.NoOp, ConnectionString, Options(), p => plan = p,
+                classJson, CancellationToken.None);
 
             variables.Values.Select(v => v.Name).Should().Equal("Abstraction.A", "Payload.Country=NG",
                 "Payload.Country=US", "Payload.Country=FR", "Payload.Country=RO", "Payload.Country=[Missing]");
@@ -141,7 +140,7 @@ namespace Jube.Test.Exhaustive
             await using var db = fx.GetDbContext();
 
             var (variables, _) = await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]", false,
-                TestLog.NoOp, ConnectionString, CancellationToken.None, Options());
+                TestLog.NoOp, ConnectionString, Options(), token: CancellationToken.None);
 
             variables.Values.Select(v => v.Name).Should().NotContain("Payload.Country=RO");
         }
@@ -173,7 +172,7 @@ namespace Jube.Test.Exhaustive
             CategoricalPlan? plan = null;
 
             await Extraction.GetSampleDataAsync(db, tenantId, modelId, filterJson, "[1]", false, TestLog.NoOp,
-                ConnectionString, CancellationToken.None, Options(), p => plan = p);
+                ConnectionString, Options(), p => plan = p, token: CancellationToken.None);
 
             plan!.Report.Single(s => s.SourceName == "Payload.Country").Decision.Should()
                 .Be(CategoricalDecision.Categorical);

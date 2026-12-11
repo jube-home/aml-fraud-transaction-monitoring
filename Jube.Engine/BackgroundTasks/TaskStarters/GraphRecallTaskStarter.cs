@@ -17,8 +17,7 @@ using Jube.Data.Context;
 using Jube.Data.Query.GetGraphRecallTenantsQuery;
 using Jube.Engine.GraphRecall;
 using Jube.Engine.GraphRecall.Models;
-using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -34,6 +33,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("GraphRecallTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(

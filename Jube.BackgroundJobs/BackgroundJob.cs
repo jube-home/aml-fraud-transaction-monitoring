@@ -12,7 +12,6 @@
  */
 
 
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using Jube.BackgroundJobs.Interfaces;
 using Jube.BackgroundJobs.Models;
@@ -23,8 +22,8 @@ namespace Jube.BackgroundJobs
     {
         private readonly IBackgroundJobRegistry registry;
         private readonly Dictionary<BackgroundJobErrorCategory, (string Reference, DateTime LoggedDate)> logged = new();
-        private readonly object loggedGate = new();
-        private readonly object gate = new();
+        private readonly Lock loggedGate = new();
+        private readonly Lock gate = new();
         private readonly HashSet<BackgroundJobRun> inFlight = [];
         private int consecutiveFailures;
         private long failures;
@@ -54,6 +53,17 @@ namespace Jube.BackgroundJobs
         public TimeSpan? RunningWarnAfter { get; }
 
         public bool OneShot { get; }
+
+        public int RunsInFlight
+        {
+            get
+            {
+                lock (gate)
+                {
+                    return inFlight.Count;
+                }
+            }
+        }
 
         public void Started()
         {
@@ -97,12 +107,7 @@ namespace Jube.BackgroundJobs
                         unexpectedEnds++;
                     }
 
-                    if (exception != null && !cancelled)
-                    {
-                        lastFailedDate = DateTime.UtcNow;
-                        lastError = describedError;
-                    }
-                    else if (unexpected)
+                    if ((exception != null && !cancelled) || unexpected)
                     {
                         lastFailedDate = DateTime.UtcNow;
                         lastError = describedError;
@@ -139,18 +144,8 @@ namespace Jube.BackgroundJobs
         {
             lock (gate)
             {
-                long runningTicks = 0;
                 var now = Stopwatch.GetTimestamp();
-
-                foreach (var run in inFlight)
-                {
-                    var running = now - run.StartTimestamp;
-
-                    if (running > runningTicks)
-                    {
-                        runningTicks = running;
-                    }
-                }
+                var runningTicks = inFlight.Select(run => now - run.StartTimestamp).Prepend(0L).Max();
 
                 var sample = new BackgroundJobSample(Name, !lifecycleTracked || workers > 0, workers, runs, failures,
                     skipped, items, ToMilliseconds(totalTicks), ToMilliseconds(maximumTicks),

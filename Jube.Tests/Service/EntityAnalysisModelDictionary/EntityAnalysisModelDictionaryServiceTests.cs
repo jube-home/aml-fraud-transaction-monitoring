@@ -156,6 +156,23 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionary
         }
 
         [Fact]
+        public async Task TheDataNameIsStoredAndReturnedAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(model.Guid, UniqueName("Token"));
+            dto.DataName = "Account Id";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.DataName.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelDictionary.Where(w => w.Id == saved.Id)
+                .Select(s => s.DataName).FirstAsync()).Should().Be("Account_Id");
+        }
+
+        [Fact]
         public async Task GetAllReturnsCreatedRowAndGetByIdReturnsItAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -250,19 +267,19 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionary
         }
 
         [Fact]
-        public async Task DeletedRowStillAppearsInUnboundedGetAsyncPreExistingRepositoryQuirkAsync()
+        public async Task ADeletedRowNoLongerAppearsInTheUnboundedGetAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var model = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var saved = await service.InsertAsync(NewDto(model.Guid, UniqueName("DeleteAllQuirk")));
+            var saved = await service.InsertAsync(NewDto(model.Guid, UniqueName("DeleteAll")));
             createdIds.Add(saved.Id);
 
             await service.DeleteAsync(saved.Id);
 
             var all = await service.GetAsync();
-            all.Should().Contain(d => d.Id == saved.Id);
+            all.Should().NotContain(d => d.Id == saved.Id);
         }
 
         [Fact]
@@ -956,6 +973,33 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionary
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent.Guid, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent.Guid, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent.Guid, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent.Guid, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

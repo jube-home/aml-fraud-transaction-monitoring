@@ -22,8 +22,6 @@ using Jube.Service.Exceptions.Repository.CaseTag;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -233,6 +231,7 @@ namespace Jube.Service.Repository.CaseTag
                 var rows = CaseTagMapper.ToDto(await repository.MergeTagsAsync(request.CaseId, tags, token)
                     .ConfigureAwait(false));
                 op.Entity(request.CaseId);
+                op.Subject(request.CaseId);
                 op.Updated();
                 op.Rows(rows.Count);
 
@@ -287,12 +286,14 @@ namespace Jube.Service.Repository.CaseTag
                 return [];
             }
 
-            return (await new EntityAnalysisModelTagRepository(dbContext, tenantRegistryId)
-                    .GetByEntityAnalysisModelIdOrderByNameAsync(modelId.Value, token).ConfigureAwait(false))
-                .Where(t => t.Active == 1 && !string.IsNullOrWhiteSpace(t.Name))
-                .Select(t => t.Name!)
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. (await new EntityAnalysisModelTagRepository(dbContext, tenantRegistryId)
+                        .GetByEntityAnalysisModelIdOrderByNameAsync(modelId.Value, token).ConfigureAwait(false))
+                    .Where(t => t.Active == 1 && !string.IsNullOrWhiteSpace(t.Name))
+                    .Select(t => t.Name!)
+                    .Distinct(StringComparer.Ordinal)
+            ];
         }
 
         private void EnsurePermitted()

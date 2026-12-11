@@ -32,6 +32,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                     Id = exhaustiveSearchInstance.Id,
                     EntityAnalysisModelId = exhaustiveSearchInstance.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = exhaustiveSearchInstance.Name,
+                    MonitoringThreshold = exhaustiveSearchInstance.MonitoringThreshold,
                     Description = exhaustiveSearchInstance.Description,
                     Active = exhaustiveSearchInstance.Active == 1,
                     Locked = exhaustiveSearchInstance.Locked == 1,
@@ -41,7 +42,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                     ExhaustiveInstanceCsvId = exhaustiveSearchInstance.ExhaustiveInstanceCsvId,
                     ExhaustiveInstanceJsonId = exhaustiveSearchInstance.ExhaustiveInstanceJsonId,
                     BaseRate = exhaustiveSearchInstance.BaseRate,
-                    Bootstrap = exhaustiveSearchInstance.Bootstrap == null || exhaustiveSearchInstance.Bootstrap == 1,
+                    Bootstrap = exhaustiveSearchInstance.Bootstrap is null or 1,
                     BootstrapTo = exhaustiveSearchInstance.BootstrapTo ?? 30000,
                     BootstrapWeightFactor = exhaustiveSearchInstance.BootstrapWeightFactor ?? 1,
                     ChallengerModelBaseProbability =
@@ -78,7 +79,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
 
         public static List<ExhaustiveSearchInstanceDto> ToDto(IEnumerable<ExhaustiveSearchInstancePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ExhaustiveSearchInstancePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ExhaustiveSearchInstancePoco ToPoco(ExhaustiveSearchInstanceDto dto)
@@ -89,6 +90,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                MonitoringThreshold = dto.MonitoringThreshold,
                 Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),

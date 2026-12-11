@@ -12,9 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { List, Search } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { directionFor } from '../i18n'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
@@ -26,6 +27,7 @@ import DataGrid from '../components/DataGrid.vue'
 import type { GridActionEvent, GridBadge, GridColumn } from '../components/dataGridTypes'
 import DependencyLinksDetail from './DependencyLinksDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import PanelCard from '../components/PanelCard.vue'
 
 const props = defineProps<{ modelId: number }>()
 
@@ -34,7 +36,6 @@ const emit = defineEmits<{ select: [id: string] }>()
 const { t, te, locale } = useI18n()
 const expandLabels = useGridExpandLabels()
 const pagerLabels = usePagerLabels()
-const id = useId()
 
 const direction = computed(() => directionFor(locale.value))
 const search = ref('')
@@ -97,43 +98,52 @@ function onAction(event: GridActionEvent): void {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-testid="dependency-entities">
-    <label class="flex flex-col gap-1" :for="id">
-      <span class="label text-xs">{{ t('integrity.deps.filter') }}</span>
-      <input
-        :id="id"
-        v-model="search"
-        type="search"
-        class="input input-sm w-full max-w-sm"
-        data-testid="dependency-filter"
-      />
-    </label>
-
-    <ProblemAlert v-if="graph.isError.value" key="failed" :reasons="[t('integrity.deps.failed')]" />
-    <DataGrid
-      v-else
-      key="grid"
-      :columns="columns"
-      :rows="rows"
-      :direction="direction"
-      :empty-text="t('integrity.deps.none')"
-      :label="t('integrity.deps.entities')"
-      row-key="id"
-      filter-field="name"
-      :filter-text="search"
-      :page-size="25"
-      :page-sizes="[25, 50, 100, 200]"
-      :pager-labels="pagerLabels"
-      auto-height
-      :expand-labels="expandLabels"
-      @action="onAction"
-    >
-      <template #summary="{ id: rowId }">
-        <DependencyLinksDetail
-          :uses="rows.find((row) => row.id === rowId)?.uses ?? []"
-          :used-by="rows.find((row) => row.id === rowId)?.usedBy ?? []"
+  <PanelCard class="min-w-0" :level="2" :title="t('integrity.deps.entities')" flush>
+    <template #icon><List class="size-4" aria-hidden="true" /></template>
+    <template #actions>
+      <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
+      <label class="input input-sm ms-auto w-56">
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
+        <input
+          v-model="search"
+          type="search"
+          class="grow"
+          :aria-label="t('integrity.deps.filter')"
+          :placeholder="t('crud.searchPlaceholder')"
+          data-testid="dependency-filter"
         />
-      </template>
-    </DataGrid>
-  </div>
+      </label>
+    </template>
+    <div class="flex min-w-0 flex-col" data-testid="dependency-entities">
+      <ProblemAlert
+        v-if="graph.isError.value"
+        key="failed"
+        :reasons="[t('integrity.deps.failed')]"
+      />
+      <DataGrid
+        v-else
+        key="grid"
+        :columns="columns"
+        :rows="rows"
+        :direction="direction"
+        :empty-text="t('integrity.deps.none')"
+        :label="t('integrity.deps.entities')"
+        row-key="id"
+        filter-field="name"
+        :filter-text="search"
+        :page-size="25"
+        :page-sizes="[25, 50, 100, 200]"
+        :pager-labels="pagerLabels"
+        :expand-labels="expandLabels"
+        @action="onAction"
+      >
+        <template #summary="{ id: rowId }">
+          <DependencyLinksDetail
+            :uses="rows.find((row) => row.id === rowId)?.uses ?? []"
+            :used-by="rows.find((row) => row.id === rowId)?.usedBy ?? []"
+          />
+        </template>
+      </DataGrid>
+    </div>
+  </PanelCard>
 </template>

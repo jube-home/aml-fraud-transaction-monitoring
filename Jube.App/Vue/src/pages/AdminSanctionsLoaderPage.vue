@@ -29,7 +29,6 @@ useJoobyPageContext(() => ({ pageName: 'SanctionsLoader', state: 'readonly', rec
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminSanctionsLoader-page">
     <h1 class="sr-only">{{ t('nav.adminSanctionsLoader') }}</h1>
-    <h2 class="text-lg font-semibold">{{ t('nav.adminSanctionsLoader') }}</h2>
     <SanctionsLoader :allowed="allowed" />
   </section>
 </template>

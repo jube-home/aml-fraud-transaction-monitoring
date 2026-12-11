@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>تعذرت قراءة الملف حتى نهايته، لذا سُجّل الاستيراد على أنه غير ناجح ولم تُزَل أي إدخالات.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>هناك استيراد لملف في الانتظار أو قيد التشغيل لهذا المصدر. انتظر حتى ينتهي.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الاستيراد.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>حجم الملف أكبر من الحد الأقصى المسموح به وهو {0} ميبيبايت.</value>
   </data>

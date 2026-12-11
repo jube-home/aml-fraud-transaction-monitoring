@@ -15,16 +15,30 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Routing;
+using Jube.Data.Repository.Models;
+using Jube.Process;
+using Jube.Process.Guard;
+using Jube.Service.AskJoobyConversation;
+using Jube.Service.Reactivity;
+using Jube.Test.Infrastructure;
+using Jube.Test.Process;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json;
 using Xunit;
-using Jube.Test.AskJooby.Golden.Models;
+using Jube.Service.Query.AskJoobyBenchmark;
+using Jube.Data.Query.GetRagBuildStampQuery;
+using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {
@@ -35,6 +49,16 @@ namespace Jube.Test.AskJooby.Golden
         public const string OutputVariable = "JubeGoldenOutputDirectory";
         public const string DemoTenantVariable = "JubeGoldenDemoTenant";
         public const string DemoUser = "Administrator";
+
+        private static readonly IStringLocalizerFactory localizers =
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
+
+        private static readonly string connectionString =
+            Environment.GetEnvironmentVariable("JubeTestConnectionString")
+            ?? Environment.GetEnvironmentVariable("ConnectionString")
+            ?? throw new InvalidOperationException(
+                "Set JubeTestConnectionString (or ConnectionString) to run database-backed tests.");
 
         private readonly TurnScenario scenario = new(fx);
 
@@ -56,6 +80,53 @@ namespace Jube.Test.AskJooby.Golden
             var permissions = await db.PermissionSpecification.Select(s => s.Id).ToListAsync();
 
             return (tenant, await scenario.SeedUserAsync(tenant, [.. permissions]));
+        }
+
+        private async Task<GoldenRunRecord> RunAsync(GoldenAsk ask, IChatClient client, string mode, int tenantId,
+            string userName, IEmbeddingGenerator<string, Embedding<float>>? embedder = null,
+            ExemplarEmbeddingCache? exemplarCache = null)
+        {
+            var registered = false;
+
+            if (Jube.Service.Process.ProcessServiceRegistry.Engine is null)
+            {
+                Jube.Service.Process.ProcessServiceRegistry.Register(new RecordingProcessEngine(),
+                    new ProcessTenantMapper(), new ProcessDefinitionGuard());
+                registered = true;
+            }
+
+            try
+            {
+                await using var db = fx.GetDbContext();
+
+                var options = new GoldenRunOptions(userName, client, null, embedder,
+                    exemplarCache ?? new ExemplarEmbeddingCache(), null,
+                    TestDynamicEnvironment.Create(new Dictionary<string, string>()), connectionString, TestLog.NoOp,
+                    localizers, new NullServiceChangeBus(), null, AskJoobyConversationOrigin.User, mode, null);
+
+                var record = await new GoldenAskRunner(db).RunAsync(ask, options, CancellationToken.None);
+
+                if (record.ConversationId is { } conversationId)
+                {
+                    scenario.Track(conversationId);
+                }
+
+                return record;
+            }
+            finally
+            {
+                if (registered)
+                {
+                    Jube.Service.Process.ProcessServiceRegistry.Clear();
+                }
+            }
+        }
+
+        private async Task<string> RagBuildAsync()
+        {
+            await using var db = fx.GetDbContext();
+
+            return (await new GetRagBuildStampQuery(db).ExecuteAsync()).Stamp;
         }
 
         private static readonly string runStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
@@ -81,18 +152,17 @@ namespace Jube.Test.AskJooby.Golden
             var engineBefore = Jube.Service.Process.ProcessServiceRegistry.Engine;
             var corpus = GoldenCorpus.Load();
             var (tenant, user) = await UserAsync();
-            var runner = new GoldenAskRunner(fx, scenario);
-            await using var db = fx.GetDbContext();
 
             var results = new GoldenResultsFile
             {
-                Mode = "scripted", RagBuild = await GoldenRagBuild.ReadAsync(db), Model = "ScriptedModelClient",
+                Mode = "scripted", RagBuild = await RagBuildAsync(), Model = "ScriptedModelClient",
                 RunDate = DateTime.UtcNow.ToString("O")
             };
 
             foreach (var ask in corpus.Asks.Where(a => a.Script is not null))
             {
-                results.Runs.Add(await runner.RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, user));
+                AskJoobyRateLimiter.Reset();
+                results.Runs.Add(await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, user));
             }
 
             Write(results, "scripted");
@@ -114,15 +184,14 @@ namespace Jube.Test.AskJooby.Golden
         {
             var directory = Environment.GetEnvironmentVariable(FactIfGoldenCaptureAttribute.Variable)!;
             var tenant = int.Parse(Environment.GetEnvironmentVariable(DemoTenantVariable) ?? "1");
-            var runner = new GoldenAskRunner(fx, scenario);
-            await using var db = fx.GetDbContext();
-            var ragBuild = await GoldenRagBuild.ReadAsync(db);
+            var ragBuild = await RagBuildAsync();
 
             Directory.CreateDirectory(directory);
 
             foreach (var ask in GoldenCorpus.Load().Asks.Where(a => a.Seed is not null && a.Script is not null))
             {
-                var record = await runner.RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, DemoUser);
+                AskJoobyRateLimiter.Reset();
+                var record = await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, DemoUser);
 
                 record.ConversationId.Should().NotBeNull(ask.Id);
 
@@ -151,9 +220,7 @@ namespace Jube.Test.AskJooby.Golden
             var client = GoldenLiveClient.BuildOrNull()!;
             var embedder = GoldenLiveClient.BuildEmbedderOrNull();
             var exemplarCache = new ExemplarEmbeddingCache();
-            var runner = new GoldenAskRunner(fx, scenario);
-            await using var db = fx.GetDbContext();
-            var ragBuild = await GoldenRagBuild.ReadAsync(db);
+            var ragBuild = await RagBuildAsync();
             var captureDirectory = Environment.GetEnvironmentVariable(FactIfGoldenCaptureAttribute.Variable);
             var maxTurns = int.Parse(Environment.GetEnvironmentVariable("JubeGoldenMaxLiveTurns") ?? "150");
             var maxTokens = long.Parse(Environment.GetEnvironmentVariable("JubeGoldenMaxLiveTokens") ?? "6000000");
@@ -162,7 +229,7 @@ namespace Jube.Test.AskJooby.Golden
 
             var results = new GoldenResultsFile
             {
-                Mode = "live", RagBuild = ragBuild, Model = GoldenLiveClient.Model ?? string.Empty,
+                Mode = "live", RagBuild = ragBuild, Model = GoldenLiveClient.Model,
                 RunDate = DateTime.UtcNow.ToString("O")
             };
 
@@ -177,7 +244,7 @@ namespace Jube.Test.AskJooby.Golden
 
                 turns++;
 
-                var record = await runner.RunAsync(ask, client, "live", tenant, user, null, embedder, exemplarCache);
+                var record = await RunAsync(ask, client, "live", tenant, user, embedder, exemplarCache);
 
                 results.Runs.Add(record);
 

@@ -231,6 +231,29 @@ namespace Jube.Test.Service.EntityAnalysisModelOverride
         }
 
         [Fact]
+        public async Task TheOverrideKeyIsStoredAsTheTokenOfTheRequestFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (_, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var keyValue = UniqueValue("Token");
+
+            (await service.ValidateAsync(NewDto(modelGuid, " Account Id ", keyValue))).Errors.Should().BeEmpty();
+
+            var saved = await service.InsertAsync(NewDto(modelGuid, " Account Id ", keyValue));
+            createdIds.Add(saved.Id);
+
+            saved.OverrideKey.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelOverride.Where(w => w.Id == saved.Id).Select(s => s.OverrideKey)
+                .FirstAsync()).Should().Be("Account_Id");
+
+            var expiry = NewDto(modelGuid, "Account-Id", keyValue);
+            expiry.DeleteExpiryDate = DateTimeOffset.UtcNow.AddDays(1);
+
+            (await service.UpdateDeleteExpiryDateAsync(expiry)).Id.Should().Be(saved.Id);
+        }
+
+        [Fact]
         public async Task UpdateDeleteExpiryDateForMissingRowThrowsNotFoundAsync()
         {
             await using var dbContext = fx.GetDbContext();

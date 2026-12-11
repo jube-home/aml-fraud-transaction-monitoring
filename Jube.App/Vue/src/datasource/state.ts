@@ -87,6 +87,18 @@ export function dropMissingColumns(mapping: MappingEntry[], names: string[]): Ma
   )
 }
 
+export function keepHidden(hidden: string[], names: string[]): string[] {
+  const wanted = new Set(hidden)
+
+  return names.filter((name) => wanted.has(name))
+}
+
+export function toggleHidden(hidden: string[], name: string, names: string[]): string[] {
+  return hidden.includes(name)
+    ? hidden.filter((hiddenName) => hiddenName !== name)
+    : keepHidden([...hidden, name], names)
+}
+
 export function sameMapping(a: MappingEntry[], b: MappingEntry[]): boolean {
   return JSON.stringify(normaliseMapping(a)) === JSON.stringify(normaliseMapping(b))
 }

@@ -209,7 +209,7 @@ function toggle(id: number): void {
           :data-testid="`decision-log-detail-${row.id}`"
         >
           <div>
-            <h4 class="font-semibold">{{ t('decisionLog.inputs') }}</h4>
+            <h4 class="heading-title">{{ t('decisionLog.inputs') }}</h4>
             <dl class="grid grid-cols-[auto_1fr] gap-x-2">
               <template v-for="input in row.inputs" :key="input.name">
                 <dt class="text-base-content/70">{{ input.name }}</dt>
@@ -218,7 +218,7 @@ function toggle(id: number): void {
             </dl>
           </div>
           <div>
-            <h4 class="font-semibold">{{ t('decisionLog.outputs') }}</h4>
+            <h4 class="heading-title">{{ t('decisionLog.outputs') }}</h4>
             <dl class="grid grid-cols-[auto_1fr] gap-x-2">
               <template
                 v-for="(output, index) in row.outputs"

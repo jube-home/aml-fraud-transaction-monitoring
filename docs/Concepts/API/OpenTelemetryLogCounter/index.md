@@ -1,8 +1,8 @@
 ---
 layout: default
 title: OpenTelemetry Log Counter
-nav_order: 9
-parent: API
+nav_order: 8
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

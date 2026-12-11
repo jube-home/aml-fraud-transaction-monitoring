@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Library.Models;
 
@@ -26,12 +27,14 @@ namespace Jube.Service.Process.Library
         public const string ReviewRoutingKey = "review_routing";
         public const string ApprovalReviewKey = "approval-review";
         public const string PlatformHealthReviewKey = "platform-health-review";
+        public const string AskJoobyQuestionDraftKey = "ask-jooby-question-draft";
+        public const string FlaggedTransactionDraftKey = "flagged-transaction-check-draft";
         public const string PlatformHealthAgentTopic = "jube.agent.process-observer";
         public const string PlatformHealthPrompt = "Review the health of the process engine for this tenant now: whether the engine answers, the external task backlog and the oldest wait per topic, the event queue and its dead letters, and the step outcomes of the last day. Reply with one first line of exactly VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, then a short summary with the evidence.";
         public const string PlatformHealthStartFormGuid = "7d2f6b3e-4c19-4f0a-9a52-3b8e1d6c5a47";
         public const string PlatformHealthStartFormName = "Platform health review request";
         public const string PlatformHealthStartFormHtml = "<p>Who should be told if the review finds a problem?</p>\n<label for=\"to\">Email address or addresses to tell</label><br>\n<input type=\"text\" name=\"to\">";
-        public const string ReviewerRole = "Administrator";
+        public const string ReviewerRole = "Administrator,Process Reviewer";
 
         private static string RejectWhen(string task)
         {
@@ -40,7 +43,7 @@ namespace Jube.Service.Process.Library
 
         private static string OutcomeIs(string task, string outcome)
         {
-            return $"${{!empty {task}_outcome &amp;&amp; {task}_outcome == '{outcome}'}}";
+            return $"not empty {task}_outcome and {task}_outcome eq '{outcome}'";
         }
 
         public static readonly IReadOnlyList<ProcessLibraryDefinition> Definitions =
@@ -59,9 +62,9 @@ namespace Jube.Service.Process.Library
                 "approve step records the approval as each reviewer, through the ordinary approval service, so it " +
                 "refuses a maker, someone without the approval permission and a stale version. Seven days " +
                 "without a review ends the process and leaves the change waiting for ordinary approval.",
-                ApprovalReview(), ProcessDefinitionKind.Bpmn),
+                ApprovalReview(), ProcessDefinitionKind.Bpmn, ProcessTypeId: ProcessTypeRules.Approval),
             new(EscalateOnBreachKey, "Escalate on breach",
-                "When a case checklist item misses its service level, a task for the Administrator role to review " +
+                "When a case checklist item misses its service level, a task for the Administrator or Process Reviewer role to review " +
                 "the breach, due in four working hours. Start it from the case checklist SLA breached event.",
                 EscalateOnBreach(), ProcessDefinitionKind.Bpmn),
             new(RequestInformationKey, "Request information",
@@ -77,7 +80,7 @@ namespace Jube.Service.Process.Library
             new(PlatformHealthReviewKey, "Platform health review",
                 "Asks the Process Observer agent for the health of the process engine as this tenant can see it. The agent's reply must begin with " +
                 "VERDICT: OK, VERDICT: DEGRADED or VERDICT: CRITICAL, and anything else is treated as DEGRADED. " +
-                "OK ends the process. Otherwise a task for the Administrator role to read the summary, due in " +
+                "OK ends the process. Otherwise a task for the Administrator or Process Reviewer role to read the summary, due in " +
                 "thirty minutes; CRITICAL also emails first. Silence for thirty minutes, or the escalate outcome, " +
                 "emails and ends as Escalated. Start it from a case with Start a process, which asks for the email address " +
                 "or addresses to tell and passes them to the process as the text variable to; the prompt to the agent is fixed in the diagram. Needs Ask Jooby enabled.",
@@ -85,9 +88,58 @@ namespace Jube.Service.Process.Library
             new(ReviewRoutingKey, "Review routing",
                 "A decision table that names the review queue for a case from its priority: 4 and above is senior, " +
                 "everything else standard. Edit the table to match the tenant, then submit and approve it.",
-                ReviewRouting(), ProcessDefinitionKind.Dmn),
+                ReviewRouting(), ProcessDefinitionKind.Dmn, ProcessTypeId: null),
             .. ProcessScenarioLibrary.Definitions
         ];
+
+        public static IReadOnlyList<ProcessLibraryDefinition> DemonstrationDrafts =>
+        [
+            new(AskJoobyQuestionDraftKey, "Ask Jooby a question draft",
+                "A draft Ask Jooby process: one direct question to the language model about the health of the platform. " +
+                "Submit it and have it approved before it can be started.",
+                AskJoobyQuestionDraft(), ProcessDefinitionKind.Bpmn, ProcessTypeId: ProcessTypeRules.AskJooby),
+            new(FlaggedTransactionDraftKey, "Flagged transaction check draft",
+                "A draft Transaction process: a person checks a transaction that an activation rule matched. Submit it " +
+                "and have it approved before a rule can start it.",
+                FlaggedTransactionDraft(), ProcessDefinitionKind.Bpmn, ProcessTypeId: ProcessTypeRules.Transaction)
+        ];
+
+        private static string AskJoobyQuestionDraft()
+        {
+            return new LibraryDiagram(AskJoobyQuestionDraftKey, "Ask Jooby a question")
+                .Purpose(ProcessScenarioElements.Purpose("Asks the language model one question and keeps the answer with the process.",
+                    "A person starts it.",
+                    "The answer saved with the process.",
+                    "The person who started it."))
+                .Node("start", "startEvent", 0, 0, ProcessScenarioElements.Start("start", "Asked"))
+                .Node("ask", "serviceTask", 1, 0, ProcessScenarioElements.Tool("ask", "Ask the question", "LlmPrompt",
+                    "Sends one request to the language model. The model has no tools and sees only what the request holds.",
+                    ("prompt", "In two sentences, what should an operator check first when processes stop moving?")))
+                .Boundary("askFailed", "ask", 0, ProcessScenarioElements.Catch("askFailed", "ask"))
+                .Node("done", "endEvent", 2, 0, ProcessScenarioElements.End("done", "Answered"))
+                .Node("doneNoAnswer", "endEvent", 2, 1, ProcessScenarioElements.End("doneNoAnswer", "No answer could be written"))
+                .Flow("toAsk", "start", "ask")
+                .Flow("toDone", "ask", "done")
+                .Flow("toNoAnswer", "askFailed", "doneNoAnswer")
+                .Build();
+        }
+
+        private static string FlaggedTransactionDraft()
+        {
+            return new LibraryDiagram(FlaggedTransactionDraftKey, "Check a flagged transaction")
+                .Purpose(ProcessScenarioElements.Purpose("A person looks at a transaction that a rule flagged.",
+                    "An activation rule that matches starts it.",
+                    "A completed check recorded with the process.",
+                    "Analysts, within one day."))
+                .Node("start", "startEvent", 0, 0, ProcessScenarioElements.Start("start", "Rule matched"))
+                .Node("check", "userTask", 1, 0, ProcessScenarioElements.Person("check", "Check the transaction",
+                    ProcessScenarioElements.Analysts, "P1D",
+                    "Open the transaction the rule matched and decide whether anything more is needed, then press Done."))
+                .Node("done", "endEvent", 2, 0, ProcessScenarioElements.End("done", "Checked"))
+                .Flow("toCheck", "start", "check")
+                .Flow("toDone", "check", "done")
+                .Build();
+        }
 
         private static string Task(
             string id, string name, string due, bool differentPerson, string instruction,
@@ -127,10 +179,9 @@ namespace Jube.Service.Process.Library
             return $"<bpmn:exclusiveGateway id=\"{id}\" name=\"{name}\" default=\"{defaultFlow}\">{Note(note)}</bpmn:exclusiveGateway>";
         }
 
-        private static string Mapped(string id, string name, string topic, string note, params (string Name, string Value)[] inputs)
+        private static string Mapped(string id, string name, string topic, string note, params LibraryInput[] inputs)
         {
-            var parameters = string.Concat(inputs.Select(i =>
-                $"<camunda:inputParameter name=\"{i.Name}\">{System.Security.SecurityElement.Escape(i.Value)}</camunda:inputParameter>"));
+            var parameters = string.Concat(inputs.Select(i => i.ToXml()));
 
             return $"<bpmn:serviceTask id=\"{id}\" name=\"{name}\" camunda:type=\"external\" camunda:topic=\"{topic}\">" + Note(note) +
                    $"<bpmn:extensionElements><camunda:inputOutput>{parameters}</camunda:inputOutput></bpmn:extensionElements>" +
@@ -139,7 +190,7 @@ namespace Jube.Service.Process.Library
 
         private static string VariableIs(string variable, string value)
         {
-            return $"${{!empty {variable} &amp;&amp; {variable} == '{value}'}}";
+            return $"not empty {variable} and {variable} eq '{value}'";
         }
 
         private static string Catch(string id, string host)
@@ -169,7 +220,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: One person other than the requester reviews a decision request and approves or rejects it.\n" +
                          "Starts when: A decision request is made on a case and a binding starts this process for it.\n" +
                          "Produces: The request is applied, rejected, expired after seven days without a review, or marked as could not settle.\n" +
-                         "Owner: People holding the Administrator role review it.")
+                         "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Requested\"/>")
                 .Node("review", "userTask", 1, 1, Task("review", "Review the request", "P2D", true,
                     "Read the request and its reason. Approve it if the action should go ahead, or reject it and say why."))
@@ -205,7 +256,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Two different people other than the requester review a decision request one after the other, and both must approve it.\n" +
                          "Starts when: A decision request is made on a case and a binding that asks for two approvers starts this process for it.\n" +
                          "Produces: The request is applied, rejected by either reviewer, expired after seven days without a review, or marked as could not settle.\n" +
-                         "Owner: People holding the Administrator role review it.")
+                         "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Requested\"/>")
                 .Node("first", "userTask", 1, 1, Task("first", "First review", "P2D", true,
                     "Read the request and its reason. Approve it if the action should go ahead, or reject it and say why. A second person reviews it after you."))
@@ -249,7 +300,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: One person other than the maker reviews a change to a model and approves or rejects it.\n" +
                          "Starts when: A change to a model is sent for approval and a binding on the model starts this process for it.\n" +
                          "Produces: The change is approved, rejected, or left for ordinary approval after seven days without a review.\n" +
-                         "Owner: People holding the Administrator role review it.")
+                         "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Sent for approval\"/>")
                 .Node("review", "userTask", 1, 1, Task("review", "Review the change", "P2D", true,
                     "Check the change and its version. Approve it if it should go live, or reject it and say why."))
@@ -281,7 +332,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Makes sure someone looks at a case checklist item that has missed its service level.\n" +
                          "Starts when: A case checklist item breaches its service level and a hook starts this process.\n" +
                          "Produces: A recorded review that either resolved the breach or escalated it to a supervisor.\n" +
-                         "Owner: People holding the Administrator role review it within four working hours.")
+                         "Owner: People holding the Administrator or Process Reviewer role review it within four working hours.")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Service level missed\"/>")
                 .Node("review", "userTask", 1, 0, Task("review", "Review the breach", "PT4H", false,
                     "A case checklist item has missed its service level. Find out why, then choose Breach resolved if it is dealt with, or Escalate and say why a supervisor must take over.",
@@ -302,7 +353,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Asks for information about a case and makes sure the reply is read, or chased if it never comes.\n" +
                          "Starts when: A person starts it by hand on a case. A hook that correlates the message information-received delivers the reply.\n" +
                          "Produces: A reviewed reply, or a chase task after three days of silence.\n" +
-                         "Owner: The person who started it asks, and anyone holding the Administrator role reviews.")
+                         "Owner: The person who started it asks, and anyone holding the Administrator or Process Reviewer role reviews.")
                 .Extra("<bpmn:message id=\"informationReceived\" name=\"information-received\"/>")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Information needed\"/>")
                 .Node("ask", "userTask", 1, 0, Task("ask", "Ask for the information", "P1D", false,
@@ -337,7 +388,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Asks an Ask Jooby agent for the health of the platform and makes sure a person sees any problem.\n" +
                          "Starts when: A person starts it from a case with Start a process, naming who to tell if there is a problem.\n" +
                          "Produces: No action needed, an acknowledged or false alarm review, or an escalation emailed to engineering.\n" +
-                         "Owner: People holding the Administrator role review any problem within thirty minutes.")
+                         "Owner: People holding the Administrator or Process Reviewer role review any problem within thirty minutes.")
                 .ProcessProperty(ProcessStartForm.FormProperty, PlatformHealthStartFormGuid)
                 .ProcessProperty(ProcessStartForm.VariablesProperty, "to=to")
                 .Node("start", "startEvent", 0, 1, "<bpmn:startEvent id=\"start\" name=\"Health check requested\"/>")
@@ -391,7 +442,7 @@ namespace Jube.Service.Process.Library
                 .Purpose("Purpose: Makes sure every new case gets a review task, sooner for senior cases.\n" +
                          "Starts when: A case is created and a hook starts this process.\n" +
                          "Produces: A recorded review of the case by the right queue.\n" +
-                         "Owner: People holding the Administrator role review it.")
+                         "Owner: People holding the Administrator or Process Reviewer role review it.")
                 .Node("start", "startEvent", 0, 0, "<bpmn:startEvent id=\"start\" name=\"Case created\"/>")
                 .Node("route", "businessRuleTask", 1, 0,
                     "<bpmn:businessRuleTask id=\"route\" name=\"Find the queue\" camunda:decisionRef=\"review_routing\" " +
@@ -405,7 +456,7 @@ namespace Jube.Service.Process.Library
                 .Node("doneStandard", "endEvent", 4, 1, End("doneStandard", "Reviewed"))
                 .Flow("toRoute", "start", "route")
                 .Flow("toSplit", "route", "split")
-                .Flow("toSenior", "split", "senior", Condition("${!empty queue &amp;&amp; queue == 'senior'}"), "Senior")
+                .Flow("toSenior", "split", "senior", Condition("not empty queue and queue eq 'senior'"), "Senior")
                 .Flow("toStandard", "split", "standard", null, "Standard")
                 .Flow("seniorEnd", "senior", "doneSenior")
                 .Flow("standardEnd", "standard", "doneStandard")

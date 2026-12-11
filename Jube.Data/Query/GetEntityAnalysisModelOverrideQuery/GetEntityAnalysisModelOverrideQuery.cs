@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
     using Repository;
@@ -121,7 +120,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                                 : new DateTimeOffset(DateTime.SpecifyKind(lastCreated.Value, DateTimeKind.Utc))
                         };
                     })
-                    .OrderBy(o => o.OverrideKey)
+                    .OrderBy(o => o.OverrideKey, StringComparer.InvariantCulture)
             ];
         }
 
@@ -174,21 +173,14 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                 .. modelRows.Concat(activationRuleRows)
                     .GroupBy(g => new { g.OverrideKeyValue, g.EntityAnalysisModelGuid })
                     .Select(Reduce)
-                    .OrderBy(o => o.OverrideKeyValue)
-                    .ThenBy(o => o.Name)
+                    .OrderBy(o => o.OverrideKeyValue, StringComparer.InvariantCulture)
+                    .ThenBy(o => o.Name, StringComparer.InvariantCulture)
                     .Take(limit)
             ];
         }
 
-        public Task<IEnumerable<EntityAnalysisModelOverrideQueryRow>> ExecuteAsync(string overrideKey,
-            string overrideKeyValue,
-            CancellationToken token = default)
-        {
-            return ExecuteAsync(overrideKey, overrideKeyValue, 1, token);
-        }
-
         public async Task<IEnumerable<EntityAnalysisModelOverrideQueryRow>> ExecuteAsync(string overrideKey,
-            string overrideKeyValue, int approvalsRequired,
+            string overrideKeyValue,
             CancellationToken token = default)
         {
             var liveRows = await dbContext.EntityAnalysisModelOverride
@@ -208,7 +200,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                 }).ToListAsync(token: token);
 
             var pendingRemovals = (await new EntityAnalysisModelOverrideRepository(dbContext, tenantRegistryId)
-                    .GetForcePendingRemovalAsync(overrideKey, overrideKeyValue, approvalsRequired, token)
+                    .GetPendingRemovalAsync(overrideKey, overrideKeyValue, token)
                     .ConfigureAwait(false))
                 .Select(s => new
                 {
@@ -240,6 +232,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelOverrideQuery
                     return new EntityAnalysisModelOverrideQueryRow
                     {
                         Name = model.Name,
+                        EntityAnalysisModelId = model.Id,
                         EntityAnalysisModelGuid = model.Guid,
                         HasOverride = overrideRow != null,
                         OverrideKind = overrideRow?.OverrideKind ?? 0,

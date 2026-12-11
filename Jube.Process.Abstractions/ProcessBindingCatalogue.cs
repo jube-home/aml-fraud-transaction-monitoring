@@ -22,7 +22,7 @@ namespace Jube.Process.Abstractions
             return kind is ProcessBindingEntityKind.Form or ProcessBindingEntityKind.Macro
                 or ProcessBindingEntityKind.Status or ProcessBindingEntityKind.Workflow
                 or ProcessBindingEntityKind.Action
-                or ProcessBindingEntityKind.Model;
+                or ProcessBindingEntityKind.Model or ProcessBindingEntityKind.ReleaseHook;
         }
 
         public static short Mode(int decision)
@@ -40,13 +40,19 @@ namespace Jube.Process.Abstractions
                 ProcessBindingEntityKind.Workflow => decision is 1 or 3 or 4 or 5,
                 ProcessBindingEntityKind.Action => decision is 0 or 8,
                 ProcessBindingEntityKind.Model => decision is 9,
+                ProcessBindingEntityKind.ReleaseHook => decision is 4 or 5,
                 _ => false
             };
         }
 
         public static int DefaultDecision(ProcessBindingEntityKind kind)
         {
-            return kind == ProcessBindingEntityKind.Workflow ? 1 : 0;
+            return kind switch
+            {
+                ProcessBindingEntityKind.Workflow => 1,
+                ProcessBindingEntityKind.ReleaseHook => 4,
+                _ => 0
+            };
         }
 
         public static ProcessEventKind EventKind(ProcessBindingEntityKind kind)
@@ -71,24 +77,6 @@ namespace Jube.Process.Abstractions
             };
         }
 
-        public static string DecisionName(int decision)
-        {
-            return decision switch
-            {
-                0 => "Start a process when it is used",
-                1 => "Decide closing a case",
-                2 => "Decide moving a case into the status",
-                3 => "Decide reopening a case",
-                4 => "Decide releasing a held payment",
-                5 => "Decide refusing a held payment",
-                6 => "Decide submitting the form",
-                7 => "Decide running the macro",
-                8 => "Decide adding a note with the action",
-                9 => "Decide approval of the model's changes",
-                _ => decision.ToString()
-            };
-        }
-
         public static string Name(ProcessBindingEntityKind kind)
         {
             return kind switch
@@ -98,6 +86,7 @@ namespace Jube.Process.Abstractions
                 ProcessBindingEntityKind.Workflow => "Case Workflow",
                 ProcessBindingEntityKind.Action => "Action",
                 ProcessBindingEntityKind.Model => "Model",
+                ProcessBindingEntityKind.ReleaseHook => "Release hook",
                 _ => "Status"
             };
         }

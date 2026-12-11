@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>Dodatek został zmieniony przez kogoś innego. Wczytaj go ponownie i spróbuj jeszcze raz.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Ten dzierżawca nie istnieje.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>Dodatek jest wymagany.</value>
   </data>

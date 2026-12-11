@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Migrations.Maintenance;
@@ -32,12 +31,12 @@ namespace Jube.Test.Migrations
 
         public Task InitializeAsync()
         {
-            return ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
+            return ExecuteAsync($"DROP TABLE IF EXISTS \"{Table}\"; DROP TABLE IF EXISTS \"{AnalysedTable}\";");
         }
 
         public Task DisposeAsync()
         {
-            return ExecuteAsync($"DROP TABLE IF EXISTS public.\"{Table}\"; DROP TABLE IF EXISTS public.\"{AnalysedTable}\";");
+            return ExecuteAsync($"DROP TABLE IF EXISTS \"{Table}\"; DROP TABLE IF EXISTS \"{AnalysedTable}\";");
         }
 
         private async Task ExecuteAsync(string sql)
@@ -78,9 +77,9 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task ATableThatHasNeverBeenAnalysedIsAnalysedAndOneThatHasIsLeftAloneAsync()
         {
-            await ExecuteAsync($"CREATE TABLE public.\"{Table}\" (\"Id\" integer, \"Name\" text); " +
-                               $"INSERT INTO public.\"{Table}\" SELECT g, 'n' || g FROM generate_series(1, 3) g; " +
-                               $"CREATE TABLE public.\"{AnalysedTable}\" (\"Id\" integer); ANALYZE public.\"{AnalysedTable}\";");
+            await ExecuteAsync($"CREATE TABLE \"{Table}\" (\"Id\" integer, \"Name\" text); " +
+                               $"INSERT INTO \"{Table}\" SELECT g, 'n' || g FROM generate_series(1, 3) g; " +
+                               $"CREATE TABLE \"{AnalysedTable}\" (\"Id\" integer); ANALYZE \"{AnalysedTable}\";");
 
             await WaitForStatisticsAsync(AnalysedTable);
 

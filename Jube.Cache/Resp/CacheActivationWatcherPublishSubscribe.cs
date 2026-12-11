@@ -12,6 +12,7 @@
  */
 
 using Jube.Cache.Observability;
+using Jube.ResilientRespConnection;
 using Jube.ResilientRespConnection.Interfaces;
 using Jube.BackgroundJobs;
 using Jube.TaskCancellation;
@@ -25,19 +26,19 @@ namespace Jube.Cache.Resp
         private readonly BackgroundJob messageJob;
         public readonly Task SubscriptionTask;
         public bool Ready { get; private set; }
-        private readonly ConnectionMultiplexer connectionMultiplexer;
+        private readonly RespConnectionHolder connectionHolder;
         private readonly ILog log;
         private readonly Action<int, string> onMessage;
         private readonly IHybridResilientRespDatabase resilientRespResilientRespDatabase;
 
         public CacheActivationWatcherPublishSubscribe(
-            ConnectionMultiplexer connectionMultiplexer,
+            RespConnectionHolder connectionHolder,
             IHybridResilientRespDatabase resilientRespResilientRespDatabase,
             ILog log,
             TaskCoordinator taskCoordinator,
             Action<int, string> onMessage)
         {
-            this.connectionMultiplexer = connectionMultiplexer;
+            this.connectionHolder = connectionHolder;
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
             this.log = log;
             this.onMessage = onMessage;
@@ -60,12 +61,12 @@ namespace Jube.Cache.Resp
 
         private async Task StartSubscriptionAsync(CancellationToken token)
         {
-            var subscriber = connectionMultiplexer.GetSubscriber();
             var channel = RedisChannel.Pattern("ActivationWatcher:*");
+            RespSubscription subscription = null;
 
             try
             {
-                await subscriber.SubscribeAsync(channel, (ch, msg) => HandleMessage(ch, msg));
+                subscription = await connectionHolder.SubscribeAsync(channel, (ch, msg) => HandleMessage(ch, msg));
                 log.Info("Subscribed to RESP activation watcher events.");
                 Ready = true;
 
@@ -85,7 +86,11 @@ namespace Jube.Cache.Resp
             finally
             {
                 Ready = false;
-                await subscriber.UnsubscribeAsync(channel);
+                if (subscription != null)
+                {
+                    await subscription.DisposeAsync();
+                }
+
                 log.Info("Unsubscribed from RESP activation watcher events.");
             }
         }

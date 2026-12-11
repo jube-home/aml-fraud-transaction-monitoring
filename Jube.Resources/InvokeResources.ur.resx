@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>زیادہ سے زیادہ احاطے کی نسبت 0 اور 100 کے درمیان ایک عدد ہونی چاہیے۔</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>مماثلت کا الگورتھم 1 (لیونشٹائن)، 2 (جارو ونکلر) یا 3 (ٹوکن سیٹ) ہونا چاہیے۔</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>کم از کم مماثلت 0 اور 1 کے درمیان عدد ہونا چاہیے۔</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>رسم الخط کی تبدیلی true یا false ہونی چاہیے۔</value>
+  </data>
 </root>

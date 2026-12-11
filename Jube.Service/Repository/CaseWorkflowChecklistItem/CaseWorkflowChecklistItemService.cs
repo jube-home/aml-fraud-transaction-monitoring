@@ -14,6 +14,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using FluentValidation.Results;
+using Jube.Data.Helpers;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -286,6 +287,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted($"{Area}.Insert", permissions);
+                AdoptLegacyDurations(model);
 
                 if (HasSql(model) || model.EnableShow || model.EnableValidation)
                 {
@@ -317,6 +319,17 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 op.Outcome("invalid");
                 throw;
             }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"{Area}.Insert: not found or not visible user={userName}");
+                }
+
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -345,6 +358,11 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted($"{Area}.Validate", permissions);
+
+                if (model.Id == 0)
+                {
+                    AdoptLegacyDurations(model);
+                }
 
                 var results = await FullValidationAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -521,7 +539,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                      "condition has SQL.")]
         [ServiceOperation("CaseWorkflowChecklistItemTest", OperationKind.Read, Idempotent = true)]
         public async Task<CaseWorkflowChecklistItemTestResultDto> TestAsync(
-            [Description("The checklist item, the condition (1 show, 2 validate) and an optional case.")]
+            [Description("The checklist item, the condition (1 show, 2 validate) and an optional case key and value.")]
             CaseWorkflowChecklistItemTestDto? model,
             CancellationToken token = default)
         {
@@ -560,16 +578,19 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
 
                 EnsureSqlPermitted($"{Area}.Test");
 
-                var caseKeyValue = string.Empty;
+                var caseKeyValue = model.CaseKeyValue ?? string.Empty;
+                var caseId = 0;
 
-                if (model.CaseId > 0)
+                if (!string.IsNullOrWhiteSpace(model.CaseKey) && caseKeyValue.Length > 0)
                 {
-                    var found = await caseRepository.GetByIdActiveOnlyAsync(model.CaseId, token).ConfigureAwait(false);
+                    var found = await caseRepository.GetLatestByCaseWorkflowIdCaseKeyCaseKeyValueAsync(
+                            existing.CaseWorkflowId, model.CaseKey, caseKeyValue, token)
+                        .ConfigureAwait(false);
 
-                    caseKeyValue = found?.CaseKeyValue ?? string.Empty;
+                    caseId = found?.Id ?? 0;
                 }
 
-                var outcome = await RunAsync(sql, model.CaseId, caseKeyValue,
+                var outcome = await RunAsync(sql, caseId, caseKeyValue,
                     FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistAuthoring"), token).ConfigureAwait(false);
 
                 return new CaseWorkflowChecklistItemTestResultDto
@@ -584,7 +605,8 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                             ? existing.ValidateMessage
                             : strings[CaseWorkflowChecklistItemResources.SqlNotPassed]
                     },
-                    Milliseconds = outcome.Milliseconds
+                    Milliseconds = outcome.Milliseconds,
+                    CaseId = caseId
                 };
             }
             catch (ForbiddenException)
@@ -731,6 +753,17 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             }
 
             throw new ForbiddenException(strings[CaseWorkflowChecklistItemResources.PermissionDenied], specs);
+        }
+
+        private static void AdoptLegacyDurations(CaseWorkflowChecklistItemDto model)
+        {
+            if (model.SlaValue is not null || IntervalDuration.FromMinutes(model.SlaMinutes) is not { } sla)
+            {
+                return;
+            }
+
+            model.SlaInterval = sla.Interval;
+            model.SlaValue = sla.Value;
         }
     }
 }

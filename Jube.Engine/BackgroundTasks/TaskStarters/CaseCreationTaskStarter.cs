@@ -17,8 +17,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Case;
     using Context;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Helpers;
 
     public class CaseCreationTaskStarter(Context context)
     {
@@ -26,57 +25,33 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
         {
             var job = context.Services.BackgroundJobs.Register("CaseCreationTask");
 
-            while (true)
-            {
-                BackgroundJobRun run = null;
+            var work = new CaseQueueWork(context.Services.DynamicEnvironment, context.JsonSerializationHelper,
+                new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment,
+                    () => context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels.QueueOwners,
+                    context.Services.Log, context.Services.RespMessageQueueConnection),
+                context.Services.Log);
 
-                try
+            await RespMessageQueueRelay.RunAsync(context.ConcurrentQueues.PendingCases, 1,
+                async (batch, token) =>
                 {
-                    lock (context.ConcurrentQueues.PendingCases)
+                    using var run = job.Start();
+
+                    try
                     {
-                        if (context.ConcurrentQueues.PendingCases.IsEmpty)
-                        {
-                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
-                        }
+                        await work.ProcessAsync(batch, token).ConfigureAwait(false);
+                        run.Items(batch.Ids.Count);
                     }
-
-                    if (!context.ConcurrentQueues.PendingCases.TryDequeue(out var createCase))
+                    catch (Exception ex)
                     {
-                        await Task.Delay(100);
+                        run.Failed(ex);
 
-                        continue;
+                        throw;
                     }
-
-                    run = job.Start();
-
-                    await CaseProcessing.CreateAsync(context.Services.DynamicEnvironment,
-                        createCase, context.Services.Log, context.JsonSerializationHelper);
-
-                    run.Items(1);
-
-                    // ReSharper disable once RedundantAssignment
-                    createCase = null;
-                }
-                catch (OperationCanceledException ex)
-                {
-                    run?.Dispose();
-
-                    context.Services.Log.Info($"Graceful Cancellation CreateCaseTaskStarter: has produced an error {ex}");
-
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    run?.Failed(ex);
-                    context.Services.Log.Error($"Case Creation: Error {ex}");
-
-                    // ReSharper disable once MethodSupportsCancellation
-                }
-
-                run?.Dispose();
-
-                await Task.Delay(100).ConfigureAwait(false);
-            }
+                },
+                static (_, _) => Task.CompletedTask, "CaseCreationTask", context.Services.Log,
+                context.Services.TaskCoordinator.CancellationToken, maximumBackoff: TimeSpan.FromSeconds(int.Parse(
+                    context.Services.DynamicEnvironment.AppSettings("RespMessageQueueBackoffMaximumSeconds"))))
+                .ConfigureAwait(false);
         }
     }
 }

@@ -12,16 +12,13 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.App.Code;
 using Jube.BackgroundJobs;
-using Jube.BackgroundJobs.Interfaces;
+using Jube.Service.Query.Graph;
 using Jube.Service.Query.Graph.Jobs.Models;
 using Jube.Test.Infrastructure;
-using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace Jube.Test.App.Code
@@ -29,6 +26,14 @@ namespace Jube.Test.App.Code
     [Trait("Category", "Unit")]
     public sealed class GraphFirstBuildGateTests
     {
+        private static Task StartLoopAsync(Func<BackgroundJobRun, CancellationToken, Task> cycle,
+            Func<CancellationToken, Task>? beforeFirstCycle,
+            CancellationToken token)
+        {
+            return BackgroundJobLoop.RunAsync(new BackgroundJobRegistry().Register("ZzGateJobs:Cycle"), TimeSpan.Zero,
+                TimeSpan.FromHours(1), cycle, TestLog.NoOp, beforeFirstCycle, token);
+        }
+
         [Fact]
         public void TheGateIsClosedUntilABuildCycleSucceeds()
         {
@@ -57,29 +62,28 @@ namespace Jube.Test.App.Code
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             using var stop = new CancellationTokenSource();
-            var jobs = new ProbeJobs(new BackgroundJobRegistry());
 
-            var running = jobs.StartAsync((_, _) =>
+            var running = StartLoopAsync((_, _) =>
             {
                 started.TrySetResult();
 
                 return Task.CompletedTask;
-            }, stop.Token, token =>
+            }, token =>
             {
                 waiting.TrySetResult();
 
                 return gate.WaitAsync(TimeSpan.FromHours(1), token, new SteppedTimerTimeProvider());
-            });
+            }, stop.Token);
 
-            await waiting.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await waiting.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
             started.Task.IsCompleted.Should().BeFalse("no build has succeeded, so the hubs have nothing to compute");
 
             gate.Observe(new GraphBuildResult(1, 1, 1, 10, 0, null, null, true));
 
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             await stop.CancelAsync();
-            await running;
+            await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
         }
 
         [Fact]
@@ -90,23 +94,22 @@ namespace Jube.Test.App.Code
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             using var stop = new CancellationTokenSource();
-            var jobs = new ProbeJobs(new BackgroundJobRegistry());
             Task<bool>? wait = null;
 
-            var running = jobs.StartAsync((_, _) =>
+            var running = StartLoopAsync((_, _) =>
             {
                 started.TrySetResult();
 
                 return Task.CompletedTask;
-            }, stop.Token, token =>
+            }, token =>
             {
                 wait = gate.WaitAsync(TimeSpan.FromHours(1), token, clock);
                 waiting.TrySetResult();
 
                 return wait;
-            });
+            }, stop.Token);
 
-            await waiting.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await waiting.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             gate.Observe(new GraphBuildResult(0, 0, 0, 0, 0, "WaitingForArchiveKeyIndex"));
             clock.Advance(TimeSpan.FromMinutes(59));
@@ -114,12 +117,12 @@ namespace Jube.Test.App.Code
 
             clock.Advance(TimeSpan.FromMinutes(1));
 
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
             (await wait!).Should().BeFalse("the wait ended on the clock, not on a build");
             gate.IsOpen.Should().BeFalse();
 
             await stop.CancelAsync();
-            await running;
+            await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
         }
 
         [Fact]
@@ -127,19 +130,18 @@ namespace Jube.Test.App.Code
         {
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             using var stop = new CancellationTokenSource();
-            var jobs = new ProbeJobs(new BackgroundJobRegistry());
 
-            var running = jobs.StartAsync((_, _) =>
+            var running = StartLoopAsync((_, _) =>
             {
                 started.TrySetResult();
 
                 return Task.CompletedTask;
-            }, stop.Token, null);
+            }, null, stop.Token);
 
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             await stop.CancelAsync();
-            await running;
+            await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
         }
     }
 }

@@ -24,11 +24,11 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyTurnHealthDto
     {
-        [Description("OnTrack, Watching or OffTrack: how well the turn is going, graded by code from its own facts with no model call. It only informs and never stops or steers a turn.")]
+        [Description("OnTrack, Watching or OffTrack: how well the run is going, graded by code from its own facts with no model call. It only informs and never stops or steers a run.")]
         [Key(0)]
         public string Level { get; set; } = "OnTrack";
 
-        [Description("Proportionate, Heavy or Extreme: how much documentation search, tool use and delegation the turn has used for what it has found. A turn can reach the right answer and still be Extreme.")]
+        [Description("Proportionate, Heavy or Extreme: how much documentation search, tool use and delegation the run has used for what it has found. A run can reach the right answer and still be Extreme.")]
         [Key(1)]
         public string Effort { get; set; } = "Proportionate";
 
@@ -40,20 +40,24 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(3)]
         public string Summary { get; set; } = string.Empty;
 
-        [Description("Why the turn is not simply On track, most serious first. Empty when it is.")]
+        [Description("Why the run is not simply On track, most serious first. Empty when it is.")]
         [Key(4)]
         public List<AskJoobyTurnHealthReasonDto> Reasons { get; set; } = [];
 
-        [Description("How much of each limit the turn has used.")]
+        [Description("How much of each limit the run has used.")]
         [Key(5)]
         public List<AskJoobyTurnHealthMeterDto> Meters { get; set; } = [];
 
-        [Description("The worst level the turn reached at any point while it ran, or the same as Level when it is not known.")]
+        [Description("The worst level the run reached at any point while it ran, or the same as Level when it is not known.")]
         [Key(6)]
         public string PeakLevel { get; set; } = "OnTrack";
 
-        [Description("The heaviest effort the turn reached at any point while it ran, or the same as Effort when it is not known.")]
+        [Description("The heaviest effort the run reached at any point while it ran, or the same as Effort when it is not known.")]
         [Key(7)]
         public string PeakEffort { get; set; } = "Proportionate";
+
+        [Description("Every effort measure with what the run used and the value at which it is graded Heavy, whether or not it was reached.")]
+        [Key(8)]
+        public List<AskJoobyTurnHealthMeasureDto> Measures { get; set; } = [];
     }
 }

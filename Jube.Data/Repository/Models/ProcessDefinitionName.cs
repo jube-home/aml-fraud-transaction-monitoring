@@ -13,5 +13,5 @@
 
 namespace Jube.Data.Repository.Models
 {
-    public record ProcessDefinitionName(string DefinitionKey, string Name);
+    public record ProcessDefinitionName(string DefinitionKey, string Name, int? ProcessTypeId = null);
 }

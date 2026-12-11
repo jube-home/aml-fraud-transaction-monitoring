@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260607162600)]
-    public class AddAuthenticationIdToUserLogin : Migration
+    public class AddAuthenticationIdToUserLogin : AnnouncedMigration
     {
         public override void Up()
         {

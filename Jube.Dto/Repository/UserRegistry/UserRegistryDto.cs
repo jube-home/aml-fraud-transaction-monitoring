@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.UserRegistry
     [FormKeys(Id = nameof(Id), Parent = nameof(RoleRegistryGuid), NaturalKey = nameof(Name))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Security", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class UserRegistryDto : IActivatable, ITreeChild
     {

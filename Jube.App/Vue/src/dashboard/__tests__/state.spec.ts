@@ -127,11 +127,11 @@ describe('layout', () => {
 
   it('turns the registry into grid variables with sane minimums', () => {
     expect(gridStyle(registry)).toEqual({
-      '--dash-columns': 'repeat(3, minmax(0, 300px))',
+      '--dash-columns': 'repeat(3, minmax(0, 1fr))',
       '--dash-rows': '200px',
     })
     expect(gridStyle({ ...registry, columns: 0, columnWidth: 0, rowHeight: 0 })).toEqual({
-      '--dash-columns': 'repeat(1, minmax(0, 120px))',
+      '--dash-columns': 'repeat(1, minmax(0, 1fr))',
       '--dash-rows': '80px',
     })
   })
@@ -140,9 +140,9 @@ describe('layout', () => {
     const tile = { id: 1, name: 'x', columnSpan: 5, rowSpan: 2, priority: 0 }
 
     expect(tileStyle(registry, tile)).toEqual({
-      '--tile-columns': '3',
       '--tile-columns-mid': '3',
-      '--tile-rows': '2',
+      '--tile-column': 'span 3',
+      '--tile-row': 'span 2',
       '--tile-height': '400px',
     })
     expect(
@@ -151,6 +151,14 @@ describe('layout', () => {
     expect(
       tileStyle({ ...registry, columns: 12 }, { ...tile, columnSpan: 8 })['--tile-columns-mid'],
     ).toBe('12')
+    expect(tileStyle(registry, { ...tile, columnStart: 2, rowStart: 4 })).toMatchObject({
+      '--tile-column': '1 / span 3',
+      '--tile-row': '4 / span 2',
+    })
+    expect(tileStyle(registry, { ...tile, columnStart: 2 })).toMatchObject({
+      '--tile-column': 'span 3',
+      '--tile-row': 'span 2',
+    })
     expect(tileSize(registry, tile)).toEqual({ width: 1500, height: 400 })
     expect(tileSize(registry, { ...tile, columnSpan: 0, rowSpan: 0 })).toEqual({
       width: 300,

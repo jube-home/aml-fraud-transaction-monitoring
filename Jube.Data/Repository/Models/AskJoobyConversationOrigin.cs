@@ -18,6 +18,7 @@ namespace Jube.Data.Repository.Models
         User = 1,
         CaseNarrative = 2,
         CaseTriage = 3,
-        ProcessStep = 4
+        ProcessStep = 4,
+        Benchmark = 5
     }
 }

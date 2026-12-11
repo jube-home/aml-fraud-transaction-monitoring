@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>ადმინისტრატორი</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>ფლობს ყველა ნებართვას, ახლანდელსა და მომავალში დამატებულს, მათ შორის ნაგულისხმევი შინაარსის მიწოდებას. გასცით მცირედ.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>პროცესის მიმომხილველი</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>ამოწმებს პროცესის ამოცანებს და მათ უკან მდგომ საქმეებს. ფლობს ყველა ნებართვას, ნაგულისხმევი შინაარსის მიწოდების გარდა. პროცესის ამოცანები მას სახელით მიემართება.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>პროცესის ზედამხედველი</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>ზედამხედველობს პროცესის ამოცანებსა და ესკალაციებს. ფლობს ყველა ნებართვას, გარდა პროცესის განსაზღვრებების შედგენის, პროცესის ჰუკების ადმინისტრირების, პროცესის მონიტორინგის, Ask Jooby-ის ადმინისტრირებისა და მიწოდებისა. პროცესის ამოცანები მას სახელით მიემართება.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>პროცესის ანალიტიკოსი</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>პროცესის პირველი რგოლი: მუშაობს საქმეებსა და ტეგებზე, ათავისუფლებს შეჩერებულ გადახდებს, ხედავს საქმის ანგარიშებს და ასრულებს პროცესის ამოცანებს. პროცესის ამოცანები მას სახელით მიემართება.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>საქმის ანალიტიკოსი</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>პირველი რგოლის გამომძიებელი: მუშაობს საქმეებზე, ითხოვს ჩახშობას, ანიჭებს ტეგებს და აგზავნის საქმის ანგარიშებს, ხედავს დაფებს, სანქციებსა და გრაფს, იწყებს და ასრულებს პროცესებს და იყენებს Ask Jooby-ს. ვერ ამტკიცებს და ვერ ადმინისტრირებს.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>საქმის ზედამხედველი</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>ზედამხედველობს საქმის ანალიტიკოსებს: ამტკიცებს ჩახშობებს, საქმის ანგარიშებსა და სუბიექტის რისკის შეფასებებს, ათავისუფლებს შეჩერებულ გადახდებს, გვერდს უვლის საკონტროლო სიის კარიბჭეს, იყენებს იძულებით გადაფარვას, წყვეტს გადახდის შეჩერებას და ამტკიცებს შემქმნელისა და შემმოწმებლის წესით.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>შესაბამისობის ოფიცერი</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>ფულის გათეთრების შესახებ ანგარიშგების ოფიცერი: მუშაობს საქმეებზე, აგზავნის და ამტკიცებს საქმის ანგარიშებს, ამტკიცებს ჩახშობებს, რისკის შეფასებებსა და წაშლას, ითხოვს სუბიექტის მონაცემების ექსპორტს, წყვეტს გრაფის სუბიექტებს და ამტკიცებს შემქმნელისა და შემმოწმებლის წესით.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>თაღლითობის ანალიტიკოსი</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>ტრანზაქციების თაღლითობის გამომძიებელი: მუშაობს საქმეებზე, ითხოვს ჩახშობას, აკვირდება აქტივაციებს, ხედავს გრაფსა და IP ინფორმაციას, ათავისუფლებს შეჩერებულ გადახდებს, წყვეტს გადახდის შეჩერებას და ასრულებს პროცესის ამოცანებს.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>სანქციების ოფიცერი</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>სკრინინგის სპეციალისტი: ინახავს სანქციების ჩანაწერებსა და წყაროებს, ხედავს სანქციებს, მუშაობს მათგან წარმოშობილ საქმეებზე, აგზავნის საქმის ანგარიშებს და ასრულებს პროცესის ამოცანებს.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>მოდელების დიზაინერი</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>ქმნის გამოვლენის მოდელებს: მოდელები, მოთხოვნისა და ჩაშენებული განსაზღვრებები, HTTP ადაპტაციები, ამომწურავი ძიება, გაფართოებული ანალიტიკა, ხელახალი დამუშავება, სიები, ლექსიკონები, მრიცხველები და ტეგები. ასინქრონებს ძრავას.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>წესებისა და სტრატეგიის მენეჯერი</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>განაგებს გამოვლენის სტრატეგიას: კარიბჭის, აბსტრაქციისა და აქტივაციის წესები, გამოთვლები, სიები, ლექსიკონები, მრიცხველები და ტეგები, ბექტესტები და ხელახალი დამუშავება. ასინქრონებს ძრავას.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>მხოლოდ წაკითხვის აუდიტორი</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>მხოლოდ უყურებს და არასოდეს ცვლის: ხედავს დაფებს, სანქციებს, დამკვირვებელს, მრიცხველებს, მოლოდინში მყოფ დამტკიცებებს, გრაფს, მოდელის მთლიანობას, საქმის ანგარიშებსა და პროცესის მონიტორინგს. არ ფლობს წაკითხვა-ჩაწერის ნებართვას.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>დაფების მნახველი</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>ხედავს მხოლოდ იმ დაფებს, რომლებიც ამ როლს მიენიჭა.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>პლატფორმის ოპერატორი</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>პლატფორმას მუშაობაში ინარჩუნებს: ასინქრონებს ძრავას, ხედავს დამკვირვებელს, მრიცხველებს, Svirfd-სა და მოდელის მთლიანობას, ადმინისტრირებს პროცესის ინციდენტებსა და მონიტორინგს და ახორციელებს იმპორტსა და ექსპორტს შენახვის გზით.</value>
+  </data>
+</root>

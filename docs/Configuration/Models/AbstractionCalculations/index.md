@@ -10,7 +10,7 @@ grand_parent: Configuration
 
 An Abstraction Calculation applies a VB .Net code fragment to the values available in an invocation, and produces one named number. Its most common use is a ratio, for example the ratio of declined spend to total spend. The result is stored under the name of the calculation, such that any later stage can read it as `AbstractionCalculation.Name`.
 
-Every Abstraction Calculation is written as a function fragment. The earlier Add, Subtract, Divide and Multiply types, which took a Left and a Right Abstraction Rule from drop downs, have been removed, as the fluent calculation methods achieve the same in one line and reach every value in the invocation. Calculations saved as those types are converted, and the old columns dropped, when the database is migrated (see [Migrating Add, Subtract, Divide and Multiply Calculations](#migrating-add-subtract-divide-and-multiply-calculations)).
+Every Abstraction Calculation is written as a function fragment. There are no Add, Subtract, Divide or Multiply types, as the fluent calculation methods achieve the same in one line and reach every value in the invocation.
 
 ## Where it lives
 
@@ -49,11 +49,11 @@ The fluent calculation methods apply, for example `Matched = TTLCounter.Declined
 
 ## Fields
 
-The form is arranged in the groups Identity, Calculation, Output and Audit (collapsed).
+The form is arranged in the groups Identity, Calculation, Output and Audit.
 
 | Value | Description | Example |
 |-------|-------------|---------|
-| Name | The name the result is stored under, and read by as `AbstractionCalculation.Name`. Unique within the Model. | DeclineRate24h |
+| Name | The name the result is stored under, and read by as `AbstractionCalculation.Name`. Unique within the Model. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Decline Rate` is saved as `Decline_Rate` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)). | DeclineRate24h |
 | Description | An optional free text description of what the Abstraction Calculation is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | The share of payments declined in the day |
 | Active | Whether the calculation runs on invocation. Active is off for a new Abstraction Calculation and must be switched on. | True |
 | Locked | Prevents the calculation being edited or deleted. | False |
@@ -181,36 +181,7 @@ Matched = TTLCounter.Payments24h.RequireGreaterOrEqual(10).Against(AbstractionCa
 
 A rule that fires on a high ratio is safe from this, as an undefined ratio stored as zero does not exceed the threshold. Where the difference between "zero" and "undefined" matters, `ZeroIfUndefined()` is left off and the result allowed to be `NaN`, which fails every comparison.
 
-## Migrating Add, Subtract, Divide and Multiply Calculations
-
-Calculations saved with an Add, Subtract, Divide or Multiply type are converted to the equivalent function by a database migration. The two Abstraction Rules that were selected as Left and Right become tokens, and the result keeps the old behaviour of storing zero for anything undefined:
-
-| Old type | Becomes |
-|----------|---------|
-| Add | `Matched = Abstraction.Left.Plus(Abstraction.Right).ZeroIfUndefined()` |
-| Subtract | `Matched = Abstraction.Left.Minus(Abstraction.Right).ZeroIfUndefined()` |
-| Divide | `Matched = Abstraction.Left.RatioOf(Abstraction.Right).ZeroIfUndefined()` |
-| Multiply | `Matched = Abstraction.Left.Times(Abstraction.Right).ZeroIfUndefined()` |
-
-A space in an Abstraction Rule name is written as an underscore in the token, as the engine has always done. The results are the same as before, including a missing Abstraction Rule reading as zero.
-
-A calculation whose Left or Right name cannot be written as a token (it is blank, or contains a character such as a hyphen or a full stop) cannot be converted safely. The migration deactivates it rather than guess, and records what it was as a comment in the function, so nothing is lost when the old columns are dropped:
-
-```text
-' Converted from Divide: Refunds-Sum / Total.Sales. Rewrite this as a function, then activate it.
-```
-
-A comment is not a valid function, so the calculation cannot be activated until the comment is replaced with a real function, and a calculation that is not active is not compiled at model synchronisation. The calculations to rewrite are found as follows:
-
-```sql
-select "Id", "Name", "FunctionScript"
-from "EntityAnalysisModelAbstractionCalculation"
-where "Active" = 0 and "FunctionScript" like '%Converted from %'
-```
-
-The same conversion is applied to the saved version history, so an earlier version of a converted calculation shows the function that replaced it, or the comment. A name in a comment is cut to 100 characters and to a single line.
-
-The migration then drops the three columns that held the old surface, `AbstractionCalculationTypeId`, `EntityAnalysisModelAbstractionNameLeft` and `EntityAnalysisModelAbstractionNameRight`, from both the calculation and the version tables. They are no longer read or written. The migration adds the columns back, empty, if it is reversed, but it cannot restore what was in them, henceforth a database backup should be taken first.
+Calculations saved by version 1 with an Add, Subtract, Divide or Multiply type are converted to functions on upgrade, as described in [Upgrading](../../../GettingStarted/Upgrading/index.html#arithmetic-abstraction-calculations).
 
 ## Abstraction Calculation Faults
 

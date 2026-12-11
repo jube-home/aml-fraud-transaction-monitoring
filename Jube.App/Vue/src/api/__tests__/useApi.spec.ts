@@ -13,7 +13,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sessionExpiresAt } from '../../auth/sessionExpiry'
-import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi } from '../useApi'
+import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiOrNull } from '../useApi'
 import { resetWire, setWireSchema } from '../wire'
 
 function respond(status: number, body?: unknown): Response {
@@ -159,6 +159,26 @@ describe('useApi', () => {
     await useApi('/api/Thing', { method: 'POST' })
 
     expect(fetchMock.mock.calls[3]![1]?.headers).toMatchObject({ 'X-XSRF-TOKEN': 'two' })
+  })
+
+  it('answers null when the row is not found', async () => {
+    fetchMock.mockResolvedValueOnce(respond(404))
+
+    expect(await useApiOrNull('/api/Thing/1')).toBeNull()
+  })
+
+  it('answers the row when it is found', async () => {
+    fetchMock.mockResolvedValueOnce(respond(200, { value: 1 }))
+
+    expect(await useApiOrNull<{ value: number }>('/api/Thing/1')).toEqual({ value: 1 })
+  })
+
+  it('still refuses when reading a row is forbidden', async () => {
+    fetchMock.mockResolvedValueOnce(respond(403, {}))
+
+    const error = await useApiOrNull('/api/Thing/1').catch((caught: unknown) => caught)
+
+    expect((error as ApiError).kind).toBe('forbidden')
   })
 
   it('does not call the unauthorized handler on 403', async () => {

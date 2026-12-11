@@ -14,7 +14,13 @@
 import { queryKeys } from '../api/queryKeys'
 import type { GridAction } from '../components/dataGridTypes'
 import { approvalApi, type ApprovalTarget } from './api'
-import type { ApprovalRecord, ApprovalStatus, HistoryRow, VersionRow } from './model'
+import type {
+  ApprovalChangeSet,
+  ApprovalRecord,
+  ApprovalStatus,
+  HistoryRow,
+  VersionRow,
+} from './model'
 
 export interface ApprovalSource {
   key: readonly unknown[]
@@ -22,7 +28,7 @@ export interface ApprovalSource {
   status: () => Promise<ApprovalStatus>
   history: () => Promise<ApprovalRecord[]>
   versions: () => Promise<VersionRow[]>
-  compare?: (fromId: number, toId: number) => Promise<VersionRow[]>
+  changes?: (version: number, against: number | null) => Promise<ApprovalChangeSet>
   decide: (action: 'Approve' | 'Reject', version: number, note: string | null) => Promise<unknown>
   act: (action: 'Resubmit' | 'Retract', note: string | null) => Promise<unknown>
   rows?: (status: ApprovalStatus, records: ApprovalRecord[], versions: VersionRow[]) => HistoryRow[]
@@ -38,7 +44,7 @@ export function entityApprovalSource(target: ApprovalTarget): ApprovalSource {
     status: () => approvalApi.status(target),
     history: () => approvalApi.history(target),
     versions: () => approvalApi.versions(target),
-    compare: (fromId, toId) => approvalApi.compare(target, fromId, toId),
+    changes: (version, against) => approvalApi.changes(target, version, against),
     decide: (action, version, note) => approvalApi.decide(target, action, version, note),
     act: (action, note) => approvalApi.act(target, action, note),
   }

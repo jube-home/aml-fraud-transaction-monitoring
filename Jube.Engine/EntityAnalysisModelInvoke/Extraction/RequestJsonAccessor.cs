@@ -19,6 +19,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     using System.IO;
     using System.Text;
     using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+    using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers;
+    using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
     public sealed class RequestJsonAccessor : IRequestFieldAccessor
@@ -60,6 +62,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             }
 
             var bytes = inputStream.ToArray();
+
+            if (JsonNulCharacter.IsPresent(bytes))
+            {
+                throw new JsonReaderException("The POST body holds a NUL character, which cannot be stored.");
+            }
+
             var reader = plan != null ? FastPathRequestReader.TryRead(bytes, plan) : null;
 
             return reader != null
@@ -109,7 +117,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 return true;
             }
 
-            value = Jube.Data.Helpers.BoundedJsonPath.Select(JObject, xPath)?.ToString();
+            value = Data.Helpers.BoundedJsonPath.Select(JObject, xPath)?.ToString();
 
             return value != null;
         }
@@ -118,7 +126,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             return reader != null && reader.TrySelect(xPath, out var value)
                 ? value
-                : Jube.Data.Helpers.BoundedJsonPath.Select(JObject, xPath)?.ToString();
+                : Data.Helpers.BoundedJsonPath.Select(JObject, xPath)?.ToString();
         }
 
         public DateTime ReferenceDate(int referenceDatePayloadLocationTypeId, string referenceDateXPath,

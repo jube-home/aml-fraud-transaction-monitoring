@@ -17,21 +17,17 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphConfirmedSeedsQuery;
 using Jube.Data.Query.GetGraphTagSeedsQuery;
-using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 using Jube.Dto.Options;
 using Jube.Data.Repository;
 using Jube.Graph.Algorithms;
 using Jube.Graph.Model;
 using Jube.Service.Query.Graph.Jobs.Models;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using log4net;
 using Jube.Data.Query.MarkCaseRiskRecheckByGraphNodeIdsQuery;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphDistanceJob(string connectionString, ILog log, int cap, int maximumEdges)
+    public sealed class GraphDistanceJob(ConnectionStringSource connectionString, ILog log, int cap, int maximumEdges)
     {
         private const string Cycle = "Distance";
 
@@ -143,7 +139,7 @@ namespace Jube.Service.Query.Graph.Jobs
             var good = BoundedBfs.DistancesFrom(graph, notConfirmed, cap);
             var propagation = confirmed.Count == 0
                 ? new double[graph.NodeCount]
-                : PageRank.Personalised(graph, Seeds.Bad(confirmed.ToArray()));
+                : PageRank.Personalised(graph, Seeds.Bad([.. confirmed]));
             var touched = Enumerable.Range(0, graph.NodeCount)
                 .Where(i => bad.Distance[i] >= 0 || good.Distance[i] >= 0 || propagation[i] > 0).ToArray();
             const int chunk = 50000;
@@ -154,13 +150,13 @@ namespace Jube.Service.Query.Graph.Jobs
                 await new UpdateGraphNodeDistancesQuery(dbContext).ExecuteAsync(
                     tenant,
                     DateTime.UtcNow,
-                    slice.Select(i => graph.NodeIds[i]).ToArray(),
-                    slice.Select(i => bad.Distance[i] < 0 ? (short?)null : bad.Distance[i]).ToArray(),
-                    slice.Select(i => bad.Within1[i]).ToArray(),
-                    slice.Select(i => bad.Within2[i]).ToArray(),
-                    slice.Select(i => bad.Within3[i]).ToArray(),
-                    slice.Select(i => good.Distance[i] < 0 ? (short?)null : good.Distance[i]).ToArray(),
-                    slice.Select(i => propagation[i]).ToArray(),
+                    [.. slice.Select(i => graph.NodeIds[i])],
+                    [.. slice.Select(i => bad.Distance[i] < 0 ? (short?)null : bad.Distance[i])],
+                    [.. slice.Select(i => bad.Within1[i])],
+                    [.. slice.Select(i => bad.Within2[i])],
+                    [.. slice.Select(i => bad.Within3[i])],
+                    [.. slice.Select(i => good.Distance[i] < 0 ? (short?)null : good.Distance[i])],
+                    [.. slice.Select(i => propagation[i])],
                     token).ConfigureAwait(false);
             }
 

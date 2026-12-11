@@ -69,13 +69,8 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <div
-    class="flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100"
-    data-testid="case-views"
-  >
-    <div
-      class="flex min-w-0 items-center justify-between gap-3 border-b border-base-300 bg-base-200/50 px-2"
-    >
+  <div class="flex min-w-0 flex-col gap-3" data-testid="case-views">
+    <div class="flex min-w-0 items-center justify-between gap-3">
       <div
         v-if="choices.length > 0"
         key="picker"
@@ -98,20 +93,20 @@ const tabs = computed(() => [
           {{ tab.name }}
         </button>
       </div>
-      <h4 v-else key="title" class="px-2 py-2 text-sm font-semibold">
+      <h4 v-else key="title" class="text-sm heading-title">
         {{ t('caseDetail.details.title') }}
       </h4>
       <span
         v-if="selected === 0 && fieldCount > 0"
         key="count"
-        class="badge badge-ghost badge-sm me-2 shrink-0 font-mono tabular-nums"
+        class="badge badge-ghost badge-sm shrink-0 font-mono tabular-nums"
         data-testid="case-view-count"
       >
         {{ number(fieldCount) }}
       </span>
     </div>
 
-    <div class="min-w-0 p-4">
+    <div class="min-w-0">
       <CaseDetailsSection
         v-if="selected === 0"
         key="payload"
@@ -119,7 +114,12 @@ const tabs = computed(() => [
       />
       <template v-else>
         <div v-if="rendered.isPending.value" key="loading" class="skeleton h-40 w-full"></div>
-        <div v-else-if="rendered.isError.value" key="failed" role="alert" class="alert alert-error">
+        <div
+          v-else-if="rendered.isError.value && rendered.data.value === undefined"
+          key="failed"
+          role="alert"
+          class="alert alert-error"
+        >
           <span>{{ t('caseDetail.views.failed') }}</span>
         </div>
         <TemplateForm

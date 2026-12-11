@@ -20,7 +20,10 @@ namespace Jube.Engine.CaseRisk
     using System.Threading.Tasks;
     using Data.Context;
     using Data.Poco;
+    using Data.Query.GetCaseEntityTierOutcomesQuery;
     using Data.Query.GetCaseKeyOutcomeHistoryQuery;
+    using Data.Query.GetCaseOutcomeScoresQuery;
+    using Models;
     using Data.Query.GetCaseRiskCandidatesQuery;
     using Data.Query.GetCaseWorkflowOutcomeCountsQuery;
     using Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
@@ -33,6 +36,9 @@ namespace Jube.Engine.CaseRisk
 
     public sealed class CaseRiskAssessor(DbContext dbContext, CaseRiskSettings defaults)
     {
+        public const string EntityRatingFamily = "EntityRating";
+        public const string SubjectGroup = "Subject";
+
         private static readonly JsonSerializerSettings jsonSettings = new()
         {
             ContractResolver = new CamelCasePropertyNamesContractResolver()
@@ -41,6 +47,8 @@ namespace Jube.Engine.CaseRisk
         private readonly CaseRiskAssessmentRepository assessments = new(dbContext);
         private readonly Dictionary<Guid, GetCaseWorkflowOutcomeCountsQueryDto> outcomes = new();
         private readonly Dictionary<Guid, string> ruleNames = new();
+        private readonly Dictionary<Guid, Dictionary<(short, string), ScoreBandHistory>> scoreHistories = new();
+        private readonly Dictionary<(Guid, short), GetCaseEntityTierOutcomesQueryDto> tierOutcomes = new();
         private readonly Dictionary<Guid, CaseWorkflow> workflows = new();
 
         public async Task<bool> AssessAsync(GetCaseRiskCandidatesQueryDto candidate, DateTime now,
@@ -84,9 +92,16 @@ namespace Jube.Engine.CaseRisk
 
                     evidence.Add(new EvidenceItem("KeyHistory",
                         $"{candidate.CaseKey} {candidate.CaseKeyValue}: {history.Closed} earlier closed cases",
-                        "Earlier closed cases on the same case key", null, history.Confirmed, history.Closed, age,
-                        settings.KeyHistoryHalfLifeDays));
+                        "Earlier closed cases on the same case key", SubjectGroup, history.Confirmed, history.Closed,
+                        age, settings.KeyHistoryHalfLifeDays));
                 }
+            }
+
+            var rating = await GetRatingEvidenceAsync(workflow, candidate, token);
+
+            if (rating != null)
+            {
+                evidence.Add(rating);
             }
 
             if (workflow.TenantRegistryId.HasValue && !string.IsNullOrEmpty(candidate.CaseKey)
@@ -102,6 +117,14 @@ namespace Jube.Engine.CaseRisk
                 }
 
                 evidence.AddRange(network);
+            }
+
+            var scores = CaseScoreReader.Read(candidate.Json);
+
+            if (scores.Count > 0)
+            {
+                evidence.AddRange(CaseModelScoreEvidence.Build(scores,
+                    await GetScoreHistoryAsync(candidate.CaseWorkflowGuid, token)));
             }
 
             var value = CaseValueReader.Read(candidate.Json, workflow.ValueField);
@@ -137,6 +160,57 @@ namespace Jube.Engine.CaseRisk
                 candidate.RiskRecheckTriggerId, now, token);
 
             return written;
+        }
+
+        private async Task<Dictionary<(short, string), ScoreBandHistory>> GetScoreHistoryAsync(Guid guid,
+            CancellationToken token)
+        {
+            if (scoreHistories.TryGetValue(guid, out var history))
+            {
+                return history;
+            }
+
+            var closed = await new GetCaseOutcomeScoresQuery(dbContext).ExecuteByCaseWorkflowGuidAsync(guid, token);
+            history = CaseModelScoreEvidence.History(closed
+                .Select(c => (CaseScoreReader.Read(c.Json), c.Confirmed)));
+            scoreHistories[guid] = history;
+
+            return history;
+        }
+
+        private async Task<EvidenceItem> GetRatingEvidenceAsync(CaseWorkflow workflow,
+            GetCaseRiskCandidatesQueryDto candidate, CancellationToken token)
+        {
+            if (!workflow.TenantRegistryId.HasValue || string.IsNullOrEmpty(candidate.CaseKey)
+                                                    || string.IsNullOrEmpty(candidate.CaseKeyValue))
+            {
+                return null;
+            }
+
+            var tenantRegistryId = workflow.TenantRegistryId.Value;
+            var rating = await new EntityRiskRatingRepository(dbContext, tenantRegistryId)
+                .GetLastByKeyNameKeyValueAsync(candidate.CaseKey, candidate.CaseKeyValue, token);
+
+            if (rating == null)
+            {
+                return null;
+            }
+
+            var key = (candidate.CaseWorkflowGuid, rating.TierId);
+
+            if (!tierOutcomes.TryGetValue(key, out var counts))
+            {
+                counts = await new GetCaseEntityTierOutcomesQuery(dbContext)
+                    .ExecuteAsync(tenantRegistryId, candidate.CaseWorkflowGuid, rating.TierId, token);
+                tierOutcomes[key] = counts;
+            }
+
+            return counts.Closed == 0
+                ? null
+                : new EvidenceItem(EntityRatingFamily,
+                    $"{candidate.CaseKey} {candidate.CaseKeyValue} rated {(EntityRiskTier)rating.TierId}",
+                    "Closed cases in the workflow whose key held the same rating when the case was raised",
+                    SubjectGroup, counts.Confirmed, counts.Closed);
         }
 
         private async Task DecideQaSampleAsync(GetCaseRiskCandidatesQueryDto candidate, CaseRiskResult result,
@@ -216,17 +290,19 @@ namespace Jube.Engine.CaseRisk
 
         private async Task<CaseWorkflow> GetWorkflowAsync(Guid guid, CancellationToken token)
         {
-            if (!workflows.TryGetValue(guid, out var workflow))
+            if (workflows.TryGetValue(guid, out var workflow))
             {
-                var tenantRegistryId = await new GetTenantRegistryIdByCaseWorkflowGuidQuery(dbContext)
-                    .ExecuteAsync(guid, token);
-
-                workflow = await new CaseWorkflowRepository(dbContext, tenantRegistryId.GetValueOrDefault())
-                               .GetByGuidAsync(guid, token)
-                           ?? throw new InvalidOperationException($"Case workflow {guid} was not found.");
-
-                workflows[guid] = workflow;
+                return workflow;
             }
+
+            var tenantRegistryId = await new GetTenantRegistryIdByCaseWorkflowGuidQuery(dbContext)
+                .ExecuteAsync(guid, token);
+
+            workflow = await new CaseWorkflowRepository(dbContext, tenantRegistryId.GetValueOrDefault())
+                           .GetByGuidAsync(guid, token)
+                       ?? throw new InvalidOperationException($"Case workflow {guid} was not found.");
+
+            workflows[guid] = workflow;
 
             return workflow;
         }
@@ -234,23 +310,27 @@ namespace Jube.Engine.CaseRisk
         private async Task<GetCaseWorkflowOutcomeCountsQueryDto> GetOutcomesAsync(Guid guid,
             CancellationToken token)
         {
-            if (!outcomes.TryGetValue(guid, out var counts))
+            if (outcomes.TryGetValue(guid, out var counts))
             {
-                counts = await new GetCaseWorkflowOutcomeCountsQuery(dbContext).ExecuteAsync(guid, token);
-                outcomes[guid] = counts;
+                return counts;
             }
+
+            counts = await new GetCaseWorkflowOutcomeCountsQuery(dbContext).ExecuteAsync(guid, token);
+            outcomes[guid] = counts;
 
             return counts;
         }
 
         private async Task<string> GetRuleNameAsync(Guid guid, CancellationToken token)
         {
-            if (!ruleNames.TryGetValue(guid, out var name))
+            if (ruleNames.TryGetValue(guid, out var name))
             {
-                name = (await new EntityAnalysisModelActivationRuleRepository(dbContext).GetByGuidAsync(guid, token))
-                       ?.Name ?? "An activation rule";
-                ruleNames[guid] = name;
+                return name;
             }
+
+            name = (await new EntityAnalysisModelActivationRuleRepository(dbContext).GetByGuidAsync(guid, token))
+                   ?.Name ?? "An activation rule";
+            ruleNames[guid] = name;
 
             return name;
         }

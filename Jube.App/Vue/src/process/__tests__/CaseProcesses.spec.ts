@@ -393,7 +393,7 @@ describe('CaseProcesses', () => {
     expect(harness.byTestId('case-process-active')?.querySelectorAll('li')).toHaveLength(1)
     expect(harness.byTestId('case-process-5')?.getAttribute('aria-expanded')).toBe('false')
     expect(harness.byTestId('case-process-body-5')).toBeNull()
-    expect(api.calls.some((c) => /\/api\/ProcessInstance\/5$/.test(c.path))).toBe(false)
+    expect(api.calls.some((c) => c.path.endsWith('/api/ProcessInstance/5'))).toBe(false)
   })
 
   it('opens the only active process in place when nothing waits for this person and shows where it is up to', async () => {

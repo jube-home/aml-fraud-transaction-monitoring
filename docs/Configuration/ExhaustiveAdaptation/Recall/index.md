@@ -65,7 +65,7 @@ The demonstration dataset describes card transactions, and the default model des
 | CountUnsafeTerminals1Day          | The count of transactions in one day for which Jailbreak, DebuggerAttached or SimulatorAttached is true.                                        |
 | CountInternet1Day                 | The count of transactions in one day whose ChannelId is Internet.                                                                               |
 | CountATM1Day                      | The count of transactions in one day whose ChannelId is ATM.                                                                                    |
-| CountOver30SEK1Day                | The count of transactions in one day whose AmountEUR is greater than 3, being 30 Swedish kronor at ten to the euro.                              |
+| CountOver30EUR1Day                | The count of transactions in one day whose AmountEUR is greater than 30.                                                                         |
 | SumTransactions1Day               | The sum of AmountEUR over one day, multiplied by ten, the dataset holding its sums in Swedish kronor at ten to the unit of its amounts.          |
 | SumATMTransactions1Day            | The same sum, over the transactions whose ChannelId is ATM.                                                                                     |
 | DifferentCountryTransactions1Week | The count of distinct BillingCountry over seven days.                                                                                           |

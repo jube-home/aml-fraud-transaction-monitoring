@@ -103,9 +103,15 @@
     <value>एस्केलेशन लक्ष्य की प्राथमिकता इस स्टेटस से अधिक मज़बूत होनी चाहिए, यानी कम प्राथमिकता संख्या।</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>स्टेटस में अधिकतम ठहराव 1 और 525600 मिनट के बीच होना चाहिए, या लक्ष्य न होने पर खाली छोड़ें।</value>
+    <value>स्टेटस में अधिकतम ठहराव 1 मिनट से 365 दिन तक होना चाहिए, या लक्ष्य न होने पर खाली छोड़ें।</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>दी गई इकाइयों में से एक चुनें।</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
   </data>
 </root>

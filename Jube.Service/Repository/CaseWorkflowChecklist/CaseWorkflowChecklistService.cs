@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using FluentValidation.Results;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -257,6 +256,17 @@ namespace Jube.Service.Repository.CaseWorkflowChecklist
             catch (DtoValidationException)
             {
                 op.Outcome("invalid");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"{Area}.Insert: not found or not visible user={userName}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)

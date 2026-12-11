@@ -20,6 +20,7 @@ using FluentAssertions;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript;
 using Jube.HttpAdaptationProtocol;
@@ -85,8 +86,97 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 EnableReprocessing = enableReprocessing,
                 CaseWorkflowGuid = Guid.NewGuid(),
                 CaseWorkflowStatusGuid = Guid.NewGuid(),
-                ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _) => matched
+                ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => matched
             };
+        }
+
+        private static Context NewLimitContext(int threshold, int entries)
+        {
+            var context = NewContext();
+            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = true;
+            context.EntityAnalysisModel.Counters.MaxResponseElevationThreshold = threshold;
+            context.EntityAnalysisModel.Counters.MaxResponseElevation = 10;
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit = 10;
+
+            for (var i = 0; i < entries; i++)
+            {
+                context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation());
+            }
+
+            return context;
+        }
+
+        private static EntityAnalysisModelActivationRule NewElevatingRule(string name, int elevation,
+            bool matched = true, bool enableCaseWorkflow = false)
+        {
+            var rule = NewRule(name, matched, enableCaseWorkflow: enableCaseWorkflow);
+            rule.EnableResponseElevation = true;
+            rule.ResponseElevation = elevation;
+
+            return rule;
+        }
+
+        [Fact]
+        public async Task ATransactionUnderTheResponseElevationLimitIsElevatedAndCountedAsync()
+        {
+            var context = NewLimitContext(2, 1);
+            var rule = NewElevatingRule("Elevates", 5);
+            context.Snapshot.ModelActivationRules.Add(rule);
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, prevailingActivationRuleId, _) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(5);
+            activationRuleCount.Should().Be(1);
+            prevailingActivationRuleId.Should().Be(rule.Id);
+            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ATransactionAtTheResponseElevationLimitHasItsActivationsWithheldAsync()
+        {
+            var context = NewLimitContext(1, 1);
+            context.Snapshot.ModelActivationRules.Add(NewElevatingRule("Elevates", 5, enableCaseWorkflow: true));
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, createCase, prevailingActivationRuleId, _) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(0);
+            activationRuleCount.Should().Be(0);
+            prevailingActivationRuleId.Should().BeNull();
+            createCase.Should().BeNull();
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("Elevates");
+            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task TheResponseElevationLimitIsDecidedOnceForTheWholeTransactionAsync()
+        {
+            var context = NewLimitContext(1, 0);
+            context.Snapshot.ModelActivationRules.Add(NewElevatingRule("Lower", 2));
+            context.Snapshot.ModelActivationRules.Add(NewElevatingRule("Higher", 5));
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, _, _) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(5);
+            activationRuleCount.Should().Be(2);
+            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task ATransactionWithNoMatchedRuleAtTheLimitDoesNotRaiseTheLimitCounterAsync()
+        {
+            var context = NewLimitContext(0, 0);
+            context.Snapshot.ModelActivationRules.Add(NewElevatingRule("NoMatch", 5, false));
+            var cacheService = TestCacheService.Create(out _);
+
+            await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter.Should().Be(0);
         }
 
         [Fact]
@@ -367,7 +457,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public async Task ARuleDisabledForReprocessingIsSuppressedDuringAReprocessingRunAsync()
+        public async Task ARuleNotFlaggedForReprocessingWithNoArchivedOutcomeStaysAbsentDuringAReprocessingRunAsync()
         {
             var context = NewContext();
             context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId = 99;
@@ -379,6 +469,116 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 await context.IterateAndProcessAsync(cacheService, noAvailableModels);
 
             activationRuleCount.Should().Be(0);
+        }
+
+        private static Context NewReplayContext(ReplayArchivedTransaction archived)
+        {
+            var context = NewContext();
+            context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId = 99;
+            context.EntityAnalysisModelInstanceEntryPayload.ArchivedTransaction = archived;
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit = 10;
+            context.EntityAnalysisModel.Counters.MaxResponseElevation = 10;
+
+            return context;
+        }
+
+        private static ReplayArchivedTransaction Archived(double elevation, params (string Name, bool Visible)[] activations)
+        {
+            return new ReplayArchivedTransaction
+            {
+                ArchivedDate = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                ResponseElevation = new ReplayArchivedElevation(elevation, "archived content", null, "#111111", "#eeeeee"),
+                Activation = activations.ToDictionary(a => a.Name, a => new ReplayArchivedActivation(a.Visible, false))
+            };
+        }
+
+        [Fact]
+        public async Task ARuleNotFlaggedForReprocessingKeepsItsArchivedActivationAndIsNotEvaluatedAsync()
+        {
+            var context = NewReplayContext(Archived(5, ("Declines", true)));
+            var rule = NewRule("Declines", false, enableReprocessing: false);
+            rule.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
+                throw new InvalidOperationException("an unflagged rule must not be evaluated");
+            context.Snapshot.ModelActivationRules.Add(rule);
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, prevailingActivationRuleId, items) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            activationRuleCount.Should().Be(1);
+            prevailingActivationRuleId.Should().Be(rule.Id);
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("Declines");
+            items.Should().NotContainKey("Declines");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(5,
+                "the rule has no change date, so what it contributed is unknown and the archived elevation is kept as a floor");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Content.Should().Be("archived content");
+        }
+
+        [Fact]
+        public async Task AnUnflaggedRuleUnchangedSinceItWasArchivedContributesItsOwnElevationAsync()
+        {
+            var context = NewReplayContext(Archived(5, ("Declines", true), ("Review", true)));
+            var declines = NewRule("Declines", false, enableReprocessing: false);
+            declines.EnableResponseElevation = true;
+            declines.ResponseElevation = 5;
+            declines.ResponseElevationContent = "own content";
+            declines.LastChangedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var review = NewRule("Review", false, enableReprocessing: false);
+            review.EnableResponseElevation = true;
+            review.ResponseElevation = 2;
+            review.LastChangedDate = declines.LastChangedDate;
+            context.Snapshot.ModelActivationRules.Add(declines);
+            context.Snapshot.ModelActivationRules.Add(review);
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, prevailingActivationRuleId, _) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            activationRuleCount.Should().Be(2);
+            prevailingActivationRuleId.Should().Be(review.Id);
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(5);
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Content.Should().Be("own content");
+        }
+
+        [Fact]
+        public async Task AnArchivedActivationOfARuleNoLongerActiveIsKeptAsAFloorAsync()
+        {
+            var archived = Archived(5, ("Gone", true));
+            var context = NewReplayContext(new ReplayArchivedTransaction
+            {
+                ArchivedDate = archived.ArchivedDate,
+                ResponseElevation = archived.ResponseElevation,
+                Activation = archived.Activation,
+                PrevailingActivationRuleId = 77,
+                PrevailingActivationRuleName = "Gone"
+            });
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, prevailingActivationRuleId, _) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels);
+
+            activationRuleCount.Should().Be(1);
+            prevailingActivationRuleId.Should().Be(77);
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("Gone");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(5);
+        }
+
+        [Fact]
+        public async Task KeptOnlyEvaluatesNoFlaggedRuleButStillKeepsTheUnflaggedOutcomeAsync()
+        {
+            var context = NewReplayContext(Archived(5, ("Declines", true)));
+            var flagged = NewRule("Flagged", true, enableReprocessing: true);
+            var kept = NewRule("Declines", false, enableReprocessing: false);
+            context.Snapshot.ModelActivationRules.Add(flagged);
+            context.Snapshot.ModelActivationRules.Add(kept);
+            var cacheService = TestCacheService.Create(out _);
+
+            var (activationRuleCount, _, _, items) =
+                await context.IterateAndProcessAsync(cacheService, noAvailableModels, true);
+
+            activationRuleCount.Should().Be(1);
+            items.Should().BeEmpty();
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Keys.Should().Equal("Declines");
         }
 
         [Fact]
@@ -591,7 +791,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var context = NewContext();
             var failing = NewRule("FailingRule", true);
 
-            failing.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
+            failing.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
                 throw new InvalidOperationException("boom");
 
             var healthy = NewRule("HealthyRule", true);
@@ -731,7 +931,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var context = NewContext();
             var rule = NewRule("VelocityDecline", false);
 
-            rule.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
+            rule.ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
             {
                 evaluations++;
 

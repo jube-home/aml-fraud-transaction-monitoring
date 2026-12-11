@@ -64,6 +64,21 @@ namespace Jube.Data.Repository
             return GetByIdAsync(id, token);
         }
 
+        public Task<List<EntityAnalysisModelQueueOwner>> GetQueueOwnersAsync(CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModel
+                .Where(w => w.TenantRegistryId != null)
+                .Select(s => new EntityAnalysisModelQueueOwner
+                {
+                    Id = s.Id,
+                    Guid = s.Guid,
+                    TenantRegistryId = s.TenantRegistryId.Value,
+                    Active = s.Active == 1,
+                    Deleted = s.Deleted == 1
+                })
+                .ToListAsync(token);
+        }
+
         public Task<List<EntityAnalysisModel>> GetAllTenantsAsync(CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModel.Where(w => w.Deleted == null || w.Deleted == 0).ToListAsync(token);
@@ -111,45 +126,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModel> UpdateAsync(EntityAnalysisModel model, CancellationToken token = default)
+        public Task<EntityAnalysisModel> UpdateAsync(EntityAnalysisModel model, CancellationToken token = default)
         {
-            var existing = tenantRegistryId.HasValue
-                ? await dbContext.EntityAnalysisModel
-                    .FirstOrDefaultAsync(w => w.Id
-                                              == model.Id
-                                              && w.TenantRegistryId == tenantRegistryId
-                                              && (w.Locked == 0 || w.Locked == null), token)
-                : null;
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.TenantRegistryId = tenantRegistryId;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task<EntityAnalysisModel> UnlockAsync(int id, CancellationToken token = default)
@@ -175,7 +154,6 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModel>> GetApprovedAsync(
-            int approvalsRequired = 1,
             CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModel
@@ -186,7 +164,49 @@ namespace Jube.Data.Repository
             return await new GetApprovedEntityQuery<EntityAnalysisModel, EntityAnalysisModelVersion>(dbContext,
                     EntityApprovalKind.EntityAnalysisModel, nameof(EntityAnalysisModelVersion.EntityAnalysisModelId),
                     tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModel> UpdateVersionedAsync(EntityAnalysisModel model, CancellationToken token)
+        {
+            var existing = tenantRegistryId.HasValue
+                ? await dbContext.EntityAnalysisModel
+                    .FirstOrDefaultAsync(w => w.Id
+                                              == model.Id
+                                              && w.TenantRegistryId == tenantRegistryId
+                                              && (w.Locked == 0 || w.Locked == null), token)
+                : null;
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            model.TenantRegistryId = tenantRegistryId;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModel>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task<EntityAnalysisModel> UnlockVersionedAsync(int id, CancellationToken token)

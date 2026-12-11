@@ -81,7 +81,7 @@ namespace Jube.Dto.Repository.Case
         [Key(13)]
         public byte Rating { get; set; }
 
-        [Description("The transaction payload JSON captured at case-creation time. Read-only after creation.")]
+        [Description("The transaction payload JSON captured at case-creation time. Set by the platform and ignored on input, so omit it when writing a case.")]
         [Key(14)]
         public string? Json { get; set; }
 

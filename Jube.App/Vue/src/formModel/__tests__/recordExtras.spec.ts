@@ -15,6 +15,7 @@ import ChecklistItemTest from '../../cases/workflowTest/ChecklistItemTest.vue'
 import FormValidatorTest from '../../cases/workflowTest/FormValidatorTest.vue'
 import ExhaustiveResults from '../../exhaustive/ExhaustiveResults.vue'
 import { resultsFromStatus } from '../../exhaustive/model'
+import ReprocessingRuns from '../../reprocessing/ReprocessingRuns.vue'
 import { extraFor, recordExtras } from '../recordExtras'
 
 const t = (key: string, params?: Record<string, unknown>) =>
@@ -39,6 +40,8 @@ describe('recordExtras', () => {
     expect(extra.propsOf({ id: '12', fieldName: 'last' })).toEqual({
       validatorId: 12,
       fieldName: 'last',
+      formGuid: '',
+      caseWorkflowId: 0,
     })
   })
 
@@ -46,7 +49,30 @@ describe('recordExtras', () => {
     const extra = extraFor('CaseWorkflowChecklistItem')!
 
     expect(extra.component).toBe(ChecklistItemTest)
-    expect(extra.propsOf({ id: '3' })).toEqual({ itemId: 3 })
+    expect(extra.propsOf({ id: '3' })).toEqual({ itemId: 3, caseWorkflowId: 0 })
+  })
+
+  it('gives a reprocessing rule the runs card with its id, name and what a run would read', () => {
+    const extra = extraFor('EntityAnalysisModelReprocessingRule')!
+
+    expect(extra.component).toBe(ReprocessingRuns)
+    expect(
+      extra.propsOf({
+        id: '7',
+        name: 'High value',
+        active: true,
+        reprocessingSample: 25,
+        reprocessingValue: 3,
+        reprocessingInterval: 'm',
+      }),
+    ).toEqual({
+      ruleId: 7,
+      name: 'High value',
+      active: true,
+      sample: 25,
+      value: 3,
+      interval: 'm',
+    })
   })
 
   it('folds only once the instance has reached the status at which results exist', () => {

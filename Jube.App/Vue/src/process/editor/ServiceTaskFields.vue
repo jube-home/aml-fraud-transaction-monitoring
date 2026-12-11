@@ -44,7 +44,7 @@ import {
   type NameValue,
   type Services,
 } from './moddleAccess'
-import { resultVariable, toolNameOf, toolSentence, toolTopic } from './toolSteps'
+import { resultVariable, toolNameOf, toolSentence, toolTopic, variablePattern } from './toolSteps'
 
 const props = withDefaults(
   defineProps<{
@@ -123,7 +123,9 @@ watch(
       agentMode.value = false
     }
 
-    const combined = merged()
+    const combined = merged().map((row) =>
+      row.variable === '' ? { name: row.name, value: row.value } : row,
+    )
     const stored = storedInputs()
 
     if (JSON.stringify(combined) !== JSON.stringify(stored)) loadInputs()
@@ -190,7 +192,7 @@ function changeToolOutput(name: string): void {
   writeOutputs(
     props.services,
     props.element,
-    name === '' ? [] : [{ name, value: `\${${resultVariable(props.element.id)}}` }],
+    name === '' ? [] : [{ name, value: '', variable: resultVariable(props.element.id) }],
   )
 }
 
@@ -231,6 +233,19 @@ function changeInput(index: number, patch: Partial<NameValue>): void {
   if (row === undefined) return
 
   Object.assign(row, patch)
+  commitInputs()
+}
+
+function changeSource(index: number, source: string): void {
+  const row = rows.value[index]
+
+  if (row === undefined) return
+
+  row.value = ''
+
+  if (source === 'variable') row.variable = ''
+  else delete row.variable
+
   commitInputs()
 }
 
@@ -371,7 +386,18 @@ function addErrorPath(): void {
           :data-testid="`editor-input-name-${index}`"
           @change="changeInput(index, { name: ($event.target as HTMLInputElement).value })"
         />
+        <select
+          class="select select-xs w-28"
+          :value="row.variable === undefined ? 'value' : 'variable'"
+          :aria-label="t('editor.tools.source')"
+          :data-testid="`editor-input-source-${index}`"
+          @change="changeSource(index, ($event.target as HTMLSelectElement).value)"
+        >
+          <option value="value">{{ t('editor.tools.sources.value') }}</option>
+          <option value="variable">{{ t('editor.tools.sources.variable') }}</option>
+        </select>
         <input
+          v-if="row.variable === undefined"
           :value="row.value"
           type="text"
           class="input input-xs w-40"
@@ -379,6 +405,20 @@ function addErrorPath(): void {
           :placeholder="t('editor.inputValue')"
           :data-testid="`editor-input-value-${index}`"
           @change="changeInput(index, { value: ($event.target as HTMLInputElement).value })"
+        />
+        <input
+          v-else
+          :value="row.variable"
+          type="text"
+          maxlength="64"
+          class="input input-xs w-40 font-mono"
+          :aria-label="t('editor.tools.sources.variable')"
+          :placeholder="t('editor.tools.sources.variable')"
+          :aria-invalid="row.variable !== '' && !variablePattern.test(row.variable)"
+          :data-testid="`editor-input-variable-${index}`"
+          @change="
+            changeInput(index, { variable: ($event.target as HTMLInputElement).value.trim() })
+          "
         />
         <button
           type="button"

@@ -24,7 +24,8 @@ namespace Jube.Engine.Helpers
     public static class DispatchProcessHelpers
     {
         public static async Task DispatchProcessAsync(Context context, ActivationProcess process,
-            CancellationToken token = default, Action<Exception> onFailed = null)
+            Action<Exception> onFailed = null, bool retried = false,
+            CancellationToken token = default)
         {
             try
             {
@@ -38,7 +39,7 @@ namespace Jube.Engine.Helpers
                         process.EntityAnalysisModelName, process.ActivationRuleId, process.ActivationRuleGuid,
                         process.ActivationRuleName, process.ProcessDefinitionKey,
                         process.EntityAnalysisModelInstanceEntryGuid, process.ResponseElevation, process.Forced,
-                        process.ReferenceDate, token).ConfigureAwait(false);
+                        process.ReferenceDate, retried, token).ConfigureAwait(false);
                 }
                 finally
                 {

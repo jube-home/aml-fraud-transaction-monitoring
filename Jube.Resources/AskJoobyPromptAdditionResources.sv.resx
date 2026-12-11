@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>Tillägget ändrades av någon annan. Läs in det igen och försök på nytt.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Den hyresgästen finns inte.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>Ett tillägg krävs.</value>
   </data>

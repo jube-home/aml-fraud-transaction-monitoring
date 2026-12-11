@@ -13,15 +13,12 @@
 
 using Microsoft.Extensions.Localization;
 using Jube.Resources;
-using FluentValidation.Results;
 using System.Globalization;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Governance.Models;
-using Jube.AskJooby.Health;
 using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
-using Jube.Data.Query.GetAskJoobyRunMonitorListQuery;
 using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -33,8 +30,6 @@ using Jube.Service.Exceptions.Query.AskJoobyRunMonitor;
 using Jube.Service.Security;
 using log4net;
 using Jube.Data.Query.Models;
-using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
-using Jube.Data.Query.GetAskJoobyRunMonitorLiveCountQuery;
 using Jube.Data.Query.GetAskJoobyRunMonitorToolCallQuery;
 
 namespace Jube.Service.Query.AskJoobyRunMonitor
@@ -46,10 +41,6 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         public const int AskCharacters = 200;
         public const int ExcerptCharacters = 200;
         public const int PayloadCharacters = 500;
-        public const int DefaultPageSize = 25;
-        public const int MaximumPageSize = 100;
-        public const int ScanChunk = 100;
-        public const int MaximumScan = 1000;
 
         private static readonly int[] readPermissions = [ReadPermission, ControlPermission];
         private static readonly int[] controlPermissions = [ControlPermission];
@@ -63,7 +54,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         private readonly IAskJoobySettings? settings;
         private readonly TimeProvider? time;
         private readonly string userName;
-        private readonly Dictionary<int, (TurnHealthThresholds Thresholds, TurnHealthLimits Limits)> tenantHealth = [];
+        private readonly Dictionary<int, (TurnHealthThresholds? Thresholds, TurnHealthLimits? Limits)> tenantHealth = [];
 
         private AskJoobyRunMonitorService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog audit, TimeProvider? time,
@@ -82,9 +73,11 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
+        public static IReadOnlyList<int> ControlPermissions => controlPermissions;
+
         public static async Task<AskJoobyRunMonitorService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, TimeProvider? time = null, ILog? audit = null, CancellationToken token = default,
-            IAskJoobySettings? settings = null)
+            IStringLocalizerFactory stringLocalizerFactory, TimeProvider? time = null, ILog? audit = null,
+            IAskJoobySettings? settings = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyRunMonitorResources));
 
@@ -131,132 +124,12 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 return known;
             }
 
-            var snapshot = await settings.SnapshotAsync(tenant.Value, token).ConfigureAwait(false);
-
-            var resolved = (TurnHealthThresholdsFactory.From(snapshot),
-                new TurnHealthLimits(snapshot.Int32("AskJoobyMaxModelCallsPerTurn"),
-                    snapshot.Int32("AskJoobyMaxToolCallsPerTurn"), snapshot.Int32("AskJoobyMaxSearchesPerTurn"),
-                    snapshot.Int32("AskJoobyMaxAgentsPerTurn"), snapshot.Int32("AskJoobyMaxSpawnDepth")));
+            var resolved = await AskJoobyRunMonitorTenantHealth.ResolveAsync(settings, tenant, token)
+                .ConfigureAwait(false);
 
             tenantHealth[tenant.Value] = resolved;
 
             return resolved;
-        }
-
-        public async Task<AskJoobyRunMonitorListDto> ListAsync(AskJoobyRunMonitorFilter? request,
-            CancellationToken token = default)
-        {
-            EnsurePermitted("AskJoobyRunMonitor.List");
-
-            request ??= new AskJoobyRunMonitorFilter();
-
-            var scope = Scope(request.TenantRegistryId);
-            var filter = ParseFilter(request, scope, await LiveSinceAsync(token).ConfigureAwait(false));
-            var health = ParseHealth(request.HealthFlagId);
-            var pageSize = Math.Clamp(request.PageSize ?? DefaultPageSize, 1, MaximumPageSize);
-            var postFilter = health != AskJoobyRunHealthFlag.None || request.MinTokens is > 0;
-            var take = postFilter ? ScanChunk : pageSize + 1;
-
-            var listQuery = new GetAskJoobyRunMonitorListQuery(dbContext);
-            var factsQuery = new GetAskJoobyRunMonitorTurnFactsQuery(dbContext);
-
-            var rows = new List<AskJoobyRunMonitorRowDto>();
-            var cursor = filter.AfterId;
-            var hasMore = false;
-            var scanned = 0;
-            int? next = null;
-
-            while (true)
-            {
-                filter.AfterId = cursor;
-                filter.Take = take;
-
-                var roots = await listQuery.ExecuteAsync(filter, token).ConfigureAwait(false);
-
-                if (roots.Count == 0)
-                {
-                    break;
-                }
-
-                var ids = roots.Select(s => s.RootRunId).ToList();
-                var facts = await factsQuery.ExecuteAsync(ids, false, token).ConfigureAwait(false);
-
-                var tenantNames = permissionValidation.Landlord
-                    ? (await new TenantRegistryRepository(dbContext, userName).GetByIdsIncludingDeletedAsync(
-                            roots.Select(s => s.TenantRegistryId).OfType<int>()
-                                .Distinct().ToList(), token)
-                        .ConfigureAwait(false)).ToDictionary(k => k.Id, v => v.Name)
-                    : [];
-
-                var filled = false;
-
-                for (var i = 0; i < roots.Count; i++)
-                {
-                    var root = roots[i];
-                    var rootRun = facts.Runs.First(f => f.Id == root.RootRunId);
-                    var (thresholds, limits) = await HealthOfAsync(rootRun.TenantRegistryId, token).ConfigureAwait(false);
-                    var turn = AskJoobyRunMonitorTurnBuilder.Assemble(rootRun, facts, filter.LiveSince, thresholds, limits);
-                    var row = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, filter.LiveSince, tenantNames, AskCharacters);
-
-                    cursor = root.RootRunId;
-
-                    if (health != AskJoobyRunHealthFlag.None && (turn.Flags & health) == AskJoobyRunHealthFlag.None)
-                    {
-                        continue;
-                    }
-
-                    if (request.MinTokens is > 0 && row.InputTokens + row.OutputTokens < request.MinTokens)
-                    {
-                        continue;
-                    }
-
-                    rows.Add(row);
-
-                    if (rows.Count < pageSize)
-                    {
-                        continue;
-                    }
-
-                    filled = true;
-                    hasMore = i < roots.Count - 1 || roots.Count == take;
-                    next = root.RootRunId;
-
-                    break;
-                }
-
-                scanned += roots.Count;
-
-                if (filled)
-                {
-                    break;
-                }
-
-                if (roots.Count < take)
-                {
-                    break;
-                }
-
-                if (scanned >= MaximumScan)
-                {
-                    hasMore = true;
-                    next = cursor;
-
-                    break;
-                }
-            }
-
-            var live = await new GetAskJoobyRunMonitorLiveCountQuery(dbContext)
-                .ExecuteAsync(scope, filter.LiveSince, token).ConfigureAwait(false);
-
-            return new AskJoobyRunMonitorListDto
-            {
-                CanControl = permissionValidation.Validate(controlPermissions),
-                Landlord = permissionValidation.Landlord,
-                LiveCount = live,
-                HasMore = hasMore,
-                NextAfterId = hasMore ? next : null,
-                Rows = rows
-            };
         }
 
         public async Task<AskJoobyRunMonitorDetailDto> GetAsync(int rootRunId, CancellationToken token = default)
@@ -275,18 +148,12 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
             var canControl = permissionValidation.Validate(controlPermissions);
 
-            var tenantNames = permissionValidation.Landlord && root.TenantRegistryId is { } tenant
-                ? (await new TenantRegistryRepository(dbContext, userName)
-                    .GetByIdsIncludingDeletedAsync([tenant], token)
-                    .ConfigureAwait(false)).ToDictionary(k => k.Id, v => v.Name)
-                : [];
-
             if (canControl)
             {
                 AuditFullRead("Get", rootRunId, null);
             }
 
-            return Detail(turn, facts, liveSince, tenantNames, canControl);
+            return Detail(turn, facts, liveSince, canControl);
         }
 
         public async Task<AskJoobyRunMonitorToolCallDto> GetToolCallAsync(int rootRunId, int toolCallId,
@@ -325,10 +192,10 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             return ToolCall(call, true);
         }
 
-        private AskJoobyRunMonitorDetailDto Detail(AskJoobyRunMonitorTurn turn, GetAskJoobyRunMonitorTurnFactsQueryDto facts,
-            DateTime liveSince, IReadOnlyDictionary<int, string> tenantNames, bool canControl)
+        private static AskJoobyRunMonitorDetailDto Detail(AskJoobyRunMonitorTurn turn,
+            GetAskJoobyRunMonitorTurnFactsQueryDto facts, DateTime liveSince, bool canControl)
         {
-            var summary = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, liveSince, tenantNames, AskCharacters);
+            var summary = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, liveSince, AskCharacters);
 
             var nodes = turn.Runs.OrderBy(o => o.Depth ?? 0).ThenBy(o => o.CreatedDate ?? DateTime.MinValue)
                 .ThenBy(o => o.Id)
@@ -382,7 +249,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 Flag = s.Flag.ToString(), RunId = s.RunId, Subject = s.Subject, Count = s.Count
             }).ToList();
 
-            if (turn.Path.OffPlan > 0 && turn.Path.Path.Marker is { } marker)
+            if (turn.Path is { OffPlan: > 0, Path.Marker: { } marker })
             {
                 findings.Add(new AskJoobyRunMonitorHealthFindingDto
                 {
@@ -470,18 +337,10 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
         private async Task RequireRootAsync(int rootRunId, CancellationToken token)
         {
-            var scope = permissionValidation.Landlord ? (int?)null : tenantRegistryId;
+            var root = await new AskJoobyRunRepository(dbContext)
+                .GetRootByIdAsync(rootRunId, tenantRegistryId, token).ConfigureAwait(false);
 
-            var filter = new GetAskJoobyRunMonitorListQueryFilterDto
-            {
-                TenantRegistryId = scope, AfterId = rootRunId + 1, Take = 1,
-                LiveSince = await LiveSinceAsync(token).ConfigureAwait(false)
-            };
-
-            var found = await new GetAskJoobyRunMonitorListQuery(dbContext).ExecuteAsync(filter, token)
-                .ConfigureAwait(false);
-
-            if (found.Count == 0 || found[0].RootRunId != rootRunId)
+            if (root is null)
             {
                 throw new NotFoundException(strings[AskJoobyRunMonitorResources.TurnNotFound]);
             }
@@ -494,69 +353,6 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 : time.GetUtcNow().UtcDateTime;
 
             return now.AddSeconds(-TurnLiveness.StaleSeconds);
-        }
-
-        private int? Scope(int? requested)
-        {
-            if (!permissionValidation.Landlord)
-            {
-                return requested is null || requested == tenantRegistryId
-                    ? tenantRegistryId
-                    : throw new NotFoundException(strings[AskJoobyRunMonitorResources.TenantNotFound]);
-            }
-
-            return requested;
-        }
-
-        private GetAskJoobyRunMonitorListQueryFilterDto ParseFilter(AskJoobyRunMonitorFilter request, int? scope,
-            DateTime liveSince)
-        {
-            AskJoobyRunMonitorState? state = null;
-
-            if (request.StateId is { } stateId)
-            {
-                state = Enum.IsDefined(typeof(AskJoobyRunMonitorState), stateId)
-                    ? (AskJoobyRunMonitorState)stateId
-                    : throw Invalid("AskJoobyRunMonitor.List", nameof(AskJoobyRunMonitorFilter.StateId),
-                        AskJoobyRunMonitorResources.StateInvalid, "StateInvalid");
-            }
-
-            byte? stop = null;
-
-            if (request.StopReasonId is { } stopReasonId)
-            {
-                stop = Enum.IsDefined(typeof(TurnStopReason), stopReasonId)
-                    ? (byte)stopReasonId
-                    : throw Invalid("AskJoobyRunMonitor.List", nameof(AskJoobyRunMonitorFilter.StopReasonId),
-                        AskJoobyRunMonitorResources.StopReasonInvalid, "StopReasonInvalid");
-            }
-
-            return new GetAskJoobyRunMonitorListQueryFilterDto
-            {
-                TenantRegistryId = scope,
-                From = request.From,
-                To = request.To,
-                State = state,
-                StopReasonId = stop,
-                AgentType = request.Agent?.Trim(),
-                User = request.User?.Trim(),
-                MinDurationMs = request.MinDurationSeconds is > 0 ? request.MinDurationSeconds * 1000L : null,
-                AfterId = request.AfterId,
-                LiveSince = liveSince
-            };
-        }
-
-        private AskJoobyRunHealthFlag ParseHealth(int? healthFlagId)
-        {
-            if (healthFlagId is not { } id)
-            {
-                return AskJoobyRunHealthFlag.None;
-            }
-
-            return id != (int)AskJoobyRunHealthFlag.None && Enum.IsDefined(typeof(AskJoobyRunHealthFlag), id)
-                ? (AskJoobyRunHealthFlag)id
-                : throw Invalid("AskJoobyRunMonitor.List", nameof(AskJoobyRunMonitorFilter.HealthFlagId),
-                    AskJoobyRunMonitorResources.HealthInvalid, "HealthInvalid");
         }
 
         private void EnsurePermitted(string op)
@@ -572,23 +368,6 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             }
 
             throw new ForbiddenException(strings[AskJoobyRunMonitorResources.PermissionDenied], readPermissions);
-        }
-
-        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
-            params object[] arguments)
-        {
-            if (log.IsWarnEnabled)
-            {
-                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
-            }
-
-            return new DtoValidationException(new ValidationResult(
-            [
-                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
-                {
-                    ErrorCode = errorCode
-                }
-            ]));
         }
     }
 }

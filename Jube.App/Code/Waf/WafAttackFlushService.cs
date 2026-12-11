@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.BackgroundJobs.Interfaces;
 
 using System;
@@ -25,81 +26,63 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code.Waf
 {
     public sealed class WafAttackFlushService(
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
-        IBackgroundJobRegistry backgroundJobs) : BackgroundService
+        IBackgroundJobRegistry backgroundJobs)
     {
         private const int MaxStoredTextLength = 512;
         private static readonly TimeSpan finalFlushTimeout = TimeSpan.FromSeconds(10);
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public async Task StartAsync(CancellationToken token)
         {
-            if (!"True".Equals(dynamicEnvironment.AppSettings("WafEnabled"), StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
             var intervalValue = int.TryParse(dynamicEnvironment.AppSettings("WafFlushIntervalValue"),
                 NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value > 0
                 ? value
                 : 10;
 
             var job = backgroundJobs.Register("WafAttackFlush:Flush");
-            job.Started();
-
-            Exception ended = null;
 
             try
             {
-                using var timer = new PeriodicTimer(
-                    ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue));
+                var window = ComputeWindow(dynamicEnvironment.AppSettings("WafFlushInterval"), intervalValue);
 
-                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+                await BackgroundJobLoop.RunAsync(job, window, window, async (run, cancellationToken) =>
                 {
-                    using var run = job.Start();
-
                     try
                     {
-                        await FlushAsync(stoppingToken, run).ConfigureAwait(false);
+                        await FlushAsync(run, cancellationToken).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OperationCanceledException ||
+                                               !cancellationToken.IsCancellationRequested)
                     {
                         run.Failed(ex);
                         log.Error($"Waf: A flush of captured attacks has failed as {ex}.");
                     }
-                }
-            }
-            catch (Exception ex)
-            {
-                ended = ex;
-
-                throw;
+                }, log, null, token).ConfigureAwait(false);
             }
             finally
             {
                 await FinalFlushAsync(job).ConfigureAwait(false);
-
-                job.Ended(ended, stoppingToken.IsCancellationRequested);
             }
         }
 
         private async Task FinalFlushAsync(BackgroundJob job)
         {
+            if (PlatformHoldShutdown.SkipsStoreWork("WafAttackFlush", log.Info))
+            {
+                return;
+            }
+
             try
             {
                 using var finalRun = job.Start();
                 using var bound = new CancellationTokenSource(finalFlushTimeout);
 
-                await FlushAsync(bound.Token, finalRun).WaitAsync(finalFlushTimeout).ConfigureAwait(false);
+                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -125,7 +108,7 @@ namespace Jube.App.Code.Waf
             };
         }
 
-        private async Task FlushAsync(CancellationToken token, BackgroundJobRun run)
+        private async Task FlushAsync(BackgroundJobRun run, CancellationToken token)
         {
             var drained = WafAttackCapture.DrainAll();
 

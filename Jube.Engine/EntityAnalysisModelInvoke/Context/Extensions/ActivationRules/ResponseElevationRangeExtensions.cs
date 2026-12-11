@@ -11,16 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using HookTokens = Jube.Case.HookTokens;
 using OutboundHostPolicy = Jube.Case.Outbound.OutboundHostPolicy;
 using WebhookTarget = Jube.Case.WebhookTarget;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
+using Jube.Data.Helpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Extensions;
@@ -71,7 +74,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return;
             }
 
-            if (payload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue)
+            if (!context.Effects.Allows(ReplayEffect.ResponseElevationRangeActions))
             {
                 context.TraceLog(
                     $"response elevation range {range.Id} has named the elevation but is not stamped nor dispatched on reprocessing.");
@@ -97,6 +100,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 }
                 : null;
 
+            if (hold != null && !range.Decline)
+            {
+                hold.DueDate = HoldDueDate.From(hold.StampedDate, range.HoldPeriodHours);
+            }
+
             if (hold != null)
             {
                 var holdEvent = await context.RaiseAfterAsync(InlineScriptEventKind.Hold, range.Id, range.Guid,
@@ -112,6 +120,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
 
             payload.Hold = hold;
+            payload.ResponseElevationOutcomeId = (int)(hold == null
+                ? ResponseElevationOutcome.None
+                : hold.StateId == (int)ResponseHoldState.Declined
+                    ? ResponseElevationOutcome.Decline
+                    : ResponseElevationOutcome.Hold);
 
             context.TraceLog(
                 $"response elevation range {range.Id} has been applied with {hold?.Legs.Count ?? 0} legs queued.");
@@ -138,13 +151,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return true;
             }
 
-            var claimed = await context.EntityAnalysisModel.Services.CacheService
-                .CacheActivationNotificationIdempotencyRepository.CheckAndClaimIdempotencyAsync(
-                    context.EntityAnalysisModel.Instance.TenantRegistryId,
-                    context.EntityAnalysisModel.Instance.Guid,
-                    range.Guid,
-                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)
-                .ConfigureAwait(false);
+            var claimed = await context.ClaimActivationAsync(context.EntityAnalysisModel.Services.CacheService
+                .CacheActivationNotificationIdempotencyRepository, range.Guid).ConfigureAwait(false);
 
             if (!claimed)
             {
@@ -184,7 +192,16 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return;
             }
 
-            notification = notificationEvent.Value;
+            notification = new Notification
+            {
+                NotificationBody = notificationEvent.Value.NotificationBody,
+                NotificationDestination = notificationEvent.Value.NotificationDestination,
+                NotificationSubject = notificationEvent.Value.NotificationSubject,
+                NotificationTypeId = notificationEvent.Value.NotificationTypeId,
+                EntityAnalysisModelInstanceEntryGuid = notificationEvent.Value.EntityAnalysisModelInstanceEntryGuid,
+                TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
+                EntityAnalysisModelGuid = context.EntityAnalysisModel.Instance.Guid
+            };
 
             var email = notification.NotificationTypeId == (int)NotificationType.Email;
 
@@ -209,7 +226,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
             else
             {
-                context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Enqueue(notification);
+                await context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications
+                    .EnqueueAsync(context.QueueOwner(), notification, CancellationToken.None).ConfigureAwait(false);
 
                 context.TraceLog(
                     $"has not sent a message to the internal notification dispatcher because AMQP is not enabled.");
@@ -275,7 +293,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 HeaderName = webhookEvent.Value.HeaderName,
                 SecretEnvironmentVariable = webhookEvent.Value.SecretEnvironmentVariable,
                 TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
-                EntityAnalysisModelInstanceEntryGuid = webhookEvent.Value.EntityAnalysisModelInstanceEntryGuid
+                EntityAnalysisModelInstanceEntryGuid = webhookEvent.Value.EntityAnalysisModelInstanceEntryGuid,
+                IdempotencyKey = Guid.NewGuid(),
+                EntityAnalysisModelGuid = context.EntityAnalysisModel.Instance.Guid
             };
 
             if (!string.Equals(webhook.Url, url, StringComparison.Ordinal))
@@ -315,7 +335,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
             else
             {
-                context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks.Enqueue(webhook);
+                await context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks
+                    .EnqueueAsync(context.QueueOwner(), webhook, CancellationToken.None).ConfigureAwait(false);
 
                 context.TraceLog(
                     $"has not sent a message to the internal web hook dispatcher because AMQP is not enabled.");

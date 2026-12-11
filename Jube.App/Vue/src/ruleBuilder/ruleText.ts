@@ -21,6 +21,15 @@ import type {
 } from './types'
 
 export const emptyRuleText = 'Return False'
+export const maximumDepth = 8
+export const maximumRules = 200
+const maximumNumber = 1e15
+const minimumNumber = 1e-15
+const int64Minimum = -(2n ** 63n)
+const int64Maximum = 2n ** 63n - 1n
+const isoPattern =
+  /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?)?(Z|z|[+-]\d{2}:?\d{2})?$/
+const refusedQuotes = /[\u201C\u201D\uFF02]/
 
 const decimalNumber = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/
 
@@ -85,18 +94,105 @@ export function argumentItems(argument: OperatorArgument, value: unknown): strin
   return raw.map((item) => String(item).trim()).filter((item) => item.length > 0)
 }
 
+function daysInMonth(year: number, month: number): number {
+  const date = new Date(Date.UTC(2000, month, 0))
+
+  date.setUTCFullYear(year, month, 0)
+
+  return date.getUTCDate()
+}
+
+function pad(value: number, width: number): string {
+  return String(value).padStart(width, '0')
+}
+
 export function isoDate(text: string): string | null {
-  const trimmed = String(text).trim()
-  const zoned =
-    /([zZ]|[+-]\d\d:?\d\d)$/.test(trimmed) || !/\d[T ]\d/.test(trimmed) ? trimmed : trimmed + 'Z'
-  const date = new Date(/[T ]/.test(zoned) || /[zZ]$/.test(zoned) ? zoned : zoned + 'T00:00:00Z')
+  const match = isoPattern.exec(String(text).trim())
 
-  if (Number.isNaN(date.getTime())) return null
+  if (!match) return null
 
-  return date
-    .toISOString()
-    .replace(/\.000Z$/, 'Z')
-    .replace(/(\.\d*?)0+Z$/, '$1Z')
+  const part = (index: number): number => (match[index] ? Number.parseInt(match[index]!, 10) : 0)
+  const [year, month, day, hour, minute, second] = [1, 2, 3, 4, 5, 6].map(part) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ]
+  const milliseconds = match[7] ? Number.parseInt(match[7].padEnd(3, '0').slice(0, 3), 10) : 0
+
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null
+  if (hour > 23 || minute > 59 || second > 59) return null
+
+  let offsetMinutes = 0
+  const zone = match[8] ?? ''
+
+  if (zone.length > 1) {
+    const digits = zone.replace(':', '')
+    const hours = Number.parseInt(digits.slice(1, 3), 10)
+    const minutes = Number.parseInt(digits.slice(3, 5), 10)
+
+    if (hours > 14 || minutes > 59) return null
+
+    offsetMinutes = (hours * 60 + minutes) * (digits[0] === '-' ? -1 : 1)
+  }
+
+  const date = new Date(Date.UTC(2000, 0, 1, hour, minute, second, milliseconds))
+
+  date.setUTCFullYear(year, month - 1, day)
+  date.setTime(date.getTime() - offsetMinutes * 60000)
+
+  const utcYear = date.getUTCFullYear()
+
+  if (utcYear < 1 || utcYear > 9999) return null
+
+  const fraction = date.getUTCMilliseconds()
+  const fractionText = fraction === 0 ? '' : '.' + pad(fraction, 3).replace(/0+$/, '')
+
+  return (
+    `${pad(utcYear, 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}` +
+    `T${pad(date.getUTCHours(), 2)}:${pad(date.getUTCMinutes(), 2)}:${pad(date.getUTCSeconds(), 2)}` +
+    `${fractionText}Z`
+  )
+}
+
+export function plainNumber(value: number): string {
+  if (value === 0) return '0'
+
+  const shortest = String(value)
+  const exponentAt = shortest.search(/[eE]/)
+
+  if (exponentAt < 0) return shortest
+
+  const negative = shortest.startsWith('-')
+  const mantissa = shortest.slice(negative ? 1 : 0, exponentAt)
+  const exponent = Number.parseInt(shortest.slice(exponentAt + 1), 10)
+  const point = mantissa.indexOf('.')
+  const digits = mantissa.replace('.', '')
+  const position = (point < 0 ? mantissa.length : point) + exponent
+  let plain: string
+
+  if (position <= 0) plain = '0.' + '0'.repeat(-position) + digits
+  else if (position >= digits.length) plain = digits + '0'.repeat(position - digits.length)
+  else plain = digits.slice(0, position) + '.' + digits.slice(position)
+
+  return (negative ? '-' : '') + plain
+}
+
+function withinNumberRange(value: number): boolean {
+  const magnitude = Math.abs(value)
+
+  return (
+    Number.isFinite(value) &&
+    (magnitude === 0 || (magnitude <= maximumNumber && magnitude >= minimumNumber))
+  )
+}
+
+function withinInt64(text: string): boolean {
+  const value = BigInt(text)
+
+  return value >= int64Minimum && value <= int64Maximum
 }
 
 function hasControlCharacter(text: string): boolean {
@@ -108,7 +204,18 @@ function hasControlCharacter(text: string): boolean {
 }
 
 export type ItemErrorCode =
-  'needed' | 'integer' | 'number' | 'date' | 'list' | 'field' | 'controlCharacters'
+  | 'needed'
+  | 'integer'
+  | 'number'
+  | 'date'
+  | 'list'
+  | 'field'
+  | 'controlCharacters'
+  | 'quotes'
+  | 'boolean'
+  | 'tooMany'
+  | 'mixed'
+  | 'extra'
 
 export function itemError(
   context: RuleContext,
@@ -124,9 +231,9 @@ export function itemError(
 
   switch (kind) {
     case 'integer':
-      return /^[+-]?\d+$/.test(text) ? null : 'integer'
+      return /^[+-]?\d+$/.test(text) && withinInt64(text) ? null : 'integer'
     case 'number':
-      return decimalNumber.test(text) && Number.isFinite(Number(text)) ? null : 'number'
+      return decimalNumber.test(text) && withinNumberRange(Number(text)) ? null : 'number'
     case 'date':
       return isoDate(text) ? null : 'date'
     case 'list':
@@ -134,7 +241,11 @@ export function itemError(
     case 'field':
       return 'field'
     case 'text':
-      return hasControlCharacter(text) ? 'controlCharacters' : null
+      if (hasControlCharacter(text)) return 'controlCharacters'
+
+      return refusedQuotes.test(text) ? 'quotes' : null
+    case 'boolean':
+      return text === 'True' || text === 'False' ? null : 'boolean'
     default:
       return null
   }
@@ -152,6 +263,17 @@ export function validateRuleValue(
   value: unknown,
 ): ArgumentFailure | null {
   const dataType = context.fieldTypes[fieldId]
+
+  if (operator.arguments.length === 0) {
+    const blank =
+      value === undefined ||
+      value === null ||
+      value === '' ||
+      (Array.isArray(value) && value.length === 0)
+
+    return blank ? null : { argument: operator.label, code: 'extra' }
+  }
+
   const inputs = operator.arguments.length === 1 ? [value] : ((value as unknown[]) ?? [])
 
   for (const [index, argument] of operator.arguments.entries()) {
@@ -159,15 +281,77 @@ export function validateRuleValue(
     const items = argumentItems(argument, inputs[index])
 
     if (items.length === 0) return { argument: argument.name, code: 'needed' }
+    if (items.length > maximumRules) return { argument: argument.name, code: 'tooMany' }
 
     for (const item of items) {
       const code = itemError(context, kind, dataType, item)
 
       if (code) return { argument: argument.name, code }
     }
+
+    const referable = fieldsOfTypes(context, referableTypes(kind, dataType))
+    const references = items.filter((item) => referable.includes(String(item).trim())).length
+
+    if (references > 0 && references < items.length)
+      return { argument: argument.name, code: 'mixed' }
   }
 
   return null
+}
+
+export type StructureErrorCode =
+  | 'tooDeep'
+  | 'tooManyRules'
+  | 'emptyGroup'
+  | 'unknownField'
+  | 'unknownOperator'
+  | 'operatorNotForType'
+
+export interface StructureFailure {
+  code: StructureErrorCode | ItemErrorCode
+  field?: string
+  argument?: string
+}
+
+export function validateRules(context: RuleContext, group: BuilderGroup): StructureFailure | null {
+  let count = 0
+
+  function walk(node: BuilderGroup, depth: number): StructureFailure | null {
+    if (depth > maximumDepth) return { code: 'tooDeep' }
+    if (!Array.isArray(node.rules) || node.rules.length === 0) return { code: 'emptyGroup' }
+
+    for (const child of node.rules) {
+      if (isGroup(child)) {
+        const failure = walk(child, depth + 1)
+
+        if (failure) return failure
+
+        continue
+      }
+
+      count++
+
+      if (count > maximumRules) return { code: 'tooManyRules' }
+
+      const dataType = context.fieldTypes[child.id]
+
+      if (!dataType) return { code: 'unknownField', field: child.id }
+
+      const operator = operatorOf(context, child.operator)
+
+      if (!operator) return { code: 'unknownOperator', field: child.id }
+      if (!operator.applyTo.includes(dataType))
+        return { code: 'operatorNotForType', field: child.id }
+
+      const failure = validateRuleValue(context, operator, child.id, child.value)
+
+      if (failure) return { code: failure.code, field: child.id, argument: failure.argument }
+    }
+
+    return null
+  }
+
+  return walk(group, 1)
 }
 
 export function quote(text: string): string {
@@ -188,7 +372,7 @@ export function literal(
     case 'integer':
       return /^[+-]?\d+$/.test(text) ? String(BigInt(text)) : String(Number.parseInt(text, 10))
     case 'number':
-      return String(Number(text))
+      return plainNumber(Number(text))
     case 'date':
       return quote(isoDate(text) ?? text) + '.ToIsoDateTime()'
     case 'boolean':
@@ -265,6 +449,8 @@ export function groupExpression(
       if (!isGroup(node)) return ruleExpression(context, node, lenient)
 
       const inner = groupExpression(context, node, lenient)
+
+      if (inner === '' && !lenient) throw new Error('Empty group')
 
       return inner === '' ? null : '( ' + inner + ' ) '
     })

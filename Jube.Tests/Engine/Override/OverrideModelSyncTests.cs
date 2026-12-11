@@ -143,6 +143,11 @@ namespace Jube.Test.Engine.Override
 
             approvalsForCleanup.Add((EntityApprovalKind.EntityAnalysisModelOverride, id));
 
+            if (overrideKind == (byte)EntityAnalysisModelOverrideKind.Suppress)
+            {
+                await EntityApprovalSeed.ApproveAsync(dbContext, EntityApprovalKind.EntityAnalysisModelOverride, id);
+            }
+
             return id;
         }
 
@@ -163,6 +168,12 @@ namespace Jube.Test.Engine.Override
             });
 
             approvalsForCleanup.Add((EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, id));
+
+            if (overrideKind == (byte)EntityAnalysisModelOverrideKind.Suppress)
+            {
+                await EntityApprovalSeed.ApproveAsync(dbContext,
+                    EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, id);
+            }
 
             return id;
         }

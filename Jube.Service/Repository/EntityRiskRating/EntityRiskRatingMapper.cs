@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Text.Json;
 using Jube.Dto.Repository.EntityRiskRating;
 using RequestPoco = Jube.Data.Poco.EntityRiskRatingRequest;
 using RulePoco = Jube.Data.Poco.EntityRiskRating;
@@ -33,7 +34,10 @@ namespace Jube.Service.Repository.EntityRiskRating
                 RequestedDate = DateTime.SpecifyKind(row.RequestedDate, DateTimeKind.Utc),
                 DecidedUser = row.DecidedUser,
                 DecidedDate = row.DecidedDate is null ? null : DateTime.SpecifyKind(row.DecidedDate.Value, DateTimeKind.Utc),
-                DecisionNote = row.DecisionNote
+                DecisionNote = row.DecisionNote, SuggestedTierId = row.SuggestedTierId,
+                Evidence = row.EvidenceJson is null
+                    ? null
+                    : JsonSerializer.Deserialize<EntityRiskEvidenceDto>(row.EvidenceJson)
             };
         }
 

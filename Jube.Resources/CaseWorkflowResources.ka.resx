@@ -112,6 +112,24 @@
     <value>გრაფის რეესტრი ვერ მოიძებნა.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>მომსახურების დონის მიზანი უნდა იყოს 1-დან 525600 წუთამდე, ან ცარიელი დარჩეს, თუ მიზანი არ არის.</value>
+    <value>მომსახურების დონის მიზანი უნდა იყოს 1 წუთიდან 365 დღემდე, ან ცარიელი დარჩეს, თუ მიზანი არ არის.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>მნიშვნელობის ველი უნდა შეიცავდეს არაუმეტეს {0} სიმბოლოს.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>მნიშვნელობის ველში უნდა მიეთითოს მოდელის აქტიური Integer ან Float ტიპის მოთხოვნის ველი.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>ტიპოლოგიის სიმძიმე უნდა იყოს მნიშვნელობა 1-დან 5-მდე.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>გადაწყვეტის სამიზნე არ უნდა იყოს პირველი ნახვის ან მფლობელობის სამიზნეზე ხანმოკლე.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
   </data>
 </root>

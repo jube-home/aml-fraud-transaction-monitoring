@@ -16,7 +16,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch 
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { BookOpen, Keyboard, Menu, TriangleAlert } from 'lucide-vue-next'
+import { Menu } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import { useSessionActions } from '../auth/session'
 import { useSessionWarning } from '../auth/useSessionWarning'
@@ -24,8 +24,9 @@ import { startAppEvents, stopAppEvents } from '../events/appEvents'
 import { notificationApi, notificationKeys } from '../notifications/api'
 import { fromServer } from '../notifications/fromServer'
 import { parseNotification, useNotificationStore } from '../notifications/notifications'
-import { adminHubs } from '../layout/adminHubs'
 import { visibleMenu } from '../layout/menu'
+import { platformHeld } from '../platformHold/platformHoldState'
+import { usePlatformHoldWatch } from '../platformHold/usePlatformHoldWatch'
 import { useJoobyContextStore } from '../stores/joobyContext'
 import { noteSessionExpiry, sessionExpiresAt } from '../auth/sessionExpiry'
 import AccountMenu from './AccountMenu.vue'
@@ -36,8 +37,9 @@ import CommandPalette from '../hotkeys/CommandPalette.vue'
 import { openHotkeyHelp } from '../hotkeys/dispatcher'
 import HotkeyHost from '../hotkeys/HotkeyHost.vue'
 import { useCommands } from '../hotkeys/useHotkey'
-import { useHotkeyTip } from '../hotkeys/useHotkeyTip'
 import { navigationTargets } from '../layout/navigationTargets'
+import { documentationAddress } from '../layout/documentation'
+import { legalHolder, legalRegistered } from '../layout/legalNotice'
 
 const loadLauncher = () => import('../askjooby/JoobyLauncher.vue')
 const loadWidget = () => import('../askjooby/JoobyWidget.vue')
@@ -53,19 +55,24 @@ const client = useQueryClient()
 const notifications = useNotificationStore()
 const joobyContext = useJoobyContextStore()
 const session = useSessionWarning()
+const registeredMark = '®'
+const sessionMinutes = computed(() =>
+  session.remainingMs.value === undefined
+    ? undefined
+    : Math.ceil(session.remainingMs.value / 60_000),
+)
 
-const showWidget = computed(() => me.value !== undefined && route.name !== 'askJooby')
+usePlatformHoldWatch()
+
+const held = computed(() => platformHeld.value)
+const showWidget = computed(
+  () => me.value !== undefined && route.name !== 'askJooby' && !held.value,
+)
 const pageLabel = computed(() => {
   const key = route.meta.titleKey
 
   return key ? t(key) : ''
 })
-
-const crumbHub = computed(() =>
-  route.meta.hub && route.name !== route.meta.menuRoute
-    ? adminHubs.find((hub) => hub.key === route.meta.hub)
-    : undefined,
-)
 
 watch(
   showWidget,
@@ -111,6 +118,7 @@ watch(
 const serverNotifications = useQuery({
   queryKey: notificationKeys.all,
   queryFn: notificationApi.list,
+  enabled: computed(() => !held.value),
   refetchInterval: 60_000,
   refetchOnWindowFocus: true,
 })
@@ -122,8 +130,6 @@ watch(
   },
   { immediate: true },
 )
-
-const helpTip = useHotkeyTip('hotkeys.help', () => t('hotkeys.help'))
 
 onMounted(() => {
   startAppEvents({
@@ -139,8 +145,21 @@ onMounted(() => {
 
 const items = computed(() => visibleMenu(me.value))
 
-useCommands(() =>
-  navigationTargets(items.value, me.value).map((target) => ({
+useCommands(() => [
+  {
+    id: 'documentation',
+    title: t('shell.documentation'),
+    group: t('palette.group.navigate'),
+    run: () => void window.open(documentationAddress, '_blank', 'noopener'),
+  },
+  {
+    id: 'shortcuts',
+    title: t('hotkeys.help'),
+    group: t('hotkeys.group.global'),
+    hotkey: '?',
+    run: openHotkeyHelp,
+  },
+  ...navigationTargets(items.value, me.value).map((target) => ({
     id: `go.${target.routeName}`,
     title: t('palette.goTo', {
       name: target.labelKey ? t(target.labelKey) : (target.label ?? target.routeName),
@@ -148,7 +167,7 @@ useCommands(() =>
     group: t('palette.group.navigate'),
     run: () => void router.push({ name: target.routeName }),
   })),
-)
+])
 
 const sidebarKey = 'jube.sidebar'
 const readSidebar = (): boolean => {
@@ -224,14 +243,16 @@ onBeforeUnmount(() => {
       :checked="mobileOpen"
       @change="mobileOpen = ($event.target as HTMLInputElement).checked"
     />
-    <div class="drawer-content flex h-dvh min-h-0 flex-col bg-base-200 text-base-content">
+    <div class="drawer-content flex h-dvh min-h-0 min-w-0 flex-col bg-base-200 text-base-content">
       <a
         href="#main"
         class="btn btn-primary btn-sm absolute -translate-y-full focus:translate-y-0 focus:z-50"
       >
         {{ t('app.skipToContent') }}
       </a>
-      <header class="navbar relative gap-2 border-b-2 border-accent bg-base-100 px-4">
+      <header
+        class="navbar relative gap-1 border-b-2 border-accent bg-base-100 px-2 sm:gap-2 sm:px-4"
+      >
         <div class="navbar-start w-auto flex-none gap-1">
           <button
             type="button"
@@ -251,6 +272,16 @@ onBeforeUnmount(() => {
               class="block aspect-[1640/616] h-6 bg-(--color-logo) mask-[url(/jube-wordmark.png)] mask-contain mask-center mask-no-repeat"
             ></span>
           </RouterLink>
+          <span
+            class="-ms-1 shrink-0 -translate-y-1.5 cursor-default text-xs leading-none text-base-content"
+            dir="ltr"
+            translate="no"
+            role="img"
+            :title="legalRegistered"
+            :aria-label="legalRegistered"
+            data-testid="legal-mark"
+            >{{ registeredMark }}</span
+          >
         </div>
         <span
           v-if="pageLabel"
@@ -258,85 +289,56 @@ onBeforeUnmount(() => {
           data-testid="page-label"
           >{{ pageLabel }}</span
         >
-        <div class="navbar-end flex-1 gap-1">
-          <CommandPalette />
-          <JoobyLauncher v-if="showWidget" />
-          <NotificationBell />
-          <div class="tooltip tooltip-bottom" :data-tip="helpTip">
-            <button
-              type="button"
-              class="btn btn-ghost btn-sm btn-square"
-              :aria-label="t('hotkeys.help')"
-              data-testid="hotkey-help-open"
-              @click="openHotkeyHelp()"
-            >
-              <Keyboard aria-hidden="true" class="size-5" />
-            </button>
-          </div>
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            popovertarget="resources-menu"
-            style="anchor-name: --resources-menu"
-            :aria-label="t('shell.resources')"
-          >
-            <BookOpen aria-hidden="true" class="size-5" />
-          </button>
-          <ul
-            id="resources-menu"
-            popover
-            class="dropdown dropdown-end menu z-50 mt-2 w-52 rounded-box bg-base-100 p-2 shadow-md"
-            style="position-anchor: --resources-menu"
-          >
-            <li>
-              <a href="https://www.jube.io" target="_blank" rel="noopener">{{
-                t('shell.documentation')
-              }}</a>
-            </li>
-          </ul>
+        <JoobyLauncher v-if="showWidget" />
+        <div class="navbar-end flex-1 gap-0 sm:gap-1">
+          <CommandPalette v-if="!held" />
+          <NotificationBell v-if="!held" />
           <AccountMenu v-if="me" :me="me" />
           <TenantSwitcher v-if="me?.landlord" :current="me.tenantRegistryId" />
         </div>
       </header>
-      <div
-        v-if="session.warning.value"
-        role="alert"
-        class="alert alert-warning rounded-none"
-        data-testid="session-warning"
-      >
-        <TriangleAlert aria-hidden="true" class="size-5 shrink-0" />
-        <span>{{ t('shell.sessionWarning') }}</span>
-        <button
-          type="button"
-          class="btn btn-sm"
-          :disabled="session.extending.value"
-          @click="session.extend()"
-        >
-          {{ t('shell.extendSession') }}
-        </button>
-      </div>
-      <div class="flex min-h-0 flex-1">
+      <div class="relative flex min-h-0 min-w-0 flex-1">
         <main id="main" class="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
-          <nav
-            v-if="crumbHub"
-            class="breadcrumbs mb-2 text-sm"
-            :aria-label="t('adminHub.breadcrumb')"
-            data-testid="hub-breadcrumb"
-          >
-            <ul>
-              <li>{{ t('nav.admin') }}</li>
-              <li>
-                <RouterLink :to="{ name: crumbHub.routeName }">{{
-                  t(crumbHub.labelKey)
-                }}</RouterLink>
-              </li>
-              <li v-if="!route.meta.spine" aria-current="page">{{ pageLabel }}</li>
-            </ul>
-          </nav>
           <RouterView />
         </main>
         <JoobyWidget v-if="showWidget" />
       </div>
+      <footer
+        class="flex min-h-7 flex-none items-center justify-between gap-3 border-t border-base-300 bg-base-100 px-4 text-xs text-base-content/80"
+        data-testid="shell-footer"
+      >
+        <span class="truncate" dir="ltr" translate="no" data-testid="legal-holder">{{
+          legalHolder
+        }}</span>
+        <span
+          v-if="sessionMinutes !== undefined"
+          class="flex shrink-0 items-center gap-2"
+          :class="{ 'font-medium text-warning-content': session.warning.value }"
+          :role="session.warning.value ? 'alert' : undefined"
+          data-testid="session-remaining"
+        >
+          <span
+            class="rounded px-1.5 py-0.5"
+            :class="{ 'bg-warning': session.warning.value }"
+            data-testid="session-countdown"
+            >{{
+              sessionMinutes <= 1
+                ? t('shell.sessionRemainingUnderMinute')
+                : t('shell.sessionRemaining', { minutes: sessionMinutes })
+            }}</span
+          >
+          <button
+            v-if="session.warning.value"
+            type="button"
+            class="btn btn-warning btn-xs"
+            data-testid="session-extend"
+            :disabled="session.extending.value"
+            @click="session.extend()"
+          >
+            {{ t('shell.extendSession') }}
+          </button>
+        </span>
+      </footer>
     </div>
     <div class="drawer-side z-40 transition-none **:transition-none">
       <div

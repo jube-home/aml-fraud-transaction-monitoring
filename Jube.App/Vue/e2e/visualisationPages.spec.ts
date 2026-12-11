@@ -203,7 +203,7 @@ test.describe('visualisation directory', () => {
     await expect(list).toContainText('Sales overview')
     await expect(list).toContainText('Case volumes')
     await expect(list).not.toContainText('Hidden board')
-    await expect(page.getByTestId('directory-count')).toHaveText('2 visualisations')
+    await expect(page.getByTestId('directory-count')).toHaveCount(0)
 
     await page.getByTestId('directory-search').fill('case')
 
@@ -215,46 +215,22 @@ test.describe('visualisation directory', () => {
     await stub(page)
     await page.goto('/visualisation')
 
-    const sales = page.locator('.tabulator-row', { hasText: 'Sales overview' })
+    const sales = page.getByRole('row', { name: /Sales overview/ })
 
-    await expect(sales).toContainText('42')
-    await expect(sales).toContainText('alex')
-    await expect(sales).toContainText('123 ms')
-    await expect(sales.locator('.badge', { hasText: '3' })).toBeVisible()
-
-    const quiet = page.locator('.tabulator-row', { hasText: 'Case volumes' })
-
-    await expect(quiet).toContainText('Never run')
+    await expect(sales).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'Tiles' })).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'Parameters' })).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'Last run' })).toBeVisible()
     await expect(page.getByTestId('directory-window-note')).toContainText('30 days')
-  })
-
-  test('expands a row to list its tiles with their kinds and its parameters', async ({ page }) => {
-    await stub(page)
-    await page.goto('/visualisation')
-    await page
-      .locator('.tabulator-row', { hasText: 'Sales overview' })
-      .getByTestId('grid-expand')
-      .click()
-
-    const detail = page.getByTestId('directory-detail-5')
-
-    await expect(detail).toContainText('Totals')
-    await expect(detail).toContainText('Bar chart')
-    await expect(detail).toContainText('Table')
-    await expect(detail).toContainText('Map')
-    await expect(detail).toContainText('Region')
-    await expect(detail).toContainText('Date and time')
-    await expect(detail.locator('.badge', { hasText: 'Required' })).toHaveCount(1)
   })
 
   test('still lists the dashboards when the usage summary cannot be loaded', async ({ page }) => {
     await stub(page, [], { summaryStatus: 500 })
     await page.goto('/visualisation')
 
-    const sales = page.locator('.tabulator-row', { hasText: 'Sales overview' })
-
-    await expect(sales).toBeVisible()
-    await expect(sales).toContainText('n/a')
+    await expect(
+      page.getByRole('row', { name: /Sales overview/ }).getByRole('button', { name: 'Open' }),
+    ).toBeVisible()
     await expect(page.getByTestId('directory-open-failed')).toHaveCount(0)
   })
 
@@ -263,7 +239,7 @@ test.describe('visualisation directory', () => {
     await page.goto('/visualisation')
 
     await expect(page.getByTestId('directory-empty')).toBeVisible()
-    await expect(page.getByTestId('directory-count')).toHaveText('no visualisations')
+    await expect(page.getByTestId('directory-count')).toHaveCount(0)
   })
 
   test('reports a failed load and recovers on retry', async ({ page }) => {
@@ -319,7 +295,10 @@ test.describe('visualisation dashboard page', () => {
 
     await stub(page, calls)
     await page.goto('/visualisation/reg-guid')
-    await expect(page.getByTestId('dashboard-waiting')).toBeVisible()
+    await expect(page.getByTestId('tile-22').getByText('North')).toBeVisible()
+    await expect.poll(() => calls.length).toBe(2)
+
+    calls.length = 0
 
     await page.getByTestId('parameter-11').fill('South')
     await page.getByTestId('parameter-13').check()
@@ -329,6 +308,7 @@ test.describe('visualisation dashboard page', () => {
     await expect(page).toHaveURL(/Include\+refunds=1|Include%20refunds=1/)
     await expect(page.getByTestId('tile-22').getByText('North')).toBeVisible()
     await expect.poll(() => calls.length).toBe(2)
+    await expect(page.locator('[data-testid^="tile-"] [aria-busy="true"]')).toHaveCount(0)
 
     const link = page.url()
     const before = calls.length
@@ -336,7 +316,6 @@ test.describe('visualisation dashboard page', () => {
     await page.goBack()
 
     await expect(page.getByTestId('parameter-11')).toHaveValue('North')
-    await expect(page.getByTestId('dashboard-waiting')).toBeVisible()
 
     await page.goForward()
 

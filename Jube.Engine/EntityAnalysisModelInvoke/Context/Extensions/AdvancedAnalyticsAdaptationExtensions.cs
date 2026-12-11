@@ -21,6 +21,7 @@ using Jube.Engine.AdvancedAnalytics.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.InlineScriptEvents;
 using Jube.HttpAdaptationProtocol;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -77,7 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         private static async ValueTask IterateAndProcessAsync(Context context,
             Dictionary<string, TaskPerformance> items, Stopwatch stageStopwatch, long budgetTicks)
         {
-            var models = context.EntityAnalysisModel.Snapshot.AdvancedAnalyticsModels;
+            var models = context.Snapshot.AdvancedAnalyticsModels;
 
             foreach (var model in models)
             {
@@ -92,7 +93,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.TraceLog($"evaluating Advanced Analytics model Id {model.Id}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
@@ -160,7 +161,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[model.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),

@@ -107,8 +107,8 @@
         <value>SMS</value>
     </data>
     <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
-        <value>اس ٹیگ کا ظاہری نام۔ ماڈل کے اندر منفرد (بڑے چھوٹے حروف کی تمیز کے بغیر)۔ متعلقہ EntityAnalysisModelEntityInstanceGuid کے لیے آرکائیو پے لوڈ کے ٹیگ حصے میں ضم کیا جاتا ہے۔</value>
-        <comment>a46002d2</comment>
+        <value>اس ٹیگ کا نام۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ انجن اسے کلید کے طور پر استعمال کرتا ہے اور اصول کا کوڈ اس کا حوالہ دے سکتا ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Reviewed by compliance کو Reviewed_by_compliance کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد (بڑے چھوٹے حروف کی تمیز کے بغیر)۔ متعلقہ EntityAnalysisModelEntityInstanceGuid کے لیے آرکائیو پے لوڈ کے ٹیگ حصے میں ضم کیا جاتا ہے۔</value>
+        <comment>6fcf0519</comment>
     </data>
     <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
         <value>درست ہونے پر ٹیگ آرکائیو پے لوڈ پر لاگو کیا جا سکتا ہے۔</value>
@@ -151,15 +151,15 @@
         <comment>68166826</comment>
     </data>
     <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
-        <value>مثلاً تعمیل کی طرف سے جائزہ شدہ</value>
-        <comment>2ebb83c4</comment>
+        <value>مثلاً Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
         <value>نام</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
-        <value>وہ نام جس سے قواعد ہستی کو Graph.{نام} کے طور پر پڑھتے ہیں، مثلاً AccountId یا Payee۔ صرف حروف اور اعداد، حرف سے شروع؛ ماڈل کے اندر منفرد۔</value>
-        <comment>4a7fc4f0</comment>
+        <value>وہ نام جس سے قواعد ہستی کو Graph.{نام} کے طور پر پڑھتے ہیں، مثلاً AccountId یا Payee۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ یہ جواب اور آرکائیو پے لوڈ کی کلید اور اصول کے کوڈ کا لفظ ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Payee Account کو Payee_Account کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد۔</value>
+        <comment>ea08f5ca</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
         <value>مثلاً Payee</value>
@@ -189,35 +189,28 @@
         <value>فیلڈ</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
-        <value>اس ماڈل کا درخواست فیلڈ، جو آرکائیو کی کے طور پر نشان زد ہو، جس کی قدر گراف میں ہستی کی شناخت کرتی ہے، مثلاً AccountId یا ToAccountId۔</value>
-        <comment>af382e5f</comment>
+        <value>اس ماڈل کی آرکائیو کی کے طور پر نشان زدہ درخواست فیلڈ، جس کی قدر گراف میں وجود کی شناخت کرتی ہے، جیسے AccountId یا ToAccountId۔ جب گراف کی ایجز قدر کو دوسرے نام سے رکھیں تو فہرست بتاتی ہے کہ وہ کس نوڈ کے تحت ہے۔</value>
+        <comment>e7f6f811</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
         <value>فیلڈ</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey" xml:space="preserve">
-        <value>نوڈ کی</value>
-    </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey.description" xml:space="preserve">
-        <value>گراف نوڈ کی جس کے تحت قدر محفوظ ہوتی ہے جب وہ فیلڈ کے نام سے مختلف ہو، جیسے کنارے کی تعریف کی To Node Key: ToAccountId کی قدر AccountId نوڈ کے طور پر محفوظ ہوتی ہے۔ فیلڈ کا نام استعمال کرنے کے لیے خالی چھوڑیں۔</value>
-        <comment>49a08603</comment>
-    </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
-        <value>فریقِ مقابل</value>
+        <value>کے ساتھ جوڑا</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
-        <value>اس ماڈل کی دوسری ہستی کا نام جس کے ساتھ یہ کنارے کے حقائق (گنتی، رقم، پہلی موجودگی) اور پل کی نشاندہی کے لیے جوڑی جاتی ہے، مثلاً Payer ہستی اپنے Payee کے ساتھ۔ جوڑیاں واضح ہوتی ہیں اور کبھی اندازے سے نہیں بنتیں؛ نہ ہو تو خالی چھوڑیں۔</value>
-        <comment>60120df2</comment>
+        <value>ایج کا دوسرا سرا جس کے حقائق (تعداد، رقم، پہلی بار) اور پل درکار ہیں: اس ماڈل کے کسی دوسرے وجود کا نام، جیسے Payee کے ساتھ جوڑا ہوا Payer۔ کوئی نہ ہو تو خالی چھوڑیں۔</value>
+        <comment>102a96f7</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
-        <value>فریقِ مقابل</value>
+        <value>کے ساتھ جوڑا</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
-        <value>گراف رجسٹری</value>
+        <value>گراف</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
-        <value>گراف رجسٹری جس کی کنارے کی تعریفیں فریقِ مقابل کے مقابل کنارے کے حقائق کو محدود کرتی ہیں۔ کرایہ دار کی ہر فعال تعریف استعمال کرنے کے لیے خالی چھوڑیں۔</value>
-        <comment>d48d9af2</comment>
+        <value>وہ گراف جس کی ایجز نوڈ کا نام دیتی ہیں اور جوڑے والے وجود کے مقابل حقائق دیتی ہیں۔ ٹیننٹ کی تمام فعال ایجز کے لیے خالی چھوڑیں۔</value>
+        <comment>a3a53da6</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
         <value>جوابی پے لوڈ</value>
@@ -271,14 +264,23 @@
     <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
         <value>شناخت کاری</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.group.Entity" xml:space="preserve">
-        <value>ہستی</value>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>نوڈ</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>جوڑا</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
         <value>آؤٹ پٹ</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
         <value>آڈٹ</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>حوالہ جات</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>دوبارہ پروسیسنگ</value>
     </data>
     <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
         <value>نیٹ ورک</value>
@@ -293,12 +295,19 @@
         <value>ماڈل کا وہ فیلڈ جسے اخراج پڑھتا ہے، جو درخواست کے XPath، بلٹ اِن فنکشنز، تجرید کے قواعد، تجرید کے حسابات، TTL کاؤنٹرز، HTTP موافقتوں اور ورک فلو ماڈل کے ایکٹیویشن قواعد میں سے منتخب ہو (ماڈل خود اپنی ان پٹ کی کی نمائندگی کرتا ہے)۔ JSON راستہ، آرکائیو کی اور ڈیٹا کی قسم اسی سے اخذ ہوتے ہیں، اور اخراج کی تفصیل تب ہی کھولی جا سکتی ہے جب فیلڈ آرکائیو کی کے طور پر نشان زد ہو۔</value>
         <comment>9af5ba6a</comment>
     </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>ماخذ کا رکن</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>ماخذ کی کون سی قدر پڑھی جاتی ہے: 0 خود قدر؛ ایکٹیویشن اصول کے لیے 1 مرئی، 2 جبری، 3 سایہ؛ HTTP موافقت کے لیے 4 خرابی، 5 لیبل؛ ماڈل کے لیے 10 اور اس سے اوپر ماڈل کی کسی حقیقت کو ظاہر کرتے ہیں۔ CaseWorkflowXPathFields سے ملنے والا Guid اور رکن کا جوڑا استعمال کریں۔</value>
+        <comment>2f2b16db</comment>
+    </data>
     <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
         <value>نام</value>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
-        <value>اندراج کا نام جس سے قواعد IP انٹیلیجنس ریکارڈ کو Svirfd.{نام}.{جزو} کے طور پر پڑھتے ہیں، مثلاً Svirfd.Customer.Privacy.Vpn۔ صرف حروف اور اعداد، حرف سے شروع؛ ماڈل کے اندر منفرد۔</value>
-        <comment>26ee861d</comment>
+        <value>اندراج کا نام جس سے قواعد IP انٹیلیجنس ریکارڈ کو Svirfd.{نام}.{جزو} کے طور پر پڑھتے ہیں، مثلاً Svirfd.Customer.Privacy.Vpn۔ اسے ٹوکن کے طور پر محفوظ کیا جاتا ہے، کیونکہ یہ جواب اور آرکائیو پے لوڈ کی کلید اور اصول کے کوڈ کا لفظ ہے: حرف، ہندسے یا _ کے علاوہ ہر علامت _ بن جاتی ہے، لہٰذا Customer Device کو Customer_Device کے طور پر محفوظ کیا جاتا ہے۔ ماڈل کے اندر منفرد۔</value>
+        <comment>68cce695</comment>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
         <value>مثلاً Customer</value>
@@ -733,9 +742,6 @@
     <data name="ProcessHook.eventKind" xml:space="preserve">
         <value>واقعہ</value>
     </data>
-    <data name="ProcessHook.scopeId" xml:space="preserve">
-        <value>صرف اس ورک فلو آئی ڈی کے لیے (سب کے لیے خالی)</value>
-    </data>
     <data name="ProcessHook.mode" xml:space="preserve">
         <value>کرتا ہے</value>
     </data>
@@ -755,7 +761,7 @@
         <value>فعال</value>
     </data>
     <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
-        <value>ہر کاروباری کلید پر ایک نمونہ</value>
+        <value>ہر کیس پر ایک نمونہ</value>
     </data>
     <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
         <value>فی منٹ آغاز</value>
@@ -798,9 +804,6 @@
     </data>
     <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
         <value>بائنڈنگ کے زیرِ انتظام</value>
-    </data>
-    <data name="ProcessHook.column.scopeId" xml:space="preserve">
-        <value>ورک فلو</value>
     </data>
     <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
         <value>عمل شروع کرتا ہے</value>
@@ -951,7 +954,7 @@
         <comment>2b5f270e</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
-        <value>کیو، بفر، بیک لاگ یا گیج کا مستقل نام، مثلاً CaseNarrativeRefreshQueue، GraphBuildQueue، WafAttackCapture، ApplicationLogCapture، ProcessOutbox:Dead، AMQP:jubeProcesses یا ConnectionPool:Busy۔ کیو خالی ہو تب بھی ہر منٹ ایک قطار لکھی جاتی ہے۔</value>
+        <value>کیو، بفر، بیک لاگ یا گیج کا مستقل نام، مثلاً CaseNarrativeRefreshQueue، WafAttackCapture، ApplicationLogCapture، ProcessOutbox:Dead، AMQP:jubeProcesses یا ConnectionPool:Busy۔ کیو خالی ہو تب بھی ہر منٹ ایک قطار لکھی جاتی ہے۔</value>
         <comment>472c40ca</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
@@ -1425,4 +1428,355 @@
     <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
         <value>ناکام</value>
     </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>ماڈل</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>سے</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>تک</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>رقم</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>"تک" اسی قسم کی چیز ہے جو "سے" ہے</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>دوسرے نام والے نوڈ سے ملائیں</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>"سے" وہی ہے جو</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>"تک" وہی ہے جو</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>جوڑتا ہے</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>ماڈل</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>سے</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>تک</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>وہ ماڈل جس کی لین دین سے یہ ایج بنتی ہے۔ سے، تک اور رقم اسی ماڈل کی فیلڈز ہیں۔ جب دو ماڈلز کی ایجز ایک ہی نوڈ کا نام لیں تو وہ اسی نوڈ کو بھرتے ہیں۔</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>درست ہونے پر "تک" کی قدر "سے" والے نوڈ کے تحت رکھی جاتی ہے، مثلاً ایک اکاؤنٹ دوسرے اکاؤنٹ کو ادائیگی کرے، تاکہ زنجیریں جڑ جائیں۔ جو کالر نہ یہ بھیجے اور نہ "دوسرے نام والے نوڈ سے ملائیں"، اس کی From Node Key اور To Node Key ویسے ہی محفوظ ہوتی ہیں جیسے بھیجی گئیں۔</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>درست ہونے پر "سے" یا "تک" کو اس گراف میں دوسرے نام سے موجود نوڈ کے تحت رکھا جا سکتا ہے، جب دو ماڈلز ایک ہی چیز کو مختلف نام دیں۔</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>محفوظ شدہ حوالہ تاریخوں کی اس ونڈو کا آغاز جسے رن نے پڑھا۔ ریکارڈ نہ ہونے پر Null۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>محفوظ شدہ حوالہ تاریخوں کی اس ونڈو کا اختتام جسے رن نے پڑھا۔ ریکارڈ نہ ہونے پر Null۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>ٹائم اسٹیمپ (UTC) جس پر یا جس سے پہلے Archive ریکارڈ کا بننا ضروری تھا تاکہ رن اسے پڑھے۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>قاعدے کی وہ شکل جو رن نے استعمال کی: 1 = Builder، 2 = Coder۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>قاعدے کا وہ متن جس کے مقابل رن نے ہر ریکارڈ کی جانچ کی۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>ونڈو کے ریکارڈز کا وہ فیصد (0-100) جو قاعدے کی جانچ سے پہلے چنا گیا۔ سرور مقرر کرتا ہے؛ یہ نقل اس وقت لی گئی جب انجن نے رن سنبھالا۔</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جن کا ری پلے مختلف تھا اور انہیں دوبارہ لکھا گیا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جن کا ری پلے محفوظ شدہ ریکارڈ کے برابر تھا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جنہیں ویسا ہی چھوڑ دیا گیا کیونکہ ری پلے کسی Gateway Rule سے مماثل نہیں ہوا۔ سرور مقرر کرتا ہے۔</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>مماثل Archive ریکارڈز کی تعداد جہاں کسی abstraction نے اپنی محفوظ شدہ قدر برقرار رکھی یا نامکمل تاریخ پر شمار کی گئی۔ سرور مقرر کرتا ہے۔</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>ناکام رن کیوں ناکام ہوا: 1 = غیر متوقع خرابی، 2 = قاعدہ لوڈ نہیں ہوا، 3 = قاعدہ خالی یا غیر تجزیہ شدہ، 4 = قاعدہ کمپائل نہیں ہوا، 5 = کوئی Match فنکشن نہیں، 6 = وقفہ درست نہیں۔ رن ناکام نہ ہو تو Null۔ سرور مقرر کرتا ہے۔</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>کال کرنے والے کی زبان میں FailureCategoryId کا جملہ۔ رن ناکام نہ ہو تو Null۔ سرور مقرر کرتا ہے۔</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>کیس واقعات</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>لاگو ہوتا ہے</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>عمل کے فیصلے</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>منظوری کے عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>عمل</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>فعال</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>کام مکمل کرنے والے مطلوبہ افراد</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>کام مکمل کرنے والے مطلوبہ افراد</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>منظور اور مسترد عمل کے ساتھ بھی کام کرتے ہیں</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>منظوری</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>وہ BPMN عمل جو اس ماڈل کی تبدیلیوں کی منظوری سنبھالتا ہے۔ اس کا تازہ ترین ورژن منظور شدہ ہونا چاہیے۔</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>False منظوری کے عمل کو ہٹائے بغیر بند کرتا ہے۔</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>درخواست کنندہ کے علاوہ کتنے مختلف افراد کو منظوری کے قدم سے پہلے کام مکمل کرنا ہوگا، 1 سے 10۔ خاکہ زیادہ مانگ سکتا ہے، کم کبھی نہیں۔</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>کیا عام منظور اور مسترد بٹن عمل کے ساتھ بھی کام کرتے ہیں۔</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>ریلیز ہک کا ظاہری نام، جو روکی گئی ادائیگی جاری کرنے والے کو دکھایا جاتا ہے۔</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>مثلاً تیز ادائیگیوں کا اجرا</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>اس ریلیز ہک کے مقصد کی اختیاری آزاد متن وضاحت، جو صارف درج کرتا ہے۔ Ask Jooby ٹولز کو واپس دی جاتی ہے۔ زیادہ سے زیادہ 500 حروف۔</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>فعال ہونے پر ریلیز ہک ماڈل کے کیسز پر روکی گئی ادائیگیاں جاری یا مسترد کرنے کے لیے استعمال ہوتا ہے۔ تبدیلی منظوری کے بعد نافذ ہوتی ہے۔</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>فعال ہونے پر ریلیز ہک صرف پڑھنے کے لیے مقفل ہوتا ہے اور اس میں ترمیم یا حذف ممکن نہیں۔</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>روکی گئی ٹرانزیکشن کے پے لوڈ کے کسی فیلڈ کا اختیاری نام جو طے کرتا ہے کہ آیا یہ ریلیز ہک اسے سنبھالے، مثلاً ماخذ نظام۔ ایسے ہک کے لیے خالی چھوڑیں جو ہر وہ ٹرانزیکشن سنبھالے جسے کوئی زیادہ مخصوص ہک نہیں سنبھالتا۔</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>مثلاً SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>وہ قدر جس کے برابر SourceField میں نامزد پے لوڈ فیلڈ کا ہونا لازم ہے، بڑے چھوٹے حروف کا فرق نظر انداز کرتے ہوئے، تاکہ یہ ریلیز ہک ٹرانزیکشن سنبھالے۔ SourceField دیے جانے پر لازمی ہے۔</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>مثلاً FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>وہ URL جو ادائیگی جاری کرنے کے لیے بلایا جاتا ہے؛ صرف ٹھیک 200 کا جواب جاری شدہ شمار ہوتا ہے۔ اسکیم، ہوسٹ اور پورٹ لفظ بہ لفظ لکھنا لازم ہے۔ ٹوکن [@Payload.FieldName@]، [@Hold.Name@]، [@Hold.Elevation@] اور [@Hold.EntryGuid@] صرف پاتھ اور کوئری میں استعمال ہو سکتے ہیں۔</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>ادائیگی مسترد کرنے کے لیے بلایا جانے والا اختیاری URL، انہی قواعد کے تحت جو ReleaseUrl کے ہیں۔ خالی ہونے پر کچھ بلائے بغیر انکار درج کر لیا جاتا ہے۔</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>کال کے لیے استعمال ہونے والا HTTP طریقہ: 1 = POST، 2 = GET۔</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>POST کے لیے اختیاری باڈی ٹیمپلیٹ۔ URL کے ٹوکن اور [@Decision.Action@]، [@Decision.Reason@] اور [@Decision.User@] استعمال ہو سکتے ہیں اور ہر قدر JSON کے لیے اسکیپ کی جاتی ہے۔ خالی ہونے پر ایک مقررہ JSON باڈی بھیجی جاتی ہے۔</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>سند لے جانے والے درخواست ہیڈر کا اختیاری نام، مثلاً Authorization یا X-Api-Key۔ CredentialVariable کے ساتھ مقرر کیا جاتا ہے۔</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>سند رکھنے والے ماحولیاتی متغیر کا اختیاری نام۔ اس کا آغاز JUBE_HOOK_T سے، پھر ٹیننٹ کا نمبر اور انڈر اسکور سے ہونا لازم ہے۔ سند خود کبھی کنفیگریشن میں محفوظ نہیں کی جاتی۔</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ تخلیق کا وقت۔ صرف پڑھنے کے لیے۔</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ صارف جس نے یہ ریلیز ہک بنایا۔ صرف پڑھنے کے لیے۔</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ صارف جس نے یہ ریلیز ہک آخری بار اپ ڈیٹ کیا۔ صرف پڑھنے کے لیے۔</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ آخری اپ ڈیٹ کا وقت۔ صرف پڑھنے کے لیے۔</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>سرور کا مقرر کردہ ورژن نمبر، جو ہر اپ ڈیٹ پر بڑھتا ہے۔ صرف پڑھنے کے لیے۔</value>
+        <comment>da32c3e6</comment>
+    </data>
+  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>شواہد پر اعتماد</value>
+  </data>
+  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>اوورلیپ رعایت</value>
+  </data>
+  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>پیشگی کیسز</value>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>پیشگی تصدیقی شرح</value>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>ماحول کی طے شدہ قدر</value>
+    <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>فعال ہونے پر اس ہک کی سنبھالی ادائیگی کے اجرا یا انکار کے بعد پیغام بھیجا جاتا ہے۔ ادا کنندہ کو بتانے سے پہلے سوچیں: منی لانڈرنگ کے شبے میں روکی گئی ادائیگی کے بارے میں بتانا غیر قانونی ہو سکتا ہے، اس لیے اسے بند رکھیں یا غیر جانبدار الفاظ استعمال کریں۔</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>پیغام کا ذریعہ: 1 ای میل، 2 SMS۔ EnableNotification فعال ہو تو لازمی ہے۔</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>پیغام کہاں بھیجا جائے: ای میل پتے یا ٹیلی فون نمبر۔ [@Payload.Email@] جیسے ٹوکن سے بالکل ایک حاصل ہونا چاہیے۔ EnableNotification فعال ہو تو لازمی ہے۔</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>اجرا کے بعد بھیجی گئی ای میل کا موضوع۔</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>اجرا کے بعد پیغام کا متن؛ کچھ نہ بھیجنے کے لیے خالی چھوڑیں۔ [@Payload.FieldName@]، [@Hold.Name@]، [@Hold.Elevation@]، [@Hold.EntryGuid@] اور [@Decision.Action@] ٹوکن استعمال ہو سکتے ہیں۔ وجہ اور فیصلہ کرنے والا صارف کبھی دستیاب نہیں۔</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>انکار کے بعد بھیجی گئی ای میل کا موضوع۔</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>انکار کے بعد پیغام کا متن؛ کچھ نہ بھیجنے کے لیے خالی چھوڑیں۔ اجرا کے متن والے ٹوکن استعمال ہو سکتے ہیں۔</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی بھیج دی گئی ہے</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی [@Payload.PaymentId@] بھیج دی گئی ہے۔</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی کے بارے میں</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>آپ کی ادائیگی [@Payload.PaymentId@] نہیں بھیجی گئی۔ ہم سے رابطہ کریں۔</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>ہولڈ مدت کی اکائی: h گھنٹے، d دن۔ صرف روکنے والی رینج کے لیے۔ HoldPeriodValue کے ساتھ بھیجیں۔</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>ہولڈ کے بعد HoldPeriodInterval کی کتنی اکائیوں میں ادائیگی جاری یا مسترد ہو جانی چاہیے، زیادہ سے زیادہ 365 دن۔ روکی گئی ادائیگی مقررہ وقت دکھاتی ہے اور گزرنے پر پہلے درج ہوتی ہے؛ خود بخود کچھ جاری یا مسترد نہیں ہوتا۔ خالی کا مطلب کوئی مقررہ وقت نہیں۔</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>کوئی مقررہ وقت نہ ہو تو خالی</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ کون سے صارفین اس ماڈل کو لین دین بھیج سکتے ہیں اور کن کی رپورٹنگ کوئریز اس کا ڈیٹا دیکھتی ہیں۔ یہ ماڈل کو کنفیگریشن سے نہیں چھپاتے۔</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ کیس پر کام کرتے وقت اسے کون دیکھتا اور استعمال کرتا ہے۔</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>کردار طے کرتے ہیں کہ اسے کون کھول سکتا ہے۔</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>نگرانی کی حد</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>نگرانی کی حد</value>
+  </data>
 </root>

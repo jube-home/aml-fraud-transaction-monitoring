@@ -69,4 +69,7 @@
     <data name="DeleteExpiryDateMustBeFuture" xml:space="preserve">
     <value>La date d'expiration de suppression doit être postérieure à la date et à l'heure actuelles.</value>
   </data>
+  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>Ce contournement est en cours de suppression et la suppression attend une approbation ; il s'applique donc toujours. Faites approuver la suppression, ou faites-la rejeter puis retirer, avant de l'ajouter à nouveau.</value>
+  </data>
 </root>

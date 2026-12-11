@@ -24,6 +24,7 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
     {
         private const int MaxNameLength = 256;
         private const int MaxDescriptionLength = 500;
+        private const int MaxMessageLength = 300;
         private const string ImageLocationPattern = @"^(?!.*\.\.)[A-Za-z0-9_.\- ]{0,256}$";
         private static readonly int[] httpEndpointTypeIds = [1, 2];
         private static readonly int[] notificationTypeIds = [1, 2];
@@ -77,7 +78,7 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                 .WithErrorCode("HttpEndpointTypeIdInvalid");
 
             RuleFor(p => p.HttpEndpoint)
-                .Must(m => PayloadEndpointCall.IsWellFormedTemplate(m))
+                .Must(PayloadEndpointCall.IsWellFormedTemplate)
                 .WithMessage(_ => localiser[CaseWorkflowMacroResources.HttpEndpointInvalid])
                 .WithErrorCode("HttpEndpointInvalid")
                 .When(w => w.EnableHttpEndpoint && !string.IsNullOrWhiteSpace(w.HttpEndpoint)
@@ -105,6 +106,18 @@ namespace Jube.Validations.Repository.CaseWorkflowMacro
                 .When(w => w.EnableNotification)
                 .WithMessage(_ => localiser[CaseWorkflowMacroResources.NotificationDestinationRequired])
                 .WithErrorCode("NotificationDestinationNotEmpty");
+
+            RuleFor(p => p.SuccessMessage)
+                .MaximumLength(MaxMessageLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowMacroResources.SuccessMessageMaxLength], MaxMessageLength))
+                .WithErrorCode("SuccessMessageMaximumLength");
+
+            RuleFor(p => p.FailureMessage)
+                .MaximumLength(MaxMessageLength)
+                .WithMessage(_ =>
+                    string.Format(localiser[CaseWorkflowMacroResources.FailureMessageMaxLength], MaxMessageLength))
+                .WithErrorCode("FailureMessageMaximumLength");
 
             RuleFor(p => p.ImageLocation)
                 .Matches(ImageLocationPattern)

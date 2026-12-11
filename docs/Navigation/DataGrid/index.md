@@ -32,9 +32,13 @@ The lists of records elsewhere, for example the table of models and the list of 
 
 ![A data grid of performance data with a time window, filters and export buttons above the rows, and a pager beneath](navigation-data-grid-payload-grid.png)
 
+## Scrolling
+
+A grid is never taller than the window. Its rows sit in a frame whose height follows the window, less the space taken by the page head, and the frame scrolls on its own in both directions, so the bar that scrolls the grid sideways is always at the foot of the frame and the pager is always directly beneath it. A grid with few rows is only as tall as its rows. Where a page presents several grids one above another, such as the process status page, each frame is shorter so the grids can be read together, and a grid opened within the row of another grid is shorter again. The few plain tables that are not grids, such as the outcomes of a backtest of a process, are held in the same frame.
+
 ## Row buttons
 
-Where the rows of a grid carry buttons, such as Open, Approve or Delete, they sit together in one column titled Actions, which is always the last column and is fixed to the right edge (the left in Arabic and Urdu), so it stays in view when the grid is scrolled sideways. The buttons take their colour from what they do. Plain buttons look at or move to something (Open, Show, Compare, Edit, Review, Retract); the blue button is the one act that the row is on the page for (Save, Submit, Resubmit, Requeue); green is a decision that approves (Approve); red is for risk only (Reject, Revoke, Delete, Remove, Stop). Within the column the plain buttons come first and the red one last.
+Where the rows of a grid carry buttons, such as Open, Approve or Delete, they sit together in one column titled Actions, which is always the last column and is fixed to the right edge (the left in Arabic and Urdu), so it stays in view when the grid is scrolled sideways. The buttons take their colour from what they do. Plain buttons look at or move to something, or open a step that asks before anything is done (Open, Show, Compare, Edit, Review, Retract, and Delete or Remove where a confirmation follows, the red button being the one inside that confirmation); the blue button is the one act that the row is on the page for (Save, Submit, Resubmit, Requeue); green is a decision that approves (Approve); red is for a refusal or an act that takes effect at once (Reject, Revoke, Stop, and Delete of a dead letter on the Queue page, which is not confirmed). Within the column the plain buttons come first and the red one last.
 
 ## Filters
 
@@ -77,29 +81,31 @@ The server returns no more than a given number of rows for a request, being 2000
 
 A small number of areas present the state of the database as it stands at the moment of the request rather than a history, being Postgres activity, Postgres index statistics, Postgres statement statistics and Postgres table statistics. For these there is no window of time and no cap is sent.
 
-Where the area returns summary statistics, a Statistics panel sits above the rows and starts collapsed. Upon being expanded it presents, for each numeric column, the following:
+Where the area returns summary statistics, a Statistics panel sits above the rows, open unless the user has collapsed it. Upon being expanded it presents, for each numeric column, the following:
 
-| Column       | Description                                                                                         |
-|--------------|-----------------------------------------------------------------------------------------------------|
-| Column       | The name of the column the statistics describe.                                                     |
-| Distribution | A small histogram of the values, or No values.                                                      |
-| Min          | The smallest value.                                                                                 |
-| Max          | The largest value.                                                                                  |
-| Mean         | The arithmetic mean.                                                                                |
-| Median       | The median.                                                                                         |
-| Std dev      | The standard deviation.                                                                             |
+| Column  | Description                                              |
+|---------|----------------------------------------------------------|
+| Column  | The name of the column the statistics describe.          |
+| Count   | The number of values.                                    |
+| Min     | The smallest value.                                      |
+| Q1      | The first quartile.                                      |
+| Median  | The median.                                              |
+| Q3      | The third quartile.                                      |
+| Max     | The largest value.                                       |
+| Mean    | The arithmetic mean.                                     |
+| Std dev | The standard deviation.                                  |
 
-Hovering over the small histogram, or clicking it, presents the full chart, which is drawn on the server as SVG. The statistics describe the rows returned, hence they are subject to the same cap.
+Expanding a row presents the range, the interquartile range, the ends of the whiskers and the number of outliers, followed by a histogram marked with the mean and median and a box and whisker plot, both drawn on the server as SVG. The whiskers reach the furthest values within 1.5 times the interquartile range of the box, and values beyond them are drawn as outliers. A column with no values says so instead. The statistics describe the rows returned, hence they are subject to the same cap.
 
 {% comment %}SHOT id=navigation-data-grid-statistics
      route=/administration/performance
-     steps=open-hub:Engine, open-hub:HTTP processing, open-section:Statistics, hover:Distribution of
+     steps=open-hub:Engine, open-hub:HTTP processing, open-section:Statistics, expand-first-row
      frame=page
-     state=the Statistics panel expanded above the rows, listing each numeric column with its distribution, min, max, mean, median and standard deviation, with the full histogram for one column presented
-     conveys=the grid summarises its numeric columns, and the distribution of each can be opened as a chart
-     alt=The Statistics panel of a data grid listing the minimum, maximum, mean, median and standard deviation of each numeric column, with a histogram opened for one of them{% endcomment %}
+     state=the Statistics panel expanded above the rows, listing the figures of each numeric column, with the first row expanded to its histogram and box plot
+     conveys=the grid summarises its numeric columns, and a row expands to show the shape of its distribution
+     alt=The Statistics panel of a data grid listing the figures of each numeric column, with one row expanded to a histogram and a box plot{% endcomment %}
 
-![The Statistics panel of a data grid listing the minimum, maximum, mean, median and standard deviation of each numeric column, with a histogram opened for one of them](navigation-data-grid-statistics.png)
+![The Statistics panel of a data grid listing the figures of each numeric column, with one row expanded to a histogram and a box plot](navigation-data-grid-statistics.png)
 
 ## Sorting and paging
 

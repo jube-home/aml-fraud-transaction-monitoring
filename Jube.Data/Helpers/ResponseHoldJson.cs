@@ -22,6 +22,8 @@ namespace Jube.Data.Helpers
     {
         public const string Key = "hold";
 
+        public static readonly string[] PreservedKeys = [Key, "responseElevationOutcomeId"];
+
         private static readonly JsonSerializer serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
             ContractResolver = new CamelCasePropertyNamesContractResolver(),
@@ -30,12 +32,7 @@ namespace Jube.Data.Helpers
 
         public static ResponseHold Read(string json)
         {
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                return null;
-            }
-
-            return Read(JObject.Parse(json));
+            return string.IsNullOrWhiteSpace(json) ? null : Read(JObject.Parse(json));
         }
 
         public static ResponseHold Read(JObject json)
@@ -53,22 +50,27 @@ namespace Jube.Data.Helpers
 
         public static string Preserve(string existingJson, string json)
         {
-            var existing = ReadToken(existingJson);
-
-            if (existing == null)
+            if (string.IsNullOrWhiteSpace(existingJson))
             {
                 return json;
             }
 
+            var existing = JObject.Parse(existingJson);
             var jObject = JObject.Parse(json);
-            jObject[Key] = existing;
+            var preserved = false;
 
-            return jObject.ToString(Formatting.None);
-        }
+            foreach (var key in PreservedKeys)
+            {
+                if (existing[key] is not { } token)
+                {
+                    continue;
+                }
 
-        private static JToken ReadToken(string json)
-        {
-            return string.IsNullOrWhiteSpace(json) ? null : JObject.Parse(json)[Key]?.DeepClone();
+                jObject[key] = token.DeepClone();
+                preserved = true;
+            }
+
+            return preserved ? jObject.ToString(Formatting.None) : json;
         }
     }
 }

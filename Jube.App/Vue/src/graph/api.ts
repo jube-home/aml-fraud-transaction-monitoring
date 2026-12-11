@@ -145,7 +145,12 @@ export const graphApi = {
   patterns: (request: GraphPatternListRequest = {}) =>
     useApi<GraphPattern[]>('/api/Graph/Patterns/Search', {
       method: 'POST',
-      body: { stateId: request.stateId, kindId: request.kindId, limit: request.limit },
+      body: {
+        stateId: request.stateId,
+        kindId: request.kindId,
+        limit: request.limit,
+        from: request.from,
+      },
     }),
 
   pattern: (id: number) => useApi<GraphPattern>(`/api/Graph/Patterns/${id}`),

@@ -49,18 +49,9 @@
     <value>Cet appel d'outil n'existe pas.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Ce tour n'existe pas.</value>
+    <value>Cette exécution n'existe pas.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>Ce locataire n'existe pas.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>L'identifiant d'état n'est pas l'une des valeurs 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) ou 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>L'identifiant du motif d'arrêt n'est pas reconnu.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>L'identifiant du badge de santé n'est pas reconnu.</value>
   </data>
 </root>

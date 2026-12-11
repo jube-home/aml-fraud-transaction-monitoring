@@ -247,7 +247,7 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
             }
 
             var xPaths = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(model.Id, token).ConfigureAwait(false)).ToList();
+                .GetByEntityAnalysisModelIdOrderByIdAsync(model.Id, token: token).ConfigureAwait(false)).ToList();
 
             var searchKeyXPath = xPaths.FirstOrDefault(x => x.Name == rule.SearchKey && x.Active == 1);
 
@@ -294,7 +294,7 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                 result.Simulated = true;
 
                 result.Value = InvocationContextBuilder.FormatValue(
-                    cached.TryGetValue(settings.Name, out var value) ? value : 0d);
+                    cached.GetValueOrDefault(settings.Name));
 
                 return result;
             }
@@ -315,12 +315,15 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                         Error(rule.RuleScriptTypeId == 1 ? "BuilderRuleScript" : "CoderRuleScript",
                             "RuleScriptInvalid", parsed.Message ?? string.Empty)
                     ]
-                    : parsed.ErrorSpans.Select(s => new ValidationErrorDto
-                    {
-                        PropertyName = rule.RuleScriptTypeId == 1 ? "BuilderRuleScript" : "CoderRuleScript",
-                        ErrorCode = "RuleScriptInvalid", Message = s.Message, Line = s.Line, Start = s.Start,
-                        Length = s.Length
-                    }).ToList();
+                    :
+                    [
+                        .. parsed.ErrorSpans.Select(s => new ValidationErrorDto
+                        {
+                            PropertyName = rule.RuleScriptTypeId == 1 ? "BuilderRuleScript" : "CoderRuleScript",
+                            ErrorCode = "RuleScriptInvalid", Message = s.Message, Line = s.Line, Start = s.Start,
+                            Length = s.Length
+                        })
+                    ];
 
                 return result;
             }
@@ -334,7 +337,7 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                 settings.SearchKey, result.SearchKeyValue, result.FetchLimit, exclude).ConfigureAwait(false);
 
             var payloads = await cacheService.CachePayloadRepository.GetPayloadBatchAsync(tenantRegistryId,
-                model.Guid, keys.Distinct().ToList(), exclude).ConfigureAwait(false);
+                model.Guid, [.. keys.Distinct()], exclude).ConfigureAwait(false);
 
             var parseIndex = xPaths.Where(x => x.Cache == 1 && x.CacheIndexId.HasValue)
                 .GroupBy(x => x.CacheIndexId!.Value)
@@ -374,9 +377,11 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                 ? null
                 : $"{simulation.Error.GetType().Name}: {simulation.Error.Message}";
 
-            result.Sample = simulation.MatchedInWindow.Take(SampleSize)
-                .Select(d => d.ToDictionary(kv => kv.Key, kv => (string?)kv.Value.AsString()))
-                .ToList();
+            result.Sample =
+            [
+                .. simulation.MatchedInWindow.Take(SampleSize)
+                    .Select(d => d.ToDictionary(kv => kv.Key, string? (kv) => kv.Value.AsString()))
+            ];
 
             return result;
         }

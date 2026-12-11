@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الاسم عن {0} حرفًا.</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>يجب أن يبدأ الاسم بحرف وأن يحتوي على أحرف وأرقام فقط، لأن القواعد تقرؤه على أنه Svirfd.{Name}.{Member}.</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>يوجد إدخال بهذا الاسم بالفعل في النموذج.</value>
   </data>

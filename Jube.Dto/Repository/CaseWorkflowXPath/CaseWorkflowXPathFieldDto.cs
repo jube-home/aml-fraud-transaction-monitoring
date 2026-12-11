@@ -47,5 +47,29 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
         [Description("Whether the field is flagged Archive Key and so can be drilled and looked up.")]
         [Key(5)]
         public bool ArchiveKey { get; set; }
+
+        [Description("Which value of the source this entry reads; 0 is the value itself.")]
+        [Key(6)]
+        public int MemberId { get; set; }
+
+        [Description("The name the field has in case filters and completions.")]
+        [Key(7)]
+        public string? Id { get; set; }
+
+        [Description("The group the field belongs to.")]
+        [Key(8)]
+        public string? Group { get; set; }
+
+        [Description("The path the value is read from in the archived document. Read-only.")]
+        [Key(9)]
+        public string? Path { get; set; }
+
+        [Description("The name of the entity the field belongs to within its group.")]
+        [Key(10)]
+        public string? Entity { get; set; }
+
+        [Description("The name of the member of the entity the field reads.")]
+        [Key(11)]
+        public string? MemberName { get; set; }
     }
 }

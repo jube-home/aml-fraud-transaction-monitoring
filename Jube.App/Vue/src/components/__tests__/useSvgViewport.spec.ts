@@ -99,6 +99,24 @@ describe('useSvgViewport', () => {
     expect(viewport.zoom.value).toBe(1)
     scope.stop()
   })
+
+  it('zooms one step per wheel turn and leaves Shift plus wheel to scroll', () => {
+    const scope = effectScope()
+    const viewport = scope.run(() => useSvgViewport(ref(null), ref(null)))!
+    const turn = (deltaY: number, shiftKey = false) =>
+      viewport.onWheel({ deltaY, shiftKey, preventDefault: () => undefined } as WheelEvent)
+
+    turn(-100)
+    turn(-100)
+    turn(100, true)
+
+    expect(viewport.zoom.value).toBe(2)
+
+    turn(100)
+
+    expect(viewport.zoom.value).toBe(1.5)
+    scope.stop()
+  })
 })
 
 describe('containZoom and viewBoxSize', () => {

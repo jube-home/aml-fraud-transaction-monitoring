@@ -19,8 +19,10 @@ import { useFormat } from '../../composables/useFormat'
 import { useUiStore } from '../../stores/ui'
 import { transactionChartBody, transactionChartUrl, type TransactionChartBody } from './api'
 import { adaptationSource, type Adaptation } from './types'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ adaptation: Adaptation; workflow: string; id: number }>()
+const cards = useCollapsedCards()
 
 const { t } = useI18n()
 const { fixed, number } = useFormat()
@@ -76,7 +78,7 @@ function nodeText(index: number): string {
     :data-testid="`journal-adaptation-${adaptation.name}`"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h4 dir="auto" class="text-sm font-semibold">{{ adaptation.name }}</h4>
+      <h4 dir="auto" class="text-sm heading-title">{{ adaptation.name }}</h4>
       <div class="flex flex-wrap items-center gap-1">
         <span class="badge badge-soft badge-sm">{{ sourceLabel }}</span>
         <span v-if="adaptation.result?.activated === true" class="badge badge-warning badge-sm">
@@ -177,6 +179,8 @@ function nodeText(index: number): string {
       v-if="hasBands"
       key="calibration"
       class="collapse collapse-arrow border border-base-300"
+      :open="cards.isOpen('adaptation:calibration')"
+      @toggle="cards.toggled('adaptation:calibration', $event)"
     >
       <summary class="collapse-title text-xs">{{ t('journal.drawer.calibration') }}</summary>
       <div class="collapse-content">

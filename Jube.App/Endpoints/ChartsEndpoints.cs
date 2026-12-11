@@ -14,12 +14,17 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.App.Endpoints.AskJoobyAnalytics;
 using Jube.Data.Context;
+using Jube.Dto.Forms;
 using Jube.Dto.Query.AdvancedAnalyticsNarrative;
 using Jube.Dto.Query.ExhaustiveNarrative;
 using Jube.Dto.Payload;
@@ -27,7 +32,23 @@ using Jube.Resources;
 using Jube.Service.Charts;
 using Jube.Service.Charts.Models;
 using Jube.Service.Exceptions;
+using Jube.Service.Query.EntityAnalysisModelBacktest;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceConfusion;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogram;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceLearningCurve;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstancePredictedActual;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceQuery;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceRoc;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription;
+using Jube.Service.Query.ExhaustiveSearchInstancePromotionHistory;
+using Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceListQuery;
+using Jube.Service.Query.ExhaustiveSearchInstanceVariable;
+using Jube.Service.Query.ExhaustiveSearchInstanceVariableStatistics;
+using Jube.Service.Query.GridModel;
+using Jube.Service.Query.WatcherStream;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.ActivationWatcher;
+using Jube.Service.Repository.AdvancedAnalyticsOperation;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -45,7 +66,6 @@ namespace Jube.App.Endpoints
         private const string PayloadStatisticsBase = Base + "/PayloadStatistics";
         private const string WatcherBase = Base + "/Watcher";
         private const string BacktestBase = Base + "/Backtest";
-        private const string SvgContentType = "image/svg+xml; charset=utf-8";
         private const string ThresholdSetting = "ExhaustiveValidationTestingActivationThreshold";
 
         public static void MapChartsEndpoints(this IEndpointRouteBuilder endpoints)
@@ -55,30 +75,8 @@ namespace Jube.App.Endpoints
             MapExhaustiveStatistics(endpoints);
             MapAnalytics(endpoints);
             MapPayloadStatistics(endpoints);
-        }
-
-        private static IResult BacktestFunnel(BacktestChartRequest request, HttpContext httpContext,
-            ILog log, IStringLocalizerFactory stringLocalizerFactory)
-        {
-            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Funnel, "Funnel");
-        }
-
-        private static IResult BacktestConfusion(BacktestChartRequest request, HttpContext httpContext,
-            ILog log, IStringLocalizerFactory stringLocalizerFactory)
-        {
-            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Confusion, "Confusion");
-        }
-
-        private static IResult BacktestRates(BacktestChartRequest request, HttpContext httpContext, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory)
-        {
-            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Rates, "Rates");
-        }
-
-        private static IResult BacktestTags(BacktestChartRequest request, HttpContext httpContext, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory)
-        {
-            return BacktestSvg(request, httpContext, log, stringLocalizerFactory, BacktestChartRenderer.Tags, "Tags");
+            MapBacktest(endpoints);
+            MapWatcher(endpoints);
         }
 
         private static void MapExhaustive(IEndpointRouteBuilder endpoints)
@@ -89,48 +87,62 @@ namespace Jube.App.Endpoints
 
             group.MapGet("LearningCurve/{id:int}", LearningCurveAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveService.RequiredPermissions)
                 .WithName("ExhaustiveChartLearningCurveGet");
             group.MapGet("Roc/{id:int}", RocAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceRocService.RequiredPermissions)
                 .WithName("ExhaustiveChartRocGet");
             group.MapGet("PredictedActual/{id:int}", PredictedActualAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
                 .WithName("ExhaustiveChartPredictedActualGet");
             group.MapGet("CalibrationComparison/{id:int}", CalibrationComparisonAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
                 .WithName("ExhaustiveChartCalibrationComparisonGet");
             group.MapGet("ErrorHistogram/{id:int}", ErrorHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService.RequiredPermissions)
                 .WithName("ExhaustiveChartErrorHistogramGet");
             group.MapGet("Confusion/{id:int}", ConfusionAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceConfusionService.RequiredPermissions)
                 .WithName("ExhaustiveChartConfusionGet");
             group.MapGet("Sensitivity/{id:int}", SensitivityAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
                 .WithName("ExhaustiveChartSensitivityGet");
             group.MapGet("Topology/{id:int}", TopologyAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceQueryService.RequiredPermissions)
                 .WithName("ExhaustiveChartTopologyGet");
             group.MapPost("Topology/{id:int}", TopologyWithLiveRelevanceAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceQueryService.RequiredPermissions)
                 .WithName("ExhaustiveChartTopologyPost");
             group.MapGet("TrialDiagram/{trialInstanceId:int}", TrialDiagramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstanceTrialInstanceListQueryService.RequiredPermissions)
                 .WithName("ExhaustiveChartTrialDiagramGet");
             group.MapGet("VariableHistogram/{id:int}/{variableId:int}", VariableHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstanceVariableService.RequiredPermissions)
                 .WithName("ExhaustiveChartVariableHistogramGet");
             group.MapGet("PrescriptionHistogram/{id:int}/{promotedTrialInstanceVariableId:int}",
                     PrescriptionHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
                 .WithName("ExhaustiveChartPrescriptionHistogramGet");
             group.MapGet("PrescriptionSummary/{id:int}/{promotedTrialInstanceVariableId:int}",
                     PrescriptionSummaryAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
                 .WithName("ExhaustiveChartPrescriptionSummaryGet");
 
             group.MapGet("Narrative/{id:int}", NarrativeAsync)
                 .Produces<ExhaustiveNarrativeDto>()
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceQueryService.RequiredPermissions)
                 .WithName("ExhaustiveChartNarrativeGet");
         }
 
@@ -145,7 +157,7 @@ namespace Jube.App.Endpoints
                             httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                         .GetAsync(id, token);
 
-                    Harden(httpContext);
+                    ChartResponse.Harden(httpContext);
 
                     return TypedResults.Ok(narrative);
                 });
@@ -171,6 +183,7 @@ namespace Jube.App.Endpoints
 
             group.MapGet("PromotionHistory/{id:int}", PromotionHistoryAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotionHistoryService.RequiredPermissions)
                 .WithName("ExhaustiveChartPromotionHistoryGet");
         }
 
@@ -178,6 +191,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(StatisticsBase)
                 .RequireAuthorization()
+                .RequirePermission(ExhaustiveSearchInstanceVariableStatisticsService.RequiredPermissions)
                 .WithTags("ExhaustiveStatisticsChart");
 
             group.MapGet("VariableClasses/{id:int}/{variableId:int}", VariableClassesAsync)
@@ -201,95 +215,143 @@ namespace Jube.App.Endpoints
                 .RequireAuthorization()
                 .WithTags("PayloadStatisticsChart");
 
-            group.MapPost("Histogram", PayloadStatisticsHistogram)
+            var permissions = PayloadStatisticsPermissions();
+
+            if (permissions.Length == 0)
+            {
+                group.RequireLandlord();
+            }
+            else
+            {
+                group.RequirePermission(permissions);
+            }
+
+            group.MapPost("Histogram", PayloadStatisticsHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("PayloadStatisticsChartHistogramPost");
+            group.MapPost("BoxPlot", PayloadStatisticsBoxPlotAsync)
+                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .WithName("PayloadStatisticsChartBoxPlotPost");
+        }
 
-            var backtest = endpoints.MapGroup(BacktestBase)
+        private static int[] PayloadStatisticsPermissions()
+        {
+            return typeof(GridEndpointAttribute).Assembly.GetTypes()
+                .Select(type => type.GetCustomAttribute<GridEndpointAttribute>())
+                .OfType<GridEndpointAttribute>()
+                .Select(endpoint => GridModelAccess.Resolve(endpoint.Area))
+                .Where(access => !access.LandlordOnly)
+                .SelectMany(access => access.Permissions)
+                .Distinct()
+                .Order()
+                .ToArray();
+        }
+
+        private static void MapBacktest(IEndpointRouteBuilder endpoints)
+        {
+            var group = endpoints.MapGroup(BacktestBase)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
                 .WithTags("BacktestChart");
 
-            backtest.MapPost("Funnel", BacktestFunnel)
-                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .WithName("BacktestChartFunnelPost");
-            backtest.MapPost("Confusion", BacktestConfusion)
-                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .WithName("BacktestChartConfusionPost");
-            backtest.MapPost("Rates", BacktestRates)
-                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .WithName("BacktestChartRatesPost");
-            backtest.MapPost("Tags", BacktestTags)
-                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .WithName("BacktestChartTagsPost");
+            foreach (var chart in Enum.GetValues<BacktestChart>())
+            {
+                group.MapPost(chart.ToString(),
+                        (BacktestChartRequest request, HttpContext httpContext, ILog log,
+                                DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+                                IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+                                CancellationToken token) =>
+                            BacktestAsync(chart, request, httpContext, log, dynamicEnvironment,
+                                stringLocalizerFactory, serviceChangeBus, token))
+                    .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                    .Produces(StatusCodes.Status404NotFound)
+                    .WithName("BacktestChart" + chart + "Post");
+            }
+        }
 
+        private static void MapWatcher(IEndpointRouteBuilder endpoints)
+        {
             endpoints.MapGroup(WatcherBase)
                 .RequireAuthorization()
+                .RequirePermission(ActivationWatcherService.RequiredPermissions)
                 .WithTags("WatcherChart")
-                .MapPost("ActivationSummary", WatcherActivationSummary)
+                .MapPost("ActivationSummary", WatcherActivationSummaryAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("WatcherChartActivationSummaryPost");
         }
 
-        private static IResult BacktestSvg(BacktestChartRequest request, HttpContext httpContext, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory,
-            Func<BacktestChartRequest, IStringLocalizer, string> render, string kind)
+        private static Task<IResult> BacktestAsync(BacktestChart chart, BacktestChartRequest request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token)
         {
-            try
-            {
-                return Svg(httpContext,
-                    render(request, stringLocalizerFactory.Create(typeof(BacktestChartResources))));
-            }
-            catch (ArgumentException)
-            {
-                return TypedResults.BadRequest();
-            }
-            catch (Exception e)
-            {
-                log.Error($"POST {BacktestBase}/{kind}: 500 user={httpContext.User.Identity?.Name}", e);
-
-                return TypedResults.StatusCode(StatusCodes.Status500InternalServerError);
-            }
+            return RunAsync(BacktestBase, chart.ToString(), httpContext, log, dynamicEnvironment, async dbContext =>
+                ChartResponse.Svg(httpContext, await (await EntityAnalysisModelBacktestService.CreateAsync(dbContext,
+                        httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
+                    .ChartAsync(request.EntityAnalysisModelBacktestInstanceId, chart, request.Dark, token)));
         }
 
-        private static IResult WatcherActivationSummary(WatcherSummaryChartRequest request,
-            HttpContext httpContext, ILog log, IStringLocalizerFactory stringLocalizerFactory)
+        private static Task<IResult> WatcherActivationSummaryAsync(WatcherSummaryChartRequest request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            try
+            return RunAsync(WatcherBase, "ActivationSummary", httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                return Svg(httpContext,
-                    WatcherSummaryChartRenderer.Render(request,
-                        stringLocalizerFactory.Create(typeof(WatcherSummaryChartResources))));
-            }
-            catch (ArgumentException)
-            {
-                return TypedResults.BadRequest();
-            }
-            catch (Exception e)
-            {
-                log.Error($"POST {WatcherBase}/ActivationSummary: 500 user={httpContext.User.Identity?.Name}", e);
+                await WatcherStreamAuthorizationService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                    stringLocalizerFactory, token);
 
-                return TypedResults.StatusCode(StatusCodes.Status500InternalServerError);
-            }
+                return Drawn(httpContext, () => WatcherSummaryChartRenderer.Render(request,
+                    stringLocalizerFactory.Create(typeof(WatcherSummaryChartResources))));
+            });
         }
 
-        private static IResult PayloadStatisticsHistogram(StatisticsHistogramChartRequest request,
-            HttpContext httpContext, ILog log, IStringLocalizerFactory stringLocalizerFactory)
+        private static Task<IResult> PayloadStatisticsHistogramAsync(StatisticsChartRequest request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, GridModelRegistry registry, CancellationToken token)
+        {
+            return PayloadStatisticsAsync("Histogram", request, httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, registry, StatisticsHistogramChartRenderer.Render, token);
+        }
+
+        private static Task<IResult> PayloadStatisticsBoxPlotAsync(StatisticsChartRequest request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, GridModelRegistry registry, CancellationToken token)
+        {
+            return PayloadStatisticsAsync("BoxPlot", request, httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, registry, StatisticsBoxPlotChartRenderer.Render, token);
+        }
+
+        private static Task<IResult> PayloadStatisticsAsync(string route, StatisticsChartRequest request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, GridModelRegistry registry,
+            Func<StatisticsChartRequest, IStringLocalizer, string> render, CancellationToken token)
+        {
+            return RunAsync(PayloadStatisticsBase, route, httpContext, log, dynamicEnvironment, async dbContext =>
+            {
+                var authorization = await GridModelAuthorizationService.CreateAsync(dbContext,
+                    httpContext.User.Identity?.Name, log, stringLocalizerFactory, token);
+
+                if (string.IsNullOrWhiteSpace(request.Area) || !registry.TryGet(request.Area, out _))
+                {
+                    return TypedResults.BadRequest();
+                }
+
+                authorization.EnsurePermitted(request.Area);
+
+                return Drawn(httpContext, () => render(request,
+                    stringLocalizerFactory.Create(typeof(StatisticsChartResources))));
+            });
+        }
+
+        private static IResult Drawn(HttpContext httpContext, Func<string> draw)
         {
             try
             {
-                return Svg(httpContext,
-                    StatisticsHistogramChartRenderer.Render(request,
-                        stringLocalizerFactory.Create(typeof(StatisticsChartResources))));
+                return ChartResponse.Svg(httpContext, draw());
             }
             catch (ArgumentException)
             {
                 return TypedResults.BadRequest();
-            }
-            catch (Exception e)
-            {
-                log.Error($"POST {PayloadStatisticsBase}/Histogram: 500 user={httpContext.User.Identity?.Name}", e);
-
-                return TypedResults.StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
 
@@ -297,6 +359,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(AnalyticsBase)
                 .RequireAuthorization()
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .WithTags("AdvancedAnalyticsChart");
 
             group.MapGet("ModelDiagram/{versionId:int}", AnalyticsModelDiagramAsync)
@@ -325,7 +388,7 @@ namespace Jube.App.Endpoints
                             httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                         .GetAsync(versionId, token);
 
-                    Harden(httpContext);
+                    ChartResponse.Harden(httpContext);
 
                     return TypedResults.Ok(narrative);
                 });
@@ -488,6 +551,7 @@ namespace Jube.App.Endpoints
                             variableId, variableName,
                             httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token))
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
                 .WithName("ExhaustiveChart" + name + "Get");
         }
 
@@ -532,7 +596,7 @@ namespace Jube.App.Endpoints
         {
             return RunStatisticsAsync("VariableClasses/" + id + "/" + variableId, httpContext, log,
                 dynamicEnvironment,
-                async dbContext => Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
                         httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                     .GetVariableClassesSvgAsync(id, variableId, counts == true, large == true, token)));
         }
@@ -543,7 +607,7 @@ namespace Jube.App.Endpoints
             CancellationToken token)
         {
             return RunStatisticsAsync("MonteCarlo/" + id + "/" + variableId, httpContext, log, dynamicEnvironment,
-                async dbContext => Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
                         httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                     .GetMonteCarloSvgAsync(id, variableId, counts == true, large == true, token)));
         }
@@ -555,7 +619,7 @@ namespace Jube.App.Endpoints
         {
             return RunStatisticsAsync("MonteCarloSummary/" + id + "/" + variableId, httpContext, log,
                 dynamicEnvironment,
-                async dbContext => Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
                         httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                     .GetMonteCarloSummarySvgAsync(id, variableId, large == true, token)));
         }
@@ -571,7 +635,7 @@ namespace Jube.App.Endpoints
                         httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
                     .GetGridAsync(id, view ?? ExhaustiveStatisticsChartService.ClassesView, counts == true, token);
 
-                Harden(httpContext);
+                ChartResponse.Harden(httpContext);
 
                 return TypedResults.Ok(items);
             });
@@ -582,8 +646,8 @@ namespace Jube.App.Endpoints
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RenderAnalyticsAsync("ModelDiagram/" + versionId, httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token,
-                (service, t) => service.GetModelDiagramSvgAsync(versionId, t));
+                stringLocalizerFactory, serviceChangeBus,
+                (service, t) => service.GetModelDiagramSvgAsync(versionId, t), token);
         }
 
         private static Task<IResult> AnalyticsCalibrationAsync(int versionId, HttpContext httpContext, ILog log,
@@ -591,8 +655,8 @@ namespace Jube.App.Endpoints
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RenderAnalyticsAsync("Calibration/" + versionId, httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token,
-                (service, t) => service.GetCalibrationSvgAsync(versionId, t));
+                stringLocalizerFactory, serviceChangeBus,
+                (service, t) => service.GetCalibrationSvgAsync(versionId, t), token);
         }
 
         private static Task<IResult> AnalyticsRocAsync(int versionId, HttpContext httpContext, ILog log,
@@ -601,14 +665,14 @@ namespace Jube.App.Endpoints
         {
             return RenderAnalyticsAsync("Roc/" + versionId, httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory,
-                serviceChangeBus, token, (service, t) => service.GetRocSvgAsync(versionId, t));
+                serviceChangeBus, (service, t) => service.GetRocSvgAsync(versionId, t), token);
         }
 
         private static Task<IResult> RenderExhaustiveAsync(string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, Func<DbContext, Task<string>> render)
         {
             return RunAsync(ExhaustiveBase, route, httpContext, log, dynamicEnvironment,
-                async dbContext => Svg(httpContext, await render(dbContext)));
+                async dbContext => ChartResponse.Svg(httpContext, await render(dbContext)));
         }
 
         private static Task<IResult> RunStatisticsAsync(string route, HttpContext httpContext, ILog log,
@@ -619,8 +683,8 @@ namespace Jube.App.Endpoints
 
         private static Task<IResult> RenderAnalyticsAsync(string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token,
-            Func<AdvancedAnalyticsChartService, CancellationToken, Task<string>> render)
+            IServiceChangeBus serviceChangeBus,
+            Func<AdvancedAnalyticsChartService, CancellationToken, Task<string>> render, CancellationToken token)
         {
             return AskJoobyAnalyticsEndpointRunner.RunAsync("GET", $"{AnalyticsBase}/{route}", httpContext, log,
                 dynamicEnvironment, async dbContext =>
@@ -630,22 +694,8 @@ namespace Jube.App.Endpoints
 
                     var svg = await render(service, token);
 
-                    return Svg(httpContext, svg);
+                    return ChartResponse.Svg(httpContext, svg);
                 });
-        }
-
-        internal static IResult Svg(HttpContext httpContext, string svg)
-        {
-            Harden(httpContext);
-
-            return TypedResults.Content(svg, SvgContentType, Encoding.UTF8);
-        }
-
-        private static void Harden(HttpContext httpContext)
-        {
-            httpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
-            httpContext.Response.Headers["Content-Security-Policy"] = "default-src 'none'";
-            httpContext.Response.Headers["Cache-Control"] = "no-store";
         }
 
         private static async Task<IResult> RunAsync(string prefix, string route, HttpContext httpContext, ILog log,
@@ -674,6 +724,15 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (ServiceException e) when (e.Code == "NotFound")
+            {
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"{method} {prefix}/{route}: 404 user={user}");
+                }
+
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {

@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Payload;
 using Jube.Dto.RespConnectionEvent;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("RespConnectionEvent");
 
             group.MapGet("", GetAsync)
@@ -45,6 +47,7 @@ namespace Jube.App.Endpoints
 
             endpoints.MapGroup("/api/RedisConnectionEvent")
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("RespConnectionEvent")
                 .MapGet("", GetAsync)
                 .Produces<PayloadResult<RespConnectionEventDto>>()

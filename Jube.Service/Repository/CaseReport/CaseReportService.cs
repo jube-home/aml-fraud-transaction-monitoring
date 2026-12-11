@@ -31,8 +31,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using LinqToDB;
-using LinqToDB.Async;
 using Jube.Data.Query.AppendCaseReportVersionQuery;
 using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
 using UserNotificationPoco = Jube.Data.Poco.UserNotification;
@@ -54,6 +52,7 @@ namespace Jube.Service.Repository.CaseReport
         private static readonly int[] viewPermissions = [FilePermission, ApprovePermission, ViewPermission];
         private static readonly int[] filePermissions = [FilePermission];
         private static readonly int[] approvePermissions = [ApprovePermission];
+        private static readonly int[] downloadPermissions = [FilePermission, ApprovePermission];
 
         private readonly DbContext dbContext;
         private readonly string userName;
@@ -79,6 +78,12 @@ namespace Jube.Service.Repository.CaseReport
         }
 
         public static IReadOnlyList<int> RequiredPermissions => viewPermissions;
+
+        public static IReadOnlyList<int> FilePermissions => filePermissions;
+
+        public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
+
+        public static IReadOnlyList<int> DownloadPermissions => downloadPermissions;
 
         public static Task<CaseReportService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -260,7 +265,7 @@ namespace Jube.Service.Repository.CaseReport
                     token).ConfigureAwait(false);
 
                 var visible = (await new CaseRepository(dbContext, userName)
-                    .GetVisibleIdsActiveOnlyAsync(reports.Select(r => r.CaseId).Distinct().ToList(), token)
+                    .GetVisibleIdsActiveOnlyAsync([.. reports.Select(r => r.CaseId).Distinct()], token)
                     .ConfigureAwait(false)).ToHashSet();
 
                 var list = new List<CaseReportDto>();
@@ -409,6 +414,7 @@ namespace Jube.Service.Repository.CaseReport
                 }, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
+                op.Subject(model.CaseId);
                 op.Created();
 
                 return await ToDtoAsync(report, token).ConfigureAwait(false);
@@ -496,6 +502,7 @@ namespace Jube.Service.Repository.CaseReport
                 }
 
                 op.Entity(report.CaseId);
+                op.Subject(report.CaseId);
                 op.Updated();
 
                 return await ToDtoAsync(await RequireAsync(model.Guid, token).ConfigureAwait(false), token)
@@ -604,6 +611,7 @@ namespace Jube.Service.Repository.CaseReport
                 }
 
                 op.Entity(report.CaseId);
+                op.Subject(report.CaseId);
                 op.Updated();
 
                 return await ToDtoAsync(await RequireAsync(guid, token).ConfigureAwait(false), token)
@@ -828,15 +836,18 @@ namespace Jube.Service.Repository.CaseReport
 
                 var kind = (CaseReportFeedbackKind)model.KindId;
 
-                if (kind == CaseReportFeedbackKind.Acknowledged)
+                switch (kind)
                 {
-                    await MoveOrConflictAsync(report, (CaseReportState)report.StateId, CaseReportState.Acknowledged,
-                        token).ConfigureAwait(false);
-                }
-                else if (kind == CaseReportFeedbackKind.Rejected)
-                {
-                    await MoveOrConflictAsync(report, (CaseReportState)report.StateId, CaseReportState.Rejected, token)
-                        .ConfigureAwait(false);
+                    case CaseReportFeedbackKind.Acknowledged:
+                        await MoveOrConflictAsync(report, (CaseReportState)report.StateId,
+                            CaseReportState.Acknowledged, token).ConfigureAwait(false);
+
+                        break;
+                    case CaseReportFeedbackKind.Rejected:
+                        await MoveOrConflictAsync(report, (CaseReportState)report.StateId, CaseReportState.Rejected,
+                            token).ConfigureAwait(false);
+
+                        break;
                 }
 
                 await NotifyUserAsync(report.CreatedUser, report, NotificationKind.CaseReportFeedback,
@@ -873,7 +884,7 @@ namespace Jube.Service.Repository.CaseReport
 
             try
             {
-                EnsurePermitted("CaseReport.Download", [FilePermission, ApprovePermission]);
+                EnsurePermitted("CaseReport.Download", downloadPermissions);
 
                 var report = await RequireAsync(guid, token).ConfigureAwait(false);
 
@@ -951,6 +962,7 @@ namespace Jube.Service.Repository.CaseReport
                 await action(report).ConfigureAwait(false);
 
                 op.Entity(report.CaseId);
+                op.Subject(report.CaseId);
                 op.Updated();
 
                 return await ToDtoAsync(await RequireAsync(guid, token).ConfigureAwait(false), token)
@@ -1036,13 +1048,11 @@ namespace Jube.Service.Repository.CaseReport
         private async Task NotifyAsync(int permission, Data.Poco.CaseReport report, NotificationKind kind,
             string dedupe, int? detailId, CancellationToken token)
         {
-            foreach (var user in await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
-                         .ExecuteAsync(tenantRegistryId, permission, token).ConfigureAwait(false))
+            foreach (var user in (await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
+                             .ExecuteAsync(tenantRegistryId, permission, token).ConfigureAwait(false))
+                         .Where(name => !string.Equals(name, userName, StringComparison.OrdinalIgnoreCase)))
             {
-                if (!string.Equals(user, userName, StringComparison.OrdinalIgnoreCase))
-                {
-                    await NotifyUserAsync(user, report, kind, dedupe, detailId, token).ConfigureAwait(false);
-                }
+                await NotifyUserAsync(user, report, kind, dedupe, detailId, token).ConfigureAwait(false);
             }
         }
 
@@ -1113,7 +1123,7 @@ namespace Jube.Service.Repository.CaseReport
             var schemas = JsonSerializer.Deserialize<Dictionary<string, string>>(row.SchemaDocumentsJson) ?? [];
 
             var lists = (JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
-                row.CodeListsJson) ?? []).ToDictionary(k => k.Key, v => (IReadOnlyDictionary<string, string>)v.Value);
+                row.CodeListsJson) ?? []).ToDictionary(k => k.Key, IReadOnlyDictionary<string, string> (v) => v.Value);
 
             return new ReportProfile(row.Name, row.TemplateXml, schemas, lists, row.Description);
         }

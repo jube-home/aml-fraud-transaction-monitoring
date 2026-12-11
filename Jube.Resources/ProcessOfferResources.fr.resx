@@ -66,4 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>Ce flux de travail de dossier n'existe pas.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Le processus {0} est d'un type qui ne peut pas être utilisé ici.</value>
+  </data>
 </root>

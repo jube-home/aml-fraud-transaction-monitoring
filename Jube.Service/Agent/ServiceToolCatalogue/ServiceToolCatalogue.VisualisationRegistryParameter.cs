@@ -54,8 +54,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "VisualisationRegistryParameterGetByVisualisationRegistryIdActiveOnly", OperationKind.Read,
                     true, false,
-                    "Lists the active Parameters belonging to a given Visualisation Registry that the caller " +
-                    "holds a role grant on, scoped to the caller's tenant.",
+                    "Lists the active Parameters belonging to a given Visualisation Registry when the caller " +
+                    "holds a role granted on that Visualisation Registry, scoped to the caller's tenant.",
                     VisualisationRegistryParameterService.ActiveOnlyPermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryParameterCreate", OperationKind.Write, false, false,
@@ -68,7 +68,9 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     VisualisationRegistryParameterService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryParameterUpdate", OperationKind.Write, true, false,
-                    "Updates a Parameter in the caller's tenant by id.",
+                    "Updates a Parameter in the caller's tenant by id. A change of name rewrites the @name token " +
+                    "in the SQL of every tile of the same visualisation in the same transaction, and is refused " +
+                    "when a locked tile uses it.",
                     VisualisationRegistryParameterService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryParameterDelete", OperationKind.Delete, true, true,

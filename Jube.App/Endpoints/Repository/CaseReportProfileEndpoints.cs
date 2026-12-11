@@ -18,6 +18,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseReport;
 using Jube.Service.Reactivity.Interfaces;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Repository
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("CaseReportProfile");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(CaseReportProfileService.RequiredPermissions)
                 .Produces<List<CaseReportProfileSummaryDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -47,6 +49,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportProfileList");
             group.MapGet("{name}", GetAsync)
+                .RequirePermission(CaseReportProfileService.ImportPermissions)
                 .Produces<CaseReportProfileDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -54,6 +57,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportProfileGet");
             group.MapPost("Import", ImportAsync)
+                .RequirePermission(CaseReportProfileService.ImportPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportProfileResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)

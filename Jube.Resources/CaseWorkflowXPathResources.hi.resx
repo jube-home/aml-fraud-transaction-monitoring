@@ -105,4 +105,31 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>पूर्वावलोकन की पंक्तियों की संख्या 1 और {0} के बीच होनी चाहिए।</value>
+  </data>
+  <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>संयोजन का प्रकार पहचाना नहीं गया।</value>
+  </data>
+  <data name="CompositionRequired" xml:space="preserve">
+    <value>संयुक्त निष्कर्षण को संयोजन चाहिए।</value>
+  </data>
+  <data name="CompositionInvalid" xml:space="preserve">
+    <value>संयोजन अपेक्षित आकार का मान्य JSON नहीं है।</value>
+  </data>
+  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>इस प्रकार के संयोजन के लिए इनपुट की संख्या मान्य नहीं है: गणना एक लेती है, मामले कोई नहीं, बाकी 1 से 8।</value>
+  </data>
+  <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>चरण {0} यहाँ मान्य नहीं है, मान के प्रकार के अनुकूल नहीं है या उसका कोई उपयोगी संकार्य नहीं है (0 का अर्थ चरणों की संख्या)।</value>
+  </data>
+  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>मामले {0} की कोई उपयोगी शर्त नहीं है (0 का अर्थ मामलों की संख्या)।</value>
+  </data>
+  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>मद {0} ऐसे फ़ील्ड का नाम लेती है जो वर्कफ़्लो के मॉडल का फ़ील्ड नहीं है।</value>
+  </data>
+  <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>लेबल, अन्यथा मान या विभाजक खाली, बहुत लंबा, नियंत्रण वर्णों वाला या इस प्रकार के लिए अमान्य है (मद {0})।</value>
+  </data>
 </root>

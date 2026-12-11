@@ -13,19 +13,30 @@
 
 namespace Jube.HttpAdaptationProtocol.Calibration
 {
+    using MessagePack;
     using System;
     using System.Collections.Generic;
 
+    [MessagePackObject]
     public sealed record CalibrationDescriptor
     {
+        [Key(0)]
         public string Space { get; init; }
+        [Key(1)]
         public bool? Calibrated { get; init; }
+        [Key(2)]
         public string Method { get; init; }
+        [Key(3)]
         public DateTime? ValidatedDate { get; init; }
+        [Key(4)]
         public int? Sample { get; init; }
+        [Key(5)]
         public double? Brier { get; init; }
+        [Key(6)]
         public double? Intercept { get; init; }
+        [Key(7)]
         public double? Slope { get; init; }
+        [Key(8)]
         public List<CalibrationBand> Band { get; init; }
     }
 }

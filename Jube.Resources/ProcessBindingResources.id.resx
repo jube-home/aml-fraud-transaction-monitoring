@@ -58,19 +58,19 @@
     <value>RequiredApprovers harus dari 1 hingga 10.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>Persetujuan tidak kedaluwarsa: ExpireAfterHours harus kosong.</value>
+    <value>Persetujuan tidak kedaluwarsa: kosongkan nilai kedaluwarsa.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>Hanya persetujuan perubahan model yang dapat menolak tombol Approve dan Reject biasa.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours harus dari 1 hingga 8760 (satu tahun), atau kosong.</value>
+    <value>Kedaluwarsa harus dari 1 jam hingga 365 hari, atau kosong.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>Hanya proses yang memutuskan yang memerlukan pemberi persetujuan: RequiredApprovers harus 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>Hanya proses yang memutuskan yang dapat kedaluwarsa: ExpireAfterHours harus kosong.</value>
+    <value>Hanya proses yang memutuskan yang dapat kedaluwarsa: kosongkan nilai kedaluwarsa.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy harus 0 (tidak ada) atau 1 (kasus tidak boleh ditutup selama proses berjalan); pengikatan status juga boleh memakai 2 (kasus tidak boleh meninggalkan status).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 adalah satu-satunya mode untuk proses yang dimulai saat entitas digunakan.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Pilih salah satu satuan yang tersedia.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Masukkan bilangan bulat dari {0} sampai {1}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Proses {0} bertipe yang tidak dapat digunakan di sini.</value>
   </data>
 </root>

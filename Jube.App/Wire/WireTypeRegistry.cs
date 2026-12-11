@@ -20,6 +20,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
 using MessagePack;
@@ -55,18 +56,21 @@ namespace Jube.App.Wire
             { typeof(byte[]), "bytes" }
         };
 
-        private static readonly Type[] wireTypes = typeof(WireSchemaDto).Assembly.GetTypes()
-            .Where(t => !t.IsGenericTypeDefinition && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
-            .ToArray();
+        private static readonly Type[] wireTypes =
+        [
+            ..typeof(WireSchemaDto).Assembly.GetTypes()
+                .Where(t => !t.IsGenericTypeDefinition && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
+        ];
 
         private static readonly HashSet<string> dtoTypeNames = wireTypes
             .Select(t => t.FullName ?? t.Name)
             .ToHashSet(StringComparer.Ordinal);
 
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly ConcurrentDictionary<Type, string> shapes = new();
         private readonly ConcurrentDictionary<string, WireTypeDto> types = new();
         private readonly ConcurrentDictionary<string, bool> rowCarriers = new();
+        private readonly ConcurrentDictionary<string, Dictionary<string, object>> defaults = new();
 
         private HashSet<string> generatedNames = [];
         private ICollection<EndpointDataSource> dataSources = [];
@@ -146,15 +150,9 @@ namespace Jube.App.Wire
 
                 var roots = new List<string>();
 
-                foreach (var type in wireTypes)
-                {
-                    roots.Add(Register(type));
-                }
+                roots.AddRange(wireTypes.Select(Register));
 
-                foreach (var type in WireEndpointCatalogue.PayloadTypes)
-                {
-                    roots.Add(Register(type));
-                }
+                roots.AddRange(WireEndpointCatalogue.PayloadTypes.Select(Register));
 
                 foreach (var endpoint in dataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>())
                 {
@@ -209,9 +207,10 @@ namespace Jube.App.Wire
                 };
 
                 generatedNames = ClosureOf(roots);
+                built.Defaults = DefaultsOf(ClosureOf(orderedRoutes.Select(route => route.Shape)));
                 built.TypesHash = TypesHashOf(built.Types.Where(type => generatedNames.Contains(type.Key)));
                 built.Hash = Convert.ToHexString(SHA256.HashData(
-                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { built.ModeId, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types, built.Routes }))))[..16];
+                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { built.ModeId, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types, built.Routes, built.Defaults }))))[..16];
 
                 schema = built;
                 schemaTypeCount = types.Count;
@@ -265,6 +264,13 @@ namespace Jube.App.Wire
         {
             var names = new HashSet<string>(StringComparer.Ordinal);
 
+            foreach (var root in roots)
+            {
+                Visit(root);
+            }
+
+            return names;
+
             void Visit(string shape)
             {
                 if (shape == null)
@@ -284,13 +290,18 @@ namespace Jube.App.Wire
                     Visit(field.Type);
                 }
             }
+        }
 
-            foreach (var root in roots)
-            {
-                Visit(root);
-            }
-
-            return names;
+        private Dictionary<string, Dictionary<string, object>> DefaultsOf(HashSet<string> names)
+        {
+            return defaults
+                .Where(entry => names.Contains(entry.Key))
+                .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                .ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Value
+                        .OrderBy(member => member.Key, StringComparer.Ordinal)
+                        .ToDictionary(member => member.Key, member => member.Value));
         }
 
         private string Register(Type type)
@@ -359,12 +370,10 @@ namespace Jube.App.Wire
         {
             var name = type.FullName ?? type.Name;
 
-            if (types.ContainsKey(name) || visiting.Contains(type))
+            if (types.ContainsKey(name) || !visiting.Add(type))
             {
                 return name;
             }
-
-            visiting.Add(type);
 
             var fields = new List<WireFieldDto>();
 
@@ -395,7 +404,14 @@ namespace Jube.App.Wire
                 });
             }
 
-            types[name] = new WireTypeDto { Fields = fields.OrderBy(field => field.Index).ToList() };
+            types[name] = new WireTypeDto { Fields = [..fields.OrderBy(field => field.Index)] };
+
+            var carried = WireDefaults.Of(type, fields);
+
+            if (carried.Count > 0)
+            {
+                defaults[name] = carried;
+            }
 
             return name;
         }

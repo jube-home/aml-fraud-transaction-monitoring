@@ -13,10 +13,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
 using FluentAssertions;
 using FluentValidation;
 using Jube.Dto.Forms;
@@ -33,7 +31,7 @@ namespace Jube.Test.Service.Query.FormModel
         private static readonly string[] vocabulary =
         [
             "default", "switch", "number", "date", "guid", "textarea", "select", "radio", "slider", "percent",
-            "colour", "code", "anomalyReduction"
+            "colour", "code", "sql", "anomalyReduction", "extractionSource", "companion"
         ];
 
         private static readonly FormModelRegistry registry =
@@ -52,8 +50,8 @@ namespace Jube.Test.Service.Query.FormModel
         {
             fixture.TryGet("OptionFixture", out var model).Should().BeTrue();
 
-            return new FormModelFixtureField(model!.Fields.Single(field => field.Name == name).Options
-                .Select(option => (option.Value, option.Label)).ToList());
+            return new FormModelFixtureField(
+                [.. model!.Fields.Single(field => field.Name == name).Options.Select(option => (option.Value, option.Label))]);
         }
 
         [Fact]

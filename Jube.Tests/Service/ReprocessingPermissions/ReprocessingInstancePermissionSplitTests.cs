@@ -182,10 +182,10 @@ public sealed class ReprocessingInstancePermissionSplitTests(DatabaseFixture fx)
 
     [Theory]
     [MemberData(nameof(NonTriggerHolders))]
-    public async Task AHolderWithoutTheTriggerPermissionCannotStartValidateOrUpdateARunAndNothingIsWrittenAsync(
+    public async Task AHolderWithoutTheTriggerPermissionCannotStartOrValidateARunAndNothingIsWrittenAsync(
         int spec)
     {
-        var (ruleId, seeded) = await SeedRunAsync();
+        var (ruleId, _) = await SeedRunAsync();
         var holder = await users.CreateAsync("NoTrigger" + spec, spec);
         await using var dbContext = fx.GetDbContext();
         var service = await BuildServiceAsync(dbContext, holder);
@@ -194,11 +194,6 @@ public sealed class ReprocessingInstancePermissionSplitTests(DatabaseFixture fx)
         await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(ruleId)));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertByExistingUpdateUncompletedAsync(NewDto(ruleId)));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ValidateAsync(NewDto(ruleId)));
-
-        var update = NewDto(ruleId);
-        update.Id = seeded.Id;
-        update.Version = seeded.Version;
-        await Assert.ThrowsAsync<ForbiddenException>(() => service.UpdateAsync(update));
 
         (await LiveInstanceCountAsync(ruleId)).Should().Be(before);
     }

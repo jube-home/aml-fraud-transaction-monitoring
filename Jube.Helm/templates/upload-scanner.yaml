@@ -1,0 +1,128 @@
+{{- if .Values.uploadScan.scanner.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "jube.fullname" . }}-upload-scanner
+  labels:
+    {{- include "jube.labels" . | nindent 4 }}
+    app.kubernetes.io/component: upload-scanner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jube
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: upload-scanner
+  template:
+    metadata:
+      labels:
+        {{- include "jube.labels" . | nindent 8 }}
+        app.kubernetes.io/component: upload-scanner
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: upload-scanner
+          image: {{ .Values.uploadScan.scanner.image }}
+          env:
+            - name: CLAMD_CONF_StreamMaxLength
+              value: "130M"
+            - name: CLAMD_CONF_MaxFileSize
+              value: "130M"
+            - name: CLAMD_CONF_MaxScanSize
+              value: "400M"
+            - name: CLAMD_CONF_AlertExceedsMax
+              value: "yes"
+            - name: CLAMD_CONF_ConcurrentDatabaseReload
+              value: "no"
+            - name: CLAMAV_NO_FRESHCLAMD
+              value: {{ ternary "false" "true" .Values.uploadScan.scanner.freshclam | quote }}
+          ports:
+            - name: scan
+              containerPort: 3310
+          securityContext:
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            tcpSocket:
+              port: scan
+            periodSeconds: 10
+          startupProbe:
+            tcpSocket:
+              port: scan
+            periodSeconds: 10
+            failureThreshold: 90
+          {{- with .Values.uploadScan.scanner.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if .Values.uploadScan.scanner.existingClaim }}
+          volumeMounts:
+            - name: signatures
+              mountPath: /var/lib/clamav
+          {{- end }}
+      {{- if .Values.uploadScan.scanner.existingClaim }}
+      volumes:
+        - name: signatures
+          persistentVolumeClaim:
+            claimName: {{ .Values.uploadScan.scanner.existingClaim }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "jube.fullname" . }}-upload-scanner
+  labels:
+    {{- include "jube.labels" . | nindent 4 }}
+    app.kubernetes.io/component: upload-scanner
+spec:
+  selector:
+    app.kubernetes.io/name: jube
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: upload-scanner
+  ports:
+    - name: scan
+      port: 3310
+      targetPort: scan
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "jube.fullname" . }}-upload-scanner
+  labels:
+    {{- include "jube.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: jube
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: upload-scanner
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: jube
+              app.kubernetes.io/instance: {{ .Release.Name }}
+      ports:
+        - protocol: TCP
+          port: 3310
+  {{- if .Values.uploadScan.scanner.freshclam }}
+  egress:
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+  {{- else }}
+  egress: [ ]
+  {{- end }}
+{{- end }}

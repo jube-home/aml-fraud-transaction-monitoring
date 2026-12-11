@@ -23,9 +23,12 @@ using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Repository.CaseFile;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Repository.CaseFile.Interfaces;
 using Jube.Service.Repository.CaseFile.Models;
 using Jube.Service.Security;
+using Jube.UploadScan;
+using Jube.UploadScan.Exceptions;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using log4net;
 using Microsoft.Extensions.Localization;
 using RulePoco = Jube.Data.Poco.CaseFile;
@@ -45,7 +48,7 @@ namespace Jube.Service.Repository.CaseFile
         private readonly CaseResearchRepository caseResearchRepository;
         private readonly CaseRepository caseRepository;
         private readonly ILog log;
-        private readonly ICaseFileScanner scanner;
+        private readonly IUploadScanGate uploadScanGate;
         private readonly CaseFileTypePolicy typePolicy;
         private readonly PermissionValidation permissionValidation;
         private readonly RuleRepository repository;
@@ -56,10 +59,10 @@ namespace Jube.Service.Repository.CaseFile
 
         private CaseFileService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings, CaseFileTypePolicy typePolicy, ICaseFileScanner scanner)
+            IStringLocalizer strings, CaseFileTypePolicy typePolicy, IUploadScanGate uploadScanGate)
         {
             this.typePolicy = typePolicy;
-            this.scanner = scanner;
+            this.uploadScanGate = uploadScanGate;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -85,16 +88,16 @@ namespace Jube.Service.Repository.CaseFile
 
         public static Task<CaseFileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment, ICaseFileScanner? scanner,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment, IUploadScanGate? uploadScanGate,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, scanner, token);
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, uploadScanGate, token);
         }
 
         internal static async Task<CaseFileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null, ICaseFileScanner? scanner = null,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null, IUploadScanGate? uploadScanGate = null,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(CaseFileResources));
@@ -127,14 +130,14 @@ namespace Jube.Service.Repository.CaseFile
 
             return new CaseFileService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
                 log, auditLog, serviceChangeBus, strings, CaseFileTypePolicy.FromEnvironment(dynamicEnvironment),
-                scanner ?? new NoOpCaseFileScanner());
+                uploadScanGate ?? UploadScanGateProvider.Current);
         }
 
         [Description("Uploads and attaches a file to a case note of a Case, identified by its CaseKey/CaseKeyValue " +
                      "transaction identity. The note must be one the caller wrote on that Case; when no note is " +
                      "given, a note titled \"Uploaded Document\" is created to carry the file. Only the first " +
                      "non-empty file in the given set is stored; empty files are skipped. Not idempotent -- " +
-                     "calling twice with the same file stores it twice.")]
+                     "calling twice with the same file stores it twice. A file may be refused by the malware scan.")]
         [ServiceOperation("CaseFileUpload", OperationKind.Write, Idempotent = false)]
         public async Task<CaseFileDto?> UploadAsync(
             [Description("The files to attach; only the first non-empty one is stored.")]
@@ -264,18 +267,16 @@ namespace Jube.Service.Repository.CaseFile
                 {
                     await using var content = file.Content;
 
-                    if (file.Length <= 0)
+                    switch (file.Length)
                     {
-                        continue;
-                    }
-
-                    if (file.Length > MaxFileBytes)
-                    {
-                        throw new DtoValidationException(new ValidationResult(
-                        [
-                            new ValidationFailure("file", strings[CaseFileResources.FileTooLarge])
-                                { ErrorCode = "FileMaximumSize" }
-                        ]));
+                        case <= 0:
+                            continue;
+                        case > MaxFileBytes:
+                            throw new DtoValidationException(new ValidationResult(
+                            [
+                                new ValidationFailure("file", strings[CaseFileResources.FileTooLarge])
+                                    { ErrorCode = "FileMaximumSize" }
+                            ]));
                     }
 
                     var safeName = SafeFileName(file.Name);
@@ -294,7 +295,7 @@ namespace Jube.Service.Repository.CaseFile
                         throw Refused("FileContentNotAllowed", strings[CaseFileResources.FileContentNotAllowed]);
                     }
 
-                    await ScanAsync(safeName, file.ContentType, bytes, token).ConfigureAwait(false);
+                    await ScanAsync(safeName, bytes, token).ConfigureAwait(false);
 
                     if (targetResearch is null)
                     {
@@ -326,6 +327,7 @@ namespace Jube.Service.Repository.CaseFile
                     }, token).ConfigureAwait(false);
 
                     op.Entity(saved.Id);
+                    op.Subject(caseId);
                     op.Created();
 
                     if (log.IsInfoEnabled)
@@ -404,6 +406,7 @@ namespace Jube.Service.Repository.CaseFile
                 await repository.DeleteAsync(id, token).ConfigureAwait(false);
 
                 op.Entity(id);
+                op.Subject(existingCase.Id);
                 op.Deleted();
 
                 if (log.IsInfoEnabled)
@@ -424,6 +427,17 @@ namespace Jube.Service.Repository.CaseFile
             catch (CaseLockedException)
             {
                 op.Outcome("locked");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"CaseFile.Remove: not found or not visible id={id} user={userName}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)
@@ -559,16 +573,22 @@ namespace Jube.Service.Repository.CaseFile
                 [new ValidationFailure("file", message) { ErrorCode = code }]));
         }
 
-        private async Task ScanAsync(string safeName, string? declaredContentType, byte[] bytes,
-            CancellationToken token)
+        private async Task ScanAsync(string safeName, byte[] bytes, CancellationToken token)
         {
-            CaseFileScanResult result;
-
             try
             {
-                result = await scanner.ScanAsync(new CaseFileScanRequest(safeName,
-                    SafeContentType(declaredContentType), CaseFileContentSniffer.Sniff(bytes), bytes,
-                    tenantRegistryId, userName), token).ConfigureAwait(false);
+                await uploadScanGate.EnsureCleanAsync(
+                    new UploadScanSubject(UploadScanSource.CaseFile, tenantRegistryId, userName, safeName), bytes,
+                    token).ConfigureAwait(false);
+            }
+            catch (UploadScanRefusedException ex)
+                when (ex.Outcome is UploadScanOutcome.Infected or UploadScanOutcome.Blocked)
+            {
+                throw Refused("FileRejectedByScanner", strings[CaseFileResources.FileRejectedByScanner]);
+            }
+            catch (UploadScanRefusedException)
+            {
+                throw Refused("FileScanUnavailable", strings[CaseFileResources.FileScanUnavailable]);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -576,28 +596,11 @@ namespace Jube.Service.Repository.CaseFile
 
                 throw Refused("FileScanUnavailable", strings[CaseFileResources.FileScanUnavailable]);
             }
-
-            if (!result.Clean)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"CaseFile.Upload: the malware scanner rejected a file user={userName} " +
-                             $"reason={result.Reason}");
-                }
-
-                throw Refused("FileRejectedByScanner", strings[CaseFileResources.FileRejectedByScanner]);
-            }
         }
 
         private static string SafeFileName(string? name)
         {
-            var candidate = (name ?? string.Empty).Replace('\\', '/');
-            candidate = candidate[(candidate.LastIndexOf('/') + 1)..];
-
-            var cleaned = new string(candidate
-                .Where(c => !char.IsControl(c) && !IsInvisibleOrBidiControl(c) && c != '"' && c != '<' && c != '>' &&
-                            c != '|' && c != ':' && c != '*' && c != '?')
-                .ToArray()).Trim().TrimStart('.').TrimEnd('.', ' ');
+            var cleaned = CaseFileName.Clean(name);
 
             if (cleaned.Length > MaxFileNameLength)
             {
@@ -605,12 +608,6 @@ namespace Jube.Service.Repository.CaseFile
             }
 
             return cleaned.Length == 0 ? "file" : cleaned;
-        }
-
-        private static bool IsInvisibleOrBidiControl(char c)
-        {
-            return c is '\u061C' or '\u200B' or '\u200E' or '\u200F' or '\u2028' or '\u2029' or '\u2060' or '\uFEFF'
-                   || c is >= '\u202A' and <= '\u202E' or >= '\u2066' and <= '\u2069';
         }
 
         private static string SafeContentType(string? contentType)
@@ -695,20 +692,20 @@ namespace Jube.Service.Repository.CaseFile
                 throw new NotVisibleException(strings[CaseFileResources.NotVisible]);
             }
 
-            if (existingFile.CaseNoteId.HasValue
-                && !await caseNoteRepository.IsActionGrantedToUserAsync(existingFile.CaseNoteId.Value, token)
+            if (!existingFile.CaseNoteId.HasValue
+                || await caseNoteRepository.IsActionGrantedToUserAsync(existingFile.CaseNoteId.Value, token)
                     .ConfigureAwait(false))
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"{op}: id={id} belongs to a note whose action the caller's roles do not hold " +
-                             $"user={userName}");
-                }
-
-                throw new NotVisibleException(strings[CaseFileResources.NotVisible]);
+                return (existingFile, existingCase);
             }
 
-            return (existingFile, existingCase);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: id={id} belongs to a note whose action the caller's roles do not hold " +
+                         $"user={userName}");
+            }
+
+            throw new NotVisibleException(strings[CaseFileResources.NotVisible]);
         }
 
         private void EnsurePermitted(string op)

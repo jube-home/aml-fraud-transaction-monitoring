@@ -16,7 +16,6 @@ import type { FormField, FormGroup, FormModel } from './types'
 export interface GroupNode {
   path: string
   label: string
-  collapsed: boolean
   fields: FormField[]
   children: GroupNode[]
 }
@@ -34,7 +33,6 @@ export function groupTree(model: FormModel): GroupNode[] {
     const node: GroupNode = {
       path,
       label: declared?.label ?? parts[parts.length - 1]!,
-      collapsed: declared?.collapsed ?? false,
       fields: [],
       children: [],
     }
@@ -55,11 +53,13 @@ export function groupTree(model: FormModel): GroupNode[] {
 
   for (const group of model.groups) nodeFor(group.path, group)
 
-  const ungrouped: GroupNode = { path: '', label: '', collapsed: false, fields: [], children: [] }
+  const ungrouped: GroupNode = { path: '', label: '', fields: [], children: [] }
 
   const claimed = claimedNames(model)
 
   for (const field of model.fields) {
+    if (field.widget === 'companion') continue
+
     const editor = editorOf(model, field.name)
 
     if (claimed.has(field.name) && editor && firstClaimed(editor, model) !== field.name) continue

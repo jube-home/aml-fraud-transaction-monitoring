@@ -26,7 +26,7 @@ namespace Jube.Dto.EntityAnalysisModelListValue
     [FormEndpoint("EntityAnalysisModelListValue")]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelListId))]
     [FormGroup("Value", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelListValueDto : IUpdated, ITreeChild
     {

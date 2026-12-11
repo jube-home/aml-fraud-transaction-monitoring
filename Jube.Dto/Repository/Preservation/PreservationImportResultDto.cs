@@ -29,5 +29,10 @@ namespace Jube.Dto.Repository.Preservation
         [Description("The process definitions skipped because they failed validation, with the finding codes.")]
         [Key(0)]
         public List<PreservationSkippedProcessDefinitionDto> SkippedProcessDefinitions { get; set; } = [];
+
+        [Description("Warnings about what the import restored, for example Exhaustive instances that were queued " +
+                     "or still training when the package was made.")]
+        [Key(1)]
+        public List<PreservationImportWarningDto> Warnings { get; set; } = [];
     }
 }

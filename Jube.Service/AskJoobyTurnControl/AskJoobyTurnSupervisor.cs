@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System.Globalization;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Control.Interfaces;
@@ -54,15 +55,21 @@ namespace Jube.Service.AskJoobyTurnControl
             this.clock = clock;
         }
 
+        private static int StaleSeconds()
+        {
+            return (int)PlatformHoldStale.Window(DateTime.UtcNow, TimeSpan.FromSeconds(TurnLiveness.StaleSeconds))
+                .TotalSeconds;
+        }
+
         public static async Task<AskJoobyTurnSupervisor?> TryBeginAsync(string connectionString,
             ILiveTurnRegistry registry, ILog log, int conversationId, int tenantRegistryId, string userName,
-            int pollSeconds, TimeProvider? clock = null, CancellationToken token = default,
-            IBackgroundJobRegistry? backgroundJobs = null)
+            int pollSeconds, TimeProvider? clock = null,
+            IBackgroundJobRegistry? backgroundJobs = null, CancellationToken token = default)
         {
             await using var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
 
             var claim = await new AskJoobyConversationRepository(db, tenantRegistryId, userName)
-                .TryClaimTurnAsync(conversationId, TurnLiveness.StaleSeconds, token).ConfigureAwait(false);
+                .TryClaimTurnAsync(conversationId, StaleSeconds(), token).ConfigureAwait(false);
 
             if (claim is null)
             {
@@ -87,7 +94,7 @@ namespace Jube.Service.AskJoobyTurnControl
             await using var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
 
             return await new AskJoobyConversationRepository(db, tenantRegistryId)
-                .IsTurnClaimedAsync(conversationId, TurnLiveness.StaleSeconds, token).ConfigureAwait(false);
+                .IsTurnClaimedAsync(conversationId, StaleSeconds(), token).ConfigureAwait(false);
         }
 
         public void Attach(ILiveTurn turn)
@@ -115,6 +122,13 @@ namespace Jube.Service.AskJoobyTurnControl
                         log.Warn($"AskJoobyTurnSupervisor: loop ended with an error id={conversationId}", ex);
                     }
                 }
+            }
+
+            if (PlatformHoldShutdown.SkipsStoreWork("AskJoobyTurnSupervisor", message => log.Info(message)))
+            {
+                stop.Dispose();
+
+                return;
             }
 
             try
@@ -178,6 +192,15 @@ namespace Jube.Service.AskJoobyTurnControl
 
             while (!token.IsCancellationRequested)
             {
+                try
+                {
+                    await PlatformHoldGate.WaitAsync("AskJoobyTurnSupervisor", token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+
                 using var run = owner.job.Start();
 
                 try

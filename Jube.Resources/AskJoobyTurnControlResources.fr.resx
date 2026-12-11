@@ -55,6 +55,6 @@
     <value>Cette conversation n'existe pas.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Ce tour n'existe pas.</value>
+    <value>Cette exécution n'existe pas.</value>
   </data>
 </root>

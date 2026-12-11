@@ -85,7 +85,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelInlineScript>> GetByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelInlineScript
                 .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
@@ -130,41 +130,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelInlineScript> UpdateAsync(EntityAnalysisModelInlineScript model,
+        public Task<EntityAnalysisModelInlineScript> UpdateAsync(EntityAnalysisModelInlineScript model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelInlineScript
-                .FirstOrDefaultAsync(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                                           !tenantRegistryId.HasValue)
-                                          && w.Id == model.Id
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelInlineScriptVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelInlineScriptId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -183,6 +152,44 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        private async Task<EntityAnalysisModelInlineScript> UpdateVersionedAsync(EntityAnalysisModelInlineScript model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelInlineScript
+                .FirstOrDefaultAsync(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                                           !tenantRegistryId.HasValue)
+                                          && w.Id == model.Id
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelInlineScript>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelInlineScriptVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelInlineScriptId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
@@ -233,7 +240,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelInlineScript>>
             GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-                int entityAnalysisModelId, int approvalsRequired = 1,
+                int entityAnalysisModelId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelInlineScript
@@ -249,7 +256,7 @@ namespace Jube.Data.Repository
                         EntityApprovalKind.EntityAnalysisModelInlineScript,
                         nameof(EntityAnalysisModelInlineScriptVersion.EntityAnalysisModelInlineScriptId),
                         tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
         }
 
         public Task<List<int?>> ListEntityAnalysisModelIdOrderByIdActiveOnlyAsync(CancellationToken token = default)

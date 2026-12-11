@@ -92,17 +92,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
 
             var rangeCacheDocumentsList = matches.Skip(skip).Take(fetch).ToList();
 
-            switch (abstractionRule.AbstractionRuleAggregationFunctionType)
+            return abstractionRule.AbstractionRuleAggregationFunctionType switch
             {
-                case 1:
-                    return AggregateCount(payload, rangeCacheDocumentsList, abstractionRule, log);
-                case 2:
-                    return AggregateDistinctCount(payload, rangeCacheDocumentsList, abstractionRule, log);
-                case 12:
-                    return AggregateSameCount(payload, rangeCacheDocumentsList, abstractionRule, log);
-                default:
-                    return AggregateFunction(payload, matches, rangeCacheDocumentsList, abstractionRule, log);
-            }
+                1 => AggregateCount(payload, rangeCacheDocumentsList, abstractionRule, log),
+                2 => AggregateDistinctCount(payload, rangeCacheDocumentsList, abstractionRule, log),
+                12 => AggregateSameCount(payload, rangeCacheDocumentsList, abstractionRule, log),
+                _ => AggregateFunction(payload, matches, rangeCacheDocumentsList, abstractionRule, log)
+            };
         }
 
         internal static (int Skip, int Fetch) ResolveSkipAndFetch(EntityAnalysisModelAbstractionRule abstractionRule,
@@ -231,13 +227,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
         {
             var cacheDocumentsList = rangeCacheDocumentsList.ToList();
 
-            switch (abstractionRule.AbstractionRuleAggregationFunctionType)
+            return abstractionRule.AbstractionRuleAggregationFunctionType switch
             {
-                case 13: return AggregateRaw(payload, cacheDocumentsList, abstractionRule, log);
-                case 16: return AggregateSince(payload, matches, cacheDocumentsList, abstractionRule, log);
-                default:
-                    return AggregateExtremeStatistic(payload, cacheDocumentsList, abstractionRule, log);
-            }
+                13 => AggregateRaw(payload, cacheDocumentsList, abstractionRule, log),
+                16 => AggregateSince(payload, matches, cacheDocumentsList, abstractionRule, log),
+                _ => AggregateExtremeStatistic(payload, cacheDocumentsList, abstractionRule, log)
+            };
         }
 
         internal static double AggregateRaw(EntityAnalysisModelInstanceEntryPayload payload,
@@ -248,6 +243,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
             {
                 log.Debug(
                     $"Abstraction Aggregation: payload GUID {payload.EntityAnalysisModelInstanceGuid} has found matches for {abstractionRule.Id} and will raw value the entries in the collection.");
+            }
+
+            if (cacheDocumentsList.Count == 0)
+            {
+                return 0;
             }
 
             double abstractionValue;
@@ -304,7 +304,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
             var lastMatch = matches[^1];
 
             if (lastMatch.TryGetValue(abstractionRule.SearchFunctionKey, out var currentDateValue) &&
-                DateTime.TryParse(currentDateValue.ToString(), out var sinceCurrentDate))
+                DateTime.TryParse(currentDateValue.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.None,
+                    out var sinceCurrentDate))
             {
                 if (log.IsDebugEnabled)
                 {
@@ -438,15 +439,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
         internal static double SanitizeNumericResult(EntityAnalysisModelInstanceEntryPayload payload,
             double abstractionValue, ILog log)
         {
-            if (double.IsNaN(abstractionValue) || double.IsInfinity(abstractionValue))
+            if (double.IsFinite(abstractionValue))
             {
-                abstractionValue = 0;
+                return abstractionValue;
+            }
 
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"Abstraction Aggregation: payload GUID {payload.EntityAnalysisModelInstanceGuid} seems to be a NaN or Infinity. Swapped to Zero.");
-                }
+            abstractionValue = 0;
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug(
+                    $"Abstraction Aggregation: payload GUID {payload.EntityAnalysisModelInstanceGuid} seems to be a NaN or Infinity. Swapped to Zero.");
             }
 
             return abstractionValue;

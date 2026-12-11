@@ -278,7 +278,7 @@ describe('wire', () => {
     expect(second[0]).toBe(12)
   })
 
-  it('gives omitted value types their C# default and keeps nullable ones null', async () => {
+  it('gives a member the schema carries no default for the default of its type', async () => {
     fetchMock
       .mockResolvedValueOnce(json(200, { token: 'tok' }))
       .mockResolvedValueOnce(json(200, schema))
@@ -294,6 +294,78 @@ describe('wire', () => {
     expect(sent[7]).toBe(false)
     expect(sent[8]).toBe('\u0000')
     expect((sent[2] as Date).getUTCFullYear()).toBe(1)
+  })
+
+  const defaulted: WireSchema = {
+    ...schema,
+    hash: 'abd',
+    defaults: {
+      'Jube.Row': { id: 7, name: '', child: {}, children: [], active: true, interval: 'h' },
+      'Jube.Child': { label: 'x' },
+    },
+  }
+
+  function sentFor(body: unknown): unknown[] {
+    return decode(encodeWire('Jube.Row', body)) as unknown[]
+  }
+
+  it('sends an omitted member as the default the schema carries for it', () => {
+    setWireSchema(defaulted)
+
+    const sent = sentFor({})
+
+    expect(sent[0]).toBe(7)
+    expect(sent[1]).toBe('')
+    expect(sent[3]).toEqual(['x'])
+    expect(sent[4]).toEqual([])
+    expect(sent[6]).toBeNull()
+    expect(sent[7]).toBe(true)
+    expect(sent[8]).toBe('h')
+  })
+
+  it('prefers a value the page sends, even a falsy one, over the carried default', () => {
+    setWireSchema(defaulted)
+
+    const sent = sentFor({ id: 0, name: 'only', active: false, children: [{ label: '' }] })
+
+    expect(sent[0]).toBe(0)
+    expect(sent[1]).toBe('only')
+    expect(sent[4]).toEqual([['']])
+    expect(sent[7]).toBe(false)
+  })
+
+  it('keeps an explicit null as nil where the schema carries a default', () => {
+    setWireSchema(defaulted)
+
+    const sent = sentFor({ id: null, child: null, active: null })
+
+    expect(sent[0]).toBeNull()
+    expect(sent[3]).toBeNull()
+    expect(sent[7]).toBeNull()
+  })
+
+  it('never hands a list or object of the schema to a converter', () => {
+    const bare: WireSchema = {
+      hash: 'abe',
+      types: { 'Jube.Bag': { fields: [{ index: 0, name: 'values', type: 'any' }] } },
+      routes: [],
+      defaults: { 'Jube.Bag': { values: [] } },
+    }
+    const carried = bare.defaults!['Jube.Bag']!.values as unknown[]
+    const map = vi.spyOn(carried, 'map')
+    setWireSchema(bare)
+
+    expect(decode(encodeWire('Jube.Bag', {}))).toEqual([[]])
+    expect(decode(encodeWire('Jube.Bag', {}))).toEqual([[]])
+    expect(map).not.toHaveBeenCalled()
+
+    setWireSchema(defaulted)
+    const children = defaulted.defaults!['Jube.Row']!.children as unknown[]
+    const shared = vi.spyOn(children, 'map')
+
+    expect(sentFor({})[4]).toEqual([])
+    expect(shared).not.toHaveBeenCalled()
+    shared.mockRestore()
   })
 
   it('sends an explicit null as null so the server refuses it, rather than as the default', async () => {

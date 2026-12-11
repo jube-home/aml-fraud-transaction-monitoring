@@ -78,6 +78,9 @@ useJoobyPageContext(() => ({ pageName: 'Sanctions', state: 'search', record: und
       :distance="params.distance"
       :max-distance-ratio="params.maxDistanceRatio"
       :max-coverage-ratio="params.maxCoverageRatio"
+      :match-algorithm-id="params.matchAlgorithmId"
+      :minimum-similarity="params.minimumSimilarity"
+      :transliterate="params.transliterate"
       auto-run
       @search="remember"
     />

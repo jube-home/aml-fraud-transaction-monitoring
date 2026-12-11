@@ -24,11 +24,9 @@ using Jube.Resources;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.CaseDiary;
 using Jube.Service.Observability;
-using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Query.CaseDiary;
-using LinqToDB;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -115,7 +113,8 @@ namespace Jube.Service.Query.CaseDiary
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(new CaseDiarySetDtoValidator(strings, DateTime.UtcNow).Validate(model));
+                Validate(await new CaseDiarySetDtoValidator(strings, DateTime.UtcNow).ValidateAsync(model, token)
+                    .ConfigureAwait(false));
 
                 var existing = await GetOpenCaseAsync(model.CaseId, token).ConfigureAwait(false);
                 var type = (CaseDiaryType)model.DiaryTypeId;
@@ -155,6 +154,7 @@ namespace Jube.Service.Query.CaseDiary
                 }
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existing.Id,
@@ -183,7 +183,8 @@ namespace Jube.Service.Query.CaseDiary
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(new CaseDiaryClearDtoValidator(strings).Validate(model));
+                Validate(await new CaseDiaryClearDtoValidator(strings).ValidateAsync(model, token)
+                    .ConfigureAwait(false));
 
                 var existing = await GetOpenCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -207,6 +208,7 @@ namespace Jube.Service.Query.CaseDiary
                     .ConfigureAwait(false);
 
                 op.Entity(existing.Id);
+                op.Subject(existing.Id);
                 op.Updated();
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existing.Id,
@@ -244,12 +246,9 @@ namespace Jube.Service.Query.CaseDiary
                 throw new NotFoundException(strings[CaseDiaryResources.NotFound]);
             }
 
-            if (existing.ClosedStatusId != 0)
-            {
-                throw new ConflictException(strings[CaseDiaryResources.CaseNotOpen]);
-            }
-
-            return existing;
+            return existing.ClosedStatusId != 0
+                ? throw new ConflictException(strings[CaseDiaryResources.CaseNotOpen])
+                : existing;
         }
 
         private static void Validate(ValidationResult result)

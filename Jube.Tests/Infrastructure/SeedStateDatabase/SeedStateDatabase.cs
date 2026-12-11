@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 using FluentMigrator.Runner;
 using Jube.Data.Context;
 using Jube.Data.Seeding;
-using Jube.Migrations.Branches.SeedGuarding;
+using Jube.Migrations.Branches.VueVapor;
 using Jube.Test.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -34,6 +34,8 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
         private const string Folder = "Jube.Tests/Migrations/SeedStates";
         private const string DatabasePrefix = "seedstate_";
         private const int CommandTimeoutSeconds = 3600;
+        private const string GoldenDump = "golden.sql.gz";
+        private const string UpgradeFolder = "../UpgradeStates/";
 
         private readonly string adminConnectionString;
         private readonly string name;
@@ -51,7 +53,8 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
 
         public SeedState State { get; }
 
-        public static async Task<SeedStateDatabase> CreateAsync(SeedState state, string? fixtureName = null)
+        public static async Task<SeedStateDatabase> CreateAsync(SeedState state, string? fixtureName = null,
+            string dump = GoldenDump)
         {
             var template = new NpgsqlConnectionStringBuilder(
                 Environment.GetEnvironmentVariable("JubeTestConnectionString")
@@ -71,7 +74,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
             try
             {
                 await database.ExecuteAdminAsync($"CREATE DATABASE \"{databaseName}\"");
-                await database.ExecuteAsync(Restore());
+                await database.ExecuteAsync(Restore(dump));
 
                 if (state.Strict)
                 {
@@ -111,7 +114,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
                     .ConfigureRunner(rb => rb
                         .AddPostgres11_0()
                         .WithGlobalConnectionString(ConnectionString)
-                        .ScanIn(typeof(EnsureExampleModel).Assembly).For.Migrations())
+                        .ScanIn(typeof(SeedDemonstration).Assembly).For.Migrations())
                     .BuildServiceProvider(false);
 
                 using var scope = serviceProvider.CreateScope();
@@ -131,6 +134,35 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
             var sql = IfBlock().Replace(Read("assert-untouched.sql"), string.Empty)
                 .Replace(":strict", State.Strict ? "1" : "0", StringComparison.Ordinal);
 
+            return QueryAsync(sql);
+        }
+
+        public async Task PrepareUpgradeProofAsync()
+        {
+            await ExecuteAsync(Read(UpgradeFolder + "snapshot-all.sql"));
+            await ExecuteAsync(Read(UpgradeFolder + "upgrade-allowed.sql"));
+
+            if (!State.Strict)
+            {
+                await ExecuteAsync(Read(UpgradeFolder + "upgrade-additions.sql"));
+
+                return;
+            }
+
+            await ExecuteAsync("""
+                INSERT INTO seedproof.additions (entry, table_pattern, class, predicate, why) VALUES
+                    ('A1 migration ledger', '^VersionInfo$', 'A', 'true',
+                     'The fixture marked the seed migration as not run, so it is recorded again when it reruns.')
+                """);
+        }
+
+        public Task<List<string>> UpgradeViolationsAsync()
+        {
+            return QueryAsync(Read(UpgradeFolder + "assert-upgrade.sql"));
+        }
+
+        public Task<List<string>> QueryRowsAsync(string sql)
+        {
             return QueryAsync(sql);
         }
 
@@ -240,15 +272,15 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
 
         private static string FixtureFileName(SeedState state)
         {
-            var file = System.IO.Directory.GetFiles(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder),
+            var file = Directory.GetFiles(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder),
                 $"*-{state.Name}.sql").Single();
 
             return Path.GetFileName(file);
         }
 
-        private static string Restore()
+        private static string Restore(string dump)
         {
-            using var file = File.OpenRead(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder, "golden.sql.gz"));
+            using var file = File.OpenRead(Path.Combine(SqlScriptSteps.SolutionDirectory(), Folder, dump));
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             using var reader = new StreamReader(gzip);
 

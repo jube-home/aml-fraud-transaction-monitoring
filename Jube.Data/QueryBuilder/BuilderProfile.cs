@@ -58,6 +58,8 @@ namespace Jube.Data.QueryBuilder
         public const int MaximumDepth = 8;
         public const int MaximumRules = 200;
         public const int MaximumLength = 262_144;
+        public const double MaximumNumber = 1e15;
+        public const double MinimumNumber = 1e-15;
         public const string Equal = "equal";
         public const string Less = "less";
         public const string LessOrEqual = "less_or_equal";
@@ -91,6 +93,10 @@ namespace Jube.Data.QueryBuilder
         public static IReadOnlyDictionary<BuilderFieldType, string[]> RuleTextOperators { get; } =
             Enum.GetValues<BuilderFieldType>().ToDictionary(t => t,
                 t => BuilderOperators.For(t, BuilderTarget.RuleText).Select(o => o.Type).ToArray());
+
+        public static IReadOnlyDictionary<BuilderFieldType, string[]> ExtractionOperators { get; } =
+            Enum.GetValues<BuilderFieldType>().ToDictionary(t => t,
+                t => BuilderOperators.For(t, BuilderTarget.Extraction).Select(o => o.Type).ToArray());
 
         public static BuilderFieldType? FromCompletionDataType(string dataType)
         {
@@ -196,7 +202,7 @@ namespace Jube.Data.QueryBuilder
             {
                 var childPath = $"{path}.rules[{i}]";
 
-                if (rules[i] is JObject child && child["rules"] is JArray { Count: > 0 })
+                if (rules[i] is JObject child && child["rules"] is JArray)
                 {
                     var nested = ParseGroup(child, childPath, depth + 1, fields, target, errors, ref ruleCount);
 
@@ -263,7 +269,12 @@ namespace Jube.Data.QueryBuilder
             }
 
             var op = rule["operator"]?.Type == JTokenType.String ? rule["operator"]!.Value<string>() : null;
-            var allowed = target == BuilderTarget.RuleText ? RuleTextOperators[field.Type] : Operators[field.Type];
+            var allowed = target switch
+            {
+                BuilderTarget.RuleText => RuleTextOperators[field.Type],
+                BuilderTarget.Extraction => ExtractionOperators[field.Type],
+                _ => Operators[field.Type]
+            };
 
             if (op == null || !allowed.Contains(op))
             {
@@ -347,12 +358,12 @@ namespace Jube.Data.QueryBuilder
                 {
                     JArray array => array.ToList(),
                     { Type: JTokenType.String } => token.Value<string>()!.Split(',')
-                        .Select(x => x.Trim()).Where(x => x.Length > 0).Select(x => (JToken)new JValue(x)).ToList(),
+                        .Select(x => x.Trim()).Where(x => x.Length > 0).Select(JToken (x) => new JValue(x)).ToList(),
                     _ => [token]
                 }
                 : [token];
 
-            if (items.Count == 0 || items.Count > MaximumRules)
+            if (items.Count is 0 or > MaximumRules)
             {
                 message = $"'{argument.Name}' takes between 1 and {MaximumRules} values.";
 
@@ -466,11 +477,19 @@ namespace Jube.Data.QueryBuilder
                         return false;
                     }
 
+                    if (text.Any(c => c is '\u201C' or '\u201D' or '\uFF02'))
+                    {
+                        message =
+                            $"The value for {field.Id} cannot contain curly or full-width double quotes; use straight quotes.";
+
+                        return false;
+                    }
+
                     literal = new JValue(text);
 
                     return true;
                 case BuilderArgumentKind.Integer:
-                    if (token?.Type == JTokenType.Integer)
+                    if (token is JValue { Type: JTokenType.Integer, Value: long or int })
                     {
                         literal = token;
 
@@ -489,7 +508,15 @@ namespace Jube.Data.QueryBuilder
 
                     return false;
                 case BuilderArgumentKind.Number:
-                    if (token?.Type is JTokenType.Integer or JTokenType.Float)
+                    if (token is JValue { Type: JTokenType.Integer, Value: long or int } &&
+                        WithinNumberRange(token.Value<long>()))
+                    {
+                        literal = token;
+
+                        return true;
+                    }
+
+                    if (token is JValue { Type: JTokenType.Float } && WithinNumberRange(token.Value<double>()))
                     {
                         literal = token;
 
@@ -497,7 +524,7 @@ namespace Jube.Data.QueryBuilder
                     }
 
                     if (text != null && long.TryParse(text.Trim(), NumberStyles.AllowLeadingSign,
-                            CultureInfo.InvariantCulture, out var integral))
+                            CultureInfo.InvariantCulture, out var integral) && WithinNumberRange(integral))
                     {
                         literal = new JValue(integral);
 
@@ -505,7 +532,7 @@ namespace Jube.Data.QueryBuilder
                     }
 
                     if (text != null && double.TryParse(text.Trim(), NumberStyles.Float,
-                            CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+                            CultureInfo.InvariantCulture, out var number) && WithinNumberRange(number))
                     {
                         literal = new JValue(number);
 
@@ -516,11 +543,11 @@ namespace Jube.Data.QueryBuilder
 
                     return false;
                 case BuilderArgumentKind.Date:
-                    if (text != null && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
-                            DateTimeStyles.AssumeUniversal, out var date))
+                    var iso = text == null ? null : BuilderIsoDate.Normalise(text);
+
+                    if (iso != null)
                     {
-                        literal = new JValue(date.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
-                            CultureInfo.InvariantCulture));
+                        literal = new JValue(iso);
 
                         return true;
                     }
@@ -541,14 +568,8 @@ namespace Jube.Data.QueryBuilder
 
                     return false;
                 default:
-                    if (field.Type == BuilderFieldType.Boolean && text is "True" or "False")
-                    {
-                        literal = new JValue(text);
-
-                        return true;
-                    }
-
-                    if (field.Type == BuilderFieldType.Guid && text != null && Guid.TryParse(text, out _))
+                    if ((field.Type == BuilderFieldType.Boolean && text is "True" or "False")
+                        || (field.Type == BuilderFieldType.Guid && text != null && Guid.TryParse(text, out _)))
                     {
                         literal = new JValue(text);
 
@@ -563,14 +584,19 @@ namespace Jube.Data.QueryBuilder
             }
         }
 
+        public static bool WithinNumberRange(double value)
+        {
+            var magnitude = Math.Abs(value);
+
+            return double.IsFinite(value) && (magnitude == 0 || (magnitude <= MaximumNumber && magnitude >= MinimumNumber));
+        }
+
         private static void RejectUnknownKeys(JObject node, HashSet<string> allowed, string path,
             List<BuilderError> errors)
         {
-            foreach (var property in node.Properties().Where(p => !allowed.Contains(p.Name)))
-            {
-                errors.Add(new BuilderError($"{path}.{property.Name}", "KeyUnknown",
-                    $"'{property.Name}' is not part of the builder format."));
-            }
+            errors.AddRange(node.Properties().Where(p => !allowed.Contains(p.Name))
+                .Select(property => new BuilderError($"{path}.{property.Name}", "KeyUnknown",
+                    $"'{property.Name}' is not part of the builder format.")));
         }
     }
 }

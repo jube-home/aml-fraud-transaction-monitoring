@@ -65,51 +65,30 @@ export interface PromptAdditionDraft {
 
 const base = '/api/AskJoobyPromptAddition'
 
-export const promptAdditionsKey = (tenant: number | null) =>
-  ['service', 'AskJoobyPromptAddition', tenant] as const
+export const promptAdditionsKey = () => ['service', 'AskJoobyPromptAddition'] as const
 
-export const promptAdditionVersionsKey = (tenant: number | null, guid: string) =>
-  ['service', 'AskJoobyPromptAddition', tenant, guid, 'versions'] as const
-
-function scopePath(tenant: number | null): string {
-  return tenant === null ? '' : `/ByTenantRegistryId/${tenant}`
-}
-
-function scopeBody(tenant: number | null): { tenantRegistryId?: number } {
-  return tenant === null ? {} : { tenantRegistryId: tenant }
-}
+export const promptAdditionVersionsKey = (guid: string) =>
+  ['service', 'AskJoobyPromptAddition', guid, 'versions'] as const
 
 export const promptAdditionsApi = {
-  list: (tenant: number | null) => useApi<PromptAdditionList>(`${base}${scopePath(tenant)}`),
-  versions: (tenant: number | null, guid: string) =>
-    useApi<PromptAdditionVersion[]>(`${base}/${guid}/Versions${scopePath(tenant)}`),
-  create: (tenant: number | null, draft: PromptAdditionDraft) =>
-    useApi<PromptAddition>(base, { method: 'POST', body: { ...draft, ...scopeBody(tenant) } }),
-  update: (
-    tenant: number | null,
-    guid: string,
-    draft: PromptAdditionDraft,
-    expectedVersion: number,
-  ) =>
+  list: () => useApi<PromptAdditionList>(`${base}`),
+  versions: (guid: string) => useApi<PromptAdditionVersion[]>(`${base}/${guid}/Versions`),
+  create: (draft: PromptAdditionDraft) =>
+    useApi<PromptAddition>(base, { method: 'POST', body: { ...draft } }),
+  update: (guid: string, draft: PromptAdditionDraft, expectedVersion: number) =>
     useApi<PromptAddition>(`${base}/${guid}`, {
       method: 'PUT',
-      body: { ...draft, expectedVersion, ...scopeBody(tenant) },
+      body: { ...draft, expectedVersion },
     }),
-  remove: (tenant: number | null, guid: string, changeNote: string, expectedVersion: number) =>
+  remove: (guid: string, changeNote: string, expectedVersion: number) =>
     useApi<undefined>(`${base}/${guid}/Delete`, {
       method: 'POST',
-      body: { changeNote, expectedVersion, ...scopeBody(tenant) },
+      body: { changeNote, expectedVersion },
     }),
-  revert: (
-    tenant: number | null,
-    guid: string,
-    version: number,
-    changeNote: string,
-    expectedVersion: number,
-  ) =>
+  revert: (guid: string, version: number, changeNote: string, expectedVersion: number) =>
     useApi<PromptAddition>(`${base}/${guid}/Revert`, {
       method: 'POST',
-      body: { version, changeNote, expectedVersion, ...scopeBody(tenant) },
+      body: { version, changeNote, expectedVersion },
     }),
 }
 
@@ -141,4 +120,27 @@ export function draftIssue(
     return 'longDescription'
 
   return null
+}
+
+export type PromptAdditionAddress =
+  { kind: 'list' } | { kind: 'new' } | { kind: 'addition'; guid: string }
+
+export function encodePromptAdditionAddress(address: PromptAdditionAddress): string {
+  if (address.kind === 'new') return 'new'
+
+  return address.kind === 'addition' ? `addition:${encodeURIComponent(address.guid)}` : ''
+}
+
+export function decodePromptAdditionAddress(text: string | undefined): PromptAdditionAddress {
+  const [kind, guid] = (text ?? '').split(':')
+
+  if (kind === 'new' && guid === undefined) return { kind: 'new' }
+
+  if (kind !== 'addition' || !guid) return { kind: 'list' }
+
+  try {
+    return { kind: 'addition', guid: decodeURIComponent(guid) }
+  } catch {
+    return { kind: 'list' }
+  }
 }

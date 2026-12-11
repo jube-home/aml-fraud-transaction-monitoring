@@ -233,6 +233,29 @@ export function matches(row: ValueRow, fields: ValueField[], needle: string): bo
   )
 }
 
+export interface ValueLayout {
+  checkerNote: boolean
+  returnNote: boolean
+  actionsWidth: number
+}
+
+export const expiryColumnWidth = 240
+
+export function valueColumnMinWidth(type: ValueField['type']): number {
+  return type === 'number' ? 200 : 240
+}
+
+export function layoutOf(statuses: ValueStatus[]): ValueLayout {
+  const decides = statuses.some((status) => status.pending && status.canApprove)
+  const rejected = statuses.some((status) => status.rejected)
+
+  return {
+    checkerNote: decides || statuses.some((status) => Boolean(status.note)),
+    returnNote: rejected || statuses.some((status) => Boolean(status.returnedNote)),
+    actionsWidth: rejected ? 330 : decides ? 200 : 170,
+  }
+}
+
 export function readPath(config: ValueConfig): string {
   return `${config.endpoint}/By${config.readParameter.charAt(0).toUpperCase()}${config.readParameter.slice(1)}`
 }

@@ -19,9 +19,6 @@ namespace Jube.Data.Query
 
     public static class VersionText
     {
-        private const int DisplayLimit = 200;
-        private const string Ellipsis = "...";
-
         public static string Normalise(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -59,17 +56,7 @@ namespace Jube.Data.Query
             return Normalise(Text(after)).Length == 0 ? "Removed" : "Changed";
         }
 
-        public static string Preview(object value)
-        {
-            return Truncate(Text(value));
-        }
-
-        public static object Shorten(object value)
-        {
-            return value is string text ? Truncate(text) : value;
-        }
-
-        private static string Text(object value)
+        public static string Text(object value)
         {
             return value switch
             {
@@ -79,9 +66,5 @@ namespace Jube.Data.Query
             };
         }
 
-        private static string Truncate(string text)
-        {
-            return text.Length > DisplayLimit ? text[..DisplayLimit] + Ellipsis : text;
-        }
     }
 }

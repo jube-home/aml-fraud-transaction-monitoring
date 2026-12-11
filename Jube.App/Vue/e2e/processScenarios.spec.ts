@@ -17,7 +17,16 @@ import process from 'node:process'
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
-const docsRoot = join(process.cwd(), '..', '..', 'docs', 'Process', 'Scenarios')
+const docsRoot = join(
+  process.cwd(),
+  '..',
+  '..',
+  'docs',
+  'Configuration',
+  'Models',
+  'Processes',
+  'Scenarios',
+)
 const walkPassword = process.env.JUBE_WALK_PASSWORD ?? ''
 const only = (process.env.JUBE_WALK_ONLY ?? '').split(',').filter((slug) => slug !== '')
 const noRefresh = process.env.JUBE_WALK_NOREFRESH === '1'
@@ -542,7 +551,7 @@ class Walk {
 
     await expect(select).toBeVisible()
     await select.selectOption({ index: 1 })
-    await this.page.getByRole('button', { name: 'Close case' }).click()
+    await this.page.getByTestId('case-close-confirm').click()
     await expect(this.page.getByTestId('decision-banner')).toBeVisible()
   }
 

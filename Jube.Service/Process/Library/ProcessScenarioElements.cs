@@ -12,6 +12,7 @@
  */
 
 using System.Security;
+using Jube.Service.Process.Library.Models;
 
 namespace Jube.Service.Process.Library
 {
@@ -53,10 +54,9 @@ namespace Jube.Service.Process.Library
                    "</bpmn:userTask>";
         }
 
-        public static string Tool(string id, string name, string tool, string note, params (string Name, string Value)[] inputs)
+        public static string Tool(string id, string name, string tool, string note, params LibraryInput[] inputs)
         {
-            var parameters = string.Concat(inputs.Select(i =>
-                $"<camunda:inputParameter name=\"{i.Name}\">{Escape(i.Value)}</camunda:inputParameter>"));
+            var parameters = string.Concat(inputs.Select(i => i.ToXml()));
 
             return $"<bpmn:serviceTask id=\"{id}\" name=\"{Escape(name)}\" camunda:type=\"external\" camunda:topic=\"jube.tool.{tool}\">" +
                    Note(note) +
@@ -108,12 +108,12 @@ namespace Jube.Service.Process.Library
 
         public static string OutcomeIs(string task, string outcome)
         {
-            return Condition($"${{!empty {task}_outcome &amp;&amp; {task}_outcome == '{outcome}'}}");
+            return Condition($"not empty {task}_outcome and {task}_outcome eq '{outcome}'");
         }
 
         public static string VariableIs(string variable, string value)
         {
-            return Condition($"${{!empty {variable} &amp;&amp; {variable} == '{value}'}}");
+            return Condition($"not empty {variable} and {variable} eq '{value}'");
         }
 
         public static string Purpose(string purpose, string starts, string produces, string owner)
@@ -121,24 +121,25 @@ namespace Jube.Service.Process.Library
             return $"Purpose: {purpose}\nStarts when: {starts}\nProduces: {produces}\nOwner: {owner}";
         }
 
-        public static LibraryDiagram ToolStep(
-            this LibraryDiagram diagram, string id, string name, int column, int row, string tool, string note,
-            string onError, params (string Name, string Value)[] inputs)
+        extension(LibraryDiagram diagram)
         {
-            return diagram
-                .Node(id, "serviceTask", column, row, Tool(id, name, tool, note, inputs))
-                .Boundary(id + "Failed", id, 0, Catch(id + "Failed", id))
-                .Flow(id + "Error", id + "Failed", onError);
-        }
+            public LibraryDiagram ToolStep(string id, string name, int column, int row, string tool, string note,
+                string onError, params LibraryInput[] inputs)
+            {
+                return diagram
+                    .Node(id, "serviceTask", column, row, Tool(id, name, tool, note, inputs))
+                    .Boundary(id + "Failed", id, 0, Catch(id + "Failed", id))
+                    .Flow(id + "Error", id + "Failed", onError);
+            }
 
-        public static LibraryDiagram TopicStep(
-            this LibraryDiagram diagram, string id, string name, int column, int row, string topic, string note,
-            string onError)
-        {
-            return diagram
-                .Node(id, "serviceTask", column, row, Topic(id, name, topic, note))
-                .Boundary(id + "Failed", id, 0, Catch(id + "Failed", id))
-                .Flow(id + "Error", id + "Failed", onError);
+            public LibraryDiagram TopicStep(string id, string name, int column, int row, string topic, string note,
+                string onError)
+            {
+                return diagram
+                    .Node(id, "serviceTask", column, row, Topic(id, name, topic, note))
+                    .Boundary(id + "Failed", id, 0, Catch(id + "Failed", id))
+                    .Flow(id + "Error", id + "Failed", onError);
+            }
         }
 
         private static string Property(string name, string value)

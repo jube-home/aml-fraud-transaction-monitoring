@@ -37,6 +37,7 @@ namespace Jube.Service.Repository.VisualisationRegistry
 {
     public sealed class VisualisationRegistryService
     {
+        private static readonly int[] directoryPermissions = [28];
         private static readonly int[] listPermissions = [18, 31, 32, 33];
         private static readonly int[] readPermissions = [31, 28, 1];
         private const int SummaryWindowDays = 30;
@@ -68,7 +69,7 @@ namespace Jube.Service.Repository.VisualisationRegistry
             validator = new VisualisationRegistryDtoValidator(repository, strings);
         }
 
-        public static IReadOnlyList<int> DirectoryPermissions => [];
+        public static IReadOnlyList<int> DirectoryPermissions => directoryPermissions;
         public static IReadOnlyList<int> ListPermissions => listPermissions;
         public static IReadOnlyList<int> ReadPermissions => readPermissions;
         public static IReadOnlyList<int> WritePermissions => writePermissions;
@@ -528,6 +529,8 @@ namespace Jube.Service.Repository.VisualisationRegistry
 
             try
             {
+                EnsurePermitted("VisualisationRegistry.ListByShowInDirectory", directoryPermissions);
+
                 var dtos = VisualisationRegistryMapper.ToDto(
                     await repository.GetByDirectoryActiveOrderByIdDescAsync(token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
@@ -574,6 +577,8 @@ namespace Jube.Service.Repository.VisualisationRegistry
 
             try
             {
+                EnsurePermitted("VisualisationRegistry.DirectorySummary", directoryPermissions);
+
                 var registryIds = (await repository.GetByDirectoryActiveOrderByIdDescAsync(token)
                         .ConfigureAwait(false))
                     .Select(s => s.Id)

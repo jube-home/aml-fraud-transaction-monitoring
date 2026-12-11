@@ -35,7 +35,6 @@ namespace Jube.Test.Service.Agent
             "CaseWorkflowActionRoleService", "CaseWorkflowDisplayRoleService", "CaseWorkflowFilterRoleService",
             "CaseWorkflowFormRoleService", "CaseWorkflowMacroRoleService", "CaseWorkflowRoleService",
             "CaseWorkflowStatusRoleService", "CaseWorkflowXPathRoleService", "EntityAnalysisModelRoleService",
-            "VisualisationRegistryDatasourceRoleService", "VisualisationRegistryParameterRoleService",
             "VisualisationRegistryRoleService", "GraphRegistryRoleService"
         ];
 

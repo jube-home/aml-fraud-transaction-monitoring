@@ -84,7 +84,7 @@ namespace Jube.Test.Validations
         [Fact]
         public void AnAddressOfExactlyTheMaximumLengthIsAcceptedAndOneCharacterMoreIsRefused()
         {
-            var prefix = "https://example.org/";
+            const string prefix = "https://example.org/";
             var atLimit = prefix + new string('a', CitationAddress.MaxLength - prefix.Length);
 
             atLimit.Length.Should().Be(CitationAddress.MaxLength);
@@ -97,7 +97,7 @@ namespace Jube.Test.Validations
         {
             CitationAddress.MaxLength.Should().Be(2000);
             CitationAddress.MaxTitleLength.Should().Be(300);
-            CitationAddress.MaxPerResearch.Should().Be(10);
+            CitationAddress.MaxPerResearch.Should().Be(50);
         }
     }
 }

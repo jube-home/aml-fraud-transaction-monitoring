@@ -102,4 +102,31 @@
     <data name="VersionNotFound" xml:space="preserve">
     <value>الإصدار غير موجود.</value>
   </data>
+  <data name="ProcessTypeRequired" xml:space="preserve">
+    <value>تحتاج العملية الجديدة إلى نوع.</value>
+  </data>
+  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <value>نوع العملية هذا غير موجود.</value>
+  </data>
+  <data name="ProcessTypeFixed" xml:space="preserve">
+    <value>لا يمكن تغيير نوع العملية. أنشئ عملية جديدة لنوع آخر.</value>
+  </data>
+  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <value>لا يمكن استخدام الخطوة {0} في عملية من النوع {1}.</value>
+  </data>
+  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <value>لا يمكن لعملية من النوع {0} جمع نموذج حالة.</value>
+  </data>
+  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <value>حالة</value>
+  </data>
+  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <value>موافقة</value>
+  </data>
+  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <value>Ask Jooby</value>
+  </data>
+  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <value>معاملة</value>
+  </data>
 </root>

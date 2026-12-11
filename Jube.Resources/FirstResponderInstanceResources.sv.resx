@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Du är inte autentiserad.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Endast plattformens ägare får använda förstainsatsrapporten.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Rapporten hittades inte.</value>
+  </data>
+    <data name="InstanceAlreadyActive" xml:space="preserve">
+    <value>En rapport väntar eller körs redan. Vänta tills den är klar.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>En rapport som väntar eller körs kan inte tas bort.</value>
+  </data>
+    <data name="WindowToBeforeFrom" xml:space="preserve">
+    <value>Fönstrets slut måste ligga minst en minut efter dess början.</value>
+  </data>
+    <data name="WindowMaxHours" xml:space="preserve">
+    <value>Fönstret får inte vara längre än {0} timmar.</value>
+  </data>
+    <data name="WindowTooOld" xml:space="preserve">
+    <value>Fönstret måste börja inom de senaste {0} dagarna.</value>
+  </data>
+    <data name="WindowInFuture" xml:space="preserve">
+    <value>Fönstret får inte sluta i framtiden.</value>
+  </data>
+    <data name="ContrastToBeforeFrom" xml:space="preserve">
+    <value>Jämförelsefönstrets slut måste ligga minst en minut efter dess början, och båda måste anges.</value>
+  </data>
+    <data name="ContrastMaxHours" xml:space="preserve">
+    <value>Jämförelsefönstret får inte vara längre än {0} timmar.</value>
+  </data>
+    <data name="ContrastInFuture" xml:space="preserve">
+    <value>Jämförelsefönstret får inte sluta i framtiden.</value>
+  </data>
+</root>

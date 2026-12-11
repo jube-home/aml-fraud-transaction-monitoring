@@ -38,8 +38,7 @@ namespace Jube.Test.AskJooby
     {
         private static readonly string[] roleTables =
         [
-            "EntityAnalysisModelRole", "CaseWorkflowRole", "CaseWorkflowStatusRole", "VisualisationRegistryRole",
-            "VisualisationRegistryDatasourceRole", "VisualisationRegistryParameterRole"
+            "EntityAnalysisModelRole", "CaseWorkflowRole", "CaseWorkflowStatusRole", "VisualisationRegistryRole"
         ];
 
         private static HashSet<string>? tablesWithId;
@@ -51,7 +50,6 @@ namespace Jube.Test.AskJooby
         private readonly List<Guid> modelGuids = [];
         private readonly List<int> modelIds = [];
         private readonly List<int> roleIds = [];
-        private readonly List<Guid> roleGuids = [];
         private readonly List<int> tenantIds = [];
         private readonly List<string> users = [];
         private readonly List<Guid> workflowGuids = [];
@@ -120,7 +118,7 @@ namespace Jube.Test.AskJooby
         private static async Task<string> KeysAsync(DbContext db, string table, string template)
         {
             tablesWithId ??= (await db.QueryToListAsync<string>(
-                "SELECT table_name::text FROM information_schema.columns WHERE table_schema = 'public' " +
+                "SELECT table_name::text FROM information_schema.columns WHERE table_schema = current_schema() " +
                 "AND column_name = 'Id'", CancellationToken.None)).ToHashSet(StringComparer.Ordinal);
 
             var sql = tablesWithId.Contains(table)
@@ -189,7 +187,7 @@ namespace Jube.Test.AskJooby
             var tenantsWithout = await db.TenantRegistry.Where(w => !tenantsWithMembers.Contains(w.Id))
                 .OrderBy(o => o.Id).Take(3).Select(s => s.Id).ToListAsync();
 
-            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o))
+            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o, StringComparer.Ordinal))
             {
                 foreach (var name in names)
                 {
@@ -228,7 +226,6 @@ namespace Jube.Test.AskJooby
                 Locked = 0, Deleted = 0, TenantRegistryId = tenantId, Version = 1, CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             }));
-            roleGuids.Add(guid);
 
             return guid;
         }
@@ -269,7 +266,7 @@ namespace Jube.Test.AskJooby
             return (id, guid);
         }
 
-        private static Task GrantModelAsync(DbContext db, Guid modelGuid, Guid roleGuid, byte deleted = 0)
+        private static Task<int> GrantModelAsync(DbContext db, Guid modelGuid, Guid roleGuid, byte deleted = 0)
         {
             return db.InsertAsync(new EntityAnalysisModelRole
             {
@@ -307,7 +304,7 @@ namespace Jube.Test.AskJooby
             return guid;
         }
 
-        private static Task GrantWorkflowAsync(DbContext db, Guid workflowGuid, Guid roleGuid, byte deleted = 0)
+        private static Task<int> GrantWorkflowAsync(DbContext db, Guid workflowGuid, Guid roleGuid, byte deleted = 0)
         {
             return db.InsertAsync(new CaseWorkflowRole
             {
@@ -316,7 +313,7 @@ namespace Jube.Test.AskJooby
             });
         }
 
-        private static Task GrantStatusAsync(DbContext db, Guid statusGuid, Guid roleGuid, byte deleted = 0)
+        private static Task<int> GrantStatusAsync(DbContext db, Guid statusGuid, Guid roleGuid, byte deleted = 0)
         {
             return db.InsertAsync(new CaseWorkflowStatusRole
             {
@@ -492,7 +489,7 @@ namespace Jube.Test.AskJooby
 
             var subjects = new[] { full, none, workflowOnly, statusOnly, twoTenants, outsider, tenant2User };
 
-            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o))
+            foreach (var table in DynamicSqlRowSecurityFrozenTemplates.Previous.Keys.OrderBy(o => o, StringComparer.Ordinal))
             {
                 foreach (var user in subjects)
                 {
@@ -550,7 +547,7 @@ namespace Jube.Test.AskJooby
 
                 foreach (var (label, template) in new[] { ("new", NewTemplate("Archive", user)), ("old", OldTemplate("Archive", user)) })
                 {
-                    var visible = (await IdsAsync(db, template)).Where(w => archives.ContainsValue(w)).ToList();
+                    var visible = (await IdsAsync(db, template)).Where(archives.ContainsValue).ToList();
                     visible.Should().Equal(expectedArchiveIds, $"{label} Archive template for {user}");
                 }
 

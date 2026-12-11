@@ -30,7 +30,7 @@ export function areaStub(testid: string, events: string[]) {
       },
       emits: events,
       setup:
-        (props, { emit }) =>
+        (props, { emit, slots }) =>
         () =>
           h(
             'div',
@@ -42,13 +42,16 @@ export function areaStub(testid: string, events: string[]) {
               'data-initial': String(props.initialId ?? ''),
               'data-back': props.backLabel ?? '',
             },
-            events.map((event) =>
-              h('button', {
-                type: 'button',
-                'data-testid': `${testid}-${event}`,
-                onClick: () => emit(event, ...(payloads[`${testid}-${event}`] ?? [])),
-              }),
-            ),
+            [
+              ...(slots.toolbar ? slots.toolbar() : []),
+              ...events.map((event) =>
+                h('button', {
+                  type: 'button',
+                  'data-testid': `${testid}-${event}`,
+                  onClick: () => emit(event, ...(payloads[`${testid}-${event}`] ?? [])),
+                }),
+              ),
+            ],
           ),
     }),
   }

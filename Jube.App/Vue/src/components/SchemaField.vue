@@ -28,8 +28,12 @@ import {
   type AnomalyReduction,
 } from '../formModel/anomalyReduction'
 import { intlTag, useFormat } from '../composables/useFormat'
+import DatasourceSqlEditor from '../datasource/DatasourceSqlEditor.vue'
+import { sqlParameters } from '../formModel/sqlParameters'
+import { savedAs } from '../naming/tokenName'
 import FieldHelp from './FieldHelp.vue'
 import LookupField from './LookupField.vue'
+import SqlFrame from './SqlFrame.vue'
 
 const props = defineProps<{
   field: FormField
@@ -116,12 +120,19 @@ const typedNumeric = computed(
     typedKind.value === parameterType.decimal ||
     typedKind.value === parameterType.dateTime,
 )
-const asRadio = computed(() => props.field.widget === 'radio' && props.field.options.length > 0)
-const asSelect = computed(() => props.field.options.length > 0 && !asRadio.value)
+const listed = computed(() => props.field.options.length > 0 && !props.field.lookup)
+const asRadio = computed(() => props.field.widget === 'radio' && listed.value)
+const asSelect = computed(() => listed.value && !asRadio.value)
 const multiline = computed(
   () =>
-    ['textarea', 'code', 'anomalyReduction'].includes(props.field.widget) ||
+    ['textarea', 'code', 'sql', 'anomalyReduction'].includes(props.field.widget) ||
     props.field.editor !== null,
+)
+const framed = computed(() => props.field.widget === 'sql' && !readOnly.value)
+const stored = computed(() =>
+  props.field.token && !readOnly.value && typeof value.value === 'string'
+    ? savedAs(value.value)
+    : undefined,
 )
 const reductionChoice = computed(() => reductionOf(value.value))
 const reductionLabels = computed<Record<AnomalyReduction, string>>(() => ({
@@ -179,30 +190,41 @@ function toggled(event: Event): void {
 
 <template>
   <div v-if="state.visible" class="flex flex-col gap-1" :data-testid="`schema-field-${field.name}`">
-    <div v-if="field.type === 'boolean'" class="flex items-center gap-1">
-      <label class="flex min-h-8 cursor-pointer items-center gap-3 text-base-content">
-        <input
-          :id="inputId"
-          type="checkbox"
-          class="toggle toggle-sm toggle-primary shrink-0"
-          :checked="value === true"
-          :disabled="readOnly || inactive"
-          :data-testid="`field-${field.name}`"
-          @change="toggled"
-        />
-        <span class="flex min-w-0 flex-col">
-          <span class="text-sm font-medium">{{ field.label }}</span>
-          <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
-            t('crud.changed')
-          }}</span>
-          <span v-if="field.help" class="text-xs text-secondary">{{ field.help }}</span>
-        </span>
-      </label>
-      <FieldHelp :label="field.label" :text="field.description" />
-    </div>
+    <template v-if="field.type === 'boolean'">
+      <div class="flex items-center gap-1">
+        <label class="flex min-h-8 cursor-pointer items-center gap-3 text-base-content">
+          <input
+            :id="inputId"
+            type="checkbox"
+            class="toggle toggle-sm toggle-primary shrink-0"
+            :checked="value === true"
+            :disabled="readOnly || inactive"
+            :data-testid="`field-${field.name}`"
+            @change="toggled"
+          />
+          <span class="flex min-w-0 flex-col">
+            <span class="text-sm font-medium">{{ field.label }}</span>
+            <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
+              t('crud.changed')
+            }}</span>
+            <span v-if="field.help" class="text-xs text-secondary">{{ field.help }}</span>
+          </span>
+        </label>
+        <FieldHelp :label="field.label" :text="field.description" />
+      </div>
+
+      <component
+        :is="control"
+        v-if="control"
+        :field="field"
+        :values="values"
+        :disabled="inactive"
+        @change="(name: string, next: unknown) => emit('change', name, next)"
+      />
+    </template>
 
     <template v-else>
-      <div class="flex items-center gap-1">
+      <div v-if="!framed" key="heading" class="flex items-center gap-1">
         <label
           class="label flex items-center gap-2 text-xs font-medium text-secondary"
           :for="inputId"
@@ -300,7 +322,7 @@ function toggled(event: Event): void {
         v-else-if="typedKind === parameterType.flag"
         :id="inputId"
         type="checkbox"
-        class="checkbox checkbox-sm"
+        class="toggle toggle-sm toggle-primary"
         :checked="value === '1' || value === 'true'"
         :disabled="inactive"
         :data-testid="`field-${field.name}`"
@@ -350,6 +372,31 @@ function toggled(event: Event): void {
           :data-testid="`field-${field.name}`"
           @input="typed"
         ></textarea>
+      </div>
+
+      <div v-else-if="framed" :data-testid="`field-${field.name}`">
+        <SqlFrame
+          :label="field.label"
+          :hint="field.description ?? undefined"
+          :notice="t('caseSql.booleanAccess')"
+          :parameters="sqlParameters(field.name)"
+        >
+          <template #actions>
+            <span v-if="state.required" class="badge badge-primary badge-soft badge-xs font-mono">
+              {{ t('crud.required') }}
+            </span>
+            <span v-if="isChanged" class="badge badge-info badge-soft badge-xs">{{
+              t('crud.changed')
+            }}</span>
+          </template>
+          <DatasourceSqlEditor
+            :model-value="toInput(field, value)"
+            :label="field.label"
+            :placeholder="field.placeholder ?? undefined"
+            :readonly="inactive"
+            @update:model-value="emit('change', field.name, fromInput(field, $event))"
+          />
+        </SqlFrame>
       </div>
 
       <textarea
@@ -467,6 +514,9 @@ function toggled(event: Event): void {
     </p>
     <p v-if="field.help && field.type !== 'boolean'" class="text-xs text-secondary">
       {{ field.help }}
+    </p>
+    <p v-if="stored" class="text-xs text-base-content/70" :data-testid="`saved-as-${field.name}`">
+      <bdi dir="ltr" class="font-mono">{{ t('crud.savedAs', { name: stored }) }}</bdi>
     </p>
     <p
       v-for="message in errors ?? []"

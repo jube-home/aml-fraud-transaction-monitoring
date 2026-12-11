@@ -10,8 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Jube.Svirfd.Models;
 using Svirfd;
 
@@ -28,24 +30,12 @@ namespace Jube.Svirfd
                 return items;
             }
 
-            foreach (var member in SvirfdMembers.Scalars)
-            {
-                if (member.Volatile)
-                {
-                    continue;
-                }
-
-                var before = member.Read(stored);
-                var after = member.Read(fresh);
-
-                if (Same(before, after))
-                {
-                    continue;
-                }
-
-                items.Add(new SvirfdDriftItem(member.Name, SvirfdMembers.ToText(before),
-                    SvirfdMembers.ToText(after)));
-            }
+            items.AddRange(from member in SvirfdMembers.Scalars
+                where !member.Volatile
+                let before = member.Read(stored)
+                let after = member.Read(fresh)
+                where !Same(before, after)
+                select new SvirfdDriftItem(member.Name, SvirfdMembers.ToText(before), SvirfdMembers.ToText(after)));
 
             return items;
         }
@@ -62,17 +52,12 @@ namespace Jube.Svirfd
                 return false;
             }
 
-            if (before is double a && after is double b)
+            return (before, after) switch
             {
-                return Math.Abs(a - b) < 0.000001;
-            }
-
-            if (before is string left && after is string right)
-            {
-                return string.Equals(left, right, StringComparison.Ordinal);
-            }
-
-            return Equals(before, after);
+                (double a, double b) => Math.Abs(a - b) < 0.000001,
+                (string left, string right) => string.Equals(left, right, StringComparison.Ordinal),
+                _ => Equals(before, after)
+            };
         }
     }
 }

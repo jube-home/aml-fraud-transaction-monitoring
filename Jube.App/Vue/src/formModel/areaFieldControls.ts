@@ -11,12 +11,32 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import HookDefinitionControl from '../process/HookDefinitionControl.vue'
+import ExtractionSourceControl from '../cases/ExtractionSourceControl.vue'
+import { archiveKeyAreaKinds } from '../archiveKeys/archiveKeysApi'
+import ArchiveKeyFieldControl from '../archiveKeys/ArchiveKeyFieldControl.vue'
+import GraphEdgePreviewControl from '../graph/GraphEdgePreviewControl.vue'
+import GraphIconControl from '../graph/GraphIconControl.vue'
 import HookMappingControl from '../process/HookMappingControl.vue'
 import type { FieldControls } from './fieldControlsKey'
+import FormTemplateFieldControl from './FormTemplateFieldControl.vue'
 
 const controls: Record<string, FieldControls> = {
-  ProcessHook: { definitionKey: HookDefinitionControl, variableMapping: HookMappingControl },
+  CaseWorkflowFormValidator: {
+    fieldName: FormTemplateFieldControl,
+    argument1: FormTemplateFieldControl,
+    argument2: FormTemplateFieldControl,
+  },
+  CaseWorkflowXPath: { sourceGuid: ExtractionSourceControl },
+  ProcessHook: { variableMapping: HookMappingControl },
+  GraphRegistryEdge: {
+    iconName: GraphIconControl,
+    fromNodeIcon: GraphIconControl,
+    toNodeIcon: GraphIconControl,
+    toSameAsFrom: GraphEdgePreviewControl,
+  },
+  ...Object.fromEntries(
+    Object.keys(archiveKeyAreaKinds).map((area) => [area, { reportTable: ArchiveKeyFieldControl }]),
+  ),
 }
 
 export function areaFieldControls(area: string): FieldControls | undefined {

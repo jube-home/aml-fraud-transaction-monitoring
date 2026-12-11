@@ -24,6 +24,7 @@ import {
   type QueryBuilderSettings,
   type QueryBuilderSql,
 } from '../ruleBuilder/queryBuilderPlugin'
+import { queryBuilderTemplates } from '../ruleBuilder/queryBuilderTemplates'
 import type { BuilderGroup } from '../ruleBuilder/types'
 
 const props = withDefaults(
@@ -77,6 +78,7 @@ function settings(): QueryBuilderSettings {
 
   return {
     plugins: props.plugins,
+    templates: queryBuilderTemplates,
     filters: props.filters,
     operators: props.operators,
     icons: { add_group: '', add_rule: '', remove_group: '', remove_rule: '', error: '' },

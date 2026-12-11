@@ -85,7 +85,6 @@ export const identityGroup = {
   path: 'Identity',
   label: 'Identity',
   order: 10,
-  collapsed: false,
   widget: 'default',
 }
 

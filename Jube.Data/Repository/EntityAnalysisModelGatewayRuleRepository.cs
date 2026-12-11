@@ -103,7 +103,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelGatewayRule>> GetByEntityAnalysisModelIdOrderByPriorityAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelGatewayRule
                 .Where(w =>
@@ -139,48 +139,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelGatewayRule> UpdateAsync(EntityAnalysisModelGatewayRule model,
+        public Task<EntityAnalysisModelGatewayRule> UpdateAsync(EntityAnalysisModelGatewayRule model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelGatewayRule
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            if (!await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
-                    .ConfigureAwait(false))
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelGatewayRuleVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelGatewayRuleId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task UpdateCounterAsync(int id, long evaluationCounter, long activationCounter,
@@ -262,6 +224,47 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        private async Task<EntityAnalysisModelGatewayRule> UpdateVersionedAsync(EntityAnalysisModelGatewayRule model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelGatewayRule
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null
+                || !await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
+                    .ConfigureAwait(false))
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelGatewayRule>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelGatewayRuleVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelGatewayRuleId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
+        }
+
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelGatewayRule
@@ -310,7 +313,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelGatewayRule>>
             GetApprovedByEntityAnalysisModelIdOrderByPriorityAsync(
-                int entityAnalysisModelId, int approvalsRequired = 1,
+                int entityAnalysisModelId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelGatewayRule
@@ -326,7 +329,7 @@ namespace Jube.Data.Repository
                         EntityApprovalKind.EntityAnalysisModelGatewayRule,
                         nameof(EntityAnalysisModelGatewayRuleVersion.EntityAnalysisModelGatewayRuleId),
                         tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
         }
     }
 }

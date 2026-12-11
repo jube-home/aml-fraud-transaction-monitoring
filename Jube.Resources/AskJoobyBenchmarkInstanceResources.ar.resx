@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>لم تتم مصادقتك.</value>
+  </data>
+<data name="PermissionDenied" xml:space="preserve">
+    <value>يمكن لمالك المنصة (landlord) فقط تشغيل فحوصات النماذج واختبارات الأداء.</value>
+  </data>
+<data name="InstanceNotFound" xml:space="preserve">
+    <value>لم يتم العثور على عملية التشغيل.</value>
+  </data>
+<data name="ProfileNotFound" xml:space="preserve">
+    <value>لم يتم العثور على ملف النموذج.</value>
+  </data>
+<data name="ProfileInactive" xml:space="preserve">
+    <value>ملف النموذج غير نشط.</value>
+  </data>
+<data name="InstanceStillActive" xml:space="preserve">
+    <value>عملية التشغيل قيد الانتظار أو التشغيل، لذا لا يمكن إزالتها. أوقفها أولًا.</value>
+  </data>
+<data name="QueueFull" xml:space="preserve">
+    <value>هناك عدد كبير جدًا من عمليات التشغيل في الانتظار. انتظر حتى تنتهي إحداها.</value>
+  </data>
+<data name="EgressNotConfirmed" xml:space="preserve">
+    <value>أكّد أن مطالبات التشغيل تُرسل إلى نقطة نهاية الملف.</value>
+  </data>
+<data name="KindInvalid" xml:space="preserve">
+    <value>يجب أن يكون النوع 1، أي فحص التوافق، أو 2، أي اختبار الأداء.</value>
+  </data>
+<data name="RepeatsOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون التكرارات من 1 إلى {0}.</value>
+  </data>
+<data name="AreaUnknown" xml:space="preserve">
+    <value>أحد مجالات القدرة غير معروف.</value>
+  </data>
+<data name="AskUnknown" xml:space="preserve">
+    <value>أحد معرّفات الطلبات غير موجود في المجموعة.</value>
+  </data>
+<data name="CompatibilityRequired" xml:space="preserve">
+    <value>شغّل فحص توافق لهذا الملف أولًا. يحتاج اختبار الأداء إلى فحص مكتمل.</value>
+  </data>
+<data name="CompatibilityBlocked" xml:space="preserve">
+    <value>فشل أحدث فحص توافق لهذا الملف في مجس حاجز. أصلحه وأعد الفحص قبل اختبار الأداء.</value>
+  </data>
+<data name="TooManyToCompare" xml:space="preserve">
+    <value>يمكن مقارنة 20 عملية تشغيل على الأكثر في المرة الواحدة.</value>
+  </data>
+<data name="NothingToCompare" xml:space="preserve">
+    <value>اختر عملية تشغيل واحدة على الأقل للمقارنة.</value>
+  </data>
+<data name="StopCauseCompleted" xml:space="preserve">
+    <value>اكتملت عملية التشغيل.</value>
+  </data>
+<data name="StopCauseBudgetExhausted" xml:space="preserve">
+    <value>بلغت عملية التشغيل حد الرموز وتوقفت بنتيجة جزئية.</value>
+  </data>
+<data name="StopCauseCancelled" xml:space="preserve">
+    <value>تم إيقاف عملية التشغيل.</value>
+  </data>
+<data name="StopCauseEndpointUnavailable" xml:space="preserve">
+    <value>فشلت نقطة النهاية مرات كثيرة متتالية.</value>
+  </data>
+<data name="StopCauseStale" xml:space="preserve">
+    <value>توقفت العقدة التي كانت تشغّلها قبل أن تنتهي.</value>
+  </data>
+<data name="StopCauseShutdown" xml:space="preserve">
+    <value>تم إيقاف تشغيل العقدة التي كانت تشغّلها.</value>
+  </data>
+<data name="StopCauseFailed" xml:space="preserve">
+    <value>تعذّر إكمال عملية التشغيل.</value>
+  </data>
+<data name="ErrorEndpointUnavailable" xml:space="preserve">
+    <value>لم تستجب نقطة النهاية بشكل صحيح عدة مرات متتالية.</value>
+  </data>
+<data name="ErrorUnauthorised" xml:space="preserve">
+    <value>رفضت نقطة النهاية المفتاح.</value>
+  </data>
+<data name="ErrorHostBlocked" xml:space="preserve">
+    <value>عنوان نقطة النهاية غير مسموح به.</value>
+  </data>
+<data name="ErrorResolvesToBlockedAddress" xml:space="preserve">
+    <value>تُحلّ نقطة النهاية إلى عنوان غير مسموح به.</value>
+  </data>
+<data name="ErrorHostNotResolved" xml:space="preserve">
+    <value>تعذّر حل اسم مضيف نقطة النهاية.</value>
+  </data>
+<data name="ErrorRedirectRefused" xml:space="preserve">
+    <value>ردّت نقطة النهاية بإعادة توجيه، ولا يتم اتباعها.</value>
+  </data>
+<data name="ErrorKeyUnreadable" xml:space="preserve">
+    <value>تعذّرت قراءة المفتاح المخزَّن. عيّن المفتاح مرة أخرى.</value>
+  </data>
+<data name="ErrorDemonstrationDataMissing" xml:space="preserve">
+    <value>بيانات العرض التوضيحي غير مثبتة، لذا لا يوجد ما يُقاس عليه.</value>
+  </data>
+<data name="ErrorStarterNotInDemonstrationTenant" xml:space="preserve">
+    <value>يجب أن يبدأ التشغيل مستخدم من المستأجر التجريبي.</value>
+  </data>
+<data name="ErrorProfileDeleted" xml:space="preserve">
+    <value>تم حذف ملف النموذج أثناء انتظار التشغيل.</value>
+  </data>
+<data name="ErrorStale" xml:space="preserve">
+    <value>توقفت العقدة التي كانت تشغّلها قبل أن تنتهي.</value>
+  </data>
+<data name="ErrorUnexpected" xml:space="preserve">
+    <value>تعذّر إكمال عملية التشغيل.</value>
+  </data>
+<data name="AskErrorNone" xml:space="preserve">
+    <value>لا خطأ.</value>
+  </data>
+<data name="AskErrorRateLimited" xml:space="preserve">
+    <value>قيّدت نقطة النهاية معدل الطلب.</value>
+  </data>
+<data name="AskErrorTimeout" xml:space="preserve">
+    <value>انتهت مهلة الطلب.</value>
+  </data>
+<data name="AskErrorTransport" xml:space="preserve">
+    <value>فشل الاتصال بنقطة النهاية.</value>
+  </data>
+<data name="AskErrorProviderRejected" xml:space="preserve">
+    <value>رفضت نقطة النهاية الطلب.</value>
+  </data>
+<data name="AskErrorBudgetStop" xml:space="preserve">
+    <value>بلغت عملية التشغيل حد الرموز.</value>
+  </data>
+<data name="AskErrorCancelled" xml:space="preserve">
+    <value>تم إيقاف عملية التشغيل أثناء الطلب.</value>
+  </data>
+<data name="FailureStopReason" xml:space="preserve">
+    <value>توقفت الجولة لسبب لا يقبله الطلب.</value>
+  </data>
+<data name="FailureExpectedToolMissing" xml:space="preserve">
+    <value>لم يتم استدعاء أداة متوقعة.</value>
+  </data>
+<data name="FailureToolCallBudget" xml:space="preserve">
+    <value>أُجريت استدعاءات أدوات أكثر مما يسمح به الطلب.</value>
+  </data>
+<data name="FailureDelegationBudget" xml:space="preserve">
+    <value>أُجريت تفويضات أكثر مما يسمح به الطلب.</value>
+  </data>
+<data name="FailureRagSearchBudget" xml:space="preserve">
+    <value>أُجريت عمليات بحث في الوثائق أكثر مما يسمح به الطلب.</value>
+  </data>
+<data name="FailureModelCallBudget" xml:space="preserve">
+    <value>أُجريت استدعاءات نموذج أكثر مما يسمح به الطلب.</value>
+  </data>
+<data name="FailureEffortTarget" xml:space="preserve">
+    <value>لم يكن جهد الجولة هو الجهد المتناسب الذي يستهدفه الطلب.</value>
+  </data>
+<data name="FailureNoRootRun" xml:space="preserve">
+    <value>لم تسجل الجولة أي تشغيل.</value>
+  </data>
+</root>

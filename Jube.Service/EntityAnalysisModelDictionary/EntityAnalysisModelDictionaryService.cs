@@ -14,6 +14,7 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelDictionary;
 using Jube.Dto.Filter;
@@ -588,6 +589,7 @@ namespace Jube.Service.EntityAnalysisModelDictionary
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted("EntityAnalysisModelDictionary.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -670,6 +672,7 @@ namespace Jube.Service.EntityAnalysisModelDictionary
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelDictionary.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -715,6 +718,7 @@ namespace Jube.Service.EntityAnalysisModelDictionary
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("EntityAnalysisModelDictionary.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -1055,6 +1059,12 @@ namespace Jube.Service.EntityAnalysisModelDictionary
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelDictionaryDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+            model.DataName = TokenName.Escape(model.DataName);
         }
 
         private void EnsurePermitted(string op)

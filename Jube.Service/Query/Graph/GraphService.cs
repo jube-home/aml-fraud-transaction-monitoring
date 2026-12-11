@@ -73,6 +73,7 @@ namespace Jube.Service.Query.Graph
         private const int MaximumKeyLength = 128;
         private const int MaximumValueLength = 1024;
         private static readonly int[] permissions = [49, 1];
+        private static readonly int[] capturePermissions = [1];
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
         private readonly ILog log;
@@ -98,6 +99,8 @@ namespace Jube.Service.Query.Graph
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static IReadOnlyList<int> CapturePermissions => capturePermissions;
 
         public static Task<GraphService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -1049,9 +1052,9 @@ namespace Jube.Service.Query.Graph
                 ArgumentNullException.ThrowIfNull(request);
                 EnsurePermitted();
 
-                if (!permissionValidation.Validate([1]))
+                if (!permissionValidation.Validate(capturePermissions))
                 {
-                    throw new ForbiddenException(strings[GraphResources.PermissionDenied], [1]);
+                    throw new ForbiddenException(strings[GraphResources.PermissionDenied], capturePermissions);
                 }
 
                 var existingCase = await new CaseRepository(dbContext, userName).GetByIdActiveOnlyAsync(request.CaseId, token)

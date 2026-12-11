@@ -47,7 +47,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = Connection(),
-                ["ReportConnectionString"] = Connection(),
+                ["ReportConnectionString"] = Connection()
             });
 
         private readonly List<int> checklistIds = [];
@@ -100,7 +100,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             modelIds.Add(model.Id);
 
@@ -113,7 +113,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             workflowIds.Add(workflowId);
 
@@ -130,7 +130,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                 Priority = 3,
                 Version = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }));
 
             var checklistGuid = Guid.NewGuid();
@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                 Deleted = 0,
                 Version = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }));
 
             return (checklistGuid, workflowId);
@@ -273,6 +273,17 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             var (checklist, _) = await CreateChecklistAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            (await CodesAsync(m => m.Name = null)).Should().Contain("NameNotEmpty");
+            (await CodesAsync(m => m.Name = new string('x', 101))).Should().Contain("NameMaximumLength");
+            (await CodesAsync(m => m.Priority = -1)).Should().Contain("PriorityInvalid");
+            (await CodesAsync(m => { m.SlaInterval = "n"; m.SlaValue = 0; })).Should().Contain("SlaValueOutOfRange");
+            (await CodesAsync(m => { m.SlaInterval = "n"; m.SlaValue = -5; })).Should().Contain("SlaValueOutOfRange");
+            (await CodesAsync(m => m.ValidateMessage = new string('x', 501))).Should().Contain("ValidateMessageMaximumLength");
+            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.Empty)).Should()
+                .Contain("CaseWorkflowChecklistGuidNotEmpty");
+            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.NewGuid())).Should()
+                .Contain("CaseWorkflowChecklistGuidNotFound");
+
             async Task<string[]> CodesAsync(Action<CaseWorkflowChecklistItemDto> shape)
             {
                 var model = Item(checklist);
@@ -284,17 +295,6 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
                 return (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
                     .Select(e => e.ErrorCode).ToArray();
             }
-
-            (await CodesAsync(m => m.Name = null)).Should().Contain("NameNotEmpty");
-            (await CodesAsync(m => m.Name = new string('x', 101))).Should().Contain("NameMaximumLength");
-            (await CodesAsync(m => m.Priority = -1)).Should().Contain("PriorityInvalid");
-            (await CodesAsync(m => m.SlaMinutes = 0)).Should().Contain("SlaMinutesInvalid");
-            (await CodesAsync(m => m.SlaMinutes = -5)).Should().Contain("SlaMinutesInvalid");
-            (await CodesAsync(m => m.ValidateMessage = new string('x', 501))).Should().Contain("ValidateMessageMaximumLength");
-            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.Empty)).Should()
-                .Contain("CaseWorkflowChecklistGuidNotEmpty");
-            (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.NewGuid())).Should()
-                .Contain("CaseWorkflowChecklistGuidNotFound");
         }
 
         [Fact]
@@ -351,7 +351,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             var saved = await SaveAsync(service, WithSql(checklist, "select true", null));
 
             saved.Name = "Renamed";
-            saved.SlaMinutes = 30;
+            saved.SlaInterval = "n";
+            saved.SlaValue = 30;
 
             var updated = await service.UpdateAsync(saved);
 
@@ -385,7 +386,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 
             saved.ShowSql = null;
             saved.ValidateSql = "";
-            saved.SlaMinutes = null;
+            saved.SlaValue = null;
 
             var updated = await service.UpdateAsync(saved);
 
@@ -561,6 +562,44 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 
             result.Passed.Should().BeFalse();
             result.Code.Should().Be("sqlFailed");
+        }
+
+        [Fact]
+        public async Task TestSuppliesTheLatestCaseOfTheCaseKeyAndValueAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (checklist, workflowId) = await CreateChecklistAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).Select(s => s.Guid)
+                .FirstAsync();
+
+            await CreateCaseAsync(dbContext, workflowGuid, "A1");
+            var latest = await CreateCaseAsync(dbContext, workflowGuid, "A1");
+            var saved = await SaveAsync(service,
+                WithSql(checklist, "select @CaseKeyValue = 'A1' and @Id::int > 0", null));
+
+            var found = await service.TestAsync(new CaseWorkflowChecklistItemTestDto
+            {
+                Id = saved.Id, ConditionId = CaseWorkflowChecklistItemService.ShowCondition,
+                CaseKey = "AccountId", CaseKeyValue = "A1"
+            });
+
+            await dbContext.Case.Where(w => w.CaseWorkflowGuid == workflowGuid).DeleteAsync();
+
+            found.CaseId.Should().Be(latest);
+            found.Passed.Should().BeTrue();
+        }
+
+        private static Task<int> CreateCaseAsync(DbContext dbContext, Guid workflowGuid, string value)
+        {
+            return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
+            {
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = Guid.NewGuid(),
+                CaseKey = "AccountId",
+                CaseKeyValue = value,
+                CreatedDate = DateTime.UtcNow
+            });
         }
 
         [Fact]

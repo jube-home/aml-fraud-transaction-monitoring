@@ -16,6 +16,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.WorkingCalendar;
 using Jube.Service.Exceptions.Repository.Process;
@@ -38,6 +39,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(WorkingCalendarService.RequiredPermissions)
                 .WithTags("WorkingCalendar");
 
             group.MapGet("", GetAsync)

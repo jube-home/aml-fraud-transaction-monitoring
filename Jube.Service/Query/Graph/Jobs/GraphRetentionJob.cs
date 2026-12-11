@@ -23,7 +23,7 @@ using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphRetentionJob(string connectionString, string? migrationConnectionString, ILog log,
+    public sealed class GraphRetentionJob(ConnectionStringSource connectionString, string? migrationConnectionString, ILog log,
         int retentionDays)
     {
         public const int MonthsAhead = 3;
@@ -32,7 +32,7 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<GraphRetentionResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
-                string.IsNullOrWhiteSpace(migrationConnectionString) ? connectionString : migrationConnectionString);
+                string.IsNullOrWhiteSpace(migrationConnectionString) ? (string)connectionString : migrationConnectionString);
             var created = 0;
             var dropped = 0;
             Exception? failure = null;

@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>पंक्ति विस्तार शून्य या उससे अधिक होना चाहिए।</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>स्तंभ आरंभ शून्य और 1000 के बीच होना चाहिए।</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>पंक्ति आरंभ शून्य और 1000 के बीच होना चाहिए।</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>लेआउट में एक से 200 टाइलें होनी चाहिए, प्रत्येक केवल एक बार।</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>चार्ट, ग्रिड या दोनों दिखाएँ।</value>
   </data>

@@ -39,6 +39,8 @@ describe('the tone of a grid button', () => {
       'download',
       'review',
       'retract',
+      'delete',
+      'remove',
     ])
       expect(actionTone(id)).toBe('neutral')
   })
@@ -52,15 +54,15 @@ describe('the tone of a grid button', () => {
     for (const id of ['approve', 'accept', 'activate', 'resume', 'release'])
       expect(actionTone(id)).toBe('success')
 
-    for (const id of ['reject', 'revoke', 'delete', 'remove', 'stop', 'break'])
-      expect(actionTone(id)).toBe('error')
+    for (const id of ['reject', 'revoke', 'stop', 'break']) expect(actionTone(id)).toBe('error')
   })
 
   it('maps to the theme classes and orders neutral first, error last', () => {
     expect(actionButtonClass('open')).toBe('btn btn-xs')
     expect(actionButtonClass('approve')).toBe('btn btn-xs btn-success')
     expect(actionRank('open')).toBeLessThan(actionRank('save'))
-    expect(actionRank('save')).toBeLessThan(actionRank('delete'))
+    expect(actionRank('save')).toBeLessThan(actionRank('reject'))
+    expect(actionRank('delete')).toBe(actionRank('edit'))
   })
 
   it('cannot be chosen by a grid, because no grid source names a tone for an action', () => {

@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Payload;
 using Jube.Dto.RespSlowOperation;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("RespSlowOperation");
 
             group.MapGet("", GetAsync)
@@ -45,6 +47,7 @@ namespace Jube.App.Endpoints
 
             endpoints.MapGroup("/api/RedisSlowOperation")
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("RespSlowOperation")
                 .MapGet("", GetAsync)
                 .Produces<PayloadResult<RespSlowOperationDto>>()

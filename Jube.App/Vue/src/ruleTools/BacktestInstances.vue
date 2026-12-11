@@ -198,7 +198,6 @@ function onAction(event: GridActionEvent): void {
     :direction="direction"
     :empty-text="t('ruleTools.noBacktests')"
     :label="t('ruleTools.instances')"
-    auto-height
     @action="onAction"
   />
 </template>

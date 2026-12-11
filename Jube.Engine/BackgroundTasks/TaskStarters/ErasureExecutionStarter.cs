@@ -18,8 +18,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Erasure;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class ErasureExecutionStarter(Context context)
     {
@@ -43,6 +42,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("ErasureExecutionTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try

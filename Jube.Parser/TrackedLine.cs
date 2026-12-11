@@ -16,6 +16,7 @@ namespace Jube.Parser
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using System.Text.RegularExpressions;
 
     public sealed class TrackedLine
     {
@@ -50,10 +51,11 @@ namespace Jube.Parser
             var starts = new List<int>();
             var ends = new List<int>();
             var index = 0;
+            var masked = Regex.Replace(Text, "\"(?:[^\"]|\"\")*\"", match => new string(' ', match.Length));
 
             while (index < Text.Length)
             {
-                var hit = Text.IndexOf(find, index, StringComparison.Ordinal);
+                var hit = masked.IndexOf(find, index, StringComparison.Ordinal);
 
                 if (hit < 0)
                 {

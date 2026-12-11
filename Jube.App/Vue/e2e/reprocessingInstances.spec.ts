@@ -63,7 +63,7 @@ const instanceForm = modelOf({
   area: 'EntityAnalysisModelReprocessingRuleInstance',
   operations: ['list', 'read', 'create', 'delete'],
   keys: { id: 'id', parent: 'entityAnalysisModelReprocessingRuleId', naturalKey: null },
-  groups: [{ path: 'Status', label: 'Status', order: 10, collapsed: false, widget: 'default' }],
+  groups: [{ path: 'Status', label: 'Status', order: 10, widget: 'default' }],
   fields: [
     formField({
       name: 'statusId',

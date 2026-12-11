@@ -14,7 +14,7 @@ Users are allocated to [Roles](../Roles/index.html), which serve to consolidate 
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Platform, then Security. The Security page is arranged as a story in the same manner as Models: the first step presents a card for each part of Security that the signed in user is permitted to use, being Users, Roles, Permissions, Sign-ins and Sign-outs, and each step taken thereafter is added beneath the last. There is no longer a tree of roles with the users beneath, although the users holding a given Role can still be reached from the record of that Role.
+Navigate through the menu to Administration, then Platform, then Security. The Security page is arranged as a story in the same manner as Models: the first step presents a card for each part of Security that the signed in user is permitted to use, being Users, Roles, Permissions, Sign-ins and Sign-outs, and each step taken thereafter is added beneath the last. The users holding a given Role can be reached from the record of that Role.
 
 The Users card presents the list of users in the tenant of the signed in user, with the columns Name, Email and Active. It should be noted that a landlord user sees the users of their own tenant, and not those of every tenant. Creating, changing and deleting a user follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that users are not subject to approval, which is to say that a change to a user takes effect upon being saved.
 
@@ -39,7 +39,7 @@ The Users card presents the list of users in the tenant of the signed in user, w
 | Wire password hash | Where on, a temporary password issued by the administrator is salted with the name of the user and hashed with SHA-256 before it is hashed with Argon2, being the format that some client integrations send. It is on for a new user.    | True          |
 | Password locked    | Shown for information, and not available to be changed in the form. It is on where repeated failed attempts to sign in have locked the account, and it is cleared only by the issuing of a temporary password.                           | False         |
 
-The collapsed Audit group shows the Id, the user and date of creation, the Version (which serves as the optimistic concurrency token) and the identifier inherited where the user arrived by way of a Preservation import. All are assigned by the server.
+The Audit group shows the Id, the user and date of creation, the Version (which serves as the optimistic concurrency token) and the identifier inherited where the user arrived by way of a Preservation import. All are assigned by the server.
 
 A user created in this manner has no password, and it follows that the user cannot sign in until a temporary password has been issued, as described below.
 
@@ -113,7 +113,7 @@ X-API-KEY: <the complete key>
 
 ## Tenants and moving users
 
-A user belongs to the tenant of the Role they hold. Only a landlord user can move a user between tenants (the tenant allocation, held in the `UserInTenant` table), and that action belongs to the Tenants page, reached through the menu at Administration, then Platform, then Tenants, and described in [Multi Tenancy](../../../Concepts/MultiTenancy/index.html).
+A user belongs to the tenant of the Role they hold. Only a landlord user can move a user between tenants (the tenant allocation, held in the `UserInTenant` table), and that action belongs to the Tenants page, reached through the menu at Administration, then Platform, then Tenants, and described in [Multi Tenancy](../../../Concepts/MultiTenancy/MultiTenancyConcepts/index.html).
 
 ## Sign-in audit
 

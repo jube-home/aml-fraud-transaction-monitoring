@@ -80,18 +80,18 @@ namespace Jube.Service.Repository.UserNotification
             var resolvedTenantRegistryId = await UserInTenantRepository
                 .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            if (resolvedTenantRegistryId is null)
+            if (resolvedTenantRegistryId is not null)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"UserNotification.Create: user '{userName}' resolves to no tenant; refusing.");
-                }
-
-                throw new NotAuthenticatedException(strings[UserNotificationResources.NotAuthenticated]);
+                return new UserNotificationService(dbContext, userName, resolvedTenantRegistryId.Value, log, auditLog,
+                    serviceChangeBus);
             }
 
-            return new UserNotificationService(dbContext, userName, resolvedTenantRegistryId.Value, log, auditLog,
-                serviceChangeBus);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"UserNotification.Create: user '{userName}' resolves to no tenant; refusing.");
+            }
+
+            throw new NotAuthenticatedException(strings[UserNotificationResources.NotAuthenticated]);
         }
 
         public async Task<List<UserNotificationDto>> ListAsync(CancellationToken token = default)
@@ -179,7 +179,7 @@ namespace Jube.Service.Repository.UserNotification
             }
         }
 
-        public async Task MarkAllReadAsync(CancellationToken token = default)
+        public async Task<int> MarkAllReadAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("UserNotification", "MarkAllRead", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -195,6 +195,8 @@ namespace Jube.Service.Repository.UserNotification
                     .ConfigureAwait(false);
 
                 op.Rows(rows);
+
+                return rows;
             }
             catch (OperationCanceledException)
             {

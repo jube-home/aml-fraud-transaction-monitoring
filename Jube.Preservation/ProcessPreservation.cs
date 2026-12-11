@@ -174,15 +174,13 @@ namespace Jube.Preservation
                         $"The versions of process definition {definition.DefinitionKey} in the package are not valid.");
                 }
 
-                foreach (var version in own)
+                foreach (var version in own.Where(version =>
+                             !Enum.IsDefined((ProcessDefinitionVersionStatus)version.StatusId)
+                             || string.IsNullOrEmpty(version.Content) || string.IsNullOrEmpty(version.ContentHash)))
                 {
-                    if (!Enum.IsDefined((ProcessDefinitionVersionStatus)version.StatusId)
-                        || string.IsNullOrEmpty(version.Content) || string.IsNullOrEmpty(version.ContentHash))
-                    {
-                        throw Invalid(
-                            $"Version {version.VersionNumber} of process definition {definition.DefinitionKey} " +
-                            "in the package is not valid.");
-                    }
+                    throw Invalid(
+                        $"Version {version.VersionNumber} of process definition {definition.DefinitionKey} " +
+                        "in the package is not valid.");
                 }
 
                 var accepted = new Dictionary<int, GuardedDefinition>();
@@ -352,7 +350,9 @@ namespace Jube.Preservation
                         DefinitionKey = incoming.DefinitionKey,
                         KindId = incoming.KindId,
                         Name = incoming.Name,
-                        ImportId = importId
+                        ImportId = importId,
+                        ProcessTypeId = incoming.ProcessTypeId,
+                        DefaultTemplateGuid = incoming.DefaultTemplateGuid
                     }, token).ConfigureAwait(false)).Id;
                 }
                 else
@@ -362,6 +362,12 @@ namespace Jube.Preservation
                     if (!string.Equals(local.Name, incoming.Name, StringComparison.Ordinal))
                     {
                         await definitionRepository.UpdateNameAsync(local.Id, incoming.Name, token)
+                            .ConfigureAwait(false);
+                    }
+
+                    if (local.ProcessTypeId is null && incoming.ProcessTypeId is { } processTypeId)
+                    {
+                        await definitionRepository.UpdateProcessTypeIdWhereNullAsync(local.Id, processTypeId, token)
                             .ConfigureAwait(false);
                     }
                 }

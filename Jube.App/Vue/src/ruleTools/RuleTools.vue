@@ -17,6 +17,9 @@ import { useI18n } from 'vue-i18n'
 import BacktestPanel from './BacktestPanel.vue'
 import RuleDependencies from './RuleDependencies.vue'
 import RuleIntegrity from '../integrity/RuleIntegrity.vue'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+
+const cards = useCollapsedCards()
 
 const props = withDefaults(
   defineProps<{
@@ -44,7 +47,12 @@ const anything = computed(
   () => props.canBacktest || props.canCheckIntegrity || props.canDependencies,
 )
 
+const shown = (name: string): boolean =>
+  cards.isOpen(`ruleTools:${name}`) || opened.value.includes(name)
+
 function toggled(name: string, event: Event): void {
+  cards.toggled(`ruleTools:${name}`, event)
+
   if ((event.target as HTMLDetailsElement).open && !opened.value.includes(name)) {
     opened.value = [...opened.value, name]
   }
@@ -66,12 +74,13 @@ function toggled(name: string, event: Event): void {
       key="backtest"
       class="collapse collapse-arrow border border-base-300 bg-base-100"
       data-testid="rule-tools-backtest"
+      :open="cards.isOpen('ruleTools:backtest')"
       @toggle="toggled('backtest', $event)"
     >
       <summary class="collapse-title font-semibold">{{ t('ruleTools.backtest') }}</summary>
       <div class="collapse-content">
         <BacktestPanel
-          v-if="opened.includes('backtest')"
+          v-if="shown('backtest')"
           :model-id="modelId"
           :rule-type="ruleType"
           :rule-id="ruleId"
@@ -85,12 +94,13 @@ function toggled(name: string, event: Event): void {
       key="dependencies"
       class="collapse collapse-arrow border border-base-300 bg-base-100"
       data-testid="rule-tools-dependencies"
+      :open="cards.isOpen('ruleTools:dependencies')"
       @toggle="toggled('dependencies', $event)"
     >
       <summary class="collapse-title font-semibold">{{ t('ruleTools.dependencies') }}</summary>
       <div class="collapse-content">
         <RuleDependencies
-          v-if="opened.includes('dependencies')"
+          v-if="shown('dependencies')"
           :model-id="modelId"
           :rule-type="ruleType"
           :rule-id="ruleId"
@@ -103,12 +113,13 @@ function toggled(name: string, event: Event): void {
       key="integrity"
       class="collapse collapse-arrow border border-base-300 bg-base-100"
       data-testid="rule-tools-integrity"
+      :open="cards.isOpen('ruleTools:integrity')"
       @toggle="toggled('integrity', $event)"
     >
       <summary class="collapse-title font-semibold">{{ t('ruleTools.integrityTitle') }}</summary>
       <div class="collapse-content">
         <RuleIntegrity
-          v-if="opened.includes('integrity')"
+          v-if="shown('integrity')"
           :model-id="modelId"
           :rule-type="ruleType"
           :rule-id="ruleId"

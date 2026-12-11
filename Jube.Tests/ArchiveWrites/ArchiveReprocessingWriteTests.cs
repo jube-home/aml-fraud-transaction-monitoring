@@ -228,6 +228,26 @@ namespace Jube.Test.ArchiveWrites
 
             versions.Select(v => (v.Version, v.ResponseElevation, v.EntityAnalysisModelsReprocessingRuleInstanceId))
                 .Should().Equal((null, 1d, null), (1, 5d, 42));
+
+            versions[0].LastRewrittenDate.Should().BeNull("the first version is the record as first processed, never rewritten");
+            versions[1].LastRewrittenDate.Should().NotBeNull("the second version is the record as the first rewrite left it");
+            updated.LastRewrittenDate.Should().BeOnOrAfter(versions[1].LastRewrittenDate!.Value);
+        }
+
+        [Fact]
+        public async Task ABatchVersionCarriesTheLastRewrittenDateOfTheRecordItSupersedesAsync()
+        {
+            var guid = await ArchiveAsync();
+            await using var dbContext = fx.GetDbContext();
+            var repository = new ArchiveRepository(dbContext);
+
+            await repository.UpdateBatchAsync([new Archive { EntityAnalysisModelInstanceEntryGuid = guid, Json = "{\"n\":1}" }]);
+            await repository.UpdateBatchAsync([new Archive { EntityAnalysisModelInstanceEntryGuid = guid, Json = "{\"n\":2}" }]);
+
+            var versions = await dbContext.ArchiveVersion.Where(v => v.EntityAnalysisModelInstanceEntryGuid == guid)
+                .OrderBy(v => v.Id).ToListAsync();
+
+            versions.Select(v => v.LastRewrittenDate.HasValue).Should().Equal(false, true);
         }
 
         [Fact]

@@ -11,10 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Jube.Data.Query.GetGraphRecallDefinitionsQuery;
 using Jube.Data.Repository;
 using Jube.Engine.GraphRecall;
+using Jube.Engine.GraphRecall.Models;
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
@@ -29,17 +32,33 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 var distanceCap =
                     GraphRecallPlan.ResolveDistanceCap(context.Services.DynamicEnvironment?.AppSettings("GraphDistanceCap"));
 
+                var definitions = new Dictionary<int, IReadOnlyList<GraphRecallEdgeKeys>>();
+
                 foreach (var (key, value) in context.ModelsInScope())
                 {
                     context.Services.CancellationToken.ThrowIfCancellationRequested();
 
                     var records = await new EntityAnalysisModelGraphRecallRepository(context.Services.DbContext,
                             value.Instance.TenantRegistryId)
-                        .GetApprovedByEntityAnalysisModelIdAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
-                    var plan = GraphRecallPlan.Build(records, distanceCap);
+                    var tenantRegistryId = value.Instance.TenantRegistryId;
+
+                    if (!definitions.TryGetValue(tenantRegistryId, out var edges))
+                    {
+                        edges =
+                        [
+                            ..(await new GetGraphRecallDefinitionsQuery(context.Services.DbContext)
+                                    .ExecuteAsync(tenantRegistryId, context.Services.CancellationToken)
+                                    .ConfigureAwait(false))
+                                .Select(d => new GraphRecallEdgeKeys(d.RegistryGuid, d.EntityAnalysisModelGuid,
+                                    d.FromKey, d.ToKey, d.FromNodeKey, d.ToNodeKey))
+                        ];
+                        definitions[tenantRegistryId] = edges;
+                    }
+
+                    var plan = GraphRecallPlan.Build(records, distanceCap, edges, value.Instance.Guid);
 
                     context.Snapshots.Builder(key, value).GraphRecall = plan;
 

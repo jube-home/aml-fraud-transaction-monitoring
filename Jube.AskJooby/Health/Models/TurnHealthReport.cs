@@ -24,7 +24,8 @@ namespace Jube.AskJooby.Health.Models
         TurnHealthAdvice Advice,
         IReadOnlyList<TurnHealthReason> Reasons,
         IReadOnlyList<TurnHealthMeter> Meters,
-        string Summary)
+        string Summary,
+        IReadOnlyList<TurnEffortMeasure>? Measures = null)
     {
         public static readonly TurnHealthReport OnTrack = new(TurnHealthLevel.OnTrack, TurnEffortGrade.Proportionate,
             TurnHealthAdvice.Continue, [], [], "On track.");

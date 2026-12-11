@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Jube.Data.Naming;
 using Accord.Neuro;
 using Jube.Analytics.Categorical;
 using Jube.Data.Repository;
@@ -60,7 +61,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelExhaustive = new List<ExhaustiveSearchInstance>();
@@ -223,9 +223,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             {
                 Id = record.Id,
                 Guid = record.Guid,
-                Name = record.Name == null ? $"Exhaustive_{record.Id}" : record.Name.Replace(" ", "_"),
+                Name = record.Name == null ? $"Exhaustive_{record.Id}" : TokenName.Escape(record.Name),
                 ResponsePayload = record.ResponsePayload == 1,
                 ReportTable = record.ReportTable == 1,
+                MonitoringThreshold = record.MonitoringThreshold,
                 Calibration = ExhaustiveCalibration.FromColumns(
                     promotedTrialRow.CalibrationMethodId?.ToString().ToLowerInvariant(),
                     promotedTrialRow.CalibrationInputId?.ToString().ToLowerInvariant(),
@@ -238,8 +239,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             try
             {
-                if (promotedTrialRow.KindId == null
-                    || promotedTrialRow.KindId == AdvancedAnalyticsModelKind.ExhaustiveTopologyNetwork)
+                if (promotedTrialRow.KindId is null or AdvancedAnalyticsModelKind.ExhaustiveTopologyNetwork)
                 {
                     exhaustive.TopologyNetwork = JsonConvert.DeserializeObject<ActivationNetwork>(
                         promotedTrialRow.Json, settings);

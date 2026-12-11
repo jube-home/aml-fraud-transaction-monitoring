@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseSuppression;
 using Jube.Service.Exceptions.Repository.CaseSuppression;
@@ -43,6 +44,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("CaseSuppression");
 
             group.MapPost("", RequestAsync)
+                .RequirePermission(CaseSuppressionService.RequiredPermissions)
+                .RequirePermission(CaseSuppressionService.OverridePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -52,6 +55,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSuppressionRequest");
 
             group.MapPost("Retract", RetractAsync)
+                .RequirePermission(CaseSuppressionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -61,6 +65,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSuppressionRetract");
 
             group.MapPost("Resubmit", ResubmitAsync)
+                .RequirePermission(CaseSuppressionService.RequiredPermissions)
+                .RequirePermission(CaseSuppressionService.OverridePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -70,6 +76,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSuppressionResubmit");
 
             group.MapPost("Approve", ApproveAsync)
+                .RequirePermission(CaseSuppressionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -79,6 +86,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSuppressionApprove");
 
             group.MapPost("Reject", RejectAsync)
+                .RequirePermission(CaseSuppressionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -88,23 +96,27 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseSuppressionReject");
 
             group.MapGet("ByCase/{caseId:int}", ListByCaseAsync)
+                .RequirePermission(CaseSuppressionService.RequiredPermissions)
                 .Produces<List<CaseSuppressionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseSuppressionListByCase");
 
             group.MapPost("Awaiting/Search", ListAwaitingAsync)
+                .RequirePermission(CaseSuppressionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseSuppressionListAwaiting");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(CaseSuppressionService.ReadPermissions)
                 .Produces<CaseSuppressionDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseSuppressionGet");
 
             group.MapGet("{id:int}/Versions", GetVersionsAsync)
+                .RequirePermission(CaseSuppressionService.ReadPermissions)
                 .Produces<List<CaseSuppressionVersionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)

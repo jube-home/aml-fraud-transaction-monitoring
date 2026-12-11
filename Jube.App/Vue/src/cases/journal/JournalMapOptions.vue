@@ -68,9 +68,8 @@ function resetLimits(): void {
     <div class="flex items-center gap-1">
       <button
         type="button"
-        class="btn btn-sm"
+        class="btn btn-sm [anchor-name:--journal-map-limits]"
         popovertarget="journal-map-limits"
-        style="anchor-name: --journal-map-limits"
         data-testid="journal-map-limits-open"
       >
         <Gauge class="size-4" aria-hidden="true" />
@@ -87,9 +86,8 @@ function resetLimits(): void {
       <FieldHelp :label="t('journal.map.limits.title')" :text="t('journal.map.help.limits')" />
       <div
         id="journal-map-limits"
-        class="dropdown card card-sm z-1 w-72 bg-base-100 shadow-md"
+        class="dropdown card card-sm z-1 w-72 bg-base-100 shadow-md [position-anchor:--journal-map-limits]"
         popover
-        style="position-anchor: --journal-map-limits"
         data-testid="journal-map-limits"
       >
         <div class="card-body gap-2">

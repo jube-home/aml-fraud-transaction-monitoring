@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>لا يمكن استخدام هذا الاسم كمعامل في SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>لا يمكن تغيير الاسم لأن البطاقة المقفلة "{0}" تستخدمه.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>البطاقة "{0}" تستخدم @{1} بالفعل دون التصريح به، لذا فإن إعادة التسمية إليه ستغير ما تقرؤه تلك البطاقة.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>تعذر تحديث SQL الخاص بالبطاقة "{0}" للاسم الجديد.</value>
+  </data>
 </root>

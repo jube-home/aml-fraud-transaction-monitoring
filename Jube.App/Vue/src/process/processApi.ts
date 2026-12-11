@@ -43,6 +43,7 @@ export interface ProcessDefinition {
   approvedVersionNumber: number | null
   createdUser: string | null
   createdDate: string | null
+  processTypeId?: number | null
 }
 
 export interface ProcessVersion {
@@ -112,8 +113,11 @@ export const processApi = {
   list: () => useApi<ProcessDefinition[]>(base),
   versions: (definitionId: number) => useApi<ProcessVersion[]>(`${base}/${definitionId}/Versions`),
   version: (versionId: number) => useApi<ProcessVersion>(`${base}/Version/${versionId}`),
-  upload: (kind: number, name: string, content: string) =>
-    useApi<UploadResult>(`${base}/Upload`, { method: 'POST', body: { kind, name, content } }),
+  upload: (kind: number, name: string, content: string, processTypeId?: number | null) =>
+    useApi<UploadResult>(`${base}/Upload`, {
+      method: 'POST',
+      body: { kind, name, content, processTypeId: processTypeId ?? null },
+    }),
   submit: (versionId: number, request: SubmitRequest) =>
     useApi<ProcessVersion>(`${base}/Version/${versionId}/Submit`, {
       method: 'POST',

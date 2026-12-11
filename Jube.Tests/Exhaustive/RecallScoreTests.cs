@@ -217,7 +217,10 @@ namespace Jube.Test.Exhaustive
 
         private static BackgroundContext ContextWith(TestLog log, params ExhaustiveSearchInstance[] instances)
         {
-            var manager = new Manager(new BackgroundContext());
+            var manager = new Manager(new BackgroundContext
+            {
+                Services = { RespMessageQueueConnection = TestRespMessageQueues.Connection }
+            });
             var model = new EntityAnalysisModel();
             model.Snapshot.ExhaustiveModels.AddRange(instances);
             manager.Context.EntityAnalysisModels.ActiveEntityAnalysisModels.TryAdd(1, model);

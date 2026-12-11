@@ -91,7 +91,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -113,7 +113,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdCaseWorkflowIds.Add(caseWorkflowId);
@@ -121,7 +121,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             return caseWorkflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -135,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -145,7 +145,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
             EntityAnalysisModelId = entityAnalysisModelId,
             Active = true,
             Locked = false,
-            EnableVisualisation = false,
+            TypologySeverityId = 3,
+            EnableVisualisation = false
         };
 
         [Theory]
@@ -526,8 +527,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
 
             ex.Result.Errors.Select(e => e.ErrorCode).Should().BeEquivalentTo(
                 "RiskKappaOutOfRange", "RiskRhoOutOfRange", "RiskPriorStrengthOutOfRange",
-                "RiskBaseRatePriorOutOfRange", "RiskDeadlineLaneDaysOutOfRange",
-                "RiskKeyHistoryHalfLifeOutOfRange", "RiskImpactWeightsInvalid", "RiskMoneyBandsInvalid",
+                "RiskBaseRatePriorOutOfRange", "RiskDeadlineLaneValueOutOfRange",
+                "RiskKeyHistoryHalfLifeValueOutOfRange", "RiskImpactWeightsInvalid", "RiskMoneyBandsInvalid",
                 "RiskQaSampleRateOutOfRange", "DailyGoalOutOfRange");
         }
 
@@ -547,8 +548,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflow
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
 
-            ex.Result.Errors.Where(e => e.ErrorCode == "ServiceLevelTargetOutOfRange").Select(e => e.PropertyName).Should()
-                .BeEquivalentTo("FirstViewTargetMinutes", "OwnershipTargetMinutes", "ResolutionTargetMinutes");
+            ex.Result.Errors.Where(e => e.ErrorCode == "ServiceLevelTargetOutOfRange"
+                                        || e.ErrorCode.EndsWith("ValueOutOfRange", StringComparison.Ordinal))
+                .Select(e => e.PropertyName).Should()
+                .BeEquivalentTo("FirstViewTargetValue", "OwnershipTargetValue", "ResolutionTargetValue");
         }
 
         [Fact]

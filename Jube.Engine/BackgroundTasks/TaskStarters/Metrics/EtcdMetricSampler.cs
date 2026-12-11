@@ -46,7 +46,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
         private async Task<string> AuthenticateAsync(string baseUrl, CancellationToken token)
         {
-            var body = $"{{\"name\":\"{username}\",\"password\":\"{password}\"}}";
+            var body = EtcdAuthenticateBody.Create(username, password);
             using var content = new StringContent(body, Encoding.UTF8, "application/json");
 
             using var response = await httpClient.PostAsync($"{baseUrl}/v3/auth/authenticate", content, token)
@@ -54,14 +54,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
             var text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
 
-            if (!EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
+            if (EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
             {
-                LastError ??= $"authenticating as {username} at {baseUrl} returned {error}";
-
-                return null;
+                return (string)payload["token"];
             }
 
-            return (string)payload["token"];
+            LastError ??= $"authenticating as {username} at {baseUrl} returned {error}";
+
+            return null;
         }
 
         private async Task<HttpRequestMessage> AuthorisedRequestAsync(HttpMethod method, string baseUrl, string url,
@@ -139,27 +139,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
                 var metrics = ParsePrometheusMetrics(metricsText);
 
-                double? Avg(string sumKey, string countKey)
-                {
-                    if (!metrics.TryGetValue(sumKey, out var sum) || !metrics.TryGetValue(countKey, out var count) ||
-                        count <= 0)
-                    {
-                        return null;
-                    }
-
-                    return sum / count * 1_000_000.0;
-                }
-
-                long? MetricLong(string key)
-                {
-                    return metrics.TryGetValue(key, out var value) ? (long)value : null;
-                }
-
-                bool? MetricBool(string key)
-                {
-                    return metrics.TryGetValue(key, out var value) ? value != 0 : null;
-                }
-
                 var alarms = alarmTypes.Count > 0 ? string.Join(",", alarmTypes) : null;
                 var healthOk = healthJson != null && (string)healthJson["health"] == "true";
 
@@ -201,6 +180,27 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 var events = DetectEvents(endpoint, status, alarms, healthOk);
 
                 return (status, events);
+
+                double? Avg(string sumKey, string countKey)
+                {
+                    if (!metrics.TryGetValue(sumKey, out var sum) || !metrics.TryGetValue(countKey, out var count) ||
+                        count <= 0)
+                    {
+                        return null;
+                    }
+
+                    return sum / count * 1_000_000.0;
+                }
+
+                long? MetricLong(string key)
+                {
+                    return metrics.TryGetValue(key, out var value) ? (long)value : null;
+                }
+
+                bool? MetricBool(string key)
+                {
+                    return metrics.TryGetValue(key, out var value) ? value != 0 : null;
+                }
             }
             catch (Exception) when (!token.IsCancellationRequested)
             {
@@ -229,15 +229,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 var lastAlarms = SplitAlarms(last.Alarms);
                 var currentAlarms = SplitAlarms(alarms);
 
-                foreach (var raised in currentAlarms.Except(lastAlarms))
-                {
-                    events.Add(NewEvent(status, EtcdClusterEventType.AlarmRaised, null, raised));
-                }
+                events.AddRange(currentAlarms.Except(lastAlarms)
+                    .Select(raised => NewEvent(status, EtcdClusterEventType.AlarmRaised, null, raised)));
 
-                foreach (var cleared in lastAlarms.Except(currentAlarms))
-                {
-                    events.Add(NewEvent(status, EtcdClusterEventType.AlarmCleared, cleared, null));
-                }
+                events.AddRange(lastAlarms.Except(currentAlarms)
+                    .Select(cleared => NewEvent(status, EtcdClusterEventType.AlarmCleared, cleared, null)));
             }
 
             lastSeenByEndpoint[endpoint] = (status.LeaderId, alarms, healthOk);

@@ -10,11 +10,17 @@ grand_parent: Analytical Methodology
 
 Every trainable model family in Advanced Analytics exposes a `Submit<Family>Training` tool that queues an
 asynchronous training run, and every one of those tools is already documented in full, by name, in
-`docs/AgentHierarchy/tool-inventory.md`. Once a run is queued, the ordinary way to follow it is the three generic
+`docs/AskJooby/AgentHierarchy/tool-inventory.md`. Once a run is queued, the ordinary way to follow it is the three generic
 lifecycle tools that work across every family uniformly -- `GetAdvancedAnalyticsTrainingRunStatus`,
 `CancelAdvancedAnalyticsTrainingRun` and `GetAdvancedAnalyticsTrainingRunResult` -- which are also fully documented
 there, and several families additionally have their `Submit` tool discussed in depth in their own methodology page
 under `docs/AnalyticalMethodology/`. None of that is repeated here.
+
+A run is not polled. Submitting one wakes the training worker of the node that took the submission, so the run starts
+at once and does not wait for the worker's next look, and every result tool, generic or family-scoped, takes a
+`waitSeconds` (120 by default, 150 at most) and answers when the run has reached Succeeded, Failed or Cancelled or
+when the wait is over, whichever is first. The ordinary sequence is therefore two calls, the `Submit` and the result.
+A run returned unfinished is still training; the status tools remain for looking at a run without waiting.
 
 What is not documented anywhere else is that six of the training-run tool files additionally expose their own,
 family-scoped triple of status/cancel/result tools, under names that look generic but are not the three tools just

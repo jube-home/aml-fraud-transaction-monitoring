@@ -14,7 +14,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Process.Guard;
 using Xunit;
@@ -52,9 +51,9 @@ namespace Jube.Test.Process
         public void AToolStepWithItsRequiredInputsAndASavedResultIsAccepted()
         {
             var result = guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
-                "<camunda:inputParameter name=\"caseId\">${caseId}</camunda:inputParameter>"
+                "<camunda:inputParameter name=\"caseId\" jube:variable=\"caseId\"/>"
                 + "<camunda:inputParameter name=\"text\">Looked at it</camunda:inputParameter>"
-                + "<camunda:outputParameter name=\"note\">${t_result}</camunda:outputParameter>")));
+                + "<camunda:outputParameter name=\"note\" jube:variable=\"t_result\"/>")));
 
             result.IsAccepted.Should().BeTrue(string.Join("; ", result.Findings.Select(f => f.Code + " " + f.Message)));
             result.Findings.Should().BeEmpty();
@@ -96,12 +95,12 @@ namespace Jube.Test.Process
             const string input = "<camunda:inputParameter name=\"caseId\">1</camunda:inputParameter>";
 
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
-                    input + "<camunda:outputParameter name=\"a\">${t_result}</camunda:outputParameter>"
-                    + "<camunda:outputParameter name=\"b\">${t_result}</camunda:outputParameter>"))))
+                    input + "<camunda:outputParameter name=\"a\" jube:variable=\"t_result\"/>"
+                    + "<camunda:outputParameter name=\"b\" jube:variable=\"t_result\"/>"))))
                 .Should().Contain("ToolOutputNotAllowed");
 
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
-                    input + "<camunda:outputParameter name=\"not valid\">${t_result}</camunda:outputParameter>"))))
+                    input + "<camunda:outputParameter name=\"not valid\" jube:variable=\"t_result\"/>"))))
                 .Should().Contain("ToolOutputNotAllowed");
         }
 
@@ -110,7 +109,7 @@ namespace Jube.Test.Process
         {
             Codes(guard.Inspect(ProcessDocuments.Bpmn(ToolProcess(
                     "<camunda:inputParameter name=\"caseId\">${T(java.lang.Runtime).getRuntime()}</camunda:inputParameter>"))))
-                .Should().Contain("ExpressionNotAllowed");
+                .Should().Contain("DelimiterNotAllowed");
         }
 
         [Fact]
@@ -150,10 +149,8 @@ namespace Jube.Test.Process
             var warnings = result.Findings.Where(f => f.IsWarning).ToList();
 
             warnings.Select(f => f.Code).Should().BeEquivalentTo(
-            [
                 "ProcessNeedsPurpose", "StepNeedsDocumentation", "GatewayNeedsDocumentation",
-                "TimerNeedsDocumentation", "EndEventNeedsOutcome", "GatewayFlowNeedsName"
-            ]);
+                "TimerNeedsDocumentation", "EndEventNeedsOutcome", "GatewayFlowNeedsName");
 
             warnings.Single(f => f.Code == "StepNeedsDocumentation").Message.Should().Contain("'t'");
             warnings.Single(f => f.Code == "GatewayNeedsDocumentation").Message.Should().Contain("'g'");

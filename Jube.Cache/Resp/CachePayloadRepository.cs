@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -23,10 +24,10 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dictionary;
 using Jube.Extensions;
+using Jube.ResilientRespConnection;
 using Jube.ResilientRespConnection.Interfaces;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;
-using Jube.TaskCancellation;
 using Jube.TaskCancellation.TaskHelper;
 using Jube.TaskCancellation.TaskHelper.Models;
 using log4net;
@@ -42,7 +43,7 @@ namespace Jube.Cache.Resp
         private const int HotKeysBatchSize = 100;
         private const int JournalBatchSize = 400;
         private readonly bool activationRuleIdempotency;
-        private readonly ConnectionMultiplexer connectionMultiplexer;
+        private readonly RespConnectionHolder connectionHolder;
         private readonly bool fill;
         private readonly Func<string> hostName;
         private readonly bool localCache;
@@ -50,7 +51,7 @@ namespace Jube.Cache.Resp
         private readonly ILog log;
         private readonly TimeSpan maxLruAge;
         private readonly MessagePackSerializerOptions messagePackSerializerOptions;
-        private readonly string postgresConnectionString;
+        private readonly Func<string> postgresConnectionString;
         private readonly bool publishSubscribe;
         private readonly IHybridResilientRespDatabase resilientRespResilientRespDatabase;
         private readonly bool storePayloadCountsAndBytes;
@@ -65,19 +66,20 @@ namespace Jube.Cache.Resp
         private Timer timer;
         private int disposed;
 
-        internal CachePayloadRepository(ConnectionMultiplexer connectionMultiplexer,
+        internal CachePayloadRepository(RespConnectionHolder connectionHolder,
             IHybridResilientRespDatabase resilientRespResilientRespDatabase,
-            string postgresConnectionString, ILog log,
+            Func<string> postgresConnectionString, ILog log,
             bool fill, bool localCache, long localCacheBytes, bool messagePackCompression,
             bool storePayloadCountsAndBytes,
             bool publishSubscribe, TimeSpan maxLruAge, bool activationRuleIdempotency,
-            CancellationToken token = default, Func<string> hostNameProvider = null,
+            Func<string> hostNameProvider = null,
             string localCacheInstanceGuidStringOverride = null,
-            IBackgroundJobRegistry backgroundJobs = null)
+            IBackgroundJobRegistry backgroundJobs = null,
+            CancellationToken token = default)
         {
             localCacheTimerJob = (backgroundJobs ?? new BackgroundJobRegistry()).Register("LocalCacheInstanceTimer");
-            this.connectionMultiplexer =
-                connectionMultiplexer ?? throw new ArgumentNullException(nameof(connectionMultiplexer));
+            this.connectionHolder =
+                connectionHolder ?? throw new ArgumentNullException(nameof(connectionHolder));
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase ??
                                                         throw new ArgumentNullException(
                                                             nameof(resilientRespResilientRespDatabase));
@@ -133,7 +135,7 @@ namespace Jube.Cache.Resp
 
                     var tasks = new List<Task>
                     {
-                        resilientRespResilientRespDatabase.HashSetAsync(keyPayload, hSetKey, bytes),
+                        resilientRespResilientRespDatabase.KeyFieldSetAsync(keyPayload, hSetKey, bytes),
                         resilientRespResilientRespDatabase.SortedSetAddAsync(keyReferenceDate, sortedSet,
                             referenceDate.ToUnixTimeMilliSeconds())
                     };
@@ -227,6 +229,29 @@ namespace Jube.Cache.Resp
             });
         }
 
+        public Task<bool> JournalHoldsEntryAsync(
+            int tenantRegistryId,
+            Guid entityAnalysisModelGuid,
+            string key,
+            string value,
+            DateTime referenceDate,
+            Guid entityAnalysisModelInstanceEntryGuid)
+        {
+            return CacheDiagnostics.RecordAsync("CachePayloadRepository.JournalHoldsEntryAsync", async () =>
+            {
+                var respKey = $"Journal:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{key}:{value}";
+                var score = referenceDate.ToUnixTimeMilliSeconds();
+
+                var entries = await resilientRespResilientRespDatabase
+                    .SortedSetRangeByScoreWithScoresAsync(respKey, score - 1, score + 1)
+                    .ConfigureAwait(false);
+
+                var member = entityAnalysisModelInstanceEntryGuid.ToString("N");
+
+                return entries.Any(entry => entry.Element.ToString() == member);
+            });
+        }
+
         public async Task<Dictionary<string, DictionaryNoBoxing<int>>> GetPayloadBatchAsync(
             int tenantRegistryId,
             Guid entityAnalysisModelGuid,
@@ -270,7 +295,7 @@ namespace Jube.Cache.Resp
             var swResp = Stopwatch.StartNew();
 
             var fetched = await resilientRespResilientRespDatabase
-                .HashGetAsync(keyPayload, missedKeys.ToArray())
+                .KeyFieldGetAsync(keyPayload, [.. missedKeys])
                 .ConfigureAwait(false);
 
             swResp.Stop();
@@ -343,19 +368,18 @@ namespace Jube.Cache.Resp
                 var expiredSortedSetMaxTimestamp = (long)expiredSortedSetEntries.LastOrDefault().Score;
 
                 var dbContext =
-                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString, log);
+                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString(), log);
 
                 try
                 {
                     var cachePayloadRemovalBatchRepository = new CachePayloadRemovalBatchRepository(dbContext);
 
-                    // ReSharper disable once MethodSupportsCancellation
                     var cachePayloadRemovalBatch = await InsertCachePayloadRemovalBatchAsync(
                         cachePayloadRemovalBatchRepository,
                         entityAnalysisModelGuid, referenceDate,
                         sortedSetExpiredCount,
                         expiredSortedSetMinTimestamp.FromUnixTimeMilliSeconds(),
-                        expiredSortedSetMaxTimestamp.FromUnixTimeMilliSeconds());
+                        expiredSortedSetMaxTimestamp.FromUnixTimeMilliSeconds(), CancellationToken.None);
 
                     var respValuesToDelete = new List<RedisValue>();
                     var bulkInsertEntries = new List<CachePayloadRemovalBatchEntry>();
@@ -410,13 +434,12 @@ namespace Jube.Cache.Resp
                     var cachePayloadRemovalBatchResponseTimeRepository =
                         new CachePayloadRemovalBatchResponseTimeRepository(dbContext);
 
-                    // ReSharper disable once MethodSupportsCancellation
                     await cachePayloadRemovalBatchResponseTimeRepository.BulkCopyAsync(
-                        AggregateResponseTimesForBulkInsert(completedTasks, cachePayloadRemovalBatch));
+                        AggregateResponseTimesForBulkInsert(completedTasks, cachePayloadRemovalBatch),
+                        CancellationToken.None);
 
-                    // ReSharper disable once MethodSupportsCancellation
                     await UpdateCachePayloadRemovalBatchAsync(cachePayloadRemovalBatchRepository,
-                        cachePayloadRemovalBatch.Id);
+                        cachePayloadRemovalBatch.Id, CancellationToken.None);
 #pragma warning restore CA2016
                 }
                 catch (Exception ex)
@@ -458,7 +481,7 @@ namespace Jube.Cache.Resp
             return cachePayloadRemovalBatchRepository.FinishAsync(cachePayloadRemovalBatchId, token);
         }
 
-        private Task<CachePayloadRemovalBatch> InsertCachePayloadRemovalBatchAsync(
+        private static Task<CachePayloadRemovalBatch> InsertCachePayloadRemovalBatchAsync(
             CachePayloadRemovalBatchRepository cachePayloadRemovalBatchRepository,
             Guid entityAnalysisModelGuid,
             DateTime referenceDate,
@@ -479,10 +502,9 @@ namespace Jube.Cache.Resp
             return cachePayloadRemovalBatchRepository.InsertAsync(cachePayloadRemovalBatch, token);
         }
 
-        public static async Task<CachePayloadRepository> CreateAsync(
-            ConnectionMultiplexer connectionMultiplexer,
+        public static async Task<CachePayloadRepository> CreateAsync(RespConnectionHolder connectionHolder,
             IHybridResilientRespDatabase resilientRespResilientRespDatabase,
-            string postgresConnectionString,
+            Func<string> postgresConnectionString,
             ILog log,
             bool localCacheFill,
             bool localCache,
@@ -492,13 +514,13 @@ namespace Jube.Cache.Resp
             bool publishSubscribe,
             TimeSpan maxLruAge,
             bool activationRuleIdempotency,
-            CancellationToken token = default,
-            IBackgroundJobRegistry backgroundJobs = null)
+            IBackgroundJobRegistry backgroundJobs = null,
+            CancellationToken token = default)
         {
-            var repository = new CachePayloadRepository(connectionMultiplexer, resilientRespResilientRespDatabase,
+            var repository = new CachePayloadRepository(connectionHolder, resilientRespResilientRespDatabase,
                 postgresConnectionString, log, localCacheFill, localCache, localCacheBytes,
                 messagePackCompression, storePayloadCountsAndBytes, publishSubscribe, maxLruAge,
-                activationRuleIdempotency, token, backgroundJobs: backgroundJobs);
+                activationRuleIdempotency, backgroundJobs: backgroundJobs, token: token);
 
             try
             {
@@ -514,6 +536,12 @@ namespace Jube.Cache.Resp
             return repository;
         }
 
+        public void ClearLocalCache()
+        {
+            lruCacheConcurrentSizedDictionary.Clear();
+            localCacheInstanceKeys.Clear();
+        }
+
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) == 1)
@@ -522,15 +550,18 @@ namespace Jube.Cache.Resp
             }
 
             timer?.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         private async Task FullyInitializeAsync(CancellationToken token = default)
         {
+            await PlatformHoldGate.WaitAsync("CachePayloadRepository:Instance", token).ConfigureAwait(false);
             await CreateLocalCacheInstanceAsync(token);
 
             if (fill && localCache)
             {
                 await Task.Delay(Random.Shared.Next(0, 5000), token);
+                await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token).ConfigureAwait(false);
                 FillTask = FillPreferReplicaAsync(maxLruAge, token);
             }
         }
@@ -590,6 +621,8 @@ namespace Jube.Cache.Resp
 
             try
             {
+                await PlatformHoldGate.WaitWithinRunAsync("LocalCacheInstanceTimer", token).ConfigureAwait(false);
+
                 if (token.IsCancellationRequested)
                 {
                     run.Skipped();
@@ -598,7 +631,7 @@ namespace Jube.Cache.Resp
                 }
 
                 var dbContext =
-                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString, log);
+                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString(), log);
 
                 try
                 {
@@ -635,6 +668,10 @@ namespace Jube.Cache.Resp
                         await dbContext.DisposeAsync();
                     }
                 }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                run.Skipped();
             }
             catch (Exception ex)
             {
@@ -674,7 +711,7 @@ namespace Jube.Cache.Resp
             }
         }
 
-        private void ResetLocalCacheInstanceKeyCounters(KeyValuePair<string, LocalCacheInstanceKey> entry)
+        private static void ResetLocalCacheInstanceKeyCounters(KeyValuePair<string, LocalCacheInstanceKey> entry)
         {
             Interlocked.Exchange(ref entry.Value.Requests, 0);
             Interlocked.Exchange(ref entry.Value.Misses, 0);
@@ -773,14 +810,12 @@ namespace Jube.Cache.Resp
 
             void SubscribeToHashSet()
             {
-                var subscriber = connectionMultiplexer.GetSubscriber();
-                subscriber.Subscribe(RedisChannel.Pattern("HashSet:*:*:Payload*"), HandleHashSetMessage);
+                connectionHolder.Subscribe(RedisChannel.Pattern("HashSet:*:*:Payload*"), HandleHashSetMessage);
             }
 
             void SubscribeToHashRemove()
             {
-                var subscriber = connectionMultiplexer.GetSubscriber();
-                subscriber.Subscribe(RedisChannel.Pattern("HashRemove:*:*:Payload*"), HandleHashRemoveMessage);
+                connectionHolder.Subscribe(RedisChannel.Pattern("HashRemove:*:*:Payload*"), HandleHashRemoveMessage);
             }
         }
 
@@ -806,11 +841,8 @@ namespace Jube.Cache.Resp
                 return;
             }
 
-            var hashSetKeyEntry = GetLocalCacheEntry(string.Join(":", splits[3..]));
-
-            Interlocked.Increment(ref hashSetKeyEntry.HashRemoveSubscription);
-
-            DeleteFromLocalCache(hashSetKeyEntry, value.ToString(), true);
+            var key = string.Join(":", splits[3..]);
+            DeleteFromLocalCache(key, value.ToString(), true);
         }
 
         internal void AddToLocalCacheIfNotExistsWithCounters(string key, string[] splits, RedisValue value)
@@ -838,7 +870,7 @@ namespace Jube.Cache.Resp
         private async Task CreateLocalCacheInstanceAsync(CancellationToken token = default)
         {
             await using var dbContext =
-                DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString, log);
+                DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString(), log);
 
             var localCacheInstanceRepository = new LocalCacheInstanceRepository(dbContext);
 
@@ -864,7 +896,7 @@ namespace Jube.Cache.Resp
             try
             {
                 await using var dbContext =
-                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString, log);
+                    DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString(), log);
 
                 try
                 {
@@ -907,6 +939,7 @@ namespace Jube.Cache.Resp
                             while (true)
                             {
                                 token.ThrowIfCancellationRequested();
+                                await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token).ConfigureAwait(false);
 
                                 var hotKeyEntries = await resilientRespResilientRespDatabase
                                     .SortedSetRangeByRankWithScoresAsync(
@@ -935,6 +968,7 @@ namespace Jube.Cache.Resp
                                     while (true)
                                     {
                                         token.ThrowIfCancellationRequested();
+                                        await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token).ConfigureAwait(false);
 
                                         var journalEntries = await resilientRespResilientRespDatabase
                                             .SortedSetRangeByRankWithScoresAsync(
@@ -950,13 +984,10 @@ namespace Jube.Cache.Resp
                                             break;
                                         }
 
-                                        var hashTasks = journalEntries
-                                            .Select(e => resilientRespResilientRespDatabase.HashGetAsync(payloadKey,
-                                                e.Element.ToString(),
-                                                CommandFlags.PreferReplica))
-                                            .ToList();
-
-                                        var hashEntries = await Task.WhenAll(hashTasks);
+                                        var hashEntries = await resilientRespResilientRespDatabase.KeyFieldGetAsync(
+                                            payloadKey,
+                                            [.. journalEntries.Select(e => e.Element)],
+                                            CommandFlags.PreferReplica);
 
                                         foreach (var (journalEntry, hashEntry) in journalEntries.Zip(hashEntries))
                                         {
@@ -1096,7 +1127,7 @@ namespace Jube.Cache.Resp
                 async () => await BatchSortedSetRemoveAsync(
                     resilientRespResilientRespDatabase,
                     respKeyReferenceDate,
-                    payloadGuidsToDelete.ToArray()
+                    [..payloadGuidsToDelete]
                 )));
 
             if (storePayloadCountsAndBytes)
@@ -1108,7 +1139,7 @@ namespace Jube.Cache.Resp
                 foreach (var payloadGuidToDelete in payloadGuidsToDelete)
                 {
                     var bytesToRemove = await resilientRespResilientRespDatabase
-                        .HashStringLengthAsync(respKeyPayload, payloadGuidToDelete).ConfigureAwait(false);
+                        .KeyFieldLengthAsync(respKeyPayload, payloadGuidToDelete).ConfigureAwait(false);
 
                     tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDecrementBytes, async () =>
                         await resilientRespResilientRespDatabase.HashDecrementAsync(
@@ -1122,18 +1153,18 @@ namespace Jube.Cache.Resp
                         )));
 
                     tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayload, async () =>
-                        await resilientRespResilientRespDatabase.HashDeleteAsync(
+                        await resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
                             respKeyPayload,
-                            payloadGuidToDelete
+                            [payloadGuidToDelete]
                         )));
                 }
             }
             else
             {
                 tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayloadBulk, async () =>
-                    await resilientRespResilientRespDatabase.HashDeleteAsync(
+                    await resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
                         respKeyPayload,
-                        payloadGuidsToDelete.ToArray()
+                        [..payloadGuidsToDelete]
                     )));
             }
         }

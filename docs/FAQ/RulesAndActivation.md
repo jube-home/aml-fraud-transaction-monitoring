@@ -27,7 +27,7 @@ A: The builder is a no-code point-and-click rule tool, constructing a rule as gr
 
 **Q: What happens if a rule fails to compile or errors at runtime?**
 
-A: Each rule (activation, gateway, abstraction, abstraction calculation, inline function, and each inline script in the library) carries a compiled flag and an error message, and a rule the engine could not compile at its last synchronisation is presented as a finding in the section What is wrong of [Model Integrity](../Configuration/Models/ModelIntegrity/index.html). Runtime errors generally yield "not matched".
+A: Each rule (activation, gateway, abstraction, abstraction calculation, inline function, and each inline script in the library) carries a compiled flag and an error message, and a rule the engine could not compile at its last synchronisation is presented as a finding in the section Findings of [Model Integrity](../Configuration/Models/ModelIntegrity/index.html). Runtime errors generally yield "not matched".
 
 ## Gateway, elevation and ordering
 
@@ -55,7 +55,7 @@ A: All activation rules are evaluated regardless; priority only matters for chai
 
 **Q: How do I handle large lists of values?**
 
-A: Use [Lists](../Configuration/Models/Lists/index.html). Lists belong to the model, being one of its hub cards, synchronise in the background without any explicit step, and their values are individually approval-gated under Maker Checker (with Approve all pending as a shortcut). Each value takes an optional Delete Expiry Date, which acts as a delete when reached. Values can be loaded in bulk by CSV (add-only), at present through the API only. Lists are no longer an item in the main menu, yet the day-to-day maintenance can still be delegated to customer-service roles, as a role granted only the Read Write List permission is presented with Models and can maintain Lists. For putting a key beyond a rule rather than into its logic, use Overrides instead.
+A: Use [Lists](../Configuration/Models/Lists/index.html). Lists belong to the model, being one of its hub cards, synchronise in the background without any explicit step, and their values are individually approval-gated under Maker Checker (with Approve all pending as a shortcut). Each value takes an optional Delete Expiry Date, which acts as a delete when reached. Values can be loaded in bulk by CSV (add-only), at present through the API only. Lists are not an item in the main menu, yet the day-to-day maintenance can still be delegated to customer-service roles, as a role granted only the Read Write List permission is presented with Models and can maintain Lists. For putting a key beyond a rule rather than into its logic, use Overrides instead.
 
 **Q: What are dictionaries for?**
 
@@ -65,7 +65,7 @@ A: Key-value lookups, such as thresholds per type or profile. A common pattern i
 
 **Q: What is suppression, and what are Overrides?**
 
-A: Overrides exclude a key from a rule's normal outcome, or force the outcome, without touching the rule's logic. There are two kinds: **Suppress** (the rule is still evaluated and still matches, but its consequences, being the response elevation, notifications, case creation and the Activation Watcher, are withheld for that key) and **Force** (the rule is treated as matched regardless of its logic). The model-level grid is Suppress-only; Force is opted into per rule via Enable Force, needs the Apply Force Override permission and the approval of a second user, and Force wins when overrides conflict. Opt-in is required at both ends: Enable Override on the Request XPath key and Enable Override on the rule. Forced activations carry a Forced flag in the archive payload and are counted on a separate Forced Activation Counter per rule. Override is an item in the main menu. See [Activation Rule Overrides](../Configuration/Models/ActivationRulesOverride/index.html).
+A: Overrides exclude a key from a rule's normal outcome, or force the outcome, without touching the rule's logic. There are two kinds: **Suppress** (the rule is still evaluated and still matches, but its consequences, being the response elevation, notifications, case creation and the Activation Watcher, are withheld for that key) and **Force** (the rule is treated as matched regardless of its logic). The model-level grid is Suppress-only; Force is opted into per rule via Enable Force, needs the Apply Force Override permission, and Force wins when overrides conflict. An override of either kind, and its removal, waits for the number of approvals the model requires for overrides, which is 1 by default, before it acts. Opt-in is required at both ends: Enable Override on the Request XPath key and Enable Override on the rule. Forced activations carry a Forced flag in the archive payload and are counted on a separate Forced Activation Counter per rule. Override is an item in the main menu. See [Activation Rule Overrides](../Configuration/Models/ActivationRulesOverride/index.html).
 
 **Q: Do suppressions, lists or overrides expire?**
 
@@ -83,4 +83,4 @@ A: No. Overrides are treated as operational production data and are never export
 
 **Q: How do Rule Back-test and Integrity work?**
 
-A: Integrity is the observability hub for a model, opened from the Integrity card of the model: What is wrong (the findings), Is the engine running it (engine state, and synchronisation by hand), What it depends on (the dependencies, drawn as a diagram) and What is waiting for approval (where a checker can approve or reject for the whole model). Backtest, found beneath the form of an Activation Rule along with Dependencies and Integrity for that rule alone, replays a candidate rule against history so its match rate can be inspected before promotion. See [Model Integrity](../Configuration/Models/ModelIntegrity/index.html) and [Backtest](../Configuration/Models/Backtest/index.html).
+A: Integrity is the observability hub for a model, opened from the Integrity card of the model: Findings (the findings), Engine instances (engine state, and synchronisation by hand), Dependencies (the dependencies, drawn as a diagram) and Where used (the case workflows and processes). Approvals are decided in the Waiting for you card of the Models page. Backtest, found beneath the form of an Activation Rule along with Dependencies and Integrity for that rule alone, replays a candidate rule against history so its match rate can be inspected before promotion. See [Model Integrity](../Configuration/Models/ModelIntegrity/index.html) and [Backtest](../Configuration/Models/Backtest/index.html).

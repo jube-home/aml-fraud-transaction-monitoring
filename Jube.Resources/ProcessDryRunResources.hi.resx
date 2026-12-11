@@ -69,4 +69,13 @@
     <data name="FailingStepsInvalid" xml:space="preserve">
     <value>बहुत अधिक विफल चरण हैं, या किसी चरण का नाम बहुत लंबा है।</value>
   </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>संस्करण नहीं मिला।</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>केवल प्रक्रिया चलाई जा सकती है, निर्णय तालिका नहीं।</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>संग्रहीत दस्तावेज़ सहेजते समय दर्ज हैश से मेल नहीं खाता, इसलिए इसे नहीं चलाया गया।</value>
+  </data>
 </root>

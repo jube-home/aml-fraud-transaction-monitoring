@@ -36,8 +36,8 @@ export default mergeConfig(
     },
     test: {
       environment: 'jsdom',
-      setupFiles: ['./src/test-support/wireSchema.ts'],
-      exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-sw/**', 'docs-shots/**'],
+      setupFiles: ['./src/test-support/wireSchema.ts', './src/test-support/adoptedStyleSheets.ts'],
+      exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-sw/**', 'e2e-stack/**', 'docs-shots/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
       server: { deps: { inline: true } },
       testTimeout: 60_000,

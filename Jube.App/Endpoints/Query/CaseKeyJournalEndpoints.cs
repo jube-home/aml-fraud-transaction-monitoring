@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,6 +49,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseKeyJournal");
 
             group.MapPost("Transaction", TransactionAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTransactionDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -57,6 +59,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTransactionGet");
 
             group.MapPost("Svirfd", SvirfdAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalSvirfdDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -66,6 +69,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalSvirfdGet");
 
             group.MapPost("Activations", ActivationsAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalActivationsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -75,6 +79,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalActivationsGet");
 
             group.MapPost("Transaction/Activations", TransactionActivationsAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalActivationsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -84,6 +89,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTransactionActivationsGet");
 
             group.MapPost("Around", AroundAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalAroundDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -93,6 +99,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalAroundGet");
 
             group.MapPost("Transaction/Payload", PayloadAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalPayloadDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -102,6 +109,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTransactionPayloadGet");
 
             group.MapPost("Transaction/Chart/{kind}", TransactionChartAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces<string>(contentType: "text/plain")
@@ -112,6 +120,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTransactionChart");
 
             group.MapPost("Analytics", AnalyticsAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalAnalyticsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -121,6 +130,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalAnalyticsGet");
 
             group.MapPost("Chart/{kind}", ChartAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces<string>(contentType: "text/plain")
@@ -131,6 +141,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalChart");
 
             group.MapGet("Tags/ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", TagOptionsAsync)
+                .RequirePermission(CaseKeyJournalTagService.RequiredPermissions)
                 .Produces<CaseKeyJournalTagOptionsDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -138,6 +149,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagOptionsGet");
 
             group.MapPost("TagJobs/Preview", TagJobPreviewAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagJobPreviewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -147,6 +159,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobPreview");
 
             group.MapGet("TagJobs/ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", TagJobListAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .Produces<List<CaseKeyJournalTagJobDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -154,6 +167,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobList");
 
             group.MapGet("TagJobs/{guid:guid}", TagJobGetAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .Produces<CaseKeyJournalTagJobDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -161,6 +175,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobGet");
 
             group.MapPost("TagJobs", TagJobSubmitAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagJobDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -170,6 +185,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobSubmit");
 
             group.MapPost("TagJobs/{guid:guid}/Cancel", TagJobCancelAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagJobDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -178,6 +194,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobCancel");
 
             group.MapPost("TagJobs/{guid:guid}/Undo", TagJobUndoAsync)
+                .RequirePermission(CaseKeyJournalTagJobService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagJobDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -187,6 +204,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagJobUndo");
 
             group.MapPost("Track", TrackAsync)
+                .RequirePermission(CaseKeyJournalTrackService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTrackDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -196,6 +214,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTrackGet");
 
             group.MapGet("Replays/ByCaseId/{caseId:int}", ReplayListAsync)
+                .RequirePermission(CaseKeyJournalReplayService.RequiredPermissions)
                 .Produces<CaseKeyJournalReplaysDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -203,6 +222,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalReplayList");
 
             group.MapPost("Replays", ReplaySaveAsync)
+                .RequirePermission(CaseKeyJournalReplayService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalReplayDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -213,6 +233,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalReplaySave");
 
             group.MapDelete("Replays/{guid:guid}", ReplayDeleteAsync)
+                .RequirePermission(CaseKeyJournalReplayService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -222,6 +243,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalReplayDelete");
 
             group.MapGet("Replays/{guid:guid}/Summary", ReplaySummaryAsync)
+                .RequirePermission(CaseKeyJournalReplayService.RequiredPermissions)
                 .Produces<CaseKeyJournalTrackDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -229,6 +251,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalReplaySummaryGet");
 
             group.MapGet("Pins/ByCaseId/{caseId:int}", PinListAsync)
+                .RequirePermission(CaseKeyJournalPinService.RequiredPermissions)
                 .Produces<CaseKeyJournalPinsDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -236,6 +259,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalPinList");
 
             group.MapPut("Pins", PinSetAsync)
+                .RequirePermission(CaseKeyJournalPinService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalPinsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -246,6 +270,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalPinSet");
 
             group.MapPut("Tags", TagUpdateAsync)
+                .RequirePermission(CaseKeyJournalTagService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -255,6 +280,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagUpdate");
 
             group.MapPut("Tags/Restore", TagRestoreAsync)
+                .RequirePermission(CaseKeyJournalTagService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalTagDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -264,6 +290,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseKeyJournalTagRestore");
 
             group.MapPost("Rows", GetAsync)
+                .RequirePermission(CaseKeyJournalService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseKeyJournalDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -312,7 +339,7 @@ namespace Jube.App.Endpoints.Query
         {
             return ExecuteTagJobAsync("GET", $"{Base}/TagJobs/{{guid}}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
-                async service => TypedResults.Ok(await service.GetAsync(guid, token)));
+                async service => TypedResults.Ok(await service.GetAsync(guid, token: token)));
         }
 
         private static Task<IResult> TagJobSubmitAsync([FromBody] CaseKeyJournalTagJobRequestDto request,
@@ -488,7 +515,7 @@ namespace Jube.App.Endpoints.Query
             return ExecuteAsync("POST", $"{Base}/Svirfd", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.GetTransactionSvirfdAsync(request,
-                    httpContext.RequestServices.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>() ?? new Jube.Svirfd.SvirfdNullLookup(), token)),
+                    httpContext.RequestServices.GetService<Svirfd.Interfaces.ISvirfdLookup>() ?? new Svirfd.SvirfdNullLookup(), token)),
                 token);
         }
 
@@ -539,10 +566,9 @@ namespace Jube.App.Endpoints.Query
                         return TypedResults.NotFound();
                     }
 
-                    return Results.Content(
+                    return ChartResponse.Svg(httpContext,
                         CaseKeyJournalTransactionChartRenderer.Render(kind, match, request.Dark,
-                            stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))),
-                        "image/svg+xml");
+                            stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))));
                 }, token);
         }
 
@@ -586,10 +612,9 @@ namespace Jube.App.Endpoints.Query
 
                     var report = await service.GetAnalyticsAsync(request.Request, token);
 
-                    return Results.Content(
+                    return ChartResponse.Svg(httpContext,
                         CaseKeyJournalChartRenderer.Render(kind, report, request.Field, request.Dark,
-                            stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))),
-                        "image/svg+xml");
+                            stringLocalizerFactory.Create(typeof(CaseKeyJournalChartResources))));
                 }, token);
         }
 

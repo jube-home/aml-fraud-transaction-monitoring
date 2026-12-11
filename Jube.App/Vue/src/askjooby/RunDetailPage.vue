@@ -12,18 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
+import DataGrid from '../components/DataGrid.vue'
+import GridSection from '../components/GridSection.vue'
+import { directionFor } from '../i18n'
+import * as grids from './runDetailGrid'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   Activity,
   Bot,
   HeartPulse,
-  ListTree,
   MessageSquareText,
-  Network,
-  Route,
   Send,
   ShieldAlert,
   SlidersHorizontal,
@@ -35,17 +36,17 @@ import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
 import { useToasts } from '../stores/toasts'
 import { useBeatBack } from '../story/beatBack'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import RunPathView from './RunPathView.vue'
 import TurnHealthPanel from './TurnHealthPanel.vue'
 import { levelClass } from './turnHealth'
 import {
-  alignmentClass,
   buildTree,
   callStatusKeys,
   duration,
   flattenTree,
   healthClass,
-  nodeStateKeys,
   runEventKind,
   runEventKindNames,
   runKey,
@@ -59,25 +60,24 @@ import {
   type RunToolCall,
 } from './askJoobyRunMonitorApi'
 import ApiAlert from '../components/ApiAlert.vue'
-import BackLink from '../components/BackLink.vue'
+import { reliabilityText, timeSplit } from './turnGrid'
 
-const props = defineProps<{ rootRunId?: number; hosted?: boolean }>()
+const props = defineProps<{ rootRunId: number }>()
 
 const emit = defineEmits<{ back: [] }>()
 
 const { t, locale } = useI18n()
-const route = useRoute()
 
-useBeatBack(() =>
-  props.hosted
-    ? { label: t('askJoobyRuns.title'), testid: 'run-story-back', run: () => emit('back') }
-    : undefined,
-)
+useBeatBack(() => ({
+  label: t('askJoobyConversations.record.title'),
+  testid: 'run-story-back',
+  run: () => void goBack(),
+}))
 const toasts = useToasts()
 const queryClient = useQueryClient()
 const me = useQuery(meQueryOptions)
 
-const rootRunId = computed(() => props.rootRunId ?? Number(route.params.rootRunId))
+const rootRunId = computed(() => props.rootRunId)
 const allowed = computed(() =>
   runsPermissions.some((permission) => hasPermission(me.data.value, permission)),
 )
@@ -127,6 +127,17 @@ const confirming = ref(false)
 const steerText = ref('')
 const live = computed(() => detail.value?.summary.stateId === runStateIds.Live)
 const stopping = computed(() => detail.value?.summary.stopRequestedDate != null)
+
+const dirty = computed(() => live.value && steerText.value.trim() !== '')
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+async function goBack(): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('back')
+}
 
 function refresh(): void {
   void queryClient.invalidateQueries({ queryKey: runKey(rootRunId.value) })
@@ -266,20 +277,30 @@ function when(value: string | null): string {
         date,
       )
 }
+
+const direction = computed(() => directionFor(locale.value))
+const treeRows = computed(() =>
+  nodes.value.map((node) => ({ ...node, pressed: selected.value === node.runId })),
+)
+const treeColumns = computed(() => grids.treeColumns(t, select))
+const treeMark = computed(() => ({
+  field: 'runId',
+  values: selected.value === null ? [] : [selected.value],
+}))
+function treeTestId(row: object): string {
+  return `run-tree-row-${(row as { runId: number }).runId}`
+}
+
+const modelColumns = computed(() => grids.modelColumns(t, when))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminAskJoobyRun-page">
-    <h1 v-if="!hosted" key="title" class="flex items-center gap-2 text-lg font-semibold">
-      <ListTree class="size-4" aria-hidden="true" />
-      {{ t('askJoobyRuns.detail.title', { id: rootRunId }) }}
-      <FieldHelp :label="t('askJoobyRuns.title')" :text="t('askJoobyRuns.detail.hint')" />
-    </h1>
-
-    <div v-if="!hosted" key="back">
-      <BackLink :to="{ name: 'adminAskJoobyRuns' }" data-testid="run-back">{{
-        t('askJoobyRuns.detail.back')
-      }}</BackLink>
+    <div class="flex items-center gap-2">
+      <FieldHelp
+        :label="t('askJoobyConversations.runs.one')"
+        :text="t('askJoobyRuns.detail.hint')"
+      />
     </div>
 
     <div
@@ -310,7 +331,7 @@ function when(value: string | null): string {
     </div>
 
     <div v-else-if="detail" key="detail" class="flex min-w-0 flex-col gap-4">
-      <div class="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div class="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard :title="t('askJoobyRuns.col.state')" small>
           <span class="badge whitespace-nowrap" :class="stateClass(detail.summary.stateId)">{{
             t(`askJoobyRuns.states.${runStateNames[detail.summary.stateId]}`)
@@ -327,6 +348,40 @@ function when(value: string | null): string {
         </StatCard>
         <StatCard :title="t('askJoobyRuns.col.duration')" small>
           {{ duration(detail.summary.durationMs) }}
+          <template #more>
+            <div
+              v-if="timeSplit(detail.summary, t) !== ''"
+              key="split"
+              class="stat-desc whitespace-normal"
+              data-testid="run-time-split"
+            >
+              {{ timeSplit(detail.summary, t) }}
+            </div>
+            <div
+              v-if="detail.summary.firstChunkMs !== null"
+              key="first"
+              class="stat-desc whitespace-normal"
+            >
+              {{
+                t('askJoobyConversations.runs.firstOutput', {
+                  time: duration(detail.summary.firstChunkMs),
+                })
+              }}
+            </div>
+            <div
+              v-if="detail.summary.slowestTool"
+              key="slowest"
+              class="stat-desc whitespace-normal"
+              data-testid="run-slowest-tool"
+            >
+              {{
+                t('askJoobyConversations.runs.slowest', {
+                  tool: detail.summary.slowestTool,
+                  time: duration(detail.summary.slowestToolMs),
+                })
+              }}
+            </div>
+          </template>
         </StatCard>
         <StatCard :title="t('askJoobyRuns.col.tokens')" value-testid="run-tokens" small>
           {{ tokens(detail.summary.inputTokens) }} / {{ tokens(detail.summary.outputTokens) }} /
@@ -341,6 +396,18 @@ function when(value: string | null): string {
           }}</span>
           <template #more>
             <div class="stat-desc">{{ t(`turnHealth.efforts.${detail.turnHealth.effort}`) }}</div>
+          </template>
+        </StatCard>
+        <StatCard :title="t('askJoobyRuns.col.work')" value-testid="run-work" small>
+          {{ detail.summary.agents }} / {{ detail.summary.toolCalls }}
+          <template #more>
+            <div
+              v-if="reliabilityText(detail.summary, t) !== ''"
+              class="stat-desc whitespace-normal text-error"
+              data-testid="run-reliability"
+            >
+              {{ reliabilityText(detail.summary, t) }}
+            </div>
           </template>
         </StatCard>
       </div>
@@ -518,61 +585,29 @@ function when(value: string | null): string {
         </form>
       </PanelCard>
 
-      <div class="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
-        <PanelCard
-          class="lg:w-80 lg:shrink-0"
-          :title="t('askJoobyRuns.detail.tree')"
-          :level="2"
-          compact
-          flush
-        >
-          <template #icon>
-            <Network class="size-4" />
-          </template>
+      <div class="flex min-w-0 flex-col gap-4">
+        <GridSection :title="t('askJoobyRuns.detail.tree')">
           <template #actions>
             <span class="badge badge-sm font-mono tabular-nums">{{ nodes.length }}</span>
           </template>
-          <nav :aria-label="t('askJoobyRuns.detail.tree')" data-testid="run-tree">
-            <ul class="flex flex-col gap-1">
-              <li v-for="node in nodes" :key="node.runId" class="flex min-w-0">
-                <span
-                  v-for="level in node.depth"
-                  :key="level"
-                  class="w-4 shrink-0"
-                  aria-hidden="true"
-                ></span>
-                <button
-                  type="button"
-                  class="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-1 rounded-field px-2 py-1 text-start text-sm hover:bg-base-200"
-                  :class="current?.runId === node.runId && selected !== null ? 'bg-base-200' : ''"
-                  :aria-pressed="selected === node.runId"
-                  :data-testid="`run-node-${node.runId}`"
-                  @click="select(node.runId)"
-                >
-                  <span class="font-medium">{{ node.agent }}</span>
-                  <span
-                    v-if="node.alignment !== 'None'"
-                    class="badge badge-xs"
-                    :class="alignmentClass(node.alignment)"
-                    >{{ t(`askJoobyRuns.alignment.${node.alignment}`) }}</span
-                  >
-                  <span class="text-xs text-base-content/70"
-                    >{{ t(nodeStateKeys[node.stateId] ?? nodeStateKeys[1]!) }}
-                    {{ duration(node.durationMs) }}
-                    {{ tokens(node.inputTokens + node.outputTokens) }}</span
-                  >
-                </button>
-              </li>
-            </ul>
+          <nav class="min-w-0" :aria-label="t('askJoobyRuns.detail.tree')" data-testid="run-tree">
+            <DataGrid
+              auto-height
+              :columns="treeColumns"
+              :rows="treeRows"
+              :direction="direction"
+              :mark="treeMark"
+              :empty-text="t('askJoobyRuns.detail.tree')"
+              :label="t('askJoobyRuns.detail.tree')"
+              row-key="runId"
+              :row-test-id="treeTestId"
+            />
           </nav>
-        </PanelCard>
+        </GridSection>
 
-        <div class="flex min-w-0 flex-1 flex-col gap-4">
-          <PanelCard :title="t(`askJoobyRuns.tabs.${tab}`)" :level="2" compact>
-            <template #icon>
-              <Route class="size-4" />
-            </template>
-            <div role="tablist" class="tabs tabs-border">
+        <div class="flex min-w-0 flex-col gap-4">
+          <section class="flex min-w-0 flex-col gap-3">
+            <div role="tablist" class="tabs tabs-border min-w-0">
               <button
                 v-for="name in tabs"
                 :key="name"
@@ -635,36 +670,16 @@ function when(value: string | null): string {
               </article>
             </div>
 
-            <div
-              v-else-if="tab === 'models'"
-              key="models"
-              class="max-w-full min-w-0 overflow-x-auto"
-              data-testid="run-models"
-            >
-              <table class="table table-sm table-zebra">
-                <thead class="bg-base-200 text-base-content">
-                  <tr>
-                    <th>{{ t('askJoobyRuns.col.started') }}</th>
-                    <th>{{ t('askJoobyRuns.detail.input') }}</th>
-                    <th>{{ t('askJoobyRuns.detail.output') }}</th>
-                    <th>{{ t('askJoobyRuns.detail.cached') }}</th>
-                    <th>{{ t('askJoobyRuns.detail.finish') }}</th>
-                    <th>{{ t('askJoobyRuns.col.duration') }}</th>
-                    <th>{{ t('askJoobyRuns.detail.firstChunk') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="call in models" :key="call.id">
-                    <td class="whitespace-nowrap">{{ when(call.createdDate) }}</td>
-                    <td class="font-mono tabular-nums">{{ call.inputTokens }}</td>
-                    <td class="font-mono tabular-nums">{{ call.outputTokens }}</td>
-                    <td class="font-mono tabular-nums">{{ call.cachedInputTokens }}</td>
-                    <td>{{ call.finishReason }}</td>
-                    <td class="font-mono tabular-nums">{{ duration(call.durationMs) }}</td>
-                    <td class="font-mono tabular-nums">{{ duration(call.firstChunkMs) }}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div v-else-if="tab === 'models'" key="models" class="min-w-0" data-testid="run-models">
+              <DataGrid
+                auto-height
+                :columns="modelColumns"
+                :rows="models"
+                :direction="direction"
+                :empty-text="t('askJoobyRuns.tabs.models')"
+                :label="t('askJoobyRuns.tabs.models')"
+                row-key="id"
+              />
             </div>
 
             <div
@@ -714,14 +729,14 @@ function when(value: string | null): string {
                 }}</span>
                 <span v-if="finding.count > 1" class="ms-2">{{ `x${finding.count}` }}</span>
               </p>
-              <h3 v-if="detail.guardRejections.length > 0" class="mt-2 font-semibold text-primary">
+              <h3 v-if="detail.guardRejections.length > 0" class="mt-2 heading-title">
                 {{ t('askJoobyRuns.detail.guard') }}
               </h3>
               <p v-for="(rejection, index) in detail.guardRejections" :key="`g${index}`">
                 {{ rejection.ruleName }} {{ when(rejection.createdDate) }}
               </p>
             </div>
-          </PanelCard>
+          </section>
 
           <PanelCard
             v-if="current && tab !== 'path'"

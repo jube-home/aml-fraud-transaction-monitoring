@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,23 +20,92 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Watermark and counters of the edge build, one row per edge definition per tenant.")]
+    [PrimaryKeyConstraint("GraphBuildState_pkey")]
+    [TableIndex("IX_GraphBuildState_Def", ["TenantRegistryId", "GraphRegistryEdgeGuid"], Unique = true)]
     public class GraphBuildState
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Key(1)] public int TenantRegistryId { get; set; }
-        [Column] [Key(2)] public Guid GraphRegistryEdgeGuid { get; set; }
-        [Column] [Key(3)] public long LastArchiveKeyId { get; set; }
-        [Column] [Key(4)] public long Nodes { get; set; }
-        [Column] [Key(5)] public long Edges { get; set; }
-        [Column] [Key(6)] public long Events { get; set; }
-        [Column] [Nullable] [Key(7)] public DateTime? LastRunDate { get; set; }
-        [Column] [Nullable] [Key(8)] public int? LastBatchMilliseconds { get; set; }
-        [Column] [Key(9)] public byte StateId { get; set; }
-        [Column] [Nullable] [Key(10)] public string Error { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [NotNull]
+        [Key(1)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [NotNull]
+        [ColumnComment("Guid of the edge definition the build state is for, matching GraphRegistryEdge.Guid.")]
+        [Key(2)]
+        public Guid GraphRegistryEdgeGuid { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [ColumnComment("The highest ArchiveKey.Id fully processed for this definition.")]
+        [Key(3)]
+        public long LastArchiveKeyId { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [ColumnComment("Number of nodes the build has written for the definition since its state was last reset.")]
+        [Key(4)]
+        public long Nodes { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [ColumnComment("Number of edges the build has written for the definition since its state was last reset.")]
+        [Key(5)]
+        public long Edges { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [ColumnDefault("0")]
+        [ColumnComment("Number of edge events the build has written for the definition since its state was last reset.")]
+        [Key(6)]
+        public long Events { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [ColumnComment("When the edge build last ran for the definition (UTC).")]
+        [Key(7)]
+        public DateTime? LastRunDate { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("integer")]
+        [Nullable]
+        [ColumnComment("How long the last batch of the edge build took, in milliseconds.")]
+        [Key(8)]
+        public int? LastBatchMilliseconds { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnDefault("1")]
+        [ColumnComment("As GraphBuildStateKind: 1 Idle, 2 Running, 3 Failed, 4 WaitingForIndex.")]
+        [Key(9)]
+        public byte StateId { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("text")]
+        [Nullable]
+        [ColumnComment("The failure of the last run, when StateId is 3. Null otherwise.")]
+        [Key(10)]
+        public string Error { get; set; }
     }
 }

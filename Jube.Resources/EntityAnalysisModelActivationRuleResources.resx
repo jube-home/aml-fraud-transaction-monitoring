@@ -153,4 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>The process must be a BPMN process with an approved version in this tenant.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Choose a transaction process: this process is of another type.</value>
+  </data>
 </root>

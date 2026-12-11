@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -19,7 +20,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
+using Jube.Service.AskJoobyConversation;
+using Jube.Service.AskJoobyRagChunk.Interfaces;
+using Jube.Service.Reactivity.Interfaces;
+using Microsoft.Extensions.AI;
 using Jube.Dto.Query.AskJoobyConversationSearch;
 using Jube.Service.Query.AskJoobyConversationSearch;
 using Jube.Service.Query.AskJoobyConversationSearch.Models;
@@ -43,6 +49,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("AskJoobyConversationSearch");
 
             group.MapPost("", ListAsync)
+                .RequirePermission(AskJoobyConversationSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyConversationSearchListDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -50,16 +57,39 @@ namespace Jube.App.Endpoints.Query
                 .WithName("AskJoobyConversationSearchList");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(AskJoobyConversationSearchService.RequiredPermissions)
                 .Produces<AskJoobyConversationSearchDetailDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyConversationSearchGet");
 
+            group.MapGet("Turns/{rootRunId:int}", TurnAsync)
+                .RequirePermission(AskJoobyConversationSearchService.RequiredPermissions)
+                .Produces<AskJoobyConversationSearchTurnDto>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("AskJoobyConversationSearchTurn");
+
             group.MapGet("{id:int}/Transcript", TranscriptAsync)
+                .RequirePermission(AskJoobyConversationSearchService.TranscriptPermissions)
                 .Produces(StatusCodes.Status200OK, contentType: "text/markdown")
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyConversationSearchTranscript");
+
+            group.MapGet("{id:int}/Audit", AuditAsync)
+                .RequireLandlord()
+                .Produces(StatusCodes.Status200OK, contentType: "application/zip")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("AskJoobyConversationSearchAudit");
+
+            group.MapGet("{id:int}/Files/{fileId:int}", FileAsync)
+                .RequirePermission(AskJoobyConversationSearchService.TranscriptPermissions)
+                .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("AskJoobyConversationSearchFile");
         }
 
         private static Task<IResult> ListAsync([FromBody] AskJoobyConversationSearchRequestDto request,
@@ -69,8 +99,10 @@ namespace Jube.App.Endpoints.Query
             return ExecuteAsync("POST", Base, context, log, environment,
                 async service => TypedResults.Ok(await service.ListAsync(
                     new AskJoobyConversationSearchFilter(request.Text, request.User, request.Origin, request.From,
-                        request.To, request.State, request.TenantRegistryId, request.Flagged, request.GuardRejected,
-                        request.AfterId, request.PageSize), token)), token);
+                        request.To, request.State, request.Flagged, request.GuardRejected,
+                        request.AfterId, request.PageSize, request.TurnStateId, request.StopReasonId,
+                        request.HealthFlagId, request.Agent, request.HealthLevelId, request.HealthEffortId),
+                    token)), token);
         }
 
         private static Task<IResult> GetAsync(int id, HttpContext context, ILog log,
@@ -78,6 +110,13 @@ namespace Jube.App.Endpoints.Query
         {
             return ExecuteAsync("GET", $"{Base}/{id}", context, log, environment,
                 async service => TypedResults.Ok(await service.GetAsync(id, token)), token);
+        }
+
+        private static Task<IResult> TurnAsync(int rootRunId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Turns/{rootRunId}", context, log, environment,
+                async service => TypedResults.Ok(await service.GetTurnAsync(rootRunId, token)), token);
         }
 
         private static Task<IResult> TranscriptAsync(int id, HttpContext context, ILog log,
@@ -89,6 +128,41 @@ namespace Jube.App.Endpoints.Query
                     var (markdown, fileName) = await service.GetTranscriptAsync(id, token);
 
                     return TypedResults.File(Encoding.UTF8.GetBytes(markdown), "text/markdown; charset=utf-8", fileName);
+                }, token);
+        }
+
+        private static Task<IResult> AuditAsync(int id, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{id}/Audit", context, log, environment,
+                async service =>
+                {
+                    var services = context.RequestServices;
+                    var (zip, fileName) = await service.GetAuditAsync(id,
+                        services.GetRequiredService<IStringLocalizerFactory>(),
+                        services.GetRequiredService<IServiceChangeBus>(),
+                        services.GetKeyedService<IChatClient>("analysis"),
+                        services.GetService<IEmbeddingGenerator<string, Embedding<float>>>(),
+                        services.GetService<IRagReranker>(), token);
+
+                    return TypedResults.File(zip, "application/zip", fileName);
+                }, token);
+        }
+
+        private static Task<IResult> FileAsync(int id, int fileId, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/{id}/Files/{fileId}", context, log, environment,
+                async service =>
+                {
+                    var (content, contentType, name) = await service.GetFileAsync(id, fileId, token);
+
+                    context.Response.Headers.XContentTypeOptions = "nosniff";
+                    context.Response.Headers.ContentSecurityPolicy = AskJoobyFileDisposition.ContentSecurityPolicy;
+
+                    return AskJoobyFileDisposition.IsInline(contentType)
+                        ? TypedResults.File(content, contentType)
+                        : TypedResults.File(content, AskJoobyFileDisposition.Download, name);
                 }, token);
         }
 
@@ -104,7 +178,8 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 var service = await AskJoobyConversationSearchService.CreateAsync(dbContext, user, log,
-                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(), token: token);
+                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(),
+                    settings: httpContext.RequestServices.GetService<IAskJoobySettings>(), token: token);
 
                 return await action(service);
             }

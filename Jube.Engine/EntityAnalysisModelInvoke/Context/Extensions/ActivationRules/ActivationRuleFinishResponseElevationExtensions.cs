@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System.Threading;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules
@@ -19,7 +20,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
     {
         public static void ActivationRuleFinishResponseElevation(this Context context, double responseElevation)
         {
-            if (!(responseElevation > 0))
+            if (!context.Effects.Allows(ReplayEffect.ModelCounters) || !(responseElevation > 0))
             {
                 return;
             }

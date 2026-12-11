@@ -26,7 +26,10 @@ import type {
 } from './types'
 
 export const caseDetailApi = {
-  byId: (caseId: number) => useApi<CaseDetail>(`/api/GetCaseByIdQuery/${caseId}`),
+  byId: (caseId: number, refresh = false) =>
+    useApi<CaseDetail>(`/api/GetCaseByIdQuery/${caseId}`, {
+      query: { refresh: refresh || undefined },
+    }),
   tags: (caseId: number) => useApi<CaseTag[]>(`/api/CaseTag/ByCaseId/${caseId}`),
   tagChoices: (caseId: number) => useApi<string[]>(`/api/CaseTag/Choices/${caseId}`),
   mergeTags: (caseId: number, tags: string[]) =>

@@ -84,7 +84,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             modelIds.Add(model.Id);
 
@@ -97,7 +97,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             workflowIds.Add(workflowId);
 
@@ -122,7 +122,6 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             {
                 CaseWorkflowId = workflowId,
                 Name = $"{DatabaseFixture.Prefix}Macro{Guid.NewGuid():N}"[..30],
-                Javascript = "x",
                 Active = true,
                 Sql = sql
             };

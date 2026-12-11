@@ -72,11 +72,6 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceExecutionLog>()
                 .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
-            var datasourceGuids = dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
-                .Where(d => createdDatasourceIds.Contains(d.Id)).Select(d => d.Guid);
-
-            await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceRole>()
-                .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
                 .Where(w => createdDatasourceIds.Contains(w.Id)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
@@ -110,7 +105,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                 dynamicEnvironment, auditLog ?? TestLog.NoOp);
         }
 
-        private async Task<int> TenantOfAsync(DbContext dbContext, string userName)
+        private static async Task<int> TenantOfAsync(DbContext dbContext, string userName)
         {
             return (await dbContext.GetTable<Data.Poco.UserInTenant>().FirstAsync(u => u.User == userName))
                 .TenantRegistryId;
@@ -161,16 +156,6 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                 {
                     Guid = Guid.NewGuid(),
                     VisualisationRegistryGuid = registryGuid,
-                    RoleRegistryGuid = roleGuid,
-                    CreatedUser = DatabaseFixture.Prefix,
-                    CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
-                    Version = 1
-                });
-                await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceRole
-                {
-                    Guid = Guid.NewGuid(),
-                    VisualisationRegistryDatasourceGuid = datasourceGuid,
                     RoleRegistryGuid = roleGuid,
                     CreatedUser = DatabaseFixture.Prefix,
                     CreatedDate = DateTime.UtcNow,
@@ -411,6 +396,14 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
         }
 
         [Fact]
+        public async Task MissingTextValueWithNoDefaultRunsAsAnEmptyStringAsync()
+        {
+            var (type, value) = await RunSingleAsync(1, null);
+            type.Should().Be("text");
+            value.Should().BeEmpty();
+        }
+
+        [Fact]
         public async Task MissingDateValueDefaultsToDaysAgoFromNowAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -525,7 +518,7 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
             rows[0].Keys.Should().BeEquivalentTo("Num", "Txt", "Dbl", "Nul");
             rows[1]["Num"].Should().Be(2);
             rows[1]["Txt"].Should().Be("r2");
-            Convert.ToDouble(rows[2]["Dbl"]).Should().Be(4.5);
+            Convert.ToDouble(rows[2]["Dbl"], CultureInfo.InvariantCulture).Should().Be(4.5);
             rows[0]["Nul"].Should().BeNull();
         }
 
@@ -859,10 +852,8 @@ namespace Jube.Test.Service.Query.VisualisationRegistryDatasourceCommandExecutio
                 BindingFlags.NonPublic | BindingFlags.Static).Required().Invoke(null, [tools]);
 
             tools.Select(t => t.Name).Should().BeEquivalentTo(
-            [
                 "VisualisationRegistryDatasourceCommandExecutionExecute",
-                "VisualisationRegistryDatasourceCommandExecutionCard"
-            ]);
+                "VisualisationRegistryDatasourceCommandExecutionCard");
 
             tools.Should().OnlyContain(t => t.Kind == OperationKind.Read && !t.Name.Contains('_'));
             ServiceToolCatalogue.All.Select(t => t.Name).Should().OnlyHaveUniqueItems();

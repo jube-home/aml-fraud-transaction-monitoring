@@ -31,9 +31,9 @@ internal static class SessionCaseSearchCompiler
         string userName,
         ILog log,
         string? reportConnectionString = null,
-        CancellationToken token = default,
         bool persist = true,
-        bool prepare = true)
+        bool prepare = true,
+        CancellationToken token = default)
     {
         var model = new Data.Poco.SessionCaseSearchCompiledSql
         {
@@ -77,8 +77,7 @@ internal static class SessionCaseSearchCompiler
 
             var convertedColumnSelectField = rule.Id switch
             {
-                "Locked" => $"case when {field} = 1 then 'Yes' else 'No' end",
-                "Diary" => $"case when {field} = 1 then 'Yes' else 'No' end",
+                "Locked" or "Diary" => $"case when {field} = 1 then 'Yes' else 'No' end",
                 "ClosedStatusId" => "case " + $"when {field} = 0 then 'Open' " +
                                     $"when {field} = 1 then 'Suspend Open' " +
                                     $"when {field} = 2 then 'Suspend Closed' " +

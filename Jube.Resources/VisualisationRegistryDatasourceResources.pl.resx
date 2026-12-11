@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>Rozpiętość wierszy musi być równa zero lub większa.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>Początek kolumny musi mieścić się między zerem a 1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>Początek wiersza musi mieścić się między zerem a 1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>Układ musi zawierać od jednego do 200 kafelków, każdy tylko raz.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>Pokaż wykres, siatkę lub oba.</value>
   </data>

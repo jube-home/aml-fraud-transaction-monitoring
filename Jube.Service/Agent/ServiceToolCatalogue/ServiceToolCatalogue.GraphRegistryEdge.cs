@@ -51,8 +51,21 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Lists the report keys an edge definition may name, with the models each is flagged Archive Key on.",
                     GraphRegistryEdgeService.WritePermissions),
                 new ServiceToolDescriptor(
+                    "GraphRegistryEdgeModels", OperationKind.Read, true, false,
+                    "Lists the models an edge definition may name, with how many fields of each are flagged Archive Key.",
+                    GraphRegistryEdgeService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "GraphRegistryEdgeFields", OperationKind.Read, true, false,
+                    "Lists the fields of one model that From, To and Amount of an edge definition may name.",
+                    GraphRegistryEdgeService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "GraphRegistryEdgeNodes", OperationKind.Read, true, false,
+                    "Lists the nodes a Graph Registry already has, for filing From or To under a node with another name.",
+                    GraphRegistryEdgeService.WritePermissions),
+                new ServiceToolDescriptor(
                     "GraphRegistryEdgeCreate", OperationKind.Write, false, false,
-                    "Creates a Graph Registry Edge; calling twice creates two.",
+                    "Creates a Graph Registry Edge; calling twice creates two. It needs the model Guid, with From and " +
+                    "To fields of that model; set ToSameAsFrom to file To under the From node, or JoinNodes to name other nodes.",
                     GraphRegistryEdgeService.WritePermissions),
                 new ServiceToolDescriptor(
                     "GraphRegistryEdgeValidate", OperationKind.Read, true, false,
@@ -60,7 +73,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     GraphRegistryEdgeService.WritePermissions),
                 new ServiceToolDescriptor(
                     "GraphRegistryEdgeUpdate", OperationKind.Write, true, false,
-                    "Updates a Graph Registry Edge; overwrites, writes a version-audit row.",
+                    "Updates a Graph Registry Edge; overwrites, writes a version-audit row. It needs the model Guid; set " +
+                    "ToSameAsFrom to file To under the From node, or JoinNodes to name other nodes.",
                     GraphRegistryEdgeService.WritePermissions),
                 new ServiceToolDescriptor(
                     "GraphRegistryEdgeDelete", OperationKind.Delete, true, true,

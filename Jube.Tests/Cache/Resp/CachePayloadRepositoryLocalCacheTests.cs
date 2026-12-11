@@ -29,8 +29,8 @@ namespace Jube.Test.Cache.Resp
     [Collection("JubeCache")]
     public sealed class CachePayloadRepositoryLocalCacheTests
     {
-        private static readonly ConnectionMultiplexer inertMultiplexer =
-            ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+        private static readonly Jube.ResilientRespConnection.RespConnectionHolder inertMultiplexer =
+            new(ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0"));
 
         private static CachePayloadRepository CreateRepository(
             FakeHybridResilientRespDatabase db,
@@ -42,7 +42,7 @@ namespace Jube.Test.Cache.Resp
             return new CachePayloadRepository(
                 inertMultiplexer,
                 db,
-                "unused-postgres-connection-string",
+                () => "unused-postgres-connection-string",
                 log,
                 false,
                 localCache,
@@ -65,6 +65,26 @@ namespace Jube.Test.Cache.Resp
         }
 
         [Fact]
+        public void ClearingTheLocalCacheEmptiesEveryEntryAndTheKeyEntries()
+        {
+            var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
+                hostName: "host-a", localCacheInstanceGuidStringOverride: "guid-a");
+
+            const string keyPayload = "Payload:1:abc";
+
+            repository.HandleHashSetMessage(RedisChannel.Pattern($"HashSet:host-b:guid-b:{keyPayload}:entry-1"),
+                "\t\t\t"u8.ToArray());
+
+            var entry = repository.GetLocalCacheEntry(keyPayload);
+            entry.LruCacheConcurrentSizedDictionary.TryGetValue("entry-1", out _).Should().BeTrue();
+
+            repository.ClearLocalCache();
+
+            entry.LruCacheConcurrentSizedDictionary.TryGetValue("entry-1", out _).Should().BeFalse();
+            repository.GetLocalCacheEntry(keyPayload).Should().NotBeSameAs(entry);
+        }
+
+        [Fact]
         public void CheckThatTheEventDidNotComeFromThisHostReturnsTrueOnlyWhenBothHostAndGuidMatch()
         {
             var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
@@ -81,8 +101,8 @@ namespace Jube.Test.Cache.Resp
             var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
                 hostName: "host-a", localCacheInstanceGuidStringOverride: "guid-a");
 
-            var keyPayload = "Payload:1:abc";
-            var hSetKey = "entry-1";
+            const string keyPayload = "Payload:1:abc";
+            const string hSetKey = "entry-1";
             var channel = RedisChannel.Pattern($"HashSet:host-a:guid-a:{keyPayload}:{hSetKey}");
 
             repository.HandleHashSetMessage(channel, new byte[] { 1, 2, 3 });
@@ -101,10 +121,10 @@ namespace Jube.Test.Cache.Resp
             var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
                 hostName: "host-a", localCacheInstanceGuidStringOverride: "guid-a");
 
-            var keyPayload = "Payload:1:abc";
-            var hSetKey = "entry-1";
+            const string keyPayload = "Payload:1:abc";
+            const string hSetKey = "entry-1";
             var channel = RedisChannel.Pattern($"HashSet:host-b:guid-b:{keyPayload}:{hSetKey}");
-            var value = new byte[] { 9, 9, 9 };
+            var value = "\t\t\t"u8.ToArray();
 
             repository.HandleHashSetMessage(channel, value);
 
@@ -123,8 +143,8 @@ namespace Jube.Test.Cache.Resp
             var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
                 hostName: "host-a", localCacheInstanceGuidStringOverride: "guid-a");
 
-            var keyPayload = "Payload:1:abc";
-            var hSetKey = "entry-1";
+            const string keyPayload = "Payload:1:abc";
+            const string hSetKey = "entry-1";
 
             var entry = repository.GetLocalCacheEntry(keyPayload);
             repository.AddToLruCacheConcurrentSizedDictionaryForLocalCacheInstanceKey(entry, hSetKey, [1, 2, 3]);
@@ -144,8 +164,8 @@ namespace Jube.Test.Cache.Resp
             var repository = CreateRepository(new FakeHybridResilientRespDatabase(), new TestLog(),
                 hostName: "host-a", localCacheInstanceGuidStringOverride: "guid-a");
 
-            var keyPayload = "Payload:1:abc";
-            var hSetKey = "entry-1";
+            const string keyPayload = "Payload:1:abc";
+            const string hSetKey = "entry-1";
 
             var entry = repository.GetLocalCacheEntry(keyPayload);
             repository.AddToLruCacheConcurrentSizedDictionaryForLocalCacheInstanceKey(entry, hSetKey, [1, 2, 3]);
@@ -154,6 +174,8 @@ namespace Jube.Test.Cache.Resp
             repository.HandleHashRemoveMessage(channel, hSetKey);
 
             entry.LruCacheConcurrentSizedDictionary.TryGetValue(hSetKey, out _).Should().BeFalse();
+            entry.HashRemoveSubscription.Should().Be(1);
+            entry.HashRemoveSubscriptionMiss.Should().Be(0);
         }
 
         [Fact]
@@ -226,7 +248,7 @@ namespace Jube.Test.Cache.Resp
             var log = new TestLog();
             var repository = CreateRepository(db, log);
 
-            var tenantRegistryId = 1;
+            const int tenantRegistryId = 1;
             var modelGuid = Guid.NewGuid();
             var keyPayload = $"Payload:{tenantRegistryId}:{modelGuid:N}";
             var hitGuid = Guid.NewGuid();
@@ -244,7 +266,7 @@ namespace Jube.Test.Cache.Resp
 
             var respOnlyPayload = new DictionaryNoBoxing<int>();
             respOnlyPayload.Add(1, "from-resp");
-            await db.HashSetAsync(keyPayload, $"{missGuid:N}", SerializeEnvelope(respOnlyPayload));
+            await db.KeyFieldSetAsync(keyPayload, $"{missGuid:N}", SerializeEnvelope(respOnlyPayload));
 
             var keys = new RedisValue[] { $"{hitGuid:N}", $"{missGuid:N}", $"{trueMissGuid:N}" };
 
@@ -269,13 +291,13 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog(), false);
 
-            var tenantRegistryId = 1;
+            const int tenantRegistryId = 1;
             var modelGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
             var payload = new DictionaryNoBoxing<int>();
             payload.Add(1, "value");
             var keyPayload = $"Payload:{tenantRegistryId}:{modelGuid:N}";
-            await db.HashSetAsync(keyPayload, $"{entryGuid:N}", SerializeEnvelope(payload));
+            await db.KeyFieldSetAsync(keyPayload, $"{entryGuid:N}", SerializeEnvelope(payload));
 
             var entry = repository.GetLocalCacheEntry(keyPayload);
 

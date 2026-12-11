@@ -16,14 +16,16 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Repository.Models;
-using Jube.Engine.Attributes.Events;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript;
 using Jube.Engine.Helpers;
+using Jube.RespMessageQueue.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
@@ -44,6 +46,7 @@ namespace Jube.Test.Engine.InlineScriptEvents
             var model = new EntityAnalysisModel
             {
                 JsonSerializationHelper = new JsonSerializationHelper(),
+                ConcurrentQueues = { PersistToDatabaseAsync = TestRespMessageQueues.Archive() },
                 Instance = { Name = "Pipeline", Id = 1, TenantRegistryId = 1, Guid = Guid.NewGuid() },
                 Services =
                 {
@@ -244,7 +247,12 @@ namespace Jube.Test.Engine.InlineScriptEvents
 
             var context = await InvokeAsync(model);
 
-            Encoding.UTF8.GetString(context.EntityAnalysisModelInstanceEntryPayload.ArchiveJson).Should()
+            var owner = new RespMessageQueueOwner(context.EntityAnalysisModelInstanceEntryPayload.TenantRegistryId,
+                context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelGuid);
+            var queued = await TestRespMessageQueues.Archive().TryDequeueAsync(owner, 1, CancellationToken.None);
+
+            Encoding.UTF8.GetString(BuildJsonResponses.BuildFullJson(queued.Items.Single(),
+                    model.JsonSerializationHelper.ArchiveJsonSerializer)).Should()
                 .Contain("\"RulesetVersion\":\"2026.11\"");
         }
 

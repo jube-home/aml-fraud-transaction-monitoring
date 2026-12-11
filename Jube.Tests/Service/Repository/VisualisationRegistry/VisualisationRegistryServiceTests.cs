@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Helpers.Exceptions;
 using Jube.Dto.Repository.VisualisationRegistry;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.Repository.VisualisationRegistry;
@@ -39,7 +40,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using VisualisationRegistryService = Jube.Service.Repository.VisualisationRegistry.VisualisationRegistryService;
-using Jube.Data.Helpers.Exceptions;
 
 namespace Jube.Test.Service.Repository.VisualisationRegistry
 {
@@ -117,7 +117,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                 TenantRegistryId = tenantRegistryId,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
             createdRoleRegistryIds.Add(roleId);
 
@@ -133,7 +133,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                     Deleted = 0,
                     Version = 1,
                     CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 });
             }
 
@@ -151,13 +151,13 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
 
             await dbContext.InsertAsync(new Data.Poco.UserInTenant
             {
                 User = userName,
-                TenantRegistryId = tenantRegistryId,
+                TenantRegistryId = tenantRegistryId
             });
 
             createdUserNames.Add(userName);
@@ -173,7 +173,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                 serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private async Task GrantRegistryRoleAsync(DbContext dbContext, Guid visualisationRegistryGuid,
+        private static async Task GrantRegistryRoleAsync(DbContext dbContext, Guid visualisationRegistryGuid,
             string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
@@ -186,7 +186,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -198,7 +198,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
             ContextKindId = 2,
             Columns = 6,
             ColumnWidth = 300,
-            RowHeight = 300,
+            RowHeight = 300
         };
 
         [Theory]
@@ -253,14 +253,23 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
         }
 
         [Fact]
-        public async Task ListByShowInDirectoryNeedsNoPermissionOnlyTheRoleGrantAsync()
+        public async Task ListByShowInDirectoryRequiresExactSpecNotSatisfiedByAdminSpecAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, userAdminA);
 
-            var results = await service.GetByShowInDirectoryAsync();
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.GetByShowInDirectoryAsync());
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.GetDirectorySummaryAsync());
+        }
 
-            results.Should().NotBeNull();
+        [Fact]
+        public async Task ListByShowInDirectoryIsAllowedWithTheDirectorySpecAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, userShowInDirectoryOnlyA);
+
+            (await service.GetByShowInDirectoryAsync()).Should().NotBeNull();
+            (await service.GetDirectorySummaryAsync()).Should().NotBeNull();
         }
 
         [Fact]
@@ -510,7 +519,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
                 TenantRegistryId = tenantAId,
                 CreatedUser = userAdminA,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.VisualisationRegistry.Where(w => w.Id == created.Id)
@@ -619,7 +628,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistry
 
             var forged = () => service.UpdateAsync(toUpdate);
 
-            await forged.Should().ThrowAsync<Jube.Data.Helpers.Exceptions.VersionConflictException>();
+            await forged.Should().ThrowAsync<VersionConflictException>();
         }
 
         [Fact]

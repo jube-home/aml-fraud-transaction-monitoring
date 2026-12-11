@@ -14,6 +14,8 @@
 <script setup vapor lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import DiagramZoom from '../components/DiagramZoom.vue'
+import { attachZoom, type ZoomHandle, type ZoomScrollLike } from './bpmnZoom'
 import {
   explain,
   inputFromElement,
@@ -160,6 +162,7 @@ function unpin(): void {
 }
 
 let viewer: Viewer | null = null
+let zoom: ZoomHandle | null = null
 let generation = 0
 
 async function render(): Promise<void> {
@@ -177,8 +180,15 @@ async function render(): Promise<void> {
 
     if (mine !== generation || container.value === null) return
 
-    viewer?.destroy()
+    release()
     viewer = new NavigatedViewer({ container: container.value }) as unknown as Viewer
+
+    const created = viewer
+
+    zoom = attachZoom(container.value, {
+      zoomScroll: () =>
+        (created.get('zoomScroll') as unknown as ZoomScrollLike | undefined) ?? null,
+    })
 
     await viewer.importXML(props.xml)
 
@@ -195,6 +205,25 @@ async function render(): Promise<void> {
   } finally {
     if (mine === generation) loading.value = false
   }
+}
+
+function release(): void {
+  zoom?.detach()
+  zoom = null
+  viewer?.destroy()
+  viewer = null
+}
+
+function fit(): void {
+  viewer?.get('canvas').zoom('fit-viewport')
+}
+
+function zoomIn(): void {
+  zoom?.zoomIn()
+}
+
+function zoomOut(): void {
+  zoom?.zoomOut()
 }
 
 const markerClasses = {
@@ -240,8 +269,7 @@ watch(
 )
 onBeforeUnmount(() => {
   generation++
-  viewer?.destroy()
-  viewer = null
+  release()
 })
 </script>
 
@@ -258,6 +286,7 @@ onBeforeUnmount(() => {
     <p v-if="failed" class="text-sm" role="alert" data-testid="process-preview-failed">
       {{ t('process.previewFailed') }}
     </p>
+    <DiagramZoom testid="preview-zoom" @zoom-out="zoomOut" @fit="fit" @zoom-in="zoomIn" />
     <div
       ref="container"
       class="border-base-300 bg-base-100 h-96 min-w-0 overflow-hidden rounded border"

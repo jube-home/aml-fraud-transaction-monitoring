@@ -12,11 +12,32 @@
  */
 
 import { useApi } from '../api/useApi'
+import {
+  healthFlagIds,
+  livePollMilliseconds,
+  runStateIds,
+  type HealthFlag,
+  type RunRow,
+} from './askJoobyRunMonitorApi'
+import { effortRank, levelRank, type EffortGrade, type HealthLevel } from './turnHealth'
 import type { TranscriptEntry } from './types'
 
 export const readConversationsPermission = 91
+export const readRunsPermission = 89
+export const controlRunsPermission = 90
+export const conversationsPermissions = [
+  readRunsPermission,
+  controlRunsPermission,
+  readConversationsPermission,
+]
 
-export const conversationOrigins = ['User', 'CaseNarrative', 'CaseTriage', 'ProcessStep'] as const
+export const conversationOrigins = [
+  'User',
+  'CaseNarrative',
+  'CaseTriage',
+  'ProcessStep',
+  'Benchmark',
+] as const
 
 export type ConversationOrigin = (typeof conversationOrigins)[number]
 
@@ -27,8 +48,6 @@ export type ConversationState = (typeof conversationStates)[number]
 export interface ConversationRow {
   id: number
   guid: string | null
-  tenantRegistryId: number | null
-  tenantName: string | null
   title: string | null
   createdUser: string | null
   runAsUser: string | null
@@ -45,18 +64,38 @@ export interface ConversationRow {
   excerpt: string | null
   caseId: number | null
   processInstanceId: number | null
+  liveTurns: number
+  healthLevel: HealthLevel | null
+  healthEffort: EffortGrade | null
+  health: HealthFlag[]
+  inputTokens: number
+  outputTokens: number
+  cachedInputTokens: number
 }
 
-export interface ConversationList {
+export interface ConversationAccess {
+  canReadTranscript: boolean
+  canReadTurns: boolean
+  canControl: boolean
+}
+
+export interface ConversationList extends ConversationAccess {
   landlord: boolean
   hasMore: boolean
   nextAfterId: number | null
+  liveCount: number
   rows: ConversationRow[]
 }
 
-export interface ConversationDetail {
+export interface ConversationDetail extends ConversationAccess {
   summary: ConversationRow
   entries: TranscriptEntry[]
+  turns: RunRow[]
+}
+
+export interface ConversationTurn {
+  rootRunId: number
+  conversationId: number
 }
 
 export interface ConversationFilter {
@@ -64,11 +103,16 @@ export interface ConversationFilter {
   user: string
   origin: string
   state: ConversationState
-  tenant: string
   from: string
   to: string
   flagged: boolean
   guardRejected: boolean
+  turnState: number | ''
+  stopReason: number | ''
+  health: number | ''
+  agent: string
+  level: number | ''
+  effort: number | ''
 }
 
 export const emptyFilter: ConversationFilter = {
@@ -76,11 +120,16 @@ export const emptyFilter: ConversationFilter = {
   user: '',
   origin: '',
   state: 'Active',
-  tenant: '',
   from: '',
   to: '',
   flagged: false,
   guardRejected: false,
+  turnState: '',
+  stopReason: '',
+  health: '',
+  agent: '',
+  level: '',
+  effort: '',
 }
 
 const base = '/api/AskJoobyConversationSearch'
@@ -97,15 +146,11 @@ export function filterQuery(
 ): Record<string, string | number | boolean> {
   const query: Record<string, string | number | boolean> = {}
 
-  for (const key of ['text', 'user', 'origin'] as const) {
+  for (const key of ['text', 'user', 'origin', 'agent'] as const) {
     if (filter[key].trim() !== '') query[key] = filter[key].trim()
   }
 
   if (filter.state !== 'Active') query.state = filter.state
-
-  const tenant = Number.parseInt(filter.tenant, 10)
-
-  if (Number.isInteger(tenant) && tenant > 0) query.tenantRegistryId = tenant
 
   if (filter.from !== '') query.from = new Date(filter.from).toISOString()
 
@@ -114,6 +159,16 @@ export function filterQuery(
   if (filter.flagged) query.flagged = true
 
   if (filter.guardRejected) query.guardRejected = true
+
+  if (filter.turnState !== '') query.turnStateId = filter.turnState
+
+  if (filter.stopReason !== '') query.stopReasonId = filter.stopReason
+
+  if (filter.health !== '') query.healthFlagId = filter.health
+
+  if (filter.level !== '') query.healthLevelId = filter.level
+
+  if (filter.effort !== '') query.healthEffortId = filter.effort
 
   if (afterId !== null) query.afterId = afterId
 
@@ -124,7 +179,53 @@ export const conversationSearchApi = {
   list: (filter: ConversationFilter, afterId: number | null) =>
     useApi<ConversationList>(base, { method: 'POST', body: filterQuery(filter, afterId) }),
   get: (id: number) => useApi<ConversationDetail>(`${base}/${id}`),
+  turn: (rootRunId: number) => useApi<ConversationTurn>(`${base}/Turns/${rootRunId}`),
   transcriptUrl: (id: number) => `${base}/${id}/Transcript`,
+  auditUrl: (id: number) => `${base}/${id}/Audit`,
+  fileUrl: (id: number, fileId: number) => `${base}/${id}/Files/${fileId}`,
+  fileText: (id: number, fileId: number) => useApi<string>(`${base}/${id}/Files/${fileId}`),
+}
+
+export function pollInterval(
+  list: ConversationList | undefined,
+  filter: ConversationFilter,
+): number | false {
+  const wantsLive =
+    filter.turnState === runStateIds.Live || (list?.rows.some((row) => row.liveTurns > 0) ?? false)
+
+  return wantsLive ? livePollMilliseconds : false
+}
+
+export function filtersTurns(filter: ConversationFilter): boolean {
+  return (
+    filter.turnState !== '' ||
+    filter.stopReason !== '' ||
+    filter.health !== '' ||
+    filter.level !== '' ||
+    filter.effort !== '' ||
+    filter.agent.trim() !== ''
+  )
+}
+
+export function turnMatches(row: RunRow, filter: ConversationFilter): boolean {
+  if (filter.turnState !== '' && row.stateId !== filter.turnState) return false
+
+  if (filter.stopReason !== '' && row.stopReasonId !== filter.stopReason) return false
+
+  if (filter.health !== '' && !row.health.some((flag) => healthFlagIds[flag] === filter.health))
+    return false
+
+  if (filter.agent.trim() !== '' && row.agent !== filter.agent.trim()) return false
+
+  if (filter.level !== '' && levelRank(row.peakHealthLevel) < filter.level) return false
+
+  return filter.effort === '' || effortRank(row.peakHealthEffort) >= filter.effort
+}
+
+export function matchingTurns(rows: RunRow[], filter: ConversationFilter | undefined): number[] {
+  return filter === undefined || !filtersTurns(filter)
+    ? []
+    : rows.filter((row) => turnMatches(row, filter)).map((row) => row.rootRunId)
 }
 
 export function originClass(origin: ConversationOrigin): string {

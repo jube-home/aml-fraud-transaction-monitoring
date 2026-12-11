@@ -11,10 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import type { Component } from 'vue'
+import CaseRiskSummaryCard from '../caseRisk/CaseRiskSummaryCard.vue'
 import ChecklistItemTest from '../cases/workflowTest/ChecklistItemTest.vue'
 import FormValidatorTest from '../cases/workflowTest/FormValidatorTest.vue'
 import ExhaustiveResults from '../exhaustive/ExhaustiveResults.vue'
 import { resultsFromStatus } from '../exhaustive/model'
+import ReprocessingRuns from '../reprocessing/ReprocessingRuns.vue'
 
 export type FormValues = Record<string, unknown>
 
@@ -39,16 +41,36 @@ function sourceLabel(id: unknown, t: Translate): string {
 }
 
 export const recordExtras: Record<string, RecordExtra> = {
+  CaseWorkflow: {
+    component: CaseRiskSummaryCard,
+    propsOf: (values) => ({ workflow: String(values.guid ?? '') }),
+  },
+  EntityAnalysisModelReprocessingRule: {
+    component: ReprocessingRuns,
+    propsOf: (values) => ({
+      ruleId: Number(values.id),
+      name: String(values.name ?? ''),
+      active: values.active === true,
+      sample: Number(values.reprocessingSample ?? 0),
+      value: Number(values.reprocessingValue ?? 0),
+      interval: String(values.reprocessingInterval ?? 'd'),
+    }),
+  },
   CaseWorkflowFormValidator: {
     component: FormValidatorTest,
     propsOf: (values) => ({
       validatorId: Number(values.id),
       fieldName: String(values.fieldName ?? ''),
+      formGuid: String(values.caseWorkflowFormGuid ?? ''),
+      caseWorkflowId: Number(values.caseWorkflowId ?? 0),
     }),
   },
   CaseWorkflowChecklistItem: {
     component: ChecklistItemTest,
-    propsOf: (values) => ({ itemId: Number(values.id) }),
+    propsOf: (values) => ({
+      itemId: Number(values.id),
+      caseWorkflowId: Number(values.caseWorkflowId ?? 0),
+    }),
   },
   ExhaustiveSearchInstance: {
     component: ExhaustiveResults,

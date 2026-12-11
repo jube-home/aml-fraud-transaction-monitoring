@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { ClipboardList, Lightbulb, ListChecks, TriangleAlert } from 'lucide-vue-next'
@@ -39,10 +39,13 @@ import {
   type ReplayResult,
 } from './replayApi'
 import { resultColumns } from './replayGrid'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+import { useBeatContext } from '../story/beatContext'
 
 const props = defineProps<{ guid: string }>()
 
 const emit = defineEmits<{ open: [id: number] }>()
+const cards = useCollapsedCards()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -63,8 +66,9 @@ const loaded = useQuery({
 })
 
 const replay = computed(() => loaded.data.value?.replay ?? null)
-const verdict = ref(0)
-const waitingOnly = ref(false)
+const filters = useBeatContext('replayResultFilters', () => ({ verdict: 0, waitingOnly: false }))
+const verdict = toRef(filters, 'verdict')
+const waitingOnly = toRef(filters, 'waitingOnly')
 
 const rows = computed<ReplayResult[]>(() =>
   filterResults(loaded.data.value?.results ?? [], verdict.value, waitingOnly.value),
@@ -163,6 +167,8 @@ function onAction(event: GridActionEvent): void {
         <details
           class="collapse collapse-arrow border border-base-300 bg-base-100"
           data-testid="replay-record-prompt"
+          :open="cards.isOpen('replayRecord:prompt')"
+          @toggle="cards.toggled('replayRecord:prompt', $event)"
         >
           <summary class="collapse-title min-h-0 py-2 text-sm font-semibold">
             {{ replay.builtInPrompt ? t('replay.promptBuiltIn') : t('replay.promptCustom') }}
@@ -347,7 +353,6 @@ function onAction(event: GridActionEvent): void {
             :empty-text="t('replay.casesNone')"
             :label="t('replay.cases')"
             :expand-labels="expandLabels"
-            auto-height
             row-key="id"
             @action="onAction"
           />

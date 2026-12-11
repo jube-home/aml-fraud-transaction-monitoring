@@ -40,5 +40,8 @@ namespace Jube.Resources
         public const string DecisionNotAvailable = nameof(DecisionNotAvailable);
         public const string ModeDeciding = nameof(ModeDeciding);
         public const string ModeStarting = nameof(ModeStarting);
+        public const string DurationIntervalInvalid = nameof(DurationIntervalInvalid);
+        public const string DurationValueOutOfRange = nameof(DurationValueOutOfRange);
+        public const string ProcessTypeMismatch = nameof(ProcessTypeMismatch);
     }
 }

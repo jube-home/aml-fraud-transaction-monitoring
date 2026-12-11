@@ -107,7 +107,7 @@ namespace Jube.Analytics.Anomaly
                         e.MeanRank = e.RankSum / 4d;
                     }
 
-                    winner = survivors.OrderBy(e => e.MeanRank).ThenBy(e => evaluations.IndexOf(e)).First();
+                    winner = survivors.OrderBy(e => e.MeanRank).ThenBy(evaluations.IndexOf).First();
                 }
             }
 
@@ -125,7 +125,7 @@ namespace Jube.Analytics.Anomaly
         {
             var ordered = testScores.OrderByDescending(v => v).ToArray();
             var uniform = uniformScores.OrderByDescending(v => v).ToArray();
-            var levels = 200;
+            const int levels = 200;
             var mass = new double[levels];
             var volume = new double[levels];
 
@@ -156,7 +156,7 @@ namespace Jube.Analytics.Anomaly
                 }
             }
 
-            var steps = 100;
+            const int steps = 100;
             var emArea = 0d;
 
             for (var s = 0; s < steps; s++)
@@ -173,7 +173,7 @@ namespace Jube.Analytics.Anomaly
             }
 
             var mvArea = 0d;
-            var alphaSteps = 50;
+            const int alphaSteps = 50;
 
             for (var s = 0; s < alphaSteps; s++)
             {
@@ -236,8 +236,8 @@ namespace Jube.Analytics.Anomaly
                 var heldOut = order.Skip(half).Select(i => rows[i]).ToArray();
                 detector.Fit(fit, seed, token);
                 var positives = request.LabelledPositives!;
-                var scoredNormal = AnomalyInput.ScoreAll(detector, heldOut, token);
-                var scoredPositive = AnomalyInput.ScoreAll(detector, positives, token);
+                var scoredNormal = AnomalyInput.ScoreAll(detector, heldOut, token: token);
+                var scoredPositive = AnomalyInput.ScoreAll(detector, positives, token: token);
                 var scores = scoredNormal.Concat(scoredPositive).ToArray();
                 var labels = new int[scores.Length];
 
@@ -263,7 +263,7 @@ namespace Jube.Analytics.Anomaly
 
             var fitRows = rows.Take(Math.Max(2, rows.Length * 2 / 3)).ToArray();
             detector.Fit(fitRows, seed, token);
-            var full = AnomalyInput.ScoreAll(detector, rows, token);
+            var full = AnomalyInput.ScoreAll(detector, rows, token: token);
 
             if (Guard(full, request.Contamination) is { } reason)
             {
@@ -288,7 +288,7 @@ namespace Jube.Analytics.Anomaly
 
                 var member = candidate.Factory();
                 member.Fit(sample, AnomalyInput.DeriveSeed(seed, r), token);
-                boot.Add(AnomalyInput.ScoreAll(member, testRows, token));
+                boot.Add(AnomalyInput.ScoreAll(member, testRows, token: token));
             }
 
             evaluation.BootstrapStability = MeanSpearman(boot);
@@ -306,7 +306,7 @@ namespace Jube.Analytics.Anomaly
 
                     var member = candidate.Factory();
                     member.Fit(Project(fitRows, columns), AnomalyInput.DeriveSeed(seed, 50 + r), token);
-                    sub.Add(AnomalyInput.ScoreAll(member, Project(testRows, columns), token));
+                    sub.Add(AnomalyInput.ScoreAll(member, Project(testRows, columns), token: token));
                 }
 
                 evaluation.SubspaceStability = MeanSpearman(sub);
@@ -334,17 +334,14 @@ namespace Jube.Analytics.Anomaly
 
             var flagged = AnomalyLabeller.Contamination(scores, Math.Min(0.5, contamination));
 
-            if (flagged.Flagged > 3 * Math.Max(1, (int)Math.Round(contamination * scores.Length)))
-            {
-                return $"Ties make the threshold flag {flagged.Flagged} rows against {contamination:P1} requested.";
-            }
-
-            return null;
+            return flagged.Flagged > 3 * Math.Max(1, (int)Math.Round(contamination * scores.Length))
+                ? $"Ties make the threshold flag {flagged.Flagged} rows against {contamination:P1} requested."
+                : null;
         }
 
         private static double[][] Project(double[][] rows, int[] columns)
         {
-            return rows.Select(r => columns.Select(c => r[c]).ToArray()).ToArray();
+            return [..rows.Select(r => columns.Select(c => r[c]).ToArray())];
         }
 
         private static double MeanSpearman(List<double[]> runs)
@@ -397,7 +394,7 @@ namespace Jube.Analytics.Anomaly
                 var test = Project(testRows, columns);
                 var detector = candidate.Factory();
                 detector.Fit(fit, AnomalyInput.DeriveSeed(seed, 900 + r), token);
-                var testScores = AnomalyInput.ScoreAll(detector, test, token);
+                var testScores = AnomalyInput.ScoreAll(detector, test, token: token);
                 var lower = new double[size];
                 var upper = new double[size];
 
@@ -419,7 +416,7 @@ namespace Jube.Analytics.Anomaly
                     }
                 }
 
-                var uniformScores = AnomalyInput.ScoreAll(detector, uniform, token);
+                var uniformScores = AnomalyInput.ScoreAll(detector, uniform, token: token);
                 var (em, mv) = Curves(testScores, uniformScores);
                 emSum += em;
                 mvSum += mv;

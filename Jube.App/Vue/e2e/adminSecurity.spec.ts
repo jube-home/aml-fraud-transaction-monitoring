@@ -325,18 +325,18 @@ test.describe('Security story', () => {
     await page.getByTestId('hub-open-users').click()
 
     await expect(page.getByTestId('receipt-entry')).toBeVisible()
-    await expect(page).toHaveURL(/path=users$/)
+    await expect(page).toHaveURL(/path=section:security~users$/)
 
     await page.locator('.tabulator-row').first().getByTestId('grid-action-open').click()
 
     await expect(page.getByTestId('beat-record')).toHaveAttribute('data-state', 'working')
     await expect(page.getByTestId('hub-pill-role')).toHaveText('Analyst')
-    await expect(page).toHaveURL(/path=users:7$/)
+    await expect(page).toHaveURL(/path=section:security~users:7$/)
 
     await page.getByTestId('hub-open-role').click()
 
     await expect(page.getByTestId('beat-record')).toContainText('Analyst')
-    await expect(page).toHaveURL(/path=roles:1$/)
+    await expect(page).toHaveURL(/path=section:security~roles:1$/)
   })
 
   test('a user shows an API keys card that opens the key list', async ({ page }) => {
@@ -349,7 +349,7 @@ test.describe('Security story', () => {
 
     await expect(page.getByTestId('api-key-panel')).toBeVisible()
     await expect(page.getByTestId('receipt-record')).toContainText('sam')
-    await expect(page).toHaveURL(/path=users:7,~apiKeys$/)
+    await expect(page).toHaveURL(/path=section:security~users:7,~apiKeys$/)
 
     const rows = page.getByTestId('api-key-panel').locator('.tabulator-row')
 
@@ -473,10 +473,10 @@ test.describe('Security story', () => {
 
     await page.getByTestId('hub-access-password').click()
 
-    const dialog = page.getByTestId('temporary-password-dialog')
+    const panel = page.getByTestId('temporary-password-panel')
 
-    await expect(dialog).toBeVisible()
-    await expect(dialog).toContainText('Issue a temporary password for sam?')
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText('Issue a temporary password for sam?')
 
     const posted = page.waitForRequest(
       (request) =>
@@ -487,7 +487,7 @@ test.describe('Security story', () => {
 
     expect((await posted).postDataJSON()).toEqual({ id: 7, wirePasswordHash: true })
 
-    await expect(dialog).toContainText('Copy the password for sam now')
+    await expect(panel).toContainText('Copy the password for sam now')
     await expect(page.getByTestId('temporary-password-value')).toHaveValue(freshPassword)
     await expect(page.getByTestId('temporary-password-value')).toBeFocused()
     await expect(page.getByTestId('hub-pill-access')).toHaveCount(0)
@@ -497,9 +497,15 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('temporary-password-copy')).toContainText('Copied')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(freshPassword)
 
+    await page.keyboard.press('Escape')
+
+    await expect(panel).toBeVisible()
+    await expect(page.getByTestId('temporary-password-done')).toBeFocused()
+
     await page.getByTestId('temporary-password-done').click()
 
-    await expect(dialog).toBeHidden()
+    await expect(panel).toBeHidden()
+    await expect(page.getByTestId('hub-access-password')).toBeFocused()
     await expect(page.getByTestId('record-beat')).not.toContainText(freshPassword)
   })
 
@@ -535,16 +541,16 @@ test.describe('Security story', () => {
     ])
   })
 
-  test('the temporary password dialog has no accessibility violations', async ({ page }) => {
+  test('the temporary password panel has no accessibility violations', async ({ page }) => {
     await stub(page)
     await page.goto('/administration/security?path=users:7')
     await page.getByTestId('hub-access-password').click()
     await page.getByTestId('temporary-password-issue').click()
     await expect(page.getByTestId('temporary-password-value')).toBeVisible()
     await page
-      .getByTestId('temporary-password-dialog')
-      .evaluate((dialog) =>
-        Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+      .getByTestId('temporary-password-panel')
+      .evaluate((panel) =>
+        Promise.all(panel.getAnimations({ subtree: true }).map((animation) => animation.finished)),
       )
 
     const results = await new AxeBuilder({ page }).analyze()
@@ -565,7 +571,7 @@ test.describe('Security story', () => {
     await expect(page.getByTestId('permission-role')).toBeDisabled()
     await expect(page.getByTestId('permission-count')).toHaveText('2 granted')
     await expect(page.getByTestId('receipt-record')).toContainText('Analyst')
-    await expect(page).toHaveURL(/path=roles:1,~permissions$/)
+    await expect(page).toHaveURL(/path=section:security~roles:1,~permissions$/)
   })
 
   test('the users of a role open as a record under it', async ({ page }) => {
@@ -576,7 +582,7 @@ test.describe('Security story', () => {
 
     await expect(page.getByTestId('receipt-record')).toContainText('Analyst')
     await expect(page.locator('[data-state="working"]')).toHaveCount(1)
-    await expect(page).toHaveURL(/path=roles:1,UserRegistry:7$/)
+    await expect(page).toHaveURL(/path=section:security~roles:1,UserRegistry:7$/)
   })
 
   test('the permissions card asks for a role first', async ({ page }) => {

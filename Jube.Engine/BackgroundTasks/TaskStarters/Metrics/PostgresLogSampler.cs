@@ -22,7 +22,7 @@ using Npgsql;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class PostgresLogSampler(string connectionString) : IAsyncDisposable
+    public sealed class PostgresLogSampler(global::Jube.Data.Context.ConnectionStringSource connectionString) : IAsyncDisposable
     {
         private static readonly Regex linePrefixPattern = new(
             @"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) \w+ \[(\d+)\] (\w+):\s*(.*)$",
@@ -100,7 +100,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             return string.IsNullOrEmpty(delta) ? null : ParseEntries(delta);
         }
 
-        private async Task<bool> IsLoggingCollectorOnAsync(NpgsqlConnection connection, CancellationToken token)
+        private static async Task<bool> IsLoggingCollectorOnAsync(NpgsqlConnection connection, CancellationToken token)
         {
             await using var command =
                 new NpgsqlCommand("SELECT current_setting('logging_collector')", connection);
@@ -110,7 +110,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             return string.Equals(result, "on", StringComparison.OrdinalIgnoreCase);
         }
 
-        private async Task<(string FileName, long Size)> GetLatestLogFileAsync(NpgsqlConnection connection,
+        private static async Task<(string FileName, long Size)> GetLatestLogFileAsync(NpgsqlConnection connection,
             CancellationToken token)
         {
             await using var command =
@@ -127,7 +127,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             return (reader.GetString(0), reader.GetInt64(1));
         }
 
-        private async Task<string> ReadLogDeltaAsync(NpgsqlConnection connection,
+        private static async Task<string> ReadLogDeltaAsync(NpgsqlConnection connection,
             string fileName, long offset, long length,
             CancellationToken token)
         {

@@ -74,7 +74,7 @@ const columns = computed<GridColumn[]>(() => [
 
 <template>
   <div class="flex min-w-0 flex-col gap-3" data-testid="exhaustive-batch">
-    <h4 class="text-sm font-semibold">{{ t('exhaustive.batch.title') }}</h4>
+    <h4 class="text-sm heading-title">{{ t('exhaustive.batch.title') }}</h4>
     <p class="max-w-prose text-xs text-secondary">{{ t('exhaustive.batch.hint') }}</p>
     <FileUpload
       :label="t('exhaustive.batch.file')"
@@ -109,7 +109,6 @@ const columns = computed<GridColumn[]>(() => [
         row-key="rowNumber"
         :page-size="25"
         :pager-labels="pagerLabels"
-        auto-height
       />
     </template>
   </div>

@@ -20,8 +20,10 @@ import {
   gridColumns,
   gridRows,
   isValid,
+  keepHidden,
   sameMapping,
   sqlState,
+  toggleHidden,
 } from '../state'
 import { cardState, dataType, roleAccepts, templateKindId, type Introspection } from '../types'
 
@@ -91,6 +93,19 @@ describe('dropMissingColumns', () => {
     )
 
     expect(next).toEqual([{ roleId: 1, columns: ['a'] }])
+  })
+})
+
+describe('hidden grid columns', () => {
+  const names = ['region', 'total', 'note']
+
+  it('keeps only names the query still returns, in the order of the SQL', () => {
+    expect(keepHidden(['note', 'gone', 'region'], names)).toEqual(['region', 'note'])
+  })
+
+  it('hides a shown column and shows a hidden one', () => {
+    expect(toggleHidden(['note'], 'region', names)).toEqual(['region', 'note'])
+    expect(toggleHidden(['region', 'note'], 'note', names)).toEqual(['region'])
   })
 })
 

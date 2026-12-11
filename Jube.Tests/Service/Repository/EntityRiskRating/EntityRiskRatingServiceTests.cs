@@ -16,7 +16,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Jube.Service.Exceptions.Repository.EntityRiskRating;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -26,6 +25,7 @@ using Jube.Dto.Repository.EntityRiskRating;
 using Jube.Service.Query.EntityRiskRating;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.EntityRiskRating;
+using Jube.Test.CaseRisk;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -45,6 +45,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
 
         private readonly string name = "RiskKey" + Guid.NewGuid().ToString("N")[..8];
 
+        private readonly CaseRiskSeeder seeder = new(fx);
+
         private string User => fx.Seed.UserWithPermission;
         private string Proposer => fx.Seed.UserWithPermissionNoApproval;
 
@@ -57,6 +59,7 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             await dbContext.EntityRiskRating.Where(w => w.KeyName == name).DeleteAsync();
             await dbContext.UserNotification.Where(w => w.DedupeKey.StartsWith("entity-risk-review:")
                                                         && w.DedupeKey.EndsWith(":20991231")).DeleteAsync();
+            await seeder.CleanAsync(dbContext);
         }
 
         private static Task<EntityRiskRatingService> BuildAsync(DbContext dbContext, string? user) =>
@@ -296,6 +299,25 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             await cancellation.CancelAsync();
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListDueAsync(cancellation.Token));
+        }
+
+        [Fact]
+        public async Task EvidenceCarriesAnOpenCaseOnTheKeyOnlyForACallerWhoMaySeeItAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var value = "Open" + Guid.NewGuid().ToString("N")[..8];
+            var workflow = await seeder.SeedWorkflowAsync(dbContext);
+            await seeder.GrantAsync(dbContext, workflow, User);
+            await seeder.SeedCaseAsync(dbContext, workflow, workflow.Confirmed, 3, value);
+            var open = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: value);
+
+            var granted = await (await BuildAsync(dbContext, User)).GetEvidenceAsync("AccountId", value);
+            var other = await (await BuildAsync(dbContext, Proposer)).GetEvidenceAsync("AccountId", value);
+            var none = await (await BuildAsync(dbContext, User)).GetEvidenceAsync("AccountId", value + "x");
+
+            granted.OpenCaseId.Should().Be(open);
+            other.OpenCaseId.Should().BeNull("the caller holds no role on the workflow of the case");
+            none.OpenCaseId.Should().BeNull();
         }
 
         [Fact]

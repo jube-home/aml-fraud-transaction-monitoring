@@ -29,12 +29,18 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("Integer Id of a case supplying @CaseId and @CaseKeyValue; 0 for none.")]
+        [Description("Name of the case key, for example AccountId, used with CaseKeyValue to find the case " +
+                     "supplying @CaseId.")]
         [Key(1)]
-        public int CaseId { get; set; }
+        public string? CaseKey { get; set; }
 
         [Description("The values to try, keyed by field name.")]
         [Key(2)]
         public Dictionary<string, string?>? Values { get; set; }
+
+        [Description("The case key value, supplied as @CaseKeyValue. The latest case of the workflow with this " +
+                     "key and value supplies @CaseId, which is 0 when there is none.")]
+        [Key(3)]
+        public string? CaseKeyValue { get; set; }
     }
 }

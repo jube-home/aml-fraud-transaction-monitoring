@@ -93,7 +93,6 @@ const columns = computed<GridColumn[]>(() => [
       :empty-text="t('exhaustive.variables.noCorrelated')"
       :label="t('exhaustive.variables.correlatedWith')"
       row-key="name"
-      auto-height
     />
   </div>
 </template>

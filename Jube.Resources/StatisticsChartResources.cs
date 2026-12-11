@@ -20,5 +20,6 @@ namespace Jube.Resources
         public const string RowsAxis = nameof(RowsAxis);
         public const string Mean = nameof(Mean);
         public const string Median = nameof(Median);
+        public const string BoxPlotSubtitle = nameof(BoxPlotSubtitle);
     }
 }

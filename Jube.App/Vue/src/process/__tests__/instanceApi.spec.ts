@@ -117,6 +117,6 @@ describe('presentation', () => {
 
   it('formats a date in the locale and nothing for no date', () => {
     expect(formatWhen(null, 'en')).toBe('')
-    expect(formatWhen('2026-11-17T09:00:00Z', 'en')).toContain('2026')
+    expect(formatWhen('2026-11-17T09:00:00Z', 'en')).toMatch(/^17 Nov 2026, \d{2}:00$/)
   })
 })

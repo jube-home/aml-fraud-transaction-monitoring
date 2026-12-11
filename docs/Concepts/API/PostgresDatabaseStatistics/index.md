@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Postgres Database Statistics
-nav_order: 8
-parent: API
+nav_order: 7
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

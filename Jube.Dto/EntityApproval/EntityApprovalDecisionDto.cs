@@ -29,6 +29,11 @@ namespace Jube.Dto.EntityApproval
     public sealed record EntityApprovalBulkDto([property: Key(0)] int Kind, [property: Key(1)] int EntityId);
 
     [MessagePackObject]
+    public sealed record EntityApprovalOverrideScopeDto(
+        [property: Key(0)] string OverrideKey,
+        [property: Key(1)] string? OverrideKeyValue);
+
+    [MessagePackObject]
     public sealed record EntityApprovalBulkResultDto([property: Key(0)] int Approved, [property: Key(1)] IReadOnlyList<string> Refusals);
 
     [MessagePackObject]

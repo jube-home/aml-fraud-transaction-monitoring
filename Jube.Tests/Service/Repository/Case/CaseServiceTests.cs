@@ -101,7 +101,7 @@ namespace Jube.Test.Service.Repository.Case
                                        ?? Environment.GetEnvironmentVariable("ConnectionString")
                                        ??
                                        "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;",
-                ["JUBE_HOOK_ALLOWED_CIDRS"] = "127.0.0.0/8",
+                ["JUBE_HOOK_ALLOWED_CIDRS"] = "127.0.0.0/8"
             });
 
         private static Task<CaseService> BuildServiceAsync(
@@ -123,7 +123,7 @@ namespace Jube.Test.Service.Repository.Case
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -151,7 +151,7 @@ namespace Jube.Test.Service.Repository.Case
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -162,7 +162,7 @@ namespace Jube.Test.Service.Repository.Case
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseWorkflowStatusGuid = Guid.NewGuid();
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Repository.Case
                 EnableNotification = enableNotification,
                 EnableHttpEndpoint = enableHttpEndpoint,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -190,7 +190,7 @@ namespace Jube.Test.Service.Repository.Case
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return (caseWorkflowGuid, caseWorkflowStatusGuid, modelId);
@@ -205,8 +205,8 @@ namespace Jube.Test.Service.Repository.Case
             {
                 ["payload"] = new JObject
                 {
-                    [caseKey] = caseKeyValue,
-                },
+                    [caseKey] = caseKeyValue
+                }
             }.ToString(Newtonsoft.Json.Formatting.None);
 
             var id = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
@@ -214,7 +214,7 @@ namespace Jube.Test.Service.Repository.Case
                 Json = json,
                 EntityAnalysisModelInstanceEntryGuid = guid,
                 EntityAnalysisModelId = modelId,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdArchiveIds.Add(id);
@@ -265,7 +265,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = statusGuid,
                 ClosedStatusId = 0,
                 Rating = 1,
-                Payload = "{}",
+                Payload = "{}"
             });
             createdCaseIds.Add(caseA.Id);
 
@@ -295,7 +295,7 @@ namespace Jube.Test.Service.Repository.Case
                 ClosedStatusId = 0,
                 Rating = 3,
                 Payload = "{}",
-                LockedUser = "attacker-supplied-ignored",
+                LockedUser = "attacker-supplied-ignored"
             });
             createdCaseIds.Add(saved.Id);
 
@@ -314,7 +314,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = Guid.NewGuid(),
                 ClosedStatusId = 0,
                 Rating = 9,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -328,7 +328,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -340,7 +340,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             created = created.Required();
@@ -359,7 +359,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -370,7 +370,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             };
 
             var first = await service.CreateFromCaseKeyValueAsync(createCaseDto);
@@ -391,7 +391,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = Guid.NewGuid(),
                 CaseWorkflowStatusGuid = Guid.NewGuid(),
                 CaseKey = "account",
-                CaseKeyValue = "does-not-matter",
+                CaseKeyValue = "does-not-matter"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -412,7 +412,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = "account",
-                CaseKeyValue = $"no-archive-{Guid.NewGuid():N}",
+                CaseKeyValue = $"no-archive-{Guid.NewGuid():N}"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -430,7 +430,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = Guid.NewGuid(),
                 ClosedStatusId = 0,
                 Rating = 1,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -444,7 +444,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -455,7 +455,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             created = created.Required();
@@ -470,7 +470,7 @@ namespace Jube.Test.Service.Repository.Case
                 Locked = true,
                 LockedUser = fx.Seed.UserWithPermission,
                 Rating = created.Rating == 0 ? (byte)1 : created.Rating,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             updated.Locked.Should().BeTrue();
@@ -488,7 +488,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -499,7 +499,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             })).Required();
             createdCaseIds.Add(created.Id);
 
@@ -516,7 +516,7 @@ namespace Jube.Test.Service.Repository.Case
                     Locked = true,
                     LockedUser = target,
                     Rating = created.Rating == 0 ? (byte)1 : created.Rating,
-                    Payload = "{}",
+                    Payload = "{}"
                 }));
 
                 refused.Result.Errors.Should().Contain(e => e.ErrorCode == "LockedUserInTenant");
@@ -574,7 +574,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) = await CreateWorkflowWithRoleAsync(dbContext, user);
             var nextStatusGuid = await AddStatusAsync(dbContext, workflowGuid, user);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -595,15 +595,6 @@ namespace Jube.Test.Service.Repository.Case
             first[0].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Created);
             first[0].CaseWorkflowStatusGuid.Should().Be(statusGuid);
             first[0].ExitedDate.Should().BeNull();
-
-            CaseDto Change(Guid status, byte closed) => new()
-            {
-                Id = created.Id,
-                CaseWorkflowStatusGuid = status,
-                ClosedStatusId = closed,
-                Rating = 1,
-                Payload = "{}"
-            };
 
             await service.UpdateAsync(Change(nextStatusGuid, 0));
 
@@ -634,6 +625,15 @@ namespace Jube.Test.Service.Repository.Case
             reopened.Should().HaveCount(3);
             reopened[2].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Reopened);
             reopened[2].ExitedDate.Should().BeNull();
+
+            CaseDto Change(Guid status, byte closed) => new()
+            {
+                Id = created.Id,
+                CaseWorkflowStatusGuid = status,
+                ClosedStatusId = closed,
+                Rating = 1,
+                Payload = "{}"
+            };
         }
 
         [Fact]
@@ -644,7 +644,7 @@ namespace Jube.Test.Service.Repository.Case
 
             var (workflowGuid, statusGuid, modelId) = await CreateWorkflowWithRoleAsync(dbContext, user);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -657,17 +657,6 @@ namespace Jube.Test.Service.Repository.Case
                 CaseKeyValue = caseKeyValue
             })).Required();
             createdCaseIds.Add(created.Id);
-
-            CaseDto Change(byte closed, byte reason, string? note) => new()
-            {
-                Id = created.Id,
-                CaseWorkflowStatusGuid = statusGuid,
-                ClosedStatusId = closed,
-                ClosedReasonId = reason,
-                ClosedReasonNote = note,
-                Rating = 1,
-                Payload = "{}"
-            };
 
             await service.UpdateAsync(Change(3, 4, "  Not enough to act on.  "));
 
@@ -686,6 +675,17 @@ namespace Jube.Test.Service.Repository.Case
             var reopened = (await service.GetByIdAsync(created.Id)).Required();
             reopened.ClosedReasonId.Should().Be(0);
             reopened.ClosedReasonNote.Should().BeNull();
+
+            CaseDto Change(byte closed, byte reason, string? note) => new()
+            {
+                Id = created.Id,
+                CaseWorkflowStatusGuid = statusGuid,
+                ClosedStatusId = closed,
+                ClosedReasonId = reason,
+                ClosedReasonNote = note,
+                Rating = 1,
+                Payload = "{}"
+            };
         }
 
         [Fact]
@@ -694,7 +694,7 @@ namespace Jube.Test.Service.Repository.Case
             await using var dbContext = fx.GetDbContext();
             var user = fx.Seed.UserWithPermission;
             var (workflowGuid, statusGuid, modelId) = await CreateWorkflowWithRoleAsync(dbContext, user);
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -707,21 +707,6 @@ namespace Jube.Test.Service.Repository.Case
                 CaseKeyValue = caseKeyValue
             })).Required();
             createdCaseIds.Add(created.Id);
-
-            CaseDto Edit(bool diary, DateTimeOffset? date) => new()
-            {
-                Id = created.Id,
-                CaseWorkflowStatusGuid = statusGuid,
-                ClosedStatusId = 0,
-                Rating = 1,
-                Payload = "{}",
-                Diary = diary,
-                DiaryDate = date
-            };
-
-            async Task SettleAsync() => await dbContext.Case.Where(w => w.Id == created.Id)
-                .Set(s => s.RiskCheckedDate, DateTime.UtcNow).Set(s => s.RiskRecheckTriggerId, (byte?)null)
-                .UpdateAsync();
 
             var due = DateTimeOffset.UtcNow.AddDays(2);
 
@@ -750,6 +735,21 @@ namespace Jube.Test.Service.Repository.Case
             off.DiaryTypeId.Should().Be((byte)CaseDiaryType.Review);
             off.RiskCheckedDate.Should().BeNull();
             off.RiskRecheckTriggerId.Should().Be((byte)CaseRiskTrigger.DiaryLaneThreshold);
+
+            CaseDto Edit(bool diary, DateTimeOffset? date) => new()
+            {
+                Id = created.Id,
+                CaseWorkflowStatusGuid = statusGuid,
+                ClosedStatusId = 0,
+                Rating = 1,
+                Payload = "{}",
+                Diary = diary,
+                DiaryDate = date
+            };
+
+            async Task SettleAsync() => await dbContext.Case.Where(w => w.Id == created.Id)
+                .Set(s => s.RiskCheckedDate, DateTime.UtcNow).Set(s => s.RiskRecheckTriggerId, (byte?)null)
+                .UpdateAsync();
         }
 
         [Fact]
@@ -762,7 +762,7 @@ namespace Jube.Test.Service.Repository.Case
                 await CreateWorkflowWithRoleAsync(dbContext, user, priority: 3);
             var urgentStatusGuid = await AddStatusAsync(dbContext, workflowGuid, user, 1);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -798,6 +798,93 @@ namespace Jube.Test.Service.Repository.Case
             stays[1].PreviousCaseWorkflowStatusGuid.Should().Be(statusGuid);
             stays[1].EnteredUser.Should().BeNull();
             stays[0].ExitReasonId.Should().Be((byte)CaseTransitionExitReason.StatusChanged);
+        }
+
+        [Fact]
+        public async Task ARedeliveredCaseMessageWritesAWarningAndDoesNotSendTheStatusNotificationAgainAsync()
+        {
+            using var hook = new Hook();
+            CaseStatusDispatchRegistry.Current = new ServiceCaseStatusDispatcher();
+
+            await using var dbContext = fx.GetDbContext();
+            var user = fx.Seed.UserWithPermission;
+            var (workflowGuid, statusGuid, _) = await CreateWorkflowWithRoleAsync(dbContext, user, priority: 3);
+            var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
+
+            await dbContext.CaseWorkflowStatus.Where(w => w.Guid == statusGuid)
+                .Set(s => s.EnableHttpEndpoint, (byte)1)
+                .Set(s => s.HttpEndpointTypeId, (byte)1)
+                .Set(s => s.HttpEndpoint, hook.BaseUrl + "redelivered")
+                .UpdateAsync();
+
+            var tenantId = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, user))!.Value;
+            var entryGuid = Guid.NewGuid();
+            var log = new TestLog();
+
+            await EngineCaseProcessing.CreateAsync(dynamicEnvironment, Message(), log, jsonSerializationHelper);
+
+            var created = await dbContext.Case.SingleAsync(c => c.CaseKeyValue == caseKeyValue);
+            createdCaseIds.Add(created.Id);
+            log.Entries.Should().NotContain(e => e.Level == "WARN");
+
+            await EngineCaseProcessing.CreateAsync(dynamicEnvironment, Message(), log, jsonSerializationHelper);
+
+            hook.Snapshot().Should().ContainSingle();
+            var warnings = log.Entries.Where(e => e.Level == "WARN").ToList();
+            warnings.Should().ContainSingle().Which.Message.Should()
+                .Contain(tenantId.ToString()).And.Contain(workflowGuid.ToString()).And.Contain("account")
+                .And.Contain(caseKeyValue);
+
+            EngineCreateCase Message() => new()
+            {
+                TenantRegistryId = tenantId,
+                EntityAnalysisModelInstanceEntryGuid = entryGuid,
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = statusGuid,
+                CaseKey = "account",
+                CaseKeyValue = caseKeyValue,
+                SuspendBypassDate = DateTime.UtcNow,
+                Json = "{}"
+            };
+        }
+
+        [Fact]
+        public async Task AnActivationNamingADeletedStatusSkipsTheEscalationAndDoesNotFailAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var user = fx.Seed.UserWithPermission;
+            var (workflowGuid, statusGuid, modelId) =
+                await CreateWorkflowWithRoleAsync(dbContext, user, priority: 3);
+            var deletedStatusGuid = await AddStatusAsync(dbContext, workflowGuid, user, 1);
+            var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
+            await CreateArchiveAsync(dbContext, modelId, "account", caseKeyValue);
+            var service = await BuildServiceAsync(dbContext, user);
+            var created = (await service.CreateFromCaseKeyValueAsync(new CreateCaseDto
+            {
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = statusGuid,
+                CaseKey = "account",
+                CaseKeyValue = caseKeyValue
+            })).Required();
+            createdCaseIds.Add(created.Id);
+            await dbContext.CaseWorkflowStatus.Where(w => w.Guid == deletedStatusGuid)
+                .Set(s => s.Deleted, (byte)1).UpdateAsync();
+            var tenantId = (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, user))!.Value;
+
+            await EngineCaseProcessing.CreateAsync(dynamicEnvironment, new EngineCreateCase
+            {
+                TenantRegistryId = tenantId,
+                EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = deletedStatusGuid,
+                CaseKey = "account",
+                CaseKeyValue = caseKeyValue,
+                SuspendBypassDate = DateTime.UtcNow,
+                Json = "{}"
+            }, TestLog.NoOp, jsonSerializationHelper, throwOnFailure: true);
+
+            (await dbContext.Case.SingleAsync(c => c.Id == created.Id)).CaseWorkflowStatusGuid.Should()
+                .Be(statusGuid);
         }
 
         [Fact]
@@ -950,7 +1037,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -961,7 +1048,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             created = created.Required();
@@ -975,7 +1062,7 @@ namespace Jube.Test.Service.Repository.Case
                 Locked = true,
                 LockedUser = fx.Seed.UserWithPermission,
                 Rating = created.Rating == 0 ? (byte)1 : created.Rating,
-                Payload = "{}",
+                Payload = "{}"
             });
             locked.LockedDate.Should().NotBeNull();
 
@@ -987,7 +1074,7 @@ namespace Jube.Test.Service.Repository.Case
                 Locked = false,
                 LockedUser = locked.LockedUser,
                 Rating = locked.Rating,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             unlocked.Locked.Should().BeFalse();
@@ -1002,7 +1089,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -1013,7 +1100,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             })).Required();
 
             createdCaseIds.Add(created.Id);
@@ -1026,7 +1113,7 @@ namespace Jube.Test.Service.Repository.Case
                 Locked = true,
                 LockedUser = fx.Seed.UserWithPermission,
                 Rating = 1,
-                Payload = "{}",
+                Payload = "{}"
             };
 
             await service.UpdateAsync(new CaseDto
@@ -1036,7 +1123,7 @@ namespace Jube.Test.Service.Repository.Case
                 ClosedStatusId = created.ClosedStatusId,
                 Locked = false,
                 Rating = 3,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             var decided = await service.ApplyDecidedAsync(stored);
@@ -1053,7 +1140,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -1064,7 +1151,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             created = created.Required();
@@ -1076,7 +1163,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = Guid.NewGuid(),
                 ClosedStatusId = created.ClosedStatusId,
                 Rating = 1,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<InvalidCaseWorkflowStatusException>();
@@ -1090,7 +1177,7 @@ namespace Jube.Test.Service.Repository.Case
             var (workflowGuid, statusGuid, modelId) =
                 await CreateWorkflowWithRoleAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var caseKey = "account";
+            const string caseKey = "account";
             var caseKeyValue = $"acc-{Guid.NewGuid():N}"[..20];
             await CreateArchiveAsync(dbContext, modelId, caseKey, caseKeyValue);
 
@@ -1102,7 +1189,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowGuid = workflowGuid,
                 CaseWorkflowStatusGuid = statusGuid,
                 CaseKey = caseKey,
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             created = created.Required();
@@ -1115,7 +1202,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = created.CaseWorkflowStatusGuid,
                 ClosedStatusId = created.ClosedStatusId,
                 Rating = 4,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             updated.Rating.Should().Be(4);
@@ -1137,7 +1224,7 @@ namespace Jube.Test.Service.Repository.Case
                 CaseWorkflowStatusGuid = Guid.Empty,
                 ClosedStatusId = 0,
                 Rating = 1,
-                Payload = "{}",
+                Payload = "{}"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();

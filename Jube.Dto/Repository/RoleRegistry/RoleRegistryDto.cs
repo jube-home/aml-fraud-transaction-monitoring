@@ -29,7 +29,7 @@ namespace Jube.Dto.Repository.RoleRegistry
     [FormKeys(Id = nameof(Id), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class RoleRegistryDto : IUpdated, IActivatable, ILockable
     {

@@ -30,7 +30,7 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Endpoint", Order = 20)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelHttpAdaptationDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -39,8 +39,10 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this HTTP Adaptation. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. External fraud score")]
+        [Description("Name of this HTTP Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so External fraud score is stored as External_fraud_score. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. External_fraud_score", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -144,5 +146,10 @@ namespace Jube.Dto.EntityAnalysisModelHttpAdaptation
         [FormField(Group = "Audit", Order = 80, ReadOnly = true, Widget = "date")]
         [Key(17)]
         public DateTimeOffset? DeletedDate { get; set; }
+
+        [Description("The score at or above which this adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
+        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold", Placeholder = "0.5")]
+        [Key(19)]
+        public double? MonitoringThreshold { get; set; }
     }
 }

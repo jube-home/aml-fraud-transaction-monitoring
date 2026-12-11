@@ -164,11 +164,6 @@ namespace Jube.Test.Service.Query.FormModel
                 missing.Add($"GET {history}/ByParent");
             }
 
-            if (!catalogue.Has("GET", $"{history}/Compare"))
-            {
-                missing.Add($"GET {history}/Compare");
-            }
-
             if (!catalogue.Has("POST", $"{model.Endpoint}/{{id:int}}/Resubmit"))
             {
                 missing.Add("POST Resubmit");
@@ -229,6 +224,22 @@ namespace Jube.Test.Service.Query.FormModel
             missing.Should().BeEmpty($"{area} role allocation needs these routes");
         }
 
+        [Theory]
+        [MemberData(nameof(WithRoles))]
+        public void EveryRolesAreaSaysWhatARoleDoesThere(string area)
+        {
+            var expected = area switch
+            {
+                "EntityAnalysisModel" =>
+                    "Roles decide which users may post transactions to this model and whose reporting queries see its data. They do not hide the model from configuration.",
+                _ when area.StartsWith("CaseWorkflow", StringComparison.Ordinal) =>
+                    "Roles decide who sees and uses this when working a case.",
+                _ => "Roles decide who can open this."
+            };
+
+            Model(area).Roles!.Hint.Should().Be(expected);
+        }
+
         [Fact]
         public void EveryRoleRouteBelongsToAnAreaMarkedForRoles()
         {
@@ -241,6 +252,39 @@ namespace Jube.Test.Service.Query.FormModel
                 .ToList();
 
             unmarked.Should().BeEmpty("a role endpoint exists for these areas, which must carry FormRoles");
+        }
+
+        [Fact]
+        public void TheCaseWorkflowVisualisationLookupListsRegistriesWithoutAParent()
+        {
+            var lookup = Model("CaseWorkflow").Fields.Single(field => field.Name == "visualisationRegistryGuid")
+                .Lookup!;
+
+            lookup.Source.Should().Be("/api/VisualisationRegistry");
+            lookup.ParentField.Should().BeNull();
+        }
+
+        [Fact]
+        public void TheCaseWorkflowValueFieldIsASelectOfTheModelsNumericFields()
+        {
+            var field = Model("CaseWorkflow").Fields.Single(candidate => candidate.Name == "valueField");
+
+            field.Widget.Should().Be("select");
+            field.Lookup!.Source.Should().Be("/api/GetEntityAnalysisModelNumericRequestXPathNamesQuery");
+            field.Lookup.ParentField.Should().Be("entityAnalysisModelId");
+            field.Lookup.AllowEmpty.Should().BeTrue();
+        }
+
+        [Fact]
+        public void NoLookupWithAParentPointsAtABareRepositoryArea()
+        {
+            var bare = Models().Select(model => model.Endpoint).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            Models().SelectMany(model => model.Fields.Select(field => (model.Area, Field: field)))
+                .Where(pair => pair.Field.Lookup is { ParentField: not null } &&
+                               bare.Contains(pair.Field.Lookup.Source))
+                .Select(pair => $"{pair.Area}.{pair.Field.Name}")
+                .Should().BeEmpty("a parent value appended to an area route asks for one record by id");
         }
 
         [Theory]

@@ -27,7 +27,7 @@ namespace Jube.Dto.AskJoobyConversation
                  "reply that just finished, sent once, last), \"Suggestions\" (2-3 short follow-up prompts " +
                  "for the reply that just finished, sent once, live only -- never reconstructed when replaying " +
                  "a conversation's history, since a suggestion is tied to a specific moment in the " +
-                 "conversation, not something worth persisting) or \"Health\" (how well the turn is going, see Health, sent live only) or \"Resume\" (the reply that just finished ended early and can be continued -- see ResumeFromRunId -- sent once, live only) or \"Clarification\" (the reply that just " +
+                 "conversation, not something worth persisting) or \"Health\" (how well the run is going, see Health, sent live only) or \"Resume\" (the reply that just finished ended early and can be continued -- see ResumeFromRunId -- sent once, live only) or \"Clarification\" (the reply that just " +
                  "finished was Jooby asking a multiple-choice clarifying question -- see Options/" +
                  "AllowFreeText -- sent once, live only, for the same reason as Suggestions; the question " +
                  "text itself is the ordinary \"Text\" reply and is persisted/replayed normally).")]
@@ -137,9 +137,9 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(19)]
         public int? ResumeFromRunId { get; set; }
 
-        [Description("Kind \"Health\" only: how well the turn is going, with the reasons and how much of each limit it has used. " +
-                     "Sent whenever the grade, the effort or a meter changes, and once more when the turn ends, live only. " +
-                     "It only informs and never stops or steers a turn.")]
+        [Description("Kind \"Health\" only: how well the run is going, with the reasons and how much of each limit it has used. " +
+                     "Sent whenever the grade, the effort or a meter changes, and once more when the run ends, live only. " +
+                     "It only informs and never stops or steers a run.")]
         [Key(20)]
         public AskJoobyTurnHealthDto? Health { get; set; }
     }

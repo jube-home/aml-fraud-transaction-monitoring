@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -72,7 +73,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     context.TraceLog(
                         $"is going to invoke Gateway Rule {gatewayRule.EntityAnalysisModelGatewayRuleId} with a gateway sample of {gatewaySample}. The model's Gateway Sample is {gatewayRule.GatewaySample} to be tested against {gatewaySample}.");
 
-                    if (gatewaySample >= gatewayRule.GatewaySample)
+                    if (!context.Effects.IsReplay && gatewaySample >= gatewayRule.GatewaySample)
                     {
                         continue;
                     }
@@ -84,7 +85,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
                     if (!before.Cancel)
                     {
-                        IncrementEvaluationCounter(gatewayRule);
+                        if (context.Effects.Allows(ReplayEffect.GatewayCounters))
+                        {
+                            IncrementEvaluationCounter(gatewayRule);
+                        }
 
                         var timed = TaskHelper.MeasureTimeAndMemoryAllocated(TaskType.Gateway, () =>
                         {
@@ -113,7 +117,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit =
                         gatewayRule.MaxResponseElevation;
 
-                    IncrementGatewayRuleCounters(context, gatewayRule);
+                    if (context.Effects.Allows(ReplayEffect.GatewayCounters))
+                    {
+                        IncrementGatewayRuleCounters(context, gatewayRule);
+                    }
 
                     context.TraceLog(
                         $"is going to invoke Gateway Rule {gatewayRule.EntityAnalysisModelGatewayRuleId} as it has matched. The max response elevation has been set to {context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit} and Model Invoke Gateway Counter has been set to {context.EntityAnalysisModel.Counters.ModelInvokeGatewayCounter}. The Entity Model Gateway Rule Counter has been set to {gatewayRule.ActivationCounter}.");

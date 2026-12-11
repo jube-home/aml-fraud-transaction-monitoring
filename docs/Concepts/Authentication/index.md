@@ -1,8 +1,9 @@
 ---
 layout: default
 title: Authentication Concepts
-nav_order: 2
-parent: Concepts
+nav_order: 1
+parent: Security and Governance
+grand_parent: Concepts
 ---
 
 # Authentication Concepts
@@ -152,7 +153,26 @@ Generating, listing and revoking API Keys requires permission 35, Read Write Sec
 
 ### What a request with an API Key reads
 
-A request that carries an API Key is checked against the keys held in memory, which are refreshed from the database, and then against the state of the user it belongs to, which is read from PostgreSQL: a user who is inactive, whose password is locked, who is deleted or whose tenant is disabled is refused with 401 whatever key is presented. The state is remembered by each node for `ApiKeyUserStateCacheSeconds`, five by default, so that a high rate of requests, the transaction invoke route included, reads the database once per user in that window and not once per request. It follows that a user who is deactivated or locked is refused by every node within that many seconds, and no longer. Set the value to 0 to read on every request, at the cost of a read from PostgreSQL for each. A request whose state cannot be read is refused with 401, and the failure is not remembered, so the next request reads again.
+A request that carries an API Key is checked against the keys held in memory, which are refreshed from the database, and then against the state of the user it belongs to: a user who is inactive, whose password is locked, who is deleted or whose tenant is disabled is refused with 401 whatever key is presented. Each node holds that state in memory, and with it the permissions of the user and the tenants the user belongs to, which is all the invoke endpoints need to decide whether a caller may recall, search sanctions or tag. PostgreSQL is read once for a user whose state is not held, and a request that finds the state held does not read it.
+
+A change to the state is announced to every node, and each node drops what it holds for the user on receiving the announcement, so the next request reads the new state. A user who is blocked, unblocked, locked or unlocked is announced by name, including a lockout from failed passwords and its automatic expiry. A change to a user account, a role, the permissions of a role, a tenant or the tenants of a user is announced for every user. The announcement travels over the same Resp connection as the other cache announcements, so a node that is not connected to it learns of a change only when the state it holds expires.
+
+`ApiKeyUserStateCacheSeconds`, sixty by default, is the safety net for a change that was not announced, such as one made directly in the database: the state is read again once it is that old. Set the value to 0 to read on every request, at the cost of a read from PostgreSQL for each and of no answer while PostgreSQL is unreachable.
+
+A request with a token, a JWT or a session cookie, is not served from this state. It is checked against PostgreSQL on every request, on the invoke endpoints exactly as on the others, so that a token revoked by logout, password change or administrator is refused at once.
+
+### Invoke endpoints while PostgreSQL is unreachable
+
+The endpoints under `/api/Invoke` go on answering callers who authenticate by API Key when PostgreSQL cannot be reached, because the state they need is held on the node and is not read per request. The key itself must still validate: it must be held in memory with a good checksum.
+
+* A user whose state is held is answered from it, even after it has passed `ApiKeyUserStateCacheSeconds`: a user known to be blocked stays refused, and a user known to be allowed stays allowed. After the state has expired a node tries to read again, once, with a connect and command timeout of two seconds and no retries, and goes on with what it holds for another `ApiKeyUserStateCacheSeconds` where that fails. A warning is written to the log, at most once every thirty seconds.
+* A user whose state is not held is refused with 401. A node holds this state in memory, so after a restart it holds none until a user's next request can read it, and it holds no API Keys until it has read them from PostgreSQL. A user whose change has just been announced is in the same position until the next request can read the state.
+* A request with a token is refused, as on every other endpoint, because the check of a token reads PostgreSQL.
+* Outside `/api/Invoke` a request that carries an API Key is not served from state that has expired. It is refused with 401.
+
+Only a lost or unavailable database is treated this way. Any other failure to read the state, a pool that is exhausted included, is refused. A change made to a user while a node cannot reach PostgreSQL takes effect on that node when it can again.
+
+The inbound queue route and the first load of an Exhaustive instance that no active model holds need PostgreSQL.
 
 ## Order of Precedence
 
@@ -277,7 +297,7 @@ The user interface follows the expiry of the session from the `X-Session-Expiry`
 * Where five minutes or fewer remain, a warning is presented across the head of the page, Your session is about to expire, with an Extend session button.
 * Upon the session expiring, the user is returned to the sign-in page with the notice Your session has expired. Sign in again to continue, and is returned to the page they were on after signing in.
 
-Tokens are also revocable. `UserRegistry.TokensValidFrom` holds, per user, an instant before which every JWT is refused with a 401 on its next request. It is read from the database on every authenticated request, so a revocation takes effect on every node at once without any shared cache. The instant is set when the user logs out, when the password of the user is changed, and when an administrator uses Revoke sessions on the Sign-in tile of the user (Administration, then Platform, then Security, then Users, permission 35, Read Write Security User, `POST /api/UserRegistry/RevokeTokens/{id}`, which answers 204 and only reaches users of the caller's own tenant). API Keys are not affected by any of this: they are validated separately, on every request, against the key list, and are revoked from the API keys panel of the user. Open streaming connections (Watcher, Service Change) are re-checked against the same rules every `RevokedSessionCheckInterval`/`RevokedSessionCheckIntervalValue` (default `s`/30) and closed when their session has ended.
+Tokens are also revocable. `UserRegistry.TokensValidFrom` holds, per user, an instant before which every JWT is refused with a 401 on its next request. It is read from the database on every authenticated request, so a revocation takes effect on every node at once without any shared cache (the invoke endpoints differ while PostgreSQL is unreachable, as set out above). The instant is set when the user logs out, when the password of the user is changed, and when an administrator uses Revoke sessions on the Sign-in tile of the user (Administration, then Platform, then Security, then Users, permission 35, Read Write Security User, `POST /api/UserRegistry/RevokeTokens/{id}`, which answers 204 and only reaches users of the caller's own tenant). API Keys are not affected by any of this: they are validated separately, on every request, against the key list, and are revoked from the API keys panel of the user. Open streaming connections (Watcher, Service Change) are re-checked against the same rules every `RevokedSessionCheckInterval`/`RevokedSessionCheckIntervalValue` (default `s`/30) and closed when their session has ended.
 
 Logging out is described under Logout and the Logout Audit Trail below.
 
@@ -309,13 +329,13 @@ order by "CreatedDate" desc
 | 4     | Username/Password only: the password has expired and must be changed, but no NewPassword was supplied.                   |
 | 5     | Username/Password only: the supplied password did not match (bad credentials).                                           |
 | 6     | Username/Password only: no password was supplied at all.                                                                 |
-| 7     | OAuth only: the identity provider's ticket contained no usable identity claim. See the note on earlier releases below.   |
+| 7     | OAuth only: the identity provider's ticket contained no usable identity claim. See the note on version 1 rows below.      |
 | 8     | OAuth only: a remote/identity-provider failure (the IdP itself returned an error, e.g. access denied, misconfiguration). |
 | 9     | OAuth only: local authentication/token-validation failed (e.g. an expired or malformed token).                           |
 | 10    | OAuth only: an internal error occurred while processing the ticket (e.g. a database error validating the user).          |
 | 11    | Username/Password or Negotiate with Multi-Factor Authentication: the one-time code was not accepted.                     |
 
-Earlier releases recorded a refused Multi-Factor Authentication code as `FailureTypeId` 7, the same value as the OAuth claim failure. Those rows are left as they were written, the Login Audit Trail being a permanent record, and are told apart by `AuthenticationTypeId`: 7 with scheme 1 or 2 is a refused code, 7 with scheme 3 is the OAuth failure. The Sign-ins page and `GET /api/UserLogin` describe them accordingly. A query that filters on `FailureTypeId` alone should take both 7 (with scheme 1 or 2) and 11 as refused codes.
+Rows written by version 1 record a refused Multi-Factor Authentication code as `FailureTypeId` 7, and are told apart from the OAuth failure by `AuthenticationTypeId`: 7 with scheme 1 or 2 is a refused code, 7 with scheme 3 is the OAuth failure. The Sign-ins page and `GET /api/UserLogin` describe them accordingly, and a query for refused codes should take both 7 (with scheme 1 or 2) and 11.
 
 `FailureMessage` is populated for OAuth failures only (`FailureTypeId` 7 to 10), being the identity provider's own error message or the message of a token-validation exception. Username and Password and Negotiate failures already have a small fixed `FailureTypeId` vocabulary that needs no free text, so `FailureMessage` is left null for those.
 
@@ -327,7 +347,7 @@ Logging out is `POST /api/Authentication/Logout`. It is anonymous by design and 
 
 There is no antiforgery token on logout. A logout is protected against cross-site requests by the same rule that protects every other cookie-authenticated `POST` (see `CsrfOriginCheck`): a request that carries the session cookie and is not provably same-origin (`Sec-Fetch-Site`, `Origin` or `Referer`) is refused with `403`. It is a POST, never a GET, so that a web page cannot log a user out by embedding a link. In the user interface, Sign out in the Account menu posts to the endpoint and returns to the sign-in page, which then confirms You have signed out.
 
-Every session that is cut is recorded in the `UserLogout` table, browsable by navigating through the menu to Administration, then Platform, then Security, then Sign-outs, or via `GET /api/UserLogout` (the same conventions and permission as the Login Audit Trail, such that a tenant administrator sees the sessions cut for the users of their own tenant, and a landlord sees all of them). Each row records who, when, why (`ReasonId`: 1 the user logged out, 2 an administrator revoked the tokens of the user through Revoke sessions, 3 a password change revoked the earlier sessions), the outcome (`OutcomeId`: 1 revoked, 2 no session was presented and only the cookies were cleared, 3 the revocation failed), the remote and local address, the user agent, when the session that was cut had started, and for an administrator revocation who cut it. Callers with no session are recorded at most once a minute per address, and every text column is length bounded and stripped of control characters, so a hostile `User-Agent` is stored as inert data. The Logout Audit Trail is a permanent record, like the Login Audit Trail.
+Every session that is cut is recorded in the `UserLogout` table, browsable by navigating through the menu to Administration, then Platform, then Security, then Sign-outs, or via `GET /api/UserLogout` (the same conventions and permission as the Login Audit Trail, such that the sessions shown are those of the users of the tenant switched into, and a landlord also sees those that belong to no tenant). Each row records who, when, why (`ReasonId`: 1 the user logged out, 2 an administrator revoked the tokens of the user through Revoke sessions, 3 a password change revoked the earlier sessions), the outcome (`OutcomeId`: 1 revoked, 2 no session was presented and only the cookies were cleared, 3 the revocation failed), the remote and local address, the user agent, when the session that was cut had started, and for an administrator revocation who cut it. Callers with no session are recorded at most once a minute per address, and every text column is length bounded and stripped of control characters, so a hostile `User-Agent` is stored as inert data. The Logout Audit Trail is a permanent record, like the Login Audit Trail.
 
 ### Password Transport Hardening
 
@@ -346,5 +366,5 @@ The sign-in page of the user interface takes part in that option. When `Password
 
 For a client of the API that does the encryption, where wire hashing and asymmetric encryption are both of interest, RSA transport plus WirePasswordHash left disabled is the recommended combination, as it keeps server-side strength validation working (since the server still receives the real password, just encrypted in transit) while still avoiding plaintext on the wire.
 
-A user changes their own password, where Username and Password is the scheme in use, via `POST /api/Authentication/ChangePassword`, and is obliged to do so at the New password step of the sign-in page where the password has expired or was issued as temporary. The user interface has no page of its own for the changing of a password by a user who is already signed in.
+A user changes their own password, where Username and Password is the scheme in use, via `POST /api/Authentication/ChangePassword`, and is obliged to do so at the New password step of the sign-in page where the password has expired or was issued as temporary. A user who is already signed in does so at Change password in the account menu.
 

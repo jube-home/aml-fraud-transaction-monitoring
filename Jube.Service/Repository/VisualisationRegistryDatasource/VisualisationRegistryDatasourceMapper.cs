@@ -38,6 +38,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     IncludeGrid = datasource.IncludeGrid == 1,
                     ColumnSpan = datasource.ColumnSpan.GetValueOrDefault(),
                     RowSpan = datasource.RowSpan.GetValueOrDefault(),
+                    ColumnStart = datasource.ColumnStart.GetValueOrDefault(),
+                    RowStart = datasource.RowStart.GetValueOrDefault(),
                     DisplayKindId = datasource.DisplayKindId.GetValueOrDefault(),
                     TemplateText = datasource.TemplateText,
                     CreatedUser = datasource.CreatedUser,
@@ -52,7 +54,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
         public static List<VisualisationRegistryDatasourceDto> ToDto(IEnumerable<DatasourcePoco>? source)
         {
-            return (source ?? Enumerable.Empty<DatasourcePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static DatasourcePoco ToPoco(VisualisationRegistryDatasourceDto dto)
@@ -71,6 +73,8 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 IncludeGrid = (byte)(dto.IncludeGrid ? 1 : 0),
                 ColumnSpan = dto.ColumnSpan,
                 RowSpan = dto.RowSpan,
+                ColumnStart = dto.ColumnStart == 0 ? null : dto.ColumnStart,
+                RowStart = dto.RowStart == 0 ? null : dto.RowStart,
                 DisplayKindId = dto.DisplayKindId == 0 ? null : dto.DisplayKindId,
                 TemplateText = dto.TemplateText
             };

@@ -84,6 +84,16 @@ namespace Jube.Data.Repository
                 .AnyAsync(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.Name == name, token);
         }
 
+        public Task<int> SetGuidWhereEmptyByEntityAnalysisModelIdNameAsync(int entityAnalysisModelId, string name,
+            CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelRequestXpath
+                .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId && w.Name == name
+                                                                             && w.Guid == Guid.Empty)
+                .Set(s => s.Guid, _ => Sql.NewGuid())
+                .UpdateAsync(token);
+        }
+
         public async Task<IEnumerable<EntityAnalysisModelRequestXpath>> GetAsync(CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelRequestXpath
@@ -93,7 +103,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelRequestXpath>> GetByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelRequestXpath
                 .Where(w =>
@@ -196,42 +206,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelRequestXpath> UpdateAsync(EntityAnalysisModelRequestXpath model,
+        public Task<EntityAnalysisModelRequestXpath> UpdateAsync(EntityAnalysisModelRequestXpath model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelRequestXpath
-                .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
-                    && w.Id == model.Id
-                    && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CacheIndexId = existing.CacheIndexId;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelRequestXpathVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelRequestXpathId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -254,7 +232,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelRequestXpath>>
             GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-                int entityAnalysisModelId, int approvalsRequired = 1,
+                int entityAnalysisModelId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelRequestXpath
@@ -270,7 +248,46 @@ namespace Jube.Data.Repository
                         EntityApprovalKind.EntityAnalysisModelRequestXPath,
                         nameof(EntityAnalysisModelRequestXpathVersion.EntityAnalysisModelRequestXpathId),
                         tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelRequestXpath> UpdateVersionedAsync(EntityAnalysisModelRequestXpath model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelRequestXpath
+                .FirstOrDefaultAsync(w =>
+                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
+                    && w.Id == model.Id
+                    && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelRequestXpath>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CacheIndexId = existing.CacheIndexId;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelRequestXpathVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelRequestXpathId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

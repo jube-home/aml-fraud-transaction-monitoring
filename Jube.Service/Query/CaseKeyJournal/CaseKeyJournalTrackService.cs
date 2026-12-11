@@ -25,8 +25,6 @@ using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using SearchNotFound = Jube.Service.Exceptions.Query.CaseSearch.NotFoundException;
@@ -104,7 +102,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return new CaseKeyJournalTrackService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, search,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
                 ?? throw new InvalidOperationException("No report or primary connection string is available."));
         }
 
@@ -255,12 +253,14 @@ namespace Jube.Service.Query.CaseKeyJournal
                         dto.Points.Add(point);
                     }
 
-                    if (read >= MaximumRead)
+                    if (read < MaximumRead)
                     {
-                        dto.Meta.Truncated = true;
-
-                        break;
+                        continue;
                     }
+
+                    dto.Meta.Truncated = true;
+
+                    break;
                 }
 
                 dto.Meta.Total = view.Filter is null || showAll
@@ -274,8 +274,11 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (!summaryOnly)
                 {
-                    dto.Points = dto.Points.OrderBy(point => point["ReferenceDate"] as DateTimeOffset?)
-                        .ThenBy(point => (long)point["Id"]!).ToList();
+                    dto.Points =
+                    [
+                        .. dto.Points.OrderBy(point => point["ReferenceDate"] as DateTimeOffset?)
+                            .ThenBy(point => (long)point["Id"]!)
+                    ];
                 }
 
                 op.Rows(matched);

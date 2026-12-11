@@ -25,7 +25,6 @@ using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Resources;
 using Jube.Service.Agent.Models;
-using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource.Template;
 using Jube.Service.Charts.Datasource.Template.Models;
@@ -36,8 +35,9 @@ using Jube.Service.Process.Library;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition.Models;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
+using Jube.Service.UploadScan;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using log4net;
 using Microsoft.Extensions.Localization;
 using DefinitionRow = Jube.Data.Poco.ProcessDefinition;
@@ -63,18 +63,18 @@ namespace Jube.Service.Repository.ProcessDefinition
         private readonly PermissionValidation permissionValidation;
         private readonly ProcessDefinitionRepositories repositories;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly IStringLocalizerFactory stringLocalizerFactory;
         private readonly IStringLocalizer strings;
         private readonly IProcessTenantMapper tenantMapper;
         private readonly int tenantRegistryId;
         private readonly string userName;
+        private UploadScanGuard uploadScanGuard;
 
         private ProcessDefinitionService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper,
             IStringLocalizerFactory stringLocalizerFactory, IStringLocalizer strings)
         {
-            this.stringLocalizerFactory = stringLocalizerFactory;
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log);
             this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
@@ -92,6 +92,18 @@ namespace Jube.Service.Repository.ProcessDefinition
         }
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
+
+        public static IReadOnlyList<int> AuthorPermissions => authorPermissions;
+
+        public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
+
+        internal ProcessDefinitionService WithUploadScanGate(IUploadScanGate gate,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log, gate);
+
+            return this;
+        }
 
         public static Task<ProcessDefinitionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper,
@@ -137,7 +149,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                 serviceChangeBus, guard, engine, tenantMapper, stringLocalizerFactory, strings);
         }
 
-        [Description("Lists the BPMN processes and DMN decision tables in the catalogue with their newest version, its approval state and the version currently approved. Read-only.")]
+        [Description("Lists the BPMN processes and DMN decision tables in the catalogue with their type (1 case, 2 approval, 3 Ask Jooby, 4 transaction, or none), newest version, its approval state and the version currently approved. Read-only.")]
         [ServiceOperation("ProcessDefinitionList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessDefinitionDto>> ListAsync(CancellationToken token = default)
         {
@@ -146,14 +158,14 @@ namespace Jube.Service.Repository.ProcessDefinition
                 var definitions = await repositories.Definitions.ListAsync(token).ConfigureAwait(false);
 
                 var versions = await repositories.Versions
-                    .ListByDefinitionIdsAsync(definitions.Select(d => d.Id).ToList(), token).ConfigureAwait(false);
+                    .ListByDefinitionIdsAsync([.. definitions.Select(d => d.Id)], token).ConfigureAwait(false);
 
                 var byDefinition = versions.ToLookup(v => v.ProcessDefinitionId);
 
                 op.Rows(definitions.Count);
 
                 return definitions
-                    .Select(d => ProcessDefinitionMapper.ToDto(d, byDefinition[d.Id].ToList()))
+                    .Select(d => ProcessDefinitionMapper.ToDto(d, [.. byDefinition[d.Id]]))
                     .ToList();
             });
         }
@@ -211,7 +223,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                     FormGuid = r.Guid,
                     Name = r.Name ?? string.Empty,
                     WorkflowName = r.WorkflowName ?? string.Empty,
-                    Fields = FieldNames(r.Html, r.Sql)
+                    Fields = FieldNames(VersionOneTemplateReader.Effective(r.Html, r.TemplateDialectId), r.Sql)
                 }).ToList();
             });
         }
@@ -241,6 +253,16 @@ namespace Jube.Service.Repository.ProcessDefinition
                 var kind = (ProcessDefinitionKind)request.Kind;
                 var bytes = Encoding.UTF8.GetBytes(request.Content ?? string.Empty);
 
+                var refusal = await uploadScanGuard.InspectAsync(
+                    new UploadScanSubject(UploadScanSource.ProcessDefinition, tenantRegistryId, userName,
+                        kind == ProcessDefinitionKind.Bpmn ? ".bpmn" : ".dmn"), bytes, token).ConfigureAwait(false);
+
+                if (refusal is not null)
+                {
+                    throw new DtoValidationException(new ValidationResult(
+                        [new ValidationFailure("Content", refusal.Message) { ErrorCode = refusal.Code }]));
+                }
+
                 var result = guard.Inspect(new ProcessDefinitionSubmission(
                     tenantRegistryId, kind, request.Name ?? string.Empty, bytes));
 
@@ -251,19 +273,44 @@ namespace Jube.Service.Repository.ProcessDefinition
                     return new ProcessDefinitionUploadResultDto
                     {
                         Accepted = false,
-                        Findings = result.Findings.Select(ToFindingDto).ToList()
+                        Findings = [.. result.Findings.Select(ToFindingDto)]
                     };
                 }
 
                 var guarded = result.Definition;
 
-                var definition = await repositories.Definitions
-                    .GetByKeyAsync((byte)request.Kind, guarded.DefinitionKey, token).ConfigureAwait(false)
+                var stored = await repositories.Definitions
+                    .GetByKeyAsync((byte)request.Kind, guarded.DefinitionKey, token).ConfigureAwait(false);
+
+                var typing = ProcessDefinitionTypeRule.Decide(kind, stored is null, stored?.ProcessTypeId,
+                    request.ProcessTypeId);
+
+                if (typing.Problem is { } problem)
+                {
+                    throw Invalid("ProcessTypeId", problem, problem);
+                }
+
+                var refusals = ProcessDefinitionTypeRule.Findings(typing.ProcessTypeId, guarded.Topics,
+                    request.Content ?? string.Empty, strings);
+
+                if (refusals.Count > 0)
+                {
+                    op.Outcome("refused_by_type");
+
+                    return new ProcessDefinitionUploadResultDto
+                    {
+                        Accepted = false,
+                        Findings = refusals
+                    };
+                }
+
+                var definition = stored
                                  ?? await repositories.Definitions.InsertAsync(new DefinitionRow
                                  {
                                      DefinitionKey = guarded.DefinitionKey,
                                      KindId = (byte)request.Kind,
-                                     Name = guarded.Name
+                                     Name = guarded.Name,
+                                     ProcessTypeId = (short?)typing.ProcessTypeId
                                  }, token).ConfigureAwait(false);
 
                 var existing = await repositories.Versions.ListByDefinitionIdsAsync([definition.Id], token)
@@ -278,6 +325,14 @@ namespace Jube.Service.Repository.ProcessDefinition
                 if (duplicate is not null)
                 {
                     throw new ConflictException(string.Format(strings[ProcessDefinitionResources.DuplicateVersion], duplicate.VersionNumber));
+                }
+
+                if (definition.ProcessTypeId is null && typing.ProcessTypeId is { } chosen)
+                {
+                    await repositories.Definitions
+                        .UpdateProcessTypeIdWhereNullAsync(definition.Id, (short)chosen, token).ConfigureAwait(false);
+
+                    definition.ProcessTypeId = (short)chosen;
                 }
 
                 var version = await repositories.Versions.InsertAsync(new ProcessDefinitionVersion
@@ -302,7 +357,7 @@ namespace Jube.Service.Repository.ProcessDefinition
                 {
                     Accepted = true,
                     Version = ProcessDefinitionMapper.ToDto(definition, version, false),
-                    Findings = result.Findings.Select(ToFindingDto).ToList()
+                    Findings = [.. result.Findings.Select(ToFindingDto)]
                 };
             });
         }
@@ -342,10 +397,13 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 var submitted = ProcessDefinitionMapper.ToDto(definition, version, false);
 
-                submitted.Warnings = guard.Inspect(new ProcessDefinitionSubmission(
-                        tenantRegistryId, (ProcessDefinitionKind)definition.KindId, definition.Name,
-                        Encoding.UTF8.GetBytes(version.Content))).Findings.Where(f => f.IsWarning)
-                    .Select(ToFindingDto).ToList();
+                submitted.Warnings =
+                [
+                    .. guard.Inspect(new ProcessDefinitionSubmission(
+                            tenantRegistryId, (ProcessDefinitionKind)definition.KindId, definition.Name,
+                            Encoding.UTF8.GetBytes(version.Content))).Findings.Where(f => f.IsWarning)
+                        .Select(ToFindingDto)
+                ];
 
                 return submitted;
             });
@@ -404,10 +462,10 @@ namespace Jube.Service.Repository.ProcessDefinition
                 }
 
                 var uninstructed = inspected.Findings
-                    .Where(f => f.IsWarning && f.Code == "UserTaskNeedsInstruction").ToList();
+                    .Where(f => f is { IsWarning: true, Code: "UserTaskNeedsInstruction" }).ToList();
 
                 var purposeless = inspected.Findings
-                    .Where(f => f.IsWarning && f.Code == "ProcessNeedsPurpose").ToList();
+                    .Where(f => f is { IsWarning: true, Code: "ProcessNeedsPurpose" }).ToList();
 
                 if (purposeless.Count > 0)
                 {
@@ -472,7 +530,7 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 var reason = request.Reason?.Trim() ?? string.Empty;
 
-                if (reason.Length == 0 || reason.Length > MaximumReasonCharacters)
+                if (reason.Length is 0 or > MaximumReasonCharacters)
                 {
                     throw Invalid("Reason", ProcessDefinitionResources.RejectReasonRequired, "ReasonLength", MaximumReasonCharacters);
                 }
@@ -671,9 +729,9 @@ namespace Jube.Service.Repository.ProcessDefinition
         {
             try
             {
-                return DatasourceTemplate.CompileForm(html,
+                return [.. DatasourceTemplate.CompileForm(html,
                         string.IsNullOrWhiteSpace(sql) ? TemplateDialect.Form : TemplateDialect.FormSql)
-                    .Fields.Select(f => f.Name).Distinct(StringComparer.Ordinal).ToList();
+                    .Fields.Select(f => f.Name).Distinct(StringComparer.Ordinal)];
             }
             catch (DatasourceChartException)
             {

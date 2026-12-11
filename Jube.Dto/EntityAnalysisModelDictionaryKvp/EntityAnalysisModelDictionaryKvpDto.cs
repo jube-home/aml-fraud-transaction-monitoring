@@ -26,7 +26,7 @@ namespace Jube.Dto.EntityAnalysisModelDictionaryKvp
     [FormEndpoint("EntityAnalysisModelDictionaryKvp")]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelDictionaryId))]
     [FormGroup("Value", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelDictionaryKvpDto : IUpdated, ITreeChild
     {

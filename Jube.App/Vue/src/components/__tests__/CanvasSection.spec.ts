@@ -59,6 +59,17 @@ describe('CanvasSection', () => {
     expect(harness.byTestId('section-body')).not.toBeNull()
   })
 
+  it('keeps the hint clear of the help button only when there is help', async () => {
+    harness = await mountWith(CanvasSectionHost, { id: 'limits', title: 'Limits' })
+
+    expect(harness.byTestId('canvas-limits')?.querySelector('summary.pe-20')).toBeNull()
+
+    harness.unmount()
+    harness = await mountWith(CanvasSectionHost, { id: 'limits', title: 'Limits', help: 'Why' })
+
+    expect(harness.byTestId('canvas-limits')?.querySelector('summary.pe-20')).not.toBeNull()
+  })
+
   it('shows a placeholder instead of the body while closed', async () => {
     harness = await mountWith(CanvasSectionHost, { id: 'limits', title: 'Limits', open: false })
 

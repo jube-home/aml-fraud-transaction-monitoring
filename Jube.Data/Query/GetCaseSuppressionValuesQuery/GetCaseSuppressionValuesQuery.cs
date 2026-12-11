@@ -20,6 +20,7 @@ namespace Jube.Data.Query.GetCaseSuppressionValuesQuery
     using System.Threading;
     using System.Threading.Tasks;
     using ArchiveKeyLookup;
+    using Dto.Options;
     using log4net;
     using Reporting;
 
@@ -47,7 +48,7 @@ namespace Jube.Data.Query.GetCaseSuppressionValuesQuery
                       $"select {ArchiveKeyLookupSql.ValueText("o", overrideColumn)} as \"Value\", a.\"CreatedDate\" " +
                       scope.Replace(" where ",
                           " left join \"ArchiveKey\" o on o.\"EntityAnalysisModelInstanceEntryGuid\" = a.\"EntityAnalysisModelInstanceEntryGuid\" " +
-                          $"and o.\"Deleted\" = 0 and o.\"ProcessingTypeId\" = 1 and o.\"Key\" = (@{overrideToken}) where ", StringComparison.Ordinal) +
+                          $"and o.\"Deleted\" = 0 and o.\"ProcessingTypeId\" = {(byte)ArchiveKeyProcessingType.Payload} and o.\"Key\" = (@{overrideToken}) where ", StringComparison.Ordinal) +
                       $"order by a.\"Id\" desc limit (@{rowCap})) v " +
                       "where v.\"Value\" is not null and v.\"Value\" <> '' " +
                       "group by v.\"Value\" order by count(*) desc, max(v.\"CreatedDate\") desc " +
@@ -59,13 +60,16 @@ namespace Jube.Data.Query.GetCaseSuppressionValuesQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(record => new GetCaseSuppressionValuesQueryDto
-            {
-                Value = record["Value"]?.ToString(),
-                Count = Convert.ToInt32(record["Count"], CultureInfo.InvariantCulture),
-                First = record["First"] as DateTime?,
-                Last = record["Last"] as DateTime?
-            }).ToList();
+            return
+            [
+                ..records.Select(record => new GetCaseSuppressionValuesQueryDto
+                {
+                    Value = record["Value"]?.ToString(),
+                    Count = Convert.ToInt32(record["Count"], CultureInfo.InvariantCulture),
+                    First = record["First"] as DateTime?,
+                    Last = record["Last"] as DateTime?
+                })
+            ];
         }
     }
 }

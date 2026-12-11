@@ -28,6 +28,13 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
 using Jube.Data.Query.GetEntityRiskRatingsDueQuery;
+using Jube.Data.Query.GetEntityRiskEvidenceQuery;
+using Jube.Data.Query.GetCurrentEntityRiskRatingsQuery;
+using Jube.Data.Query.GetOpenCasesByCaseKeyQuery;
+using Jube.Data.Query.MarkCaseRiskRecheckByEntityKeyQuery;
+using Jube.CaseRisk;
+using Jube.CaseRisk.Models;
+using System.Text.Json;
 
 namespace Jube.Service.Repository.EntityRiskRating
 {
@@ -71,7 +78,9 @@ namespace Jube.Service.Repository.EntityRiskRating
             this.serviceChangeBus = serviceChangeBus;
         }
 
+        public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
+        public static IReadOnlyList<int> WritePermissions => writePermissions;
 
         public static Task<EntityRiskRatingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -154,7 +163,7 @@ namespace Jube.Service.Repository.EntityRiskRating
                 return new EntityRiskRatingHistoryDto
                 {
                     Current = history.Count == 0 ? null : EntityRiskRatingMapper.ToDto(history[0]),
-                    History = history.Select(EntityRiskRatingMapper.ToDto).ToList()
+                    History = [.. history.Select(EntityRiskRatingMapper.ToDto)]
                 };
             }
             catch (ForbiddenException)
@@ -180,6 +189,100 @@ namespace Jube.Service.Repository.EntityRiskRating
             }
         }
 
+        [Description("Returns what the platform holds about an entity key (closed and confirmed cases, open cases, " +
+                     "graph distance from a confirmed case, sanctions matches) and the tier that evidence suggests, " +
+                     "with the factors behind it. The suggestion changes nothing; propose a rating with " +
+                     "EntityRiskRatingSet.")]
+        [ServiceOperation("EntityRiskRatingEvidenceGet", OperationKind.Read, Idempotent = true)]
+        public async Task<EntityRiskEvidenceDto> GetEvidenceAsync(
+            [Description("The key field name, for example Account.")]
+            string? keyName,
+            [Description("The key value exactly as stored against transactions and cases.")]
+            string? keyValue,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("EntityRiskRating", "Evidence", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("EntityRiskRating.Evidence", readPermissions);
+
+                if (string.IsNullOrWhiteSpace(keyName) || keyName.Length > MaximumKeyName)
+                {
+                    throw Invalid("EntityRiskRating.Evidence", nameof(EntityRiskRatingDto.KeyName),
+                        EntityRiskRatingResources.KeyNameRequired, "KeyNameNotEmpty");
+                }
+
+                if (string.IsNullOrEmpty(keyValue) || keyValue.Length > MaximumKeyValue)
+                {
+                    throw Invalid("EntityRiskRating.Evidence", nameof(EntityRiskRatingDto.KeyValue),
+                        EntityRiskRatingResources.KeyValueRequired, "KeyValueNotEmpty");
+                }
+
+                var evidence = await EvidenceAsync(keyName, keyValue, token).ConfigureAwait(false);
+
+                if (permissionValidation.Validate([ReadPermission]))
+                {
+                    evidence.OpenCaseId = await OpenCaseIdAsync(keyName, keyValue, token).ConfigureAwait(false);
+                }
+
+                op.Rows(1);
+
+                return evidence;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityRiskRating.Evidence: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        private async Task<EntityRiskEvidenceDto> EvidenceAsync(string keyName, string keyValue,
+            CancellationToken token)
+        {
+            var facts = await new GetEntityRiskEvidenceQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(keyName, keyValue, DateTime.UtcNow, token).ConfigureAwait(false);
+            var node = await new GraphNodeRepository(dbContext, tenantRegistryId)
+                .GetByKeyValueAsync(keyName, keyValue, token).ConfigureAwait(false);
+            int? distance = node?.DistanceToConfirmed;
+
+            var suggestion = EntityRiskSuggester.Suggest(new EntityRiskEvidence(facts.ClosedCases,
+                facts.ConfirmedCases, facts.ConfirmedWithinYear, distance, facts.SanctionMatchesNotExempted));
+
+            return new EntityRiskEvidenceDto
+            {
+                ClosedCases = facts.ClosedCases,
+                ConfirmedCases = facts.ConfirmedCases,
+                ConfirmedWithinYear = facts.ConfirmedWithinYear,
+                NewestConfirmedDate = facts.NewestConfirmedDate is null
+                    ? null
+                    : DateTime.SpecifyKind(facts.NewestConfirmedDate.Value, DateTimeKind.Utc),
+                OpenCases = facts.OpenCases,
+                DistanceToConfirmed = distance,
+                SanctionMatches = facts.SanctionMatches,
+                SanctionMatchesNotExempted = facts.SanctionMatchesNotExempted,
+                SuggestedTierId = suggestion.TierId,
+                FactorIds = [.. suggestion.Factors.Select(f => (int)f)]
+            };
+        }
+
         [Description("Lists the current ratings whose review date has passed or is due, so that they can be " +
                      "reviewed.")]
         [ServiceOperation("EntityRiskRatingListDue", OperationKind.Read, Idempotent = true)]
@@ -195,6 +298,11 @@ namespace Jube.Service.Repository.EntityRiskRating
                 var dtos = (await new GetEntityRiskRatingsDueQuery(dbContext, tenantRegistryId)
                         .ExecuteAsync(DateTime.UtcNow, 200, token).ConfigureAwait(false))
                     .Select(EntityRiskRatingMapper.ToDto).ToList();
+
+                if (permissionValidation.Validate([ReadPermission]))
+                {
+                    await AddOpenCasesAsync(dtos, token).ConfigureAwait(false);
+                }
 
                 op.Rows(dtos.Count);
 
@@ -218,12 +326,123 @@ namespace Jube.Service.Repository.EntityRiskRating
             }
         }
 
+        private async Task AddOpenCasesAsync(IEnumerable<EntityRiskRatingDto> ratings, CancellationToken token)
+        {
+            foreach (var rating in ratings)
+            {
+                rating.OpenCaseId = await OpenCaseIdAsync(rating.KeyName, rating.KeyValue, token)
+                    .ConfigureAwait(false);
+            }
+        }
+
+        private async Task<int?> OpenCaseIdAsync(string keyName, string keyValue, CancellationToken token)
+        {
+            var ids = await new GetOpenCasesByCaseKeyQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(keyName, keyValue, token).ConfigureAwait(false);
+            var visible = await new CaseRepository(dbContext, userName)
+                .GetVisibleIdsActiveOnlyAsync(ids, token).ConfigureAwait(false);
+
+            return visible.Count == 0 ? null : visible.Max();
+        }
+
+        [Description("Lists the current rating of every rated entity key, optionally narrowed to a key field name " +
+                     "and to key values containing a text, at most 500.")]
+        [ServiceOperation("EntityRiskRatingList", OperationKind.Read, Idempotent = true)]
+        public async Task<List<EntityRiskRatingDto>> ListAsync(
+            [Description("The key field name, for example Account. Empty for every key field.")]
+            string? keyName = null,
+            [Description("Text the key value contains. Empty for every value.")]
+            string? keyValue = null,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("EntityRiskRating", "List", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("EntityRiskRating.List", readPermissions);
+
+                if (keyName?.Length > MaximumKeyName)
+                {
+                    throw Invalid("EntityRiskRating.List", nameof(EntityRiskRatingDto.KeyName),
+                        EntityRiskRatingResources.KeyNameRequired, "KeyNameMaximumLength");
+                }
+
+                if (keyValue?.Length > MaximumKeyValue)
+                {
+                    throw Invalid("EntityRiskRating.List", nameof(EntityRiskRatingDto.KeyValue),
+                        EntityRiskRatingResources.KeyValueRequired, "KeyValueMaximumLength");
+                }
+
+                var dtos = (await new GetCurrentEntityRiskRatingsQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(keyName?.Trim() ?? string.Empty, keyValue ?? string.Empty, MaximumImport, token)
+                        .ConfigureAwait(false))
+                    .Select(EntityRiskRatingMapper.ToDto).ToList();
+
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"EntityRiskRating.List: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Proposes a new risk rating (low, medium or high) for the entity key of a case the caller " +
+                     "may see, with a mandatory reason. Like every proposal it waits for a second person to " +
+                     "approve it before it takes effect.")]
+        [ServiceOperation("EntityRiskRatingProposeForCase", OperationKind.Write)]
+        public async Task<EntityRiskRatingRequestDto> ProposeForCaseAsync(
+            [Description("The id of the case whose key is rated.")]
+            int caseId,
+            [Description("The tier: 1 Low, 2 Medium, 3 High.")]
+            int tierId,
+            [Description("Why the change is proposed, at most 500 characters.")]
+            string? reason,
+            CancellationToken token = default)
+        {
+            EnsurePermitted("EntityRiskRating.ProposeForCase", [ReadPermission]);
+            EnsurePermitted("EntityRiskRating.ProposeForCase", writePermissions);
+
+            var found = await new CaseRepository(dbContext, userName).GetByIdActiveOnlyAsync(caseId, token)
+                .ConfigureAwait(false);
+
+            if (found is null || string.IsNullOrWhiteSpace(found.CaseKey) || string.IsNullOrEmpty(found.CaseKeyValue))
+            {
+                throw new NotFoundException(strings[EntityRiskRatingResources.CaseNotFound]);
+            }
+
+            return await SetAsync(new EntityRiskRatingDto
+            {
+                KeyName = found.CaseKey, KeyValue = found.CaseKeyValue, TierId = tierId, Reason = reason
+            }, token).ConfigureAwait(false);
+        }
+
         [Description("Proposes a new risk rating (low, medium or high) for an entity key, with a mandatory " +
                      "reason. The proposal waits for a second person to approve it before it takes effect, and " +
-                     "is refused when one is already pending for the key.")]
+                     "is refused when one is already pending for the key. The evidence held about the key and the tier " +
+                     "it suggests are stored with the proposal.")]
         [ServiceOperation("EntityRiskRatingSet", OperationKind.Write)]
         public async Task<EntityRiskRatingRequestDto> SetAsync(
-            [Description("The rating: key name, key value, the tier (1 Low, 2 Medium, 3 High), an optional score, the reason (at most 500 characters) and an optional review-by date in UTC.")]
+            [Description("The rating: key name, key value, the tier (1 Low, 2 Medium, 3 High), the reason (at most 500 characters) and an optional review-by date in UTC.")]
             EntityRiskRatingDto? model,
             CancellationToken token = default)
         {
@@ -259,20 +478,24 @@ namespace Jube.Service.Repository.EntityRiskRating
                 var current = await new EntityRiskRatingRepository(dbContext, tenantRegistryId)
                     .GetLastByKeyNameKeyValueAsync(model.KeyName, model.KeyValue, token).ConfigureAwait(false);
 
+                var evidence = await EvidenceAsync(model.KeyName, model.KeyValue, token).ConfigureAwait(false);
+
                 var created = await requests.InsertAsync(new Data.Poco.EntityRiskRatingRequest
                 {
                     TenantRegistryId = tenantRegistryId,
                     KeyName = model.KeyName,
                     KeyValue = model.KeyValue,
                     TierId = (short)model.TierId,
-                    Score = model.Score,
                     ReviewByDate = model.ReviewByDate,
+                    SuggestedTierId = (short?)evidence.SuggestedTierId,
+                    EvidenceJson = JsonSerializer.Serialize(evidence),
                     Reason = model.Reason!.Trim(),
                     BasedOnVersion = current?.Version ?? 0,
                     StateId = (short)EntityRiskRequestState.Pending,
                     RequestedUser = userName
                 }, token).ConfigureAwait(false);
 
+                op.Entity(created.Id);
                 op.Created();
 
                 return EntityRiskRatingMapper.ToDto(created);
@@ -419,8 +642,6 @@ namespace Jube.Service.Repository.EntityRiskRating
                         : EntityRiskRatingResources.DecideOwnRequest]);
                 }
 
-                int? resulting = null;
-
                 await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
                 if (await requests.DecideAsync(request.Id, to, userName, note, null, token).ConfigureAwait(false) == 0)
@@ -447,13 +668,14 @@ namespace Jube.Service.Repository.EntityRiskRating
                             strings[EntityRiskRatingResources.RatingChangedSinceProposed]);
                     }
 
-                    resulting = written.Version;
+                    var resulting = written.Version;
 
-                    await requests.SetResultingVersionAsync(request.Id, resulting.Value, token).ConfigureAwait(false);
+                    await requests.SetResultingVersionAsync(request.Id, resulting, token).ConfigureAwait(false);
                 }
 
                 await transaction.CommitAsync(token).ConfigureAwait(false);
 
+                op.Entity(request.Id);
                 op.Updated();
 
                 return EntityRiskRatingMapper.ToDto(
@@ -563,6 +785,7 @@ namespace Jube.Service.Repository.EntityRiskRating
                     result.Written++;
                 }
 
+                op.Entity(tenantRegistryId);
                 op.Created();
 
                 return result;
@@ -631,7 +854,16 @@ namespace Jube.Service.Repository.EntityRiskRating
                 CreatedUser = madeBy
             };
 
-            return await repository.InsertAsync(row, current?.Version ?? 0, token).ConfigureAwait(false) ? row : null;
+            if (!await repository.InsertAsync(row, current?.Version ?? 0, token).ConfigureAwait(false))
+            {
+                return null;
+            }
+
+            await new MarkCaseRiskRecheckByEntityKeyQuery(dbContext)
+                .ExecuteAsync(tenantRegistryId, row.KeyName, row.KeyValue, CaseRiskTrigger.EntityRatingChanged, token)
+                .ConfigureAwait(false);
+
+            return row;
         }
 
         private void EnsurePermitted(string op, int[] required)

@@ -61,6 +61,23 @@ export interface Services {
 export interface NameValue {
   name: string
   value: string
+  variable?: string
+}
+
+function nameValueOf(parameter: Bo): NameValue {
+  const bo = parameter as Bo & { get?: (name: string) => unknown }
+  const variable = text(bo.get?.('jube:variable'))
+  const read = { name: text(parameter.name), value: text(parameter.value) }
+
+  return variable === '' ? read : { ...read, variable }
+}
+
+function parameterProperties(row: NameValue): Record<string, unknown> {
+  const variable = row.variable ?? ''
+
+  return variable === ''
+    ? { name: row.name.trim(), value: row.value }
+    : { name: row.name.trim(), 'jube:variable': variable }
 }
 
 export type BoundaryKind = 'error' | 'timer' | 'message'
@@ -229,10 +246,7 @@ export function writeProperties(
 }
 
 export function readInputs(element: ElementLike): NameValue[] {
-  return listOf(childOf(element, 'camunda:InputOutput')?.inputParameters).map((parameter) => ({
-    name: text(parameter.name),
-    value: text(parameter.value),
-  }))
+  return listOf(childOf(element, 'camunda:InputOutput')?.inputParameters).map(nameValueOf)
 }
 
 export function writeInputs(services: Services, element: ElementLike, rows: NameValue[]): void {
@@ -251,10 +265,10 @@ export function writeInputs(services: Services, element: ElementLike, rows: Name
   }
 
   const parameters = usable.map((row) => {
-    const parameter = services.bpmnFactory.create('camunda:InputParameter', {
-      name: row.name.trim(),
-      value: row.value,
-    })
+    const parameter = services.bpmnFactory.create(
+      'camunda:InputParameter',
+      parameterProperties(row),
+    )
     parameter.$parent = container
 
     return parameter
@@ -264,10 +278,7 @@ export function writeInputs(services: Services, element: ElementLike, rows: Name
 }
 
 export function readOutputs(element: ElementLike): NameValue[] {
-  return listOf(childOf(element, 'camunda:InputOutput')?.outputParameters).map((parameter) => ({
-    name: text(parameter.name),
-    value: text(parameter.value),
-  }))
+  return listOf(childOf(element, 'camunda:InputOutput')?.outputParameters).map(nameValueOf)
 }
 
 export function writeOutputs(services: Services, element: ElementLike, rows: NameValue[]): void {
@@ -290,10 +301,10 @@ export function writeOutputs(services: Services, element: ElementLike, rows: Nam
   }
 
   const parameters = usable.map((row) => {
-    const parameter = services.bpmnFactory.create('camunda:OutputParameter', {
-      name: row.name.trim(),
-      value: row.value,
-    })
+    const parameter = services.bpmnFactory.create(
+      'camunda:OutputParameter',
+      parameterProperties(row),
+    )
     parameter.$parent = container
 
     return parameter

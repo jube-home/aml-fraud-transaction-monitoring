@@ -13,6 +13,7 @@
 
 import type { Me } from '../auth/me'
 import { adminHubs, type AdminHub, type AdminHubCard } from './adminHubs'
+import { heldCardKeys, platformHeld } from '../platformHold/platformHoldState'
 import { menuTree, type LandlordRule, type MenuNode } from './menuTree'
 
 interface Gate {
@@ -21,17 +22,25 @@ interface Gate {
   landlord?: LandlordRule
 }
 
-export function visibleCards(hub: AdminHub, me: Me | undefined): AdminHubCard[] {
+export function visibleCards(
+  hub: AdminHub,
+  me: Me | undefined,
+  held: boolean = platformHeld.value,
+): AdminHubCard[] {
   if (!me) return []
 
-  return hub.cards.filter((card) => permitted(card, me))
+  return hub.cards.filter(
+    (card) => permitted(card, me) && (!held || heldCardKeys.includes(card.key)),
+  )
 }
 
-function allowed(node: MenuNode, me: Me): boolean {
+function allowed(node: MenuNode, me: Me, held: boolean): boolean {
+  if (held && node.key !== 'admin' && !node.key.startsWith('admin-hub-')) return false
+
   if (node.hub) {
     const hub = adminHubs.find((candidate) => candidate.key === node.hub)
 
-    return hub !== undefined && visibleCards(hub, me).length > 0
+    return hub !== undefined && visibleCards(hub, me, held).length > 0
   }
 
   return permitted(node, me)
@@ -49,22 +58,22 @@ function permitted(node: Gate, me: Me): boolean {
   return (node.permissions ?? []).some((permission) => me.permissions.includes(permission))
 }
 
-function visible(node: MenuNode, me: Me): MenuNode | undefined {
-  if (!allowed(node, me)) return undefined
+function visible(node: MenuNode, me: Me, held: boolean): MenuNode | undefined {
+  if (!allowed(node, me, held)) return undefined
   if (!node.children) return node
 
   const children = node.children
-    .map((child) => visible(child, me))
+    .map((child) => visible(child, me, held))
     .filter((child): child is MenuNode => child !== undefined)
 
   return children.length > 0 ? { ...node, children } : undefined
 }
 
-export function visibleMenu(me: Me | undefined): MenuNode[] {
+export function visibleMenu(me: Me | undefined, held: boolean = platformHeld.value): MenuNode[] {
   if (!me) return []
 
   return menuTree
-    .map((node) => visible(node, me))
+    .map((node) => visible(node, me, held))
     .filter((node): node is MenuNode => node !== undefined)
 }
 

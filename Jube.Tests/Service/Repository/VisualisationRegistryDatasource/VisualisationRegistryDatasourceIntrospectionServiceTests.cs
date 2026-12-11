@@ -191,7 +191,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         private static VisualisationRegistryDatasourceIntrospectionRequestDto Shape(int registryId, string command,
-            DatasourceDisplayKind kind = 0, params DatasourceMappingEntryDto[] mapping)
+            DatasourceDisplayKind kind = 0, params VisualisationRegistryDatasourceMappingEntryDto[] mapping)
         {
             return new VisualisationRegistryDatasourceIntrospectionRequestDto
             {
@@ -257,7 +257,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             var result = await service.IntrospectAsync(Shape(registryId,
                 "SELECT 'a' AS \"Day\", 1.5 AS \"Alpha\", 2 AS \"Beta\"", DatasourceDisplayKind.Column,
-                new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }));
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }));
 
             var value = result.ResolvedMapping.Single(r => r.RoleId == (int)DatasourceChartRole.Value);
             value.Columns.Should().Equal("Beta");
@@ -300,12 +300,12 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (_, service, registryId) = await ArrangeAsync("FitsBadEntry");
 
             var unknownRole = await service.IntrospectAsync(Shape(registryId, "SELECT 1 AS \"A\"",
-                DatasourceDisplayKind.Column, new DatasourceMappingEntryDto { RoleId = 999, Columns = ["A"] }));
+                DatasourceDisplayKind.Column, new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["A"] }));
 
             var twice = await service.IntrospectAsync(Shape(registryId, "SELECT 1 AS \"A\", 2 AS \"B\"",
                 DatasourceDisplayKind.Column,
-                new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["A"] },
-                new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["B"] }));
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["A"] },
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["B"] }));
 
             var empty = Shape(registryId, "SELECT 1 AS \"A\"", DatasourceDisplayKind.Column);
             empty.Mapping = [null!];

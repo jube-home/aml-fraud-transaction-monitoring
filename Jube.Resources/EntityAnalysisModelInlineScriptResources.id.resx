@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>Skrip Inline yang dipilih memiliki properti publik yang namanya bukan token biasa: {Names}. Ganti nama properti di skrip dengan huruf, angka, dan garis bawah (tidak diawali angka), karena kunci arsip, bidang kasus, dan aturan menggunakan nama itu sebagai token.</value>
+  </data>
 </root>

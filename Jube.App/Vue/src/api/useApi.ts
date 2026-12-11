@@ -36,18 +36,28 @@ export class ApiError extends Error {
   readonly status: number
   readonly body: unknown
   readonly fieldErrors: FieldErrors
+  readonly platformHold: boolean
 
-  constructor(status: number, body: unknown) {
+  constructor(status: number, body: unknown, platformHold = false) {
     super(`HTTP ${status}`)
     this.name = 'ApiError'
     this.status = status
     this.body = body
+    this.platformHold = platformHold && status === 503
     this.fieldErrors = status === 400 || status === 422 ? mapFieldErrors(body) : {}
   }
 
   get kind():
-    'unauthorized' | 'forbidden' | 'notFound' | 'conflict' | 'validation' | 'server' | 'network' {
+    | 'unauthorized'
+    | 'forbidden'
+    | 'notFound'
+    | 'conflict'
+    | 'validation'
+    | 'server'
+    | 'network'
+    | 'platformHold' {
     if (this.status === 0) return 'network'
+    if (this.platformHold) return 'platformHold'
     if (this.status === 401) return 'unauthorized'
     if (this.status === 403) return 'forbidden'
     if (this.status === 404) return 'notFound'
@@ -59,6 +69,7 @@ export class ApiError extends Error {
 
 export interface ApiHandlers {
   onUnauthorized?: () => void
+  onPlatformHold?: () => void
 }
 
 export interface ApiOptions {
@@ -69,6 +80,7 @@ export interface ApiOptions {
   signal?: AbortSignal
   anonymous?: boolean
   accept?: string
+  unauthorizedIsAnswer?: boolean
 }
 
 export interface ApiResult<T> {
@@ -79,6 +91,7 @@ export interface ApiResult<T> {
 const antiforgeryHeaderName = 'X-XSRF-TOKEN'
 const sessionExpiryHeaderName = 'X-Session-Expiry'
 const antiforgeryPath = '/api/AntiforgeryToken'
+const platformHoldHeaderName = 'X-Platform-Hold'
 
 let handlers: ApiHandlers = {}
 let antiforgeryToken: Promise<string> | undefined
@@ -197,7 +210,8 @@ async function readBody(response: Response, sealed?: SealedRequest): Promise<unk
 async function getAntiforgeryToken(): Promise<string> {
   antiforgeryToken ??= fetch(antiforgeryPath, { credentials: 'same-origin' })
     .then(async (response) => {
-      if (!response.ok) throw new ApiError(response.status, await readBody(response))
+      if (!response.ok)
+        throw new ApiError(response.status, await readBody(response), heldResponse(response))
 
       const body = (await response.json()) as { token: string }
 
@@ -211,11 +225,17 @@ async function getAntiforgeryToken(): Promise<string> {
   return antiforgeryToken
 }
 
+function heldResponse(response: Response): boolean {
+  return response.headers.get(platformHoldHeaderName) === 'true'
+}
+
 function unauthorised(error: ApiError, anonymous: boolean | undefined): void {
   if (error.kind === 'unauthorized' && !anonymous) {
     resetAntiforgeryToken()
     handlers.onUnauthorized?.()
   }
+
+  if (error.kind === 'platformHold') handlers.onPlatformHold?.()
 }
 
 export async function useApiResult<T = unknown>(
@@ -239,7 +259,7 @@ export async function useApiResult<T = unknown>(
   const wireFailure = (error: unknown): unknown => {
     if (!(error instanceof WireSchemaError)) return error
 
-    const failure = new ApiError(error.status, undefined)
+    const failure = new ApiError(error.status, undefined, error.platformHold)
 
     unauthorised(failure, options.anonymous)
 
@@ -312,15 +332,25 @@ export async function useApiResult<T = unknown>(
 
   if (response.ok) return { status: response.status, body: body as T }
 
-  const error = new ApiError(response.status, body)
+  const error = new ApiError(response.status, body, heldResponse(response))
 
-  unauthorised(error, options.anonymous)
+  unauthorised(error, options.anonymous || options.unauthorizedIsAnswer)
 
   throw error
 }
 
 export async function useApi<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   return (await useApiResult<T>(path, options)).body
+}
+
+export async function useApiOrNull<T>(path: string, options: ApiOptions = {}): Promise<T | null> {
+  try {
+    return (await useApi<T | undefined>(path, options)) ?? null
+  } catch (error) {
+    if (error instanceof ApiError && error.kind === 'notFound') return null
+
+    throw error
+  }
 }
 
 export async function useApiStream(path: string, options: ApiOptions = {}): Promise<Response> {
@@ -352,12 +382,9 @@ export async function useApiStream(path: string, options: ApiOptions = {}): Prom
 
   if (response.ok) return response
 
-  const error = new ApiError(response.status, await readBody(response))
+  const error = new ApiError(response.status, await readBody(response), heldResponse(response))
 
-  if (error.kind === 'unauthorized' && !options.anonymous) {
-    resetAntiforgeryToken()
-    handlers.onUnauthorized?.()
-  }
+  unauthorised(error, options.anonymous)
 
   throw error
 }

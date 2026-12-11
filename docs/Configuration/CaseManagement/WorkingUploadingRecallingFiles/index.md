@@ -12,14 +12,14 @@ It is possible to upload files to a Case Key Value combination, with these files
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Uploads tab of earlier versions, with its file upload pane, no longer exists. Files are instead attached, and recalled, in the following places:
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). Files are attached, and recalled, in the following places:
 
 | Purpose   | Where                                                                                                                                                                                                                         |
 |-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Attaching | In the Decide pane, the Note tile opens the Add a note lightbox and the Research tile opens the Add research lightbox, each of which has Attach files, accepting one or more files to be kept with that note or that research. |
 | Recalling | In the section of the case page titled Notes and research, where the files are listed beneath the note or the research to which they belong.                                                                                  |
 
-Every file uploaded in earlier versions, which is to say directly to the case, was moved under a note titled `Migrated Document`, and is recalled in the same manner.
+A file uploaded by version 1 directly to the case is found under a note titled `Migrated Document`, and is recalled in the same manner.
 
 {% comment %}SHOT id=case-management-uploading-recalling-files-note-with-files
      route=/cases
@@ -43,9 +43,9 @@ select * from "CaseFile"
 
 The file list is all files rolling up to the Case Key Value combination, presented under the notes and research to which they belong. Each file is listed with its name, its size in kilobytes, its content type, the user who uploaded it and the date and time of upload. To retrieve an uploaded file, the download control alongside the file is clicked, upon which the file is saved by the browser under its name.
 
-Attach files, in either lightbox, is described there as "Optional. Each file is kept with this note as evidence." or, for research, "Optional. Each file is kept with this research as evidence.", and more than one file may be chosen at once. Nothing is uploaded until Add note or Add research is selected. Where every file is accepted the message is Note added, or Research added, and where some were refused it reads, for example, Note added, but 1 file(s) could not be attached, the reason for an individual file not being stated on the page. It follows that the manner of finding out why a file was refused is to attach it alone and to read the refusals tabulated under Validation against it.
+Attach files, in either lightbox, is described there as "Optional. Each file is kept with this note as evidence." or, for research, "Optional. Each file is kept with this research as evidence.", and more than one file may be chosen at once, each listed with a control to remove it. Nothing is uploaded until Add note or Add research is selected. Where every file is accepted the message is Note added, or Research added. Where some were refused the note or research is saved, and the lightbox stays open stating, for example, Note added; 1 of 2 file(s) attached, listing each failed file with its reason, with Retry and Done.
 
-In the list, a size is rounded to the nearest kilobyte and is never shown as less than 1 KB, and the download control is announced as Download followed by the name of the file. A note or research record having no files shows no list at all. Where a download is refused the message of the server is shown.
+In the list, a size is rounded to the nearest kilobyte and is never shown as less than 1 KB, and the download control is announced as Download followed by the name of the file. A file whose type can be shown in the page (PNG, JPEG, GIF, WebP, plain text or PDF) also has View, which opens it beneath its row: an image of at most 10 MB, the first 200,000 characters of text, or a PDF in a sandboxed frame, with a link to open a PDF in a new tab. The type is the one the server declares, never the name of the file. A note or research record having no files shows no list at all. Where a download is refused the message of the server is shown.
 
 The case page does not offer a control with which to remove a file. Removal is available through the API as `DELETE /api/CaseFile/{id}`, and to Ask Jooby as the operation CaseFileRemove, subject to the rules below.
 
@@ -83,9 +83,7 @@ The default allow-lists are as follows:
 
 ## Malware scanning
 
-No scanner implementation ships with Jube, which is to say that by default an uploaded file is not scanned for viruses, and the protection is that of the allow-lists alone. A scanner is added by implementing `Jube.Service.Repository.CaseFile.Interfaces.ICaseFileScanner` (one method, `ScanAsync(CaseFileScanRequest, CancellationToken)` returning `CaseFileScanResult.Passed` or `CaseFileScanResult.Rejected(reason)`) and registering it in the dependency injection container of Jube.App. The upload endpoint resolves it per request and falls back to `NoOpCaseFileScanner`, which accepts everything.
-
-The request carries the stored name, the declared and sniffed types, the bytes, the tenant and the user. The scan runs after the type check and before anything is written. A rejection is a 400 `FileRejectedByScanner`, and a scanner that throws fails closed as 400 `FileScanUnavailable` and is logged.
+A file may be refused by the malware scan, which is off unless [Upload scanning](../../../Concepts/UploadScanning/index.html) is switched on. The scan runs after the type check and before anything is written. A threat is answered as 400 `FileRejectedByScanner`, and a file that could not be scanned as 400 `FileScanUnavailable`.
 
 ## Permissions and security
 

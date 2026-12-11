@@ -77,9 +77,9 @@ const model: FormModel = {
   children: [],
   lockFields: ['locked'],
   groups: [
-    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
-    { path: 'Advanced', label: 'Advanced', order: 20, collapsed: true, widget: 'default' },
-    { path: 'Advanced/Limits', label: 'Limits', order: 21, collapsed: false, widget: 'default' },
+    { path: 'Identity', label: 'Identity', order: 10, widget: 'default' },
+    { path: 'Advanced', label: 'Advanced', order: 20, widget: 'default' },
+    { path: 'Advanced/Limits', label: 'Limits', order: 21, widget: 'default' },
   ],
   fields: [
     field({ name: 'name', group: 'Identity' }),
@@ -217,6 +217,16 @@ describe('values', () => {
     })
   })
 
+  it('sends the filter rules and carries the server built values through from the stored record', () => {
+    const filtered: FormModel = { ...model, fields: [field({ name: 'filterJson' })] }
+    const stored = { filterSql: 'sql', filterTokens: '[1]', categoricalOptionsJson: '{}' }
+
+    expect(payloadOf(filtered, { filterJson: '{"a":1}' }, stored, undefined)).toMatchObject({
+      ...stored,
+      filterJson: '{"a":1}',
+    })
+  })
+
   it('leaves the parent key alone when there is no parent', () => {
     expect(payloadOf(model, { name: 'a' }, undefined, undefined)).not.toHaveProperty('parentId')
   })
@@ -255,7 +265,6 @@ describe('groupTree', () => {
 
     expect(tree.map((node) => node.path)).toEqual(['', 'Identity', 'Advanced'])
     expect(tree[0]!.fields.map((f) => f.name)).toEqual(['loose'])
-    expect(tree[2]!.collapsed).toBe(true)
     expect(tree[2]!.children.map((node) => node.path)).toEqual(['Advanced/Limits'])
     expect(tree[2]!.children[0]!.fields.map((f) => f.name)).toEqual(['limit'])
   })

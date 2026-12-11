@@ -48,7 +48,7 @@ The panel lists the notifications of the signed in user, newest first, to a limi
 The controls of the panel are few:
 
 * Clicking a notification marks it as read, whereupon its text ceases to be bold and the badge on the bell is reduced by one. Where the notification concerns a case, the case is then opened in the case page, and a process task concerning no case opens the Tasks page. For the remaining kinds (sanctions rescreen, case digest, model drift and entity risk reviews), nothing further is opened, and the panel remains as it was.
-* Mark all read, shown at the top of the panel only where something is unread, marks every notification of the user as read, including any beyond the 50 listed. The badge is removed.
+* Mark all read, at the top of the panel and disabled where nothing is unread, marks every notification of the user as read, including any beyond the 50 listed. The badge is removed.
 
 Where the user has no notifications, the panel states as follows:
 
@@ -60,15 +60,16 @@ The panel is refreshed from the server every 60 seconds, and also upon the brows
 
 ## What raises a notification
 
-There are thirteen kinds. Each is raised by a background process or by the action of another user, and never by the recipient. Five of the thirteen depend upon a background process that is switched off by default, and it follows that on a fresh installation none of those five appears until the Environment Variables are set, the remaining eight being raised by the actions of users and by processes, as described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
+There are thirteen kinds. Each is raised by a background process or by the action of another user, and never by the recipient. Four of the thirteen depend upon a background process that is switched off by default, and it follows that on a fresh installation none of those four appears until the Environment Variables are set, the remaining nine being raised by the actions of users and by processes, as described in [Environment Variables](../../../Concepts/EnvironmentVariables/index.html).
 
 | Kind                                 | Raised when                                                                                                                                                                             | Recipients                                                                                                                                                  | Label                                                        | Leads to                 |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|--------------------------|
 | Case service level breached          | The service level sweep finds an open case past one of its four targets. Requires EnableCaseServiceLevelSweep.                                                                         | The user holding the case, and each active user whose role holds permission 18, Read Write Case Workflow, and is granted the Case Workflow of the case.     | Warning for time to resolution, Info for the other three.    | The case, upon clicking. |
 | Sanctions rescreen found new matches | A rescreening pass completes having found new possible matches in the tenant. Requires EnableSanctionRescreen.                                                                          | Each active user holding permission 29, View Sanction, in the tenant.                                                                                       | Warning.                                                     | Nothing.                 |
 | Case digest                          | Once a day, at the hour and on the days configured, for each Case Workflow having cases open or closed in the last day. Requires EnableCaseDigest.                                      | Each active user whose role holds permission 18, Read Write Case Workflow, and is granted the Case Workflow.                                                | Warning where anything is past a service level, otherwise Info. | Nothing.              |
-| Model drift                          | The drift check finds that a score of a model has reached significant drift, having not been significant at the check before. Requires EnableModelDriftMonitoring.                      | Each active user holding permission 6, Read Write Model, in the tenant.                                                                                     | Warning.                                                     | Nothing.                 |
+| Model drift                          | The drift check finds that a score of a model has reached significant drift, having not been significant at the check before. Raised unless EnableModelDriftMonitoring is False.                      | Each active user holding permission 6, Read Write Model, in the tenant.                                                                                     | Warning.                                                     | Model governance.        |
 | Entity risk reviews due              | The review check finds entity risk ratings whose review date has passed. Requires EnableEntityRiskReview.                                                                               | Each active user holding permission 18, Read Write Case Workflow, in the tenant.                                                                            | Info.                                                        | Nothing.                 |
+| Model governance reviews overdue     | The review check finds model governance statements past their review date. Requires EnableModelGovernanceReview set to True. | Holders of permission 6, Read Write Model. |
 | Report awaiting approval             | A regulatory report is sent for approval by its author.                                                                                                                                 | Each active user holding permission 76, Approve Case Reports, in the tenant, other than the user who requested the approval.                                | Info.                                                        | The case, upon clicking.      |
 | Report decided                       | A regulatory report awaiting approval is approved or rejected.                                                                                                                          | The user who prepared the version that was decided.                                                                                                         | Info.                                                        | The case, upon clicking.      |
 | Report answered by the FIU           | The answer of the Financial Intelligence Unit is recorded against a filed report.                                                                                                       | The user who created the report.                                                                                                                            | Info.                                                        | The case, upon clicking.      |
@@ -87,7 +88,7 @@ The wording of each kind, with the facts that are filled in shown in braces, is 
 | Sanctions rescreen found new matches | Rescreening found {count} new possible sanction matches                                                               |
 | Case digest                          | {workflow}: {open} open, {unassigned} unheld, {overdue} past a service level, {closed} closed in the last day         |
 | Model drift                          | Model {model}: the score {score} has drifted significantly (PSI {psi})                                                |
-| Entity risk reviews due              | {count} entity risk ratings are due a review                                                                          |
+| Entity risk reviews due              | {count} case key risk ratings are due a review                                                                          |
 | Report awaiting approval             | A regulatory report on case {id} awaits your approval                                                                 |
 | Report decided                       | Your regulatory report on case {id} was {detail}                                                                      |
 | Report answered by the FIU           | The FIU has answered the report on case {id}: {detail}                                                                |
@@ -102,7 +103,7 @@ A notification of a kind that the user interface does not recognise is presented
 
 ### Case service level breached
 
-A Case Workflow may set targets for how quickly a case is first viewed, taken into ownership and resolved, and for how long it may remain in a status, as described in [Working Case Risk and Service Levels](../WorkingCaseRiskAndServiceLevels/index.html). The dimension stated in the notification is one of time to first view, time to ownership, time to resolution or time in status.
+A Case Workflow may set targets for how quickly a case is first viewed, taken into ownership and resolved, and for how long it may remain in a status, as described in [Working Service Levels](../WorkingServiceLevels/index.html). The dimension stated in the notification is one of time to first view, time to ownership, time to resolution or time in status.
 
 The sweep runs every CaseServiceLevelSweepSeconds (60 by default), taking up to CaseServiceLevelSweepBatchSize (200 by default) newly breached cases for each of the four dimensions on each run. A breach is recorded once for each case and dimension, and it is upon that record being made that the notifications are created. It follows that a case is notified at most four times in its life, once for each dimension, however long it remains in breach, and that a case passing the time in status target a second time, in a later status, is not notified again.
 
@@ -120,11 +121,11 @@ Keeping in mind that the digest counts the cases past a service level from the b
 
 ### Model drift
 
-The notification names the model and the score, and gives the Population Stability Index (PSI) to three decimal places, a PSI of 0.25 or more being significant. A score that remains significant from one check to the next is not notified again, the notification being raised upon the change. See [Model Drift](../../../Concepts/ModelDrift/index.html) for how the figure is to be read.
+The notification names the model and the score, and gives the Population Stability Index (PSI) to three decimal places, a PSI of 0.25 or more being significant. A score that remains significant from one check to the next is not notified again, the notification being raised upon the change. See [Governing and Monitoring a Model](../../../Configuration/Models/GoverningAndMonitoring/index.html) for how the figure is to be read.
 
 ### Entity risk reviews due
 
-The notification states the number of entity risk ratings in the tenant whose review date has passed, and is created at most once a day for each user. See [Entity Risk Rating](../../../Concepts/EntityRiskRating/index.html).
+The notification states the number of entity risk ratings in the tenant whose review date has passed, and is created at most once a day for each user. See [Working Entity Ratings](../../../Configuration/CaseManagement/WorkingEntityRatings/index.html).
 
 ### Regulatory reports
 
@@ -134,7 +135,7 @@ A further approval being requested for a later version of the same report notifi
 
 ## Seeing it in the demonstration data
 
-A new installation carries notifications of three kinds, so that the bell is not empty for the users most likely to open it first. The case digest was entered with the demonstration data. The other two kinds were raised by the application itself on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)):
+The demonstration data carries notifications of three kinds, so that the bell is not empty for the users most likely to open it first. They are:
 
 | Recipient                               | Kind                    | How it came about                                                                                                                              |
 |-----------------------------------------|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -185,7 +186,7 @@ For the avoidance of doubt, the following do not raise a notification, each bein
 
 * A case being allocated to a user, a lock being broken or reassigned by a supervisor, and a case being escalated or reopened. See [Working Case Supervision](../WorkingCaseSupervision/index.html) and [Working Skim, Lock and Next](../WorkingSkimLockNext/index.html).
 * A diary date falling due. See [Working Typed Diaries](../WorkingTypedDiaries/index.html).
-* A model override or suppression awaiting approval, which is presented in the Override approvals tile of the case and the approvals panel of the Cases page.
+* A model override or suppression awaiting approval, which is presented in the Overrides tile of the case and the approvals panel of the Cases page.
 * A change to a model awaiting approval.
 
 The email, SMS and HTTP notifications configured against a status, a form, a macro or an action in [Creating Automation](../CreatingAutomation/index.html) are a separate matter entirely. Those are sent outwards to an address, on a transition of a case, and are not addressed to a user of Jube nor shown in the bell.
@@ -226,7 +227,7 @@ The list returns the notifications of the caller, newest first, to the limit of 
 | createdDate   | When the notification was created, in UTC.                                                                                                                                                              |
 | read          | Whether the caller has read it.                                                                                                                                                                         |
 
-Both PUT requests return the HTTP status 204 with no body, whether or not anything was changed, such that marking as read a notification already read, or one that does not exist, is not an error.
+Marking one notification read returns the HTTP status 204 with no body. Mark all read returns the HTTP status 200 with the number of notifications changed, which is zero where nothing was unread, such that repeating it is harmless. Neither is an error where nothing was changed, as with a notification already read, or one that does not exist.
 
 ## Permissions and security
 

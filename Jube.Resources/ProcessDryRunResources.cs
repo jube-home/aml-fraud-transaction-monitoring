@@ -26,5 +26,8 @@ namespace Jube.Resources
         public const string ResultInvalid = nameof(ResultInvalid);
         public const string ResultJsonInvalid = nameof(ResultJsonInvalid);
         public const string FailingStepsInvalid = nameof(FailingStepsInvalid);
+        public const string VersionNotFound = nameof(VersionNotFound);
+        public const string NotAProcess = nameof(NotAProcess);
+        public const string ContentChanged = nameof(ContentChanged);
     }
 }

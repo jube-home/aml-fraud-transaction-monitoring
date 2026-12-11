@@ -17,10 +17,14 @@ import { checklistApi, checklistKeys } from './api'
 import { deriveGate } from './gate'
 import type { ChecklistGateContext } from './types'
 
-export function useCaseChecklist(caseId: MaybeRefOrGetter<number>) {
+export function useCaseChecklist(
+  caseId: MaybeRefOrGetter<number>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   return useQuery({
     queryKey: computed(() => checklistKeys.byCase(toValue(caseId))),
     queryFn: () => checklistApi.get(toValue(caseId)),
+    enabled: computed(() => toValue(enabled)),
     staleTime: 15_000,
     refetchOnWindowFocus: true,
     retry: false,
@@ -43,8 +47,9 @@ export function useCaseChecklistHistory(
 export function useChecklistGate(
   caseId: MaybeRefOrGetter<number>,
   context: MaybeRefOrGetter<ChecklistGateContext>,
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) {
-  const checklist = useCaseChecklist(caseId)
+  const checklist = useCaseChecklist(caseId, enabled)
   const gate = computed(() => deriveGate(checklist.data.value, toValue(context)))
 
   return { checklist, gate }

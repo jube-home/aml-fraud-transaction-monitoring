@@ -118,8 +118,8 @@ namespace Jube.Test.AskJooby
             try
             {
                 await foreach (var item in service.SendMessageAsync(
-                                   conversationId, "Plan two independent workstreams and report back.", null, null,
-                                   CancellationToken.None))
+                                   conversationId, "Plan two independent workstreams and report back.",
+                                   token: CancellationToken.None))
                 {
                     kinds.Add(item.Kind);
                 }
@@ -210,7 +210,7 @@ namespace Jube.Test.AskJooby
                 [EnumeratorCancellation] CancellationToken cancellationToken = default)
             {
                 var messageList = messages.ToList();
-                var isSubTask = messageList.Any(m => (m.Text ?? string.Empty).Contains(SubTaskMarker));
+                var isSubTask = messageList.Any(m => m.Text.Contains(SubTaskMarker));
 
                 if (isSubTask)
                 {

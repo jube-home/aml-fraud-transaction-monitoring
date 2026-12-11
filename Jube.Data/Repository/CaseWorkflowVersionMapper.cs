@@ -40,14 +40,24 @@ namespace Jube.Data.Repository
                 ValueField = source.ValueField,
                 TypologySeverityId = source.TypologySeverityId,
                 FirstViewTargetMinutes = source.FirstViewTargetMinutes,
+                FirstViewTargetInterval = source.FirstViewTargetInterval,
+                FirstViewTargetValue = source.FirstViewTargetValue,
                 OwnershipTargetMinutes = source.OwnershipTargetMinutes,
+                OwnershipTargetInterval = source.OwnershipTargetInterval,
+                OwnershipTargetValue = source.OwnershipTargetValue,
                 ResolutionTargetMinutes = source.ResolutionTargetMinutes,
+                ResolutionTargetInterval = source.ResolutionTargetInterval,
+                ResolutionTargetValue = source.ResolutionTargetValue,
                 RiskKappa = source.RiskKappa,
                 RiskRho = source.RiskRho,
                 RiskPriorStrength = source.RiskPriorStrength,
                 RiskBaseRatePrior = source.RiskBaseRatePrior,
                 RiskDeadlineLaneDays = source.RiskDeadlineLaneDays,
+                RiskDeadlineLaneInterval = source.RiskDeadlineLaneInterval,
+                RiskDeadlineLaneValue = source.RiskDeadlineLaneValue,
                 RiskKeyHistoryHalfLifeDays = source.RiskKeyHistoryHalfLifeDays,
+                RiskKeyHistoryHalfLifeInterval = source.RiskKeyHistoryHalfLifeInterval,
+                RiskKeyHistoryHalfLifeValue = source.RiskKeyHistoryHalfLifeValue,
                 RiskImpactWeights = source.RiskImpactWeights,
                 RiskMoneyBands = source.RiskMoneyBands,
                 RiskQaSampleRate = source.RiskQaSampleRate,
@@ -56,7 +66,9 @@ namespace Jube.Data.Repository
                 GraphRegistryGuid = source.GraphRegistryGuid,
                 EnableGraph = source.EnableGraph,
                 Description = source.Description,
-                VisualisationRegistryGuid = source.VisualisationRegistryGuid
+                VisualisationRegistryGuid = source.VisualisationRegistryGuid,
+                Guid = source.Guid,
+                InheritedId = source.InheritedId
             };
         }
     }

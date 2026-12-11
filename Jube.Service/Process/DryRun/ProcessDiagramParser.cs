@@ -116,11 +116,6 @@ namespace Jube.Service.Process.DryRun
                 .SelectMany(e => e.Elements()).Where(e => e.Name.LocalName == "inputOutput")
                 .SelectMany(e => e.Elements()).ToList();
 
-            ProcessDiagramParameter ToParameter(XElement e)
-            {
-                return new ProcessDiagramParameter((string?)e.Attribute("name") ?? string.Empty, e.Value);
-            }
-
             return new ProcessDiagramNode(id, kind, (string?)element.Attribute("name"), Attribute(element, "topic"),
                 (string?)element.Attribute("attachedToRef"), eventKind, eventDetail,
                 (string?)element.Attribute("calledElement"), Attribute(element, "decisionRef"),
@@ -128,6 +123,13 @@ namespace Jube.Service.Process.DryRun
                 Attribute(element, "candidateGroups"),
                 [.. parameters.Where(p => p.Name.LocalName == "inputParameter").Select(ToParameter)],
                 [.. parameters.Where(p => p.Name.LocalName == "outputParameter").Select(ToParameter)]);
+
+            ProcessDiagramParameter ToParameter(XElement e)
+            {
+                return new ProcessDiagramParameter((string?)e.Attribute("name") ?? string.Empty, e.Value,
+                    (string?)e.Attributes().FirstOrDefault(a => a.Name.LocalName == "variable"
+                                                                && a.Name.NamespaceName != string.Empty));
+            }
         }
 
         private static string? Attribute(XElement element, string localName)

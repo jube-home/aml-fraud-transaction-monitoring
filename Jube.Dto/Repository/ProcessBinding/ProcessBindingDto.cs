@@ -25,12 +25,13 @@ namespace Jube.Dto.Repository.ProcessBinding
 {
     [FormEndpoint("ProcessBinding")]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityGuid),
-        ParentAreas = ["EntityAnalysisModel", "CaseWorkflow", "CaseWorkflowStatus", "CaseWorkflowForm", "CaseWorkflowMacro", "CaseWorkflowAction"],
+        ParentAreas = ["CaseWorkflow", "CaseWorkflowStatus", "CaseWorkflowForm", "CaseWorkflowMacro", "CaseWorkflowAction",
+            "EntityAnalysisModelReleaseHook"],
         NaturalKey = nameof(DefinitionKey))]
     [FormGroup("Process", Order = 10)]
     [FormGroup("Decision", Order = 20)]
     [FormGroup("Start", Order = 30)]
-    [FormGroup("Variables", Order = 40, Collapsed = true)]
+    [FormGroup("Variables", Order = 40)]
     [MessagePackObject]
     public class ProcessBindingDto
     {
@@ -38,11 +39,11 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Key(0)]
         public int Id { get; set; }
 
-        [Description("1 case workflow form, 2 case workflow macro, 3 case workflow status, 4 case workflow, 5 case workflow action, 6 model.")]
+        [Description("1 case workflow form, 2 case workflow macro, 3 case workflow status, 4 case workflow, 5 case workflow action, 6 model, 7 release hook.")]
         [Key(1)]
         public int EntityKind { get; set; }
 
-        [Description("The guid of the form, macro, status, case workflow or action the process is attached to.")]
+        [Description("The guid of the form, macro, status, case workflow, action or release hook the process is attached to.")]
         [Key(2)]
         public Guid EntityGuid { get; set; }
 
@@ -52,7 +53,7 @@ namespace Jube.Dto.Repository.ProcessBinding
 
         [Description("The BPMN process id to start. Its latest version must be approved.")]
         [FormField(Group = "Process", Order = 20, Label = "Process", Widget = "select")]
-        [Lookup("/api/ProcessBinding/Processes", TextField = "name", ValueField = "definitionKey")]
+        [Lookup("/api/ProcessBinding/ProcessesByEntityGuid", TextField = "name", ValueField = "definitionKey", ParentField = nameof(EntityGuid))]
         [ListColumn(Order = 20, Title = "Process")]
         [Key(4)]
         public string DefinitionKey { get; set; } = string.Empty;
@@ -81,9 +82,10 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Key(8)]
         public bool Enabled { get; set; } = true;
 
-        [Description("0 starts a process when the entity is used. Otherwise a process decides the action: 1 closing a case of the workflow, 2 moving a case into the status, 3 reopening a case of the workflow, 4 releasing a held payment of the workflow, 5 refusing one, 6 submitting the form, 7 running the macro, 8 adding a note with the action, 9 approval of a model's changes. A workflow takes 1, 3, 4 or 5; a status 0 or 2; a form 0 or 6; a macro 0 or 7; an action 0 or 8; a model 9.")]
+        [Description("0 starts a process when the entity is used. Otherwise a process decides the action: 1 closing a case of the workflow, 2 moving a case into the status, 3 reopening a case of the workflow, 4 releasing a held payment of the workflow, 5 refusing one, 6 submitting the form, 7 running the macro, 8 adding a note with the action, 9 approval of a model's changes. A workflow takes 1, 3, 4 or 5; a status 0 or 2; a form 0 or 6; a macro 0 or 7; an action 0 or 8; a model 9; a release hook 4 or 5. A release hook binding is used ahead of the case workflow binding for the payments the hook handles, and when both are enabled the higher number of people applies.")]
         [FormField(Group = "Process", Order = 10, Label = "What the process does", Widget = "select")]
         [Lookup("/api/ProcessBinding/DecisionsByEntityGuid", TextField = "name", ValueField = "id", ParentField = nameof(EntityGuid))]
+        [Options(typeof(ProcessBindingDecisionKind))]
         [ListColumn(Order = 10, Title = "What the process does")]
         [Key(9)]
         public int DecisionKindId { get; set; }
@@ -96,9 +98,22 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Key(10)]
         public int CompletionPolicyId { get; set; }
 
-        [Description("For a binding that decides an action: the hours after which a request still waiting is expired. Null never expires by itself.")]
-        [FormField(Group = "Decision", Order = 10, Label = "Expire a waiting request after (hours, empty never)")]
+        [Description("Unit of the value that follows: h hours, d days. Send ExpireAfterInterval with ExpireAfterValue. For a binding that decides an action: how long a request may wait before it is expired, up to 365 days. Leave the value empty so that it never expires by itself.")]
+        [FormField(Group = "Decision", Order = 10, Label = "Expire a waiting request after", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Hour, IntervalUnit.Day)]
+        [NewDefault("h")]
         [VisibleWhen(nameof(DecisionKindId), 1, 2, 3, 4, 5, 6, 7, 8, Op = ConditionOp.In)]
+        [Key(15)]
+        public string? ExpireAfterInterval { get; set; }
+
+        [Description("How many ExpireAfterInterval units. For a binding that decides an action: how long a request may wait before it is expired, up to 365 days. Leave the value empty so that it never expires by itself.")]
+        [FormField(Group = "Decision", Order = 11, Label = "Expiry value", Widget = "number", Placeholder = "empty never")]
+        [VisibleWhen(nameof(DecisionKindId), 1, 2, 3, 4, 5, 6, 7, 8, Op = ConditionOp.In)]
+        [Key(16)]
+        public int? ExpireAfterValue { get; set; }
+
+        [Description("Calculated by the server from ExpireAfterInterval and ExpireAfterValue. Read-only: a value sent on update is ignored. " +
+                     "On insert only, when ExpireAfterValue is empty, a value here is converted to the pair.")]
         [Key(11)]
         public int? ExpireAfterHours { get; set; }
 

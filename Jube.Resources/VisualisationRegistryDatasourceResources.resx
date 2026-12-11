@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>Row span must be zero or greater.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>Column start must be between zero and 1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>Row start must be between zero and 1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>A layout must list between one and 200 tiles, each tile once.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>Show a chart, a grid or both.</value>
   </data>

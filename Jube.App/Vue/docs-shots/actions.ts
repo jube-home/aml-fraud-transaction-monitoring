@@ -38,7 +38,6 @@ const reads = [
   /^\/api\/ProcessMap\/CaseStates$/,
   /^\/api\/CaseSuppression\/Awaiting\/Search$/,
   /^\/api\/EntityRiskRating\/ByKey$/,
-  /^\/api\/AskJoobyRunMonitor$/,
   /^\/api\/AskJoobyConversationSearch$/,
   /^\/api\/CaseResearch\/ByCaseKeyValue$/,
   /^\/api\/CaseDecisionRequest\/Search$/,

@@ -43,13 +43,19 @@ const sourceLabel = computed(() =>
     <NoteAvatar :note="note" />
     <div class="list-col-grow flex min-w-0 flex-col gap-1">
       <span class="text-sm" data-testid="case-note-text">{{ plainText(note.note) }}</span>
-      <CaseNoteFiles v-if="(note.files ?? []).length > 0" :files="note.files ?? []" />
-      <span
-        class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-base-content/70"
+      <div
+        v-if="(note.files ?? []).length > 0"
+        key="files"
+        class="min-w-0 rounded-box border border-base-300 p-2"
       >
+        <CaseNoteFiles :files="note.files ?? []" />
+      </div>
+      <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/70">
         <span class="badge badge-ghost badge-sm" data-testid="case-note-source">{{
           sourceLabel
         }}</span>
+        <span class="font-mono">{{ note.createdUser }}</span>
+        <span class="font-mono">{{ dateTime(note.createdDate) }}</span>
         <span
           v-if="note.isFinding"
           class="badge badge-soft badge-sm"
@@ -58,12 +64,15 @@ const sourceLabel = computed(() =>
           <Flag class="size-3" aria-hidden="true" />
           {{ t('caseDetail.notes.finding') }}
         </span>
-        <span>{{ note.createdUser }}</span>
-        <span>{{ dateTime(note.createdDate) }}</span>
-        <span v-if="note.action">{{ t('caseDetail.notes.action', { name: note.action }) }}</span>
-        <span v-if="note.action && note.priority">{{
-          t('caseDetail.notes.priority', { name: note.priority })
+        <span v-if="note.action" key="action" class="badge badge-outline badge-sm">{{
+          t('caseDetail.notes.action', { name: note.action })
         }}</span>
+        <span
+          v-if="note.action && note.priority"
+          key="priority"
+          class="badge badge-outline badge-sm"
+          >{{ t('caseDetail.notes.priority', { name: note.priority }) }}</span
+        >
       </span>
     </div>
   </li>

@@ -14,8 +14,15 @@
 <script setup vapor lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
+import { Activity, Clock, GitBranch, Map, Workflow } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
+import HubDeck from '../../components/HubDeck.vue'
+import HubTile from '../../components/HubTile.vue'
 import StorySpine from '../../components/StorySpine.vue'
+import { useDirtyScope } from '../../composables/useDirtyScope'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
 import type { Beat, StoryFact } from '../../story/model'
 import { definitionLabel } from '../definitionName'
 import {
@@ -27,10 +34,20 @@ import {
 } from '../processApi'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
 import ProcessInstancePage from '../ProcessInstancePage.vue'
+import ProcessInstancesPage from '../ProcessInstancesPage.vue'
+import type { ProcessMapLink } from '../mapApi'
+import ProcessMapPage from '../ProcessMapPage.vue'
+import ProcessStatusPage from '../ProcessStatusPage.vue'
+import WorkingHoursPage from '../WorkingHoursPage.vue'
 import ProcessDefinitionBeat from './ProcessDefinitionBeat.vue'
 import ProcessDefinitionsTable from './ProcessDefinitionsTable.vue'
 import ProcessInstancesBeat from './ProcessInstancesBeat.vue'
-import { decodeProcessAddress, encodeProcessAddress, type ProcessBranch } from './processStoryPath'
+import {
+  decodeProcessAddress,
+  encodeProcessAddress,
+  type ProcessBranch,
+  type ProcessSection,
+} from './processStoryPath'
 import ProcessVersionBeat from './ProcessVersionBeat.vue'
 import { statusTone } from './statusTone'
 
@@ -39,12 +56,18 @@ const props = defineProps<{ path?: string }>()
 const emit = defineEmits<{ path: [text: string] }>()
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
 const definitionId = ref<number | undefined>(undefined)
 const branch = ref<ProcessBranch | undefined>(undefined)
 const versionId = ref<number | undefined>(undefined)
 const instanceId = ref<number | undefined>(undefined)
+const section = ref<ProcessSection | undefined>(undefined)
 const creating = ref(false)
+const me = useQuery(meQueryOptions)
+const childDirty = useDirtyScope()
+const discard = useDiscardAsk()
 
 onMounted(() => {
   const address = decodeProcessAddress(props.path)
@@ -53,6 +76,7 @@ onMounted(() => {
   branch.value = address.branch
   versionId.value = address.versionId
   instanceId.value = address.instanceId
+  section.value = address.definitionId === undefined ? address.section : 'definitions'
 })
 
 const definitions = useQuery({
@@ -82,6 +106,54 @@ const version = computed(() =>
   ),
 )
 
+const sectionTiles = computed(() =>
+  [
+    {
+      id: 'definitions' as const,
+      label: t('nav.adminProcesses'),
+      meta: t('adminHub.cards.processDefinitions'),
+      icon: Workflow,
+      permissions: [44, 81],
+    },
+    {
+      id: 'hours' as const,
+      label: t('nav.adminWorkingHours'),
+      meta: t('adminHub.cards.workingHours'),
+      icon: Clock,
+      permissions: [85],
+    },
+    {
+      id: 'search' as const,
+      label: t('nav.adminProcessInstances'),
+      meta: t('adminHub.cards.processInstances'),
+      icon: GitBranch,
+      permissions: [82],
+    },
+    {
+      id: 'status' as const,
+      label: t('nav.adminProcessStatus'),
+      meta: t('adminHub.cards.processStatus'),
+      icon: Activity,
+      permissions: [86],
+    },
+    {
+      id: 'map' as const,
+      label: t('nav.adminProcessMap'),
+      meta: t('adminHub.cards.processMap'),
+      icon: Map,
+      permissions: [82],
+    },
+  ].filter((tile) => hasPermission(me.data.value, ...tile.permissions)),
+)
+
+const sectionTitles = computed<Record<ProcessSection, string>>(() => ({
+  definitions: t('process.title'),
+  hours: t('nav.adminWorkingHours'),
+  search: t('nav.adminProcessInstances'),
+  status: t('nav.adminProcessStatus'),
+  map: t('nav.adminProcessMap'),
+}))
+
 const branchTitles = computed(() => ({
   instances: t('nav.adminProcessInstances'),
 }))
@@ -92,11 +164,21 @@ const beats = computed<Beat[]>(() => {
     ? [
         { text: t('hierarchy.total', { count: list.value.length }) },
         ...(pending > 0
-          ? [{ text: t('process.pending', { count: pending }), tone: 'warning' as const }]
+          ? [{ text: t('models.awaitingFact', { count: pending }), tone: 'warning' as const }]
           : []),
       ]
     : []
-  const result: Beat[] = [{ id: 'definitions', title: t('process.title'), facts: listFacts }]
+  const entry: Beat = { id: 'entry', title: t('nav.adminHubProcesses'), facts: [] }
+
+  if (section.value === undefined) return [entry]
+
+  if (section.value !== 'definitions')
+    return [
+      entry,
+      { id: `section:${section.value}`, title: sectionTitles.value[section.value], facts: [] },
+    ]
+
+  const result: Beat[] = [entry, { id: 'definitions', title: t('process.title'), facts: listFacts }]
 
   if (creating.value) {
     result.push({
@@ -163,9 +245,23 @@ const beats = computed<Beat[]>(() => {
   return result
 })
 
+function guarded(action: () => void): void {
+  if (!childDirty.value) {
+    action()
+
+    return
+  }
+
+  void discard().then((leave) => {
+    if (leave) action()
+  })
+}
+
 function startNew(): void {
-  show(undefined)
-  creating.value = true
+  guarded(() => {
+    move(undefined)
+    creating.value = true
+  })
 }
 
 function publish(): void {
@@ -176,12 +272,62 @@ function publish(): void {
       branch: branch.value,
       versionId: versionId.value,
       instanceId: instanceId.value,
+      section: section.value,
     }),
   )
 }
 
+function mapLink(processKey: string): ProcessMapLink | null {
+  const found = list.value.find((candidate) => candidate.definitionKey === processKey)
+
+  if (!found) return null
+
+  const path = encodeProcessAddress({
+    definitionId: found.id,
+    branch: undefined,
+    versionId: undefined,
+    instanceId: undefined,
+  })
+
+  return {
+    href: router.resolve({ path: route.path, query: { ...route.query, path } }).href,
+    open: () => show(found.id),
+  }
+}
+
+const instancesLink = computed<ProcessMapLink>(() => ({
+  href: router.resolve({ path: route.path, query: { ...route.query, path: 'section:search' } })
+    .href,
+  open: () => chooseSection('search'),
+}))
+
+function chooseSection(which: ProcessSection): void {
+  guarded(() => {
+    creating.value = false
+    definitionId.value = undefined
+    branch.value = undefined
+    versionId.value = undefined
+    instanceId.value = undefined
+    section.value = which
+    publish()
+  })
+}
+
 function show(id: number | undefined, which?: ProcessBranch, leaf?: number): void {
+  const same =
+    !creating.value &&
+    definitionId.value === id &&
+    branch.value === (which === 'versions' && leaf === undefined ? undefined : which) &&
+    versionId.value === (which === 'versions' ? leaf : undefined) &&
+    instanceId.value === (which === 'instances' ? leaf : undefined)
+
+  if (same) move(id, which, leaf)
+  else guarded(() => move(id, which, leaf))
+}
+
+function move(id: number | undefined, which?: ProcessBranch, leaf?: number): void {
   creating.value = false
+  section.value = 'definitions'
   definitionId.value = id
   branch.value = which === 'versions' && leaf === undefined ? undefined : which
   versionId.value = which === 'versions' ? leaf : undefined
@@ -192,7 +338,17 @@ function show(id: number | undefined, which?: ProcessBranch, leaf?: number): voi
 function reopen(index: number): void {
   const id = beats.value[index]?.id
 
-  if (id === 'definitions') show(undefined)
+  if (id === 'entry') {
+    guarded(() => {
+      creating.value = false
+      definitionId.value = undefined
+      branch.value = undefined
+      versionId.value = undefined
+      instanceId.value = undefined
+      section.value = undefined
+      publish()
+    })
+  } else if (id === 'definitions') show(undefined)
   else if (id === 'definition') show(definitionId.value)
   else if (id === 'instances') show(definitionId.value, 'instances')
 }
@@ -201,8 +357,37 @@ function reopen(index: number): void {
 <template>
   <StorySpine :beats="beats" @reopen="reopen">
     <template #default="{ beat }">
+      <HubDeck v-if="beat.id === 'entry'" key="entry">
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+          data-testid="process-sections"
+        >
+          <HubTile
+            v-for="tile in sectionTiles"
+            :id="tile.id"
+            :key="tile.id"
+            :label="tile.label"
+            :icon="tile.icon"
+            :meta="tile.meta"
+            @open="chooseSection(tile.id)"
+          />
+        </div>
+      </HubDeck>
+
+      <ProcessInstancesPage v-else-if="beat.id === 'section:search'" key="search" />
+
+      <WorkingHoursPage v-else-if="beat.id === 'section:hours'" key="hours" />
+
+      <ProcessStatusPage
+        v-else-if="beat.id === 'section:status'"
+        key="status"
+        :instances="instancesLink"
+      />
+
+      <ProcessMapPage v-else-if="beat.id === 'section:map'" key="map" :link="mapLink" />
+
       <ProcessDefinitionsTable
-        v-if="beat.id === 'definitions'"
+        v-else-if="beat.id === 'definitions'"
         key="definitions"
         @open="(id) => show(id)"
         @create="startNew"

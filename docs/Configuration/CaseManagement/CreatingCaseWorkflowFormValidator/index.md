@@ -23,27 +23,26 @@ The terms used in this page are as follows:
 
 ## Where it lives
 
-Navigate through the menu to Models, open the model, then the Cases Workflows hub card, open the Case Workflow, then the Form validators hub card. The validators of every form of the Case Workflow are listed together, with the columns Name, Field, Kind and Active, and the form to which a validator belongs is chosen in the validator itself.
+Navigate through the menu to Models, open the model, then the Cases Workflows hub card, open the Case Workflow, open a Form, then its Validators hub card. The validators of that form are listed, with the columns Name, Field, Kind and Active, and a validator created there belongs to that form.
 
 Creating, changing and deleting a Form validator follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that the children of a Case Workflow are not subject to approval, and a change takes effect upon being saved, for the very next submission of the form. As a validator is paired with a field of a form by name, the form must exist, with the field in its template, before the validator can be saved.
 
 {% comment %}SHOT id=case-workflow-form-validator-record
      route=/models
-     steps=open-default-model, open-hub:Cases Workflows, open-first-row, open-hub:Form validators, open-first-row
+     steps=open-default-model, open-hub:Cases Workflows, open-first-row, open-hub:Form, open-first-row, open-hub:Validators, open-first-row
      frame=record
-     state=a Form validator of the kind Compare with another field opened from the Form validators list of a Case Workflow, showing the Identity group with Form, Name, Active and Field name, and the Rule group with Kind, Argument1, Argument2 and Message
+     state=a Form validator of the kind Compare with another field opened from the Validators list of a Form, showing the Identity group with Name, Active and Field name, and the Rule group with Kind, Argument1, Argument2 and Message
      conveys=a Form validator is one rule for one named field of one form, and the arguments shown depend on the kind of rule
-     alt=A Form validator record showing the form it belongs to, its name, the field name it checks, the kind of rule, two arguments and the message shown on failure{% endcomment %}
+     alt=A Form validator record showing its name, the field name it checks, the kind of rule, two arguments and the message shown on failure{% endcomment %}
 
-![A Form validator record showing the form it belongs to, its name, the field name it checks, the kind of rule, two arguments and the message shown on failure](case-workflow-form-validator-record.png)
+![A Form validator record showing its name, the field name it checks, the kind of rule, two arguments and the message shown on failure](case-workflow-form-validator-record.png)
 
 ## Fields
 
-The form is arranged in the groups Identity, Rule and Audit, the latter being collapsed and read only. For a new validator Active is off and the Kind is Required, and it follows that a validator has no effect upon submissions until Active has been switched on and saved. The arguments presented follow the Kind as it is chosen, as tabulated under The kinds of rule.
+The form is arranged in the groups Identity, Rule and Audit, the latter being read only. For a new validator Active is off and the Kind is Required, and it follows that a validator has no effect upon submissions until Active has been switched on and saved. The arguments presented follow the Kind as it is chosen, as tabulated under The kinds of rule.
 
 | Value      | Description                                                                                                                                                                                                                                              | Example                                   |
 |------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| Form       | The Case Workflow Form whose submissions the validator checks, chosen from the forms of the Case Workflow. Required. The form cannot be changed once the validator has been created.                                                                     | SAR                                       |
 | Name       | The name of the validator, as shown in the list. Required and limited to 100 characters.                                                                                                                                                                 | Last is not before first                  |
 | Description | Optional free text on what the validator is for, limited to 500 characters. | Keeps the dates of the form in order |
 | Active     | Whether the validator is run upon the form being submitted. A validator that is not active is ignored.                                                                                                                                                   | True                                      |
@@ -94,6 +93,8 @@ The List or Dictionary is found by name within the model to which the Case Workf
 ### SQL
 
 The SQL kind is for anything the other kinds cannot express, typically a check against data already held, such as whether an account number entered is one that has been seen. The statement is a single SELECT, and it is good practice to cast the result to boolean, as anything other than the boolean true (including no row, more than one row, more than one column, or a null) is a failure.
+
+The statement is written in an SQL editor card that lists the bound parameters and states that the SQL reads the rows of the organisation whatever the table permissions of the person on the case, only true or false coming back.
 
 The statement may refer to the following bound parameters:
 
@@ -186,7 +187,7 @@ SELECT EXISTS (
 
 ## Testing a validator
 
-A saved validator can be tried against values without submitting a form, and without anything being stored. The facility is presented on the record of a saved validator, in the Try this validator panel beneath its properties, where the name of the field the validator checks is already entered: give its value, add the other values the rule reads, give a Case Id where a SQL validator reads the case (0 for none), and press Run the test. The verdict, the code, the message and the milliseconds taken are shown. It is also available through the API as `POST /api/CaseWorkflowFormValidator/Test`, and to Ask Jooby as the operation CaseWorkflowFormValidatorTest.
+A saved validator can be tried against values without submitting a form, and without anything being stored. The facility is presented on the record of a saved validator, in the Try this validator panel beneath its properties, where the field the validator checks is already chosen from the fields of the form template: give its value, add the other values the rule reads, and press Run the test. Where a SQL validator reads the case, choose the Case key and give the Case key value: the value is passed as `@CaseKeyValue`, and the latest case of the workflow with that key and value supplies `@CaseId`, which is 0 when there is none. The verdict, the code, the message, the case used and the milliseconds taken are shown. It is also available through the API as `POST /api/CaseWorkflowFormValidator/Test`, and to Ask Jooby as the operation CaseWorkflowFormValidatorTest.
 
 ```http
 POST /api/CaseWorkflowFormValidator/Test
@@ -234,7 +235,7 @@ The panel makes the same request as the API, as above, which can also be made by
 
 ## Seeing it in the demonstration data
 
-A new installation carries two validators on ExampleForm, the one form of the example Case Workflow, both checking its single field, ExampleTextboxElement. They were created through the API of this page, as Administrator, on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)):
+The demonstration data carries two validators on ExampleForm, the one form of the example Case Workflow, both checking its single field, ExampleTextboxElement. They are:
 
 | Name                                 | Kind     | Arguments | Message                                   |
 |--------------------------------------|----------|-----------|-------------------------------------------|
@@ -243,7 +244,7 @@ A new installation carries two validators on ExampleForm, the one form of the ex
 
 The following may be tried with them:
 
-* **Read them.** Open the example Case Workflow in the Case Workflows configuration and open the Form validators hub card, upon which both are listed against ExampleForm.
+* **Read them.** Open the example Case Workflow in the Case Workflows configuration and open ExampleForm and its Validators hub card, upon which both are listed.
 * **See one refuse.** On a case of that Case Workflow open ExampleForm and submit it empty, and then with two characters, each being refused with the message above. With three characters or more it is accepted.
 * **Switch one off.** Clear Active on the Length validator and submit two characters again, upon which the form is accepted.
 

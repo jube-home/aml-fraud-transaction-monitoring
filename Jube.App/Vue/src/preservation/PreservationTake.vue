@@ -12,12 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useToasts } from '../stores/toasts'
 import { snapshotApi } from './api'
+import { defaultSnapshotRequest } from './state'
 
 const { t } = useI18n()
 const toasts = useToasts()
@@ -26,13 +28,18 @@ const queryClient = useQueryClient()
 const name = ref('')
 const busy = ref(false)
 
+useDirtyGuard(
+  computed(() => name.value.trim() !== ''),
+  () => t('crud.leave'),
+)
+
 async function take(): Promise<void> {
   busy.value = true
 
   try {
-    await snapshotApi.take({
-      name: name.value.trim() === '' ? null : name.value.trim(),
-    })
+    await snapshotApi.take(
+      defaultSnapshotRequest(name.value.trim() === '' ? null : name.value.trim()),
+    )
     name.value = ''
     await queryClient.invalidateQueries({ queryKey: queryKeys.preservationSnapshots() })
     toasts.success(t('preservation.take.done'))

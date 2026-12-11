@@ -22,7 +22,8 @@ using Jube.AskJooby.Routing.Interfaces;
 using Jube.AskJooby.Routing.Models;
 using Jube.Test.AskJooby.Golden;
 using Xunit;
-using Jube.Test.AskJooby.Golden.Models;
+using Jube.Service.Query.AskJoobyBenchmark;
+using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Test.AskJooby
 {

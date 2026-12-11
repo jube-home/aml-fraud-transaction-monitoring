@@ -13,9 +13,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Service.Exceptions;
 using Jube.Service.Query.Interfaces;
@@ -40,6 +42,15 @@ namespace Jube.App.Endpoints.VersionHistory
             var group = endpoints.MapGroup($"/api/{name}")
                 .RequireAuthorization()
                 .WithTags(name);
+
+            if (TService.RequiresLandlord)
+            {
+                group.RequireLandlord();
+            }
+            else
+            {
+                group.RequirePermission(TService.RequiredPermissions);
+            }
 
             group.MapGet("ById/{id:int}", (HttpContext httpContext, int id, ILog log,
                         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
@@ -101,31 +112,13 @@ namespace Jube.App.Endpoints.VersionHistory
                             : TypedResults.Ok(VersionHistoryProjection.Project(row, fields));
                     }, token))
                 .WithName($"{name}Latest");
-
-            group.MapGet("Compare", (HttpContext httpContext, int fromId, int toId, ILog log,
-                        DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-                        IStringLocalizerFactory localizers, CancellationToken token) =>
-                    RunAsync<TService, TVersion>(httpContext, log, dynamicEnvironment, localizers, async service =>
-                    {
-                        var changes = await service.CompareAsync(fromId, toId, token).ConfigureAwait(false);
-
-                        return TypedResults.Ok(VersionHistoryProjection.Changes(changes, fields));
-                    }, token))
-                .WithName($"{name}Compare");
         }
 
         private static List<Dictionary<string, object>> ProjectAll<TVersion>(IEnumerable<TVersion> rows,
             IReadOnlySet<string> fields)
             where TVersion : class
         {
-            var projected = new List<Dictionary<string, object>>();
-
-            foreach (var row in rows)
-            {
-                projected.Add(VersionHistoryProjection.Project(row, fields));
-            }
-
-            return projected;
+            return [..rows.Select(row => VersionHistoryProjection.Project(row, fields))];
         }
 
         private static async Task<IResult> RunAsync<TService, TVersion>(HttpContext httpContext, ILog log,

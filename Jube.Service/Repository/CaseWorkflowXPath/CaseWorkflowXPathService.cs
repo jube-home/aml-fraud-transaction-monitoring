@@ -12,14 +12,21 @@
  */
 
 using Jube.Dto.Options;
+using Jube.Data.Extraction;
 
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
+using Jube.Data.Query.GetArchiveBacktestSampleQuery;
+using Jube.Data.Query.GetCaseWorkflowPreviewModelByCaseWorkflowIdQuery;
+using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery;
+using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Models;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.Filter;
 using Jube.Dto.Repository.CaseWorkflowXPath;
 using Jube.Dto.Validation;
+using FluentValidation.Results;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
@@ -39,6 +46,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
         private static readonly int[] permissions = [20];
         private static readonly int[] activeOnlyPermissions = [20, 1];
         private readonly ILog auditLog;
+        private readonly DbContext dbContext;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly RuleRepository repository;
@@ -52,6 +60,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             IStringLocalizer strings)
         {
+            this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
@@ -613,7 +622,9 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
 
         [Description("Lists the fields of the workflow's model a Case Workflow XPath extraction may read: request " +
                      "XPaths, the entry key, inline functions, abstraction rules, abstraction calculations, TTL " +
-                     "counters, HTTP adaptations and activation rules, each with whether it is flagged Archive " +
+                     "counters, HTTP adaptations, activation rules, dictionaries, sanctions, exhaustive adaptations, " +
+                     "tags, threshold breaches, graph and IP intelligence members and model facts, each with " +
+                     "its member id and whether it is flagged Archive " +
                      "Key, which an extraction needs to be drilled.")]
         [ServiceOperation("CaseWorkflowXPathFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseWorkflowXPathFieldDto>> FieldsAsync(
@@ -631,11 +642,17 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
                     .Select(f => new CaseWorkflowXPathFieldDto
                     {
                         Guid = f.Guid,
-                        Name = f.Name,
+                        Name = f.Key,
                         KindId = (int)f.Kind,
                         DataTypeId = f.DataTypeId,
                         ArchiveKey = f.IsArchiveKey,
-                        Label = $"{f.Name} ({KindLabel(f.Kind)})" + (f.IsArchiveKey ? string.Empty : " (not an Archive Key)")
+                        MemberId = (int)f.Member,
+                        Id = f.Id,
+                        Group = f.Group,
+                        Path = f.SelectTokenPath,
+                        Entity = EntityOf(f),
+                        MemberName = MemberNameOf(f),
+                        Label = $"{f.Id} ({KindLabel(f.Kind)})" + (f.IsArchiveKey ? string.Empty : " (not an Archive Key)")
                     })
                     .OrderBy(f => f.Label, StringComparer.OrdinalIgnoreCase).ToList();
 
@@ -661,9 +678,167 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             }
         }
 
-        private static string KindLabel(ArchiveKeySourceKind kind)
+        [Description("Previews what a Case Workflow XPath source would extract: reads the newest archived " +
+                     "transactions of the workflow's model (at most 50) and returns, for each member of the chosen " +
+                     "source, its path, data type, how many of the rows carry a value and up to five distinct sample " +
+                     "values. With CompositionKindId and Composition it returns the parts as members and the derived " +
+                     "value as Result. Encrypted fields return no values. Nothing is stored or changed.")]
+        [ServiceOperation("CaseWorkflowXPathPreview", OperationKind.Read, Idempotent = true)]
+        public async Task<CaseWorkflowXPathPreviewDto> PreviewAsync(
+            [Description("The workflow, the source field returned by CaseWorkflowXPathFields and the row limit.")]
+            CaseWorkflowXPathPreviewRequestDto? request,
+            CancellationToken token = default)
         {
-            return typeof(ArchiveKeySourceKind).GetField(kind.ToString())
+            using var op = OperationScope.Start("CaseWorkflowXPath", "Preview", userName, tenantRegistryId, auditLog,
+                log, serviceChangeBus);
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"CaseWorkflowXPath.Preview: entry caseWorkflowId={request?.CaseWorkflowId} " +
+                          $"user={userName}");
+            }
+
+            try
+            {
+                ArgumentNullException.ThrowIfNull(request);
+                EnsurePermitted("CaseWorkflowXPath.Preview", permissions);
+
+                var results = await new CaseWorkflowXPathPreviewRequestDtoValidator(strings)
+                    .ValidateAsync(request, token).ConfigureAwait(false);
+
+                if (!results.IsValid)
+                {
+                    throw new DtoValidationException(results);
+                }
+
+                var model = await new GetCaseWorkflowPreviewModelByCaseWorkflowIdQuery(dbContext, tenantRegistryId,
+                    userName).ExecuteAsync(request.CaseWorkflowId, token).ConfigureAwait(false);
+
+                if (model == null)
+                {
+                    throw new NotFoundException(strings[CaseWorkflowXPathResources.CaseWorkflowNotFound]);
+                }
+
+                var fields = await new GetCaseFieldCatalogueByEntityAnalysisModelIdQuery(dbContext)
+                    .ExecuteAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false);
+
+                List<CaseField> members;
+                ExtractionExpression? expression = null;
+
+                if (request.CompositionKindId == 0)
+                {
+                    var chosen = fields.FirstOrDefault(f =>
+                        f.Guid == request.SourceGuid && (int)f.Member == request.SourceMemberId);
+
+                    if (chosen == null)
+                    {
+                        throw new DtoValidationException(new ValidationResult(
+                        [
+                            new ValidationFailure(nameof(request.SourceGuid),
+                                strings[CaseWorkflowXPathResources.SourceNotFound]) { ErrorCode = "SourceNotFound" }
+                        ]));
+                    }
+
+                    members =
+                    [
+                        .. fields.Where(f => f.Kind == chosen.Kind && f.Group == chosen.Group
+                                                                   && EntityOf(f) == EntityOf(chosen))
+                    ];
+                }
+                else
+                {
+                    var byId = ExtractionExpression.ById(fields);
+                    var kind = (CompositionKind)request.CompositionKindId;
+                    var error = ExtractionCompositionParser.Parse(kind, request.Composition, byId).Error;
+
+                    if (error != null)
+                    {
+                        throw new DtoValidationException(new ValidationResult(
+                            [CompositionFailure.Of(nameof(request.Composition), error, strings)]));
+                    }
+
+                    expression = ExtractionExpression.Compose(kind, request.Composition, byId);
+                    members = [.. expression.Parts];
+                }
+
+                var rows = await new GetArchiveBacktestSampleQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(model.EntityAnalysisModelId, null, null, request.Limit, token)
+                    .ConfigureAwait(false);
+
+                var documents = rows.Select(r => CaseWorkflowXPathPreviewSampler.Parse(r.Json)).ToList();
+
+                op.Rows(rows.Count);
+
+                return new CaseWorkflowXPathPreviewDto
+                {
+                    RowCount = rows.Count,
+                    Members =
+                    [
+                        .. members.Select(f => CaseWorkflowXPathPreviewSampler.Sample(f,
+                            expression == null ? MemberNameOf(f) : f.Id, Masked(f), documents))
+                    ],
+                    Result = expression == null
+                        ? null
+                        : CaseWorkflowXPathPreviewSampler.Sample(expression, members.Any(Masked), documents)
+                };
+
+                bool Masked(CaseField f) =>
+                    f.EncryptionId > 0 || model.EncryptedInlineFunctionGuids.Contains(f.Guid);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("not_found");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"CaseWorkflowXPath.Preview: unexpected failure " +
+                          $"caseWorkflowId={request?.CaseWorkflowId} user={userName}", ex);
+                throw;
+            }
+        }
+
+        private static string EntityOf(CaseField field)
+        {
+            return field.Kind switch
+            {
+                CaseFieldSourceKind.EntityAnalysisModelGraphRecall or CaseFieldSourceKind.EntityAnalysisModelSvirfd =>
+                    field.PathSegments[1],
+                CaseFieldSourceKind.EntityAnalysisModel when field.Group == "Model" => field.Group,
+                _ => field.Key
+            };
+        }
+
+        private static string MemberNameOf(CaseField field)
+        {
+            return field.Kind switch
+            {
+                CaseFieldSourceKind.EntityAnalysisModelGraphRecall or CaseFieldSourceKind.EntityAnalysisModelSvirfd =>
+                    field.Key,
+                CaseFieldSourceKind.EntityAnalysisModel when field.Group == "Model" => field.Key,
+                _ => field.Member.ToString()
+            };
+        }
+
+        private static string KindLabel(CaseFieldSourceKind kind)
+        {
+            return typeof(CaseFieldSourceKind).GetField(kind.ToString())
                 ?.GetCustomAttributes(typeof(DescriptionAttribute), false)
                 .OfType<DescriptionAttribute>().FirstOrDefault()?.Description ?? kind.ToString();
         }
@@ -672,23 +847,32 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             IEnumerable<Jube.Data.Poco.CaseWorkflowXPath> rows, CancellationToken token)
         {
             var sources = (await repository.GetSourcesByCaseWorkflowIdAsync(caseWorkflowId, token).ConfigureAwait(false))
-                .Where(f => f.IsArchiveKey).Select(f => f.Guid).ToHashSet();
+                .Where(f => f.IsArchiveKey).Select(f => (f.Guid, (int)f.Member)).ToHashSet();
 
-            return rows.Where(r => r.SourceGuid.HasValue && sources.Contains(r.SourceGuid.Value)).ToList();
+            return
+            [
+                .. rows.Where(r => r.SourceGuid.HasValue
+                    ? sources.Contains((r.SourceGuid.Value, r.SourceMemberId))
+                    : r.CompositionKindId == 0 && !string.IsNullOrWhiteSpace(r.XPath))
+            ];
         }
 
         private async Task<Jube.Data.Poco.CaseWorkflowXPath> WithSourceKindAsync(CaseWorkflowXPathDto model,
             CancellationToken token)
         {
             var poco = CaseWorkflowXPathMapper.ToPoco(model);
-            var source = await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(model.CaseWorkflowId, model.SourceGuid, token)
-                .ConfigureAwait(false);
+            var source = model.CompositionKindId != 0
+                ? null
+                : await repository.GetSourceByCaseWorkflowIdSourceGuidAsync(model.CaseWorkflowId, model.SourceGuid,
+                        model.SourceMemberId, token)
+                    .ConfigureAwait(false);
             poco.SourceKindId = source is null ? null : (byte)(int)source.Kind;
 
             return poco;
         }
 
-        [Description("Creates a new Case Workflow XPath extraction under a parent Case Workflow.")]
+        [Description("Creates a new Case Workflow XPath extraction under a parent Case Workflow, reading either one " +
+                     "source field or, with CompositionKindId and Composition, a value derived from several.")]
         [ServiceOperation("CaseWorkflowXPathCreate", OperationKind.Write, Idempotent = false)]
         public async Task<CaseWorkflowXPathDto> InsertAsync(CaseWorkflowXPathDto? model,
             CancellationToken token = default)
@@ -705,6 +889,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowXPath.Insert", permissions);
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -777,6 +962,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowXPath.Validate", permissions);
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -819,6 +1005,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowXPath.Update", permissions);
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -943,6 +1130,11 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
                 log.Error($"CaseWorkflowXPath.Delete: unexpected failure id={id} user={userName}", ex);
                 throw;
             }
+        }
+
+        private static void EscapeTokens(CaseWorkflowXPathDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(string op, int[] specs)

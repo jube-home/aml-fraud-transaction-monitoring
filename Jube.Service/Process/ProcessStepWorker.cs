@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System.Collections.Concurrent;
-using System.Text.RegularExpressions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -36,25 +36,18 @@ namespace Jube.Service.Process
         ProcessWorkerOptions options,
         ILog log,
         ProcessChangeAnnouncer? announcer = null,
-        Jube.BackgroundJobs.Interfaces.IBackgroundJobRegistry? backgroundJobs = null)
+        BackgroundJobs.Interfaces.IBackgroundJobRegistry? backgroundJobs = null)
     {
         public const string InitiatorVariable = "jubeInitiator";
         public const string RunAsVariable = "jubeRunAs";
         public const int MaximumMessageCharacters = 500;
 
-        private static readonly Regex unsafeCharacters = new("[^A-Za-z0-9_]", RegexOptions.Compiled);
-
-        private readonly Jube.BackgroundJobs.BackgroundJob lockExtenderJob =
-            (backgroundJobs ?? new Jube.BackgroundJobs.BackgroundJobRegistry())
+        private readonly BackgroundJobs.BackgroundJob lockExtenderJob =
+            (backgroundJobs ?? new BackgroundJobs.BackgroundJobRegistry())
             .Register("ProcessWorker:LockExtender", oneShot: true);
 
         private readonly SemaphoreSlim global = new(Math.Max(options.MaxConcurrency, 1));
         private readonly ConcurrentDictionary<int, SemaphoreSlim> perTenant = new();
-
-        public static string Prefix(string activityId, string name)
-        {
-            return $"{unsafeCharacters.Replace(activityId, "_")}_{name}";
-        }
 
         public async Task<int> RunOnceAsync(CancellationToken token = default)
         {
@@ -199,6 +192,7 @@ namespace Jube.Service.Process
                         row = existing;
 
                         break;
+                    case ProcessStepStatus.Running:
                     default:
                         await ledger.UpdateOutcomeAsync(existing.Id, ProcessStepStatus.Failed, null,
                             ProcessErrorCodes.OutcomeUnknown,
@@ -271,6 +265,7 @@ namespace Jube.Service.Process
                     while (!linked.IsCancellationRequested)
                     {
                         await Task.Delay(wait, linked.Token).ConfigureAwait(false);
+                        await PlatformHoldGate.WaitAsync("ProcessWorker:LockExtender", linked.Token).ConfigureAwait(false);
 
                         using var run = lockExtenderJob.Start();
 
@@ -337,7 +332,7 @@ namespace Jube.Service.Process
         {
             var variables = ProcessEventVariables.ToProcessVariables(ProcessEventVariables
                 .Deserialise(row.ResultJson)
-                .ToDictionary(pair => Prefix(task.ActivityId, pair.Key), pair => pair.Value,
+                .ToDictionary(pair => ProcessVariableNames.Prefix(task.ActivityId, pair.Key), pair => pair.Value,
                     StringComparer.Ordinal));
 
             var completion = (ProcessStepStatus)row.StatusId switch

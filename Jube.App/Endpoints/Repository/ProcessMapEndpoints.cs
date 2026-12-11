@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,8 @@ using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessMap;
 using Jube.Process.Abstractions.Interfaces;
+using Jube.Resources;
+using Jube.Service.Charts;
 using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessMap;
@@ -43,6 +46,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessMapService.RequiredPermissions)
                 .WithTags("ProcessMap");
 
             group.MapGet("", MapAsync)
@@ -55,6 +59,26 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessMapByModelGuid");
 
+            group.MapGet("ByCaseWorkflowGuid/{caseWorkflowGuid:guid}", MapByCaseWorkflowGuidAsync)
+                .Produces<ProcessMapDto>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ProcessMapByCaseWorkflowGuid");
+
+            group.MapGet("Svg", SvgAsync)
+                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ProcessMapSvg");
+
+            group.MapGet("ByModelGuid/{modelGuid:guid}/Svg", SvgByModelGuidAsync)
+                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ProcessMapByModelGuidSvg");
+
+            group.MapGet("ByCaseWorkflowGuid/{caseWorkflowGuid:guid}/Svg", SvgByCaseWorkflowGuidAsync)
+                .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ProcessMapByCaseWorkflowGuidSvg");
+
             group.MapPost("CaseStates", CaseStatesAsync)
                 .Produces<List<ProcessCaseStateDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -66,21 +90,67 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return GetMapAsync(null, Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, token);
+            return GetMapAsync(service => service.GetAsync(null, token), Base, httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus, token);
         }
 
         private static Task<IResult> MapByModelGuidAsync(Guid modelGuid, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return GetMapAsync(modelGuid, $"{Base}/ByModelGuid/{modelGuid}", httpContext, log, dynamicEnvironment,
+            return GetMapAsync(service => service.GetAsync(modelGuid, token), $"{Base}/ByModelGuid/{modelGuid}",
+                httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token);
+        }
+
+        private static Task<IResult> MapByCaseWorkflowGuidAsync(Guid caseWorkflowGuid, HttpContext httpContext,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(service => service.GetByCaseWorkflowGuidAsync(caseWorkflowGuid, token),
+                $"{Base}/ByCaseWorkflowGuid/{caseWorkflowGuid}", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus, token);
         }
 
-        private static async Task<IResult> GetMapAsync(Guid? modelGuid, string route, HttpContext httpContext,
+        private static Task<IResult> SvgAsync(bool? dark, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(service => service.GetAsync(null, token), $"{Base}/Svg", httpContext, log,
+                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token,
+                map => Svg(map, dark, httpContext, stringLocalizerFactory));
+        }
+
+        private static Task<IResult> SvgByModelGuidAsync(Guid modelGuid, bool? dark, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(service => service.GetAsync(modelGuid, token), $"{Base}/ByModelGuid/{modelGuid}/Svg",
+                httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token,
+                map => Svg(map, dark, httpContext, stringLocalizerFactory));
+        }
+
+        private static Task<IResult> SvgByCaseWorkflowGuidAsync(Guid caseWorkflowGuid, bool? dark,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return GetMapAsync(service => service.GetByCaseWorkflowGuidAsync(caseWorkflowGuid, token),
+                $"{Base}/ByCaseWorkflowGuid/{caseWorkflowGuid}/Svg", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus, token,
+                map => Svg(map, dark, httpContext, stringLocalizerFactory));
+        }
+
+        private static IResult Svg(ProcessMapDto map, bool? dark, HttpContext httpContext,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            return ChartResponse.Svg(httpContext, ProcessMapChartRenderer.Render(map, dark ?? false,
+                stringLocalizerFactory.Create(typeof(ProcessMapChartResources)),
+                stringLocalizerFactory.Create(typeof(ProcessMapResources))[ProcessMapResources.EdgeOff].Value));
+        }
+
+        private static async Task<IResult> GetMapAsync(Func<ProcessMapService, Task<ProcessMapDto>> map, string route,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token,
+            Func<ProcessMapDto, IResult> answer = null)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -92,7 +162,9 @@ namespace Jube.App.Endpoints.Repository
                 var service = await ProcessMapService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.GetAsync(modelGuid, token));
+                var found = await map(service);
+
+                return answer is null ? TypedResults.Ok(found) : answer(found);
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -122,22 +194,24 @@ namespace Jube.App.Endpoints.Repository
                 var engine = httpContext.RequestServices.GetService<IProcessEngine>();
                 var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();
 
-                if (engine is not null && tenants is not null)
+                if (engine is null || tenants is null)
                 {
-                    try
-                    {
-                        var tasks = await (await ProcessTaskService.CreateAsync(dbContext, user, log,
-                            stringLocalizerFactory, serviceChangeBus, engine, tenants, token)).ListAsync(token);
-
-                        mine = tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value).ToHashSet();
-                    }
-                    catch (Exception e) when (IsTaskListUnavailable(e))
-                    {
-                        log.Warn($"POST {Base}/CaseStates: tasks not available ({e.GetType().Name}).");
-                    }
+                    return TypedResults.Ok(await service.CaseStatesAsync([..caseIds.Distinct()], mine, token));
                 }
 
-                return TypedResults.Ok(await service.CaseStatesAsync(caseIds.Distinct().ToList(), mine, token));
+                try
+                {
+                    var tasks = await (await ProcessTaskService.CreateAsync(dbContext, user, log,
+                        stringLocalizerFactory, serviceChangeBus, engine, tenants, token)).ListAsync(token);
+
+                    mine = [..tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value)];
+                }
+                catch (Exception e) when (IsTaskListUnavailable(e))
+                {
+                    log.Warn($"POST {Base}/CaseStates: tasks not available ({e.GetType().Name}).");
+                }
+
+                return TypedResults.Ok(await service.CaseStatesAsync([..caseIds.Distinct()], mine, token));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -148,7 +222,7 @@ namespace Jube.App.Endpoints.Repository
         public static bool IsTaskListUnavailable(Exception e)
         {
             return e is ForbiddenException or InvalidOperationException
-                or Jube.Process.Abstractions.Exceptions.ProcessEngineException;
+                or Process.Abstractions.Exceptions.ProcessEngineException;
         }
 
         private static IResult Map(Exception e, string verb, string path, string user, ILog log)

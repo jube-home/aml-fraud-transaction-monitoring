@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB;
 using LinqToDB.Mapping;
 using MessagePack;
@@ -20,43 +21,148 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("A rule selecting archived transactions to be put back through the model, with the sample and the interval it reaches over.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelReprocessingRule")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_En", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelReprocessingRule_EntityAnalysisModelId_De", ["EntityAnalysisModelId", "Deleted"])]
     public class EntityAnalysisModelReprocessingRule
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelId { get; set; }
-        [Column] [Nullable] [Key(2)] public double? Priority { get; set; }
-        [Column] [Nullable] [Key(3)] public string BuilderRuleScript { get; set; }
-
-        [Column]
-        [DataType(DataType.BinaryJson)]
+        [Column(Order = 2)]
+        [ColumnType("integer")]
         [Nullable]
+        [Key(1)]
+        public int? EntityAnalysisModelId { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(2)]
+        public double? Priority { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string BuilderRuleScript { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("jsonb")]
+        [Nullable]
+        [DataType(DataType.BinaryJson)]
         [Key(4)]
         public string Json { get; set; }
 
-        [Column] [Nullable] [Key(5)] public string Name { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(8)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(9)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(10)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(11)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(12)] public int? InheritedId { get; set; }
-        [Column] [Nullable] [Key(13)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(14)] public byte? Locked { get; set; }
-        [Column] [Nullable] [Key(15)] public double? ReprocessingSample { get; set; }
-        [Column] [Nullable] [Key(16)] public string CoderRuleScript { get; set; }
-        [Column] [Nullable] [Key(17)] public byte? RuleScriptTypeId { get; set; }
-        [Column] [Nullable] [Key(18)] public int? ReprocessingValue { get; set; }
-        [Column] [Nullable] [Key(19)] public string ReprocessingInterval { get; set; }
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public string Name { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [Key(7)]
+        public byte? Active { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(8)]
+        public int? Version { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(9)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(10)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(11)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(12)]
+        public int? InheritedId { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(13)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [Key(14)]
+        public byte? Locked { get; set; }
+
+        [Column(Order = 16)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(15)]
+        public double? ReprocessingSample { get; set; }
+
+        [Column(Order = 17)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(16)]
+        public string CoderRuleScript { get; set; }
+
+        [Column(Order = 18)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(17)]
+        public byte? RuleScriptTypeId { get; set; }
+
+        [Column(Order = 19)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(18)]
+        public int? ReprocessingValue { get; set; }
+
+        [Column(Order = 20)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(19)]
+        public string ReprocessingInterval { get; set; }
 
         [Association(ThisKey = "EntityAnalysisModelId", OtherKey = "Id", CanBeNull = true)]
         [Key(20)]
         public EntityAnalysisModel EntityAnalysisModel { get; set; }
-        [Column] [Nullable] [Key(21)] public string Description { get; set; }
+
+        [Column(Order = 21)]
+        [ColumnType("character varying(500)")]
+        [Nullable]
+        [ColumnComment("Optional free text the user enters to describe what this Reprocessing Rule is for, up to 500 characters. Shown to investigators in the form and returned to Ask Jooby tools. NULL when the user has not entered one.")]
+        [Key(21)]
+        public string Description { get; set; }
     }
 }

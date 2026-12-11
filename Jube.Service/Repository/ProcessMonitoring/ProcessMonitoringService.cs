@@ -75,6 +75,8 @@ namespace Jube.Service.Repository.ProcessMonitoring
 
         public static IReadOnlyList<int> RequiredPermissions => viewPermissions;
 
+        public static IReadOnlyList<int> RequeuePermissions => requeuePermissions;
+
         public static Task<ProcessMonitoringService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper,
             CancellationToken token = default)

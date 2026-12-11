@@ -31,9 +31,9 @@ namespace Jube.Dto.EntityAnalysisModelSanction
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Matching", Order = 20)]
-    [FormGroup("Caching", Order = 30, Collapsed = true)]
-    [FormGroup("Output", Order = 40, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Caching", Order = 30)]
+    [FormGroup("Output", Order = 40)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelSanctionDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -42,9 +42,10 @@ namespace Jube.Dto.EntityAnalysisModelSanction
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Sanction check registration. Unique within the Model " +
-                     "(case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. OFAC SDN screening")]
+        [Description("Name of this Sanction check registration. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so OFAC SDN screening is stored as OFAC_SDN_screening. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. OFAC_SDN_screening", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -56,7 +57,7 @@ namespace Jube.Dto.EntityAnalysisModelSanction
 
         [Description("Name of the data element on the parent Model supplying the multi-part string (a full name " +
                      "separated by spaces only) to check against the sanctions lists.")]
-        [FormField(Group = "Matching", Order = 10, Widget = "select")]
+        [FormField(Group = "Matching", Order = 10, Widget = "select", Token = true)]
         [Lookup("/api/GetEntityAnalysisPotentialMultiPartStringNames", TextField = "value", ValueField = "value",
             ParentField = nameof(EntityAnalysisModelId))]
         [ListColumn(Order = 20, Title = "Multipart String")]

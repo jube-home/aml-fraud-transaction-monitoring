@@ -83,6 +83,8 @@ namespace Jube.Service.Repository.SanctionExemption
         }
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
+        public static IReadOnlyList<int> RequestPermissions => requestPermissions;
+        public static IReadOnlyList<int> DecisionPermissions => decisionPermissions;
 
         public static Task<SanctionExemptionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,

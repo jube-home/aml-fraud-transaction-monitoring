@@ -29,11 +29,9 @@ namespace Jube.Resources
         public const string ValueBelowMinimum = nameof(ValueBelowMinimum);
         public const string ValueAboveMaximum = nameof(ValueAboveMaximum);
         public const string ValueInvalid = nameof(ValueInvalid);
-        public const string TenantNotFound = nameof(TenantNotFound);
         public const string EnvironmentOnly = nameof(EnvironmentOnly);
         public const string LandlordOnly = nameof(LandlordOnly);
         public const string TenantMayOnlyTighten = nameof(TenantMayOnlyTighten);
-        public const string SourceGlobal = nameof(SourceGlobal);
         public const string SourceEnvironment = nameof(SourceEnvironment);
         public const string SourceDefault = nameof(SourceDefault);
         public const string ChangedBySomeoneElse = nameof(ChangedBySomeoneElse);

@@ -107,7 +107,6 @@ describe('the signed-in shell', () => {
       'Models',
       'Sanctions',
       'Data and integration',
-      'Governance',
     ])
     expect(root.querySelector('[data-testid="account-button"]')?.textContent).toContain('alex')
   })

@@ -188,7 +188,7 @@ namespace Jube.Data.Repository
         public async Task<bool> NameExistsAsync(string name, DatasetKind? exceptKind = null, int? exceptId = null,
             CancellationToken token = default)
         {
-            var lower = name.ToLower();
+            var lower = name.ToLowerInvariant();
             var csvExcept = exceptKind == DatasetKind.Csv ? exceptId : null;
             var jsonExcept = exceptKind == DatasetKind.Json ? exceptId : null;
 
@@ -229,7 +229,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<List<(IDatasetStore Dataset, List<IDatasetRow> Rows)>> GetForExportAsync(DatasetKind kind,
-            int maxRowsPerClass = ExportMaxRowsPerClass, CancellationToken token = default)
+            int maxRowsPerClass = ExportMaxRowsPerClass, bool includeRows = true, CancellationToken token = default)
         {
             var result = new List<(IDatasetStore, List<IDatasetRow>)>();
 
@@ -238,6 +238,13 @@ namespace Jube.Data.Repository
 
             foreach (var dataset in datasets)
             {
+                if (!includeRows)
+                {
+                    result.Add((dataset, []));
+
+                    continue;
+                }
+
                 var reference = DatasetStores.ReferenceOf(dataset);
 
                 var sql =

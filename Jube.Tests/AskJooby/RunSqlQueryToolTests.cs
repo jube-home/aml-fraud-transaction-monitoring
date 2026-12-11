@@ -210,6 +210,21 @@ namespace Jube.Test.AskJooby
                 return ["EntityAnalysisModel", "Archive"];
             }
 
+            public string DescribeSchemaTable(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaRelations(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaJoinPath(string from, string to)
+            {
+                return string.Empty;
+            }
+
             public Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,
                 CancellationToken token = default)
             {
@@ -238,6 +253,21 @@ namespace Jube.Test.AskJooby
             public IReadOnlyList<string> ListQueryableTables()
             {
                 return [];
+            }
+
+            public string DescribeSchemaTable(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaRelations(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaJoinPath(string from, string to)
+            {
+                return string.Empty;
             }
 
             public Task<SqlValidation> ValidateAsync(string sql, CancellationToken token = default)

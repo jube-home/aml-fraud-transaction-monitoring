@@ -11,7 +11,7 @@ grand_parent: Concepts
 In the event of total password lock and unavailability of the application for all administrative users, the password can be reset via the CLI:
 
 ```shell
-.Jube.CLI -cs "<Insert Database Connection String>" -urpr <Insert Password Salt> <Insert User Name> <Insert New Password>
+dotnet Jube.CLI.dll -cs "<Insert Database Connection String>" -urpr <Insert Password Salt> <Insert User Name> <Insert New Password>
 ```
 
 The parameters for the function -urpr, which are passed in the following order, are:
@@ -25,7 +25,7 @@ The parameters for the function -urpr, which are passed in the following order, 
 As in the following example (noting that the -cs function requires the database connection string as its parameter, which has been wrapped in double quotations given the necessary presence of the space character in the string):
 
 ```shell
-.Jube.CLI -cs "Host=127.0.0.1;Database=test;Username=postgres;Password=secret;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;" -urpr ExtraSuperSecretRandomKey Administrator StrongPassword
+dotnet Jube.CLI.dll -cs "Host=127.0.0.1;Database=test;Search Path=jube,public;Username=postgres;Password=secret;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;" -urpr ExtraSuperSecretRandomKey Administrator StrongPassword
 ```
 
 Each of the three parameters, and the connection string before them, is required, and where one is absent the CLI writes a message naming it and makes no change.

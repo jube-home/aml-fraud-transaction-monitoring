@@ -14,6 +14,8 @@
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Query;
+using Jube.Data.Query.GetEntityApprovalSubjectByEntityIdQuery;
+using Jube.Data.Query.GetModelApprovalRequirementsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions;
@@ -21,9 +23,8 @@ using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.EntityApproval;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Process
@@ -72,11 +73,19 @@ namespace Jube.Service.Process
                 MinimumApprovers, MaximumApprovers);
 
             var environment = Resolve<DynamicEnvironment.DynamicEnvironment>();
-            var tenantRequired = ApprovalsRequiredResolver.Resolve(environment.AppSettings("ApprovalsRequired"));
+            var requirements = ApprovalRequirements.FromSettings(environment.AppSettings);
+
+            var subject = await new GetEntityApprovalSubjectByEntityIdQuery(dbContext, context.TenantRegistryId)
+                .ExecuteAsync(kind, (int)entity, token).ConfigureAwait(false);
+
+            var modelRequired = subject is null
+                ? requirements.For(kind)
+                : (await new GetModelApprovalRequirementsQuery(dbContext, context.TenantRegistryId)
+                    .ExecuteAsync(subject.ModelId, requirements, token).ConfigureAwait(false)).For(kind);
 
             var eligible = await EligibleAsync(dbContext, context, maker, token).ConfigureAwait(false);
 
-            var needed = Math.Max(required, tenantRequired);
+            var needed = Math.Max(required, modelRequired);
 
             if (eligible.Count < needed)
             {
@@ -92,7 +101,7 @@ namespace Jube.Service.Process
                     var reviewer = eligible[^1];
 
                     await new EntityApprovalService(dbContext, reviewer.User, context.TenantRegistryId,
-                            reviewer.Permissions, log, tenantRequired)
+                            reviewer.Permissions, log, requirements, Resolve<IServiceChangeBus>())
                         .RejectViaProcessAsync(kind, (int)entity, (int)version, GivenReason(variables), token)
                         .ConfigureAwait(false);
 
@@ -104,7 +113,7 @@ namespace Jube.Service.Process
                     try
                     {
                         await new EntityApprovalService(dbContext, reviewer.User, context.TenantRegistryId,
-                                reviewer.Permissions, log, tenantRequired)
+                                reviewer.Permissions, log, requirements, Resolve<IServiceChangeBus>())
                             .ApproveViaProcessAsync(kind, (int)entity, (int)version, Note, token)
                             .ConfigureAwait(false);
                     }

@@ -28,7 +28,7 @@ namespace Jube.Service.Repository.UserPreference
     public sealed class UserPreferenceService
     {
         public const int MaxJsonLength = 20_000;
-        public static readonly IReadOnlyList<string> AllowedKeys = ["hotkeySlots", "paletteRecents"];
+        public static readonly IReadOnlyList<string> AllowedKeys = ["collapsedCards", "hotkeySlots", "paletteRecents"];
 
         private readonly ILog auditLog;
         private readonly ILog log;
@@ -77,18 +77,18 @@ namespace Jube.Service.Repository.UserPreference
             var resolvedTenantRegistryId = await UserInTenantRepository
                 .GetTenantRegistryIdAsync(dbContext, userName, token).ConfigureAwait(false);
 
-            if (resolvedTenantRegistryId is null)
+            if (resolvedTenantRegistryId is not null)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"UserPreference.Create: user '{userName}' resolves to no tenant; refusing.");
-                }
-
-                throw new NotAuthenticatedException(strings[UserPreferenceResources.NotAuthenticated]);
+                return new UserPreferenceService(dbContext, userName, resolvedTenantRegistryId.Value, log, auditLog,
+                    serviceChangeBus, strings);
             }
 
-            return new UserPreferenceService(dbContext, userName, resolvedTenantRegistryId.Value, log, auditLog,
-                serviceChangeBus, strings);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"UserPreference.Create: user '{userName}' resolves to no tenant; refusing.");
+            }
+
+            throw new NotAuthenticatedException(strings[UserPreferenceResources.NotAuthenticated]);
         }
 
         public async Task<UserPreferenceDto?> GetAsync(string? key, CancellationToken token = default)
@@ -98,18 +98,18 @@ namespace Jube.Service.Repository.UserPreference
 
             try
             {
-                EnsureKnown(key);
+                if (!IsKnown(key))
+                {
+                    op.Rows(0);
+
+                    return null;
+                }
 
                 var dto = UserPreferenceMapper.ToDto(await repository.GetByKeyAsync(key!, token).ConfigureAwait(false));
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 op.Rows(dto is null ? 0 : 1);
 
                 return dto;
-            }
-            catch (DtoValidationException)
-            {
-                op.Outcome("invalid");
-                throw;
             }
             catch (OperationCanceledException)
             {
@@ -163,26 +163,16 @@ namespace Jube.Service.Repository.UserPreference
             }
         }
 
-        private void EnsureKnown(string? key)
+        private static bool IsKnown(string? key)
         {
-            if (key is not null && AllowedKeys.Contains(key, StringComparer.Ordinal))
-            {
-                return;
-            }
-
-            throw new DtoValidationException(new ValidationResult([
-                new ValidationFailure(nameof(UserPreferenceDto.Key), strings[UserPreferenceResources.KeyNotAllowed])
-                {
-                    ErrorCode = "KeyNotAllowed"
-                }
-            ]));
+            return key is not null && AllowedKeys.Contains(key, StringComparer.Ordinal);
         }
 
         private void Validate(string? key, UserPreferenceRequestDto request)
         {
             var failures = new List<ValidationFailure>();
 
-            if (key is null || !AllowedKeys.Contains(key, StringComparer.Ordinal))
+            if (!IsKnown(key))
             {
                 failures.Add(new ValidationFailure(nameof(UserPreferenceDto.Key),
                     strings[UserPreferenceResources.KeyNotAllowed]) { ErrorCode = "KeyNotAllowed" });

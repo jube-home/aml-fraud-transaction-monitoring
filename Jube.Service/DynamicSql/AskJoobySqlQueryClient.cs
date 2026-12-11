@@ -21,6 +21,7 @@ using Jube.Data.Query.GetPostgresTableCommentsByNameQuery;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
 using Jube.Data.Repository;
+using Jube.Schema.Lookup;
 using log4net;
 using Npgsql;
 
@@ -50,8 +51,51 @@ namespace Jube.Service.DynamicSql
 
         public IReadOnlyList<string> ListQueryableTables()
         {
-            return DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId)
-                .Keys.OrderBy(name => name, StringComparer.Ordinal).ToList();
+            return
+            [
+                ..DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId)
+                    .Keys.OrderBy(name => name, StringComparer.Ordinal)
+            ];
+        }
+
+        public string DescribeSchemaTable(string name)
+        {
+            return SchemaLookup.Shared.Table(name, AccessNote());
+        }
+
+        public string DescribeSchemaRelations(string name)
+        {
+            return SchemaLookup.Shared.Relations(name, AccessNote());
+        }
+
+        public string DescribeSchemaJoinPath(string from, string to)
+        {
+            return SchemaLookup.Shared.JoinPathText(from, to, AccessNote());
+        }
+
+        internal static Func<string, string?> AccessNote(IReadOnlyDictionary<string, string> allowed,
+            IReadOnlySet<string> registered, Func<string, IReadOnlyList<int>> permissionsFor)
+        {
+            return table =>
+            {
+                if (allowed.ContainsKey(table))
+                {
+                    return "you may query it with RunSqlQuery";
+                }
+
+                return registered.Contains(table)
+                    ? "registered for dynamic SQL, but you do not hold the permission it needs " +
+                      $"({string.Join(", ", permissionsFor(table))}) or it needs a context you do not have; " +
+                      "you cannot query it"
+                    : "not offered to dynamic SQL: no access rule is registered for it, so RunSqlQuery cannot read it";
+            };
+        }
+
+        private Func<string, string?> AccessNote()
+        {
+            return AccessNote(DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId),
+                DynamicSqlTableAccess.RegisteredTables.ToHashSet(StringComparer.OrdinalIgnoreCase),
+                DynamicSqlTableAccess.RequiredPermissionsFor);
         }
 
         public async Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,
@@ -132,10 +176,11 @@ namespace Jube.Service.DynamicSql
             var rows = await new GetPostgresRelationStatisticsByNameQuery(connectionString)
                 .ExecuteAsync(relations, token).ConfigureAwait(false);
 
-            return rows
-                .Select(row => new SqlTableStatistic(row.RelationName, row.EstimatedRows, row.IndexScans,
+            return
+            [
+                ..rows.Select(row => new SqlTableStatistic(row.RelationName, row.EstimatedRows, row.IndexScans,
                     row.SequentialScans))
-                .ToList();
+            ];
         }
 
         public async Task<SqlQueryHistory> QueryHistoryAsync(string sql, CancellationToken token = default)
@@ -204,10 +249,11 @@ namespace Jube.Service.DynamicSql
                 await TryLogAsync(rewrittenSql, true, rows.Count, stopwatch.ElapsedMilliseconds, null, token)
                     .ConfigureAwait(false);
 
-                return rows
-                    .Select(row => (IReadOnlyDictionary<string, object?>)row.ToDictionary(
+                return
+                [
+                    ..rows.Select(IReadOnlyDictionary<string, object?> (row) => row.ToDictionary(
                         pair => pair.Key, pair => pair.Value))
-                    .ToList();
+                ];
             }
             catch (OperationCanceledException)
             {
@@ -240,20 +286,20 @@ namespace Jube.Service.DynamicSql
                             : detail, token)
                     .ConfigureAwait(false);
 
-                if (ex is PostgresException postgresException)
+                if (ex is not PostgresException postgresException)
                 {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn(timedOut
-                            ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s, this is not a validator gap user={userName} sqlstate={postgresException.SqlState}"
-                            : $"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}", ex);
-                    }
-
-                    throw new InvalidOperationException(
-                        $"{DatabaseRejectedMessage} [{postgresException.SqlState}]");
+                    throw;
                 }
 
-                throw;
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(timedOut
+                        ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s, this is not a validator gap user={userName} sqlstate={postgresException.SqlState}"
+                        : $"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}", ex);
+                }
+
+                throw new InvalidOperationException(
+                    $"{DatabaseRejectedMessage} [{postgresException.SqlState}]");
             }
         }
 
@@ -289,9 +335,7 @@ namespace Jube.Service.DynamicSql
             var allowedTables =
                 DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId);
 
-            return PostgresSqlValidator.CollectTableReferences(sql)
-                .Where(allowedTables.ContainsKey)
-                .ToList();
+            return [..PostgresSqlValidator.CollectTableReferences(sql).Where(allowedTables.ContainsKey)];
         }
 
         private async Task<IReadOnlyList<string>> ExplainLinesAsync(string sql, CancellationToken token)

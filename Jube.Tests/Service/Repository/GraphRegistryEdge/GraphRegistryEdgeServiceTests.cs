@@ -51,6 +51,7 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
         private string authorA = string.Empty;
         private int registryId;
         private int tenantAId;
+        private Guid modelGuid;
 
         public async Task InitializeAsync()
         {
@@ -65,6 +66,8 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             });
             registryId = registry.Id;
             createdRegistryIds.Add(registry.Id);
+            modelGuid = await SeedModelAsync(dbContext, authorA,
+                ["AccountId", "ToAccountId", "AmountEUR", "FingerprintHash"]);
         }
 
         public async Task DisposeAsync()
@@ -155,7 +158,7 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, authorA);
 
-            foreach (var (field, code) in new (string, string)[]
+            foreach (var (field, code) in new[]
                          { ("IconName", "IconInvalid"), ("FromNodeIcon", "FromNodeIconInvalid"), ("ToNodeIcon", "ToNodeIconInvalid") })
             {
                 var dto = ValidDto("Bad icon", 1, "AccountId", "FingerprintHash", null);
@@ -203,6 +206,117 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
             keys.Should().ContainSingle(k => k.Key == unflagged).Which.UnflaggedModels.Should().Contain(model.Name);
         }
 
+        [Fact]
+        public async Task RefusesAnEdgeWithoutAModelAndAFieldThatIsNotOfTheModelAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+            var missing = ValidDto("NoModel", 1, "AccountId", "FingerprintHash", null);
+            missing.EntityAnalysisModelGuid = null;
+            var unknown = ValidDto("Unknown", 1, "AccountId", "FingerprintHash", null);
+            unknown.EntityAnalysisModelGuid = Guid.NewGuid();
+            var foreignField = ValidDto("Field", 1, "AccountId", "NotAField", null);
+
+            (await service.ValidateAsync(missing)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("EntityAnalysisModelGuidNotEmpty");
+            (await service.ValidateAsync(unknown)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("EntityAnalysisModelNotFound");
+            (await service.ValidateAsync(foreignField)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("ToKeyNotOnModel");
+        }
+
+        [Fact]
+        public async Task ListsTheModelsFieldsAndNodesAndNamesTheModelOnAnEdgeAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+            var dto = ValidDto("Pays", 1, "AccountId", "ToAccountId", null);
+            dto.ToSameAsFrom = true;
+            dto.JoinNodes = false;
+
+            var created = await service.InsertAsync(dto);
+            createdEdgeIds.Add(created.Id);
+
+            created.ToSameAsFrom.Should().BeTrue();
+            created.EntityAnalysisModelName.Should().NotBeNullOrEmpty();
+            (await service.ModelsAsync()).Should().Contain(m => m.Guid == modelGuid && m.ArchiveKeyFields == 4);
+            (await service.FieldsAsync(modelGuid)).Select(f => f.Key).Should().Contain("ToAccountId");
+            (await service.FieldsAsync(Guid.NewGuid())).Should().BeEmpty();
+            (await service.NodesAsync(registryId)).Should().ContainSingle().Which.Key.Should().Be("AccountId");
+            (await service.NodesAsync(int.MaxValue)).Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task TheModelsFieldsAndNodesNeedThePermissionAndStayInTheTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenantB = await dbContext.UserInTenant.Where(w => w.User == fx.Seed.UserTenantB)
+                .Select(w => w.TenantRegistryId).FirstAsync();
+            var outsider = await SeedActorAsync(dbContext, tenantB, "EdgeAuthorB", [AuthorPermission]);
+            var unpermitted = await SeedActorAsync(dbContext, tenantAId, "EdgeNone", []);
+            var service = await BuildServiceAsync(dbContext, outsider);
+
+            (await service.ModelsAsync()).Should().NotContain(m => m.Guid == modelGuid);
+            (await service.FieldsAsync(modelGuid)).Should().BeEmpty();
+            (await service.NodesAsync(registryId)).Should().BeEmpty();
+            var foreignModel = ValidDto("Foreign", 1, "AccountId", "FingerprintHash", null);
+            (await service.ValidateAsync(foreignModel)).Errors.Select(e => e.ErrorCode).Should()
+                .Contain("EntityAnalysisModelNotFound");
+
+            var refused = await BuildServiceAsync(dbContext, unpermitted);
+            await Assert.ThrowsAsync<ForbiddenException>(() => refused.ModelsAsync());
+            await Assert.ThrowsAsync<ForbiddenException>(() => refused.FieldsAsync(modelGuid));
+            await Assert.ThrowsAsync<ForbiddenException>(() => refused.NodesAsync(registryId));
+        }
+
+        [Fact]
+        public async Task EdgesAreListedByModelThenNameAndAnEdgeWithoutAModelIsGivenOneByAnUpdateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, authorA);
+            var zeta = await service.InsertAsync(ValidDto("Zeta", 1, "AccountId", "ToAccountId", null));
+            createdEdgeIds.Add(zeta.Id);
+            var alpha = await service.InsertAsync(ValidDto("Alpha", 1, "AccountId", "FingerprintHash", null));
+            createdEdgeIds.Add(alpha.Id);
+
+            var listed = await service.GetByGraphRegistryIdAsync(registryId);
+
+            listed.Select(e => e.Id).Should().Equal(alpha.Id, zeta.Id);
+            listed.Should().OnlyContain(e => !string.IsNullOrEmpty(e.EntityAnalysisModelName));
+
+            await dbContext.GraphRegistryEdge.Where(w => w.Id == alpha.Id)
+                .Set(s => s.EntityAnalysisModelGuid, (Guid?)null).UpdateAsync();
+            var legacy = (await service.GetByIdAsync(alpha.Id))!;
+            legacy.EntityAnalysisModelGuid.Should().BeNull();
+            await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(legacy));
+
+            legacy.EntityAnalysisModelGuid = modelGuid;
+            (await service.UpdateAsync(legacy)).EntityAnalysisModelGuid.Should().Be(modelGuid);
+        }
+
+        private async Task<Guid> SeedModelAsync(DbContext dbContext, string userName, string[] fields)
+        {
+            var model = await new EntityAnalysisModelRepository(dbContext, userName).InsertAsync(
+                new Data.Poco.EntityAnalysisModel
+                {
+                    Name = $"{DatabaseFixture.Prefix}GraphEdge{Guid.NewGuid():N}"[..40], Guid = Guid.NewGuid(),
+                    Active = 1, Locked = 0, Deleted = 0
+                });
+            createdModelIds.Add(model.Id);
+
+            foreach (var name in fields)
+            {
+                createdXpathIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
+                {
+                    EntityAnalysisModelId = model.Id, Name = name, XPath = "$." + name, DataTypeId = 1, Active = 1,
+                    Deleted = 0, ReportTable = 1, Version = 1, CreatedDate = DateTime.UtcNow, CreatedUser = userName,
+                    Guid = Guid.NewGuid()
+                }));
+            }
+
+            return model.Guid;
+        }
+
         private static Task<GraphRegistryEdgeService> BuildServiceAsync(DbContext dbContext, string? userName)
         {
             return GraphRegistryEdgeService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
@@ -212,6 +326,7 @@ namespace Jube.Test.Service.Repository.GraphRegistryEdge
         private GraphRegistryEdgeDto ValidDto(string name, int kind, string from, string to, string? amount) => new()
         {
             GraphRegistryId = registryId,
+            EntityAnalysisModelGuid = modelGuid,
             Name = $"{DatabaseFixture.Prefix}{name}{Guid.NewGuid():N}"[..40],
             Active = true,
             Locked = false,

@@ -15,7 +15,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Mfa;
-using Jube.Mfa.Interfaces;
 using Jube.Mfa.Rsa;
 using Jube.Mfa.Rsa.Models;
 using Jube.Service.Authentication.Interfaces;

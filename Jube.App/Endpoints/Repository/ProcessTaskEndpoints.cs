@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -18,19 +19,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
-using Jube.Data.Repository;
-using Jube.Dto.Options;
-using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessTask;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Repository.Case;
 using Jube.Service.Repository.CaseWorkflowFormEntry;
 using Jube.Service.Repository.ProcessTask;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -54,6 +49,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessTask");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(ProcessTaskService.RequiredPermissions)
                 .Produces<List<ProcessTaskDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -61,6 +57,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTaskList");
 
             group.MapGet("{taskId}/Diagram", DiagramAsync)
+                .RequirePermission(ProcessTaskService.RequiredPermissions)
                 .Produces<ProcessTaskDiagramDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -68,6 +65,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTaskDiagram");
 
             group.MapPost("{taskId}/Claim", ClaimAsync)
+                .RequirePermission(ProcessTaskService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessTaskDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -77,6 +75,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTaskClaim");
 
             group.MapPost("{taskId}/Release", ReleaseAsync)
+                .RequirePermission(ProcessTaskService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessTaskDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -86,6 +85,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTaskRelease");
 
             group.MapPost("{taskId}/Reassign", ReassignAsync)
+                .RequirePermission(ProcessTaskService.AdministerPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessTaskDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -96,6 +96,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessTaskReassign");
 
             group.MapPost("{taskId}/Complete", CompleteAsync)
+                .RequirePermission(ProcessTaskService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessTaskCompleteResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -283,7 +284,7 @@ namespace Jube.App.Endpoints.Repository
 
                     return await forms.InsertAsync(entry, token);
                 }, ProcessTaskCaseLock.Create(dbContext, user, log, stringLocalizerFactory, serviceChangeBus, dynamicEnvironment,
-                    jsonSerializationHelper, token), token, model?.Outcome, model?.Reason);
+                    jsonSerializationHelper, token), model?.Outcome, model?.Reason, token);
 
                 return TypedResults.Ok(result);
             }
@@ -307,8 +308,8 @@ namespace Jube.App.Endpoints.Repository
                 case FormExceptions.NotAuthenticatedException:
                 case TaskExceptions.ForbiddenException:
                 case TaskExceptions.NotAuthenticatedException:
-                case Jube.Service.Exceptions.Repository.Case.ForbiddenException:
-                case Jube.Service.Exceptions.Repository.Case.NotAuthenticatedException:
+                case Service.Exceptions.Repository.Case.ForbiddenException:
+                case Service.Exceptions.Repository.Case.NotAuthenticatedException:
                     if (log.IsWarnEnabled)
                     {
                         log.Warn($"{method} {route}: 403 user={user}");

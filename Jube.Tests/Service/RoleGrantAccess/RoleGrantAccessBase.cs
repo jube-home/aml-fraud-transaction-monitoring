@@ -44,8 +44,7 @@ namespace Jube.Test.Service.RoleGrantAccess
         [
             "CaseWorkflowRole", "CaseWorkflowStatusRole", "CaseWorkflowXPathRole", "CaseWorkflowActionRole",
             "CaseWorkflowDisplayRole", "CaseWorkflowFilterRole", "CaseWorkflowFormRole", "CaseWorkflowMacroRole",
-            "VisualisationRegistryRole", "VisualisationRegistryDatasourceRole", "VisualisationRegistryParameterRole",
-            "EntityAnalysisModelRole"
+            "VisualisationRegistryRole", "EntityAnalysisModelRole"
         ];
 
         private static readonly IStringLocalizerFactory localizers =
@@ -154,6 +153,21 @@ namespace Jube.Test.Service.RoleGrantAccess
 
             return new RoleGrantWorld(tenantRegistryId, fx.Seed.UserWithPermission, roleAId, roleAGuid, userA, roleBId,
                 roleBGuid, userB, tenantBRoleGuid, fx.Seed.UserTenantB);
+        }
+
+        protected async Task<string> CreateLandlordInTenantAsync(int tenantRegistryId)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var seededLandlordRoleGuid = await dbContext.UserRegistry.Where(u => u.Name == fx.Seed.LandlordUser)
+                .Select(u => u.RoleRegistryGuid).FirstAsync();
+
+            var landlordTenantId = await dbContext.RoleRegistry.Where(r => r.Guid == seededLandlordRoleGuid)
+                .Select(r => r.TenantRegistryId).FirstAsync();
+
+            var (_, landlordRoleGuid) = await InsertRoleAsync(dbContext, "Landlord", landlordTenantId.Required());
+
+            return await InsertUserAsync(dbContext, "Landlord", landlordRoleGuid, tenantRegistryId);
         }
 
         private async Task<(int Id, Guid Guid)> InsertRoleAsync(DbContext dbContext, string label,

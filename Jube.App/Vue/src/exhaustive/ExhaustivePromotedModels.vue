@@ -158,7 +158,6 @@ const columns = computed<GridColumn[]>(() => {
       :direction="direction"
       :empty-text="t('exhaustive.promoted.empty')"
       :label="t('exhaustive.promoted.title')"
-      auto-height
       :expand-labels="expandLabels"
     >
       <template #summary="{ id: id }">

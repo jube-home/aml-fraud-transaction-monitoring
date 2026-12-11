@@ -81,7 +81,8 @@ namespace Jube.Service.Repository.CaseSuppression
             IReadOnlyCollection<CaseSuppressionTargetDto> targets,
             IReadOnlyCollection<CaseSuppressionTransactionDto> transactions,
             IReadOnlyCollection<CaseSuppressionApprovalDto> approvals, int approvalsRequired, int approvalsRecorded,
-            bool canDecide, bool canRetract, bool canResubmit)
+            bool canDecide, bool canRetract, bool canResubmit, CaseSuppressionDecideBlock decideBlock,
+            CaseSuppressionApplyBlock applyBlock, int? applyBlockPermissionId)
         {
             return new CaseSuppressionDto
             {
@@ -110,7 +111,11 @@ namespace Jube.Service.Repository.CaseSuppression
                 CreatedUser = poco.CreatedUser,
                 CreatedDate = Utc(poco.CreatedDate),
                 DecidedUser = poco.DecidedUser,
-                DecidedDate = Utc(poco.DecidedDate)
+                DecidedDate = Utc(poco.DecidedDate),
+                CanApprove = canDecide && applyBlock == CaseSuppressionApplyBlock.None,
+                DecideBlockId = (int)decideBlock,
+                ApplyBlockId = (int)applyBlock,
+                ApplyBlockPermissionId = applyBlockPermissionId
             };
         }
     }

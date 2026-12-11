@@ -119,21 +119,15 @@ namespace Jube.Test.AskJooby
                 true, connectionString: connectionString);
 
             var kinds = new List<string>();
-            var stepTexts = new List<string>();
             Exception? thrown = null;
 
             try
             {
                 await foreach (var item in service.SendMessageAsync(
-                                   conversationId, "How many EntityAnalysisModel rows are there?", null, null,
-                                   CancellationToken.None))
+                                   conversationId, "How many EntityAnalysisModel rows are there?",
+                                   token: CancellationToken.None))
                 {
                     kinds.Add(item.Kind);
-
-                    if (item.Kind == "Step")
-                    {
-                        stepTexts.Add(item.Text);
-                    }
                 }
             }
             catch (Exception ex)
@@ -153,9 +147,9 @@ namespace Jube.Test.AskJooby
 
             replayed.Should().Contain(
                 entry => entry.Kind == "Validation" &&
-                         entry.Text!.StartsWith("Passing this to"),
+                         entry.Text.StartsWith("Passing this to"),
                 "a reload must replay the banner as the same entry the live stream showed, not as a plain step");
-            replayed.Should().NotContain(entry => entry.Kind == "Step" && entry.Text!.StartsWith("Checking with"),
+            replayed.Should().NotContain(entry => entry.Kind == "Step" && entry.Text.StartsWith("Checking with"),
                 "that step was never streamed live, so a reload must not invent it");
         }
 
@@ -178,9 +172,9 @@ namespace Jube.Test.AskJooby
             try
             {
                 await foreach (var item in service.SendMessageAsync(
-                                   conversationId, "What does Jube do?", null, null, CancellationToken.None))
+                                   conversationId, "What does Jube do?", token: CancellationToken.None))
                 {
-                    if (item.Kind == "Step" || item.Kind == "Validation")
+                    if (item.Kind is "Step" or "Validation")
                     {
                         stepTexts.Add(item.Text);
                     }
@@ -318,7 +312,7 @@ namespace Jube.Test.AskJooby
                 var messageList = messages.ToList();
 
                 var isValidationTask = messageList.Any(m =>
-                    (m.Text ?? string.Empty).Contains("Generated reply to check:"));
+                    m.Text.Contains("Generated reply to check:"));
 
                 await Task.Delay(10, cancellationToken);
 

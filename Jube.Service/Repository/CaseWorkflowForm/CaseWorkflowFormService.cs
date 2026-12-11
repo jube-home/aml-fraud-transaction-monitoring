@@ -705,9 +705,13 @@ namespace Jube.Service.Repository.CaseWorkflowForm
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowForm.Validate", permissions);
 
+                var stored = model.Id > 0
+                    ? await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false)
+                    : null;
+
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
-                templateGuard.Append(results, model.Html, model.Sql);
+                templateGuard.Append(results, model.Html, model.Sql, stored?.Html, stored?.TemplateDialectId);
                 op.Rows(results.Errors.Count);
 
                 return ValidationResultMapper.ToDto(results);
@@ -749,7 +753,8 @@ namespace Jube.Service.Repository.CaseWorkflowForm
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("CaseWorkflowForm.Update", permissions);
 
-                var existingSql = (await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false))?.Sql;
+                var existing = await repository.GetByIdAsync(model.Id, token).ConfigureAwait(false);
+                var existingSql = existing?.Sql;
 
                 if (!sqlGuard.MayAuthor(model.Sql, existingSql))
                 {
@@ -758,7 +763,7 @@ namespace Jube.Service.Repository.CaseWorkflowForm
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 await sqlGuard.AppendAsync(results, model.Sql, token).ConfigureAwait(false);
-                templateGuard.Append(results, model.Html, model.Sql);
+                templateGuard.Append(results, model.Html, model.Sql, existing?.Html, existing?.TemplateDialectId);
 
                 if (!results.IsValid)
                 {

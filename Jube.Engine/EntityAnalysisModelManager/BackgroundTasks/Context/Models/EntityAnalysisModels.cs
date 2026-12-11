@@ -21,6 +21,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.Linq;
+    using Data.Repository.Models;
+    using RespMessageQueue.Models;
     using EntityAnalysisModel;
     using EntityAnalysisModel.Models.Models.EntityAnalysisModelInlineScript;
 
@@ -30,5 +33,39 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
         public ConcurrentDictionary<int, EntityAnalysisModel> ActiveEntityAnalysisModels { get; } = new();
         public bool EntityModelsHasLoadedForStartup { get; set; }
         public Guid EntityAnalysisInstanceGuid { get; set; }
+
+        public IReadOnlyList<EntityAnalysisModelQueueOwner> QueueOwners
+        {
+            get => queueOwners;
+            set
+            {
+                queueOwners = value;
+                respMessageQueueOwners =
+                [
+                    .. value.Select(s => new RespMessageQueueOwner(s.TenantRegistryId, s.Guid)).Distinct()
+                ];
+                tenantRespMessageQueueOwners =
+                [
+                    .. value.Select(s => new RespMessageQueueOwner(s.TenantRegistryId, null)).Distinct()
+                ];
+            }
+        }
+
+        public IReadOnlyList<RespMessageQueueOwner> RespMessageQueueOwners => respMessageQueueOwners;
+
+        public IReadOnlyList<RespMessageQueueOwner> TenantRespMessageQueueOwners => tenantRespMessageQueueOwners;
+
+        public IReadOnlyList<RespMessageQueueOwner> AsyncInvokeRespMessageQueueOwners =>
+        [
+            .. queueOwners
+                .GroupBy(g => new RespMessageQueueOwner(g.TenantRegistryId, g.Guid))
+                .Where(w => w.All(a => a.Deleted) || w.Any(a =>
+                    ActiveEntityAnalysisModels.TryGetValue(a.Id, out var model) && model.Started))
+                .Select(s => s.Key)
+        ];
+
+        private volatile IReadOnlyList<EntityAnalysisModelQueueOwner> queueOwners = [];
+        private volatile RespMessageQueueOwner[] respMessageQueueOwners = [];
+        private volatile RespMessageQueueOwner[] tenantRespMessageQueueOwners = [];
     }
 }

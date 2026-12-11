@@ -61,18 +61,24 @@ describe('isGoverned and forceTargets', () => {
     { overrideKind: 1 as const, overrideId: 9, hasOverride: false },
   ]
 
-  it('governs only a present Force override that has a row', () => {
-    expect(rows.map(isGoverned)).toEqual([true, false, false, false])
+  it('governs every present override that has a row, Suppress and Force alike', () => {
+    expect(rows.map(isGoverned)).toEqual([true, true, false, false])
   })
 
   it('targets only the governed rows, with the area kind', () => {
-    expect(forceTargets(rows, modelOverrideArea)).toEqual([{ kind: 22, id: 7 }])
-    expect(forceTargets(rows, ruleOverrideArea)).toEqual([{ kind: 23, id: 7 }])
+    expect(forceTargets(rows, modelOverrideArea)).toEqual([
+      { kind: 22, id: 7 },
+      { kind: 22, id: 8 },
+    ])
+    expect(forceTargets(rows, ruleOverrideArea)).toEqual([
+      { kind: 23, id: 7 },
+      { kind: 23, id: 8 },
+    ])
   })
 })
 
 describe('approvalStateOf and awaitingCount', () => {
-  it('reads a pending Force override as awaiting, never as approved', () => {
+  it('reads a pending override as awaiting, never as approved', () => {
     expect(approvalStateOf(status({ pending: true }))).toBe('awaiting')
     expect(approvalStateOf(status({ effectiveVersion: 1 }))).toBe('approved')
     expect(approvalStateOf(status({ rejected: true }))).toBe('rejected')

@@ -30,7 +30,13 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
                 Active = rulePoco.Active == 1,
                 Locked = rulePoco.Locked == 1,
                 SourceGuid = rulePoco.SourceGuid,
+                SourceMemberId = rulePoco.SourceMemberId,
                 SourceKindId = rulePoco.SourceKindId.GetValueOrDefault(),
+                CompositionKindId = rulePoco.CompositionKindId,
+                Composition = rulePoco.Composition,
+                LegacyXPath = rulePoco.SourceGuid is null && rulePoco.CompositionKindId == 0
+                    ? rulePoco.XPath
+                    : null,
                 BoldLineMatched = rulePoco.BoldLineMatched == 1,
                 RoleId = rulePoco.RoleId,
                 Segment = rulePoco.Segment == 1,
@@ -54,7 +60,7 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             };
 
         public static List<CaseWorkflowXPathDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowXPathDto dto) => new()
         {
@@ -64,8 +70,11 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
             Description = dto.Description,
             Active = (byte)(dto.Active ? 1 : 0),
             Locked = (byte)(dto.Locked ? 1 : 0),
-            SourceGuid = dto.SourceGuid,
-            SourceKindId = dto.SourceKindId == 0 ? null : (byte)dto.SourceKindId,
+            CompositionKindId = (byte)dto.CompositionKindId,
+            Composition = dto.CompositionKindId == 0 ? null : dto.Composition,
+            SourceGuid = dto.CompositionKindId == 0 ? dto.SourceGuid : null,
+            SourceMemberId = dto.CompositionKindId == 0 ? (byte)dto.SourceMemberId : (byte)0,
+            SourceKindId = dto.CompositionKindId != 0 || dto.SourceKindId == 0 ? null : (byte)dto.SourceKindId,
             BoldLineMatched = (byte)(dto.BoldLineMatched ? 1 : 0),
             RoleId = (byte)dto.RoleId,
             Segment = (byte)(dto.Segment ? 1 : 0),

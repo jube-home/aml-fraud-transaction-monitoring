@@ -30,28 +30,21 @@ namespace Jube.Data.Repository
     {
         private readonly AskJoobySettingVersionRepository versionRepository = new(dbContext);
 
-        public Task<List<AskJoobySetting>> GetByTenantRegistryIdOrPlatformAsync(int tenantRegistryId, CancellationToken token = default)
-        {
-            return dbContext.AskJoobySetting
-                .Where(w => (w.TenantRegistryId == tenantRegistryId || w.TenantRegistryId == null) && w.Deleted == 0)
-                .ToListAsync(token);
-        }
-
-        public Task<List<AskJoobySetting>> GetByTenantRegistryIdAsync(int? tenantRegistryId, CancellationToken token = default)
+        public Task<List<AskJoobySetting>> GetByTenantRegistryIdAsync(int tenantRegistryId, CancellationToken token = default)
         {
             return dbContext.AskJoobySetting
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0)
                 .ToListAsync(token);
         }
 
-        public Task<AskJoobySetting> GetByTenantRegistryIdKeyAsync(int? tenantRegistryId, string key, CancellationToken token = default)
+        public Task<AskJoobySetting> GetByTenantRegistryIdKeyAsync(int tenantRegistryId, string key, CancellationToken token = default)
         {
             return dbContext.AskJoobySetting
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Key == key && w.Deleted == 0)
                 .FirstOrDefaultAsync(token);
         }
 
-        public async Task<AskJoobySettingWriteOutcome> SetAsync(int? tenantRegistryId, string key, string value,
+        public async Task<AskJoobySettingWriteOutcome> SetAsync(int tenantRegistryId, string key, string value,
             string changeNote, AskJoobySettingAction action, int? revertedFromVersion, int? expectedVersion,
             CancellationToken token = default)
         {
@@ -125,7 +118,7 @@ namespace Jube.Data.Repository
             return outcome;
         }
 
-        public async Task<AskJoobySettingWriteOutcome> ResetAsync(int? tenantRegistryId, string key,
+        public async Task<AskJoobySettingWriteOutcome> ResetAsync(int tenantRegistryId, string key,
             string changeNote, int? expectedVersion, CancellationToken token = default)
         {
             var outcome = AskJoobySettingWriteOutcome.Written;

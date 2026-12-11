@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Service.Reactivity;
+using Jube.Service.Reactivity.Interfaces;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -93,7 +94,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         protected static Task<VisualisationRegistryDatasourceService> BuildServiceAsync(DbContext dbContext,
-            string? userName)
+            string? userName, IServiceChangeBus? serviceChangeBus = null)
         {
             var realConnectionString = Environment.GetEnvironmentVariable("JubeTestConnectionString")
                                        ?? Environment.GetEnvironmentVariable("ConnectionString")
@@ -105,7 +106,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             });
 
             return VisualisationRegistryDatasourceService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
-                new NullServiceChangeBus(), dynamicEnvironment, TestLog.NoOp);
+                serviceChangeBus ?? new NullServiceChangeBus(), dynamicEnvironment, TestLog.NoOp);
         }
 
         protected async Task<(int TenantRegistryId, string UserName)> CreateTenantWithPermissionAsync(

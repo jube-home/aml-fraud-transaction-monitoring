@@ -21,7 +21,6 @@ import {
   Radar,
   Settings,
   ShieldCheck,
-  SlidersHorizontal,
   Waypoints,
 } from 'lucide-vue-next'
 import { adminHubs, hubPermissions, type AdminHubKey } from './adminHubs'
@@ -60,20 +59,13 @@ export const menuTree: MenuNode[] = [
     permissions: [1],
   },
   {
-    key: 'override',
-    labelKey: 'nav.override',
-    icon: SlidersHorizontal,
-    routeName: 'override',
-    permissions: [2],
-  },
-  {
     key: 'models',
     labelKey: 'nav.models',
     icon: Boxes,
     routeName: 'models',
     permissions: [
-      3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37,
-      40, 45, 46, 47, 48, 60, 73, 74,
+      2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+      37, 40, 45, 46, 47, 48, 60, 73, 74,
     ],
   },
   {

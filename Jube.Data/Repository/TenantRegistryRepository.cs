@@ -1,3 +1,4 @@
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
@@ -54,7 +55,7 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<TenantRegistry>> GetByFilterAsync(string filter,
             CancellationToken token = default)
         {
-            var lowerFilter = filter.ToLower();
+            var lowerFilter = filter.ToLowerInvariant();
 
             return await dbContext.TenantRegistry.Where(w => w.Name.ToLower().Contains(lowerFilter)
                                                              && (w.Deleted == 0 || w.Deleted == null))
@@ -71,7 +72,12 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<TenantRegistry> UpdateAsync(TenantRegistry model, CancellationToken token = default)
+        public Task<TenantRegistry> UpdateAsync(TenantRegistry model, CancellationToken token = default)
+        {
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
+        }
+
+        private async Task<TenantRegistry> UpdateVersionedAsync(TenantRegistry model, CancellationToken token)
         {
             var existing = await dbContext.TenantRegistry
                 .FirstOrDefaultAsync(w => w.Id
@@ -90,8 +96,9 @@ namespace Jube.Data.Repository
             model.Landlord = existing.Landlord;
             model.UpdatedUser = userName;
             model.UpdatedDate = DateTime.UtcNow;
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-            model.Version = existing.Version + 1;
+            await OptimisticConcurrency.ClaimAsync<TenantRegistry>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+            model.Version = existing.Version.GetValueOrDefault() + 1;
 
             await dbContext.UpdateAsync(model, token: token);
 

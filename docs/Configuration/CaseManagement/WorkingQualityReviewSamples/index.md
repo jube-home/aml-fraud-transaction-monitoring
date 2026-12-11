@@ -29,7 +29,7 @@ The picked cases are then met in three places:
 
 * On the Cases page, in the Results tab, where a picked case is flagged QA sample, and the Filters card has a filter titled Quality review.
 * On the Cases page, in the Quality tab, where the section titled Quality review sample counts what the picked cases turned out to be.
-* On the case page of a picked case that has been closed, where the card titled Quality review is presented in the Decide pane, under On this case.
+* On the case page of a picked case that has been closed, where the tile titled Quality review is presented in the Decide pane, under Your view, opening the lightbox of the same name.
 
 {% comment %}SHOT id=case-quality-review-filter
      route=/cases
@@ -70,7 +70,7 @@ Nothing else about the case changes: it is worked, closed and given an outcome i
 
 ## Reviewing a sample
 
-Once a picked case has been closed, the Quality review card is presented on the case page to anyone holding the case permission, other than the user having closed the case. The reviewer records the following:
+Once a picked case has been closed, the Quality review tile is presented on the case page to anyone holding the case permission, other than the user having closed the case. The reviewer records the following:
 
 | Value                 | Description                                                                                                                     | Example |
 |-----------------------|---------------------------------------------------------------------------------------------------------------------------------|---------|
@@ -78,19 +78,19 @@ Once a picked case has been closed, the Quality review card is presented on the 
 | Triage recommendation | Offered only where the triage agent made a recommendation on the case. How good that recommendation was, as Pass, Fail or Not applicable, or No verdict on the agent. | Pass    |
 | Comment (optional)    | A comment, limited to 1,000 characters.                                                                                         |         |
 
-Handling of the case is set to Pass upon the card being drawn, and Triage recommendation to No verdict on the agent, so a review recorded without touching either is a Pass on the handling with nothing said about the agent. A recommendation that was superseded before anyone saw it does not count as the agent having made one.
+Handling of the case is set to Pass upon the lightbox being opened, and Triage recommendation to No verdict on the agent, so a review recorded without touching either is a Pass on the handling with nothing said about the agent. A recommendation that was superseded before anyone saw it does not count as the agent having made one.
 
-Record review commits the review, upon which the message Review recorded is shown, the comment is cleared and the review joins the list in the card. Reviews are append only, held in the `CaseQaReview` table, and those already recorded on the case are listed in the card with the reviewer and the verdicts, the twenty most recent being shown, each on a line such as "Administrator: handling Pass - agent Fail" followed by the comment where there is one. A review cannot be changed or removed, and nothing prevents the same reviewer, or a second reviewer, from recording a further review on the same case.
+Record review commits the review, upon which the message Review recorded is shown and the lightbox closes, the review joining the list the next time it is opened. A refusal by the server is stated at the top of the lightbox, which stays open with the verdicts and comment as entered, and closing it with anything entered asks before it is discarded. Reviews are append only, held in the `CaseQaReview` table, and those already recorded on the case are listed in the lightbox with the reviewer and the verdicts, the twenty most recent being shown, each on a line such as "Administrator: handling Pass - agent Fail" followed by the comment where there is one. A review cannot be changed or removed, and nothing prevents the same reviewer, or a second reviewer, from recording a further review on the same case.
 
-The card is presented in three circumstances and is otherwise absent:
+The tile is presented in three circumstances and is otherwise absent, its state line stating Awaiting your review or the number of reviews:
 
-| The case                                                          | The card shows                                  |
+| The case                                                          | The lightbox shows                              |
 |-------------------------------------------------------------------|-------------------------------------------------|
 | Picked, closed, and the user is not the one having closed it      | The earlier reviews and the means to record one |
 | Has reviews, and the user closed it, or it has since been reopened | The earlier reviews only                       |
-| Not picked, or picked and still open with no reviews              | Nothing, the card is not drawn                  |
+| Not picked, or picked and still open with no reviews              | Nothing, the tile is not drawn                  |
 
-It follows that the analyst having closed a picked case sees no Quality review card until someone has reviewed it, and then sees the verdict.
+It follows that the analyst having closed a picked case sees no Quality review tile until someone has reviewed it, and then sees the verdict.
 
 The following are refused by the server, with the message shown on the page:
 
@@ -108,11 +108,11 @@ A review is a record and nothing more. It does not reopen the case, change its o
 
 {% comment %}SHOT id=case-quality-review-card
      route=/cases
-     steps=click:Quality review, open-first-row, scroll-to:Quality review
-     frame=section:Quality review
-     state=the Decide pane of a closed demonstration case that was picked for quality review, signed in as a user other than the one who closed it, with the Quality review card showing one earlier review and the verdict selections for the handling of the case and the triage recommendation
+     steps=click:Quality review, open-first-row, click:Quality review
+     frame=dialog:Quality review
+     state=the Quality review lightbox of a closed demonstration case that was picked for quality review, signed in as a user other than the one who closed it, showing one earlier review and the verdict selections for the handling of the case and the triage recommendation
      conveys=a sampled case is given a second look by someone other than the analyst who closed it, and the verdict is recorded on the case
-     alt=The Quality review card in the Decide pane of a closed case, listing an earlier review and offering Pass, Fail and Not applicable for the handling of the case and for the triage recommendation{% endcomment %}
+     alt=The Quality review lightbox of a closed case, listing an earlier review and offering Pass, Fail and Not applicable for the handling of the case and for the triage recommendation{% endcomment %}
 
 ## Reading the sample
 
@@ -135,6 +135,6 @@ Keep in mind that this does not correct the ranking quality and calibration char
 
 ## Permissions and security
 
-Seeing the QA sample flag, the Quality review filter, the Quality review sample section and the Quality review card requires permission 1, Read Write Case, and a role granted the Case Workflow. Any such user can see the sampled cases and their outcomes.
+Seeing the QA sample flag, the Quality review filter, the Quality review sample section and the Quality review tile requires permission 1, Read Write Case, and a role granted the Case Workflow. Any such user can see the sampled cases and their outcomes.
 
 A review can be recorded only on a case that was picked and has been closed, and never by the user having closed it, which is refused by the server and not merely withheld by the page.

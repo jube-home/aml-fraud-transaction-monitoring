@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -44,37 +45,45 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("VisualisationRegistry");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(VisualisationRegistryService.ListPermissions)
                 .Produces<List<VisualisationRegistryDto>>()
                 .WithName("VisualisationRegistryList");
 
             group.MapGet("GetByShowInDirectory", GetByShowInDirectoryAsync)
+                .RequirePermission(VisualisationRegistryService.DirectoryPermissions)
                 .Produces<List<VisualisationRegistryDto>>()
                 .WithName("VisualisationRegistryListByShowInDirectory");
 
             group.MapGet("Summary", SummaryAsync)
+                .RequirePermission(VisualisationRegistryService.DirectoryPermissions)
                 .Produces<List<VisualisationRegistrySummaryDto>>()
                 .WithName("VisualisationRegistrySummary");
 
             group.MapGet("GetByGuidActiveOnly/{guid:guid}", GetByGuidActiveOnlyAsync)
+                .RequirePermission(VisualisationRegistryService.ReadPermissions)
                 .Produces<VisualisationRegistryDto>()
                 .WithName("VisualisationRegistryGetByGuidActiveOnly");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(VisualisationRegistryService.ReadPermissions)
                 .Produces<VisualisationRegistryDto>()
                 .WithName("VisualisationRegistryGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(VisualisationRegistryService.WritePermissions)
                 .Produces<VisualisationRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("VisualisationRegistryCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(VisualisationRegistryService.WritePermissions)
                 .Produces<VisualisationRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(VisualisationRegistryService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("VisualisationRegistryDelete");

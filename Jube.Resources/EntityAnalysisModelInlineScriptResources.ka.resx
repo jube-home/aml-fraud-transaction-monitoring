@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>არჩეულ ჩაშენებულ სკრიპტს აქვს საჯარო თვისება, რომლის სახელი მარტივი ტოკენი არ არის: {Names}. გადაარქვით თვისებას სკრიპტში სახელი ასოებით, ციფრებით და ხაზგასმებით (ციფრით არ დაიწყოს), რადგან მისი არქივის გასაღები, საქმის ველები და წესები სახელს ტოკენად იყენებენ.</value>
+  </data>
 </root>

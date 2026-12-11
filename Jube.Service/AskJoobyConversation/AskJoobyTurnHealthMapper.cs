@@ -48,7 +48,15 @@ namespace Jube.Service.AskJoobyConversation
                     })
                 ],
                 PeakLevel = TurnHealthEvaluator.Peak(report.Level, peakLevel ?? report.Level).ToString(),
-                PeakEffort = TurnHealthEvaluator.Peak(report.Effort, peakEffort ?? report.Effort).ToString()
+                PeakEffort = TurnHealthEvaluator.Peak(report.Effort, peakEffort ?? report.Effort).ToString(),
+                Measures =
+                [
+                    .. (report.Measures ?? []).Select(measure => new AskJoobyTurnHealthMeasureDto
+                    {
+                        Code = measure.Code.ToString(), Value = measure.Value, Heavy = measure.Heavy,
+                        Grade = measure.Grade.ToString()
+                    })
+                ]
             };
         }
     }

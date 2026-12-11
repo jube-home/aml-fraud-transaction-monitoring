@@ -50,17 +50,18 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var children = Model("EntityAnalysisModel").Children;
 
+            Within("References").Should().Equal("Request XPath", "Inline Functions", "Inline Scripts",
+                "Lists", "Dictionary", "Gateway Rules", "Sanctions", "Response Elevation Ranges", "Release Hooks", "Tags");
+            Within("Abstraction").Should().Equal("TTL Counters", "Abstraction Rules", "Abstraction Calculation");
+            Within("Machine Learning").Should().Equal("Exhaustive Adaptation", "HTTP Adaptation");
+            Within("Network").Should().Equal("Svirfd", "Graph Recall");
+            Within("Reprocessing").Should().Equal("Reprocessing");
+            Within("").Should().Equal("Activation Rules", "Cases Workflows", "Approval processes");
+
             string[] Within(string hub)
             {
                 return children.Where(child => child.Hub == hub).Select(child => child.Label).ToArray();
             }
-
-            Within("References").Should().Equal("Request XPath", "Inline Functions", "Inline Scripts",
-                "Lists", "Dictionary", "Gateway Rules", "Sanctions", "Tags");
-            Within("Abstraction").Should().Equal("TTL Counters", "Abstraction Rules", "Abstraction Calculation");
-            Within("Machine Learning").Should().Equal("Exhaustive Adaptation", "HTTP Adaptation");
-            Within("Network").Should().Equal("Svirfd", "Graph Recall");
-            Within("").Should().Equal("Activation Rules", "Response Elevation Ranges", "Cases Workflows", "Reprocessing", "Processes");
         }
 
         [Fact]
@@ -69,12 +70,13 @@ namespace Jube.Test.Service.Query.FormModel
             Model("EntityAnalysisModel").Children.Select(child => child.Label).Should().Equal("Request XPath", "Svirfd",
                 "Inline Functions", "Inline Scripts", "Lists", "Dictionary", "Gateway Rules", "Sanctions", "TTL Counters",
                 "Graph Recall", "Abstraction Rules", "Abstraction Calculation", "Exhaustive Adaptation", "HTTP Adaptation",
-                "Activation Rules", "Response Elevation Ranges", "Tags", "Cases Workflows", "Reprocessing", "Processes");
+                "Activation Rules", "Response Elevation Ranges", "Release Hooks", "Tags", "Cases Workflows", "Reprocessing",
+                "Approval processes");
         }
 
         [Theory]
         [MemberData(nameof(ParentAreas))]
-        public void EveryParentNumbersItsCardsInTensWithNoDuplicateAndKeepsProcessesLast(string area)
+        public void EveryParentNumbersItsCardsInTensWithNoDuplicateAndKeepsProcessesInItsPlace(string area)
         {
             var orders = Model(area).Children.Select(child => child.Order).ToArray();
 
@@ -84,21 +86,29 @@ namespace Jube.Test.Service.Query.FormModel
 
             foreach (var process in Model(area).Children.Where(child => child.Area == "ProcessBinding"))
             {
-                process.Order.Should().Be(900);
+                process.Order.Should().Be(area == "CaseWorkflow" ? 110 : 900);
             }
         }
 
         [Fact]
-        public void AReprocessingRuleOffersItsInstancesToListReadCreateAndDeleteButNeverUpdate()
+        public void AReprocessingRuleHasNoChildHubAndItsInstancesListReadCreateAndDeleteButNeverUpdate()
         {
-            var child = Model("EntityAnalysisModelReprocessingRule").Children.Single();
-
-            child.Area.Should().Be("EntityAnalysisModelReprocessingRuleInstance");
-            child.Label.Should().Be("Reprocessing Instances");
-            child.ListRoute.Should().EndWith("/EntityAnalysisModelReprocessingRuleInstance/ByEntityAnalysisModelReprocessingId");
+            Model("EntityAnalysisModelReprocessingRule").Children.Should().BeEmpty();
 
             Model("EntityAnalysisModelReprocessingRuleInstance").Operations.Should()
                 .BeEquivalentTo("list", "read", "create", "delete");
+        }
+
+        [Fact]
+        public void ReleaseHooksAreACardOnTheModelAndAreApproved()
+        {
+            var hooks = Model("EntityAnalysisModel").Children
+                .Single(child => child.Area == "EntityAnalysisModelReleaseHook");
+
+            hooks.Label.Should().Be("Release Hooks");
+            hooks.Order.Should().Be(170);
+            hooks.ListRoute.Should().EndWith("/EntityAnalysisModelReleaseHook/ByEntityAnalysisModelId");
+            Model("EntityAnalysisModelReleaseHook").Approval.Should().NotBeNull();
         }
 
         [Fact]
@@ -106,17 +116,75 @@ namespace Jube.Test.Service.Query.FormModel
         {
             Model("CaseWorkflow").Children.Select(child => child.Area).Should().Equal("CaseWorkflowStatus",
                 "CaseWorkflowXPath", "CaseWorkflowForm", "CaseWorkflowAction", "CaseWorkflowDisplay",
-                "CaseWorkflowMacro", "CaseWorkflowFilter", "CaseWorkflowFormValidator", "CaseWorkflowReleaseHook",
+                "CaseWorkflowMacro", "CaseWorkflowFilter",
                 "ProcessHook", "ProcessBinding");
         }
 
+        [Fact]
+        public void ACaseEventIsACardOnTheCaseWorkflow()
+        {
+            var children = Model("CaseWorkflow").Children;
+            var events = children.Single(child => child.Area == "ProcessHook");
+
+            events.Label.Should().Be("Case events");
+            events.Order.Should().Be(100);
+            events.ListRoute.Should().EndWith("/ProcessHook/ByScopeId");
+            children.Single(child => child.Area == "ProcessBinding").Label.Should().Be("Process decisions");
+
+            var fields = Model("ProcessHook").Fields;
+
+            fields.Select(field => field.Name).Should().NotContain("scopeId");
+            fields.Single(field => field.Name == "definitionKey").Widget.Should().Be("select");
+            fields.Single(field => field.Name == "eventKind").Options.Select(option => (long)option.Value)
+                .Should().Equal(Enumerable.Range(1, 16).Select(value => (long)value));
+        }
+
+        [Fact]
+        public void TheModelCarriesApprovalProcesses()
+        {
+            var child = Model("EntityAnalysisModel").Children.Single(candidate => candidate.Area == "ModelApprovalProcess");
+
+            child.Label.Should().Be("Approval processes");
+            child.Order.Should().Be(900);
+            child.ParentKey.Should().Be("entityGuid");
+            child.ParentField.Should().Be("guid");
+            child.ListRoute.Should().EndWith("/ModelApprovalProcess/ByEntityGuid");
+
+            var fields = Model("ModelApprovalProcess").Fields.Select(field => field.Name).ToList();
+
+            fields.Should().BeEquivalentTo("definitionKey", "enabled", "requiredApprovers", "allowOutside");
+            fields.Should().NotContain("decisionKindId");
+        }
+
+        [Fact]
+        public void AFormCarriesItsValidators()
+        {
+            var children = Model("CaseWorkflowForm").Children;
+
+            children.Select(child => child.Area).Should()
+                .ContainInOrder("CaseWorkflowFormValidator", "ProcessBinding");
+
+            var validator = children.Single(child => child.Area == "CaseWorkflowFormValidator");
+
+            validator.ParentKey.Should().Be("caseWorkflowFormGuid");
+            validator.ParentField.Should().Be("guid");
+            validator.ListRoute.Should().EndWith("/CaseWorkflowFormValidator/ByCaseWorkflowFormGuid");
+        }
+
+        [Fact]
+        public void AValidatorDoesNotAskWhichFormItBelongsTo()
+        {
+            Model("CaseWorkflowFormValidator").Fields.Select(field => field.Name).Should()
+                .NotContain("caseWorkflowFormGuid");
+        }
+
         [Theory]
-        [InlineData("EntityAnalysisModel")]
         [InlineData("CaseWorkflow")]
         [InlineData("CaseWorkflowStatus")]
         [InlineData("CaseWorkflowForm")]
         [InlineData("CaseWorkflowMacro")]
         [InlineData("CaseWorkflowAction")]
+        [InlineData("EntityAnalysisModelReleaseHook")]
         public void EveryRecordThatCanHaveAProcessOffersProcessBindingsKeyedToItsGuid(string area)
         {
             var child = Model(area).Children.Single(candidate => candidate.Area == "ProcessBinding");
@@ -143,7 +211,9 @@ namespace Jube.Test.Service.Query.FormModel
                                                                     route.Pattern.Trim('/').StartsWith(
                                                                         child.ListRoute.Trim('/') + "/{",
                                                                         StringComparison.OrdinalIgnoreCase)))
+                {
                     unreachable.Add($"{child.Area} by {child.ListRoute}/{{id}}");
+                }
             }
 
             unreachable.Should().BeEmpty($"{area} names a list route that does not exist: set FormChild Route");
@@ -188,6 +258,9 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var depth = new Dictionary<string, int>(StringComparer.Ordinal);
 
+            DepthOf("EntityAnalysisModel").Should().Be(5);
+            registry.Areas.Max(DepthOf).Should().Be(5);
+
             int DepthOf(string area)
             {
                 if (depth.TryGetValue(area, out var known)) return known;
@@ -196,9 +269,6 @@ namespace Jube.Test.Service.Query.FormModel
 
                 return depth[area] = below + 1;
             }
-
-            DepthOf("EntityAnalysisModel").Should().Be(5);
-            registry.Areas.Max(DepthOf).Should().Be(5);
         }
 
         [Fact]

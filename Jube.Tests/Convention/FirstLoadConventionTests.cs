@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
@@ -20,7 +19,6 @@ using Jube.App.Code;
 using Jube.Test.Code;
 using Jube.Test.Security.PenTest;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Primitives;
 using Xunit;
 
 namespace Jube.Test.Convention;
@@ -63,10 +61,12 @@ public sealed class FirstLoadConventionTests : IDisposable
     [Fact]
     public void PublishingTheBuildToTheSharedStoreRunsOffTheStartupThread()
     {
-        var publisher = Source("Jube.App", "Code", "ClientAssetPublisher.cs");
+        var coordinator = Source("Jube.TaskCancellation", "TaskCoordinator.cs");
+        var startup = Source("Jube.App", "Startup.cs");
 
-        publisher.Should().Contain("Task.Run(");
-        publisher.Should().Contain("return Task.CompletedTask;");
+        coordinator.Should().Contain("var task = Task.Run(async () =>");
+        startup.Should().Contain("_ = taskCoordinator.RunAsync(name, start, token);");
+        startup.Should().Contain("services.GetRequiredService<ClientAssetPublisher>().StartPublishAsync, stopping");
     }
 
     [Fact]

@@ -49,12 +49,12 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Description("For every chart kind, whether it can be drawn from these columns by position alone and, if " +
                      "not, why. Empty when Valid is false.")]
         [Key(5)]
-        public List<DatasourceKindFitDto> Kinds { get; set; } = [];
+        public List<VisualisationRegistryDatasourceKindFitDto> Kinds { get; set; } = [];
 
         [Description("When a chart kind was asked about and its roles could be satisfied, the columns that fill each " +
                      "role, marking which were assigned explicitly and which were taken by position.")]
         [Key(6)]
-        public List<DatasourceResolvedRoleDto> ResolvedMapping { get; set; } = [];
+        public List<VisualisationRegistryDatasourceResolvedRoleDto> ResolvedMapping { get; set; } = [];
 
         [Description("Why the asked-about chart kind cannot be drawn with the given mapping, in plain language. " +
                      "Null when it can, or when no chart kind was asked about.")]

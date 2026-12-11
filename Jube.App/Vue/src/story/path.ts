@@ -11,7 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-export type Operate = 'sample' | 'integrity' | 'analytics'
+export type Operate =
+  'sample' | 'integrity' | 'analytics' | 'holds' | 'governance' | 'approvals' | 'archive-keys'
 
 export interface StoryStep {
   area: string
@@ -23,9 +24,24 @@ export interface StoryAddress {
   modelId: number | undefined
   operate: Operate | undefined
   steps: StoryStep[]
+  view?: RecordView
+  keyField?: string
 }
 
-const operates: Operate[] = ['sample', 'integrity', 'analytics']
+export type RecordView = 'processes'
+
+const processesPart = '~processes'
+
+const operates: Operate[] = [
+  'sample',
+  'integrity',
+  'analytics',
+  'holds',
+  'governance',
+  'approvals',
+  'archive-keys',
+]
+const keyFieldPart = /^ArchiveKey:([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$/
 const identifier = /^[1-9]\d{0,9}$/
 
 function identifierOf(text: string | undefined): number | undefined {
@@ -40,7 +56,11 @@ export function encodeAddress(address: StoryAddress): string {
   return [
     `${modelArea}:${address.modelId}`,
     ...(address.operate ? [`~${address.operate}`] : []),
+    ...(address.operate === 'archive-keys' && address.keyField
+      ? [`ArchiveKey:${address.keyField}`]
+      : []),
     ...address.steps.map((step) => `${step.area}:${step.id}`),
+    ...(address.view === 'processes' && address.steps.length > 0 ? [processesPart] : []),
   ].join(',')
 }
 
@@ -58,9 +78,15 @@ export function decodeAddress(text: string | undefined): StoryAddress {
   const operate = operates.find((candidate) => `~${candidate}` === parts[1])
   const rest = parts.slice(operate ? 2 : 1)
 
+  const view = parts.length > 2 && parts.at(-1) === processesPart ? 'processes' : undefined
+
+  const keyField = operate === 'archive-keys' ? keyFieldPart.exec(parts[2] ?? '')?.[1] : undefined
+
   return {
     modelId,
     operate,
+    ...(keyField ? { keyField } : {}),
+    ...(view ? { view } : {}),
     steps: rest.flatMap((part): StoryStep[] => {
       const [stepArea, stepId] = part.split(':')
       const number = identifierOf(stepId)

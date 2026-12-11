@@ -32,7 +32,7 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionCalculation
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Calculation", Order = 20)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelAbstractionCalculationDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -41,9 +41,10 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionCalculation
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Abstraction Calculation. Unique within the Model " +
-                     "(case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Spend ratio to average")]
+        [Description("Name of this Abstraction Calculation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Spend ratio is stored as Spend_ratio. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Spend_ratio_to_average", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }

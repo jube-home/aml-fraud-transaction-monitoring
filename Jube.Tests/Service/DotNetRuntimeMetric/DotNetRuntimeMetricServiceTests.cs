@@ -371,7 +371,7 @@ namespace Jube.Test.Service.DotNetRuntimeMetric
                 "processorCount", "gen0CollectionCount", "gen1CollectionCount", "gen2CollectionCount",
                 "totalAllocatedBytes", "heapSizeBytes", "fragmentedBytes", "memoryLoadBytes",
                 "highMemoryLoadThresholdBytes", "workingSetBytes", "privateMemoryBytes", "threadCount",
-                "threadPoolWorkerThreadsAvailable", "threadPoolWorkerThreadsMax",
+                "threadPoolWorkerThreadsAvailable", "threadPoolWorkerThreadsMax", "threadPoolWorkerThreadsBusy",
                 "threadPoolCompletionPortThreadsAvailable", "threadPoolCompletionPortThreadsMax",
                 "threadPoolQueueLength", "cpuTimeMicroseconds", "runtimeAvailableMemoryBytes",
                 "runtimeCommittedMemoryBytes", "containerCpuLimitCores", "containerCpuUsageMicroseconds",

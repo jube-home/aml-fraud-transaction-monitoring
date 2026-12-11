@@ -12,7 +12,6 @@
  */
 
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Repository;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
 using log4net;
@@ -29,8 +28,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                 new EntityAnalysisModelListValueRepository(dbContext, tenantRegistryId),
                 new EntityAnalysisModelDictionaryRepository(dbContext, tenantRegistryId),
                 new EntityAnalysisModelDictionaryKvpRepository(dbContext, tenantRegistryId),
-                modelGuid,
-                ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")));
+                modelGuid);
         }
 
         public static IFormSqlRunner SqlRunner(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,

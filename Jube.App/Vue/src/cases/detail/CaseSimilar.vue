@@ -63,7 +63,7 @@ const outcomeClass: Record<SimilarOutcome, string> = {
     tabindex="-1"
     data-testid="case-similar"
   >
-    <h4 class="flex items-center gap-2 text-sm font-semibold">
+    <h4 class="flex items-center gap-2 text-sm heading-title">
       {{ t('caseDetail.similar.title') }}
       <span
         v-if="data && data.similar > 0"

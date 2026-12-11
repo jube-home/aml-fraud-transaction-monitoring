@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using System;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -132,5 +131,21 @@ namespace Jube.Dto.Repository.CaseSuppression
         [Description("When that decision was made (UTC). Read-only.")]
         [Key(26)]
         public DateTimeOffset? DecidedDate { get; set; }
+
+        [Description("True when the caller can approve this request now: the caller can decide it and the maker can still apply it. Reject stays open whenever CanDecide is true. Read-only.")]
+        [Key(27)]
+        public bool CanApprove { get; set; }
+
+        [Description("Why the caller cannot decide this request as an integer: 0 None, 1 NotPending, 2 Lapsed, 3 OwnRequest, 4 AlreadyApproved, 5 NoPermission. Read-only.")]
+        [Key(28)]
+        public int DecideBlockId { get; set; }
+
+        [Description("Why the maker could not apply this request now as an integer, only filled for a caller holding the approval permission on a pending request: 0 None, 1 MakerNotAUser, 2 MakerNotActive, 3 MakerInAnotherTenant, 4 MakerLacksPermission. Read-only.")]
+        [Key(29)]
+        public int ApplyBlockId { get; set; }
+
+        [Description("The permission the maker lacks when ApplyBlockId is 4 (2 Read Write Suppression, 62 Apply Force Override), otherwise empty. Read-only.")]
+        [Key(30)]
+        public int? ApplyBlockPermissionId { get; set; }
     }
 }

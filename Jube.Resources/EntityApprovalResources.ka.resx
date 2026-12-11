@@ -42,6 +42,9 @@
     <data name="EntityIdRequired" xml:space="preserve">
     <value>საჭიროა ერთეულის მითითება.</value>
   </data>
+    <data name="OverrideKeyRequired" xml:space="preserve">
+    <value>უნდა მიეთითოს გადაფარვის გასაღები.</value>
+  </data>
     <data name="VersionRequired" xml:space="preserve">
     <value>საჭიროა ვერსიის მითითება.</value>
   </data>

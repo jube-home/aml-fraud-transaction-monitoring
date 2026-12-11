@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,18 +19,47 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Named expressions available to the rule dictionary, with the compiled form and any compilation error. Static platform data rather than tenant configuration.")]
+    [PrimaryKeyConstraint("PK_DictionaryEvalExpression")]
     public class DictionaryEvalExpression
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
-        [Column] [Nullable] [Key(2)] public string Expression { get; set; }
-        [Column] [Nullable] [Key(3)] public int? ResultTypeId { get; set; }
-        [Column] [Nullable] [Key(4)] public byte? Compiled { get; set; }
-        [Column] [Nullable] [Key(5)] public string CompileError { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Expression { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(3)]
+        public int? ResultTypeId { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(4)]
+        public byte? Compiled { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public string CompileError { get; set; }
     }
 }

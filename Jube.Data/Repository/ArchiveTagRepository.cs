@@ -63,7 +63,7 @@ namespace Jube.Data.Repository
             }
         }
 
-        private Task DeleteWhereNotInListAsync(Guid entityAnalysisModelInstanceEntryGuid,
+        private Task<int> DeleteWhereNotInListAsync(Guid entityAnalysisModelInstanceEntryGuid,
             List<ArchiveTag> archiveTags, CancellationToken token = default)
         {
             var ids = archiveTags
@@ -93,7 +93,7 @@ namespace Jube.Data.Repository
             }
             else
             {
-                model.Version = existing.Version + 1;
+                model.Version = existing.Version.GetValueOrDefault() + 1;
                 model.Id = existing.Id;
 
                 await dbContext.UpdateAsync(model, token: token);

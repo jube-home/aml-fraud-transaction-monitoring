@@ -13,7 +13,6 @@
 
 using System.Globalization;
 using System.Net.Http.Headers;
-using System.Text;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
@@ -55,7 +54,7 @@ namespace Jube.Process.Fluxnova
             content.Add(new StringContent("false"), "deploy-changed-only");
             content.Add(new StringContent("false"), "enable-duplicate-filtering");
 
-            var file = new ByteArrayContent(definition.Content);
+            var file = new ByteArrayContent(definition.EngineContent);
             file.Headers.ContentType = new MediaTypeHeaderValue("application/xml");
             content.Add(file, "data", definition.DefinitionKey + extension);
 
@@ -80,7 +79,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("process-definition" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => ToDefinition(item, ProcessDefinitionKind.Bpmn)).ToList();
+            return [.. (response as JArray ?? []).Select(item => ToDefinition(item, ProcessDefinitionKind.Bpmn))];
         }
 
         public async Task<string> GetDefinitionXmlAsync(string definitionId, CancellationToken token = default)
@@ -160,7 +159,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("history/process-instance" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ProcessInstanceSummary(
+            return [.. (response as JArray ?? []).Select(item => new ProcessInstanceSummary(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "processDefinitionKey") ?? string.Empty,
                 FluxnovaJson.Text(item, "businessKey"),
@@ -168,7 +167,7 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Text(item, "state") ?? string.Empty,
                 FluxnovaJson.Date(item, "startTime"),
                 FluxnovaJson.Date(item, "endTime"),
-                FluxnovaJson.Long(item, "durationInMillis"))).ToList();
+                FluxnovaJson.Long(item, "durationInMillis")))];
         }
 
         public async Task<string?> FindInstanceIdByVariableAsync(
@@ -214,7 +213,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("history/activity-instance" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ActivityHistoryItem(
+            return [.. (response as JArray ?? []).Select(item => new ActivityHistoryItem(
                 FluxnovaJson.Text(item, "activityId") ?? string.Empty,
                 FluxnovaJson.Text(item, "activityName"),
                 FluxnovaJson.Text(item, "activityType") ?? string.Empty,
@@ -222,7 +221,7 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Date(item, "startTime"),
                 FluxnovaJson.Date(item, "endTime"),
                 FluxnovaJson.Text(item, "assignee"),
-                FluxnovaJson.Text(item, "taskId"))).ToList();
+                FluxnovaJson.Text(item, "taskId")))];
         }
 
         public async Task<IReadOnlyList<ProcessIncident>> GetIncidentsAsync(
@@ -231,14 +230,14 @@ namespace Jube.Process.Fluxnova
             var query = FluxnovaJson.Query([new KeyValuePair<string, string?>("processInstanceId", processInstanceId)]);
             var response = await client.GetAsync("history/incident" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ProcessIncident(
+            return [.. (response as JArray ?? []).Select(item => new ProcessIncident(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "incidentType") ?? string.Empty,
                 FluxnovaJson.Text(item, "incidentMessage"),
                 FluxnovaJson.Text(item, "activityId"),
                 FluxnovaJson.Text(item, "configuration"),
                 FluxnovaJson.Date(item, "createTime") ?? FluxnovaJson.Date(item, "incidentTimestamp"),
-                FluxnovaJson.Flag(item, "open"))).ToList();
+                FluxnovaJson.Flag(item, "open")))];
         }
 
         public async Task<IReadOnlyDictionary<string, ProcessVariable>> GetVariablesAsync(
@@ -270,18 +269,7 @@ namespace Jube.Process.Fluxnova
             string tenantId, IReadOnlyCollection<string> topics, CancellationToken token = default)
         {
             var since = DateTimeOffset.UtcNow.AddDays(-1).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'+0000'",
-                System.Globalization.CultureInfo.InvariantCulture);
-
-            async Task<int> CountAsync(string path, params (string Name, string? Value)[] parameters)
-            {
-                var query = FluxnovaJson.Query(parameters
-                    .Select(p => new KeyValuePair<string, string?>(p.Name, p.Value)).Append(
-                        new KeyValuePair<string, string?>("tenantIdIn", tenantId)));
-
-                var response = await client.GetAsync(path + "/count" + query, token).ConfigureAwait(false);
-
-                return (int)(FluxnovaJson.Long(response, "count") ?? 0);
-            }
+                CultureInfo.InvariantCulture);
 
             var active = await CountAsync("history/process-instance", ("unfinished", "true")).ConfigureAwait(false);
             var completed = await CountAsync("history/process-instance", ("finished", "true"),
@@ -321,6 +309,17 @@ namespace Jube.Process.Fluxnova
             }
 
             return new EngineLoad(active, completed, incidents, backlog);
+
+            async Task<int> CountAsync(string path, params (string Name, string? Value)[] parameters)
+            {
+                var query = FluxnovaJson.Query(parameters
+                    .Select(p => new KeyValuePair<string, string?>(p.Name, p.Value)).Append(
+                        new KeyValuePair<string, string?>("tenantIdIn", tenantId)));
+
+                var response = await client.GetAsync(path + "/count" + query, token).ConfigureAwait(false);
+
+                return (int)(FluxnovaJson.Long(response, "count") ?? 0);
+            }
         }
 
         public Task SetExternalTaskRetriesAsync(string externalTaskId, int retries, CancellationToken token = default)
@@ -348,7 +347,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("task" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ProcessTask(
+            return [.. (response as JArray ?? []).Select(item => new ProcessTask(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "name") ?? string.Empty,
                 FluxnovaJson.Text(item, "assignee"),
@@ -356,7 +355,7 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Text(item, "processInstanceId") ?? string.Empty,
                 FluxnovaJson.Text(item, "tenantId"),
                 FluxnovaJson.Text(item, "formKey"),
-                FluxnovaJson.Date(item, "created"))).ToList();
+                FluxnovaJson.Date(item, "created")))];
         }
 
         public async Task<IReadOnlyList<ProcessTask>> ListOpenTasksAsync(
@@ -371,7 +370,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("task" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ProcessTask(
+            return [.. (response as JArray ?? []).Select(item => new ProcessTask(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "name") ?? string.Empty,
                 FluxnovaJson.Text(item, "assignee"),
@@ -379,7 +378,7 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Text(item, "processInstanceId") ?? string.Empty,
                 FluxnovaJson.Text(item, "tenantId"),
                 FluxnovaJson.Text(item, "formKey"),
-                FluxnovaJson.Date(item, "created"))).ToList();
+                FluxnovaJson.Date(item, "created")))];
         }
 
         public async Task<IReadOnlyList<ProcessTask>> ListAssignedTasksAsync(
@@ -398,7 +397,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("task" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new ProcessTask(
+            return [.. (response as JArray ?? []).Select(item => new ProcessTask(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "name") ?? string.Empty,
                 FluxnovaJson.Text(item, "assignee"),
@@ -406,7 +405,7 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Text(item, "processInstanceId") ?? string.Empty,
                 FluxnovaJson.Text(item, "tenantId"),
                 FluxnovaJson.Text(item, "formKey"),
-                FluxnovaJson.Date(item, "created"))).ToList();
+                FluxnovaJson.Date(item, "created")))];
         }
 
         public Task ClaimTaskAsync(string taskId, string userId, CancellationToken token = default)
@@ -513,7 +512,7 @@ namespace Jube.Process.Fluxnova
                 $"{Uri.EscapeDataString(tenantId)}/evaluate",
                 new JObject { ["variables"] = FluxnovaVariables.ToWire(variables) }, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(row => FluxnovaVariables.FromWire(row)).ToList();
+            return [.. (response as JArray ?? []).Select(FluxnovaVariables.FromWire)];
         }
 
         public async Task<IReadOnlyList<DecisionEvaluation>> ListDecisionHistoryAsync(
@@ -535,7 +534,7 @@ namespace Jube.Process.Fluxnova
 
             var response = await client.GetAsync("history/decision-instance" + query, token).ConfigureAwait(false);
 
-            return (response as JArray ?? []).Select(item => new DecisionEvaluation(
+            return [.. (response as JArray ?? []).Select(item => new DecisionEvaluation(
                 FluxnovaJson.Text(item, "id") ?? string.Empty,
                 FluxnovaJson.Text(item, "decisionDefinitionKey") ?? string.Empty,
                 VersionOf(FluxnovaJson.Text(item, "decisionDefinitionId")),
@@ -544,13 +543,13 @@ namespace Jube.Process.Fluxnova
                 FluxnovaJson.Text(item, "activityId"),
                 FluxnovaJson.Date(item, "evaluationTime"),
                 FluxnovaJson.Text(item, "userId"),
-                (item["inputs"] as JArray ?? []).Select(input => new DecisionInput(
+                [.. (item["inputs"] as JArray ?? []).Select(input => new DecisionInput(
                     FluxnovaJson.Text(input, "clauseName") ?? FluxnovaJson.Text(input, "clauseId") ?? string.Empty,
-                    FluxnovaJson.Text(input, "type"), ValueOf(input))).ToList(),
-                (item["outputs"] as JArray ?? []).Select(output => new DecisionOutput(
+                    FluxnovaJson.Text(input, "type"), ValueOf(input)))],
+                [.. (item["outputs"] as JArray ?? []).Select(output => new DecisionOutput(
                     FluxnovaJson.Text(output, "ruleId") ?? string.Empty,
                     FluxnovaJson.Text(output, "variableName") ?? FluxnovaJson.Text(output, "clauseName") ?? string.Empty,
-                    FluxnovaJson.Text(output, "type"), ValueOf(output))).ToList())).ToList();
+                    FluxnovaJson.Text(output, "type"), ValueOf(output)))]))];
         }
 
         public async Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)

@@ -484,10 +484,9 @@ test.describe('graph directory', () => {
       .click()
 
     await expect(page).toHaveURL(/\/graph\/graph-guid$/)
-    await expect(page.getByTestId('graph-registry-name')).toHaveText(
-      'Demonstration payments network',
-    )
-    await expect(page.getByTestId('graph-pick-seed')).toBeVisible()
+    await expect(page.getByTestId('beat-graph')).toContainText('Demonstration payments network')
+    await expect(page.getByTestId('receipt-directory')).toBeVisible()
+    await expect(page.getByTestId('graph-findings')).toBeVisible()
   })
 
   test('says so when the directory is refused or cannot be loaded', async ({ page }) => {
@@ -509,6 +508,38 @@ test.describe('graph directory', () => {
     await link.dispatchEvent('click')
 
     await expect(page).toHaveURL(/\/graph$/)
+    await expect(page.getByTestId('graph-directory-list')).toBeVisible()
+  })
+
+  test('tells the story on the spine, follows the browser Back and fits a phone', async ({
+    page,
+  }) => {
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+
+    await stub(page)
+    await page.goto('/graph/graph-guid')
+    await expect(page.getByTestId('beat-graph')).toHaveAttribute('data-state', 'working')
+
+    await page.locator('[data-testid^="graph-pattern-investigate-"]').first().click()
+    await expect(page.getByTestId('beat-finding')).toHaveAttribute('data-state', 'working')
+    await expect(page.getByTestId('receipt-graph')).toBeVisible()
+    await expect(page.getByTestId('receipt-directory')).toBeVisible()
+
+    await page.goBack()
+    await expect(page.getByTestId('graph-findings')).toBeVisible()
+    await expect(page.getByTestId('beat-finding')).toHaveCount(0)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect(await overflow()).toBe(0)
+
+    await page.goForward()
+    await expect(page.getByTestId('graph-context-band')).toBeVisible()
+    expect(await overflow()).toBe(0)
+
+    await page.getByTestId('receipt-directory').click()
     await expect(page.getByTestId('graph-directory-list')).toBeVisible()
   })
 })
@@ -708,7 +739,9 @@ test.describe('graph page', () => {
     await expect(canvas.locator('[data-edge="11"]')).not.toHaveAttribute('data-hidden', 'true')
   })
 
-  test('saves, restores and deletes an exploration from the rail', async ({ page }) => {
+  test('opens a saved exploration from the findings, saves the view and deletes one', async ({
+    page,
+  }) => {
     await stub(page, [], {
       explorations: [
         {
@@ -721,29 +754,32 @@ test.describe('graph page', () => {
         { id: 10, name: 'Other graph', graphRegistryGuid: 'other-guid', address: '', pinned: null },
       ],
     })
-    await page.goto('/graph/graph-guid?gk=AccountId&gq=ACC-441')
+    await page.goto('/graph/graph-guid?gb=explorations')
 
-    const rail = page.getByTestId('graph-rail')
+    const findings = page.getByTestId('graph-findings')
 
-    await page.getByTestId('graph-rail-toggle').click()
-    await expect(rail.getByTestId('graph-rail-patterns')).toContainText('Scatter-gather')
+    await expect(findings.getByTestId('graph-exploration-9')).toBeVisible()
+    await expect(findings).not.toContainText('Other graph')
 
-    await rail.getByTestId('graph-rail-tab-explorations').check()
-    await expect(rail.getByTestId('graph-exploration-9')).toBeVisible()
-    await expect(rail).not.toContainText('Other graph')
-
-    await rail.getByTestId('graph-exploration-9').click()
+    await findings.getByTestId('graph-exploration-open-9').click()
     await expect(page).toHaveURL(/gk=DeviceId/)
     await expect(page).toHaveURL(/gh=1/)
-    await expect(rail.getByTestId('graph-exploration-9')).toBeHidden()
+    await expect(page.getByTestId('graph-context-band')).toContainText('DEV-8831A')
+    await expect(page.getByTestId('graph-findings')).toHaveCount(0)
 
-    await page.getByTestId('graph-rail-toggle').click()
-    await rail.getByTestId('graph-rail-tab-explorations').check()
-    await rail.getByTestId('graph-exploration-name').fill('Payroll hub review')
-    await rail.getByTestId('graph-exploration-save').click()
+    await page.getByTestId('graph-decide-save').click()
+    await page.getByTestId('graph-exploration-name').fill('Payroll hub review')
+    await page.getByTestId('graph-exploration-save-confirm').click()
     await expect(page.getByText('Exploration saved.')).toBeVisible()
 
-    await rail.getByTestId('graph-exploration-delete-9').click()
+    await page.getByTestId('receipt-graph').click()
+    await page.getByTestId('tab-explorations').click()
+    await page.getByTestId('graph-exploration-delete-9').click()
+    await expect(page.getByTestId('graph-exploration-delete-dialog')).toContainText(
+      'Ring around DEV-8831A',
+    )
+    await page.getByTestId('graph-exploration-delete-confirm').click()
+    await expect(page.getByText('Exploration deleted.')).toBeVisible()
   })
 
   test('says so when the render is refused and offers a retry when it fails', async ({ page }) => {
@@ -843,32 +879,33 @@ test.describe('graph page', () => {
     await expect(page).not.toHaveURL(/gy=/)
   })
 
-  test('lists patterns, communities and hubs in the rail and opens a pattern on its anchor', async ({
+  test('lands on the findings, lists patterns, communities and hubs and investigates a pattern', async ({
     page,
   }) => {
     await stub(page)
     await page.goto('/graph/graph-guid')
 
-    const rail = page.getByTestId('graph-rail')
+    const findings = page.getByTestId('graph-findings')
 
-    await expect(rail.getByTestId('graph-pattern-3')).toBeHidden()
-    await expect(page.getByTestId('graph-rail-toggle')).toContainText('1')
-    await page.getByTestId('graph-rail-toggle').click()
+    await expect(page.getByTestId('graph-attention-patterns-count')).toContainText('1')
+    await expect(findings.getByTestId('graph-pattern-3')).toContainText('Scatter-gather')
+    await expect(findings.getByTestId('graph-pattern-3')).toContainText('ACC-441')
+    await expect(findings.getByTestId('graph-pattern-3')).toContainText('0.91')
+    await expect(findings.getByTestId('graph-pattern-decide-3')).toHaveCount(0)
+    await expect(page.getByTestId('graph-canvas')).toHaveCount(0)
 
-    await expect(rail.getByTestId('graph-pattern-3')).toBeVisible()
-    await expect(rail.getByTestId('graph-pattern-3')).toContainText('Scatter-gather')
-    await expect(rail.getByTestId('graph-pattern-3')).toContainText('score 0.91')
-    await expect(rail.getByTestId('graph-pattern-seen-3')).toHaveCount(0)
+    await page.getByTestId('tab-communities').click()
+    await expect(page).toHaveURL(/gb=communities/)
+    await expect(findings.getByTestId('graph-community-812')).toContainText('812')
+    await expect(findings.getByTestId('graph-community-812')).toContainText('2.1')
 
-    await rail.getByTestId('graph-rail-tab-communities').check()
-    await expect(rail.getByTestId('graph-community-812')).toContainText('#812')
-    await expect(rail.getByTestId('graph-community-ratio-812')).toHaveText('2.1×')
+    await page.getByTestId('graph-attention-hubs-open').click()
+    await expect(page).toHaveURL(/gb=hubs/)
+    await expect(findings.getByTestId('graph-hub-9')).toContainText('AA:BB:CC:DD:EE:FF')
+    await expect(findings.getByTestId('graph-hub-9').getByRole('button')).toHaveText(['Open'])
 
-    await rail.getByTestId('graph-rail-tab-hubs').check()
-    await expect(rail.getByTestId('graph-hub-9')).toContainText('AA:BB:CC:DD:EE:FF')
-
-    await rail.getByTestId('graph-rail-tab-patterns').check()
-    await rail.getByTestId('graph-pattern-3').getByRole('button').first().click()
+    await page.getByTestId('tab-patterns').click()
+    await findings.getByTestId('graph-pattern-investigate-3').click()
 
     await expect(page).toHaveURL(/gp=3/)
     await expect(page).toHaveURL(/gk=AccountId/)
@@ -876,18 +913,22 @@ test.describe('graph page', () => {
       'data-emphasis',
       'true',
     )
-    await expect(page.getByTestId('graph-panel-pattern-3')).toContainText('Scatter-gather')
-    await expect(rail.getByTestId('graph-pattern-3')).toBeHidden()
+    await expect(page.getByTestId('graph-band-name')).toHaveText('Scatter-gather')
+    await expect(page.getByTestId('graph-band-demand')).toContainText('waiting for a decision')
+    await expect(page.getByTestId('graph-band-position')).toHaveText('1 of 1')
+    await expect(page.getByTestId('graph-decide-pattern-tiles')).toHaveCount(0)
 
-    await page.getByTestId('graph-rail-toggle').click()
-    await rail.getByTestId('graph-rail-tab-communities').check()
-    await rail.getByTestId('graph-community-812').click()
+    await page.getByTestId('receipt-graph').click()
+    await expect(page.getByTestId('graph-findings')).toBeVisible()
+    await page.getByTestId('tab-communities').click()
+    await page.getByTestId('graph-community-812').getByRole('button', { name: 'Open' }).click()
 
     await expect(page).toHaveURL(/gc=812/)
     await expect(page).toHaveURL(/gq=ACC-778/)
+    await expect(page.getByTestId('graph-band-demand')).toContainText('needs no decision')
   })
 
-  test('decides a pattern and overrides a hub with the resolve permission, asking first', async ({
+  test('decides a pattern from the queue and from the decide panel and sets a hub policy, asking first', async ({
     page,
   }) => {
     const decisions: string[] = []
@@ -896,33 +937,64 @@ test.describe('graph page', () => {
     await stub(page, [], { permissions: [1, 49, 51], decisions, overrides })
     await page.goto('/graph/graph-guid')
 
-    const rail = page.getByTestId('graph-rail')
-
-    await page.getByTestId('graph-rail-toggle').click()
-    await rail.getByTestId('graph-pattern-dismiss-3').click()
-    await expect(page.getByTestId('graph-pattern-decide-dialog')).toContainText('Dismiss')
+    await page.getByTestId('graph-pattern-decide-3').click()
+    await expect(page.getByTestId('graph-pattern-decide-dialog')).toContainText('Scatter-gather')
+    await page.getByTestId('graph-pattern-decide-option-dismissed').check()
     await page.getByTestId('graph-pattern-decide-confirm').click()
 
     await expect.poll(() => decisions.length).toBe(1)
     expect(JSON.parse(decisions[0]!)).toMatchObject({ id: 3, stateId: 3 })
     await expect(page.getByText('Pattern updated.')).toBeVisible()
 
-    await rail.getByTestId('graph-pattern-case-3').click()
+    await page.getByTestId('graph-pattern-investigate-3').click()
+    await expect(page.getByTestId('graph-context-band')).toBeVisible()
+    await page.getByTestId('graph-decide-cased').click()
     await page.getByTestId('graph-pattern-case-id').fill('9044')
-    await page.getByTestId('graph-pattern-case-confirm').click()
+    await page.getByTestId('graph-pattern-decide-confirm').click()
 
     await expect.poll(() => decisions.length).toBe(2)
     expect(JSON.parse(decisions[1]!)).toMatchObject({ id: 3, stateId: 4, caseId: 9044 })
+    await expect(page.getByTestId('graph-band-demand')).toContainText('Decided.')
+    await expect(page.getByTestId('graph-band-findings')).toBeVisible()
 
-    await rail.getByTestId('graph-rail-tab-hubs').check()
-    await expect(rail.getByTestId('graph-hub-override-9')).toHaveValue('1')
-    await rail.getByTestId('graph-hub-override-9').selectOption('2')
+    await page.getByTestId('receipt-graph').click()
+    await page.getByTestId('tab-hubs').click()
+    await page.getByTestId('graph-hub-9').getByRole('button', { name: 'Set policy' }).click()
     await expect(page.getByTestId('graph-hub-override-dialog')).toContainText('AA:BB:CC:DD:EE:FF')
+    await page.getByTestId('graph-hub-override-option-always').check()
     await page.getByTestId('graph-hub-override-confirm').click()
 
     await expect.poll(() => overrides.length).toBe(1)
     expect(JSON.parse(overrides[0]!)).toEqual({ nodeId: 9, overrideId: 2 })
-    await expect(page.getByText('Hub override saved.')).toBeVisible()
+    await expect(page.getByText('Hub policy saved.')).toBeVisible()
+  })
+
+  test('has no accessibility violations on the findings in both themes and in Arabic', async ({
+    page,
+  }) => {
+    await stub(page, [], { permissions: [1, 49, 51] })
+    await page.goto('/graph/graph-guid')
+    await expect(page.getByTestId('graph-pattern-3')).toBeVisible()
+
+    for (const theme of ['light', 'dark'] as const) {
+      await page.getByTestId('account-button').click()
+      await setTheme(page, theme)
+      await page.keyboard.press('Escape')
+      await settleAnimations(page)
+
+      const results = await new AxeBuilder({ page }).exclude('.tabulator').analyze()
+
+      expect(results.violations).toEqual([])
+    }
+
+    await page.getByTestId('account-button').click()
+    await setLanguage(page, 'ar')
+    await page.keyboard.press('Escape')
+    await settleAnimations(page)
+
+    const arabic = await new AxeBuilder({ page }).exclude('.tabulator').analyze()
+
+    expect(arabic.violations).toEqual([])
   })
 
   test('has no accessibility violations in both themes and in Arabic', async ({ page }) => {

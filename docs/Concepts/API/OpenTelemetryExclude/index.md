@@ -1,8 +1,8 @@
 ---
 layout: default
 title: OpenTelemetry Exclude
-nav_order: 10
-parent: API
+nav_order: 9
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

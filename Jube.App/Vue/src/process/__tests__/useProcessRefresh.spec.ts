@@ -98,22 +98,35 @@ describe('useProcessRefresh', () => {
     expect(invalidate).toHaveBeenCalledTimes(3)
   })
 
-  it('refreshes quietly when the window gains focus and when the tab becomes visible', () => {
+  it('refreshes only the shown case record when the event stream reopens', async () => {
+    const { invalidate } = mount(() => 9041)
+
+    eventStreamStatus.value = 'open'
+    await nextTick()
+
+    const keys = keysOf(invalidate)
+
+    expect(keys).toContainEqual(['service', 'Case', 'detail', 9041])
+    expect(keys).toContainEqual(['service', 'Case', 'summary', 9041])
+    expect(keys).not.toContainEqual(['service', 'Case'])
+  })
+
+  it('does not refetch when the window gains focus or the tab becomes visible', () => {
     const { invalidate } = mount()
 
     window.dispatchEvent(new Event('focus'))
-    expect(invalidate).toHaveBeenCalledTimes(3)
-
     document.dispatchEvent(new Event('visibilitychange'))
-    expect(invalidate).toHaveBeenCalledTimes(6)
+
+    expect(invalidate).not.toHaveBeenCalled()
   })
 
-  it('stops listening once its scope is disposed', () => {
+  it('stops watching the stream once its scope is disposed', async () => {
     const { invalidate } = mount()
 
     hosted!.unmount()
     hosted = undefined
-    window.dispatchEvent(new Event('focus'))
+    eventStreamStatus.value = 'open'
+    await nextTick()
 
     expect(invalidate).not.toHaveBeenCalled()
   })

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,18 +43,21 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessOffer");
 
             group.MapGet("ForCase/{caseId:int}", ForCaseAsync)
+                .RequirePermission(ProcessOfferService.StartPermissions)
                 .Produces<List<ProcessOfferCaseDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessOfferForCase");
 
             group.MapGet("ByEntityKindEntityGuid/{entityKind:int}/{entityGuid:guid}", ListAsync)
+                .RequirePermission(ProcessOfferService.RequiredPermissions)
                 .Produces<List<ProcessOfferDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessOfferList");
 
             group.MapPut("", ReplaceAsync)
+                .RequirePermission(ProcessOfferService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessOfferDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -101,7 +105,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ProcessOfferService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, token, dynamicEnvironment);
+                    stringLocalizerFactory, serviceChangeBus, dynamicEnvironment, token);
 
                 return await action(service);
             }

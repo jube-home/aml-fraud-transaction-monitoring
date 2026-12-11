@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,6 @@ using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Dto.EntityAnalysisModelListValue;
 using Jube.Dto.EntityApproval;
 using Jube.Service.EntityAnalysisModelListValue;
@@ -46,6 +46,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelListValueService.RequiredPermissions)
                 .WithTags("EntityAnalysisModelListValue");
 
             group.MapGet("", GetAsync)
@@ -91,11 +92,13 @@ namespace Jube.App.Endpoints
 
             endpoints.MapPost(CsvUploadBase + "/{entityAnalysisModelListId:int}", UploadCsvAsync)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelListValueService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithTags("EntityAnalysisModelListValue")
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelListValueUploadCsv");
         }
 
@@ -121,7 +124,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
 
                 var dtos = new List<EntityAnalysisModelListValueCsvFileDto>();
 
@@ -157,6 +160,15 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CsvUploadBase}: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (NotFoundException)
             {
@@ -219,7 +231,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetAsync(token);
 
                 return TypedResults.Ok(result);
@@ -293,9 +305,9 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
-                var result = await service.GetByEntityAnalysisModelListIdAsync(entityAnalysisModelListId, token,
-                    IncludeDeletedOf(httpContext));
+                    token);
+                var result = await service.GetByEntityAnalysisModelListIdAsync(entityAnalysisModelListId,
+                    IncludeDeletedOf(httpContext), token);
 
                 return TypedResults.Ok(result);
             }
@@ -355,7 +367,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetByIdAsync(id, token);
 
                 return TypedResults.Ok(result);
@@ -414,7 +426,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.InsertAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -482,7 +494,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.UpdateAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -586,7 +598,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 await service.DeleteAsync(id.Value, token);
 
                 return TypedResults.Ok();
@@ -653,7 +665,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.ResubmitAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }
@@ -727,7 +739,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelListValueService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.RetractAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }

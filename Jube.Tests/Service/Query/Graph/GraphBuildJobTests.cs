@@ -127,6 +127,36 @@ namespace Jube.Test.Service.Query.Graph
         }
 
         [Fact]
+        public async Task AnEdgeDefinitionOfOneModelMakesNothingFromTheTransactionsOfAnotherAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            await seed.SetupAsync(dbContext);
+            await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-5), "A1", "B1", 100, "D1");
+            var job = Job();
+            var definitions = await DefinitionsAsync(dbContext);
+            var guids = definitions.Select(d => d.Guid).ToList();
+            var otherModel = await dbContext.EntityAnalysisModel.Where(m => m.Id != seed.ModelId)
+                .Select(m => m.Guid).FirstAsync();
+            await dbContext.GraphRegistryEdge.Where(e => guids.Contains(e.Guid))
+                .Set(s => s.EntityAnalysisModelGuid, (Guid?)otherModel).UpdateAsync();
+
+            var elsewhere = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId,
+                await DefinitionsAsync(dbContext));
+
+            elsewhere.Events.Should().Be(0);
+            (await dbContext.GraphEdge.CountAsync(e => guids.Contains(e.GraphRegistryEdgeGuid))).Should().Be(0);
+
+            await dbContext.GraphRegistryEdge.Where(e => guids.Contains(e.Guid))
+                .Set(s => s.EntityAnalysisModelGuid, (Guid?)null).UpdateAsync();
+            await seed.TransactionAsync(dbContext, DateTime.UtcNow.AddDays(-4), "A2", "B2", 50, "D2");
+
+            var anywhere = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId,
+                await DefinitionsAsync(dbContext));
+
+            anywhere.Events.Should().Be(2);
+        }
+
+        [Fact]
         public async Task ABuildThatFindsNothingNewStillRecordsWhenItRanAsync()
         {
             await using var dbContext = fx.GetDbContext();

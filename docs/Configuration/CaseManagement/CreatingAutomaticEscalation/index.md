@@ -12,7 +12,7 @@ Status elevation, documented in [Creating Status Elevation](../CreatingStatusEle
 
 ## Where it lives
 
-Each status carries at most one escalation rule, which is held in the Escalation group of the [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html) that should escalate. Navigate through the menu to Models, open the model, then the Cases Workflows hub card, open the Case Workflow, then the Status hub card, and open the status. The Escalation group is collapsed at first.
+Each status carries at most one escalation rule, which is held in the Escalation group of the [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html) that should escalate. Navigate through the menu to Models, open the model, then the Cases Workflows hub card, open the Case Workflow, then the Status hub card, and open the status.
 
 ## Fields
 
@@ -28,7 +28,7 @@ Each status carries at most one escalation rule, which is held in the Escalation
 | Trigger                                                  | Applies when                                                                                                                              | Threshold           |
 |----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
 | Time in status reaches the threshold in minutes          | The case has been in this status for at least the threshold in minutes.                                                                   | 1 to 525600 minutes |
-| Case is older than the workflow resolution target        | The case is older than the Resolution target minutes of its Case Workflow. Without a target on the workflow the rule never applies.       | Not used            |
+| Case is older than the workflow resolution target        | The case is older than the Resolution target of its Case Workflow. Without a target on the workflow the rule never applies.       | Not used            |
 | Case lane is at or more urgent than the threshold lane   | The latest ranking assessment of the case puts it in the threshold lane or a more urgent one: 1 Live money, 2 Mandatory, 3 Deadline near. | 1 to 3              |
 | Case Priority is at or above the threshold               | The latest ranking assessment of the case has a Priority at or above the threshold.                                                       | 1 to 100            |
 | The case diary deadline has passed                       | The latest ranking assessment of the case says its diary deadline has passed.                                                             | Not used            |

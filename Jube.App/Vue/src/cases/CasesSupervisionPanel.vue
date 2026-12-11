@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import DataGrid from '../components/DataGrid.vue'
+import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
 import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import { useFormat } from '../composables/useFormat'
@@ -27,7 +28,6 @@ import type { SupervisionAction } from './supervisionAction'
 import { durationText } from './duration'
 import { caseLabel } from './labels'
 import { idleChoices, idleOf, supervisionApi, type StuckLock } from './supervisionApi'
-import { useCasesState } from './useCasesState'
 import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ workflow: string }>()
@@ -38,7 +38,6 @@ const pagerLabels = usePagerLabels()
 const route = useRoute()
 const router = useRouter()
 const client = useQueryClient()
-const { state, go } = useCasesState()
 
 const days = computed(() => periodOf(route.query.days))
 const idle = computed(() => idleOf(route.query.idle))
@@ -133,7 +132,7 @@ function act(event: GridActionEvent): void {
   const lock = event.row as StuckLock
 
   if (event.id === 'open') {
-    go({ ...state.value, tab: 'queue', caseId: lock.caseId })
+    void router.push({ name: 'caseDetail', params: { caseId: lock.caseId } })
   } else if (event.id === 'reassign' || event.id === 'break' || event.id === 'takeover') {
     pending.value = { action: event.id, lock }
   }
@@ -156,60 +155,70 @@ function change(next: { days?: number; idle?: number }): void {
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-4" data-testid="cases-supervision-page">
-    <h2 class="sr-only">{{ t('cases.supervision.title') }}</h2>
-
-    <div class="flex flex-wrap items-end gap-3">
-      <label class="flex flex-col gap-1">
-        <span class="label text-xs">{{ t('cases.analytics.period') }}</span>
-        <select
-          class="select select-sm"
-          :value="days"
-          data-testid="cases-supervision-period"
-          @change="change({ days: Number(($event.target as HTMLSelectElement).value) })"
-        >
-          <option v-for="period in periods" :key="period" :value="period">
-            {{ t('cases.analytics.days', { n: period }) }}
-          </option>
-        </select>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        <span class="label text-xs">{{ t('cases.supervision.idle') }}</span>
-        <select
-          class="select select-sm"
-          :value="idle"
-          data-testid="cases-supervision-idle"
-          @change="change({ idle: Number(($event.target as HTMLSelectElement).value) })"
-        >
-          <option v-for="choice in idleChoices" :key="choice" :value="choice">
-            {{ durationText(t, choice, number) }}
-          </option>
-        </select>
-      </label>
-    </div>
-
-    <section
-      v-if="workload.data.value"
-      key="headline"
-      class="grid w-full gap-3 sm:grid-cols-3"
-      :aria-label="t('cases.supervision.headline.label')"
-      data-testid="cases-supervision-headline"
+  <section
+    class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]"
+    data-testid="cases-supervision-page"
+  >
+    <PanelCard
+      :title="t('cases.supervision.title')"
+      :level="2"
+      data-testid="cases-supervision-filters"
     >
-      <StatCard :title="t('cases.supervision.headline.held')">
-        {{ number(workload.data.value.held) }}
-      </StatCard>
-      <StatCard :title="t('cases.supervision.headline.unassigned')">
-        {{ number(workload.data.value.unassigned) }}
-      </StatCard>
-      <StatCard :title="t('cases.supervision.headline.stuck')">
-        {{ number(stuck.data.value?.length ?? 0) }}
-      </StatCard>
-    </section>
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="label text-xs">{{ t('cases.analytics.period') }}</span>
+          <select
+            class="select select-sm"
+            :value="days"
+            data-testid="cases-supervision-period"
+            @change="change({ days: Number(($event.target as HTMLSelectElement).value) })"
+          >
+            <option v-for="period in periods" :key="period" :value="period">
+              {{ t('cases.analytics.days', { n: period }) }}
+            </option>
+          </select>
+        </label>
 
-    <section class="flex min-w-0 flex-col gap-2" data-testid="cases-supervision-workload">
-      <h3 class="text-sm font-semibold">{{ t('cases.supervision.workload.title') }}</h3>
-      <p class="text-xs text-base-content/70">{{ t('cases.supervision.workload.hint') }}</p>
+        <label class="flex flex-col gap-1">
+          <span class="label text-xs">{{ t('cases.supervision.idle') }}</span>
+          <select
+            class="select select-sm"
+            :value="idle"
+            data-testid="cases-supervision-idle"
+            @change="change({ idle: Number(($event.target as HTMLSelectElement).value) })"
+          >
+            <option v-for="choice in idleChoices" :key="choice" :value="choice">
+              {{ durationText(t, choice, number) }}
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <section
+        v-if="workload.data.value"
+        key="headline"
+        class="grid w-full gap-3 sm:grid-cols-3"
+        :aria-label="t('cases.supervision.headline.label')"
+        data-testid="cases-supervision-headline"
+      >
+        <StatCard :title="t('cases.supervision.headline.held')">
+          {{ number(workload.data.value.held) }}
+        </StatCard>
+        <StatCard :title="t('cases.supervision.headline.unassigned')">
+          {{ number(workload.data.value.unassigned) }}
+        </StatCard>
+        <StatCard :title="t('cases.supervision.headline.stuck')">
+          {{ number(stuck.data.value?.length ?? 0) }}
+        </StatCard>
+      </section>
+    </PanelCard>
+
+    <PanelCard
+      class="min-w-0"
+      :title="t('cases.supervision.workload.title')"
+      :hint="t('cases.supervision.workload.hint')"
+      data-testid="cases-supervision-workload"
+    >
       <div v-if="workload.isError.value" key="failed" role="alert" class="alert alert-error">
         <span>{{ t('cases.supervision.failed') }}</span>
       </div>
@@ -225,11 +234,14 @@ function change(next: { days?: number; idle?: number }): void {
         row-key="user"
       />
       <div v-else key="loading" class="skeleton h-24 w-full"></div>
-    </section>
+    </PanelCard>
 
-    <section class="flex min-w-0 flex-col gap-2" data-testid="cases-supervision-stuck">
-      <h3 class="text-sm font-semibold">{{ t('cases.supervision.stuck.title') }}</h3>
-      <p class="text-xs text-base-content/70">{{ t('cases.supervision.stuck.hint') }}</p>
+    <PanelCard
+      class="min-w-0"
+      :title="t('cases.supervision.stuck.title')"
+      :hint="t('cases.supervision.stuck.hint')"
+      data-testid="cases-supervision-stuck"
+    >
       <div v-if="stuck.isError.value" key="failed" role="alert" class="alert alert-error">
         <span>{{ t('cases.supervision.failed') }}</span>
       </div>
@@ -246,7 +258,7 @@ function change(next: { days?: number; idle?: number }): void {
         @action="act"
       />
       <div v-else key="loading" class="skeleton h-24 w-full"></div>
-    </section>
+    </PanelCard>
 
     <CaseSupervisionDialog
       :action="pending?.action ?? null"

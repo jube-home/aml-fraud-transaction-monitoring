@@ -12,82 +12,85 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { layoutMap, mapKind, mapKindNames, nodeHeight, nodeWidth, type ProcessMap } from './mapApi'
+import { useQuery } from '@tanstack/vue-query'
+import { useApi } from '../api/useApi'
+import DiagramZoom from '../components/DiagramZoom.vue'
+import JubeChart from '../components/JubeChart.vue'
+import { useSvgViewport } from '../components/useSvgViewport'
+import { useUiStore } from '../stores/ui'
+import { mapKey } from './mapApi'
 
-const props = defineProps<{ map: ProcessMap }>()
+const props = defineProps<{ path: string }>()
 
 const { t } = useI18n()
-const layout = computed(() => layoutMap(props.map))
+const ui = useUiStore()
+const wrap = useTemplateRef<HTMLDivElement>('wrap')
+const scroller = useTemplateRef<HTMLDivElement>('scroller')
+const viewport = useSvgViewport(wrap, scroller)
+const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
-function path(from: { x: number; y: number }, to: { x: number; y: number }): string {
-  const x1 = from.x + nodeWidth
-  const y1 = from.y + nodeHeight / 2
-  const x2 = to.x
-  const y2 = to.y + nodeHeight / 2
-  const mid = (x1 + x2) / 2
+const svg = useQuery({
+  queryKey: computed(() => [...mapKey, 'svg', props.path, dark.value] as const),
+  queryFn: () => useApi<string>(props.path, { query: { dark: dark.value } }),
+  retry: false,
+})
 
-  return `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`
-}
+const markup = computed(() => {
+  const text = svg.data.value
 
-function clip(text: string): string {
-  return text.length > 24 ? `${text.slice(0, 23)}…` : text
-}
+  return typeof text === 'string' && text.trimStart().startsWith('<svg') ? text : null
+})
 </script>
 
 <template>
-  <div class="min-w-0 overflow-auto" data-testid="process-map-graph">
-    <svg
-      :viewBox="`-4 -4 ${layout.width + 8} ${layout.height + 8}`"
-      :width="layout.width + 8"
-      :height="layout.height + 8"
-      role="img"
-      :aria-label="t('processMap.graphLabel')"
+  <div class="flex min-w-0 flex-col gap-2" data-testid="process-map-graph">
+    <div class="flex flex-wrap items-center justify-end gap-3 text-sm">
+      <DiagramZoom
+        testid="map-zoom"
+        @zoom-out="viewport.zoomOut()"
+        @fit="viewport.fit()"
+        @zoom-in="viewport.zoomIn()"
+      />
+    </div>
+    <div
+      v-if="svg.isError.value || (svg.isSuccess.value && !markup)"
+      key="failed"
+      class="flex flex-wrap items-center gap-3 text-sm"
+      role="alert"
     >
-      <path
-        v-for="(edge, index) in layout.edges"
-        :key="index"
-        :d="path(edge.from, edge.to)"
-        fill="none"
-        class="stroke-base-content/40"
-        :stroke-dasharray="edge.label?.endsWith('(off)') ? '4 3' : undefined"
-        stroke-width="1.5"
-      >
-        <title>{{ edge.label ?? '' }}</title>
-      </path>
-      <g
-        v-for="node in layout.nodes"
-        :key="node.id"
-        :data-testid="`map-node-${node.id}`"
-        :opacity="node.enabled ? 1 : 0.5"
-      >
-        <rect
-          :x="node.x"
-          :y="node.y"
-          :width="nodeWidth"
-          :height="nodeHeight"
-          rx="6"
-          :class="
-            node.kindId === mapKind.process
-              ? 'fill-primary/15 stroke-primary'
-              : 'fill-base-200 stroke-base-300'
-          "
-        />
-        <text :x="node.x + 8" :y="node.y + 17" class="fill-base-content text-xs font-semibold">
-          {{ clip(node.name) }}
-        </text>
-        <text :x="node.x + 8" :y="node.y + 34" class="fill-base-content/70 text-[10px]">
-          <template v-if="node.kindId === mapKind.process">
-            {{ t('processMap.runs', { running: node.running, runs: node.runs24Hours }) }}
-          </template>
-          <template v-else>
-            {{ t(`processMap.kinds.${mapKindNames[node.kindId]}`)
-            }}{{ node.detail ? ` · ${node.detail}` : '' }}
-          </template>
-        </text>
-        <title>{{ node.name }}</title>
-      </g>
-    </svg>
+      <span class="text-error">{{ t('processMap.failed') }}</span>
+      <button type="button" class="btn btn-xs" @click="svg.refetch()">
+        {{ t('chart.retry') }}
+      </button>
+    </div>
+    <div
+      v-else-if="svg.isPending.value"
+      key="loading"
+      class="skeleton h-80 w-full"
+      role="status"
+      :aria-label="t('chart.loading')"
+    ></div>
+    <div
+      v-else
+      ref="scroller"
+      key="chart"
+      class="max-h-[44rem] min-w-0 touch-pan-x touch-pan-y overflow-auto rounded-box border border-base-300 bg-base-100 [user-select:none]"
+      :class="viewport.dragging.value ? 'cursor-grabbing' : 'cursor-grab'"
+      tabindex="0"
+      :aria-label="t('processMap.graphLabel')"
+      data-testid="process-map-chart"
+      @pointerdown="viewport.onPointerDown"
+      @pointermove="viewport.onPointerMove"
+      @pointerup="viewport.onPointerUp"
+      @pointercancel="viewport.onPointerUp"
+      @keydown="viewport.onKey"
+      @wheel="viewport.onWheel"
+    >
+      <div ref="wrap" class="min-w-full">
+        <JubeChart :svg="markup!" :label="t('processMap.graphLabel')" />
+      </div>
+    </div>
   </div>
 </template>

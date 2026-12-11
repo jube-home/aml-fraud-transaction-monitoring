@@ -15,8 +15,13 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { GitCompareArrows, Info, ListChecks, TriangleAlert } from 'lucide-vue-next'
-import PanelCard from '../components/PanelCard.vue'
+import { Info, TriangleAlert } from 'lucide-vue-next'
+import DataGrid from '../components/DataGrid.vue'
+import FieldHelp from '../components/FieldHelp.vue'
+import GridSection from '../components/GridSection.vue'
+import type { GridColumn } from '../components/dataGridTypes'
+import { buttonCell, wrappedCell } from '../components/gridCells'
+import { directionFor } from '../i18n'
 import { useFormat } from '../composables/useFormat'
 import { outcomeKey, percent, replayApi, replayCompareKey, type Replay } from './replayApi'
 
@@ -24,7 +29,7 @@ const props = defineProps<{ first: string; second: string }>()
 
 const emit = defineEmits<{ open: [guid: string, id: number] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 
 const loaded = useQuery({
@@ -58,6 +63,83 @@ const verdict = computed(() => {
 function prompt(replay: Replay | null): string {
   return replay ? (replay.builtInPrompt ? t('replay.builtIn') : t('replay.custom')) : '–'
 }
+
+const direction = computed(() => directionFor(locale.value))
+
+const sideRows = computed(() =>
+  sides.value.map((side) => ({
+    name: side.name,
+    requested: side.replay ? format.dateTime(side.replay.createdDate) : '–',
+    prompt: prompt(side.replay),
+    hash: side.replay?.agentDefinitionHash.slice(0, 10) ?? '',
+    model: side.replay?.modelName ?? '–',
+    scored: side.replay?.scored ?? 0,
+    missed: side.replay?.missedRisk ?? 0,
+    over: side.replay?.overEscalation ?? 0,
+    rate: percent(side.replay?.agreementRate ?? null),
+    agreed: side.agreed,
+  })),
+)
+
+const sideColumns = computed<GridColumn[]>(() => [
+  { field: 'name', title: '', hiddenTitle: t('replay.comparing') },
+  { field: 'requested', title: t('replay.requested'), minWidth: 160 },
+  {
+    field: 'prompt',
+    title: t('replay.prompt'),
+    draw: (data) => {
+      const row = data as { prompt: string; hash: string }
+
+      return wrappedCell(row.prompt, row.hash)
+    },
+  },
+  { field: 'model', title: t('replay.model') },
+  { field: 'scored', title: t('replay.scored'), mono: true },
+  { field: 'missed', title: t('replay.missed'), mono: true },
+  { field: 'over', title: t('replay.over'), mono: true },
+  { field: 'rate', title: t('replay.rate'), mono: true },
+  { field: 'agreed', title: t('replay.agreedCommon'), mono: true },
+])
+
+type Difference = NonNullable<typeof comparison.value>['differences'][number]
+
+function outcomeColumn(field: 'first' | 'second'): GridColumn {
+  return {
+    field,
+    title: t(`replay.${field}`),
+    draw: (data) => {
+      const row = data as Difference
+      const result = field === 'first' ? row.firstResultId : row.secondResultId
+      const outcome = field === 'first' ? row.firstOutcomeId : row.secondOutcomeId
+
+      return buttonCell(
+        t(`replay.outcomes.${outcomeKey(outcome)}`),
+        'link',
+        `replay-difference-${field}-${row.caseId}`,
+        () => emit('open', field === 'first' ? props.first : props.second, result),
+      )
+    },
+  }
+}
+
+const differenceColumns = computed<GridColumn[]>(() => [
+  {
+    field: 'caseKeyValue',
+    title: t('replay.result.case'),
+    draw: (data) => {
+      const row = data as Difference
+
+      return wrappedCell(String(row.caseKeyValue ?? row.caseId))
+    },
+  },
+  {
+    field: 'humanOutcomeId',
+    title: t('replay.result.human'),
+    format: (value) => t(`replay.outcomes.${outcomeKey(value as Difference['humanOutcomeId'])}`),
+  },
+  outcomeColumn('first'),
+  outcomeColumn('second'),
+])
 </script>
 
 <template>
@@ -82,16 +164,10 @@ function prompt(replay: Replay | null): string {
     ></div>
 
     <template v-else-if="comparison">
-      <PanelCard
-        key="summary"
-        :title="t('replay.comparing')"
-        :level="2"
-        :hint="t('replay.compareHint')"
-      >
-        <template #icon>
-          <GitCompareArrows class="size-4" />
+      <GridSection key="summary">
+        <template #actions>
+          <FieldHelp :label="t('replay.comparing')" :text="t('replay.compareHint')" />
         </template>
-
         <div
           role="note"
           class="alert alert-soft alert-info text-sm"
@@ -113,57 +189,24 @@ function prompt(replay: Replay | null): string {
           </div>
         </div>
 
-        <div class="min-w-0 overflow-auto">
-          <table class="table table-sm" data-testid="replay-compare-sides">
-            <thead class="text-base-content">
-              <tr>
-                <th></th>
-                <th>{{ t('replay.requested') }}</th>
-                <th>{{ t('replay.prompt') }}</th>
-                <th>{{ t('replay.model') }}</th>
-                <th>{{ t('replay.scored') }}</th>
-                <th>{{ t('replay.missed') }}</th>
-                <th>{{ t('replay.over') }}</th>
-                <th>{{ t('replay.rate') }}</th>
-                <th>{{ t('replay.agreedCommon') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="side in sides" :key="side.name">
-                <th class="font-semibold">{{ side.name }}</th>
-                <td class="whitespace-nowrap">
-                  {{ side.replay ? format.dateTime(side.replay.createdDate) : '–' }}
-                </td>
-                <td>
-                  {{ prompt(side.replay) }}
-                  <span class="font-mono text-xs text-base-content/70">{{
-                    side.replay?.agentDefinitionHash.slice(0, 10)
-                  }}</span>
-                </td>
-                <td class="text-xs">{{ side.replay?.modelName ?? '–' }}</td>
-                <td class="font-mono tabular-nums">{{ side.replay?.scored ?? 0 }}</td>
-                <td class="font-mono tabular-nums">{{ side.replay?.missedRisk ?? 0 }}</td>
-                <td class="font-mono tabular-nums">{{ side.replay?.overEscalation ?? 0 }}</td>
-                <td class="font-mono tabular-nums">
-                  {{ percent(side.replay?.agreementRate ?? null) }}
-                </td>
-                <td class="font-mono tabular-nums">{{ side.agreed }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="min-w-0" data-testid="replay-compare-sides">
+          <DataGrid
+            auto-height
+            :columns="sideColumns"
+            :rows="sideRows"
+            :direction="direction"
+            :empty-text="t('replay.differencesNone')"
+            :label="t('replay.comparing')"
+            row-key="name"
+          />
         </div>
-      </PanelCard>
+      </GridSection>
 
-      <PanelCard
+      <GridSection
         key="differences"
         :title="t('replay.differences')"
-        :level="2"
         :hint="t('replay.differencesHint')"
-        :flush="comparison.differences.length > 0"
       >
-        <template #icon>
-          <ListChecks class="size-4" />
-        </template>
         <template #actions>
           <span class="badge badge-sm font-mono tabular-nums">{{
             comparison.differences.length
@@ -178,45 +221,18 @@ function prompt(replay: Replay | null): string {
         >
           {{ t('replay.differencesNone') }}
         </p>
-        <div v-else key="table" class="min-w-0 overflow-auto">
-          <table class="table table-sm table-zebra" data-testid="replay-differences">
-            <thead class="text-base-content">
-              <tr>
-                <th>{{ t('replay.result.case') }}</th>
-                <th>{{ t('replay.result.human') }}</th>
-                <th>{{ t('replay.first') }}</th>
-                <th>{{ t('replay.second') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in comparison.differences" :key="row.caseId">
-                <td dir="auto">{{ row.caseKeyValue ?? row.caseId }}</td>
-                <td>{{ t(`replay.outcomes.${outcomeKey(row.humanOutcomeId)}`) }}</td>
-                <td>
-                  <button
-                    type="button"
-                    class="link"
-                    :data-testid="`replay-difference-first-${row.caseId}`"
-                    @click="emit('open', first, row.firstResultId)"
-                  >
-                    {{ t(`replay.outcomes.${outcomeKey(row.firstOutcomeId)}`) }}
-                  </button>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="link"
-                    :data-testid="`replay-difference-second-${row.caseId}`"
-                    @click="emit('open', second, row.secondResultId)"
-                  >
-                    {{ t(`replay.outcomes.${outcomeKey(row.secondOutcomeId)}`) }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else key="table" class="min-w-0" data-testid="replay-differences">
+          <DataGrid
+            auto-height
+            :columns="differenceColumns"
+            :rows="comparison.differences"
+            :direction="direction"
+            :empty-text="t('replay.differencesNone')"
+            :label="t('replay.differences')"
+            row-key="caseId"
+          />
         </div>
-      </PanelCard>
+      </GridSection>
     </template>
   </div>
 </template>

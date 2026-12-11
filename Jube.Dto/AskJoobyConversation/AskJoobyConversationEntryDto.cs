@@ -21,7 +21,7 @@ using MessagePack;
 
 namespace Jube.Dto.AskJoobyConversation
 {
-    [Description("One entry of a conversation's full transcript -- \"Message\" (a real user/assistant turn), " +
+    [Description("One entry of a conversation's full transcript -- \"Message\" (a real user or assistant message), " +
                  "\"Step\" (narrated tool activity), \"Thought\" (narrated reasoning) or \"Delegation\" " +
                  "(narrated Joobrik hand-off), replayed in the same shape the live stream used.")]
     [MessagePackObject]
@@ -44,7 +44,7 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(4)]
         public DateTimeOffset? CreatedDate { get; set; }
 
-        [Description("Tokens sent to the model for this reply, summed across every model call this turn made " +
+        [Description("Tokens sent to the model for this reply, summed across every model call this run made " +
                      "(including any Joobrik delegations). Only populated for Kind \"Message\", Role \"Assistant\".")]
         [Key(5)]
         public int? InputTokens { get; set; }

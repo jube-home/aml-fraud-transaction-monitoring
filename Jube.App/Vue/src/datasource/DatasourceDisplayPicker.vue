@@ -25,6 +25,9 @@ import {
   type IntrospectionColumn,
   type MappingEntry,
 } from './types'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+
+const cards = useCollapsedCards()
 
 const props = defineProps<{
   kinds: ChartKind[]
@@ -257,6 +260,8 @@ function setMany(role: ChartRole, name: string, event: Event): void {
         v-if="optional.length > 0"
         key="optional"
         class="collapse-arrow collapse rounded-box border border-base-300"
+        :open="cards.isOpen('datasourceDisplay:optional')"
+        @toggle="cards.toggled('datasourceDisplay:optional', $event)"
       >
         <summary class="collapse-title text-sm font-semibold">
           {{ t('datasource.show.optional') }}

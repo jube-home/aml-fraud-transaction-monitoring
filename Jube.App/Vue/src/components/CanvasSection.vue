@@ -63,8 +63,11 @@ function toggle(event: Event): void {
       :open="open"
       @toggle="toggle"
     >
-      <summary class="collapse-title flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
-        <h3 :id="`${id}-title`" class="text-sm font-semibold text-primary">{{ title }}</h3>
+      <summary
+        class="collapse-title flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3"
+        :class="$slots.actions ? 'pe-64' : help ? 'pe-20' : ''"
+      >
+        <h3 :id="`${id}-title`" class="heading-title text-sm">{{ title }}</h3>
         <span v-if="hint" key="hint" class="text-xs font-normal text-secondary">{{ hint }}</span>
       </summary>
       <div class="collapse-content flex min-w-0 flex-col gap-4">
@@ -72,8 +75,13 @@ function toggle(event: Event): void {
         <div v-else key="pending" class="skeleton h-32 w-full" aria-hidden="true"></div>
       </div>
     </details>
-    <div v-if="help" key="help" class="absolute end-12 top-2.5">
-      <FieldHelp :label="title" :text="help" />
+    <div
+      v-if="help || $slots.actions"
+      key="tools"
+      class="absolute end-12 top-1.5 flex items-center gap-2"
+    >
+      <slot name="actions" />
+      <FieldHelp v-if="help" key="help" :label="title" :text="help" />
     </div>
   </section>
 </template>

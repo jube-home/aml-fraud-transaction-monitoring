@@ -572,6 +572,10 @@
         <value>मैपिंग कॉलम "{0}" का नाम लेती है, जिसे SQL कमांड नहीं लौटाती।</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>ग्रिड कॉलम "{0}" को छिपाता है, जिसे SQL कमांड वापस नहीं करता।</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>मैपिंग की एक प्रविष्टि खाली है।</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>परिणाम {0} बाइट की सीमा से बड़ा है। SQL में समेकित करें या फ़िल्टर करें।</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>यह टेम्पलेट संस्करण 1 मार्कअप में लिखा गया था। इसे अब भी पहले की तरह पढ़ा जाता है और बिना बदलाव के सहेजा जा सकता है, लेकिन कोई भी बदलाव वर्तमान टेम्पलेट भाषा में लिखा जाना चाहिए: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

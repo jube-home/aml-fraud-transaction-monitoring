@@ -19,6 +19,7 @@ import { defaultGraphAddress, type GraphAddress } from '../address'
 import type { GraphWindow } from '../types'
 import {
   discoveryLimit,
+  patternsFrom,
   skeletonDelayMilliseconds,
   useDelayedPending,
   useGraphDiscoveryQueries,
@@ -26,18 +27,18 @@ import {
 } from '../useGraphQueries'
 
 const graphApi = vi.hoisted(() => ({
-  registry: vi.fn(),
-  render: vi.fn(),
-  flow: vi.fn(),
-  timeStripSvg: vi.fn(),
-  node: vi.fn(),
-  paths: vi.fn(),
-  pattern: vi.fn(),
-  community: vi.fn(),
-  explode: vi.fn(),
-  patterns: vi.fn(),
-  communities: vi.fn(),
-  hubs: vi.fn(),
+  registry: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  render: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  flow: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  timeStripSvg: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  node: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  paths: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  pattern: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  community: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  explode: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  patterns: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  communities: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  hubs: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }))
 
 vi.mock('../api', () => ({ graphApi }))
@@ -297,11 +298,25 @@ describe('useGraphDiscoveryQueries', () => {
     )
   }
 
+  it('bounds decided states by the period and leaves the new queue unbounded', () => {
+    const now = new Date('2026-12-04T15:30:00Z')
+
+    expect(patternsFrom(1, 30, now)).toBeUndefined()
+    expect(patternsFrom(2, 0, now)).toBeUndefined()
+    expect(patternsFrom(2, 30, now)).toBe('2026-11-04T00:00:00.000Z')
+    expect(patternsFrom(null, 7, now)).toBe('2026-11-27T00:00:00.000Z')
+  })
+
   it('asks for the patterns in a state, the communities and the hubs up to the discovery limit', async () => {
     discovery(true, 2)
     await settle()
 
-    expect(graphApi.patterns).toHaveBeenCalledWith({ stateId: 2, limit: discoveryLimit })
+    expect(graphApi.patterns).toHaveBeenCalledWith({
+      stateId: 2,
+      kindId: undefined,
+      limit: discoveryLimit,
+      from: undefined,
+    })
     expect(graphApi.communities).toHaveBeenCalledWith(discoveryLimit)
     expect(graphApi.hubs).toHaveBeenCalledTimes(1)
   })

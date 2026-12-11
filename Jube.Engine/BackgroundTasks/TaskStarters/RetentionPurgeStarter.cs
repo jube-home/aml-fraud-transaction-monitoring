@@ -17,8 +17,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using System.Threading.Tasks;
     using Context;
     using Data.Context;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using Retention;
 
     public class RetentionPurgeStarter(Context context)
@@ -43,6 +42,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("RetentionPurgeTask", token).ConfigureAwait(false);
+
                     using (var run = job.Start())
                     {
                         try

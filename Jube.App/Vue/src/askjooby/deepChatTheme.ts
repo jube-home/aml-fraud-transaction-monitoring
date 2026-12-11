@@ -51,7 +51,8 @@ const roles = {
   plan: flat({ width: '100%' }),
   failure: flat({}),
   meta: flat({ fontSize: '0.75rem' }),
-  files: flat({}),
+  files: flat({ width: '100%' }),
+  note: flat({ width: '100%' }),
   who: flat({ fontSize: '0.75rem' }),
   thinking: bubble({
     backgroundColor: muted,
@@ -89,20 +90,7 @@ export const chatStyle: CustomStyle = {
   color: text,
 }
 
-export const inputAreaStyle: CustomStyle = {
-  backgroundColor: surface,
-  borderTop: `1px solid ${line}`,
-}
-
-export const textInputStyles = {
-  container: {
-    backgroundColor: surface,
-    border: '1px solid var(--color-base-content)',
-    borderRadius: 'var(--radius-field)',
-    boxShadow: 'none',
-  },
-  text: { color: text, fontFamily: 'inherit', fontSize: '0.875rem' },
-}
+export const inputAreaStyle: CustomStyle = { display: 'none' }
 
 export const auxiliaryStyle = `
   .message-bubble { unicode-bidi: plaintext; text-align: start; }
@@ -110,6 +98,9 @@ export const auxiliaryStyle = `
   .jooby-pill, .jooby-stamp, .jooby-detail { direction: ltr; unicode-bidi: isolate; }
   .jooby-activity-text { unicode-bidi: plaintext; }
   .jooby-detail { text-align: left; }
+  .jooby-align-left { text-align: left; }
+  .jooby-align-center { text-align: center; }
+  .jooby-align-right { text-align: right; }
   .jooby-activity { display: flex; align-items: center; gap: 0.5rem; color: var(--color-base-content); }
   details.jooby-activity { display: block; }
   details.jooby-activity > summary { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none; }
@@ -157,10 +148,25 @@ export const auxiliaryStyle = `
   .jooby-flag:hover:not([disabled]) { background: var(--color-base-100); border-color: var(--color-base-content); }
   .jooby-flag[disabled] { cursor: default; opacity: 0.7; }
   .jooby-chip { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-end: 0.5rem; padding: 0.125rem 0.5rem; border: 1px solid var(--color-base-300); border-radius: 2rem; background: var(--color-base-100); color: var(--color-base-content); font-size: 0.75rem; text-decoration: none; }
-  .jooby-diagram { max-width: 100%; background: white; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
+  .jooby-attachment { display: inline-block; margin-inline-end: 0.5rem; }
+  .jooby-attachment-image { display: block; max-width: 16rem; max-height: 12rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
+  .jooby-note { box-sizing: border-box; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--color-base-300); border-inline-start: 0.25rem solid var(--color-warning); border-radius: var(--radius-field); background: var(--color-base-100); color: var(--color-base-content); unicode-bidi: plaintext; }
+  .jooby-note-head { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+  .jooby-note-body p, .jooby-note-body ul { margin: 0.375rem 0 0; }
+  .jooby-note-body ul { padding-inline-start: 1.25rem; }
+  .jooby-note-body code { font-family: var(--font-mono, monospace); }
+  .jooby-diagram { display: block; box-sizing: border-box; width: 100%; max-width: 47.5rem; height: auto; background: white; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); }
   li.jooby-task { list-style: none; }
   li.jooby-task > input[type="checkbox"] { margin-inline-end: 0.5rem; accent-color: var(--color-primary); vertical-align: middle; }
   li.jooby-task-done { color: var(--color-secondary); text-decoration: line-through; }
+  .message-bubble table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0.5rem 0; }
+  .message-bubble th, .message-bubble td { padding: 0.25rem 0.625rem; border: 1px solid var(--color-base-300); }
+  .message-bubble th { background: var(--color-base-200); font-weight: 600; }
+  .message-bubble blockquote { margin: 0.5rem 0; padding-inline-start: 0.75rem; border-inline-start: 0.25rem solid var(--color-base-300); }
+  .message-bubble :not(pre) > code { padding: 0.0625rem 0.25rem; border-radius: var(--radius-field); background: var(--color-base-200); font-family: var(--font-mono, monospace); }
+  .message-bubble pre, .message-bubble pre code { background: var(--color-base-200); color: var(--color-base-content); }
+  .message-bubble pre { padding: 0.5rem 0.75rem; border: 1px solid var(--color-base-300); border-radius: var(--radius-field); overflow-x: auto; }
+  .message-bubble pre code { padding: 0; }
   pre code { font-family: var(--font-mono, monospace); }
   .tok-keyword, .tok-operatorKeyword, .tok-tagName, .tok-angleBracket { color: var(--color-primary); font-weight: 600; }
   .tok-string, .tok-string2, .tok-attributeValue { color: var(--color-info); }
@@ -191,5 +197,6 @@ export const avatars = {
   failure: noAvatar,
   meta: noAvatar,
   files: noAvatar,
+  note: noAvatar,
   who: noAvatar,
 }

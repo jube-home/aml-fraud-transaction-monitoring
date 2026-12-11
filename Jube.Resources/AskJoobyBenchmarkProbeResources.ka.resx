@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EndpointReachableTitle" xml:space="preserve">
+    <value>ბოლო წერტილი ხელმისაწვდომია</value>
+  </data>
+<data name="EndpointReachableMeaning" xml:space="preserve">
+    <value>აგზავნის ერთ მოკლე შეტყობინებას ინსტრუმენტების გარეშე და პასუხს ელოდება. ყველაფერი დანარჩენი ამაზეა დამოკიდებული.</value>
+  </data>
+<data name="EndpointReachableHintWarning" xml:space="preserve">
+    <value>ეს ზონდი გაფრთხილებას არ წარმოქმნის.</value>
+  </data>
+<data name="EndpointReachableHintFailed" xml:space="preserve">
+    <value>შეამოწმეთ, რომ მისამართი ვერსიის სეგმენტზე მთავრდება მის შემდეგ მარშრუტის გარეშე, მოდელის სახელი სწორია, გასაღები დაყენებული და ვალიდურია, ხოლო სერვერი მუშაობს და პლატფორმიდან ხელმისაწვდომია.</value>
+  </data>
+<data name="StreamingTitle" xml:space="preserve">
+    <value>სტრიმინგი</value>
+  </data>
+<data name="StreamingMeaning" xml:space="preserve">
+    <value>ითხოვს მოკლე პასუხს და კითხულობს მას ნაკადად. ჩატი პასუხს წერისას აჩვენებს.</value>
+  </data>
+<data name="StreamingHintWarning" xml:space="preserve">
+    <value>ნაკადს ტოკენების გამოყენება არ აქვს, ამიტომ გაშვების ტოკენების რაოდენობა ნულია. თუ გჭირდებათ, სერვერზე ჩართეთ გამოყენება ნაკადურ პასუხებში (stream_options include_usage).</value>
+  </data>
+<data name="StreamingHintFailed" xml:space="preserve">
+    <value>სერვერმა პასუხი რამდენიმე ნაწილად არ გადმოსცა. ჩართეთ სტრიმინგი სერვერზე.</value>
+  </data>
+<data name="ToolCallValidJsonTitle" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახება სწორი არგუმენტებით</value>
+  </data>
+<data name="ToolCallValidJsonMeaning" xml:space="preserve">
+    <value>სთავაზობს თხუთმეტ რეალურ ინსტრუმენტის განსაზღვრებას და ითხოვს დასახელებულ ინსტრუმენტს მისი სავალდებულო არგუმენტებით. ელოდება ინსტრუმენტის გამოძახებას, რომლის არგუმენტები სწორი JSON-ია.</value>
+  </data>
+<data name="ToolCallValidJsonHintWarning" xml:space="preserve">
+    <value>ეს ზონდი გაფრთხილებას არ წარმოქმნის.</value>
+  </data>
+<data name="ToolCallValidJsonHintFailed" xml:space="preserve">
+    <value>გაუშვით სერვერი ჩართული ინსტრუმენტის გამოძახებებით: --jinja და ინსტრუმენტების მხარდამჭერი ჩატის შაბლონი llama.cpp-ისთვის, --enable-auto-tool-choice მოდელის ოჯახის ინსტრუმენტის გამოძახების პარსერით vLLM-ისთვის, ან აირჩიეთ ინსტრუმენტებზე გაწვრთნილი მოდელის ვერსია.</value>
+  </data>
+<data name="ToolCallStreamingTitle" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახება სტრიმინგისას</value>
+  </data>
+<data name="ToolCallStreamingMeaning" xml:space="preserve">
+    <value>იმეორებს ინსტრუმენტის გამოძახების შემოწმებას ნაკადად. პლატფორმა ყოველთვის ნაკადს იყენებს.</value>
+  </data>
+<data name="ToolCallStreamingHintWarning" xml:space="preserve">
+    <value>ეს ზონდი გაფრთხილებას არ წარმოქმნის.</value>
+  </data>
+<data name="ToolCallStreamingHintFailed" xml:space="preserve">
+    <value>სერვერის სტრიმინგის ინსტრუმენტის პარსერი ამ მოდელის ოჯახისთვის არ არის ან არასწორია. დააყენეთ პარსერი ან განაახლეთ სერვერი.</value>
+  </data>
+<data name="MultipleToolCallsTitle" xml:space="preserve">
+    <value>რამდენიმე ინსტრუმენტის გამოძახება ერთ პასუხში</value>
+  </data>
+<data name="MultipleToolCallsMeaning" xml:space="preserve">
+    <value>ერთ პასუხში ორ სხვადასხვა ინსტრუმენტს ითხოვს. პარალელური გამოძახებები გაშვებებს ამოკლებს.</value>
+  </data>
+<data name="MultipleToolCallsHintWarning" xml:space="preserve">
+    <value>ორივე გამოძახება ორ სვლაში მოვიდა, ამიტომ გაშვებები უფრო ნელი იქნება.</value>
+  </data>
+<data name="MultipleToolCallsHintFailed" xml:space="preserve">
+    <value>თითო პასუხზე მხოლოდ ერთი ინსტრუმენტი გამოიძახეს. გაშვებები უფრო ნელი იქნება. არაფრის შეცვლა არ არის საჭირო, თუ სერვერს პარალელური ინსტრუმენტის გამოძახების გადამრთველი არ აქვს.</value>
+  </data>
+<data name="ToolResultRoundTripTitle" xml:space="preserve">
+    <value>ინსტრუმენტის შედეგი გამოიყენება</value>
+  </data>
+<data name="ToolResultRoundTripMeaning" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახებას პასუხობს განსხვავებული მნიშვნელობის შედეგით და ელოდება, რომ საბოლოო ტექსტი მას გამოძახების გამეორების გარეშე ციტირებს.</value>
+  </data>
+<data name="ToolResultRoundTripHintWarning" xml:space="preserve">
+    <value>მოდელმა პასუხამდე გამოძახება ერთხელ გაიმეორა.</value>
+  </data>
+<data name="ToolResultRoundTripHintFailed" xml:space="preserve">
+    <value>ჩატის შაბლონი ამ მოდელისთვის ინსტრუმენტის შედეგებს არ აჩვენებს, ამიტომ ის მათ უგულებელყოფს ან გამოძახებას იმეორებს. გამოიყენეთ მოდელის საკუთარი შაბლონი ან სერვერი, რომელიც tool როლს უჭერს მხარს.</value>
+  </data>
+<data name="DataPointerEchoTitle" xml:space="preserve">
+    <value>მონაცემთა მაჩვენებელი ზუსტად კოპირდება</value>
+  </data>
+<data name="DataPointerEchoMeaning" xml:space="preserve">
+    <value>ერთი ინსტრუმენტიდან აბრუნებს ცხრილის მაჩვენებელს და სთხოვს მისგან დიაგრამის აგებას მეორეთი. მაჩვენებელი ზუსტად ისევე უნდა გადაეცეს.</value>
+  </data>
+<data name="DataPointerEchoHintWarning" xml:space="preserve">
+    <value>ეს ზონდი გაფრთხილებას არ წარმოქმნის.</value>
+  </data>
+<data name="DataPointerEchoHintFailed" xml:space="preserve">
+    <value>მოდელი ძალიან პატარაა იდენტიფიკატორების საიმედოდ კოპირებისთვის. დიაგრამები და ექსპორტი ქეშირებული ცხრილებიდან ჩავარდება. ძირითადი ჩატის როლისთვის აირჩიეთ უფრო დიდი მოდელი.</value>
+  </data>
+<data name="ThinkingOffTitle" xml:space="preserve">
+    <value>აზროვნების გამორთვა შესაძლებელია</value>
+  </data>
+<data name="ThinkingOffMeaning" xml:space="preserve">
+    <value>სვამს მოკლე კითხვას გამორთული აზროვნებით, სათითაოდ სცდის აზროვნების დიალექტებს და აცხადებს, რომელ დიალექტს იღებს სერვერი და რომელი ადუმებს მსჯელობას.</value>
+  </data>
+<data name="ThinkingOffHintWarning" xml:space="preserve">
+    <value>დიალექტი მიღებულია, მაგრამ მოდელი მაინც მსჯელობს. თუ დაკვირვებული დიალექტი დასახელებულია, პროფილის აზროვნების დიალექტი მასზე დააყენეთ; თუ არცერთი არ ადუმებს, მოდელი ყოველთვის ფიქრობს, ამიტომ ბიუჯეტი გაითვალისწინეთ ან აირჩიეთ ფიქრის გარეშე ვარიანტი. პლატფორმაზე მისაღებად დააყენეთ AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOffHintFailed" xml:space="preserve">
+    <value>სერვერმა პროფილის აზროვნების დიალექტი უარყო. პროფილის აზროვნების დიალექტი დააყენეთ დასახელებულზე და შემოწმება ხელახლა გაუშვით. პლატფორმაზე მისაღებად დააყენეთ AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOnTitle" xml:space="preserve">
+    <value>აზროვნების ჩართვა შესაძლებელია</value>
+  </data>
+<data name="ThinkingOnMeaning" xml:space="preserve">
+    <value>სვამს იმავე კითხვას ჩართული აზროვნებით და ელოდება მსჯელობის მოსვლას.</value>
+  </data>
+<data name="ThinkingOnHintWarning" xml:space="preserve">
+    <value>მოთხოვნა მიღებულია, მაგრამ მსჯელობა არ მოვიდა. მოდელს, რომელსაც მსჯელობის რეჟიმი არ აქვს, AskJoobyEnableThinking False მნიშვნელობაზე უნდა დარჩეს.</value>
+  </data>
+<data name="ThinkingOnHintFailed" xml:space="preserve">
+    <value>სერვერმა აზროვნების მოთხოვნა უარყო. პროფილის აზროვნების დიალექტი დააყენეთ იმაზე, რომელსაც აზროვნების გამორთვის შემოწმება ასახელებს, ან აზროვნება გამორთული დატოვეთ.</value>
+  </data>
+<data name="ReasoningLocationTitle" xml:space="preserve">
+    <value>მსჯელობა პასუხს გარეთ რჩება</value>
+  </data>
+<data name="ReasoningLocationMeaning" xml:space="preserve">
+    <value>ნაკადად გადმოსცემს კითხვას ჩართული აზროვნებით და აცხადებს, სად მოდის მსჯელობა: მსჯელობის შინაარსის ველში, მსჯელობის ველში თუ think ტეგებში ტექსტის შიგნით.</value>
+  </data>
+<data name="ReasoningLocationHintWarning" xml:space="preserve">
+    <value>ეს ზონდი გაფრთხილებას არ წარმოქმნის.</value>
+  </data>
+<data name="ReasoningLocationHintFailed" xml:space="preserve">
+    <value>სერვერი მსჯელობას ისეთი ფორმით აბრუნებს, რომელსაც პლატფორმა არ ყოფს, ამიტომ ის პასუხში ჩნდება. დააყენეთ სერვერის მსჯელობის ფორმატი, მაგალითად --reasoning-format, რომ ის მსჯელობის ველში დაბრუნდეს.</value>
+  </data>
+<data name="ToolMarkupLeakTitle" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახებები ტექსტად არ გაჟონავს</value>
+  </data>
+<data name="ToolMarkupLeakMeaning" xml:space="preserve">
+    <value>ინსტრუმენტის გამოძახებებს ხუთჯერ ითხოვს და ამოწმებს, რომ გამოძახებები რეალურია და ტექსტში ინსტრუმენტის გამოძახების მარკაპი არ დარჩენილა.</value>
+  </data>
+<data name="ToolMarkupLeakHintWarning" xml:space="preserve">
+    <value>მოდელმა ინსტრუმენტის გამოძახების მარკაპი ტექსტად დაწერა, ხოლო პლატფორმამ რეალური გამოძახება ხელახლა კითხვით აღადგინა. დამატებითი სვლის თავიდან ასაცილებლად სერვერზე დააყენეთ შესაბამისი ინსტრუმენტის გამოძახების პარსერი.</value>
+  </data>
+<data name="ToolMarkupLeakHintFailed" xml:space="preserve">
+    <value>სერვერი მოდელის ინსტრუმენტის გამოძახების ტექსტს შინაარსად გადასცემს, ამიტომ არცერთი ინსტრუმენტი არასოდეს გამოიძახება. სერვერზე დააყენეთ შესაბამისი ინსტრუმენტის გამოძახების პარსერი.</value>
+  </data>
+<data name="JsonModeTitle" xml:space="preserve">
+    <value>JSON რეჟიმი</value>
+  </data>
+<data name="JsonModeMeaning" xml:space="preserve">
+    <value>JSON რეჟიმში ითხოვს JSON ობიექტს ორი დასახელებული ველით.</value>
+  </data>
+<data name="JsonModeHintWarning" xml:space="preserve">
+    <value>პასუხი მხოლოდ კოდის ღობის მოხსნის შემდეგ იყო სწორი.</value>
+  </data>
+<data name="JsonModeHintFailed" xml:space="preserve">
+    <value>JSON რეჟიმი უარყოფილია ან პასუხი JSON არ იყო. პროცესის ნაბიჯები, რომლებიც JSON-ს ითხოვენ, ამ მოდელთან ჩავარდება. ჩართეთ JSON ან გრამატიკის რეჟიმი სერვერზე, ან ეს ნაბიჯები სხვა მოდელზე დატოვეთ.</value>
+  </data>
+<data name="ValidatorFormatTitle" xml:space="preserve">
+    <value>ვალიდატორის პასუხის ფორმატი</value>
+  </data>
+<data name="ValidatorFormatMeaning" xml:space="preserve">
+    <value>პასუხის ვალიდატორს აძლევს ერთ პასუხს, რომელმაც უნდა გაიაროს, და ერთს, რომელმაც უნდა ჩაიჭრას, ნულოვან ტემპერატურაზე და ყოველ ჯერზე ელოდება STATUS ხაზს სწორი განაჩენით.</value>
+  </data>
+<data name="ValidatorFormatHintWarning" xml:space="preserve">
+    <value>ფორმატი სწორია, მაგრამ ერთი განაჩენი არასწორი იყო.</value>
+  </data>
+<data name="ValidatorFormatHintFailed" xml:space="preserve">
+    <value>პასუხს STATUS ხაზი არ ჰქონდა. ეს მოდელი ვალიდაციის მოდელად არ გამოიყენოთ.</value>
+  </data>
+<data name="TopicBoundaryFormatTitle" xml:space="preserve">
+    <value>თემის საზღვრის პასუხის ფორმატი</value>
+  </data>
+<data name="TopicBoundaryFormatMeaning" xml:space="preserve">
+    <value>თემის საზღვრის მსაჯულს სთხოვს თემაში მყოფი და თემის გარეთ მყოფი შეტყობინების კლასიფიკაციას და ზუსტად ON_TOPIC ან OFF_TOPIC-ს ელოდება.</value>
+  </data>
+<data name="TopicBoundaryFormatHintWarning" xml:space="preserve">
+    <value>კლასიფიკაცია სწორი იყო, მაგრამ პასუხს დამატებითი ტექსტი ჰქონდა.</value>
+  </data>
+<data name="TopicBoundaryFormatHintFailed" xml:space="preserve">
+    <value>კლასიფიკაცია არასწორი იყო ან არცერთი სიტყვა არ დაბრუნებულა. თემის საზღვრის მსაჯული ვალიდაციის მოდელს იყენებს: დატოვეთ ის მოდელზე, რომელიც გადის, ან AskJoobyEnableChatInputTopicBoundary დააყენეთ False-ზე.</value>
+  </data>
+<data name="UtilityFormatsTitle" xml:space="preserve">
+    <value>დამხმარე პასუხების ფორმატები</value>
+  </data>
+<data name="UtilityFormatsMeaning" xml:space="preserve">
+    <value>ითხოვს ჩატის სათაურს, გაგრძელების წინადადებებს და მარშრუტიზაციის არჩევანს ისე, როგორც პლატფორმა აყალიბებს, და ამოწმებს, რომ თითოეულ პასუხს საჭირო ფორმა აქვს.</value>
+  </data>
+<data name="UtilityFormatsHintWarning" xml:space="preserve">
+    <value>სამი პასუხიდან ერთი საჭირო ფორმას გადაუხვია. პატარა მოდელები შესავალს ამატებენ.</value>
+  </data>
+<data name="UtilityFormatsHintFailed" xml:space="preserve">
+    <value>მარშრუტიზაციის პასუხი არცერთი კანდიდატი არ იყო. დამხმარე გამოძახებები დატოვეთ მოდელზე, რომელიც გადის, ან გამორთეთ წინადადებები AskJoobyEnableSuggestions-ით.</value>
+  </data>
+<data name="ContextWindowTitle" xml:space="preserve">
+    <value>კონტექსტის ფანჯარა</value>
+  </data>
+<data name="ContextWindowMeaning" xml:space="preserve">
+    <value>აგზავნის მთავარი აგენტისა და უდიდესი სპეციალისტის ინსტრუქციებსა და ინსტრუმენტებს და კითხულობს გამოყენებულ პრომპტის ტოკენებს. ადარებს პრომპტს, მაქსიმალურ გამოტანას და მეოთხედის ზღვარს პროფილზე მითითებულ კონტექსტის ფანჯარას.</value>
+  </data>
+<data name="ContextWindowHintWarning" xml:space="preserve">
+    <value>კონტექსტის ფანჯარა პროფილზე მითითებული არ არის ან სერვერმა ტოკენების გამოყენება არ დააბრუნა, ამიტომ რიცხვი შეფასებაა.</value>
+  </data>
+<data name="ContextWindowHintFailed" xml:space="preserve">
+    <value>სერვერმა მოთხოვნა ძალიან გრძელად უარყო ან პრომპტი პლუს გამოტანა მითითებულ ფანჯარას აღემატება. გაზარდეთ სერვერის კონტექსტი (num_ctx, --ctx-size) მინიმუმ მითითებულ რიცხვამდე ან შეამცირეთ AskJoobyMaxOutputTokens. მოდელი, რომელსაც ეს არ ეტევა, ძირითადი ჩატის როლს ვერ შეასრულებს.</value>
+  </data>
+<data name="TemperatureZeroTitle" xml:space="preserve">
+    <value>ნულოვანი ტემპერატურა გამეორებადია</value>
+  </data>
+<data name="TemperatureZeroMeaning" xml:space="preserve">
+    <value>ნულოვან ტემპერატურაზე იმავე ფაქტობრივ კითხვას სამჯერ სვამს და პასუხებს ადარებს.</value>
+  </data>
+<data name="TemperatureZeroHintWarning" xml:space="preserve">
+    <value>სამი პასუხიდან ორი იდენტური იყო.</value>
+  </data>
+<data name="TemperatureZeroHintFailed" xml:space="preserve">
+    <value>ყველა პასუხი განსხვავებულია ან ტემპერატურა უარყოფილია. ვალიდაცია გამეორებად პასუხებზეა დამოკიდებული: შეამოწმეთ, რომ სერვერი ტემპერატურას პატივს სცემს, და დააფიქსირეთ მისი სიდი, თუ აქვს.</value>
+  </data>
+<data name="MaxOutputTokensTitle" xml:space="preserve">
+    <value>გამოტანის ზღვარი დაცულია</value>
+  </data>
+<data name="MaxOutputTokensMeaning" xml:space="preserve">
+    <value>16 ტოკენის ზღვრით ითხოვს გრძელ პასუხს, შემდეგ კი პლატფორმის ზღვარს აგზავნის მოკლე კითხვასთან ერთად.</value>
+  </data>
+<data name="MaxOutputTokensHintWarning" xml:space="preserve">
+    <value>პასუხი ზღვარზე არ გაჩერდა.</value>
+  </data>
+<data name="MaxOutputTokensHintFailed" xml:space="preserve">
+    <value>პლატფორმის ზღვარი უარყოფილია, რადგან ის სერვერის მიღებულზე მაღალია. პროფილის გამოტანის ტოკენების მაქსიმუმი დაწიეთ იმაზე, რასაც სერვერი იღებს.</value>
+  </data>
+<data name="ChatPresentationTitle" xml:space="preserve">
+    <value>ჩატის პრეზენტაცია</value>
+  </data>
+<data name="ChatPresentationMeaning" xml:space="preserve">
+    <value>ითხოვს მოკლე შეტყობინებას სათაურით, სიით, მარჯვნივ გასწორებული რიცხვითი სვეტის მქონე ცხრილით, კოდის ბლოკით და ერთი svg დიაგრამით და ამოწმებს სტრუქტურას, რომელსაც ჩატი ხატავს.</value>
+  </data>
+<data name="ChatPresentationHintWarning" xml:space="preserve">
+    <value>შეტყობინება მთლიანად markdown ღობეში იყო გახვეული ან svg ბლოკი აკლდა. ჩატი ღობეს ხსნის, მაგრამ დიაგრამები გამოტოვებული იქნება.</value>
+  </data>
+<data name="ChatPresentationHintFailed" xml:space="preserve">
+    <value>ცხრილი დეფორმირებულია, svg არ იკითხება ან ტექსტი შეიცავს ნედლ HTML-ს, დისტანციურ სურათს ან think ტეგებს. ჩატი მხოლოდ markdown ცხრილებსა და svg ბლოკებს ხატავს, ამიტომ მოდელი, რომელიც სტრუქტურას ვერ ინარჩუნებს, გატეხილ ცხრილებს აჩვენებს და დიაგრამებს არა. ნიმუში ნაჩვენებია ისე, როგორც ჩატი ხატავს, საბაზისოს გვერდით.</value>
+  </data>
+<data name="ObservedDialect1" xml:space="preserve">
+    <value>DeepSeek დიალექტი</value>
+  </data>
+<data name="ObservedDialect2" xml:space="preserve">
+    <value>დიალექტის გარეშე</value>
+  </data>
+<data name="ObservedDialect3" xml:space="preserve">
+    <value>მსჯელობის ძალისხმევა</value>
+  </data>
+<data name="ObservedDialect4" xml:space="preserve">
+    <value>OpenRouter მსჯელობა</value>
+  </data>
+<data name="ObservedDialect5" xml:space="preserve">
+    <value>enable thinking დროშა</value>
+  </data>
+<data name="ObservedDialect6" xml:space="preserve">
+    <value>ჩატის შაბლონის არგუმენტები (kwargs)</value>
+  </data>
+<data name="ObservedDialect0" xml:space="preserve">
+    <value>არცერთი დიალექტი მსჯელობას არ ადუმებს</value>
+  </data>
+<data name="ObservedReasoningField0" xml:space="preserve">
+    <value>მსჯელობა არ მოვიდა</value>
+  </data>
+<data name="ObservedReasoningField1" xml:space="preserve">
+    <value>მსჯელობის შინაარსის ველი</value>
+  </data>
+<data name="ObservedReasoningField2" xml:space="preserve">
+    <value>მსჯელობის ველი</value>
+  </data>
+<data name="ObservedReasoningField3" xml:space="preserve">
+    <value>think ტეგები ტექსტში</value>
+  </data>
+<data name="ObservedPresentation0" xml:space="preserve">
+    <value>სტრუქტურა სწორია</value>
+  </data>
+<data name="ObservedPresentation1" xml:space="preserve">
+    <value>გახვეულია markdown ღობეში</value>
+  </data>
+<data name="ObservedPresentation2" xml:space="preserve">
+    <value>svg ბლოკი აკლია</value>
+  </data>
+<data name="ObservedPresentation3" xml:space="preserve">
+    <value>ცხრილი დეფორმირებულია</value>
+  </data>
+<data name="ObservedPresentation4" xml:space="preserve">
+    <value>svg არ იკითხება</value>
+  </data>
+<data name="ObservedPresentation5" xml:space="preserve">
+    <value>ნედლი HTML ტექსტში</value>
+  </data>
+<data name="ObservedPresentation6" xml:space="preserve">
+    <value>დისტანციური სურათი</value>
+  </data>
+<data name="ObservedPresentation7" xml:space="preserve">
+    <value>think ტეგები ტექსტში</value>
+  </data>
+</root>

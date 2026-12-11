@@ -132,10 +132,18 @@ export interface CaseCount {
   failed: boolean
 }
 
+export interface CreateCaseRequest {
+  caseWorkflowGuid: string
+  caseWorkflowStatusGuid: string
+  caseKey: string
+  caseKeyValue: string
+}
+
 export interface CaseWorkflowChoice {
   guid: string
   name: string
   modelName: string
+  modelGuid: string
 }
 
 export interface CaseMatrixCell {

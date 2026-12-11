@@ -57,6 +57,11 @@ namespace Jube.Test.AskJooby.Scenario
         private readonly List<int> tenantIds = [];
         private readonly List<string> users = [];
 
+        public void Track(int conversationId)
+        {
+            conversationIds.Add(conversationId);
+        }
+
         public async ValueTask DisposeAsync()
         {
             for (var attempt = 1;; attempt++)
@@ -227,8 +232,8 @@ namespace Jube.Test.AskJooby.Scenario
             var service = await AskJoobyConversationService.CreateAsync(dbContext, userName, TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), client, embedder,
                 enableValidation: enableValidation, connectionString: connectionString,
-                dynamicEnvironment: dynamicEnvironment, settings: settings,
-                guidanceExchange: withGuidanceExchange ? new AgentGuidanceExchange() : null);
+                dynamicEnvironment: dynamicEnvironment,
+                guidanceExchange: withGuidanceExchange ? new AgentGuidanceExchange() : null, settings: settings);
 
             service.ExemplarCache = exemplarCache ?? new ExemplarEmbeddingCache();
 
@@ -240,8 +245,7 @@ namespace Jube.Test.AskJooby.Scenario
 
             int? resumeOffered = null;
 
-            await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null,
-                               CancellationToken.None, resumeFromRunId, pinnedAgentType))
+            await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null, resumeFromRunId, pinnedAgentType, CancellationToken.None))
             {
                 kinds.Add(item.Kind);
 
@@ -250,7 +254,7 @@ namespace Jube.Test.AskJooby.Scenario
                     resumeOffered = item.ResumeFromRunId;
                 }
 
-                if (item.Kind == "Health" && item.Health is not null)
+                if (item is { Kind: "Health", Health: not null })
                 {
                     health.Add(item.Health);
                 }
@@ -265,7 +269,7 @@ namespace Jube.Test.AskJooby.Scenario
                     text.Add(item.Text);
                 }
 
-                if (item.Kind == "Plan" && item.Detail is not null)
+                if (item is { Kind: "Plan", Detail: not null })
                 {
                     planDetails.Add(item.Detail);
                 }
@@ -289,7 +293,7 @@ namespace Jube.Test.AskJooby.Scenario
 
             return new TurnScenarioResult(kinds, steps, string.Join("\n", text) + "\n" + saved,
                 rootRun?.StopReasonId, rootRun?.SettingsStamp, rootRun?.Id,
-                replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}").ToList(), planDetails,
+                [.. replayed.Select(entry => $"{entry.Kind}|{entry.Text}|{entry.Detail}")], planDetails,
                 conversationId, resumeOffered, latestRoot, health);
         }
 
@@ -305,12 +309,12 @@ namespace Jube.Test.AskJooby.Scenario
             return await service.FlagAnswerAsync(conversationId, messageId);
         }
 
-        public IAskJoobySettings Resolver(IReadOnlyDictionary<string, string>? environment = null)
+        public static IAskJoobySettings Resolver(IReadOnlyDictionary<string, string>? environment = null)
         {
             var dynamicEnvironment = TestDynamicEnvironment.Create(environment);
 
             return new AskJoobySettings(new AskJoobySettingOverrideStore(connectionString, TestLog.NoOp),
-                new AskJoobySettingEnvironment(dynamicEnvironment), TimeProvider.System, 30);
+                new AskJoobySettingEnvironment(dynamicEnvironment), TimeProvider.System);
         }
 
         private async Task<(int TenantId, string UserName)> SeedPermittedUserAsync(DbContext dbContext)

@@ -16,6 +16,9 @@ export interface SanctionParams {
   distance: number
   maxDistanceRatio: number
   maxCoverageRatio: number
+  matchAlgorithmId: number
+  minimumSimilarity: number
+  transliterate: boolean
 }
 
 export interface SanctionEntry {
@@ -53,10 +56,20 @@ export const sanctionDefaults = {
   distance: 2,
   maxDistanceRatio: 0.3,
   maxCoverageRatio: 2,
+  matchAlgorithmId: 1,
+  minimumSimilarity: 0.9,
+  transliterate: false,
 } as const
 
 export const sanctionLimits = {
   distance: { min: 0, max: 5, step: 1 },
   maxDistanceRatio: { min: 0, max: 1, step: 0.1 },
   maxCoverageRatio: { min: 0, max: 5, step: 1 },
+  minimumSimilarity: { min: 0, max: 1, step: 0.05 },
 } as const
+
+export const sanctionMatchAlgorithms = [
+  { id: 1, labelKey: 'sanction.matchAlgorithms.levenshtein' },
+  { id: 2, labelKey: 'sanction.matchAlgorithms.jaroWinkler' },
+  { id: 3, labelKey: 'sanction.matchAlgorithms.tokenSet' },
+] as const

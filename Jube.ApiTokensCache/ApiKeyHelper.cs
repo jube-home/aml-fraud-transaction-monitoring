@@ -30,12 +30,12 @@ namespace Jube.ApiTokensCache
         {
             var secret = Base62Encode(RandomNumberGenerator.GetBytes(SecretBytes));
 
-            var bodyForChecksum = String.Join(Separator,
+            var bodyForChecksum = string.Join(Separator,
                 secret,
                 Version,
                 EscapeSegment(userId));
 
-            var body = String.Join(Separator,
+            var body = string.Join(Separator,
                 secret,
                 Version,
                 EscapeSegment(userId),
@@ -56,7 +56,7 @@ namespace Jube.ApiTokensCache
         {
             components = null;
 
-            if (String.IsNullOrWhiteSpace(rawKey))
+            if (string.IsNullOrWhiteSpace(rawKey))
             {
                 return false;
             }
@@ -83,12 +83,12 @@ namespace Jube.ApiTokensCache
             var (secret, version, userId, checksum)
                 = (parts[0], parts[1], parts[2], parts[3]);
 
-            if (Int32.Parse(version) != Version)
+            if (int.Parse(version) != Version)
             {
                 return false;
             }
 
-            var body = String.Join(Separator, secret, version, userId);
+            var body = string.Join(Separator, secret, version, userId);
             var expectedChecksum = ComputeHmacChecksum(body, hmacSecret);
 
             if (!CryptographicOperations.FixedTimeEquals(
@@ -173,7 +173,7 @@ namespace Jube.ApiTokensCache
 
             var value = BigInteger.Zero;
 
-            foreach (var c in encoded.Substring(leadingZeros))
+            foreach (var c in encoded[leadingZeros..])
             {
                 var digit = chars.IndexOf(c);
 

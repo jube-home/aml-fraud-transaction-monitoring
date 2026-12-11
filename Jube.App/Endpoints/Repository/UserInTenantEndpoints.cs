@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -43,14 +44,17 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("UserInTenant");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(UserInTenantService.RequiredPermissions)
                 .Produces<List<UserInTenantDto>>()
                 .WithName("UserInTenantGet");
 
             group.MapGet("GetCurrentTenantRegistry", GetCurrentTenantRegistryAsync)
+                .RequirePermission(UserInTenantService.RequiredPermissions)
                 .Produces<UserInTenantDto>()
                 .WithName("UserInTenantGetCurrentTenantRegistry");
 
             group.MapPut("", UpdateAsync)
+                .RequireLandlord()
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("UserInTenantUpdate");

@@ -144,7 +144,7 @@ namespace Jube.Service.AskJoobyTurnControl
 
             var trimmed = (text ?? string.Empty).Trim();
 
-            if (trimmed.Length == 0 || trimmed.Length > MaximumSteerCharacters)
+            if (trimmed.Length is 0 or > MaximumSteerCharacters)
             {
                 throw Invalid("AskJoobyTurnControl.Steer", nameof(text), AskJoobyTurnControlResources.TextLength, "TextLength",
                     MaximumSteerCharacters);
@@ -264,17 +264,12 @@ namespace Jube.Service.AskJoobyTurnControl
                 throw Refused("AskJoobyTurnControl.Control", AskJoobyTurnControlResources.ControlPermissionDenied, controlPermissions);
             }
 
-            var scope = permissionValidation.Landlord ? (int?)null : tenantRegistryId;
-
-            var run = await new AskJoobyRunRepository(dbContext).GetRootByIdAsync(rootRunId, scope, token)
+            var run = await new AskJoobyRunRepository(dbContext).GetRootByIdAsync(rootRunId, tenantRegistryId, token)
                 .ConfigureAwait(false);
 
-            if (run?.AskJoobyConversationId is null)
-            {
-                throw new NotFoundException(strings[AskJoobyTurnControlResources.TurnNotFound]);
-            }
-
-            return run;
+            return run?.AskJoobyConversationId is null
+                ? throw new NotFoundException(strings[AskJoobyTurnControlResources.TurnNotFound])
+                : run;
         }
 
         private bool IsOwner(AskJoobyRun run)

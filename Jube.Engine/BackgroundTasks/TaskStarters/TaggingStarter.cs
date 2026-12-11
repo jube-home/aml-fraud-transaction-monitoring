@@ -14,12 +14,12 @@
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Context;
-    using Data.Context;
-    using Data.Repository;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Data.Repository.Models;
+    using Helpers;
+    using QueueWork;
 
     public class TaggingStarter(Context context)
     {
@@ -29,71 +29,33 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
-                if (context.Services.Log.IsDebugEnabled)
-                {
-                    context.Services.Log.Debug("Tagging: Entering loop to look for new tags.");
-                }
+                var work = new TagQueueWork(context.Services.DynamicEnvironment,
+                    context.ConcurrentQueues.PendingTagging,
+                    new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment, QueueOwners,
+                        context.Services.Log, context.Services.RespMessageQueueConnection),
+                    new TagArchiveBacklog(
+                        () => context.Tasks.EntityAnalysisModelManager?.Context.ConcurrentQueues
+                            .PersistToDatabaseAsync,
+                        QueueOwners),
+                    context.Services.Log);
 
-                while (true)
-                {
-                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested && context.ConcurrentQueues.PendingTagging.IsEmpty)
-                    {
-                        context.Services.Log.Info("Tagging: Cancellation requested and queue empty. Exiting.");
-                        break;
-                    }
-
-                    if (context.ConcurrentQueues.PendingTagging.TryDequeue(out var tag))
-                    {
-                        using var run = job.Start();
-
-                        try
-                        {
-                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                                context.Services.DynamicEnvironment.AppSettings("ConnectionString"),
-                                context.Services.Log);
-
-                            var repository = new ArchiveRepository(dbContext);
-
-                            if (context.Services.Log.IsInfoEnabled)
-                            {
-                                context.Services.Log.Info($"Tagging: Found {tag.EntityAnalysisModelInstanceEntryGuid} with Tags {tag.Tag}. Fetching record.");
-                            }
-
-                            var archive = await repository
-                                .UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(
-                                    tag.EntityAnalysisModelInstanceEntryGuid,
-                                    tag.Tag,
-                                    context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-
-                            var caseRepository = new CaseRepository(dbContext);
-                            await caseRepository.UpdateArchiveJsonAsync(tag.EntityAnalysisModelInstanceEntryGuid, archive.Json, context.Services.TaskCoordinator.CancellationToken);
-
-                            var archiveTagRepository = new ArchiveTagRepository(dbContext, tag.UserName);
-                            await archiveTagRepository.MergeTagsAsync(tag.EntityAnalysisModelInstanceEntryGuid, tag.Tag, context.Services.TaskCoordinator.CancellationToken);
-                            run.Items(1);
-
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException)
-                        {
-                            run.Failed(ex);
-                            context.Services.Log.Error($"Tagging: Error updating {tag.EntityAnalysisModelInstanceEntryGuid} with {ex}");
-                        }
-                    }
-                    else
-                    {
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug("Tagging: No pending tags. Waiting before trying again.");
-                        }
-
-                        await Task.Delay(1000, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
-                }
+                await RespMessageQueueJobRelay.RunAsync(context.ConcurrentQueues.PendingTagging, 100, job,
+                    work.ProcessAsync, context.Services.DynamicEnvironment, "TaggingTask",
+                    context.Services.Log, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException ex)
+            {
+                context.Services.Log.Info($"Graceful Cancellation TaggingTask: has produced an error {ex}");
+            }
+            catch (Exception ex)
             {
                 context.Services.Log.Error($"TaggingAsync: has produced an error {ex}");
             }
+        }
+
+        private IReadOnlyList<EntityAnalysisModelQueueOwner> QueueOwners()
+        {
+            return context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels.QueueOwners ?? [];
         }
     }
 }

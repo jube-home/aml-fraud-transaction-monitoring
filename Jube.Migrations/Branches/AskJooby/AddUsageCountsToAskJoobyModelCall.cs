@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107680000)]
-    public class AddUsageCountsToAskJoobyModelCall : Migration
+    public class AddUsageCountsToAskJoobyModelCall : AnnouncedMigration
     {
         public override void Up()
         {

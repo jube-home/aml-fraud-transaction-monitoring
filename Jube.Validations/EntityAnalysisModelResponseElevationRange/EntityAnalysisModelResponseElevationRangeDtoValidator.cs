@@ -118,6 +118,16 @@ namespace Jube.Validations.EntityAnalysisModelResponseElevationRange
                 .WithErrorCode("DeclineAndHold")
                 .When(w => w.Decline);
 
+            RuleFor(p => p.HoldPeriodValue)
+                .Must((dto, _) => Data.Helpers.IntervalDuration.Allowed(dto.HoldPeriodInterval, "h", "d") &&
+                                  Data.Helpers.IntervalDuration.WholeHours(dto.HoldPeriodInterval,
+                                      dto.HoldPeriodValue) is >= 1 and <= Data.Helpers.HoldDueDate.MaximumPeriodHours)
+                .WithMessage(_ => string.Format(
+                    localiser[EntityAnalysisModelResponseElevationRangeResources.HoldPeriodHoursRange],
+                    Data.Helpers.HoldDueDate.MaximumPeriodHours))
+                .WithErrorCode("HoldPeriodHoursRange")
+                .When(w => w.Hold && w.HoldPeriodValue.HasValue);
+
             RuleFor(p => p.Content)
                 .MaximumLength(MaxFreeTextLength)
                 .WithMessage(_ =>

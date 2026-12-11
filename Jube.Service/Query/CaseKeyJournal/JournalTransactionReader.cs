@@ -112,7 +112,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 try
                 {
-                    var token = Data.Helpers.BoundedJsonPath.Select(json, xPath.XPath);
+                    var token = xPath.Select(json);
 
                     if (token is not null && token.Type is not (JTokenType.Object or JTokenType.Array
                             or JTokenType.Null))
@@ -245,14 +245,17 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             if (Property(calibration, "band") is JArray bands)
             {
-                dto.Bands = bands.OfType<JObject>().Select(band => new JournalCalibrationBandDto
-                {
-                    Lower = Number(band, "lower"),
-                    Upper = Number(band, "upper"),
-                    Expected = Number(band, "expected"),
-                    Observed = Number(band, "observed"),
-                    Count = Integer(band, "count")
-                }).ToList();
+                dto.Bands =
+                [
+                    .. bands.OfType<JObject>().Select(band => new JournalCalibrationBandDto
+                    {
+                        Lower = Number(band, "lower"),
+                        Upper = Number(band, "upper"),
+                        Expected = Number(band, "expected"),
+                        Observed = Number(band, "observed"),
+                        Count = Integer(band, "count")
+                    })
+                ];
             }
 
             return dto;

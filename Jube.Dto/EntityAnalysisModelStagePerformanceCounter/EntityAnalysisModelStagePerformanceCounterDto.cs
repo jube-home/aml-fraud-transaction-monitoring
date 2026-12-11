@@ -24,7 +24,7 @@ using MessagePack;
 namespace Jube.Dto.EntityAnalysisModelStagePerformanceCounter
 {
     [GridEndpoint("EntityAnalysisModelStagePerformanceCounter", Title = "Model stage performance counter", DefaultSort = "createdDate")]
-    [GridFilter(Param = "stageId", Label = "Stage", Choices = ["1=Parse", "2=CheckIntegrityAndUpsert", "3=InlineFunctions", "4=InlineScripts", "5=Gateway", "6=CacheDbStorage", "7=Sanctions", "8=TtlCounters", "9=AbstractionRulesWithSearchKeys", "10=JoinReadTasks", "11=AbstractionRulesWithoutSearchKeys", "12=AbstractionCalculations", "13=ExhaustiveAdaptation", "14=HttpAdaptation", "15=Activation", "16=JoinWriteTasks", "17=WriteResponse", "18=BuildArchivePayload"])]
+    [GridFilter(Param = "stageId", Label = "Stage", Choices = ["1=Parse", "2=CheckIntegrityAndUpsert", "3=InlineFunctions", "4=InlineScripts", "5=Gateway", "6=CacheDbStorage", "7=Sanctions", "8=TtlCounters", "9=AbstractionRulesWithSearchKeys", "10=JoinReadTasks", "11=AbstractionRulesWithoutSearchKeys", "12=AbstractionCalculations", "13=ExhaustiveAdaptation", "14=HttpAdaptation", "15=Activation", "16=JoinWriteTasks", "17=WriteResponse", "18=BuildArchivePayload", "19=AdvancedAnalyticsAdaptation", "20=Graph", "21=Svirfd", "22=Idempotency"])]
     [GridRatio("averageMicroseconds", nameof(TotalMicroseconds), nameof(InvokeCount), Title = "Average", Order = 70, Unit = "µs", Format = GridFormat.Integer)]
     [MessagePackObject]
     public sealed record EntityAnalysisModelStagePerformanceCounterDto(

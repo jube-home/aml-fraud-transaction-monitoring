@@ -17,8 +17,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using CaseEscalation;
     using Context;
     using Data.Context;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class CaseChecklistSlaSweepStarter(Context context)
     {
@@ -42,6 +41,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CaseChecklistSlaSweepTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -57,14 +58,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(recorded);
 
-                        if (recorded == 0)
+                        switch (recorded)
                         {
-                            run.Skipped();
-                        }
-
-                        if (recorded > 0 && log.IsInfoEnabled)
-                        {
-                            log.Info($"Case Checklist SLA Sweep: recorded {recorded} breached items.");
+                            case 0:
+                                run.Skipped();
+                                break;
+                            case > 0 when log.IsInfoEnabled:
+                                log.Info($"Case Checklist SLA Sweep: recorded {recorded} breached items.");
+                                break;
                         }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)

@@ -12,6 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import type { SupervisionAction } from './supervisionAction'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -76,6 +78,17 @@ watch(
   { flush: 'post' },
 )
 
+const dirty = computed(() => open.value && (reason.value.trim() !== '' || analyst.value !== ''))
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+async function dismiss(): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('close')
+}
+
 const submit = useMutation({
   mutationFn: () =>
     props.action === 'break'
@@ -104,7 +117,7 @@ const canSubmit = computed(
     ref="dialog"
     class="modal"
     data-testid="cases-supervision-dialog"
-    @cancel.prevent="emit('close')"
+    @cancel.prevent="dismiss"
   >
     <form class="modal-box flex flex-col gap-3" @submit.prevent="submit.mutate()">
       <h3 class="text-lg font-bold">
@@ -159,7 +172,7 @@ const canSubmit = computed(
           type="button"
           class="btn btn-sm"
           data-testid="cases-supervision-cancel"
-          @click="emit('close')"
+          @click="dismiss"
         >
           {{ t('cases.supervision.dialog.cancel') }}
         </button>
@@ -178,7 +191,7 @@ const canSubmit = computed(
         type="button"
         tabindex="-1"
         :aria-label="t('cases.supervision.dialog.cancel')"
-        @click="emit('close')"
+        @click="dismiss"
       ></button>
     </div>
   </dialog>

@@ -54,6 +54,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>Cette valeur existe déjà dans la liste.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>La valeur ne peut pas contenir de virgule, car la virgule sépare les valeurs d’une liste.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>Une liste valide est requise.</value>
   </data>

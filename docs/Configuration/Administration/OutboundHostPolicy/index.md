@@ -8,7 +8,7 @@ grand_parent: Configuration
 
 # Outbound Host Policy
 
-Several features cause the server to call an address that an administrator has typed in: the Case Workflow Release Hook, the web hook of a Response Elevation Range and the SQL mode of Case Workflow dispatch (HTTP targets). Left unchecked, a person who can edit one of those could point the server at something only the server can reach, such as the cloud metadata service at `169.254.169.254`, a database or an internal administration console, which is to say server side request forgery. The outbound host policy stops that, for these paths, by default.
+Several features cause the server to call an address that an administrator has typed in: the model Release Hook, the web hook of a Response Elevation Range and the SQL mode of Case Workflow dispatch (HTTP targets). Left unchecked, a person who can edit one of those could point the server at something only the server can reach, such as the cloud metadata service at `169.254.169.254`, a database or an internal administration console, which is to say server side request forgery. The outbound host policy stops that, for these paths, by default.
 
 The policy is not administered in the user interface. It is always in force, and the only settings are the two Environment Variables that allow a trusted internal receiver, as described below.
 
@@ -48,7 +48,7 @@ Nothing is allowed by default. If a receiver legitimately lives on a private net
 
 A narrow range or a single host is to be preferred over a broad one. Neither setting can be used as the name of a hook credential variable.
 
-> **Breaking change.** A hook credential variable is read only for its own tenant, and its name must therefore start with `JUBE_HOOK_T`, the number of the tenant and an underscore, for example `JUBE_HOOK_T1_PAYMENTS` for the tenant whose registry number is 1. A variable named `JUBE_HOOK_PAYMENTS`, without the tenant, is refused when a release hook or a response elevation range is saved and is no longer read when one is called. An operator who exported a variable of that form before upgrading must export it again under the new name and change the credential variable of each hook or range that names it.
+A hook credential variable is read only for its own tenant, and its name must therefore start with `JUBE_HOOK_T`, the number of the tenant and an underscore, for example `JUBE_HOOK_T1_PAYMENTS` for the tenant whose registry number is 1. A name without the tenant, such as `JUBE_HOOK_PAYMENTS`, is refused when a release hook or a response elevation range is saved and is not read when one is called.
 
 ## Sanctions sources
 

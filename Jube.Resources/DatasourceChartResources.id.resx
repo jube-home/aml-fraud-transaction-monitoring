@@ -572,6 +572,10 @@
         <value>Pemetaan menyebut kolom "{0}", yang tidak dikembalikan oleh perintah SQL.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>Kisi-kisi menyembunyikan kolom "{0}", yang tidak dikembalikan oleh perintah SQL.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>Entri pemetaan kosong.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>Hasil lebih besar dari batas {0} byte. Agregasikan atau saring di SQL.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>Templat ini ditulis dengan markup versi 1. Templat ini masih dibaca seperti semula dan dapat disimpan tanpa perubahan, tetapi perubahan harus ditulis dalam bahasa templat saat ini: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

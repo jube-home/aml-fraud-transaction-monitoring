@@ -72,6 +72,10 @@ namespace Jube.Service.Repository.Erasure
 
         public static IReadOnlyList<int> RequiredPermissions => viewPermissions;
 
+        public static IReadOnlyList<int> RequestPermissions => requestPermissions;
+
+        public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
+
         public static Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, int retentionMinimumDays,
             CancellationToken token = default)
@@ -279,6 +283,7 @@ namespace Jube.Service.Repository.Erasure
                     ArchiveRowsFound = (int)blockers.ArchiveRows, RequestedUser = userName
                 }, token).ConfigureAwait(false);
 
+                op.Entity(created.Id);
                 op.Created();
 
                 return ErasureMapper.ToDto(created);
@@ -388,6 +393,7 @@ namespace Jube.Service.Repository.Erasure
                     throw new ConflictException(strings[ErasureResources.RequestNotPending]);
                 }
 
+                op.Entity(request.Id);
                 op.Updated();
 
                 return ErasureMapper.ToDto(await RequireAsync(guid, token).ConfigureAwait(false));

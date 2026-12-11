@@ -80,5 +80,22 @@ namespace Jube.Data.Repository
 
             return model;
         }
+
+        public async Task<bool> InsertUnlessPresentAsync(ActivationWatcher model, CancellationToken token = default)
+        {
+            if (await dbContext.ActivationWatcher.AnyAsync(w =>
+                    w.CreatedDate == model.CreatedDate
+                    && w.Key == model.Key
+                    && w.KeyValue == model.KeyValue
+                    && w.TenantRegistryId == model.TenantRegistryId
+                    && w.ActivationRuleSummary == model.ActivationRuleSummary, token))
+            {
+                return false;
+            }
+
+            await InsertAsync(model, token).ConfigureAwait(false);
+
+            return true;
+        }
     }
 }

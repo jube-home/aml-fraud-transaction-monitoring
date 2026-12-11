@@ -18,7 +18,6 @@ namespace Jube.Service.Query.Interfaces
     using System.Threading;
     using System.Threading.Tasks;
     using Jube.Data.Context;
-    using Jube.Data.Query;
     using log4net;
     using Microsoft.Extensions.Localization;
 
@@ -26,6 +25,10 @@ namespace Jube.Service.Query.Interfaces
         where TSelf : IVersionHistoryService<TSelf, TVersion>
         where TVersion : class
     {
+        static abstract IReadOnlyList<int> RequiredPermissions { get; }
+
+        static virtual bool RequiresLandlord => false;
+
         static abstract Task<TSelf> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token = default);
 
@@ -39,8 +42,5 @@ namespace Jube.Service.Query.Interfaces
             CancellationToken token = default);
 
         Task<TVersion?> GetLatestAsync(int parentId, CancellationToken token = default);
-
-        Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
-            CancellationToken token = default);
     }
 }

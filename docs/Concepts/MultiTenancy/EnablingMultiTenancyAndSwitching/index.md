@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Enabling Multi Tenancy And Switching
-nav_order: 2
-parent: Multi Tenancy
+nav_order: 5
+parent: Security and Governance
 grand_parent: Concepts
 ---
 
@@ -69,7 +69,7 @@ Content-Type: application/json
 
 ## Tenant properties
 
-The Tenant form is laid out in five groups, of which Audit starts collapsed. Every property is set by a Landlord user only, as described under [Rules enforced when managing tenants](#rules-enforced-when-managing-tenants).
+The Tenant form is laid out in five groups. Every property is set by a Landlord user only, as described under [Rules enforced when managing tenants](#rules-enforced-when-managing-tenants).
 
 | Group           | Property                             | Default  | Description                                                                                                                                                                                                                                                                                                                                                                                              |
 |-----------------|--------------------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -80,7 +80,7 @@ The Tenant form is laid out in five groups, of which Audit starts collapsed. Eve
 | Http adaptation | Http adaptation timeout milliseconds | 0        | The timeout for this tenant's HTTP Adaptation calls. Zero uses the installation-wide `HttpAdaptationTimeout` (default 1000); otherwise between 100 and 30000. Only used when the tenant has a URL of its own.                                                                                                                                                                                            |
 | Http adaptation | Http adaptation validate ssl         | On       | Whether the TLS certificate of the tenant's HTTP Adaptation endpoint is validated. Only used when the tenant has a URL of its own; otherwise the installation-wide `HttpAdaptationValidateSsl` applies.                                                                                                                                                                                                  |
 | Data protection | Svirfd remote lookups enabled        | On       | Whether this tenant's IP addresses may be sent to the remote Svirfd service. See [Data protection: remote Svirfd lookups](#data-protection-remote-svirfd-lookups).                                                                                                                                                                                                                                       |
-| Notifications   | Process task email                   | Inherit  | Whether people in this tenant are emailed about process tasks waiting for them or overdue: Use the installation setting (the `ProcessTaskEmail` Environment Variable), Email people about their tasks, or Never email about tasks. See [Emailing people about their tasks](../../../Process/OperatorsGuide/index.html#emailing-people-about-their-tasks).                                                |
+| Notifications   | Process task email                   | Inherit  | Whether people in this tenant are emailed about process tasks waiting for them or overdue: Use the installation setting (the `ProcessTaskEmail` Environment Variable), Email people about their tasks, or Never email about tasks. See [Emailing people about their tasks](../../../Configuration/Models/Processes/OperatorsGuide/index.html#emailing-people-about-their-tasks).                                                |
 | Notifications   | Process task email language          | Inherit  | The language of those emails: English, Polish, Arabic, Georgian, Indonesian, Swedish, Urdu, Hindi or French, or the installation `ProcessTaskEmailLanguage` (default `en`).                                                                                                                                                                                                                              |
 | Audit           | Created date, Created user           | Assigned | Read-only. Set when the tenant is created.                                                                                                                                                                                                                                                                                                                                                               |
 | Audit           | Updated user, Updated date           | Assigned | Read-only. Set on each update.                                                                                                                                                                                                                                                                                                                                                                           |

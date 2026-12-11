@@ -17,24 +17,21 @@
     "preservationMove": "Import i eksport JEMP",
     "adminSecurity": "Bezpieczeństwo",
     "adminPerformance": "Wydajność",
-    "adminVisualisations": "Konfiguracja wizualizacji",
     "adminTelemetry": "Ustawienia telemetrii",
     "adminSanctionsLoader": "Ładowanie sankcji",
     "adminPreservation": "Zachowanie danych",
     "adminTenants": "Najemcy",
     "graph": "Graf",
-    "adminGraphs": "Konfiguracja grafów",
+    "adminGraphs": "Graf",
     "svirfd": "Svirfd",
     "adminErasure": "Usuwanie i dostęp do danych",
-    "adminGovernance": "Zarządzanie modelami",
     "adminProcesses": "Definicje procesów",
     "adminProcessInstances": "Instancje procesów",
     "adminProcessStatus": "Stan procesów",
-    "adminProcessHooks": "Hooki procesów",
     "adminQueue": "Kolejka wejściowa",
-    "adminReplay": "Powtórka agenta",
-    "adminResolution": "Rozstrzyganie podmiotów",
-    "adminEntityRisk": "Oceny ryzyka podmiotów",
+    "adminFirstResponder": "Pierwsza reakcja",
+    "adminReplay": "Powtórka triażu spraw",
+    "adminEntityRisk": "Oceny ryzyka kluczy spraw",
     "adminProcessMap": "Mapa procesów",
     "adminHubPlatform": "Platforma",
     "adminHubData": "Dane i integracja",
@@ -42,19 +39,20 @@
     "adminHubProcesses": "Procesy",
     "adminWorkingHours": "Godziny pracy",
     "adminAskJoobySettings": "Ustawienia Ask Jooby",
-    "adminAskJoobyRuns": "Przebiegi Ask Jooby",
     "adminHubAskJooby": "Ask Jooby",
-    "adminAskJoobyConversations": "Rozmowy Ask Jooby"
+    "adminAskJoobyConversations": "Rozmowy Ask Jooby",
+    "adminPlatformHold": "Wstrzymanie platformy",
+    "adminEnvironmentSettings": "Ustawienia środowiska",
+    "adminAskJoobyModelBenchmark": "Test modeli"
   },
   "adminHub": {
-    "breadcrumb": "Ścieżka nawigacji",
     "denied": "Nie masz uprawnień do otwarcia żadnej strony w tej grupie.",
     "hubs": {
       "platform": "Najemcy, użytkownicy i role, ustawienia telemetrii oraz wydajność platformy.",
       "data": "Skąd napływają dane i jak są przygotowywane: wizualizacje, grafy, kolejka przychodząca, listy sankcji i rozstrzyganie encji.",
-      "governance": "Zatwierdzanie, retencja i rozliczalność: zarządzanie modelami, zachowywanie, usuwanie i dostęp osoby, której dane dotyczą, ryzyko encji oraz odtwarzanie agentów.",
+      "governance": "Zatwierdzanie, retencja i rozliczalność: zarządzanie modelami, zachowywanie, usuwanie i dostęp osoby, której dane dotyczą, oceny ryzyka kluczy spraw oraz powtórka triażu spraw.",
       "processes": "Rysuj, zatwierdzaj, podłączaj, przeszukuj i monitoruj procesy.",
-      "askJooby": "Ustawienia, rozmowy i przebiegi Ask Jooby: jak jest skonfigurowany, o co go pytano i jak przebiegła każda tura."
+      "askJooby": "Ustawienia, rozmowy i przebiegi Ask Jooby: jak jest skonfigurowany, o co go pytano i jak przebiegł każdy przebieg."
     },
     "kinds": {
       "records": "Rekordy",
@@ -66,25 +64,24 @@
       "security": "Użytkownicy, role, uprawnienia i audyt logowania.",
       "telemetry": "Liczniki dziennika i wykluczone wpisy dziennika telemetrii. Tylko właściciel platformy.",
       "performance": "Liczniki wydajności, ataki WAF, dzienniki i statystyki bazy danych. Tylko właściciel platformy.",
-      "visualisations": "Rejestr wizualizacji, źródła danych, parametry i polityka bezpieczeństwa.",
-      "graphs": "Rejestr grafów, źródła danych i konfiguracja.",
+      "graphs": "Rejestry grafów, ich krawędzie i rozstrzyganie podmiotów.",
       "queue": "Wiadomości oczekujące na przetworzenie, z ponawianiem i odrzucaniem.",
       "sanctionsLoader": "Wczytywanie list sankcji z pliku lub według harmonogramu. Tylko właściciel platformy.",
-      "resolution": "Przegląd par węzłów grafu, które mogą być tą samą encją.",
-      "entityRisk": "Wyszukiwanie, proponowanie i zatwierdzanie zmian oceny ryzyka encji.",
-      "governance": "Przegląd i zatwierdzanie zmian modeli według poziomu.",
+      "entityRisk": "Wyszukiwanie ocen ryzyka kluczy spraw, zatwierdzanie zmian i obsługa zaległych przeglądów.",
       "preservation": "Migawki oraz import i eksport konfiguracji.",
       "erasure": "Podgląd, zgłaszanie i eksport usunięcia danych oraz dostępu osoby, której dane dotyczą.",
-      "replay": "Pomiar promptu i modelu na podstawie wcześniejszych uruchomień agenta.",
-      "processHooks": "Uruchamianie lub budzenie procesów na podstawie zdarzeń platformy.",
+      "firstResponder": "Uruchom raport stanu platformy dla wybranego okresu i zobacz, które kontrole zareagowały. Tylko właściciel platformy.",
+      "replay": "Audyt agenta triażu spraw względem decyzji analityków w zamkniętych sprawach oraz porównanie jednego promptu lub modelu z innym.",
       "processInstances": "Przeszukiwanie wszystkich instancji procesów i otwieranie wybranej.",
       "processStatus": "Kondycja silnika procesów, emisje i ponowne kolejkowanie.",
       "processMap": "Gdzie procesy są używane w platformie.",
       "processDefinitions": "Wczytywanie, wersjonowanie i zatwierdzanie definicji procesów.",
       "workingHours": "Dni robocze, godziny i święta, w których liczone są terminy w godzinach pracy.",
-      "askJoobySettings": "Limity tury, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić.",
-      "askJoobyRuns": "Każda tura Ask Jooby: kto zapytał, jak się skończyła, ile kosztowała i czy trzymała się planu, z drzewem specjalistów i ścieżką każdej tury.",
-      "askJoobyConversations": "Każda rozmowa Ask Jooby w najemcy, także te rozpoczęte przez narrację sprawy, wstępną ocenę sprawy i kroki procesu: wyszukaj, co powiedziano, kto i kiedy, i przeczytaj dowolną z nich."
+      "askJoobySettings": "Limity przebiegu, wyszukiwanie, walidacja i ustawienia modelu, które trzymają Ask Jooby na właściwym tropie, wraz z obowiązującą wartością, jej źródłem i historią wersji, do której można wrócić.",
+      "askJoobyConversations": "Każda rozmowa Ask Jooby w najemcy, także te rozpoczęte przez narrację sprawy, wstępną ocenę sprawy i kroki procesu: wyszukaj, co powiedziano, kto i kiedy, i przeczytaj dowolną z nich. Każda rozmowa pokazuje też swoje przebiegi: jak każdy się zakończył, ile kosztował i jaka była jego kondycja.",
+      "platformHold": "Wstrzymuje przepływ transakcji i każde cykliczne zadanie w tle, aby można było przenieść bazę danych lub pamięć podręczną, i pokazuje, kiedy każdy węzeł jest wyciszony. Tylko dla właściciela platformy.",
+      "environmentSettings": "Ustawienia zgłaszane przez każdą działającą instancję, z nadpisaniem, które może dla niej ustawić właściciel platformy. Tylko dla właściciela platformy.",
+      "askJoobyModelBenchmark": "Sprawdź, które modele mogą uruchamiać Ask Jooby i jak dobrze: profile, kontrole zgodności, testy, porównanie i rekomendacja."
     }
   },
   "prefs": {
@@ -111,6 +108,7 @@
     "resetExpansion": "Resetuj",
     "summaryFailed": "Nie udało się wczytać podsumowania.",
     "pager": {
+      "pageNumber": "Strona {page}",
       "navigation": "Stronicowanie",
       "first": "Pierwsza strona",
       "previous": "Poprzednia strona",
@@ -188,6 +186,91 @@
     "negotiateFailed": "Twój komputer nie zalogował Cię automatycznie, a ta instalacja nie przyjmuje hasła. Sprawdź, czy jesteś zalogowany w sieci swojej organizacji, i spróbuj ponownie.",
     "retry": "Spróbuj ponownie"
   },
+  "platformHold": {
+    "title": "Wstrzymanie platformy",
+    "hint": "Wstrzymuje przepływ transakcji i każde cykliczne zadanie w tle, aby można było przenieść bazę danych lub pamięć podręczną. Transakcje, które nadejdą, czekają i są przetwarzane po zwolnieniu wstrzymania. Gdy wstrzymanie trwa, każda inna strona i każde wywołanie API są odrzucane.",
+    "loading": "Wczytywanie wstrzymania platformy",
+    "failed": "Nie udało się odczytać wstrzymania platformy.",
+    "denied": "Tylko właściciel platformy może wstrzymać platformę lub zwolnić wstrzymanie.",
+    "refused": "Zmiana została odrzucona.",
+    "conflict": "Ktoś inny zmienił wstrzymanie, gdy patrzyłeś. Strona pokazuje teraz najnowszy stan. Sprawdź go i spróbuj ponownie.",
+    "nowHeld": "Platforma jest wstrzymana.",
+    "nowReleased": "Wstrzymanie zostało zwolnione.",
+    "stateHeld": "Wstrzymana",
+    "stateRunning": "Działa",
+    "changedBy": "Ostatnio zmienił",
+    "changedDate": "Ostatnia zmiana",
+    "reasonShown": "Powód",
+    "reason": "Powód wstrzymania",
+    "reasonPlaceholder": "Na przykład przeniesienie bazy danych na nowy serwer",
+    "reasonHelp": "Wymagany do wstrzymania. Najwyżej 500 znaków. Zostaje zachowany po zwolnieniu wstrzymania.",
+    "hold": "Wstrzymaj platformę",
+    "release": "Zwolnij wstrzymanie",
+    "nodes": "Węzły",
+    "noNodes": "Żaden węzeł jeszcze się nie zgłosił.",
+    "safe": "Każdy działający węzeł jest wyciszony. Można bezpiecznie migrować.",
+    "waiting": "Wyciszonych działających węzłów: {quiesced} z {total}. Przed migracją poczekaj na każdy działający węzeł.",
+    "ignored": "Węzły zatrzymane lub niereagujące ({count}) nie są liczone.",
+    "noLive": "Żaden działający węzeł się nie zgłasza. Węzły zatrzymane lub niereagujące nie są liczone.",
+    "stateLive": "Działa",
+    "stateStopped": "Zatrzymany",
+    "stateNotResponding": "Nie odpowiada",
+    "yes": "Tak",
+    "no": "Nie",
+    "columns": {
+      "instance": "Instancja",
+      "reported": "Zgłoszono",
+      "held": "Wstrzymany",
+      "state": "Stan",
+      "quiesced": "Wyciszony",
+      "invocations": "Transakcje w toku",
+      "jobs": "Uruchomienia zadań w toku",
+      "requests": "Żądania w toku"
+    }
+  },
+  "environmentSettings": {
+    "title": "Ustawienia środowiska",
+    "hint": "Ustawienia zgłaszane przez każdą działającą instancję, wraz ze źródłem jej bieżącej wartości. Nadpisanie ustawione tutaj instancja stosuje w ciągu kilku sekund i obowiązuje, dopóki nie zostanie wyczyszczone. Każda wartość jest pokazana tak, jak została skonfigurowana; sekrety są przechowywane w Docker Secrets i pojawiają się tutaj tylko jako token.",
+    "loading": "Wczytywanie ustawień środowiska",
+    "failed": "Nie udało się odczytać ustawień środowiska.",
+    "denied": "Tylko właściciel platformy może zobaczyć lub zmienić ustawienia środowiska.",
+    "none": "Żadna instancja nie zgłosiła jeszcze swoich ustawień.",
+    "refused": "Nadpisanie zostało odrzucone.",
+    "conflict": "Ktoś inny zmienił to nadpisanie. Lista została odświeżona. Sprawdź ją i spróbuj ponownie.",
+    "saved": "Nadpisanie zapisane.",
+    "cleared": "Nadpisanie wyczyszczone.",
+    "instance": "Instancja",
+    "instanceOption": "{instance} (ustawień: {settings}, nadpisań: {overrides})",
+    "filter": "Nazwa ustawienia",
+    "edit": "Edytuj",
+    "overrideHelp": "Wartość używana zamiast zmiennej środowiskowej. Najwyżej 4000 znaków. Aby wrócić do zmiennej środowiskowej, użyj opcji Wyczyść nadpisanie.",
+    "allInstances": "Zastosuj do każdej instancji, która zgłasza to ustawienie",
+    "save": "Zapisz nadpisanie",
+    "clear": "Wyczyść nadpisanie",
+    "record": {
+      "reported": "Co zgłasza instancja",
+      "missing": "Ta instancja nie zgłasza już tego ustawienia."
+    },
+    "columns": {
+      "key": "Ustawienie",
+      "running": "Wartość bieżąca",
+      "source": "Źródło",
+      "override": "Nadpisanie",
+      "instance": "Instancja"
+    },
+    "sources": {
+      "1": "Domyślne",
+      "2": "Zmienna środowiskowa",
+      "3": "Nadpisanie"
+    }
+  },
+  "maintenance": {
+    "title": "Platforma jest wstrzymana na czas prac serwisowych",
+    "body": "Transakcje i prace w tle są wstrzymane na czas prac serwisowych platformy. Po zwolnieniu wstrzymania ta strona przeniesie Cię tam, gdzie byłeś.",
+    "checking": "Sprawdzanie, czy wstrzymanie zostało zwolnione.",
+    "signOut": "Wyloguj się",
+    "signInNotice": "Platforma jest wstrzymana na czas prac serwisowych. Możesz się zalogować, ale aplikacja jest niedostępna do czasu zwolnienia wstrzymania."
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "previous": "Wróć",
@@ -198,7 +281,6 @@
     "off": "Wył."
   },
   "shell": {
-    "resources": "Zasoby",
     "documentation": "Dokumentacja",
     "account": "Konto",
     "signedInAs": "Zalogowano jako",
@@ -208,7 +290,8 @@
     "sessionExpired": "Twoja sesja wygasła. Zaloguj się ponownie, aby kontynuować.",
     "dismiss": "Zamknij",
     "tenant": "Dzierżawca",
-    "sessionWarning": "Twoja sesja wkrótce wygaśnie.",
+    "sessionRemaining": "Sesja wygaśnie za {minutes} min",
+    "sessionRemainingUnderMinute": "Sesja wygaśnie za mniej niż minutę",
     "extendSession": "Przedłuż sesję",
     "toggleMenu": "Przełącz nawigację",
     "tenantSearch": "Szukaj dzierżawców...",
@@ -251,7 +334,11 @@
     "errorStartConversation": "Nie udało się rozpocząć rozmowy: {message}",
     "errorGuidance": "To nie dotarło do Jooby -- spróbuj wysłać ponownie za chwilę.",
     "stopped": "Zatrzymano.",
-    "errorFileType": "Można załączać tylko pliki .txt, .md, .csv, .json lub .log.",
+    "dropHint": "Upuść pliki tutaj, aby je dołączyć",
+    "errorFileEmpty": "Plik „{name}” jest pusty.",
+    "errorFileTooLarge": "Plik „{name}” jest większy niż {limit} MB.",
+    "errorFileCount": "Wiadomość może zawierać najwyżej {limit} plików.",
+    "errorFileType": "Nie można dołączyć pliku „{name}” tego typu.",
     "errorAttach": "Nie udało się załączyć „{name}”.",
     "errorFeedback": "Nie udało się zapisać opinii: {message}",
     "hintTickOrType": "Zaznacz jedną lub więcej opcji albo wpisz własną odpowiedź poniżej.",
@@ -276,6 +363,7 @@
     "stopRequested": "Zatrzymywanie: Jooby kończy na podstawie tego, co ma. Naciśnij Zatrzymaj jeszcze raz, aby to wymusić.",
     "stopForced": "Wymuszanie zatrzymania.",
     "planTitle": "Plan",
+    "validationNoteTitle": "Uwaga z weryfikacji",
     "planProgress": "Ukończono {done} z {total} kroków",
     "planRevision": "Wersja {revision}",
     "planReason": "Powód zmiany: {reason}",
@@ -286,11 +374,15 @@
     "planSkipped": "Pominięto",
     "planReturned": "Zgłoszono, do sprawdzenia",
     "olderConversations": "Starsze rozmowy",
-    "noConversationsFound": "Brak pasujących rozmów."
+    "noConversationsFound": "Brak pasujących rozmów.",
+    "newConversationUnavailable": "Ta rozmowa jest już nowa.",
+    "attachTypes": "Dołącz pliki tekstowe (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 stron) lub obrazy (.png, .jpg, .gif, .webp; 5 MB). Można je też wkleić lub upuścić tutaj.",
+    "sendEmpty": "Najpierw wpisz wiadomość.",
+    "sendUploading": "Poczekaj na zakończenie przesyłania."
   },
   "turnHealth": {
-    "title": "Kondycja tury",
-    "chipLabel": "Kondycja tury: otwórz szczegóły",
+    "title": "Kondycja przebiegu",
+    "chipLabel": "Kondycja przebiegu: otwórz szczegóły",
     "levels": {
       "OnTrack": "Na właściwym torze",
       "Watching": "Pod obserwacją",
@@ -307,7 +399,7 @@
       "Narrow": "Zawęź pytanie i przestań poszerzać wyszukiwanie.",
       "StopDelegating": "Przestań wysyłać specjalistów i wykorzystaj to, co zwrócili."
     },
-    "quiet": "Nic do zgłoszenia. Ta tura jest na właściwym torze, a jej wysiłek jest współmierny.",
+    "quiet": "Nic do zgłoszenia. Ten przebieg jest na właściwym torze, a jej wysiłek jest współmierny.",
     "peak": "Najgorzej dotąd: {level}, {effort}.",
     "peakLevel": "Szczyt: {level}",
     "metersTitle": "Jaka część każdego limitu jest wykorzystana",
@@ -333,8 +425,8 @@
       "AnomalousFinish": "Wywołanie modelu zakończyło się limitem tokenów lub filtrem bezpieczeństwa.",
       "OffAsk": "Sprawdzona odpowiedź dotyczyła tylko części prośby.",
       "NotWhatIAsked": "Ktoś napisał, że odpowiedź nie jest tym, o co prosił.",
-      "DriftRecorded": "Turę zapisano jako oddalającą się od prośby.",
-      "EndedOffTrack": "Turę zakończono, bo oddaliła się od prośby.",
+      "DriftRecorded": "Przebieg zapisano jako oddalający się od prośby.",
+      "EndedOffTrack": "Przebieg zakończono, bo oddalił się od prośby.",
       "EffortRagSearches": "{value} wyszukiwań w dokumentacji, gdy {limit} to już dużo.",
       "EffortToolCalls": "{value} wywołań narzędzi, gdy {limit} to już dużo.",
       "EffortDelegations": "{value} wysłanych specjalistów, gdy {limit} to już dużo.",
@@ -342,26 +434,41 @@
       "EffortCallsAfterEvidence": "{value} wywołań wykonano, gdy dowodów do odpowiedzi było już dość.",
       "EffortTokensPerEvidence": "{value} tokenów wydano na każdy znaleziony dowód.",
       "EffortSpawnsOverPlan": "Wysłano o {value} specjalistów więcej, niż plan ma kroków.",
-      "RouteUncertain": "Tura została skierowana przez zapytanie modelu lub domyślnie, a nie przez regułę ani znaczenie, więc trasa jest pierwszą rzeczą do sprawdzenia, jeśli odpowiedź chybiła.",
+      "RouteUncertain": "Przebieg został skierowany przez zapytanie modelu lub domyślnie, a nie przez regułę ani znaczenie, więc trasa jest pierwszą rzeczą do sprawdzenia, jeśli odpowiedź chybiła.",
       "RouteDeclined": "Specjalista, który odpowiedział, stwierdził, że prośba wykracza poza jego zakres, więc następna wiadomość zostanie skierowana od nowa."
     },
-    "observeOnly": "To tylko informuje. Nie zatrzymuje ani nie koryguje tury.",
+    "observeOnly": "To tylko informuje. Nie zatrzymuje ani nie koryguje przebiegu.",
     "steerLabel": "Wskazówka dla Jooby",
     "steerPlaceholder": "Powiedz Jooby, co zrobić zamiast tego",
-    "steer": "Koryguj"
+    "steer": "Koryguj",
+    "measuresTitle": "Wysiłek na tle tego, co uznaje się za duży",
+    "measureValue": "{value} z {heavy}",
+    "measures": {
+      "EffortRagSearches": "Wyszukiwania w dokumentacji",
+      "EffortToolCalls": "Wywołania narzędzi",
+      "EffortDelegations": "Wysłani specjaliści",
+      "EffortWastedCalls": "Wywołania powtórzone lub puste",
+      "EffortCallsAfterEvidence": "Wywołania po wystarczających dowodach",
+      "EffortTokensPerEvidence": "Tokeny na jeden dowód",
+      "EffortSpawnsOverPlan": "Specjaliści ponad plan"
+    }
   },
   "notifications": {
     "label": "Powiadomienia",
     "labelUnread": "brak powiadomień | jedno nieprzeczytane powiadomienie | {count} nieprzeczytane powiadomienia | {count} nieprzeczytanych powiadomień | {count} nieprzeczytanego powiadomienia",
     "title": "Powiadomienia",
     "markAllRead": "Oznacz wszystkie jako przeczytane",
+    "driftAction": {
+      "backtest": "Następny krok: przejrzyj model i przetestuj wstecznie jego reguły.",
+      "retrain": "Następny krok: przejrzyj model i wytrenuj go ponownie."
+    },
     "kinds": {
       "9": "Krok wymaga Twojego działania: {task}",
       "8": "Jednostka odpowiedziała na zgłoszenie w sprawie {id}: {detail}",
       "7": "Twoje zgłoszenie regulacyjne w sprawie {id}: {detail}",
       "6": "Zgłoszenie regulacyjne w sprawie {id} czeka na Twoje zatwierdzenie",
-      "5": "Do przeglądu: {count} ocen ryzyka podmiotów",
-      "4": "Model {model}: wynik {score} istotnie się przesunął (PSI {psi})",
+      "5": "Do przeglądu: {count} ocen ryzyka kluczy spraw",
+      "4": "Model {model}: wynik {score} istotnie się przesunął (PSI {psi}). {action}",
       "3": "{workflow}: {open} otwartych, {unassigned} bez opiekuna, {overdue} po terminie, {closed} zamkniętych w ostatniej dobie",
       "2": "Ponowna weryfikacja znalazła {count} nowych możliwych dopasowań do sankcji",
       "1": "Sprawa {id} przekroczyła poziom usług: {dimension}",
@@ -369,7 +476,8 @@
       "10": "{action} w sprawie {id}: {outcome}. {detail}",
       "11": "Krok jest po terminie: {task}",
       "12": "{user} przejął sprawę {id}: {reason}",
-      "13": "{user} poprosił o wyłączenie z sankcji dla nazwy {name}, które czeka na Twoją decyzję"
+      "13": "{user} poprosił o wyłączenie z sankcji dla nazwy {name}, które czeka na Twoją decyzję",
+      "14": "Zaległe przeglądy zarządzania modelami: {count}"
     },
     "dimensions": {
       "0": "nieznany",
@@ -401,6 +509,7 @@
     "builder": "Kreator",
     "coder": "Kod",
     "coderLabel": "Kod reguły",
+    "generatedScript": "Wygenerowany skrypt",
     "diverged": "Kod nie zgadza się już z kreatorem, więc kreator jest zablokowany do czasu zresetowania",
     "reset": "Przywróć z kreatora",
     "addRule": "Dodaj regułę",
@@ -413,8 +522,8 @@
     "placeholderMany": "{name}, rozdzielone przecinkami",
     "placeholderDate": "{text} (2026-01-31T00:00:00)",
     "orAField": "{text} lub pole",
-    "droppedFields": "Te pola nie są już dostępne i zostały usunięte z reguły: {fields}. Sprawdź tę regułę.",
-    "restoreFailed": "Nie udało się przywrócić zapisanych reguł kreatora. Sprawdź tę regułę.",
+    "droppedFields": "Te pola nie są już dostępne: {fields}. Zapisana reguła pozostaje bez zmian i działa tak, jak została napisana.",
+    "restoreFailed": "Nie udało się pokazać zapisanych reguł w kreatorze. Zapisana reguła pozostaje bez zmian i działa tak, jak została napisana.",
     "compiled": "Skompilowano",
     "errors": "Błędy",
     "disconnected": "Brak połączenia",
@@ -427,7 +536,12 @@
       "date": "{argument}: wymagana jest data i godzina, na przykład 2026-01-31T00:00:00.",
       "list": "{argument}: wybierz listę.",
       "field": "{argument}: wybierz pole.",
-      "controlCharacters": "{argument}: nie można używać podziałów wierszy ani znaków sterujących."
+      "controlCharacters": "{argument}: nie można używać podziałów wierszy ani znaków sterujących.",
+      "quotes": "{argument}: nie można użyć cudzysłowów drukarskich ani pełnej szerokości; wpisz proste cudzysłowy.",
+      "boolean": "{argument}: wybierz True lub False.",
+      "tooMany": "{argument}: można podać najwyżej 200 wartości.",
+      "mixed": "{argument}: podaj wartości albo pola, nie jedno i drugie.",
+      "extra": "{argument}: ten operator nie przyjmuje wartości."
     },
     "field": "Pole",
     "operator": "Operator",
@@ -546,13 +660,25 @@
       "notAllowed": "{word} nie jest dozwolone w tym rodzaju reguły.",
       "noMember": "{owner} nie ma składowej {name}.",
       "useSuggestion": "Użyj {suggestion}",
-      "assignToMatched": "Przypisz do Matched"
+      "assignToMatched": "Przypisz do Matched",
+      "loop": "{word} jest niedozwolone: reguła już działa raz na rekord i nie ma własnych pętli.",
+      "loopInScan": "{word} jest niedozwolone: reguła już działa raz na rekord; napisz Exit For, aby zakończyć przegląd, lub Continue For, aby przejść do następnego rekordu.",
+      "scanOnly": "{word} jest tylko dla reguł abstrakcji, gdzie kończy przegląd lub przechodzi do następnego rekordu.",
+      "commentNotSupported": "W regule nie można użyć komentarza; usuń go albo umieść wyjaśnienie w Opisie.",
+      "dateLiteralNotSupported": "Nie można użyć {word}: zapisz datę jako tekst, na przykład \"2026-01-31\".ToIsoDateTime().",
+      "exponentNotSupported": "Nie można użyć {word}: zapisz liczbę w całości, na przykład 100000 zamiast 1e5."
     },
     "gutter": {
       "stop": "Kończy przegląd",
       "skip": "Przechodzi do następnego rekordu",
       "answer": "Ustawia odpowiedź"
-    }
+    },
+    "notCompiled": "Nie udało się skompilować reguły.",
+    "preserved": "Zapisana reguła została otwarta w edytorze kodu bez zmian i działa tak, jak została napisana. Resetuj odbudowuje ją z kreatora.",
+    "regenerationDiffers": "Kreator zapisałby teraz tę regułę inaczej, więc zachowano zapisany tekst.",
+    "resetTitle": "Zresetować kod?",
+    "resetBody": "Reset zastępuje kod tekstem napisanym przez kreator. Kod napisany ręcznie zostanie odrzucony; cofnięcie go przywraca.",
+    "resetCancel": "Zachowaj kod"
   },
   "filterBuilder": {
     "operator": {
@@ -607,8 +733,8 @@
     "noColumns": "Dla tego źródła danych nie ma jeszcze kolumn do filtrowania.",
     "loading": "Wczytywanie kreatora filtra",
     "loadFailed": "Nie udało się wczytać kreatora filtra. Odśwież stronę, aby spróbować ponownie.",
-    "droppedFields": "Te pola nie są już dostępne i zostały usunięte z filtra: {fields}. Sprawdź ten filtr.",
-    "restoreFailed": "Nie udało się przywrócić zapisanego filtra. Sprawdź ten filtr.",
+    "droppedFields": "Te pola nie są już dostępne: {fields}. Zapisany filtr pozostaje bez zmian do czasu edycji; edycja je usuwa.",
+    "restoreFailed": "Nie udało się pokazać zapisanego filtra w kreatorze. Pozostaje bez zmian do czasu edycji.",
     "diaryType1": "Przegląd",
     "diaryType2": "Odpowiedź klienta",
     "diaryType3": "Termin regulacyjny",
@@ -754,18 +880,12 @@
     "history": "Historia zatwierdzeń",
     "historyEmpty": "Brak zapisanych zatwierdzeń ani odrzuceń.",
     "historyDenied": "Historia zatwierdzeń nie jest dla Ciebie dostępna.",
-    "versions": "Zastąpione wersje",
-    "versionsEmpty": "Brak zastąpionych wersji.",
-    "versionsDenied": "Historia wersji nie jest dla Ciebie dostępna.",
     "awaitingDecision": "Czeka na decyzję",
     "notePlaceholder": "Notatka (opcjonalnie)",
     "approve": "Zatwierdź",
     "reject": "Odrzuć",
     "resubmit": "Prześlij ponownie",
     "retract": "Wycofaj",
-    "compare": "Porównaj",
-    "changesTitle": "Zmiany w wersji {version}",
-    "firstVersion": "To pierwsza wersja, więc nie ma wcześniejszej do porównania.",
     "changesEmpty": "Żadne widoczne pole się nie zmieniło.",
     "changesFailed": "Nie udało się wczytać zmian.",
     "refused": "Operacja {action} została odrzucona.",
@@ -803,12 +923,26 @@
       "Reject": "Odrzucono.",
       "Resubmit": "Przesłano ponownie.",
       "Retract": "Wycofano."
+    },
+    "whatChanged": "Co się zmieniło",
+    "returnTitle": "Wyślij ponownie lub wycofaj",
+    "fullRecord": "Pełny rekord",
+    "superseded": "Zastąpiona",
+    "changes": {
+      "created": "Utworzono w tej wersji, więc nie ma wcześniejszej wersji do porównania.",
+      "deleted": "Ta wersja usuwa rekord.",
+      "restored": "Ta wersja przywraca rekord.",
+      "against": "Porównano z wersją {version}.",
+      "edited": "Zmieniono",
+      "added": "Dodano",
+      "removed": "Usunięto"
     }
   },
   "valueGrid": {
     "title": "Wartości",
     "search": "Znajdź wartość",
-    "add": "Dodaj wartość",
+    "addBlocked": "Najpierw zapisz lub anuluj otwarty wiersz.",
+    "nothingToApprove": "Nic nie czeka na Twoje zatwierdzenie.",
     "approveAll": "Zatwierdź wszystkie oczekujące",
     "loading": "Wczytywanie wartości",
     "loadFailed": "Nie udało się wczytać wartości. Odśwież stronę i spróbuj ponownie.",
@@ -832,7 +966,7 @@
     "refused": "Żądanie zostało odrzucone.",
     "notNumber": "Pole {field} musi być liczbą.",
     "confirmTitle": "Usunąć tę wartość?",
-    "confirmBody": "Pozostanie na liście jako oczekujące usunięcie, dopóki weryfikujący go nie zatwierdzi.",
+    "confirmBody": "Nic nie jest jeszcze usuwane: usunięcie trafia do weryfikującego, czyli drugiej osoby, do zatwierdzenia. Do czasu zatwierdzenia wartość działa jak dotąd i jest widoczna na liście jako Usunięcie czeka na zatwierdzenie.",
     "state": {
       "approved": "Zatwierdzono",
       "awaiting": "Czeka na zatwierdzenie",
@@ -860,18 +994,25 @@
     "title": "Statystyki kolumn",
     "empty": "Brak statystyk dla tego wyboru.",
     "noValues": "Brak wartości",
-    "chartOpen": "Pokaż pełny wykres",
-    "histogramLabel": "Rozkład w {bins} przedziałach od {min} do {max}, najwięcej wartości w pobliżu {peak} ({count})",
-    "bar": "{bin}: {count}",
     "col": {
       "column": "Kolumna",
-      "distribution": "Rozkład",
       "min": "Min",
       "max": "Maks",
       "mean": "Średnia",
       "median": "Mediana",
-      "standardDeviation": "Odch. std."
-    }
+      "standardDeviation": "Odch. std.",
+      "count": "Liczba",
+      "firstQuartile": "Q1",
+      "thirdQuartile": "Q3"
+    },
+    "histogramOf": "Histogram: {column}",
+    "boxPlotOf": "Wykres pudełkowy: {column}",
+    "range": "Rozstęp",
+    "interquartileRange": "Rozstęp międzykwartylowy",
+    "whiskers": "Wąsy",
+    "whiskersValue": "od {lower} do {upper}",
+    "outliers": "Wartości odstające",
+    "outliersHint": "Dalej niż 1,5 rozstępu międzykwartylowego"
   },
   "chart": {
     "loading": "Rysowanie wykresu",
@@ -919,8 +1060,7 @@
       "model": "Model",
       "createdUser": "Utworzył",
       "createdDate": "Utworzono",
-      "actions": "Działania",
-      "approval": "Zatwierdzenie"
+      "actions": "Działania"
     },
     "page": {
       "loading": "Wczytywanie nadpisań",
@@ -934,11 +1074,8 @@
       "forced": "jedno wymuszone | {count} wymuszonych"
     },
     "approval": {
-      "review": "Przejrzyj",
-      "close": "Zamknij",
-      "title": "Zatwierdzenie nadpisania wymuszającego {name}",
-      "note": "Nadpisanie wymuszające (Force) zaczyna działać dopiero po zatwierdzeniu przez drugą osobę z uprawnieniem do zatwierdzania. Do tego czasu nie wpływa na ocenę. Zmiana lub usunięcie również czeka na zatwierdzenie, a do tego czasu obowiązuje ostatnia zatwierdzona wersja.",
-      "awaiting": "Brak nadpisań wymuszających oczekujących na zatwierdzenie | Jedno nadpisanie wymuszające oczekuje na zatwierdzenie | {n} nadpisania wymuszające oczekują na zatwierdzenie | {n} nadpisań wymuszających oczekuje na zatwierdzenie | {n} nadpisania wymuszającego oczekuje na zatwierdzenie"
+      "note": "Nadpisanie zaczyna działać dopiero wtedy, gdy osoby inne niż jego autor udzielą zatwierdzeń wymaganych przez model. Do tego czasu nie wpływa na ocenę. Jego zmiana lub usunięcie również czeka na zatwierdzenie, a w międzyczasie obowiązuje ostatnia zatwierdzona wersja.",
+      "awaiting": "Żadne nadpisanie nie czeka na zatwierdzenie | Jedno nadpisanie czeka na zatwierdzenie | Nadpisania czekające na zatwierdzenie: {n}"
     },
     "updating": "Aktualizowanie…"
   },
@@ -1004,12 +1141,15 @@
       "when": "Data i godzina synchronizacji",
       "schedule": "Zaplanuj dla tego modelu",
       "now": "Synchronizuj ten model teraz",
-      "refresh": "Odśwież",
       "empty": "Żadna instancja silnika nie zgłosiła się.",
       "chooseFirst": "Najpierw wybierz datę i godzinę.",
       "tooFar": "Harmonogram jest zbyt odległy w czasie. Wybierz bliższą datę.",
       "refused": "Nie masz uprawnień do planowania synchronizacji.",
       "failed": "Nie udało się zaplanować synchronizacji.",
+      "status": {
+        "synced": "Zsynchronizowano na {done} z {total} instancji silnika.",
+        "pending": "Trwa synchronizacja. {done} z {total} instancji silnika jest aktualnych."
+      },
       "col": {
         "instance": "Instancja",
         "heartbeat": "Sygnał życia",
@@ -1068,10 +1208,6 @@
       "key": "Encje biegną od lewej do prawej: każda leży po lewej stronie tego, czego używa. Pole z liczbą grupuje wszystkie encje danego rodzaju; wybierz je lub jego przycisk, aby pokazać je pojedynczo. Encje z ustaleniami są zawsze rysowane osobno, z bursztynową obwódką dla ostrzeżeń i czerwoną dla błędów."
     },
     "pending": {
-      "label": "Oczekujące zatwierdzenia według rodzaju",
-      "entities": "Podmioty oczekujące na zatwierdzenie",
-      "empty": "Nic nie czeka na zatwierdzenie.",
-      "nothing": "W tym modelu nic nie czeka na zatwierdzenie.",
       "noView": "Nie masz uprawnień do przeglądania oczekujących zatwierdzeń.",
       "loadFailed": "Nie udało się wczytać oczekujących zatwierdzeń.",
       "noPermission": "Nie masz uprawnień do tej czynności.",
@@ -1081,20 +1217,6 @@
       "approve": "Zatwierdź",
       "reject": "Odrzuć",
       "approveValues": "Zatwierdź wartości",
-      "deletion": "Usunięcie",
-      "edit": "Edycja",
-      "col": {
-        "kind": "Rodzaj",
-        "waiting": "Oczekujące (podmioty i wartości)",
-        "deletions": "W tym usunięcia",
-        "name": "Nazwa",
-        "change": "Zmiana",
-        "version": "Wersja",
-        "madeBy": "Autor",
-        "values": "Wartości",
-        "actions": "Działania",
-        "step": "Krok"
-      },
       "step": {
         "waitingTitle": "Oczekuje w procesie zatwierdzania",
         "waiting": "Ta zmiana jest w procesie {process}, uruchomionym przez {user}. Następny krok nie czeka na Ciebie.",
@@ -1112,20 +1234,9 @@
       "sound": "Poprawny"
     },
     "section": {
-      "findings": "Co jest nie tak",
-      "engine": "Czy silnik go uruchamia",
-      "dependencies": "Od czego zależy",
-      "pending": "Co czeka na zatwierdzenie"
-    },
-    "hint": {
-      "findings": "Każda niezaliczona kontrola, według podmiotu",
-      "engine": "Które instancje go wczytały i kiedy nastąpi kolejna synchronizacja",
-      "dependencies": "Używane podmioty oraz brakujące",
-      "pending": "Zmiany, które nie obowiązują do zatwierdzenia"
-    },
-    "index": "Sekcje kontroli integralności",
-    "panes": {
-      "index": "spis sekcji"
+      "findings": "Ustalenia",
+      "dependencies": "Zależności",
+      "status": "Status"
     },
     "category": {
       "dependencies": "Zależności",
@@ -1157,6 +1268,8 @@
       "missing": "Brakująca nazwa"
     },
     "approvalKind": {
+      "24": "Wniosek o wstrzymaną płatność",
+      "25": "Hak zwolnienia",
       "1": "Model",
       "2": "Lista",
       "3": "Wartość listy",
@@ -1174,10 +1287,12 @@
       "15": "Instancja wyczerpująca",
       "16": "Reguła aktywacji",
       "17": "Tag",
+      "18": "Instancja analityczna",
+      "19": "Zakres podwyższenia odpowiedzi",
       "20": "Przywołanie grafu",
       "21": "Svirfd",
-      "22": "Nadpisanie wymuszające",
-      "23": "Nadpisanie wymuszające reguły"
+      "22": "Nadpisanie modelu",
+      "23": "Nadpisanie reguły"
     }
   },
   "ruleTools": {
@@ -1397,14 +1512,10 @@
     "summary": "Aktywacje według reguły",
     "summaryEmpty": "Podsumowanie pojawi się po nadejściu aktywacji.",
     "col": {
-      "created": "Utworzono",
       "entity": "Podmiot",
-      "rule": "Reguła aktywacji",
       "elevation": "Podniesienie",
-      "content": "Odpowiedź",
       "colour": "Kolor aktywacji",
-      "actions": "Działania",
-      "range": "Zakres"
+      "actions": "Działania"
     },
     "page": {
       "loading": "Wczytywanie watchera",
@@ -1427,10 +1538,17 @@
   "sanction": {
     "title": "Wyszukiwanie sankcji",
     "multiPartString": "Ciąg wieloczłonowy",
-    "multiPartHint": "Nazwa lub fraza; każda część jest dopasowywana do list sankcyjnych.",
     "distance": "Odległość",
     "maxDistanceRatio": "Maks. współczynnik odległości",
     "maxCoverageRatio": "Maks. współczynnik pokrycia",
+    "matchAlgorithm": "Algorytm dopasowania",
+    "matchAlgorithms": {
+      "levenshtein": "Odległość Levenshteina",
+      "jaroWinkler": "Podobieństwo Jaro-Winklera",
+      "tokenSet": "Zbiór tokenów"
+    },
+    "minimumSimilarity": "Minimalne podobieństwo",
+    "transliterate": "Transliteruj cyrylicę i grekę",
     "check": "Sprawdź",
     "checking": "Sprawdzanie",
     "prompt": "Wpisz nazwę lub frazę do wyszukania.",
@@ -1481,6 +1599,9 @@
     "csv": "CSV"
   },
   "crud": {
+    "savedAs": "Zostanie zapisane jako {name}",
+    "choiceGone": "{value} (już nie istnieje)",
+    "exactLevel": "{field}: dokładna wartość od {min} do {max}",
     "loading": "Wczytywanie formularza",
     "modelFailed": "Brak modelu formularza dla {area}.",
     "recordsFailed": "Nie udało się wczytać rekordów.",
@@ -1536,6 +1657,7 @@
     "changedCount": "brak zmienionych pól | 1 zmienione pole | {count} zmienione pola | {count} zmienionych pól | {count} zmienionego pola",
     "externalPending": "{actor} zmienił(a) ten rekord, gdy masz niezapisane zmiany.",
     "externalConflict": "Ten rekord zmienił się od jego otwarcia, więc zapis został odrzucony.",
+    "externalConflictReloaded": "Ten rekord zmienił się od jego otwarcia, więc zapis został odrzucony. Wyświetlana jest teraz najnowsza wersja: wprowadź zmianę ponownie i zapisz.",
     "externalDeleted": "{actor} usunął(ęła) ten rekord.",
     "reload": "Wczytaj ponownie i odrzuć moje zmiany",
     "keepEditing": "Edytuj dalej",
@@ -1546,6 +1668,8 @@
     },
     "incomplete": "Dokończ wyświetlanie przed zapisem: SQL musi być poprawny i wybrany wykres lub siatka.",
     "restrictedByPermission": "Niektóre czynności są ukryte, ponieważ Twoja rola nie ma wymaganego uprawnienia.",
+    "outcomeLabel": "Wynik",
+    "outcomeNone": "Brak",
     "reduction": {
       "label": "Redukcja zmiennych",
       "default": "Domyślna dla algorytmu",
@@ -1555,6 +1679,7 @@
     }
   },
   "hierarchy": {
+    "shown": "Pokazano: {count}",
     "add": "Nowy",
     "total": "{count} łącznie",
     "none": "Jeszcze brak",
@@ -1562,6 +1687,7 @@
     "locked": "{count} zablokowanych",
     "failed": "Nie udało się wczytać",
     "awaiting": "{count} oczekuje",
+    "valuesAwaiting": "Oczekujące wartości: {count}",
     "find": "Znajdź kartę",
     "noMatch": "Nic nie pasuje"
   },
@@ -1620,7 +1746,38 @@
     "file": "Plik CSV",
     "loaded": "Wczytano {name}.",
     "failed": "Nie udało się wczytać pliku.",
-    "refused": "Pliki sankcji może wczytywać tylko landlord."
+    "refused": "Pliki sankcji może wczytywać tylko landlord.",
+    "queued": "Odebrano {name}, trwa import.",
+    "status": "Stan importu",
+    "failedUnknown": "Import nie powiódł się i nie podał przyczyny.",
+    "followFailed": "Nie udało się odczytać postępu importu.",
+    "byLoader": "Pobrane przez moduł wczytujący",
+    "states": {
+      "pending": "Oczekuje",
+      "running": "W toku",
+      "succeeded": "Powodzenie",
+      "failed": "Niepowodzenie"
+    },
+    "counts": {
+      "rows": "Wiersze",
+      "inserted": "Wstawione",
+      "revived": "Przywrócone",
+      "unchanged": "Bez zmian",
+      "removed": "Usunięte",
+      "rejected": "Odrzucone"
+    },
+    "recent": {
+      "title": "Ostatnie importy",
+      "hint": "50 najnowszych importów wybranego źródła, zarówno przesłanych tutaj, jak i pobranych przez moduł wczytujący.",
+      "none": "To źródło nie ma jeszcze importów.",
+      "failed": "Nie udało się odczytać importów."
+    },
+    "columns": {
+      "created": "Utworzono",
+      "createdBy": "Utworzył",
+      "file": "Plik",
+      "status": "Stan"
+    }
   },
   "dataset": {
     "title": "Zbiór treningowy",
@@ -1677,6 +1834,12 @@
     "inUse": "Zbiór jest nadal używany przez adaptację Exhaustive, która nie zakończyła treningu.",
     "refused": "Nie masz uprawnień do zarządzania zbiorami.",
     "uploadFailed": "Nie udało się wysłać zbioru.",
+    "uploadQueueFull": "Zbyt wiele przesłanych plików już czeka. Spróbuj ponownie, gdy jeden z nich zostanie ukończony.",
+    "uploadPending": "Plik został odebrany i czeka na odczytanie.",
+    "uploadRunning": "Plik jest odczytywany.",
+    "uploadFollowFailed": "Nie można odczytać postępu przesyłania.",
+    "uploadRejected": "Plik został odrzucony.",
+    "uploadReadFailed": "Nie można odczytać pliku.",
     "confirmFailed": "Nie udało się zapisać mapowania.",
     "deleteFailed": "Nie udało się usunąć zbioru."
   },
@@ -1688,7 +1851,9 @@
       "completed": "Zakończono",
       "models": "Wytrenowane modele",
       "sinceBest": "Od najlepszego",
-      "updated": "Zaktualizowano"
+      "updated": "Zaktualizowano",
+      "threshold": "Próg monitorowania",
+      "thresholdHint": "Wynik, od którego (włącznie) ten model liczy się jako przekroczenie. Puste oznacza 0.5. Zmiana wymaga zatwierdzenia, zanim silnik jej użyje."
     },
     "batch": {
       "baseValue": "Wartość bazowa",
@@ -1864,7 +2029,8 @@
       "off": "wyłączone",
       "summary": "{source}, definicja klasy: {filter}, bootstrap: {bootstrap}, wykrywanie anomalii: {anomaly}. Rozwiń, aby zmienić."
     },
-    "activateFailed": "Nie udało się zmienić flagi Aktywny."
+    "activateFailed": "Nie udało się zmienić flagi Aktywny.",
+    "thresholdFailed": "Nie udało się zmienić progu monitorowania."
   },
   "analytics": {
     "band": {
@@ -2049,14 +2215,26 @@
     },
     "viewOnly": "Ta strona jest tylko do odczytu. Promowanie, wycofywanie, przydzielanie, trenowanie i każda inna zmiana w Advanced Analytics odbywa się przez agenta, który decyduje na podstawie tych dowodów. Wersji z bezużytecznymi statystykami nie należy promować: brak istotnych współczynników, bardzo mały zbiór testowy, doskonałe rozdzielenie, brak zbieżności lub testowe AUC bliskie 0,5."
   },
+  "codeEditor": {
+    "tooLong": "Zmiana nie została wprowadzona: ten edytor mieści najwyżej {limit} znaków."
+  },
+  "caseTemplate": {
+    "label": "Szablon HTML",
+    "preview": "Podgląd",
+    "previewHint": "Tokeny są pokazane tak, jak je zapisano; wypełniają się na sprawie.",
+    "placeholder": "{'<'}p{'>'}[{'@'}Payload.AccountId{'@'}]{'<'}/p{'>'}"
+  },
   "caseSql": {
     "label": "SQL dla sprawy",
-    "hint": "Pojedyncze zapytanie SELECT uruchamiane dla sprawy, tylko do odczytu, na własnych wierszach. Użyj {'@'}Id dla sprawy i {'@'}CaseKeyValue dla jej wartości klucza. Zwrócone wiersze są dostępne dla układu oraz szablonów e-mail i HTTP jako rows, na przykład [{'@'} rows[0].Name {'@'}]. Pozostaw puste, aby rysować z zapisanego ładunku sprawy jak dotychczas.",
+    "hint": "Pojedyncze zapytanie SELECT uruchamiane dla sprawy, tylko do odczytu, na własnych wierszach. Zwrócone wiersze są dostępne dla układu oraz szablonów e-mail i HTTP jako rows, na przykład [{'@'}rows[0].Name{'@'}]. Pozostaw puste, aby rysować z zapisanego ładunku sprawy jak dotychczas.",
     "caseId": "Identyfikator sprawy do próby",
     "run": "Uruchom SQL",
     "summary": "{count} wierszy w {ms} ms",
     "truncated": "Zwrócono więcej wierszy, niż pokazano.",
     "empty": "SQL uruchomiono i nie zwrócił wierszy.",
+    "noSql": "Najpierw napisz SQL.",
+    "placeholder": "select c.\"Id\", c.\"CaseKeyValue\" from \"Case\" c where c.\"Id\" = {'@'}Id",
+    "booleanAccess": "To zapytanie SQL czyta wiersze Twojej organizacji niezależnie od uprawnień do tabel osoby obsługującej sprawę. Zwracana jest tylko prawda albo fałsz.",
     "noCase": "Podaj identyfikator sprawy, na której ma być próba.",
     "grid": "Wiersze zwrócone przez SQL",
     "authorAccess": "Ten SQL działa z uprawnieniami jego autora, a nie osoby otwierającej sprawę. Każdy, kto może otworzyć sprawę w tym przepływie pracy, widzi jego wynik, niezależnie od własnych uprawnień do tabel. Otrzymuje tylko identyfikator sprawy i wartość jej klucza, jako {'@'}Id i {'@'}CaseKeyValue."
@@ -2077,7 +2255,16 @@
     "columns": {
       "title": "Kolumny wyniku",
       "empty": "Kolumny pojawią się, gdy polecenie będzie poprawne.",
-      "unused": "Nie rysowana"
+      "unused": "Nie rysowana",
+      "ordinal": "#",
+      "name": "Nazwa",
+      "type": "Typ",
+      "role": "Rola",
+      "chosen": "{role}, wybrana",
+      "byPosition": "{role}, według pozycji",
+      "inGrid": "W siatce",
+      "shown": "Widoczna",
+      "hidden": "Ukryta"
     },
     "show": {
       "title": "Pokaż jako",
@@ -2111,7 +2298,7 @@
     },
     "template": {
       "label": "Szablon",
-      "hint": "Ułóż wiersze we własnym znaczniku. Wypisz wartość tokenem, takim jak [{'@'} rows[0].column {'@'}], powtórz element przez v-for=\"row in rows\", wybieraj przez v-if i v-else, umieść token w atrybucie, na przykład class=\"badge [{'@'} row.status {'@'}]\", a wartości formatuj filtrami number, percent, currency, date, dateTime, round, truncate, upper, lower, default i join, zapisanymi po znaku kreski pionowej. Wielkość liter w nazwach nie ma znaczenia. Dozwolone są tylko bezpieczne znaczniki, a każda wartość jest zabezpieczana. Dla nazw ze spacjami użyj row['column name']."
+      "hint": "Ułóż wiersze we własnym znaczniku. Wypisz wartość tokenem, takim jak [{'@'}rows[0].column{'@'}], powtórz element przez v-for=\"row in rows\", wybieraj przez v-if i v-else, umieść token w atrybucie, na przykład class=\"badge [{'@'}row.status{'@'}]\", a wartości formatuj filtrami number, percent, currency, date, dateTime, round, truncate, upper, lower, default i join, zapisanymi po znaku kreski pionowej. Wielkość liter w nazwach nie ma znaczenia. Dozwolone są tylko bezpieczne znaczniki, a każda wartość jest zabezpieczana. Dla nazw ze spacjami użyj row['column name']."
     },
     "test": {
       "run": "Uruchom SQL",
@@ -2134,41 +2321,23 @@
       "title": "Wizualizacje",
       "empty": "W katalogu nie ma żadnych wizualizacji.",
       "back": "Wszystkie wizualizacje",
-      "col": {
-        "name": "Nazwa",
-        "tiles": "Kafelki",
-        "parameters": "Parametry",
-        "lastRun": "Ostatnie uruchomienie",
-        "runBy": "Uruchomił",
-        "runs": "Uruchomienia, {days} dni",
-        "failed": "Błędy, {days} dni",
-        "average": "Średnia"
-      },
-      "open": "Otwórz",
       "search": "Szukaj wizualizacji",
       "searchPlaceholder": "Szukaj po nazwie",
       "count": "brak wizualizacji | {count} wizualizacja | {count} wizualizacji",
       "list": "Katalog wizualizacji",
       "noMatch": "Żadna wizualizacja nie pasuje.",
-      "neverRun": "Nigdy nie uruchomiono",
-      "unavailable": "b/d",
-      "ms": "{count} ms",
       "windowNote": "Uruchomienia, błędy i średnia obejmują ostatnie {days} dni i liczą wykonania kafelków: jedno uruchomienie pulpitu wykonuje każdy kafelek. Ostatnie uruchomienie obejmuje cały czas.",
-      "detail": {
+      "includeInactive": "Uwzględnij nieaktywne",
+      "new": "Nowa wizualizacja",
+      "setupTitle": "Skonfiguruj wizualizację",
+      "col": {
+        "name": "Nazwa",
         "tiles": "Kafelki",
         "parameters": "Parametry",
-        "noTiles": "Ten pulpit nie ma aktywnych kafelków.",
-        "noParameters": "Ten pulpit nie wymaga parametrów.",
-        "failed": "Nie udało się tego wczytać.",
-        "unknownKind": "Kafelek",
-        "type": {
-          "text": "Tekst",
-          "integer": "Liczba całkowita",
-          "decimal": "Liczba dziesiętna",
-          "dateTime": "Data i godzina",
-          "flag": "Flaga"
-        }
-      }
+        "lastRun": "Ostatnie uruchomienie",
+        "failed": "Błędy"
+      },
+      "open": "Otwórz"
     },
     "retry": "Spróbuj ponownie",
     "story": {
@@ -2176,14 +2345,116 @@
       "tiles": "brak kafelków | {count} kafelek | {count} kafelków",
       "parameters": "brak parametrów | {count} parametr | {count} parametrów"
     },
-    "refresh": "Odśwież"
+    "refresh": "Odśwież",
+    "present": "Pełny ekran",
+    "print": "Drukuj",
+    "edit": {
+      "start": "Edytuj",
+      "done": "Gotowe",
+      "save": "Zapisz układ",
+      "saving": "Zapisywanie",
+      "discard": "Odrzuć zmiany",
+      "saved": "Układ zapisany.",
+      "conflict": "Ktoś inny zmienił ten pulpit od momentu jego otwarcia. Odśwież, aby zobaczyć jego zmiany, a następnie rozmieść kafelki ponownie.",
+      "reload": "Odśwież",
+      "failed": "Nie udało się zapisać układu. Spróbuj ponownie.",
+      "hint": "Przeciągnij kafelek za uchwyt, aby go przesunąć, lub przeciągnij róg, aby zmienić rozmiar. Gdy kafelek jest wybrany, strzałki przesuwają go, a Shift ze strzałkami zmienia rozmiar.",
+      "canvas": "Edytor układu pulpitu",
+      "move": "Przesuń kafelek {name}",
+      "resize": "Zmień rozmiar kafelka {name}",
+      "size": "{columns} na {rows}",
+      "position": "{name}: kolumna {column}, wiersz {row}, {columns} kolumn na {rows} wierszy",
+      "remove": "Usuń kafelek {name}",
+      "confirmRemove": "Potwierdź usunięcie kafelka {name}",
+      "confirm": "Potwierdź",
+      "removeFailed": "Nie udało się usunąć kafelka.",
+      "locked": "Kafelek {name} jest zablokowany i nie można go przesunąć.",
+      "add": "Dodaj kafelek",
+      "duplicate": "Duplikuj kafelek {name}",
+      "newTile": "Nowy kafelek",
+      "copyOf": "{name} (kopia)",
+      "starter": "Edytuj zapytanie tego kafelka",
+      "createFailed": "Nie udało się utworzyć kafelka.",
+      "editTile": "Edytuj kafelek {name}",
+      "params": {
+        "usedBy": "używany w {count}",
+        "unused": "nieużywany",
+        "none": "Brak parametrów. Wpisz {'@'}nazwa w zapytaniu, aby go użyć.",
+        "dataType": "Typ",
+        "default": "Wartość domyślna",
+        "required": "Wymagany",
+        "save": "Zapisz",
+        "delete": "Usuń",
+        "failed": "Nie udało się zapisać parametru.",
+        "type": {
+          "1": "Tekst",
+          "2": "Liczba całkowita",
+          "3": "Liczba dziesiętna",
+          "4": "Data i godzina",
+          "5": "Flaga"
+        },
+        "legend": "Parametry",
+        "add": "Dodaj parametr",
+        "declare": "{'@'}{name} używany w {count}: zadeklaruj",
+        "editOne": "Edytuj parametr {name}",
+        "name": "Nazwa",
+        "daysBefore": "Dni przed dzisiaj",
+        "cancel": "Anuluj",
+        "history": "Historia i szczegóły",
+        "renameEffect": "Żaden kafelek nie używa jeszcze tej nazwy. | 1 kafelek używa tej nazwy; jego SQL zostanie zaktualizowany przy zapisie. | {count} kafelki używają tej nazwy; ich SQL zostanie zaktualizowany przy zapisie.",
+        "savedAs": "Zostanie zapisany jako {name}",
+        "nameLocked": "Zablokowany kafelek {tile} używa tej nazwy, więc nie można jej zmienić.",
+        "deleteTitle": "Usunąć parametr {name}?",
+        "deleteBody": "Żaden kafelek nie używa tego parametru. | 1 kafelek używa tego parametru i nie będzie już miał jego wartości. | {count} kafelki używają tego parametru i nie będą już miały jego wartości."
+      },
+      "undo": "Cofnij",
+      "redo": "Ponów",
+      "undone": "Cofnięto",
+      "redone": "Ponowiono",
+      "view": {
+        "label": "Wyświetl jako",
+        "edit": "Edytuj",
+        "desktop": "Komputer",
+        "tablet": "Tablet",
+        "phone": "Telefon",
+        "saved": "To jest zapisany układ. Zapisz zmiany, aby zobaczyć je tutaj."
+      },
+      "tile": {
+        "query": "Zapytanie i wyświetlanie",
+        "details": "Szczegóły i dostęp",
+        "sections": "Sekcje kafelka",
+        "subtitle": "Zmień, co pokazuje kafelek, kto go widzi i jego historię.",
+        "title": "Edytuj kafelek {name}",
+        "name": "Nazwa",
+        "save": "Zapisz kafelek",
+        "locked": "Ten kafelek jest zablokowany i nie można go zmienić.",
+        "loadFailed": "Nie udało się wczytać kafelka.",
+        "conflict": "Ktoś inny zmienił ten kafelek. Zamknij edytor i otwórz go ponownie, aby zobaczyć jego wersję.",
+        "invalid": "Kafelek nie został przyjęty. Sprawdź zapytanie i sposób wyświetlania, a następnie spróbuj ponownie.",
+        "failed": "Nie udało się zapisać kafelka."
+      },
+      "settings": "Ustawienia",
+      "recordTitle": "Ustawienia wizualizacji",
+      "record": {
+        "title": "Wizualizacje",
+        "singular": "Wizualizacja",
+        "hint": "Definiuj pulpity, ich źródła danych i parametry."
+      },
+      "blank": "Ten pulpit nie ma jeszcze kafelków. Dodaj kafelek albo opisz, co chcesz zobaczyć, i poproś Jooby o szkic.",
+      "paramTitle": "Szczegóły parametru",
+      "paramSubtitle": "Nazwa, typ, udostępnianie i historia tego parametru.",
+      "recordSubtitle": "Nazwa, udostępnianie i historia tego pulpitu.",
+      "ask": "Zapytaj Jooby"
+    }
   },
   "preservation": {
-    "password": {
-      "title": "Hasło pakietu",
-      "hint": "Hasło jest kluczem szyfrującym pakietu. To samo hasło jest potrzebne, aby zaimportować go ponownie.",
-      "label": "Hasło",
-      "short": "Hasło musi mieć co najmniej {count} znaków. Eksport i import pozostają wyłączone, dopóki tak nie będzie."
+    "transfer": {
+      "uploading": "Przesyłanie pakietu",
+      "waiting": "Oczekiwanie na rozpoczęcie",
+      "running": "W toku",
+      "downloading": "Pobieranie pakietu",
+      "cancel": "Anuluj",
+      "cancelled": "Operacja została anulowana."
     },
     "export": {
       "title": "Eksport pakietu",
@@ -2191,7 +2462,11 @@
       "summaryFailed": "Nie udało się ustalić, co zawierałby pakiet.",
       "download": "Pobierz pakiet",
       "total": "Około {size} przed kompresją i szyfrowaniem.",
-      "failed": "Nie udało się wyeksportować pakietu."
+      "failed": "Nie udało się wyeksportować pakietu.",
+      "limit": "Pakiet większy niż {size} jest w tej instalacji odrzucany.",
+      "password": "Hasło",
+      "passwordHint": "Hasło jest kluczem szyfrującym pakietu. To samo hasło jest potrzebne, aby zaimportować go ponownie.",
+      "passwordShort": "Hasło musi mieć co najmniej {count} znaków. Eksport pozostaje wyłączony, dopóki tak nie będzie."
     },
     "flag": {
       "visualisations": "Wizualizacje",
@@ -2203,7 +2478,13 @@
       "dictionaries": "Słowniki",
       "dictionariesHint": "Słowniki i ich pary, które mogą być poufne.",
       "exhaustive": "Exhaustive",
-      "exhaustiveHint": "Modele i ich dane treningowe, które mogą być bardzo duże.",
+      "exhaustiveHint": "Instancje wraz z próbami, promocjami, zmiennymi i zbiorami danych. Obszerne szczegóły treningu to osobny przełącznik.",
+      "exhaustiveTrainingDetail": "Szczegóły treningu Exhaustive",
+      "exhaustiveTrainingDetailHint": "Zapisane wiersze treningowe oraz wyniki przewidywane i rzeczywiste dla każdego wiersza w awansowanych modelach. Bardzo duże. Wymaga Exhaustive. Awanse i próby są przenoszone bez tego, ale wykresy oparte na tych szczegółach są po imporcie puste.",
+      "exhaustiveDatasetRows": "Wiersze zbiorów danych Exhaustive",
+      "exhaustiveDatasetRowsHint": "Wiersze przesłanych zbiorów danych treningowych. Bez nich przywrócony zbiór zachowuje rekord i kolumny, ale nie ma wierszy, a instancji nie można na nim ponownie trenować, dopóki plik nie zostanie przesłany ponownie. Wymaga Exhaustive.",
+      "datasetUploadContent": "Zawartość przesłanych plików zbiorów danych",
+      "datasetUploadContentHint": "Bajty przesłanych plików, które nadal czekają lub są odczytywane, aby zostały odczytane po imporcie. Wymaga Exhaustive. Bez tego takie przesyłania są przywracane jako zakończone błędem.",
       "askJoobyAnalytics": "Advanced Analytics",
       "askJoobyAnalyticsHint": "Instancje, wytrenowane modele i historia treningu.",
       "models": "Modele i ich konfiguracja",
@@ -2234,9 +2515,12 @@
       "refused": "Pakiet został odrzucony, ponieważ definicja procesu {key} nie przeszła walidacji ({codes}). Nic nie zostało zmienione.",
       "skippedTitle": "Definicje procesów pominięte, ponieważ nie przeszły walidacji: {count}.",
       "skippedItem": "{key} (wersja {version}): {codes}",
-      "tooLarge": "Pakiet jest większy, niż akceptuje ten serwer. Poproś administratora o zwiększenie PreservationImportMaxBytes lub wyeksportuj mniej danych."
+      "tooLarge": "Pakiet jest większy, niż akceptuje ten serwer. Poproś administratora o zwiększenie PreservationImportMaxBytes lub wyeksportuj mniej danych.",
+      "password": "Hasło",
+      "passwordHint": "Hasło, z którym pakiet został wyeksportowany."
     },
     "preview": {
+      "largeSectionsNotCompared": "Szczegóły uczenia Exhaustive, wiersze zbiorów danych i zawartość ich przesłanych plików są zbyt duże do porównania, więc pominięto je w tym porównaniu po obu stronach.",
       "added": "Dodane",
       "removed": "Usunięte",
       "changed": "Zmienione",
@@ -2256,7 +2540,10 @@
       "path": "Gdzie",
       "kind": "Zmiana",
       "detail": "Szczegóły",
-      "title": "Podgląd"
+      "title": "Podgląd",
+      "options": "Ten pakiet utworzono z opcjami: {options}.",
+      "optionsNone": "Ten pakiet zawiera tylko sekcje zawsze dołączane.",
+      "optionsUnrecorded": "Ten pakiet nie zapisuje, z jakimi opcjami został utworzony."
     },
     "snapshots": {
       "title": "Migawki",
@@ -2338,12 +2625,64 @@
     "newHint": "Wypełnij pola poniżej, a następnie zapisz, aby utworzyć."
   },
   "models": {
+    "holds": {
+      "newer": "Nowsze",
+      "title": "Wstrzymane płatności",
+      "hint": "Zwolnienie lub odmowa poza sprawą",
+      "intro": "Płatności wstrzymane na transakcjach tego modelu. Zwolnienie lub odmowę zleca tutaj jedna osoba, a zatwierdza inna; zatwierdzenie natychmiast wywołuje system płatności.",
+      "filter": "Stan",
+      "all": "Wszystkie stany",
+      "none": "Żadna płatność tego modelu nie jest w tym stanie.",
+      "older": "Starsze",
+      "requestRelease": "Zleć zwolnienie",
+      "requestRefuse": "Zleć odmowę",
+      "requestNote": "Nic nie zostanie wywołane ani przekazane, dopóki inna osoba nie zatwierdzi wniosku.",
+      "reasonHint": "Zapisywane wraz z wnioskiem i decyzją.",
+      "send": "Wyślij do zatwierdzenia",
+      "requested": "Wysłano do zatwierdzenia. Niczego nie wywołano.",
+      "recorded": "Zapisano.",
+      "note": "Notatka (opcjonalna)",
+      "approveWarning": "Zatwierdzenie może natychmiast wywołać system płatności i przekazać pieniądze.",
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć wniosek",
+      "apply": "Wykonaj ponownie",
+      "retract": "Wycofaj",
+      "resubmit": "Złóż ponownie",
+      "asksRelease": "{user} wnosi o zwolnienie tej płatności.",
+      "asksRefuse": "{user} wnosi o odrzucenie tej płatności.",
+      "approvedBy": "Zatwierdzone przez: {users}",
+      "status": {
+        "awaiting": "Oczekuje na zatwierdzenie",
+        "rejected": "Odrzucony",
+        "notApplied": "Zatwierdzony, niewykonany",
+        "applied": "Wykonany",
+        "overtaken": "Nieaktualny: płatność nie jest już wstrzymana"
+      },
+      "overdue": "Po terminie",
+      "key": "Wartość klucza",
+      "range": "Zakres",
+      "elevation": "Eskalacja",
+      "request": "Zlecenie",
+      "any": "Dowolne",
+      "notOverdue": "W terminie",
+      "from": "Od",
+      "to": "Do",
+      "limit": "Limit",
+      "clear": "Wyczyść",
+      "capped": "Pokazano {count} najstarszych. Zawęź daty, aby zobaczyć inne.",
+      "requestFilter": {
+        "1": "Zlecone",
+        "2": "Czeka na moją akceptację",
+        "3": "Niezlecone"
+      }
+    },
     "title": "Modele",
     "search": "Szukaj modeli",
     "searchPlaceholder": "Szukaj po nazwie",
     "count": "brak modeli | {count} model | {count} modeli",
     "new": "Nowy",
     "newTitle": "Nowy model",
+    "modelBeat": "Model",
     "open": "Otwórz",
     "empty": "Brak pasujących modeli.",
     "list": "Modele",
@@ -2379,24 +2718,47 @@
     "unlock": "Odblokuj",
     "unlockHint": "Odblokuj ten model",
     "unlockFailed": "Nie udało się odblokować modelu.",
+    "pipeline": "Potok wywołania",
     "analytics": {
-      "title": "Analityka AskJooby",
-      "hint": "Modele statystyczne i uczenia maszynowego wytrenowane przez AskJooby dla tego modelu."
+      "title": "Analityka AskJooby"
     },
     "waiting": {
       "title": "Czeka na Ciebie",
-      "hint": "Zatwierdzenia zmian w modelach, które czekają na Ciebie.",
+      "hint": "Zmiany w modelach oczekujące na zatwierdzenie oraz zadania procesowe czekające na Ciebie. Rozwiń wiersz, aby przejrzeć i zdecydować.",
       "change": "Zatwierdź {kind} {name}, wersja {version}, w modelu {model}",
       "deletion": "Zatwierdź usunięcie {kind} {name} w modelu {model}",
       "madeBy": "Wprowadził(a) {name}",
-      "review": "Przejrzyj",
       "column": {
         "model": "Model",
         "kind": "Rodzaj",
         "who": "Przejęte lub wykonane przez"
       },
       "approval": "Zatwierdzenie",
-      "task": "Zadanie procesu"
+      "task": "Zadanie procesu",
+      "decide": "Decyzja",
+      "review": "Przejrzyj"
+    },
+    "governance": {
+      "title": "Zarządzanie",
+      "hint": "Oświadczenie oraz to, na czym zadziałały reguły i wyniki, według znaczników"
+    },
+    "approvals": {
+      "title": "Wymagane zatwierdzenia",
+      "hint": "Ile zatwierdzeń wymaga każdy rodzaj rekordu",
+      "intro": "Ile zatwierdzeń wymaga zmiana każdego rodzaju rekordu w tym modelu, zanim zacznie obowiązywać. Rodzaj pozostawiony na wartości domyślnej instalacji przyjmuje liczbę ustawioną dla instalacji. Zero oznacza, że zmiana jest zatwierdzona w chwili zapisania.\nZmiana tych liczb jest zmianą rekordu modelu, więc wymaga zatwierdzenia samego modelu i zaczyna obowiązywać dopiero po zatwierdzeniu tej wersji modelu.",
+      "default": "Wartość domyślna instalacji",
+      "none": "Zatwierdzone przy zapisie",
+      "number": "Wymagane zatwierdzenia dla: {kind}",
+      "range": "Wpisz liczbę całkowitą od {min} do {max}.",
+      "discard": "Odrzuć zmiany",
+      "saved": "Zapisano wymagane zatwierdzenia. Liczby zaczną obowiązywać po zatwierdzeniu tej wersji modelu.",
+      "saveFailed": "Nie udało się zapisać wymaganych zatwierdzeń.",
+      "loadFailed": "Nie udało się wczytać wymaganych zatwierdzeń."
+    },
+    "tabs": {
+      "models": "Modele",
+      "overrides": "Nadpisania",
+      "overridesWaiting": "Nadpisania ({count})"
     }
   },
   "sanctions": {
@@ -2458,6 +2820,7 @@
       "BackgroundJobPerformanceCounter": "Licznik wydajności zadań w tle",
       "DynamicSqlPerformanceCounter": "Licznik wydajności dynamicznego SQL",
       "BackgroundQueuePerformanceCounter": "Licznik wydajności kolejek w tle",
+      "RespMessageQueuePerformanceCounter": "Licznik wydajności kolejek komunikatów",
       "CachePayloadRemovalBatch": "Partia usuwania ładunków z pamięci podręcznej",
       "CachePayloadLatestRemovalBatch": "Partia usuwania najnowszych ładunków z pamięci podręcznej",
       "CacheTtlCounterEntryRemovalBatch": "Partia usuwania wpisów liczników TTL z pamięci podręcznej",
@@ -2484,6 +2847,9 @@
       "RespConnectionMultiplexerMetric": "Metryki multipleksera połączeń RESP",
       "RespSentinelStatus": "Stan RESP Sentinel",
       "RespSentinelEvent": "Zdarzenia RESP Sentinel",
+      "RespOrchestratorQuorum": "Kworum orkiestratora RESP",
+      "RespOrchestratorStatus": "Stan węzłów orkiestratora RESP",
+      "RespOrchestratorEvent": "Zdarzenia orkiestratora RESP",
       "RespConnectionEvent": "Zdarzenia połączeń RESP",
       "RespCallCounter": "Licznik wywołań RESP",
       "OpenTelemetryMetric": "Metryki OpenTelemetry",
@@ -2618,14 +2984,20 @@
     "loading": "Wczytywanie najemców",
     "denied": "Tylko właściciel instalacji może zarządzać najemcami."
   },
-  "adminVisualisations": {
-    "title": "Wizualizacje",
-    "singular": "Wizualizacja",
-    "hint": "Definiuj pulpity, ich źródła danych i parametry.",
-    "loading": "Wczytywanie wizualizacji",
-    "denied": "Brak uprawnień do konfiguracji wizualizacji."
-  },
   "cases": {
+    "create": {
+      "button": "Utwórz sprawę",
+      "title": "Tworzenie sprawy",
+      "status": "Status",
+      "key": "Klucz sprawy",
+      "chooseKey": "Wybierz klucz sprawy",
+      "value": "Wartość klucza sprawy",
+      "submit": "Utwórz",
+      "incomplete": "Wybierz klucz sprawy i wpisz jego wartość.",
+      "forbidden": "Nie masz uprawnień do utworzenia sprawy z wybranym statusem.",
+      "failed": "Nie udało się utworzyć sprawy.",
+      "loadFailed": "Nie udało się wczytać opcji dla nowej sprawy."
+    },
     "needsAction": {
       "title": "Wymaga Twojego działania",
       "count": "Oczekuje: {count}",
@@ -2791,6 +3163,12 @@
     },
     "noWorkflows": "Żaden przepływ pracy spraw nie jest dostępny dla Twojej roli.",
     "peek": {
+      "card": {
+        "evidence": "Dowody",
+        "trail": "Czas i historia",
+        "followUp": "Dalsze działania",
+        "record": "Zapisy"
+      },
       "baseRate": "Poziom bazowy {rate}",
       "close": "Zamknij podgląd",
       "contributions": "Dlaczego taka pozycja",
@@ -2870,7 +3248,6 @@
       "value": "Najwyższa wartość"
     },
     "stay": {
-      "barLabel": "Czas w każdym statusie, pobytów: {count}, w kolejności czasowej",
       "closed": "Zamknięta",
       "created": "Utworzona",
       "current": "Bieżący",
@@ -2881,7 +3258,6 @@
       "movedOn": "Przeniesiona dalej",
       "overBy": "{duration} ponad limit",
       "reopened": "Otwarta ponownie",
-      "segmentLabel": "{name}, {duration}",
       "statusChanged": "Zmieniono status",
       "totalVisits": "{duration} łącznie w {count} pobytach",
       "unnamed": "Status bez nazwy"
@@ -2903,6 +3279,7 @@
       "model": "Zmieniono ustawienia rankingu",
       "neighbour": "Wynik sąsiada",
       "sweep": "Cykliczny przegląd",
+      "entityRating": "Ocena encji",
       "typology": "Typologia"
     },
     "value": {
@@ -2935,7 +3312,6 @@
       "deleteBody": "{name} zostanie usunięte dla Ciebie i dla wszystkich, którym zostało udostępnione.",
       "saved": "Zapisano wyszukiwanie",
       "deleted": "Usunięto wyszukiwanie",
-      "close": "Zamknij edytor",
       "loading": "Wczytywanie wyszukiwania",
       "loadFailed": "Nie udało się wczytać wyszukiwania.",
       "invalid": "Wyszukiwanie ma błędy do poprawienia przed zapisem.",
@@ -3067,6 +3443,23 @@
       "takenOver": "Sprawa przejęta"
     },
     "diary": {
+      "dialog": {
+        "what": "Co",
+        "when": "Kiedy",
+        "confirm": "Potwierdzenie",
+        "back": "Wstecz",
+        "next": "Dalej",
+        "choice": {
+          "set": "Ustaw lub zmień przypomnienie",
+          "suspend": "Zawieś sprawę",
+          "clear": "Usuń przypomnienie",
+          "resume": "Wznów sprawę"
+        },
+        "confirmSet": "Przypomnienie „{type}” przypadnie na {when}.",
+        "confirmSuspend": "Sprawa otrzyma status „{status}” do {when}.",
+        "confirmClear": "Przypomnienie zostanie usunięte.",
+        "confirmResume": "Zawieszenie zakończy się i sprawa będzie ponownie otwarta."
+      },
       "title": "Dziennik",
       "none": "Brak ustawionego dziennika.",
       "notOpen": "Tylko otwarta sprawa może mieć dziennik. Zawieszona sprawa używa dziennika do ustalenia, kiedy zostanie otwarta ponownie.",
@@ -3183,12 +3576,58 @@
       "waitingOnOthers": "Czeka na innych"
     },
     "find": {
+      "submit": "Szukaj",
       "label": "Znajdź sprawę",
       "placeholder": "Znajdź sprawę: wartość klucza, Key:value, Field=exact",
       "help": "Wpisz część wartości klucza sprawy, aby ją znaleźć, na przykład ACC-441.\nWpisz Key:value, aby szukać w jednym polu, na przykład AccountId:ACC-441 lub BillingCountry:GB. Key=value pasuje dokładnie do całej wartości.\nWszystkie podane wyrażenia muszą pasować. Wartość ze spacjami ujmij w cudzysłów. Naciśnij Tab, aby uzupełnić nazwę pola."
     }
   },
   "caseDetail": {
+    "statusBand": {
+      "label": "Stan sprawy",
+      "inStatus": "W tym statusie",
+      "since": "Od {date}",
+      "movedBy": "Przeniósł: {user}",
+      "limit": "Limit {limit}, pozostało {left}",
+      "over": "Limit {limit}, przekroczony o {duration}",
+      "noLimit": "Ten status nie ma limitu czasu",
+      "progress": "Czas spędzony w tym statusie",
+      "deadlines": "Najbliższe terminy",
+      "noDeadlines": "Brak terminów",
+      "checklist": "Lista kontrolna",
+      "diary": "Terminarz",
+      "risk": "Termin ryzyka",
+      "escalatesTo": "Eskalacja do: {status}",
+      "escalatesOnLimit": "Po przekroczeniu limitu eskalacja do: {status}",
+      "closedAfter": "Zamknięta po {duration}",
+      "showViews": "Pokaż wyświetlenia"
+    },
+    "tileState": {
+      "notes": "Notatki: {n}, ostatnia {date}",
+      "noNotes": "Brak notatek",
+      "research": "Wpisy badawcze: {n}",
+      "noResearch": "Brak badań",
+      "noDiary": "Nic w terminarzu",
+      "noOverrides": "Brak w tej sprawie",
+      "overrides": "W tej sprawie: {n}",
+      "closeBlocked": "Otwarte punkty listy: {n}",
+      "closeReady": "Gotowa do zamknięcia",
+      "closedBy": "Zamknął {user}, {date}"
+    },
+    "cardHints": {
+      "nextSteps": "Kroki procesu czekające na Ciebie w tej sprawie.",
+      "record": "Zapisz ustalenia lub ustaw przypomnienie. Nic tutaj nie zamyka ani nie przenosi sprawy.",
+      "decide": "Przenieś, sprawdź, nadpisz lub zamknij sprawę.",
+      "start": "Uruchom formularz, proces lub makro w tej sprawie.",
+      "yourView": "Twoja ocena sprawy i klucza.",
+      "more": "Powiązane sprawy i raporty regulacyjne.",
+      "currentStatus": "Eskalacja przenosi sprawę od razu do statusu eskalacji bieżącego statusu.",
+      "moveTo": "Nic się nie zmieni, dopóki nie zapiszesz.",
+      "rating": "Jak przydatny był ten alert. Zapisywane razem ze statusem.",
+      "sources": "Skąd pochodzi każde ustalenie, aby ktoś inny mógł je sprawdzić.",
+      "withdraw": "Anuluje Twój wniosek, zanim ktoś go rozstrzygnie.",
+      "dismiss": "Ukrywa to powiadomienie w tej przeglądarce. Decyzja pozostaje w rejestrze."
+    },
     "failed": "Nie udało się wczytać tej sprawy.",
     "back": "Wróć do spraw",
     "header": {
@@ -3196,7 +3635,8 @@
       "closed": "Zamknięta",
       "priority": "Priorytet {n}",
       "heldBy": "Przypisana do {user}",
-      "free": "Nieprzypisana"
+      "free": "Nieprzypisana",
+      "nextBlocked": "Najpierw zamknij, zawieś lub zwolnij tę sprawę: nadal jest na początku Twojej kolejki"
     },
     "panel": {
       "label": "Klucz sprawy",
@@ -3223,6 +3663,12 @@
       "noKey": "Ta sprawa nie ma klucza, więc nie ma dziennika."
     },
     "notes": {
+      "preview": {
+        "view": "Pokaż {name}",
+        "newTab": "Otwórz {name} w nowej karcie",
+        "unavailable": "Tego pliku nie można tu wyświetlić. Pobierz go.",
+        "shortened": "Pokazano tylko początek pliku."
+      },
       "nothing": "Dla tego klucza nic jeszcze nie zapisano. Notatki i badania dodaje się w panelu Decide.",
       "failed": "Nie udało się wczytać notatek.",
       "action": "Akcja: {name}",
@@ -3362,16 +3808,44 @@
       "whyNone": "Nic poza miejscem w kolejce nie zostało jeszcze oznaczone."
     },
     "decide": {
+      "refused": "Zmiana nie została wprowadzona.",
+      "statusUnchanged": "Najpierw wybierz inny status lub inną ocenę.",
+      "statusGated": "Najpierw ukończ otwarte pozycje.",
+      "researchFailed": "Nie dodano ustaleń.",
+      "researchMissing": "Aby dodać ustalenia, podaj: {fields}",
+      "researchSourcesWrong": "Popraw źródła oznaczone poniżej.",
+      "researchAttachedSome": "Dodano ustalenia; załączono {n} z {m} plików",
+      "researchWhat": "Co zostało zbadane",
+      "researchTopicPlaceholder": "Kto jest właścicielem ACME Trading Ltd?",
+      "researchFindingsPlaceholder": "Co udało się ustalić, własnymi słowami, i na ile jest to pewne.",
+      "sourceTitlePlaceholder": "Historia zgłoszeń w rejestrze spółek",
+      "sourceUrlPlaceholder": "https://…",
+      "sourceColumns": {
+        "title": "Tytuł",
+        "address": "Adres",
+        "retrieved": "Pobrano"
+      },
+      "sourceProblem": {
+        "addressMissing": "Podaj adres albo usuń tytuł.",
+        "scheme": "Zacznij adres od http:// lub https://.",
+        "invalid": "Wpisz pełny adres bez spacji, danych logowania i nawiasów ostrych.",
+        "titleLong": "Skróć tytuł do {max} znaków."
+      },
+      "notePlaceholder": "Co ustalono i co to oznacza dla sprawy, na przykład: rozmowa z klientem, który potwierdził trzy przelewy na nowego odbiorcę.",
+      "noteFailed": "Nie dodano notatki.",
+      "attachFailed": "Nie udało się dołączyć pliku.",
+      "files": "Pliki",
+      "removeFile": "Usuń {name}",
+      "noteMissing": "Aby dodać notatkę, podaj: {fields}",
+      "attachedSome": "Dodano notatkę; dołączono {n} z {m} plików",
+      "retry": "Ponów",
+      "done": "Gotowe",
       "group": {
-        "actions": "Działania",
-        "record": "W tej sprawie",
         "start": "Rozpocznij",
-        "formsMacros": "Formularze i makra ({count})",
         "more": "Więcej o rekordzie"
       },
       "title": "Decyzja",
       "heldByYou": "Przypisana do Ciebie",
-      "noteTitle": "Dodaj notatkę",
       "action": "Akcja",
       "choose": "Wybierz",
       "priority": "Priorytet",
@@ -3380,7 +3854,7 @@
       "close": "Zamknij sprawę",
       "cancel": "Anuluj",
       "submitKey": "aby zatwierdzić",
-      "closeTitle": "Zamknąć {id}?",
+      "loading": "Wczytywanie",
       "closeBody": "Sprawa zamyka się dla wszystkich i opuszcza kolejkę. Można ją później otworzyć ponownie.",
       "closeReason": "Powód zamknięcia",
       "closeReasonNone": "Brak powodu",
@@ -3410,8 +3884,6 @@
       "attach": "Dołącz pliki",
       "attachHint": "Opcjonalnie. Każdy plik jest przechowywany z tą notatką jako dowód.",
       "researchAttachHint": "Opcjonalnie. Każdy plik jest przechowywany z tym badaniem jako dowód.",
-      "notAttached": "Notatkę dodano, ale nie udało się dołączyć plików: {n}.",
-      "researchNotAttached": "Badanie dodano, ale nie udało się dołączyć plików: {n}.",
       "researchTitle": "Dodaj badanie",
       "researchTopic": "Temat",
       "researchFindings": "Ustalenia",
@@ -3422,10 +3894,25 @@
       "addSource": "Dodaj źródło",
       "removeSource": "Usuń źródło {n}",
       "sourcesLimit": "Do {max} źródeł. Adresy są zapisywane tak, jak podano, i Jube nigdy ich nie otwiera.",
-      "sourceInvalid": "Wpisz pełny adres http lub https bez spacji.",
       "addResearch": "Dodaj badanie",
       "researchAdded": "Dodano badanie",
       "tile": {
+        "journalTags": {
+          "label": "Otaguj transakcje",
+          "tip": "Dodaj lub usuń tagi z transakcji zaznaczonych w dzienniku."
+        },
+        "journalTagAll": {
+          "label": "Otaguj wszystkie pasujące",
+          "tip": "Otaguj każdą transakcję pasującą do bieżącego okna i filtra dziennika, jako zadanie w tle."
+        },
+        "journalViews": {
+          "label": "Zapisane widoki",
+          "tip": "Zapisz bieżące okno, tory i filtr dziennika pod nazwą albo wczytaj lub usuń zapisany widok."
+        },
+        "overrides": {
+          "label": "Wyjątki",
+          "tip": "Wnioski o wyjątki od modelu w tej sprawie: przejrzyj je, rozstrzygnij lub złóż nowy."
+        },
         "note": {
           "label": "Notatka",
           "tip": "Dodaj notatkę do sprawy. Trafia na oś czasu sprawy i może zawierać pliki dowodowe."
@@ -3435,12 +3922,7 @@
           "tip": "Zapisz ustalenia z tematem i źródłami. Adresy są zapisywane bez zmian i nigdy nie są otwierane przez Jube."
         },
         "override": {
-          "label": "Nadpisanie modelu",
-          "tip": "Poproś o zawieszenie lub wymuszenie reguły modelu dla wartości klucza. Dotyczy każdej sprawy z tą wartością i działa po zatwierdzeniu."
-        },
-        "overrideAwaiting": {
-          "label": "Zatwierdzenia",
-          "tip": "Wnioski o nadpisanie modelu w tej sprawie, które czekają na Twoją decyzję."
+          "label": "Nadpisanie modelu"
         },
         "status": {
           "label": "Status",
@@ -3474,17 +3956,85 @@
           "label": "Zwolnij",
           "tip": "Oddaj sprawę, by każdy mógł ją przejąć."
         },
-        "form": "Otwórz formularz {name}, aby uzupełnić go dla tej sprawy.",
         "nextStep": {
           "label": "Następny krok: {task}",
           "tip": "Wykonaj krok, na który ta sprawa czeka od Ciebie"
         },
         "startProcess": {
           "label": "Uruchom proces",
-          "tip": "Uruchom zatwierdzony proces dla tej sprawy"
+          "tip": "Uruchom zatwierdzony proces dla tej sprawy",
+          "offered": "brak procesów | 1 dostępny proces | dostępne procesy: {n}"
+        },
+        "assessment": {
+          "label": "Twoja ocena",
+          "tip": "Zapisz własną ocenę prawdopodobieństwa potwierdzenia sprawy, obok wyliczonego prawdopodobieństwa.",
+          "none": "Brak zapisanej oceny"
+        },
+        "tags": {
+          "label": "Tagi",
+          "tip": "Dodaj lub usuń tagi tej sprawy.",
+          "count": "brak tagów | 1 tag | {n} tagi | {n} tagów | {n} tagu"
+        },
+        "rating": {
+          "label": "Ocena podmiotu",
+          "tip": "Zaproponuj nową ocenę klucza tej sprawy. Decyduje druga osoba.",
+          "notRated": "Bez oceny"
+        },
+        "legalHold": {
+          "label": "Blokada prawna",
+          "tip": "Obejmij sprawę blokadą prawną lub zdejmij ją, aby retencja i usunięcie jej nie dotyczyły."
+        },
+        "triage": {
+          "label": "Rekomendacja triażu",
+          "tip": "Przeczytaj, co asystent triażu zaleca dla tej sprawy, a potem przyjmij to lub zastąp z podaniem powodu.",
+          "pending": "{outcome}, bez decyzji",
+          "accepted": "Przyjęto",
+          "overridden": "Zastąpiono"
+        },
+        "findings": {
+          "label": "Twoje ustalenia",
+          "tip": "Oznacz lub odznacz własne notatki jako ustalenia. Ustalenia liczą się jako fakty, które sprawdziłeś.",
+          "count": "brak ustaleń | 1 ustalenie | {n} ustalenia | {n} ustaleń | {n} ustalenia"
+        },
+        "qa": {
+          "label": "Przegląd jakości",
+          "tip": "Oceń, jak obsłużono tę sprawę, i przeczytaj wcześniejsze przeglądy.",
+          "awaiting": "Czeka na Twój przegląd",
+          "count": "brak przeglądów | 1 przegląd | {n} przeglądy | {n} przeglądów | {n} przeglądu",
+          "reviews": "Przeglądy"
+        },
+        "links": {
+          "label": "Powiązane sprawy",
+          "tip": "Powiąż tę sprawę z pokrewnymi, na przykład dwoma rachunkami tego samego oszustwa, lub usuń powiązanie.",
+          "count": "brak powiązanych spraw | 1 powiązana sprawa | {n} powiązane sprawy"
+        },
+        "reports": {
+          "label": "Raporty regulacyjne",
+          "tip": "Rozpocznij, edytuj, zatwierdź i złóż raporty do jednostki analityki finansowej w tej sprawie.",
+          "count": "brak raportów | 1 raport | {n} raporty",
+          "awaiting": "{n} czeka na zatwierdzenie"
+        },
+        "openForm": {
+          "label": "Formularz",
+          "tip": "Wybierz formularz i uzupełnij go dla tej sprawy.",
+          "offered": "brak formularzy | 1 dostępny formularz | dostępne formularze: {n}"
+        },
+        "macro": {
+          "label": "Uruchom makro",
+          "tip": "Wybierz makro i uruchom je w tej sprawie.",
+          "offered": "brak makr | 1 dostępne makro | dostępne makra: {n}"
+        },
+        "noneAvailable": "0 dostępnych",
+        "noneAvailableTip": {
+          "form": "Ten przepływ pracy nie oferuje formularzy.",
+          "macro": "Ten przepływ pracy nie oferuje makr.",
+          "checklist": "Ten status nie ma listy kontrolnej.",
+          "process": "Ten przepływ pracy nie oferuje procesów."
         }
       },
       "takeOver": {
+        "needReason": "Podaj powód przejęcia sprawy.",
+        "reasonPlaceholder": "Analityk jest na urlopie, a klient czeka dziś na decyzję.",
         "label": "Przejmij",
         "tip": "Przejmij tę sprawę od {user}. Wymagany jest powód, a użytkownik zostanie powiadomiony.",
         "needsPermission": "Do przejęcia sprawy potrzebne jest uprawnienie Read Write Case Workflow.",
@@ -3498,8 +4048,32 @@
         "heldTip": "Przetrzymuje: {user}. Przejmij sprawę, aby to zrobić.",
         "stepAssigned": "Przypisano do {user}"
       },
-      "rating": "Ocena",
-      "ratingStars": "Gwiazdki: {count}"
+      "rating": "Jakość alertu",
+      "ratingStars": "Gwiazdki: {count}",
+      "cards": {
+        "nextSteps": "Następne kroki",
+        "record": "Zapis",
+        "decide": "Decyzja",
+        "yourView": "Twoja opinia",
+        "nextStepsEmpty": "Nic nie czeka na Ciebie w tej sprawie"
+      },
+      "findings": {
+        "title": "Twoje ustalenia",
+        "help": "Ustalenie to jedna z Twoich notatek, którą oznaczono flagą. Ustalenia są liczone w opisie sprawy i w raportach jako fakty, które zostały przez Ciebie sprawdzone. Tutaj można oznaczyć notatkę lub usunąć oznaczenie; nic nie jest konfigurowane gdzie indziej.",
+        "none": "Nie masz jeszcze żadnych notatek w tej sprawie."
+      },
+      "startCard": {
+        "form": "Formularz",
+        "chooseForm": "Wybierz formularz",
+        "process": "Proces",
+        "chooseMacro": "Wybierz makro",
+        "macro": "Makro",
+        "macroReady": "Uruchomienie zastosuje to makro do sprawy. Nie są potrzebne dalsze informacje.",
+        "processReady": "Uruchomienie doda ten proces do sprawy. Nie są potrzebne dalsze informacje.",
+        "run": "Uruchom"
+      },
+      "noteTabNew": "Nowa notatka",
+      "noteTabs": "Części notatki"
     },
     "agent": {
       "title": "Rekomendacja triażu",
@@ -3518,7 +4092,8 @@
         "inconclusive": "Nierozstrzygnięta",
         "confirmed": "Potwierdzona",
         "notConfirmed": "Niepotwierdzona"
-      }
+      },
+      "back": "Wstecz"
     },
     "qa": {
       "title": "Przegląd jakości",
@@ -3548,9 +4123,6 @@
       "save": "Zapisz pola",
       "validate": "Zweryfikuj",
       "requestApproval": "Poproś o zatwierdzenie",
-      "approve": "Zatwierdź",
-      "reject": "Odrzuć",
-      "rejectReason": "Notatka (wymagana przy odrzuceniu)",
       "withdraw": "Wycofaj",
       "download": "Pobierz XML",
       "newVersion": "Popraw jako nową wersję",
@@ -3580,7 +4152,8 @@
         "1": "Potwierdzenie",
         "2": "Odrzucenie",
         "3": "Prośba o informacje"
-      }
+      },
+      "rejectNeedsNote": "Odrzucenie raportu wymaga notatki."
     },
     "links": {
       "title": "Powiązane sprawy",
@@ -3697,6 +4270,8 @@
         }
       },
       "override": {
+        "needReason": "Podaj powód obejścia.",
+        "reasonPlaceholder": "Z klientem nie można się skontaktować telefonicznie; tożsamość potwierdzono podczas wizyty w oddziale.",
         "counter": "{n} / {max}",
         "granted": "Udzielono wyjątku. Osoba prowadząca sprawę może ją teraz przenieść lub zamknąć.",
         "help": "Zapisywane z Twoją nazwą przy sprawie.",
@@ -3771,7 +4346,7 @@
       "overdue": "Po terminie od",
       "hook": "Hak zwolnienia",
       "noHook": "Żaden nie obsługuje tej płatności",
-      "noHookNote": "Żaden aktywny hak zwolnienia przepływu spraw nie obsługuje tej płatności, więc nie można jej zwolnić. Można ją nadal odmówić.",
+      "noHookNote": "Żaden zatwierdzony, aktywny hak zwolnienia modelu nie obsługuje tej płatności, więc nie można jej zwolnić. Odmowa jest nadal możliwa.",
       "needPermission": "Zwolnienie lub odmowa płatności wymaga uprawnienia do zwalniania.",
       "release": "Zwolnij",
       "refuse": "Odmów",
@@ -3802,7 +4377,9 @@
           "sms": "SMS",
           "webhook": "Webhook",
           "release": "Hak zwolnienia",
-          "refuse": "Hak odmowy"
+          "refuse": "Hak odmowy",
+          "noticeEmail": "E-mail z powiadomieniem",
+          "noticeSms": "SMS z powiadomieniem"
         },
         "outcome": {
           "queued": "W kolejce",
@@ -3811,7 +4388,9 @@
           "refused": "Nie wysłano"
         },
         "answer": "Odpowiedź {status}"
-      }
+      },
+      "duePeriod": "Termin (okres wstrzymania)",
+      "overduePeriod": "Po terminie od (okres wstrzymania)"
     },
     "research": {
       "heading": "Badania",
@@ -3913,6 +4492,7 @@
       "map": "Mapa"
     },
     "activationsOnly": "Tylko aktywacje",
+    "keyNotIndexed": "{key} nie jest kluczem archiwum, więc dziennik zbudowano przez przeszukanie zapisanych transakcji, jak w wersji 1, i pokazuje najwyżej {limit}. Aby go zindeksować, oznacz pole w modelu jako Klucz archiwum.",
     "charts": {
       "correlation": "Jak miary zmieniają się razem",
       "counterparties": "Kontrahenci",
@@ -3971,9 +4551,7 @@
       "values": "Co widziały reguły",
       "highlights": "Podświetlone, ponieważ",
       "map": "Pokaż na mapie",
-      "hold": "Wstrzymanie płatności",
-      "openFired": "Co zadziałało",
-      "openFacts": "Fakty o modelu"
+      "hold": "Wstrzymanie płatności"
     },
     "empty": "Brak transakcji dla tego klucza w tym oknie.",
     "failed": "Nie udało się wczytać dziennika.",
@@ -4035,6 +4613,7 @@
       "label": "Okno"
     },
     "tags": {
+      "allUnavailable": "Nie ma nic do otagowania, widoczne są tylko przypięte transakcje albo trwa zadanie tagowania.",
       "select": "Zaznacz",
       "selectRow": "Zaznacz tę transakcję",
       "selected": "Zaznaczono: {n}",
@@ -4266,8 +4845,6 @@
     },
     "fired": {
       "label": "Co zadziałało",
-      "title": "Co zadziałało · #{id}",
-      "close": "Zamknij panel Co zadziałało",
       "failed": "Nie udało się wczytać, co zadziałało.",
       "none": "W tej transakcji nic nie zadziałało.",
       "rules": "Reguły",
@@ -4278,9 +4855,6 @@
     },
     "facts": {
       "label": "Fakty o modelu",
-      "title": "Fakty o modelu · #{id}",
-      "close": "Zamknij fakty o modelu",
-      "failed": "Nie udało się wczytać faktów o modelu.",
       "none": "Żaden model nie ocenił tej transakcji.",
       "jump": "Przejdź do modelu",
       "notDeclared": "Nie zadeklarowano w modelu",
@@ -4339,33 +4913,47 @@
     }
   },
   "suppression": {
+    "overrides": {
+      "title": "Wyjątki od modelu",
+      "requests": "Wnioski",
+      "new": "Nowy wniosek",
+      "empty": "Z tej sprawy nie złożono wniosku o wyjątek od modelu."
+    },
     "pair": "{key} = {value}",
     "approval": {
-      "title": "Wniosek o nadpisanie modelu",
-      "choose": "Wniosek",
       "change": "Co się zmieni",
       "suppressLine": "Zawieś {target} dla {key} {value} do {date}.",
       "forceLine": "Wymuś {target} dla {key} {value} do {date}.",
       "reason": "Powód",
       "evidence": "Transakcje dowodowe",
-      "history": "Decyzje",
-      "note": "Notatka (opcjonalnie)",
       "newExpiry": "Nowa data wygaśnięcia",
       "approve": "Zatwierdź",
       "reject": "Odrzuć",
       "retract": "Wycofaj",
       "resubmit": "Złóż ponownie",
-      "approved": "Zatwierdzenie zapisano.",
-      "rejected": "Zawieszenie odrzucono.",
-      "retracted": "Wniosek o zawieszenie wycofano.",
-      "resubmitted": "Wniosek o zawieszenie złożono ponownie.",
-      "cannotDecide": "Nie możesz zatwierdzić tego wniosku: sam go złożyłeś, już go zatwierdziłeś albo nie masz uprawnienia do zatwierdzania.",
       "failedLoad": "Nie udało się wczytać wniosku o zawieszenie.",
       "decision": {
         "approved": "Zatwierdzono",
         "rejected": "Odrzucono",
         "retracted": "Wycofano",
         "resubmitted": "Złożono ponownie"
+      },
+      "block": {
+        "notPending": "Ten wniosek został już rozstrzygnięty lub wycofany, więc nie można o nim ponownie decydować.",
+        "lapsed": "Ten wniosek wygasł lub minął jego termin. Poproś autora o wycofanie i ponowne złożenie.",
+        "ownRequest": "Ten wniosek złożyłeś Ty, więc musi o nim zdecydować ktoś inny z uprawnieniem Approve Case Suppressions. Możesz go wycofać.",
+        "alreadyApproved": "Zatwierdziłeś tę wersję. Czeka na innego zatwierdzającego.",
+        "noPermission": "Nie masz uprawnienia Approve Case Suppressions, więc nie możesz zdecydować o tym wniosku."
+      },
+      "apply": {
+        "notAUser": "{maker} złożył(a) ten wniosek, ale nie jest tu użytkownikiem, więc nie można go zastosować. Odrzuć go i poproś o ponowne złożenie ze sprawy.",
+        "notActive": "{maker} złożył(a) ten wniosek, ale jest zablokowany(-a) lub wyłączony(-a), więc nie można go zastosować. Przywróć użytkownika i zatwierdź ponownie albo odrzuć wniosek.",
+        "anotherTenant": "{maker} złożył(a) ten wniosek, ale pracuje w innym tenancie, więc nie można go zastosować. Zatwierdź ponownie, gdy {maker} wróci do tego tenanta, albo odrzuć wniosek.",
+        "lacksPermission": "{maker} złożył(a) ten wniosek, ale nie ma już uprawnienia {permission} (uprawnienie {id}), które jest potrzebne do jego zastosowania. Przywróć uprawnienie i zatwierdź ponownie albo odrzuć wniosek.",
+        "permission": {
+          "override": "Read Write Suppression",
+          "force": "Apply Force Override"
+        }
       }
     },
     "back": "Wstecz",
@@ -4373,7 +4961,6 @@
     "request": "Złóż wniosek o nadpisanie modelu",
     "requested": "Zgłoszono nadpisanie modelu. Zacznie działać po zatwierdzeniu.",
     "failed": "Nie udało się złożyć wniosku o zawieszenie.",
-    "title": "Nadpisanie modelu",
     "card": {
       "askJooby": "Wniosek złożył AskJooby",
       "decidedBy": "Zdecydował: {user}",
@@ -4381,6 +4968,7 @@
       "now": "Teraz",
       "then": "W chwili wniosku",
       "progress": "{n} z {total} zatwierdzeń",
+      "onOverride": "Zatwierdzenie odbywa się na stronie Nadpisania",
       "requestedBy": "Wniosek: {user}, {date}",
       "until": "Do {date}"
     },
@@ -4434,7 +5022,7 @@
       "days": "Dzisiaj | 1 dzień | {n} dni | {n} dni | {n} dnia",
       "empty": "Nic nie czeka na zatwierdzenie.",
       "failed": "Nie udało się wczytać zatwierdzeń.",
-      "hint": "Wnioski czekające na kogoś innego niż osoba, która je złożyła.",
+      "hint": "Wnioski o nadpisanie modelu czekające na decyzję. Nie możesz decydować o własnych.",
       "kind": "Rodzaj",
       "maker": "Złożył",
       "open": "Przejrzyj",
@@ -4444,7 +5032,12 @@
       "targets": "Modele i reguły",
       "title": "Zatwierdzenia",
       "today": "Dzisiaj",
-      "waiting": "Czeka"
+      "waiting": "Czeka",
+      "youCan": "Możesz",
+      "canApproveReject": "Zatwierdzić lub odrzucić",
+      "canReject": "Tylko odrzucić",
+      "canRetract": "Twój, wycofaj",
+      "canNone": "Nic"
     },
     "section": {
       "meta": "{expiry} · {user} · {origin}",
@@ -4499,6 +5092,16 @@
     "show": "Pokaż: {name}"
   },
   "adminGraphs": {
+    "resolutionTitle": "Rozstrzyganie podmiotów",
+    "resolutionSingular": "Kolejka przeglądu",
+    "resolutionHint": "Twarda krawędź (przełącznik Hard na krawędzi) i porównanie nazw proponują, że dwa węzły to jeden rzeczywisty podmiot; tutaj się je potwierdza lub odrzuca.",
+    "resolutionIntro": "Twarde krawędzie ustawia się na krawędziach grafu.",
+    "anyModel": "Dowolny model",
+    "preview": "Krawędź tak, jak zostanie zbudowana",
+    "icon": {
+      "automatic": "Automatycznie",
+      "filter": "Filtruj ikony"
+    },
     "title": "Grafy",
     "singular": "Graf",
     "hint": "Definiuj rejestry grafów i krawędzie wyprowadzane z kluczy raportowych.",
@@ -4655,68 +5258,6 @@
       "resolution": "Rozwiązanie",
       "case": "Sprawa"
     },
-    "rail": {
-      "label": "Panel grafu",
-      "explorations": "Eksploracje",
-      "name": "Nazwij ten widok",
-      "save": "Zapisz",
-      "saved": "Eksploracja zapisana.",
-      "failed": "Nie udało się wczytać eksploracji.",
-      "empty": "Brak zapisanych eksploracji tego grafu.",
-      "delete": "Usuń {name}",
-      "patterns": "Wzorce",
-      "communities": "Społeczności",
-      "hubs": "Huby",
-      "patternState": "Stan wzorca",
-      "state": {
-        "all": "Wszystkie stany"
-      },
-      "patternsFailed": "Nie udało się wczytać wzorców.",
-      "patternsEmpty": "Nie wykryto wzorców.",
-      "score": "wynik {score}",
-      "members": "{count} członków",
-      "markSeen": "Oznacz jako widziany",
-      "dismiss": "Odrzuć",
-      "toCase": "Dołącz do sprawy",
-      "casedAs": "Sprawa {id}",
-      "decideAsk": {
-        "title": "Zdecydować o tym wzorcu?",
-        "seen": "Oznaczyć {name} jako widziany?",
-        "dismiss": "Odrzucić {name}? Zniknie z listy nowych.",
-        "confirm": "Potwierdź",
-        "cancel": "Zostaw"
-      },
-      "caseAsk": {
-        "title": "Dołącz do sprawy",
-        "body": "Podaj id sprawy, do której należy {name}.",
-        "label": "Id sprawy",
-        "confirm": "Dołącz",
-        "cancel": "Anuluj"
-      },
-      "communitiesFailed": "Nie udało się wczytać społeczności.",
-      "communitiesEmpty": "Nie obliczono jeszcze społeczności.",
-      "ratio": "{ratio}×",
-      "hubsFailed": "Nie udało się wczytać hubów.",
-      "hubsEmpty": "Nie wykryto hubów.",
-      "degree": "{count} sąsiadów",
-      "hubOverride": {
-        "label": "Nadpisanie huba",
-        "none": "Automatycznie",
-        "never": "Nigdy hub",
-        "always": "Zawsze hub"
-      },
-      "hubAsk": {
-        "title": "Zmienić nadpisanie huba?",
-        "body": "Zmienia to, jak przechodzenie traktuje {value} dla wszystkich w najemcy.",
-        "confirm": "Zmień",
-        "cancel": "Zostaw"
-      },
-      "decided": "Wzorzec zaktualizowany.",
-      "overridden": "Nadpisanie huba zapisane.",
-      "noAnchor": "Ten wzorzec nie ma węzła kotwicy do otwarcia.",
-      "noMembers": "Ta społeczność nie ma członków do otwarcia.",
-      "communityId": "#{id}"
-    },
     "explorer": {
       "noSeed": "Wybierz klucz i wartość, aby narysować sieć.",
       "forbidden": "Brak uprawnień do oglądania tego grafu.",
@@ -4755,16 +5296,11 @@
       }
     },
     "page": {
-      "back": "Wszystkie grafy",
       "registry": "Graf",
       "seedKey": "Klucz",
       "keyPlaceholder": "np. AccountId",
       "seedValue": "Wartość",
-      "go": "Rysuj",
-      "notFound": "Nie znaleziono tego grafu.",
-      "pickSeed": "Podaj klucz i wartość powyżej, aby narysować sieć.",
-      "rail": "Panel boczny",
-      "closeRail": "Zamknij panel boczny"
+      "notFound": "Nie znaleziono tego grafu."
     },
     "paths": {
       "title": "Ścieżki",
@@ -4801,7 +5337,234 @@
         "seen": "Widziany",
         "dismissed": "Odrzucony",
         "cased": "W sprawie"
+      },
+      "kind": {
+        "1": {
+          "name": "Rozproszenie",
+          "meaning": "Jeden podmiot płaci wielu kontrahentom w oknie."
+        },
+        "2": {
+          "name": "Skupienie",
+          "meaning": "Wielu kontrahentów płaci jednemu podmiotowi w oknie."
+        },
+        "3": {
+          "name": "Zbieranie i rozpraszanie",
+          "meaning": "Środki zbierają się u jednego podmiotu z wielu źródeł, a potem rozchodzą się do wielu odbiorców."
+        },
+        "4": {
+          "name": "Rozpraszanie i zbieranie",
+          "meaning": "Środki opuszczają jeden podmiot przez kilku pośredników i trafiają do jednego odbiorcy."
+        },
+        "5": {
+          "name": "Cykl czasowy",
+          "meaning": "Środki przechodzą przez łańcuch podmiotów i wracają tam, skąd wyszły, w kolejności czasowej."
+        },
+        "6": {
+          "name": "Przepływ tranzytowy",
+          "meaning": "Podmiot otrzymuje środki i wkrótce potem wysyła dalej niemal tę samą kwotę."
+        },
+        "7": {
+          "name": "Smurfing, typ pierwszy",
+          "meaning": "Kilku nadawców płaci jednemu zbierającemu, który potem przekazuje zebrane środki większymi przelewami."
+        },
+        "8": {
+          "name": "Smurfing, typ drugi",
+          "meaning": "Jedno źródło dzieli kwotę między kilku pośredników, a każdy z nich przekazuje ją do jednego odbiorcy."
+        },
+        "9": {
+          "name": "Okno strukturyzowania",
+          "meaning": "Kilka płatności mieści się tuż poniżej progu raportowania w krótkim oknie."
+        },
+        "10": {
+          "name": "Gęsty blok",
+          "meaning": "Mała grupa podmiotów dokonuje transakcji między sobą znacznie częściej niż z resztą sieci."
+        }
       }
+    },
+    "findings": {
+      "capped": "{count}+",
+      "noAnchor": "Ten wzorzec nie ma węzła kotwicy do otwarcia.",
+      "noMembers": "Ta społeczność nie ma członków do otwarcia.",
+      "decided": "Wzorzec zaktualizowany.",
+      "saved": "Eksploracja zapisana.",
+      "retry": "Spróbuj ponownie",
+      "open": "Otwórz",
+      "patternsFailed": "Nie udało się wczytać wzorców.",
+      "patternsEmpty": "Nie wykryto wzorców.",
+      "communitiesFailed": "Nie udało się wczytać społeczności.",
+      "communitiesEmpty": "Nie obliczono jeszcze społeczności.",
+      "hubsFailed": "Nie udało się wczytać hubów.",
+      "hubsEmpty": "Nie wykryto hubów.",
+      "explorationsFailed": "Nie udało się wczytać eksploracji.",
+      "band": {
+        "hubs": "Huby",
+        "label": "Co czeka",
+        "toReview": "Wzorce do przeglądu",
+        "toReviewMeaning": "Nowe, czekają na decyzję",
+        "toReviewAction": "Pokaż wzorce",
+        "atRisk": "Społeczności zagrożone",
+        "atRiskMeaning": "Co najmniej dwukrotność wskaźnika potwierdzeń dzierżawcy",
+        "atRiskMeaningCapped": "Co najmniej dwukrotność wskaźnika potwierdzeń dzierżawcy, wśród {limit} z największą liczbą potwierdzeń",
+        "atRiskAction": "Pokaż społeczności",
+        "hubsMeaning": "Podmioty z tak wieloma sąsiadami, że przechodzenie zatrzymuje się na nich",
+        "hubsAction": "Pokaż huby",
+        "explorations": "Zapisane eksploracje",
+        "explorationsMeaning": "Widoki tego grafu zachowane na później",
+        "explorationsAction": "Pokaż eksploracje"
+      },
+      "tab": {
+        "patterns": "Wzorce",
+        "communities": "Społeczności",
+        "hubs": "Huby",
+        "explorations": "Eksploracje",
+        "label": "Ustalenia"
+      },
+      "filter": {
+        "allStates": "Wszystkie stany",
+        "state": "Stan",
+        "kind": "Rodzaj",
+        "allKinds": "Wszystkie rodzaje",
+        "clear": "Wyczyść filtry",
+        "period": "Wykryto",
+        "periodDays": "Ostatnie {count} dni",
+        "anyTime": "Dowolny czas"
+      },
+      "community": {
+        "ratioValue": "{ratio}×",
+        "id": "Społeczność",
+        "label": "Etykieta",
+        "density": "Gęstość",
+        "confirmed": "Potwierdzone",
+        "closed": "Zamknięte",
+        "ratio": "Wskaźnik dzierżawcy",
+        "noRatio": "Nie zmierzono",
+        "ratioAtRisk": "{ratio}× · zagrożona",
+        "size": "Członkowie"
+      },
+      "hub": {
+        "key": "Klucz",
+        "value": "Wartość",
+        "degree": "Sąsiedzi",
+        "automatic": "Automatycznie",
+        "never": "Nigdy hub",
+        "always": "Zawsze hub",
+        "policy": "Zasada",
+        "setPolicy": "Ustaw zasadę"
+      },
+      "exploration": {
+        "delete": "Usuń {name}",
+        "deleteAsk": {
+          "cancel": "Zostaw",
+          "title": "Usunąć tę eksplorację?",
+          "body": "{name} zostanie usunięta dla Ciebie. Graf się nie zmienia.",
+          "confirm": "Usuń"
+        },
+        "restores": "Przywraca źródło, widok, filtry i zaznaczenie.",
+        "deleteShort": "Usuń"
+      },
+      "overridden": "Zasada huba zapisana.",
+      "removed": "Eksploracja usunięta.",
+      "loading": "Wczytywanie ustaleń",
+      "patternsNoMatch": "Żaden wzorzec nie pasuje do wybranego stanu i rodzaju.",
+      "explorationsEmpty": "Brak zapisanych eksploracji tego grafu. Narysuj sieć, a potem użyj Zapisz eksplorację w panelu decyzji, aby zachować widok.",
+      "seed": {
+        "title": "Zacznij od podmiotu",
+        "hint": "Rysuje sieć wokół jednego podmiotu, gdy jego klucz i wartość są już znane.",
+        "draw": "Narysuj sieć"
+      },
+      "pattern": {
+        "score": "Wynik",
+        "members": "Członkowie",
+        "window": "Okno",
+        "to": "do",
+        "investigate": "Zbadaj",
+        "decide": "Zdecyduj",
+        "inCase": "W sprawie {id}"
+      },
+      "showMore": "Pokaż więcej"
+    },
+    "decide": {
+      "caseId": "Id sprawy",
+      "cancel": "Anuluj",
+      "option": {
+        "cased": "Dołącz do sprawy",
+        "seen": "Oznacz jako widziany",
+        "dismissed": "Odrzuć"
+      },
+      "save": {
+        "confirm": "Zapisz",
+        "title": "Zapisz tę eksplorację",
+        "body": "Zachowuje źródło, widok, filtry i zaznaczenie pod nazwą, dla Ciebie, w tym grafie.",
+        "name": "Nazwa",
+        "tile": "Zapisz eksplorację",
+        "hint": "Zachowaj ten widok, aby otworzyć go ponownie z ustaleń."
+      },
+      "pane": {
+        "name": "panel decyzji",
+        "pattern": "Ten wzorzec",
+        "patternHint": "Każda decyzja otwiera potwierdzenie. O wzorcu dołączonym do sprawy nie można zdecydować ponownie.",
+        "community": "Ta społeczność",
+        "keep": "Zachowaj",
+        "state": "Stan: {state}",
+        "stateBy": "Stan: {state}, przez {user}",
+        "title": "Zdecyduj"
+      },
+      "title": "Zdecyduj o tym wzorcu",
+      "current": "Obecny stan",
+      "none": "Ten wzorzec jest dołączony do sprawy i nie można o nim zdecydować ponownie.",
+      "legend": "Decyzja",
+      "confirm": "Potwierdź decyzję",
+      "effect": {
+        "cased": "Zapisuje wzorzec przy sprawie, którą wskażesz.",
+        "seen": "Zdejmuje go z listy nowych i zostawia otwarty.",
+        "dismissed": "Zamyka go jako nieistotny. Znika z listy nowych."
+      },
+      "reason": {
+        "cased": "Już dołączony do sprawy.",
+        "notNew": "Tylko nowy wzorzec można oznaczyć jako widziany.",
+        "dismissed": "Już odrzucony."
+      },
+      "hub": {
+        "title": "Ustaw zasadę huba",
+        "body": "{value} ma {count} sąsiadów. Zasada zmienia sposób, w jaki przechodzenie traktuje go u wszystkich w dzierżawie.",
+        "confirm": "Zapisz zasadę",
+        "tile": "Zasada huba",
+        "current": "Teraz: {policy}",
+        "automaticEffect": "Rozstrzyga liczba sąsiadów.",
+        "neverEffect": "Zawsze przechodzony, niezależnie od liczby sąsiadów.",
+        "alwaysEffect": "Nigdy nie przechodzony, chyba że huby są pokazane.",
+        "legend": "Zasada"
+      }
+    },
+    "band": {
+      "label": "W przeglądzie",
+      "communityName": "Społeczność {id}",
+      "subject": {
+        "pattern": "Wzorzec",
+        "entity": "Podmiot",
+        "community": "Społeczność"
+      },
+      "demand": {
+        "new": "Ten wzorzec czeka na decyzję. Przejrzyj sieć, a potem dołącz go do sprawy, oznacz jako widziany albo odrzuć.",
+        "seen": "Widziany, jeszcze nierozstrzygnięty. Dołącz go do sprawy albo odrzuć.",
+        "dismissed": "Odrzucony. Nic więcej nie jest wymagane; nadal można go dołączyć do sprawy.",
+        "cased": "Dołączony do sprawy {id}. Nic więcej nie jest wymagane.",
+        "community": "Społeczność nie wymaga decyzji. Przejrzyj jej członków i otwórz podmioty, które mają znaczenie.",
+        "entity": "Eksploracja jednego podmiotu. Wybierz węzeł, aby zobaczyć jego fakty.",
+        "decidedNext": "Rozstrzygnięto. Czeka kolejne ustalenie.",
+        "decidedLast": "Rozstrzygnięto. W tej kolejce nic więcej nie czeka."
+      },
+      "queue": "{total} w kolejce",
+      "position": "{position} z {total}",
+      "previous": "Poprzedni",
+      "next": "Następny",
+      "nextFinding": "Następne ustalenie",
+      "backToFindings": "Wróć do ustaleń"
+    },
+    "frame": {
+      "network": "Sieć",
+      "activity": "Aktywność w czasie",
+      "activityHint": "Okno ogranicza sieć do okresu. Kursor ukrywa krawędzie, które pojawiły się później."
     }
   },
   "svirfd": {
@@ -4814,7 +5577,6 @@
     "ipHint": "Adres IPv4 lub IPv6.",
     "check": "Sprawdź",
     "checking": "Sprawdzanie",
-    "prompt": "Wpisz adres IP, aby zobaczyć jego rekord.",
     "invalidIp": "To nie jest adres IP.",
     "failed": "Wyszukiwanie nie powiodło się.",
     "forbidden": "Brak uprawnień do wyszukiwania adresów.",
@@ -4972,6 +5734,9 @@
     "lessThan": "Mniej niż {value}"
   },
   "erasure": {
+    "subject": "Znajdź osobę",
+    "needSubject": "Podaj nazwę klucza i wartość klucza.",
+    "needReason": "Podaj nazwę klucza, wartość klucza i powód.",
     "title": "Usuwanie i dostęp do danych",
     "hint": "Usuń wszystko, co przechowywane o jednej osobie, za zatwierdzeniem drugiej osoby, lub wyeksportuj dane. Osobę wskazuje nazwa i wartość klucza archiwum.",
     "keyName": "Nazwa klucza",
@@ -5010,17 +5775,18 @@
     }
   },
   "processHooks": {
-    "unscoped": "Te hooki dotyczą wszystkich przepływów spraw. Hook dla jednego przepływu spraw znajduje się pod tym przepływem w Modelach.",
-    "title": "Hooki procesów",
-    "hint": "Hook uruchamia zatwierdzony proces lub wysyła komunikat do oczekującego, gdy coś dzieje się na platformie, na przykład powstaje sprawa. Można przekazać tylko zmienne udostępniane przez zdarzenie.",
-    "denied": "Nie masz uprawnień do zarządzania hookami procesów.",
     "mappingNote": "Zdarzenie udostępnia: {variables}.",
     "target": "Zmienna procesu",
     "source": "Zmienna zdarzenia",
     "remove": "Usuń",
-    "addMapping": "Dodaj zmienną"
+    "addMapping": "Dodaj zmienną",
+    "targetExample": "numerSprawy",
+    "mappingEmpty": "Nie nazwano żadnej zmiennej, więc każda zmienna udostępniana przez zdarzenie jest przekazywana pod własną nazwą.",
+    "noVariables": "Wybrane zdarzenie nie udostępnia jeszcze żadnych zmiennych."
   },
   "processTasks": {
+    "outcomeMissing": "Wybierz wynik, wraz z powodem tam, gdzie jest wymagany.",
+    "decisionReasonExample": "Dostarczone faktury nie obejmują trzeciego przelewu.",
     "refresh": "Odśwież",
     "refreshTip": "Sprawdź teraz ponownie zmiany w krokach procesu",
     "title": "Zadania bez sprawy",
@@ -5169,7 +5935,6 @@
     "failed": "Nie udało się wczytać instancji procesów.",
     "businessKey": "Klucz biznesowy",
     "definition": "Proces",
-    "state": "Stan",
     "startedBy": "Uruchomił",
     "started": "Uruchomiono",
     "back": "Powrót do instancji",
@@ -5186,6 +5951,7 @@
     "canceled": "Anulowano",
     "incidents": "Incydenty",
     "noIncidents": "Brak incydentów.",
+    "noActivities": "Brak aktywności.",
     "message": "Komunikat",
     "raised": "Wystąpił",
     "status": "Stan",
@@ -5223,7 +5989,6 @@
     "cancelReason": "Powód",
     "cancel": "Anuluj proces",
     "cancelled": "Proces został anulowany.",
-    "startLabel": "Uruchom proces dla tej sprawy",
     "startPlaceholder": "Wybierz proces do uruchomienia",
     "startAction": "Uruchom",
     "startedToast": "Proces uruchomiony.",
@@ -5346,6 +6111,7 @@
       "other": "Element procesu typu {type}."
     },
     "topics": {
+      "llmPrompt": "Pyta model językowy",
       "approvalApprove": "rejestruje zatwierdzenie",
       "approvalReject": "rejestruje odrzucenie",
       "decisionApply": "stosuje decyzję, którą proces miał wykonać",
@@ -5369,6 +6135,21 @@
     "dueWorking": "Termin po {duration} godzin pracy od rozpoczęcia kroku"
   },
   "process": {
+    "type": "Typ",
+    "types": {
+      "1": "Sprawa",
+      "2": "Zatwierdzenie",
+      "3": "Ask Jooby",
+      "4": "Transakcja"
+    },
+    "typeHints": {
+      "1": "Działa na sprawie: zdarzenia i formularze sprawy, kroki sprawy i decyzji.",
+      "2": "Zatwierdza zmianę modelu lub jego konfiguracji.",
+      "3": "Pyta agentów Ask Jooby. Nie ma sprawy ani formularzy sprawy.",
+      "4": "Uruchamiany przez regułę aktywacji dla transakcji. Nie ma sprawy ani formularzy sprawy."
+    },
+    "typePermanent": "Wyboru typu nie można cofnąć.",
+    "typeKeep": "Zachowaj zapisany typ",
     "title": "Definicje procesów",
     "hint": "Procesy BPMN i tabele decyzyjne DMN uruchamiane na silniku Fluxnova. Każde przesłanie jest sprawdzane przez strażnika wdrożeń, zanim cokolwiek zostanie zapisane, a zatwierdzoną wersję wdraża na silniku druga osoba.",
     "denied": "Nie masz uprawnień do wyświetlania definicji procesów.",
@@ -5418,6 +6199,7 @@
     },
     "submitTitle": "Zgłoś wersję {version} do zatwierdzenia",
     "requiredPermissions": "Identyfikatory uprawnień wymaganych do uruchomienia (oddzielone przecinkami)",
+    "requiredPermissionsShort": "Wymagane uprawnienia",
     "authorityNote": "Zatwierdzający zatwierdza uprawnienia użytkownika uruchamiającego razem z dokumentem.",
     "reason": "Powód",
     "cancel": "Anuluj",
@@ -5435,29 +6217,28 @@
     "previewLoading": "Rysowanie diagramu…",
     "previewFailed": "Nie udało się narysować diagramu. Źródło dokumentu jest nadal dostępne poniżej.",
     "previewLabel": "Podgląd diagramu",
-    "previewNote": "Podgląd narysowany za pomocą bpmn.io."
+    "previewNote": "Podgląd narysowany za pomocą bpmn.io.",
+    "uploadDelimiter": "Ta definicja zawiera znacznik szablonu, taki jak znak dolara przed nawiasem klamrowym, więc nie można jej przesłać. W definicjach w dawnej postaci wyrażeń lub wyeksportowanych z innego narzędzia warunki trzeba zapisać słowami, a zmienne powiązać po nazwie."
   },
   "governance": {
-    "title": "Zarządzanie modelami",
-    "hint": "Każdy model z właścicielem, celem, poziomem ryzyka i nadzorem człowieka. Zapisz oświadczenie dla każdego, pilnuj daty przeglądu i pobierz kartę modelu.",
-    "model": "Model",
-    "kind": "Rodzaj",
     "owner": "Właściciel",
-    "tier": "Poziom ryzyka",
+    "tier": "Poziom ryzyka modelu",
     "nextReview": "Następny przegląd",
     "status": "Przegląd",
-    "edit": "Edytuj",
-    "card": "Karta modelu",
-    "save": "Zapisz oświadczenie",
-    "cancel": "Anuluj",
+    "save": "Zapisz nową wersję",
+    "intro": "Cel i nadzór to udokumentowane oświadczenie modelu.",
+    "provenance": "Wersja {version}, zapisana przez {user} dnia {when}",
+    "unchanged": "Od bieżącej wersji nic się nie zmieniło.",
+    "previous": "Poprzednie wersje ({count})",
     "purpose": "Przeznaczenie",
     "oversight": "Nadzór człowieka",
-    "none": "Brak modeli.",
     "saved": "Zapisano oświadczenie.",
     "failed": "Nie można wczytać modeli.",
     "kinds": {
       "1": "Model analizy podmiotu",
-      "2": "Adaptacja wyczerpująca"
+      "2": "Adaptacja wyczerpująca",
+      "3": "Wytrenowany model analityki zaawansowanej",
+      "4": "Adaptacja HTTP"
     },
     "tiers": {
       "1": "Niski",
@@ -5468,7 +6249,58 @@
       "1": "Nie zapisano",
       "2": "Aktualny",
       "3": "Wkrótce",
-      "4": "Zaległy"
+      "4": "Zaległy",
+      "5": "Wymagany przegląd"
+    },
+    "drift": "Dryf",
+    "drifts": {
+      "1": "Stabilny",
+      "2": "Umiarkowany",
+      "3": "Istotny"
+    },
+    "open": "Otwórz",
+    "panel": "Zarządzanie i monitorowanie",
+    "statement": "Oświadczenie",
+    "noStatement": "Nie zapisano oświadczenia.",
+    "triggered": "Od zapisania tego oświadczenia wynik istotnie się przesunął. {action}",
+    "noObservations": "Nie zapisano jeszcze żadnej kontroli dryfu.",
+    "sliding": "Baza krocząca",
+    "fixed": "Baza stała",
+    "month": "Miesiąc",
+    "score": "Wynik",
+    "offered": "Proponowana data przeglądu dla tego poziomu to {months} miesięcy od dziś. Można ją zmienić.",
+    "noActivity": "Żadna transakcja z tego okresu nie została zarchiwizowana dla tego modelu.",
+    "transactions": "Transakcje",
+    "held": "Wstrzymana",
+    "declined": "Odrzucona",
+    "signals": "Reguły i wyniki",
+    "signalsHint": "Na czym w wybranym okresie zadziałały reguły aktywacji i wyniki tego modelu, w zestawieniu ze znacznikami nadanymi jego transakcjom. Każdy znacznik ma własną kolumnę i jest liczony wszędzie tam, gdzie go nadano; znacznik nie musi oznaczać oszustwa, a transakcja z kilkoma znacznikami liczy się pod każdym z nich. Procenty to udziały w transakcjach, na których zadziałała reguła lub wynik.",
+    "signalsFailed": "Nie udało się wczytać reguł i wyników.",
+    "period": "Okres",
+    "days": "Ostatnie {n} dni",
+    "rules": "Reguły aktywacji",
+    "rulesHint": "Aktywowana oznacza, że reguła pasowała do transakcji. Aktywuje tylko reguła aktywacji.",
+    "noRules": "Ten model nie ma aktywnych reguł aktywacji.",
+    "scores": "Wyniki",
+    "scoresHint": "Przekroczony oznacza, że wynik był równy progowi monitorowania lub wyższy. To nie jest aktywacja: wynik działa tylko tam, gdzie odczytuje go reguła aktywacji. Udział dotyczy transakcji, które mają wynik. Próg wyniku ustawia się na stronie samego wyniku, a jego zmiana wymaga zatwierdzenia.",
+    "noScores": "Ten model nie ma wyników.",
+    "rule": "Reguła",
+    "threshold": "Próg",
+    "scored": "Z wynikiem",
+    "activated": "Aktywowane",
+    "breached": "Próg przekroczony",
+    "breachedNotActivated": "Próg przekroczony, bez aktywacji",
+    "untagged": "Bez znacznika",
+    "noDrift": "Nie sprawdzono",
+    "driftChecked": "Ostatnia kontrola dryfu",
+    "driftHint": "Dryf to wskaźnik stabilności populacji: jak bardzo niedawny udział transakcji, na których to zadziałało, odszedł od wartości bazowej. Poniżej 0,1 jest stabilny, od 0,1 umiarkowany, a od 0,25 istotny.",
+    "byMonth": "Według miesięcy",
+    "ownerChoose": "Wybierz użytkownika",
+    "ownerGone": "{name} (nie jest już aktywnym użytkownikiem)",
+    "saveHint": "Zapisanie tworzy nową wersję, która pojawia się w rejestrze ładu i ustawia właścicielowi następne przypomnienie o przeglądzie.",
+    "unlinked": {
+      "title": "Wytrenowane modele bez modelu",
+      "hint": "Wytrenowane modele z zaawansowanej analityki, niepowiązane z żadnym modelem. Otwórz model, aby pracować nad jego oświadczeniem o zarządzaniu."
     }
   },
   "queue": {
@@ -5485,12 +6317,381 @@
     "created": "Utworzono",
     "requeue": "Ponów",
     "delete": "Usuń",
+    "deleteTitle": "Usunąć ten martwy wiersz?",
+    "deleteBody": "Transakcja zostanie usunięta z kolejki i nie zostanie przetworzona. Tego nie można cofnąć.",
+    "cancel": "Anuluj",
     "done": "Gotowe.",
     "failed": "Nie można wczytać kolejki."
   },
+  "firstResponder": {
+    "title": "Pierwsza reakcja",
+    "one": "Raport",
+    "hint": "Uruchamia stały zestaw kontroli stanu dla wybranego okresu i wymienia te, które zareagowały, alerty przed uwagami. Kontrole są deterministyczne: ten sam katalog dla tego samego okresu daje ten sam raport.",
+    "loading": "Wczytywanie pierwszej reakcji",
+    "denied": "Pierwsza reakcja jest dostępna tylko dla administratora platformy.",
+    "run": "Uruchom raport",
+    "none": "Nie uruchomiono jeszcze żadnego raportu.",
+    "failed": "Nie można wczytać raportów.",
+    "recordFailed": "Nie można wczytać tego raportu.",
+    "columns": {
+      "newAlerts": "Nowe alerty",
+      "created": "Utworzono",
+      "windowFrom": "Początek okresu",
+      "windowTo": "Koniec okresu",
+      "status": "Stan",
+      "checks": "Ocenione kontrole",
+      "alerts": "Alerty",
+      "notes": "Uwagi",
+      "createdBy": "Utworzył"
+    },
+    "states": {
+      "1": "Oczekuje",
+      "2": "W toku",
+      "3": "Powodzenie",
+      "4": "Niepowodzenie",
+      "5": "Anulowano"
+    },
+    "severities": {
+      "1": "Alert",
+      "2": "Uwaga"
+    },
+    "families": {
+      "1": "Środowisko uruchomieniowe",
+      "2": "Silnik",
+      "3": "Węzły silnika",
+      "4": "HTTP",
+      "5": "Zadania w tle",
+      "6": "Kolejki",
+      "7": "Postgres",
+      "8": "RESP",
+      "9": "Proxy i sieć",
+      "10": "Etcd i Patroni",
+      "11": "Docker",
+      "12": "Archiwizator i tworzenie spraw",
+      "13": "Dzienniki",
+      "14": "Bezpieczeństwo",
+      "15": "Procesy",
+      "16": "Ask Jooby",
+      "17": "Linia bazowa"
+    },
+    "comparisons": {
+      "1": "Powyżej",
+      "2": "Poniżej",
+      "3": "Równo lub powyżej",
+      "4": "Równo lub poniżej"
+    },
+    "verdicts": {
+      "1": "{value} jest powyżej progu {threshold}",
+      "2": "{value} jest poniżej progu {threshold}",
+      "3": "{value} jest równe progowi {threshold} lub wyższe",
+      "4": "{value} jest równe progowi {threshold} lub niższe"
+    },
+    "sources": {
+      "1": "Domyślny",
+      "2": "Nadpisany"
+    },
+    "departures": {
+      "new": "Nowe",
+      "ongoing": "Trwające"
+    },
+    "departureMeanings": {
+      "new": "To jest nowe: w okresie porównawczym próg nie został przekroczony.",
+      "ongoing": "To trwa: próg był przekroczony także w okresie porównawczym."
+    },
+    "start": {
+      "contrast": "Porównaj z",
+      "contrastChoices": {
+        "before": "Okres tuż przed",
+        "day": "Ten sam okres dzień wcześniej",
+        "custom": "Własny okres"
+      },
+      "contrastFromHelp": "Początek okresu porównawczego w czasie lokalnym.",
+      "contrastToHelp": "Koniec okresu porównawczego w czasie lokalnym.",
+      "guide": "Raport odczytuje zapisane próbki stanu z wybranego okresu i porównuje każdą kontrolę z jej progiem. Jednocześnie działa tylko jeden raport. Okres może trwać najwyżej 24 godziny i nie może zaczynać się wcześniej niż 7 dni temu.",
+      "window": "Okres",
+      "choices": {
+        "quarter": "Ostatnie 15 minut",
+        "hour": "Ostatnia godzina",
+        "custom": "Własny okres"
+      },
+      "from": "Od",
+      "fromHelp": "Początek okresu w czasie lokalnym.",
+      "to": "Do",
+      "toHelp": "Koniec okresu w czasie lokalnym. Nie może być w przyszłości.",
+      "cancel": "Anuluj",
+      "started": "Raport został dodany do kolejki.",
+      "refused": "Okres nie został przyjęty.",
+      "busy": "Raport już oczekuje lub jest w toku.",
+      "incomplete": "Podaj oba końce każdego własnego okresu, początek przed końcem."
+    },
+    "record": {
+      "figures": "Liczby",
+      "contrast": "Porównano z",
+      "before": "Wcześniej",
+      "change": "Zmiana",
+      "departure": "Nowe czy trwające",
+      "what": "Co uruchomiono",
+      "whatHint": "Okres odczytany przez kontrole, kto zażądał raportu i kiedy został wykonany.",
+      "requested": "Zażądano",
+      "window": "Okres",
+      "ran": "Wykonano",
+      "progress": "Postęp",
+      "catalogue": "Katalog",
+      "deleted": "Raport został usunięty.",
+      "failedUnknown": "Raport nie powiódł się i nie podał przyczyny.",
+      "dropped": "Liczba pasujących wyników, których nie zachowano, ponieważ raport osiągnął limit wyników: {count}.",
+      "sourcesFailed": "Nieudane źródła",
+      "results": "Wyniki",
+      "resultsHint": "Wszystkie kontrole, które zareagowały w tym raporcie, najpierw alerty. Otwórz jedną, aby zobaczyć, co oznacza.",
+      "resultsFailed": "Nie można wczytać wyników.",
+      "resultsPending": "Raport jeszcze się nie zakończył. Wyniki pojawiają się tutaj w trakcie działania.",
+      "resultsNone": "Żadna kontrola nie zareagowała.",
+      "all": "Wszystkie",
+      "severity": "Ważność",
+      "family": "Rodzina",
+      "check": "Kontrola",
+      "subject": "Podmiot",
+      "value": "Wartość",
+      "comparison": "Porównanie",
+      "threshold": "Próg",
+      "unit": "Jednostka",
+      "samples": "Próbki",
+      "deleteTitle": "Usunąć ten raport?",
+      "deleteBody": "Raport i jego wyniki zostaną usunięte. Tej operacji nie można cofnąć.",
+      "cancel": "Anuluj uruchomienie",
+      "cancelTitle": "Anulować ten raport?",
+      "cancelBody": "Raport zatrzyma się w ciągu kilku sekund. Dotychczas znalezione wyniki zostaną zachowane.",
+      "cancelled": "Raport otrzymał polecenie zatrzymania.",
+      "keepRunning": "Kontynuuj"
+    },
+    "help": {
+      "newAlerts": "Liczba alertów, które zareagowały w okresie, a nie zareagowały w okresie porównawczym.",
+      "checks": "Liczba wykonanych ocen, po jednej dla każdej kontroli i podmiotu, niezależnie od tego, czy zareagowały.",
+      "alerts": "Liczba ocen, które zareagowały z ważnością Alert.",
+      "notes": "Liczba ocen, które zareagowały z ważnością Uwaga.",
+      "sourcesFailed": "Liczba grup kontroli, których nie udało się odczytać. Każda jest też wymieniona jako alert."
+    },
+    "result": {
+      "noBefore": "Brak danych do oceny",
+      "contrast": "Względem wcześniejszego okresu",
+      "title": "Wynik",
+      "back": "Wróć do raportu",
+      "missing": "Tego wyniku nie ma już w raporcie.",
+      "measured": "Pomiar",
+      "meaning": "Co to oznacza",
+      "platform": "Platforma jako całość",
+      "source": "Źródło progu",
+      "checkKey": "Klucz kontroli",
+      "written": "Zapisano",
+      "baseline": "Linia bazowa",
+      "baselineHint": "Zachowana historia sprzed okresu, z którą porównano wartość.",
+      "baselineMean": "Średnia",
+      "baselineDeviation": "Odchylenie standardowe"
+    },
+    "units": {
+      "bytes": "bajty",
+      "count": "liczba",
+      "milliseconds": "milisekundy",
+      "minutes": "minuty",
+      "perSecond": "na sekundę",
+      "percent": "procent",
+      "seconds": "sekundy",
+      "threadsPerCore": "wątki na rdzeń"
+    },
+    "thresholds": {
+      "tabReports": "Raporty",
+      "tabThresholds": "Progi",
+      "title": "Progi",
+      "one": "Kontrola",
+      "hint": "Każda kontrola oceniana przez pierwszą reakcję, z progiem, którego używa teraz, informacją, czy próg jest domyślny, czy nadpisany, oraz czy kontrola jest w ogóle oceniana. Otwórz kontrolę, aby zmienić jej próg, wyłączyć ją lub włączyć albo przywrócić wcześniejszą wersję.",
+      "takesEffect": "Zapisana zmiana obowiązuje od następnego raportu i następnej oceny kondycji.",
+      "filter": "Znajdź kontrolę",
+      "noMatch": "Żadna kontrola nie pasuje.",
+      "failed": "Nie udało się wczytać progów. Odśwież stronę, aby spróbować ponownie.",
+      "changed": "Zmienione: {count}",
+      "muted": "Wyłączone: {count}",
+      "columns": {
+        "check": "Kontrola",
+        "comparison": "Porównanie",
+        "default": "Domyślny",
+        "effective": "W użyciu",
+        "evaluated": "Oceniana"
+      },
+      "on": "Oceniana",
+      "off": "Wyłączona",
+      "family": "Rodzina",
+      "value": "Próg",
+      "defaultIs": "Domyślnie: {value}",
+      "range": "Dozwolone: od {min} do {max} {unit}",
+      "emptyMeansDefault": "Pozostaw puste, aby użyć wartości domyślnej.",
+      "issues": {
+        "empty": "Wpisz próg albo wyłącz kontrolę.",
+        "notNumber": "Wpisz liczbę.",
+        "low": "Próg musi wynosić co najmniej {min}.",
+        "high": "Próg może wynosić najwyżej {max}."
+      },
+      "evaluate": "Oceniaj tę kontrolę",
+      "evaluateOn": "Kontrola jest oceniana w każdym raporcie i każdej ocenie kondycji.",
+      "evaluateOff": "Kontrola jest wyłączona i nigdy nie jest spełniona. Nadal widnieje w odpowiedzi o kondycji jako wyłączona.",
+      "note": "Powód zmiany",
+      "notePlaceholder": "Dlaczego (opcjonalnie)",
+      "save": "Zapisz",
+      "reset": "Przywróć domyślne",
+      "saved": "Próg zapisano.",
+      "resetDone": "Kontrolę przywrócono do wartości domyślnej.",
+      "revertDone": "Przywrócono wcześniejszą wersję.",
+      "revert": "Wróć do tej wersji",
+      "revertedFrom": "przywraca wersję {version}",
+      "defaultValue": "wartość domyślna",
+      "orphaned": "Katalog nie zawiera już tej kontroli. Jej nadpisanie jest ignorowane i można je tylko zresetować.",
+      "fixed": "Ta kontrola zgłasza, że nie udało się odczytać źródła. Jej próg jest stały, więc można ją tylko wyłączyć lub włączyć.",
+      "editShortcut": "Edytuj próg",
+      "actions": {
+        "1": "Ustawienie",
+        "2": "Reset",
+        "3": "Przywrócenie"
+      }
+    }
+  },
+  "archiveKeys": {
+    "title": "Archive Keys",
+    "platform": "Wszystkie modele (platforma)",
+    "denied": "Archive Keys są dostępne tylko dla właściciela platformy.",
+    "field": {
+      "title": "Pole",
+      "afterApproval": "Klucze są zapisywane dla nowych transakcji; historia dochodzi po zatwierdzeniu i zsynchronizowaniu zmiany.",
+      "failed": "Nie udało się zapisać historii.",
+      "written": "Historia zapisana {date}, kluczy: {count}",
+      "writtenUndated": "Historia zapisana, kluczy: {count}",
+      "running": "{phrase} {percent}"
+    },
+    "states": {
+      "1": "Oczekuje na synchronizację",
+      "2": "W kolejce",
+      "3": "Zapisywanie historii",
+      "4": "Historia zapisana",
+      "5": "Niepowodzenie",
+      "6": "Wycofane"
+    },
+    "kinds": {
+      "6": "XPath żądania",
+      "7": "Skrypt wbudowany",
+      "8": "Funkcja wbudowana",
+      "11": "Reguła abstrakcji",
+      "12": "Obliczenie abstrakcji",
+      "13": "Licznik TTL",
+      "14": "Adaptacja HTTP",
+      "16": "Reguła aktywacji"
+    },
+    "requestKinds": {
+      "1": "Flaga zatwierdzona",
+      "2": "Zażądano ręcznie",
+      "3": "Zmieniono definicję",
+      "4": "Aktualizacja"
+    },
+    "columns": {
+      "tenant": "Najemca",
+      "model": "Model",
+      "key": "Klucz",
+      "kind": "Rodzaj",
+      "status": "Stan",
+      "progress": "Postęp",
+      "scanned": "Odczytane",
+      "withValue": "Z wartością",
+      "inserted": "Wstawione",
+      "updated": "Poprawione",
+      "castFailed": "Nie udało się przekonwertować",
+      "requestedBy": "Zażądał",
+      "requested": "Data żądania",
+      "completed": "Zakończono"
+    },
+    "status": {
+      "title": "Archive Keys teraz",
+      "hint": "Co jest zapisywane na całej platformie, odczytane z katalogu bazy danych bez czytania samych kluczy.",
+      "failed": "Nie udało się wczytać liczb Archive Keys.",
+      "keys": "Klucze",
+      "keysHelp": "Szacunkowa liczba Archive Keys u wszystkich najemców, bez liczenia.",
+      "size": "Rozmiar",
+      "sizeHelp": "Rozmiar Archive Keys wraz ze strukturami wyszukiwania.",
+      "perTransaction": "Klucze na transakcję",
+      "perTransactionHelp": "Szacunkowa liczba Archive Keys na jedną zarchiwizowaną transakcję.",
+      "dead": "Martwe wiersze",
+      "deadHelp": "Udział wierszy czekających na czyszczenie. Wysoki udział spowalnia wyszukiwanie.",
+      "clear": "Nic nie wymaga uwagi."
+    },
+    "fields": {
+      "title": "Pola",
+      "hint": "Każde pole zapisujące Archive Keys wraz z postępem jego historii. Pola, których nie zsynchronizowały wszystkie węzły silnika, czekają przed zapisem.",
+      "all": "Wszystkie",
+      "none": "Żadne pole nie zapisuje Archive Keys.",
+      "failed": "Nie udało się wczytać pól.",
+      "capped": "Pokazano pierwsze {count} pól. Pozostałe nie są tu wymienione."
+    },
+    "record": {
+      "what": "Historia pola",
+      "whatHint": "Czy historia tego pola jest zapisana oraz liczby zapisane przez ostatnie uruchomienie.",
+      "request": "Zapisz historię ponownie",
+      "requestTitle": "Zapisać historię ponownie?",
+      "requestBody": "Każda zarchiwizowana transakcja modelu jest odczytywana ponownie, a jej Archive Key zapisywany lub poprawiany. Nic nie jest usuwane, a nowe transakcje nadal dostają klucze w chwili wpłynięcia.",
+      "cancel": "Anuluj",
+      "requestedToast": "Żądanie dodano do kolejki.",
+      "failed": "Nie udało się wczytać tego pola.",
+      "requested": "Zażądano",
+      "eligible": "Kwalifikuje się",
+      "started": "Rozpoczęto",
+      "heartbeat": "Ostatni sygnał",
+      "runs": "Uruchomienia",
+      "position": "Pozycja",
+      "counters": "Liczby",
+      "countersHint": "Dokładne na ostatnie uruchomienie.",
+      "sampleNone": "Nie porównano jeszcze żadnej próbki.",
+      "sampleAgrees": "Próbka {count} zgadza się z zarchiwizowanymi transakcjami.",
+      "sampleDiffers": "{count} z próbki {compared} różniło się od zarchiwizowanych transakcji i zostało poprawione."
+    },
+    "storage": {
+      "title": "Przechowywanie",
+      "hint": "Ile miejsca zajmują Archive Keys i jak baza danych do nich sięga.",
+      "name": "Nazwa",
+      "size": "Rozmiar",
+      "scans": "Skany",
+      "unique": "Unikalny",
+      "valid": "Poprawny",
+      "validYes": "Poprawny",
+      "validNo": "Niepoprawny",
+      "filter": "Filtr",
+      "unfiltered": "Wszystkie wiersze",
+      "none": "Nic jeszcze nie jest zapisane.",
+      "estimates": "Najczęstsze klucze",
+      "estimatesHint": "Szacunek dla wszystkich najemców na podstawie statystyk bazy danych, bez liczenia.",
+      "noEstimates": "Brak jeszcze szacunku.",
+      "share": "Udział kluczy",
+      "rows": "Szacowane wiersze"
+    },
+    "tile": {
+      "failed": "Błędów: {count}",
+      "indexing": "W toku: {count}",
+      "indexed": "Wszystko zapisane",
+      "meta": "{written} z {total} z historią"
+    },
+    "findings": {
+      "title": "Co wykryto",
+      "severity": "Priorytet",
+      "about": "Dotyczy",
+      "found": "Co wykryto",
+      "meaning": "Co to oznacza",
+      "action": "Co zrobić",
+      "whole": "Klucze archiwum",
+      "severities": {
+        "1": "Informacyjnie",
+        "2": "Warto sprawdzić",
+        "3": "Wymaga działania"
+      }
+    }
+  },
   "replay": {
-    "title": "Powtórka agenta",
-    "one": "Powtórka",
+    "title": "Powtórka triażu spraw",
+    "one": "Powtórka triażu",
+    "lede": "Powtórka ponownie uruchamia agenta triażu spraw na zamkniętych sprawach z ukrytym wynikiem, aby rekomendację agenta można było poddać audytowi względem decyzji analityka.",
     "hint": "Uruchom agenta triażu na zamkniętych sprawach, nie pokazując mu wyniku, a następnie sprawdź w audycie, gdzie jego ocena różniła się od oceny analityka, i porównaj jeden prompt lub model z innym.",
     "from": "Od",
     "fromHelp": "Powtarzane są sprawy zamknięte w tym dniu lub później.",
@@ -5624,6 +6825,8 @@
       "case": "Sprawa",
       "caseTitle": "Sprawa",
       "openCase": "Otwórz sprawę",
+      "peek": "Przeczytaj sprawę tutaj",
+      "peekNote": "Sprawa w obecnym stanie, a więc także z tym, co wydarzyło się po granicy czasu narzuconej agentowi. Niczego nie można tu zmienić, a wczytuje się ona tylko osobom uprawnionym do odczytu spraw.",
       "key": "Klucz",
       "workflow": "Przepływ pracy sprawy",
       "created": "Utworzono",
@@ -5680,14 +6883,11 @@
     }
   },
   "entityRisk": {
-    "title": "Oceny ryzyka podmiotów",
-    "hint": "Sprawdź ocenę ryzyka klucza podmiotu, zaproponuj zmianę z powodem oraz zatwierdzaj lub odrzucaj zmiany zaproponowane przez kogoś innego.",
+    "title": "Oceny ryzyka kluczy spraw",
+    "hint": "Rejestr ocen ryzyka kluczy spraw, czyli kluczy, dla których otwiera się sprawy: wyszukuj, otwórz oceniony klucz, aby zobaczyć jego dowody i historię, zatwierdzaj lub odrzucaj zmiany zaproponowane przez innych i obsługuj zaległe przeglądy. Zmianę proponuje się ze sprawy.",
     "keyName": "Nazwa klucza",
     "keyValue": "Wartość klucza",
-    "lookup": "Szukaj",
-    "unrated": "Ten klucz nie został oceniony.",
     "tier": "Poziom",
-    "score": "Wynik",
     "review": "Przegląd do",
     "reason": "Powód",
     "propose": "Zaproponuj zmianę",
@@ -5710,20 +6910,42 @@
     "sources": {
       "1": "Zaimportowana",
       "2": "Ustawiona ręcznie"
-    }
+    },
+    "badge": "Ocena podmiotu: {tier}",
+    "notRated": "Ocena podmiotu: brak",
+    "waiting": "Zmiana czeka na zatwierdzenie",
+    "history": "Historia ocen",
+    "card": "Ocena podmiotu",
+    "cardHelp": "Ocena klucza tej sprawy. Propozycja czeka na drugą osobę i niczego nie zmienia przed zatwierdzeniem.",
+    "evidence": "Dowody dla klucza: potwierdzone {confirmed} z {closed} zamkniętych spraw, otwarte {open}, trafienia sankcyjne bez wyłączenia {sanctions}.",
+    "distance": "Kroki grafu do potwierdzonej sprawy: {hops}",
+    "suggested": "Sugerowany poziom: {tier}",
+    "noSuggestion": "O tym kluczu nic nie wiadomo, więc nie ma sugestii.",
+    "factors": {
+      "1": "Potwierdzona sprawa w ciągu roku",
+      "2": "Starsza potwierdzona sprawa",
+      "3": "Trafienie sankcyjne bez wyłączenia",
+      "4": "Do dwóch kroków od potwierdzonej sprawy",
+      "5": "Zamknięte sprawy, brak potwierdzonych"
+    },
+    "tierHelp": "Proponowany poziom. Decyduje druga osoba.",
+    "reviewHelp": "Puste pole oznacza, że ocena nigdy nie trafi do przeglądu.",
+    "reasonHelp": "Wymagane. Bez tego nie można wysłać propozycji.",
+    "caseClosed": "Sprawa jest zamknięta.",
+    "register": "Ocenione klucze",
+    "noRatings": "Brak pasujących ocenionych kluczy.",
+    "search": "Szukaj",
+    "openCase": "Otwórz sprawę"
   },
   "processMap": {
     "title": "Mapa procesów",
-    "hint": "Każdy model z jego przepływami spraw i procesami przypisanymi do statusów, formularzy, makr, akcji, haków i zatwierdzeń, wygenerowana z bieżącej konfiguracji. Linie przerywane są wyłączone.",
+    "hint": "Każdy model z jego przepływami spraw i procesami przypisanymi do statusów, formularzy, makr, akcji, zdarzeń sprawy i zatwierdzeń, wygenerowana z bieżącej konfiguracji. Linie przerywane są wyłączone.",
     "denied": "Nie masz uprawnień do mapy procesów.",
     "failed": "Nie udało się wczytać mapy procesów.",
     "none": "Do niczego nie przypisano jeszcze procesu.",
     "graphLabel": "Diagram modeli, przepływów i przypisanych procesów",
-    "runs": "{running} w toku, {runs} w ciągu 24 godzin",
     "on": "Włączony",
     "off": "Wyłączony",
-    "modelTitle": "Przepływy tego modelu",
-    "modelHint": "Przepływy spraw tego modelu i każdy przypisany proces, z ostatnią aktywnością.",
     "kinds": {
       "model": "Model",
       "workflow": "Przepływ pracy sprawy",
@@ -5731,23 +6953,27 @@
       "form": "Formularz",
       "macro": "Makro",
       "action": "Akcja",
-      "hook": "Hak",
-      "process": "Proces"
+      "hook": "Zdarzenie sprawy",
+      "process": "Proces",
+      "releaseHook": "Hak zwolnienia"
     },
     "show": "Pokaż",
     "showAll": "Wszystkie elementy",
     "showAttached": "Tylko z procesem",
-    "attachedCount": "{count} z procesem",
-    "groups": {
-      "status": "Statusy",
-      "form": "Formularze",
-      "macro": "Makra",
-      "action": "Akcje",
-      "hook": "Haki"
-    },
     "nothingAttached": "Nic nie przypisano",
-    "emptyWorkflow": "Ten przepływ nie ma statusów, formularzy, makr, akcji ani haków do pokazania.",
-    "tile": "Gdzie użyto"
+    "tile": "Gdzie użyto",
+    "col": {
+      "kind": "Rodzaj",
+      "item": "Element",
+      "workflow": "Przepływ pracy",
+      "starts": "Uruchamia przy",
+      "process": "Proces",
+      "state": "Stan",
+      "running": "Działające",
+      "runs": "Uruchomienia w 24 godziny"
+    },
+    "hostsTitle": "Gdzie podłączono procesy",
+    "diagram": "Diagram"
   },
   "processSearch": {
     "title": "Instancje procesów",
@@ -5829,9 +7055,8 @@
     }
   },
   "processOffer": {
-    "title": "Oferowane procesy",
+    "title": "Procesy oferowane analitykom",
     "hint": "Procesy, które analityk może uruchomić ręcznie w sprawie o tym statusie. Pozostaw listę pustą, aby użyć ustawienia domyślnego przepływu pracy sprawy.",
-    "workflowTitle": "Domyślnie oferowane procesy (używane przez statusy, które nic nie oferują)",
     "workflowHint": "Procesy, które analityk może uruchomić ręcznie w sprawie, której status nie oferuje własnych.",
     "empty": "Żaden proces nie jest oferowany.",
     "add": "Dodaj proces",
@@ -5839,8 +7064,7 @@
     "saved": "Zapisano oferowane procesy.",
     "moveUp": "Przesuń {name} w górę",
     "moveDown": "Przesuń {name} w dół",
-    "remove": "Usuń {name}",
-    "tile": "Oferowane procesy"
+    "remove": "Usuń {name}"
   },
   "editor": {
     "titleNew": "Narysuj proces",
@@ -5857,7 +7081,6 @@
     "download": "Pobierz BPMN",
     "undo": "Cofnij",
     "redo": "Ponów",
-    "fit": "Dopasuj widok",
     "startFrom": "Zacznij od",
     "startBlank": "Pusty diagram",
     "startFromFailed": "Nie udało się skopiować tego procesu.",
@@ -5867,7 +7090,7 @@
     "keyInvalid": "Klucz musi zaczynać się od małej litery i zawierać tylko małe litery, cyfry i myślniki, do 64 znaków.",
     "nameInvalid": "Nazwa musi zaczynać się od litery lub cyfry i zawierać tylko litery, cyfry, spacje, kropki, podkreślenia i myślniki, do 100 znaków.",
     "canvas": "Rysunek procesu {name}",
-    "canvasHint": "Przeciągaj kroki z palety po lewej albo użyj ikon obok zaznaczonego kroku, aby dodać następny. Zaznacz krok, aby opisać go w panelu.",
+    "canvasHint": "Przeciągaj kroki z palety po lewej albo użyj ikon obok zaznaczonego kroku, aby dodać następny. Zaznacz krok, aby opisać go w panelu. Przewiń, aby powiększać, i przeciągnij, aby się przesuwać.",
     "panel": "Właściwości zaznaczonego kroku",
     "findings": "Kontrole",
     "findingsNone": "Nie ma nic do poprawienia.",
@@ -5995,6 +7218,7 @@
     "resultVariable": "Nazwa wyniku",
     "resultHint": "Opcjonalnie. Zwykła nazwa zmiennej, której mogą używać dalsze strzałki.",
     "lint": {
+      "PromptTokenUnknown": "{name} używa {tokens}, które nie jest wejściem tego kroku.",
       "HistoryTimeToLiveRequired": "Cały proces potrzebuje czasu przechowywania historii od 1 do 3650 dni. Ustaw go, gdy nic nie jest zaznaczone.",
       "UserTaskNeedsInstruction": "{name} nie mówi, co osoba ma zrobić.",
       "UserTaskNeedsWho": "{name} nie mówi, kto to robi, więc nikt nie może się tego podjąć.",
@@ -6010,7 +7234,15 @@
       "GatewayNeedsDocumentation": "{name} nie mówi, co rozstrzyga.",
       "TimerNeedsDocumentation": "{name} nie mówi, na co czeka.",
       "EndEventNeedsOutcome": "{name} nie mówi, jaki jest wynik.",
-      "GatewayFlowNeedsName": "{name} wychodzi z bramki bez nazwy mówiącej, kiedy jest wybierana."
+      "GatewayFlowNeedsName": "{name} wychodzi z bramki bez nazwy mówiącej, kiedy jest wybierana.",
+      "DelimiterNotAllowed": "{name} zawiera znacznik szablonu, którego definicja nie może zawierać.",
+      "DelimiterInDocument": "Diagram zawiera znacznik szablonu, więc nie został wysłany. Zapisz warunki słowami i powiąż zmienne po nazwie.",
+      "ConditionNotAllowed": "{name} ma warunek, który nie jest zapisany słowami warunków.",
+      "ConditionNotBoolean": "{name} ma warunek, który nie daje prawdy ani fałszu.",
+      "VariableReserved": "{name} ma warunek używający nazwy zastrzeżonej.",
+      "FieldConditionNotAllowed": "Zapisz warunek słowami: nazwy zmiennych, tekst w apostrofach, liczby, and, or, not, empty, eq, ne, lt, le, gt, ge i nawiasy.",
+      "FieldConditionNotBoolean": "Warunek musi dawać prawdę lub fałsz.",
+      "FieldVariableReserved": "Nazwa w warunku jest zastrzeżona i nie może być użyta jako zmienna."
     },
     "palette": {
       "create": {
@@ -6102,13 +7334,15 @@
       "startExplained": "Za każdym razem uruchamia się nowa instancja tego procesu dla tej sprawy.",
       "messageExplained": "Za każdym razem budzi się instancja czekająca na poniższy komunikat.",
       "messageName": "Nazwa komunikatu",
-      "scope": "Tylko dla jednego przepływu spraw (opcjonalnie)",
-      "scopeHint": "Zostaw puste, aby reagować w każdym przepływie spraw.",
       "add": "Dodaj ten wyzwalacz",
       "added": "Dodano wyzwalacz.",
-      "denied": "Aby dodać wyzwalacz, potrzebujesz uprawnienia do administrowania hakami."
+      "denied": "Aby dodać wyzwalacz, potrzebujesz uprawnienia do administrowania hakami.",
+      "workflow": "Przepływ spraw",
+      "workflowChoose": "Wybierz przepływ spraw"
     },
     "docs": {
+      "llmSentencePlain": "Zadaje modelowi językowemu jedno pytanie i zapisuje odpowiedź.",
+      "llmSentence": "Pyta model językowy: {prompt}",
       "heading": "Do czego służy ten proces",
       "hint": "Ten tekst jest przechowywany razem z procesem, więc każdy, kto go otworzy, wie, co on robi.",
       "purpose": "Cel",
@@ -6142,7 +7376,9 @@
       "button": "Wypróbuj",
       "close": "Zamknij",
       "heading": "Wypróbuj ten proces, zanim zacznie działać",
-      "hint": "Nic tutaj nie jest zapisywane, uruchamiane ani wysyłane. Proces jest przechodzony tylko w Jube, na diagramie w obecnym kształcie.",
+      "hint": "Nic nie jest uruchamiane ani wysyłane. Proces jest przechodzony tylko wewnątrz Jube, na zapisanej wersji; niezapisane zmiany są najpierw zapisywane jako wersja robocza.",
+      "saveAndRun": "Zapisz wersję roboczą i uruchom",
+      "saveBlocked": "Nadaj procesowi prawidłową nazwę i klucz, zanim będzie można go zapisać i uruchomić.",
       "modeDryRun": "Próba na sucho",
       "modeBacktest": "Test na historii",
       "startVariables": "Zmienne początkowe",
@@ -6201,7 +7437,11 @@
       "stoppedHeading": "Sprawy, w których przejście się zatrzymało",
       "capHint": "Pokazano pierwsze {count}.",
       "stoppedRow": "Sprawa {id}: {message}"
-    }
+    },
+    "processVariables": "Zmienne ustawiane z zewnątrz",
+    "processVariablesHint": "Nazwy, oddzielone przecinkami, zmiennych ustawianych przez wyzwalacz, hak, wywołany proces lub uruchomienie procesu, aby warunki i parametry mogły z nich korzystać.",
+    "processVariablesInvalid": "Użyj prostych nazw zmiennych, które nie są zastrzeżone i nie zaczynają się od jube.",
+    "declareVariable": "Zadeklaruj tę zmienną"
   },
   "workingHours": {
     "title": "Godziny pracy",
@@ -6235,13 +7475,11 @@
   },
   "promptAdditions": {
     "tab": "Dodatki do promptu",
-    "ownTenant": "Twój własny najemca",
     "title": "Dodatki do promptu",
-    "note": "Dodatki do promptu to wskazówki, które Twoja organizacja dopisuje do tego, co słyszy Ask Jooby, własnymi słowami. Są doklejane do promptu i nigdy nie zastępują ani nie łagodzą reguł platformy: jej zakresu, bezpieczeństwa zapisu, kontroli odpowiedzi, kierowania pytań ani formatu rekomendacji. Jeśli dodatek wydaje się z nimi sprzeczny, wygrywają te reguły. Tekst jest sprawdzany pod kątem prób obejścia platformy przed zapisem, każda zmiana jest wersjonowana, a krótki odcisk obowiązujących dodatków jest zapisywany przy każdej turze.",
+    "note": "Dodatki do promptu to wskazówki, które Twoja organizacja dopisuje do tego, co słyszy Ask Jooby, własnymi słowami. Są doklejane do promptu i nigdy nie zastępują ani nie łagodzą reguł platformy: jej zakresu, bezpieczeństwa zapisu, kontroli odpowiedzi, kierowania pytań ani formatu rekomendacji. Jeśli dodatek wydaje się z nimi sprzeczny, wygrywają te reguły. Tekst jest sprawdzany pod kątem prób obejścia platformy przed zapisem, każda zmiana jest wersjonowana, a krótki odcisk aktywnych dodatków jest zapisywany przy każdym przebiegu.",
     "failed": "Nie udało się wczytać dodatków do promptu. Odśwież stronę, aby spróbować ponownie.",
     "used": "Użyte znaki: {used} z {total}",
-    "hash": "Odcisk obowiązujących dodatków:",
-    "noneActive": "Żaden dodatek nie obowiązuje.",
+    "hash": "Odcisk aktywnych dodatków:",
     "add": "Dodaj dodatek",
     "edit": "Edytuj dodatek",
     "scope": "Dotyczy",
@@ -6249,23 +7487,15 @@
     "scopeNarrative": "Narracja sprawy",
     "scopeTriage": "Triaż sprawy",
     "body": "Wskazówka",
-    "count": "{used} z {total} znaków",
     "description": "Do czego służy (opcjonalnie, nigdy nie wysyłane do modelu)",
-    "active": "Obowiązuje",
-    "cancel": "Anuluj edycję",
+    "active": "Aktywny",
     "issueNoBody": "Wpisz wskazówkę do dodania.",
     "issueLongBody": "Wskazówka może mieć najwyżej {max} znaków.",
     "issueLongDescription": "Opis może mieć najwyżej {max} znaków.",
     "saved": "Dodatek został zapisany.",
     "deleted": "Dodatek został usunięty.",
     "reverted": "Przywrócono wcześniejszą treść.",
-    "retired": "Dodatek został wycofany.",
-    "activated": "Dodatek znów obowiązuje.",
     "empty": "Nie ma żadnych dodatków do promptu.",
-    "stateActive": "Obowiązuje",
-    "stateRetired": "Wycofany",
-    "retire": "Wycofaj",
-    "activate": "Przywróć",
     "delete": "Usuń",
     "confirmDelete": "Usunąć ten dodatek? Jego historia zostanie zachowana.",
     "actionSet": "Zapisano",
@@ -6275,18 +7505,13 @@
   "askJoobySettings": {
     "title": "Ustawienia Ask Jooby",
     "tabSettings": "Ustawienia",
-    "hint": "Każde ustawienie Ask Jooby wraz z obowiązującą wartością, jej źródłem (wbudowana wartość domyślna, środowisko, nadpisanie dla wszystkich najemców albo nadpisanie dla tego najemcy), dozwolonym zakresem i historią każdej zmiany, do której można wrócić. Zapisana zmiana dociera do każdego węzła w podanym czasie. Tura, która już trwa, zachowuje ustawienia, z którymi się zaczęła.",
+    "hint": "Wszystkie ustawienia Ask Jooby, które można zmienić w aplikacji dla dzierżawcy, na którego jesteś przełączony, wraz z bieżącą wartością, jej źródłem (wbudowana wartość domyślna, środowisko lub nadpisanie dla tego dzierżawcy), dozwolonym zakresem i historią każdej zmiany, którą można cofnąć. Zapisana zmiana dociera do każdego węzła w podanym czasie. Trwający już przebieg zachowuje ustawienia, z którymi się rozpoczął.",
     "denied": "Nie masz uprawnień do przeglądania ustawień Ask Jooby.",
     "failed": "Nie udało się wczytać ustawień. Odśwież stronę, aby spróbować ponownie.",
-    "tenant": "Numer najemcy (tylko właściciel platformy)",
-    "everyTenant": "Wszyscy najemcy",
     "filter": "Znajdź ustawienie",
-    "scopeGlobal": "Wyświetlane są nadpisania obowiązujące wszystkich najemców.",
-    "scopeTenant": "Wyświetlane są obowiązujące ustawienia najemcy {tenant}.",
+    "changed": "Zmienione: {count}",
+    "noMatch": "Żadne ustawienie nie pasuje.",
     "takesEffect": "Zapisana zmiana zaczyna obowiązywać w ciągu {seconds} s.",
-    "differ": "Ustawienia różniące się od domyślnych: {count}",
-    "overridden": "Nadpisane w aplikacji",
-    "restart": "Wymagany restart",
     "defaultIs": "Domyślnie: {value}",
     "range": "Dozwolone: {range}",
     "ceiling": "Najemca nie może przekroczyć {value}",
@@ -6303,10 +7528,8 @@
     "noHistory": "Nie wprowadzono żadnych zmian.",
     "defaultValue": "wartość domyślna",
     "notSet": "nie ustawiono",
-    "secretSet": "ustawione (nigdy nie jest pokazywane)",
-    "secretNotSet": "nie ustawiono",
     "categories": {
-      "TurnLimits": "Limity tury",
+      "TurnLimits": "Limity przebiegu",
       "Retrieval": "Wyszukiwanie",
       "RoutingAndContext": "Kierowanie i kontekst",
       "StayingOnTrail": "Trzymanie się celu",
@@ -6314,18 +7537,16 @@
       "ModelBehaviour": "Zachowanie modelu",
       "RateLimits": "Limity częstotliwości",
       "Tools": "Narzędzia",
-      "ChatAudit": "Audyt czatu",
-      "Infrastructure": "Modele i punkty końcowe (ustawiane w środowisku)"
+      "ChatAudit": "Audyt czatu"
     },
     "sources": {
       "Default": "Domyślne",
       "Environment": "Środowisko",
-      "Global": "Wszyscy najemcy",
       "Tenant": "Ten najemca"
     },
     "notes": {
       "InvalidIgnored": "Zapisana wartość jest poza dozwolonym zakresem i jest ignorowana.",
-      "AboveCeilingIgnored": "Wartość najemcy przekracza limit globalny i jest ignorowana."
+      "AboveCeilingIgnored": "Wartość przekracza limit ze środowiska lub domyślny i jest ignorowana."
     },
     "issues": {
       "empty": "Wpisz wartość.",
@@ -6361,29 +7582,14 @@
     "byProcess": "Decyzje podjęte przez ten proces"
   },
   "askJoobyRuns": {
-    "title": "Przebiegi Ask Jooby",
-    "hint": "Każda tura Ask Jooby ze wszystkich sesji: kto zapytał, który agent odpowiedział, jak się skończyła, ile kosztowała i czy trzymała się planu. Otwórz turę, aby zobaczyć drzewo wysłanych specjalistów i przebytą ścieżkę. Tutaj widać tylko pierwsze 200 znaków pytania.",
     "denied": "Nie masz uprawnień do przeglądania przebiegów Ask Jooby.",
-    "failed": "Nie udało się wczytać przebiegów. Odśwież stronę, aby spróbować ponownie.",
-    "empty": "Żadna tura nie pasuje do tych filtrów.",
-    "liveCount": "Tury w toku: {count}",
+    "liveCount": "Przebiegi w toku: {count}",
     "offPlan": "{count} poza planem",
-    "newer": "Nowsze",
-    "older": "Starsze",
     "filters": {
-      "state": "Stan",
       "stopReason": "Powód zatrzymania",
       "health": "Znacznik kondycji",
       "agent": "Agent",
-      "user": "Użytkownik",
-      "tenant": "Numer najemcy",
-      "from": "Od",
-      "to": "Do",
-      "minDuration": "Sekundy co najmniej",
-      "minTokens": "Tokeny co najmniej",
-      "apply": "Zastosuj",
-      "clear": "Wyczyść",
-      "any": "Dowolny"
+      "user": "Użytkownik"
     },
     "col": {
       "started": "Start",
@@ -6396,7 +7602,7 @@
       "plan": "Plan",
       "health": "Kondycja",
       "work": "Agenci / narzędzia",
-      "turnHealth": "Kondycja tury"
+      "turnHealth": "Kondycja przebiegu"
     },
     "states": {
       "Live": "W toku",
@@ -6457,16 +7663,16 @@
       "FanOut": "Jeden przebieg wysłał więcej niż pięciu specjalistów: sprawdź, czy delegowanie nie wymknęło się spod kontroli.",
       "Bounce": "Sterowanie wróciło do tego samego agenta dwa poziomy wyżej zamiast iść naprzód.",
       "OffPlan": "Wysłano specjalistę, którego plan nie wymieniał, albo powtórzono wcześniejsze zadanie.",
-      "Drift": "Tura odeszła od prośby: specjaliści, których plan nie wymieniał, brak postępu w planie, nic nowego się nie dowiedziano albo brak planu tam, gdzie był potrzebny. W trybie obserwuj jest to tylko zapisywane; w trybie koryguj i wymuszaj tura dostała też przypomnienie o prośbie, a w trybie wymuszaj została zakończona, jeśli nie wróciła na tory.",
-      "WrapUp": "Tura została przerwana przez limit i odpowiedziała na podstawie zebranych dotąd dowodów.",
-      "GuardBlock": "Jedna reguła straży zadziałała trzy lub więcej razy w rozmowie podczas tury.",
+      "Drift": "Przebieg odszedł od prośby: specjaliści, których plan nie wymieniał, brak postępu w planie, nic nowego się nie dowiedziano albo brak planu tam, gdzie był potrzebny. W trybie obserwuj jest to tylko zapisywane; w trybie koryguj i wymuszaj przebieg dostał też przypomnienie o prośbie, a w trybie wymuszaj został zakończony, jeśli nie wrócił na tory.",
+      "WrapUp": "Przebieg został przerwany przez limit i odpowiedział na podstawie zebranych dotąd dowodów.",
+      "GuardBlock": "Jedna reguła straży zadziałała trzy lub więcej razy w rozmowie podczas przebiegu.",
       "EffortNoOutput": "Jeden przebieg wykonał trzy lub więcej wywołań modelu i nie dał wyniku.",
-      "Steered": "Ktoś wysłał wskazówkę do tury w trakcie jej działania: osoba, która zapytała, lub administrator.",
-      "UserStopped": "Ktoś nacisnął Zatrzymaj. Tura zakończyła na podstawie zebranych dowodów albo została zmuszona do zakończenia.",
+      "Steered": "Ktoś wysłał wskazówkę do przebiegu w trakcie jej działania: osoba, która zapytała, lub administrator.",
+      "UserStopped": "Ktoś nacisnął Zatrzymaj. Przebieg zakończył się na podstawie zebranych dowodów albo został zmuszony do zakończenia.",
       "AnomalousFinish": "Wywołanie modelu zostało ucięte przez limit tokenów lub filtr bezpieczeństwa, co często powoduje uszkodzone wywołania narzędzi i ponowienia.",
       "RoutingFallback": "Pytanie trafiło na poziom modelu lub braku kandydatów w routingu zamiast dopasować wzorzec, podobieństwo lub kontynuację.",
       "OffAsk": "Przebieg walidacji uznał, że odpowiedź dotyczyła tylko części prośby lub w ogóle jej nie dotyczyła. To ocena trafności, a nie tego, czy cokolwiek z napisanego jest błędne. Odpowiedź ma notatkę, a pominięte kroki planu są wymienione, jeśli plan istniał.",
-      "NotWhatIAsked": "Osoba pytająca oznaczyła odpowiedź jako niezgodną z jej pytaniem. To najbardziej bezpośrednia etykieta tury, która zeszła z drogi."
+      "NotWhatIAsked": "Osoba pytająca oznaczyła odpowiedź jako niezgodną z jej pytaniem. To najbardziej bezpośrednia etykieta przebiegu, który zszedł z drogi."
     },
     "alignment": {
       "None": "bez planu",
@@ -6482,14 +7688,12 @@
       "events": "Zdarzenia"
     },
     "detail": {
-      "title": "Tura {id}",
-      "hint": "Jedna tura w całości: drzewo wysłanych specjalistów, każde wywołanie narzędzia i modelu, znaczenie znaczników kondycji oraz ścieżka względem planu. Ścieżka jest odtwarzana z zapisanych wywołań narzędzi i przebiegów.",
-      "back": "Powrót do przebiegów",
-      "failed": "Nie udało się wczytać tej tury. Może nie istnieje lub nie masz prawa jej widzieć.",
-      "tree": "Przebiegi w tej turze",
+      "hint": "Jeden przebieg w całości: drzewo wysłanych specjalistów, każde wywołanie narzędzia i modelu, znaczenie znaczników kondycji oraz ścieżka względem planu. Ścieżka jest odtwarzana z zapisanych wywołań narzędzi i przebiegów.",
+      "failed": "Nie udało się wczytać tego przebiegu. Może nie istnieje lub nie masz prawa jej widzieć.",
+      "tree": "Przebiegi specjalistów w tym przebiegu",
       "stamp": "Stempel ustawień",
       "promptAdditions": "Odcisk dodatków do promptu",
-      "noFlags": "Dla tej tury nie zgłoszono żadnych znaczników kondycji.",
+      "noFlags": "Dla tego przebiegu nie zgłoszono żadnych znaczników kondycji.",
       "noToolCalls": "Brak wywołań narzędzi.",
       "showFull": "Pokaż w całości",
       "cut": "Skrócono do {limit} znaków.",
@@ -6500,18 +7704,18 @@
       "finish": "Zakończenie",
       "firstChunk": "Pierwsze wyjście",
       "runNumber": "(przebieg {id})",
-      "guard": "Odrzucenia straży podczas tury",
+      "guard": "Odrzucenia straży podczas przebiegu",
       "task": "Zadanie",
       "result": "Wynik",
       "routedBy": "Skierowano do {agent} jako {stage}",
       "fromProcess": "Uruchomione przez instancję procesu {id}"
     },
     "path": {
-      "noPlan": "Dla tej tury nie napisano planu. Wysłani specjaliści są wymienieni poniżej.",
-      "label": "Plan i to, co tura zrobiła względem niego",
+      "noPlan": "Dla tego przebiegu nie napisano planu. Wysłani specjaliści są wymienieni poniżej.",
+      "label": "Plan i to, co przebieg zrobił względem niego",
       "direct": "odpowiedź bezpośrednia",
       "offLane": "Poza planem",
-      "left": "Opuściła plan tutaj: {subject} ({reason}). Tura zakończyła się jako: {outcome}.",
+      "left": "Opuściła plan tutaj: {subject} ({reason}). Przebieg zakończył się jako: {outcome}.",
       "revision": "Plan {number}",
       "step": "krok {number}",
       "status": {
@@ -6547,7 +7751,7 @@
       "replanned": "zmieniono kroki"
     },
     "events": {
-      "none": "Nic nie zrobiono z zewnątrz z tą turą w trakcie jej działania.",
+      "none": "Nic nie zrobiono z zewnątrz z tym przebiegiem w trakcie jej działania.",
       "UserStop": "Zażądano zatrzymania",
       "UserSteer": "Wysłano wskazówkę",
       "WrapUp": "Zakończono na podstawie dowodów",
@@ -6571,8 +7775,8 @@
       "driftNote": "Sygnały: {signals}. {action}",
       "driftActions": {
         "Observed": "Tylko zapisano.",
-        "Steer": "Turze przypomniano o prośbie.",
-        "Stop": "Turę zakończono i odpowiedziano na podstawie zebranych dowodów."
+        "Steer": "Przebiegowi przypomniano o prośbie.",
+        "Stop": "Przebieg zakończono i odpowiedziano na podstawie zebranych dowodów."
       },
       "softSteerNote": "Blisko: {reason}.",
       "PlanWritten": "Plan napisany",
@@ -6581,7 +7785,7 @@
       "Refusal": "Odmówiono",
       "OnTaskVerdict": "Odpowiedź sprawdzona względem prośby",
       "UserFlag": "Oznaczono: nie to, o co prosiłem",
-      "Resume": "Kontynuowano wcześniejszą turę",
+      "Resume": "Kontynuowano wcześniejszy przebieg",
       "onTaskVerdicts": {
         "Yes": "dotyczyła prośby",
         "Partial": "dotyczyła tylko części prośby",
@@ -6589,26 +7793,26 @@
       },
       "onTaskNote": "Odpowiedź {verdict}.",
       "unaddressedNote": "Kroki planu bez odpowiedzi: {steps}.",
-      "resumeNote": "Kontynuowano turę {from}, zatrzymaną z powodu: {reason}. Przeniesiono kroki planu: {steps}.",
+      "resumeNote": "Kontynuowano przebieg {from}, zatrzymany z powodu: {reason}. Przeniesiono kroki planu: {steps}.",
       "flagNote": "Oznaczone przez osobę pytającą przy wiadomości {messageId}."
     },
     "control": {
       "stop": "Zatrzymaj",
       "forceStop": "Wymuś zatrzymanie",
       "stopping": "Zatrzymywanie",
-      "stopConfirm": "Zatrzymać tę turę? Jooby zakończy na podstawie tego, co dotąd znalazł.",
-      "forceConfirm": "Wymusić zakończenie tej tury teraz, bez czekania na podsumowanie?",
+      "stopConfirm": "Zatrzymać ten przebieg? Jooby zakończy na podstawie tego, co dotąd znalazł.",
+      "forceConfirm": "Wymusić zakończenie tego przebiegu teraz, bez czekania na podsumowanie?",
       "confirm": "Tak, zatrzymaj",
       "cancel": "Kontynuuj",
-      "steerLabel": "Wskazówka dla trwającej tury",
+      "steerLabel": "Wskazówka dla trwającego przebiegu",
       "steerPlaceholder": "Na przykład: skup się tylko na ostatnich 30 dniach.",
-      "steerHint": "Dociera do następnego wywołania modelu w turze, na którymkolwiek serwerze ją prowadzi, i jest pokazywana użytkownikowi jako wskazówka od administratora.",
+      "steerHint": "Dociera do następnego wywołania modelu w przebiegu, na którymkolwiek serwerze go prowadzi, i jest pokazywana użytkownikowi jako wskazówka od administratora.",
       "steer": "Wyślij wskazówkę",
       "result": {
-        "Accepted": "Zażądano zatrzymania. Tura kończy.",
-        "Forced": "Wymuszanie zakończenia tury.",
-        "AlreadyFinished": "Ta tura była już zakończona.",
-        "steered": "Wskazówka wysłana do tury."
+        "Accepted": "Zażądano zatrzymania. Przebieg się kończy.",
+        "Forced": "Wymuszanie zakończenia przebiegu.",
+        "AlreadyFinished": "Ten przebieg był już zakończony.",
+        "steered": "Wskazówka wysłana do przebiegu."
       }
     },
     "outcomes": {
@@ -6648,26 +7852,6 @@
       "stuck": "Proces utknął",
       "expiresSoon": "Wkrótce wygasa"
     }
-  },
-  "processHub": {
-    "tile": "Procesy",
-    "tileMeta": "Co startuje samo, co mogą uruchomić analitycy i co rozstrzyga o akcji.",
-    "hooksTitle": "Startuje samo",
-    "hooksHint": "Hook uruchamia proces, gdy na platformie coś się wydarzy, na przykład powstanie sprawa.",
-    "offersTitle": "Oferowane analitykom",
-    "offersHint": "Procesy, które analityk może uruchomić ręcznie w sprawie.",
-    "decidesTitle": "Rozstrzyga o akcji",
-    "decidesHint": "Proces, który rozstrzyga o zamknięciu, ponownym otwarciu, zwolnieniu lub odrzuceniu sprawy tego przepływu pracy. Statusy, formularze, makra i akcje mają własne.",
-    "show": "Pokaż",
-    "hide": "Ukryj",
-    "add": "Dodaj",
-    "edit": "Edytuj",
-    "off": "Wyłączony",
-    "none": "Nic jeszcze nie skonfigurowano.",
-    "startsWhenUsed": "Startuje przy użyciu",
-    "hookStarts": "Gdy {event}, uruchom {process}",
-    "hookWakes": "Gdy {event}, obudź {process} czekający na {message}",
-    "decideSentence": "{decision}: {process}"
   },
   "hotkeys": {
     "title": "Skróty klawiszowe",
@@ -6728,7 +7912,7 @@
   },
   "askJoobyConversations": {
     "title": "Rozmowy Ask Jooby",
-    "hint": "Każda rozmowa prowadzona z Ask Jooby w tym najemcy, niezależnie od tego, kto ją rozpoczął, także rozmowy usunięte przez właściciela oraz te rozpoczęte automatycznie przez narrację sprawy, wstępną ocenę sprawy i kroki procesu. Wyszukuj słowa użyte w tytule lub w dowolnej wypowiedzi. Otwarcie rozmowy pokazuje ją w całości i jest zapisywane w dzienniku audytu.",
+    "hint": "Każda rozmowa prowadzona z Ask Jooby w tym najemcy, niezależnie od tego, kto ją rozpoczął, także rozmowy usunięte przez właściciela oraz te rozpoczęte automatycznie przez narrację sprawy, wstępną ocenę sprawy i kroki procesu. Wyszukuj słowa użyte w tytule lub w dowolnej wypowiedzi. Otwarcie rozmowy pokazuje ją w całości i jest zapisywane w dzienniku audytu. Każda rozmowa pokazuje też swoje przebiegi: jak każdy się zakończył, ile kosztował i jaka była jego kondycja.",
     "denied": "Nie masz uprawnień do przeszukiwania rozmów Ask Jooby.",
     "failed": "Nie udało się wczytać rozmów. Odśwież stronę, aby spróbować ponownie.",
     "empty": "Żadna rozmowa nie pasuje do tych filtrów.",
@@ -6740,14 +7924,16 @@
       "user": "Użytkownik",
       "origin": "Rozpoczęta przez",
       "state": "Zachowane lub usunięte",
-      "tenant": "Numer najemcy",
       "from": "Od",
       "to": "Do",
       "flagged": "Oznaczone jako nie to, o co pytano",
       "guard": "Odrzucone przez strażnika",
       "apply": "Zastosuj",
       "clear": "Wyczyść",
-      "any": "Dowolny"
+      "any": "Dowolny",
+      "turnState": "Stan przebiegu",
+      "level": "Kondycja przebiegu co najmniej",
+      "effort": "Wysiłek co najmniej"
     },
     "col": {
       "started": "Start",
@@ -6755,7 +7941,7 @@
       "origin": "Rozpoczęta przez",
       "lastActivity": "Ostatnia aktywność",
       "messages": "Wiadomości",
-      "turns": "Tury",
+      "turns": "Przebiegi",
       "marks": "Oznaczenia",
       "runAs": "Uruchomiona jako"
     },
@@ -6763,7 +7949,8 @@
       "User": "Osoba",
       "CaseNarrative": "Narracja sprawy",
       "CaseTriage": "Wstępna ocena sprawy",
-      "ProcessStep": "Krok procesu"
+      "ProcessStep": "Krok procesu",
+      "Benchmark": "Test wydajności modelu"
     },
     "states": {
       "Active": "Zachowane",
@@ -6778,33 +7965,69 @@
     "record": {
       "title": "Rozmowa",
       "transcript": "Co powiedziano",
-      "hint": "Rozmowa w zapisanej postaci, od najstarszej wypowiedzi, pokazana jako zwykły tekst. Niczego tutaj nie można zmienić.",
+      "hint": "Rozmowa tak, jak widziała ją ta osoba, od najstarszej wiadomości. Niczego nie można tu zmienić.",
       "failed": "Nie udało się wczytać tej rozmowy. Być może nie istnieje albo nie masz uprawnień, aby ją zobaczyć.",
       "empty": "W tej rozmowie nic nie powiedziano.",
-      "working": "Pokaż tok pracy ({count})",
       "case": "Sprawa {id}",
       "process": "Instancja procesu {id}",
       "lastActivity": "Ostatnia aktywność {when}",
-      "turns": "Tury: {count}",
-      "person": "Osoba",
-      "jooby": "Ask Jooby",
-      "kinds": {
-        "Step": "Krok",
-        "Thought": "Myśl",
-        "Thinking": "Rozumowanie",
-        "Delegation": "Delegowanie",
-        "Handoff": "Przekazanie",
-        "Validation": "Walidacja",
-        "Revision": "Poprawka",
-        "Guard": "Strażnik",
-        "Plan": "Plan"
-      }
+      "turns": "Przebiegi: {count}",
+      "noTranscript": "Treść rozmowy nie jest pokazana. Jej odczyt wymaga uprawnienia do czytania rozmów Ask Jooby."
     },
-    "runAs": "Uruchomiona jako {user}"
+    "runAs": "Uruchomiona jako {user}",
+    "peek": {
+      "asked": "Pytanie",
+      "answered": "Odpowiedź",
+      "tokensIn": "Tokeny wejściowe",
+      "tokensOut": "Tokeny wyjściowe",
+      "steps": "Kroki",
+      "files": "Pliki",
+      "noAnswer": "Nie udzielono odpowiedzi."
+    },
+    "numbered": "Rozmowa {id}",
+    "strip": {
+      "healthHelp": "Najgorsza kondycja i największy wysiłek osiągnięte przez dowolny przebieg tej rozmowy.",
+      "cachedShare": "{percent}% wejścia odczytano z pamięci podręcznej",
+      "clean": "Brak nieudanych i powtórzonych wywołań",
+      "times": "× {count}",
+      "unaddressed": "Odpowiedzi, które nie w pełni odniosły się do prośby: {count}",
+      "flagged": "Odpowiedzi oznaczone jako nie na temat: {count}"
+    },
+    "runs": {
+      "one": "Przebieg",
+      "hint": "Jeden wiersz na każde pytanie zadane w tej rozmowie, od najstarszego: jak zakończył się przebieg, jaka była jego kondycja, na co poszedł czas i ile kosztował. Otwórz przebieg, aby zobaczyć jego specjalistów, wywołania narzędzi i wywołania modelu.",
+      "empty": "Dla tej rozmowy nie zapisano żadnych przebiegów.",
+      "latest": "Ostatnie {shown} z {count}",
+      "matching": "Pasujące do filtrów: {count}",
+      "answer": "Odpowiedź",
+      "verdicts": {
+        "Yes": "Na temat",
+        "Partial": "Częściowo na temat",
+        "No": "Nie na temat"
+      },
+      "continued": "Kontynuacja przebiegu {id}",
+      "summarised": "Najpierw streszczono",
+      "settingsChanged": "Zmieniono ustawienia",
+      "continuity": "Ciągłość",
+      "timeSplit": "Model {model} · narzędzia {tools}",
+      "modelTime": "Czas modelu",
+      "toolTime": "Czas narzędzi",
+      "slowest": "Najwolniejsze: {tool} ({time})",
+      "firstOutput": "Pierwsze wyjście po {time}",
+      "failedCalls": "{count} nieudanych",
+      "repeatedCalls": "{count} powtórzonych",
+      "guardRejections": "{count} odrzuconych przez strażnika"
+    }
   },
   "caseTest": {
+    "chooseField": "Wybierz pole",
+    "notInTemplate": "{name} (brak w szablonie)",
+    "caseKey": "Klucz sprawy",
+    "caseKeyValue": "Wartość klucza sprawy",
+    "noCaseKey": "Brak",
+    "caseFound": "Użyto sprawy {id} jako {'@'}CaseId.",
+    "caseNotFound": "Nie znaleziono sprawy, więc {'@'}CaseId miał wartość 0.",
     "addValue": "Dodaj wartość",
-    "caseId": "Id sprawy (0, gdy brak)",
     "failed": "Niezaliczono",
     "milliseconds": "{count} ms",
     "name": "Nazwa pola",
@@ -6826,5 +8049,489 @@
   "processEngineOff": {
     "title": "Silnik procesów jest wyłączony",
     "body": "Ta instalacja została uruchomiona bez silnika procesów, więc nie ma tu definicji procesów, haków, instancji ani zadań do pokazania. Sprawy, formularze i zatwierdzenia działają jak zawsze. Aby go włączyć, ustaw EnableProcess na True, podaj adres i hasło silnika i uruchom ponownie."
+  },
+  "changePassword": {
+    "title": "Zmień hasło",
+    "existing": "Obecne hasło",
+    "submit": "Zmień hasło",
+    "done": "Twoje hasło zostało zmienione. Wszystkie inne Twoje sesje zostały wylogowane.",
+    "invalid": "Obecne hasło nie zostało przyjęte. Sprawdź je i spróbuj ponownie. Wielokrotne nieudane próby blokują konto.",
+    "unavailable": "Nie udało się zmienić hasła. Spróbuj ponownie za chwilę.",
+    "notOffered": "Hasłami zarządza Twój dostawca tożsamości, więc nie można ich tutaj zmienić."
+  },
+  "reprocessing": {
+    "title": "Przebiegi ponownego przetwarzania",
+    "reprocess": "Przetwórz ponownie",
+    "cancel": "Anuluj",
+    "stop": "Zatrzymaj",
+    "expand": "Pokaż zapis przebiegu",
+    "collapse": "Ukryj zapis przebiegu",
+    "window": "ostatnie {value} {unit}, liczone wstecz od najnowszej zarchiwizowanej transakcji modelu",
+    "reads": "Przebieg czyta {window} i testuje {sample}% tych rekordów, wybranych losowo.",
+    "held": "Platforma jest wstrzymana. Przebieg zlecony teraz zaczeka na zniesienie wstrzymania.",
+    "empty": "Brak przebiegów. Przycisk Przetwórz ponownie uruchamia pierwszy.",
+    "refused": "Brak uprawnień do tej czynności.",
+    "startFailed": "Nie udało się uruchomić przebiegu.",
+    "stopFailed": "Nie udało się zatrzymać przebiegu.",
+    "loadFailed": "Nie udało się wczytać przebiegów.",
+    "confirm": {
+      "title": "Przetworzyć ponownie zarchiwizowane transakcje?",
+      "body": "Filtr: {name}. Okno: {window}. Próbka: {sample}%. Każdy rekord archiwum pasujący do filtra zostanie odtworzony przez model w obecnej postaci i nadpisany. Poprzednia wersja każdego rekordu jest zachowywana."
+    },
+    "stopConfirm": {
+      "title": "Zatrzymać ten przebieg?",
+      "body": "Rekordy już nadpisane pozostaną nadpisane."
+    },
+    "blocked": {
+      "permission": "Brak uprawnień do uruchomienia przebiegu.",
+      "inactive": "Filtr nie jest aktywny.",
+      "dirty": "Najpierw zapisz zmiany filtra.",
+      "unfinished": "Przebieg tego filtra nie został zakończony.",
+      "pending": "Trwa wysyłanie żądania."
+    },
+    "interval": {
+      "n": "min",
+      "h": "godz.",
+      "d": "dni",
+      "m": "mies."
+    },
+    "status": {
+      "0": "Nieprzydzielony",
+      "1": "Przydzielony",
+      "2": "Liczenie wstępne",
+      "3": "Przetwarzanie",
+      "4": "Zakończony",
+      "5": "Nieudany"
+    },
+    "column": {
+      "status": "Status",
+      "requested": "Zlecony",
+      "by": "Przez",
+      "started": "Rozpoczęty",
+      "reached": "Osiągnięto",
+      "available": "Dostępne",
+      "sampled": "Próbkowane",
+      "matched": "Dopasowane",
+      "rewritten": "Nadpisane",
+      "unchanged": "Bez zmian",
+      "errors": "Błędy",
+      "completed": "Zakończony",
+      "actions": "Akcje"
+    },
+    "record": {
+      "scope": "Zakres",
+      "windowFrom": "Okno od",
+      "windowTo": "Okno do",
+      "snapshot": "Migawka",
+      "sample": "Próbka",
+      "rule": "Użyta reguła",
+      "builder": "Kreator",
+      "coder": "Kod",
+      "outcome": "Wynik",
+      "matched": "Dopasowane",
+      "rewritten": "Nadpisane",
+      "unchanged": "Bez zmian",
+      "noGatewayMatch": "Pozostawione bez dopasowania reguły bramki",
+      "partialHistory": "Niepełna historia",
+      "errors": "Błędy",
+      "notRecorded": "Nie zapisano"
+    }
+  },
+  "caseWorkflow": {
+    "cards": "Przepływ spraw",
+    "processes": "Procesy",
+    "processesMeta": "Gdzie procesy są używane w tym przepływie spraw."
+  },
+  "caseRisk": {
+    "outcome": {
+      "noOutcome": "Ten przepływ pracy nie może się uczyć: żaden status nie zapisuje wyniku.",
+      "noConfirmed": "Ten przepływ pracy nie może się uczyć: żaden status nie zapisuje wyniku potwierdzonego.",
+      "noNotConfirmed": "Ten przepływ pracy nie może się uczyć: żaden status nie zapisuje wyniku niepotwierdzonego."
+    },
+    "title": "Bieżące ryzyko spraw",
+    "environmentDefault": "domyślna środowiska",
+    "workflowValue": "ustawiona w tym przepływie pracy",
+    "setting": {
+      "1": "Zaufanie do dowodów",
+      "2": "Dyskonto nakładania",
+      "3": "Sprawy początkowe",
+      "4": "Początkowy odsetek potwierdzeń",
+      "5": "Okno bliskiego terminu, dni",
+      "6": "Okres połowicznego zaniku historii klucza, dni",
+      "7": "Wagi wpływu",
+      "8": "Przedziały kwot",
+      "9": "Odsetek próby kontroli jakości"
+    }
+  },
+  "extractionSource": {
+    "choose": "Wybierz pole źródłowe",
+    "search": "Szukaj źródeł",
+    "failed": "Nie można odczytać pól źródłowych.",
+    "noMatches": "Brak pasującego źródła.",
+    "archiveKey": "Klucz archiwum",
+    "path": "Ścieżka odczytywana z archiwum",
+    "sourceNotNamed": "Nie wskazano źródła",
+    "legacyPath": "Odczytywane ścieżką z wersji 1, dopóki nie zostanie wybrane pole źródłowe.",
+    "previewFailed": "Nie można odczytać podglądu.",
+    "rows": "Odczytane najnowsze zarchiwizowane transakcje: {count}",
+    "member": "Składowa",
+    "coverage": "Pokrycie",
+    "samples": "Przykładowe wartości",
+    "of": "{count} z {total}",
+    "masked": "Zaszyfrowane, wartości nie są pokazywane",
+    "dataTypes": {
+      "1": "Tekst",
+      "2": "Liczba całkowita",
+      "3": "Liczba dziesiętna",
+      "4": "Data",
+      "5": "Wartość logiczna",
+      "6": "Szerokość geograficzna",
+      "7": "Długość geograficzna",
+      "8": "IP"
+    },
+    "groups": "Grupy źródeł",
+    "allGroups": "Wszystkie",
+    "preview": "Podgląd",
+    "reading": "Odczytywanie podglądu",
+    "noRows": "Nie ma jeszcze zarchiwizowanych transakcji do odczytania.",
+    "noSamples": "Brak wartości w tych transakcjach",
+    "valueTypes": {
+      "text": "Tekst",
+      "number": "Liczba",
+      "date": "Data",
+      "boolean": "Prawda lub fałsz"
+    },
+    "composition": {
+      "kind": "Złożenie",
+      "kinds": {
+        "0": "Pojedyncze pole",
+        "1": "Pierwsze obecne",
+        "2": "Połącz",
+        "3": "Oblicz",
+        "4": "Przypadki",
+        "5": "Policz",
+        "6": "Lista"
+      },
+      "inputs": "Dane wejściowe",
+      "input": "Wejście {number}",
+      "addInput": "Dodaj wejście",
+      "remove": "Usuń",
+      "steps": "Kroki",
+      "step": "Krok",
+      "addStep": "Dodaj krok",
+      "value": "Wartość",
+      "fixedValue": "Stała wartość",
+      "operandField": "Pole operandu",
+      "low": "Od",
+      "high": "Do",
+      "find": "Znajdź",
+      "replaceWith": "Zamień na",
+      "separator": "Separator",
+      "case": "Przypadek {number}",
+      "addCase": "Dodaj przypadek",
+      "label": "Etykieta",
+      "otherwise": "W przeciwnym razie",
+      "result": "Wynik",
+      "builderFailed": "Nie można wczytać kreatora warunków.",
+      "kindHelp": {
+        "0": "Odczytuje jedno pole modelu bez zmian.",
+        "1": "Odczytuje wejścia po kolei i bierze pierwsze, które ma wartość.",
+        "2": "Łączy wejścia, które mają wartość, w jeden tekst.",
+        "3": "Przeprowadza jedno wejście przez kroki, po kolei.",
+        "4": "Pokazuje etykietę pierwszego przypadku, którego warunek jest spełniony.",
+        "5": "Liczy wejścia, które mają wartość i nie są fałszem.",
+        "6": "Wymienia wejścia, które mają wartość; flaga prawdziwa jest podawana z nazwy."
+      },
+      "notDrillable": "W wartość złożoną nie można się zagłębić.",
+      "missing": {
+        "source": "Wybierz pole źródłowe, aby zobaczyć podgląd.",
+        "inputs": "Wybierz pole dla każdego wejścia, aby zobaczyć podgląd.",
+        "steps": "Dodaj co najmniej jeden krok, aby zobaczyć podgląd.",
+        "operand": "Krok {number} wymaga poprawnej wartości.",
+        "cases": "Dodaj przypadek i nadaj każdemu przypadkowi warunek oraz etykietę, aby zobaczyć podgląd."
+      },
+      "stepsRemoved": "Usunięte kroki: {count}. Wartość, która do nich trafia, to teraz {type}.",
+      "dismiss": "Zamknij",
+      "gives": "Daje: {type}",
+      "removeInput": "Usuń wejście {number}",
+      "removeStep": "Usuń krok {number}",
+      "removeCase": "Usuń przypadek {number}",
+      "places": "Miejsca po przecinku",
+      "characters": "Znaki",
+      "cases": "Przypadki",
+      "otherwiseHelp": "Pokazywane, gdy żaden przypadek nie jest spełniony. Pozostaw puste, aby nic nie pokazywać.",
+      "moveUp": "Przesuń krok {number} w górę",
+      "moveDown": "Przesuń krok {number} w dół",
+      "operators": {
+        "add": "Dodaj",
+        "subtract": "Odejmij",
+        "multiply": "Pomnóż przez",
+        "divide": "Podziel przez",
+        "percent_of": "Procent z",
+        "absolute": "Wartość bezwzględna",
+        "round": "Zaokrąglij do miejsc",
+        "min_with": "Najwyżej",
+        "max_with": "Co najmniej",
+        "clamp": "Ogranicz do zakresu",
+        "from_minor_units": "Z jednostek drobnych",
+        "upper": "Wielkie litery",
+        "lower": "Małe litery",
+        "trim": "Przytnij spacje",
+        "left": "Pierwsze znaki",
+        "right": "Ostatnie znaki",
+        "keep_last": "Maskuj oprócz ostatnich",
+        "replace": "Zamień tekst",
+        "length": "Długość",
+        "start_of_day": "Początek dnia",
+        "start_of_month": "Początek miesiąca",
+        "start_of_year": "Początek roku",
+        "hour_of_day": "Godzina dnia",
+        "day_of_week": "Dzień tygodnia",
+        "days_between": "Dni do",
+        "hours_between": "Godziny do"
+      }
+    }
+  },
+  "defaults": {
+    "provision": {
+      "visualisation": "Udostępnij domyślne raporty",
+      "process": "Udostępnij domyślne procesy",
+      "role": "Udostępnij domyślne role",
+      "workingCalendar": "Udostępnij domyślny kalendarz pracy"
+    },
+    "reset": {
+      "visualisation": "Przywróć domyślne raporty",
+      "process": "Przywróć domyślne procesy",
+      "role": "Przywróć domyślne role",
+      "workingCalendar": "Przywróć domyślny kalendarz pracy",
+      "confirm": "Przywróć"
+    },
+    "resetConfirm": {
+      "title": "Przywrócić ustawienia domyślne?",
+      "body": {
+        "visualisation": "Domyślne raporty. Niezmienione: {pristine}, zastąpione nowymi kopiami. Zmienione przez Ciebie: {edited}, zachowane jako Twoje, z nazwą uzupełnioną o datę i godzinę, a obok każdego dodana nowa wersja domyślna. Brakujące: {missing}, utworzone ponownie. Nic, co zmieniono, nie zostanie utracone.",
+        "process": "Domyślne procesy. Niezmienione: {pristine}, zastąpione nowymi kopiami. Zmienione przez Ciebie: {edited}, zachowane jako Twoje, z nazwą uzupełnioną o datę i godzinę, a obok każdego dodana nowa wersja domyślna. Brakujące: {missing}, utworzone ponownie. Nic, co zmieniono, nie zostanie utracone.",
+        "role": "Role domyślne. W stanie dostarczonym: {pristine}, pozostają bez zmian. Zmienione przez Ciebie: {edited}, ich uprawnienia wracają do domyślnych, a zmieniona nazwa roli wraca do domyślnej; użytkownicy roli w niej pozostają. Brakujące: {missing}, tworzone ponownie. Role utworzone przez Ciebie nigdy nie są zmieniane.",
+        "workingCalendar": "Domyślny kalendarz pracy. W stanie dostarczonym: {pristine}. Zmieniony przez Ciebie: {edited}, godziny pracy wracają do domyślnych, a Twoja strefa czasowa i dni wolne zostają zachowane. Brakujący: {missing}, tworzony ponownie."
+      }
+    },
+    "cancel": "Anuluj",
+    "provisioned": "Udostępniono wartości domyślne: {count}.",
+    "resetDone": "Przywrócono: zastąpiono {replaced}, zachowano jako własne {kept}.",
+    "renamed": "Te elementy dostały inną nazwę, bo ich nazwa była już zajęta: {names}",
+    "keptNames": "Zachowane jako Twoje kopie: {names}"
+  },
+  "askJoobyBenchmark": {
+    "title": "Test modeli",
+    "hint": "Profile modeli, na których może działać Ask Jooby, każdy z kontrolą zgodności i testem wydajności.",
+    "tabModels": "Modele",
+    "tabCompare": "Porównaj",
+    "denied": "Tylko właściciel platformy może korzystać z testu modeli.",
+    "failed": "Nie udało się wczytać.",
+    "none": "Brak profili modeli.",
+    "baseline": "Wzorzec",
+    "yes": "Tak",
+    "no": "Nie",
+    "overall": "Ogółem",
+    "stop": "Zatrzymaj",
+    "same": "Takie samo",
+    "differs": "Różni się od wzorca",
+    "columns": {
+      "name": "Nazwa",
+      "model": "Model",
+      "host": "Host",
+      "tier": "Poziom pamięci",
+      "dialect": "Dialekt myślenia",
+      "keySet": "Klucz",
+      "baseline": "Wzorzec",
+      "kind": "Rodzaj",
+      "status": "Stan",
+      "progress": "Postęp",
+      "probesPassed": "Zaliczone sondy",
+      "tokensIn": "Tokeny wejściowe",
+      "tokensOut": "Tokeny wyjściowe",
+      "created": "Utworzono",
+      "outcome": "Wynik",
+      "probe": "Sonda",
+      "observed": "Zaobserwowano",
+      "blocking": "Blokująca",
+      "durationMs": "Czas (ms)",
+      "askId": "ID pytania",
+      "ask": "Pytanie",
+      "area": "Obszar",
+      "errorKind": "Błąd",
+      "toolCalls": "Wywołania narzędzi",
+      "asks": "Pytania",
+      "toolRecall": "Trafność narzędzi",
+      "wasted": "Zbędne wywołania na pytanie",
+      "unexpectedWrites": "Nieoczekiwane zapisy",
+      "tokensPerAsk": "Tokeny na pytanie",
+      "p50": "Mediana (ms)",
+      "p90": "90. percentyl (ms)",
+      "flake": "Niestabilność",
+      "errored": "Z błędem",
+      "blockingFailures": "Błędy blokujące",
+      "differs": "Wzorzec",
+      "viability": "Możliwości"
+    },
+    "fields": {
+      "endpoint": "Adres punktu końcowego",
+      "description": "Opis",
+      "maxOutputTokens": "Maksymalna liczba tokenów wyjściowych",
+      "parameterBillions": "Parametry (miliardy)",
+      "enableThinking": "Włącz myślenie",
+      "planningCallThinking": "Myśl tylko przy wywołaniu planowania",
+      "thirdParty": "Hostowany przez stronę trzecią",
+      "active": "Aktywny"
+    },
+    "key": {
+      "title": "Klucz API",
+      "hint": "Klucz jest przechowywany w postaci zaszyfrowanej i nigdy więcej nie jest wyświetlany. Wpisz nowy klucz, aby go zastąpić.",
+      "field": "Nowy klucz API",
+      "save": "Zapisz klucz",
+      "clear": "Wyczyść klucz",
+      "set": "Klucz ustawiony",
+      "notSet": "Brak klucza",
+      "saved": "Zapisano klucz.",
+      "cleared": "Wyczyszczono klucz."
+    },
+    "platform": {
+      "title": "Równoważne ustawienia platformy",
+      "hint": "Aby używać tego modelu w Ask Jooby, ustaw te wartości w ustawieniach środowiska."
+    },
+    "profile": {
+      "one": "Profil modelu",
+      "new": "Nowy profil modelu",
+      "deleteBody": "Usunąć ten profil i jego przebiegi?"
+    },
+    "run": {
+      "one": "Przebieg",
+      "many": "Przebiegi",
+      "none": "Brak przebiegów.",
+      "start": "Uruchom przebieg",
+      "cancelTitle": "Zatrzymać ten przebieg?",
+      "cancelBody": "Przebieg zatrzyma się po bieżącym żądaniu i zachowa to, co zmierzył.",
+      "keepRunning": "Kontynuuj",
+      "cancelled": "Zażądano zatrzymania.",
+      "cancelRequested": "Zatrzymywanie",
+      "deleteBody": "Usunąć ten przebieg i jego wyniki?",
+      "failedUnknown": "Przebieg nie powiódł się bez podania przyczyny."
+    },
+    "start": {
+      "repeats": "Powtórzenia na pytanie",
+      "areas": "Obszary",
+      "areasHint": "Pozostaw wszystkie wyłączone, aby objąć wszystkie obszary.",
+      "benchmarkHint": "Zadaje modelowi wzorcowe pytania i mierzy jakość, szybkość i koszt odpowiedzi.",
+      "compatibilityHint": "Wysyła kilka małych sond, aby sprawdzić, czy działają punkt końcowy, dialekt myślenia i wywołania narzędzi.",
+      "run": "Uruchom"
+    },
+    "egress": {
+      "title": "Wysłać prompty poza platformę?",
+      "body": "Uruchomienie przebiegu wyśle prompty do punktu końcowego modelu tego profilu, poza platformą, i zużyje tokeny rozliczane na jego klucz.",
+      "consent": "Rozumiem, że prompty opuszczają platformę i że zostaną zużyte tokeny.",
+      "confirm": "Wyślij i uruchom"
+    },
+    "probes": {
+      "title": "Sondy zgodności",
+      "none": "Nie zarejestrowano sond.",
+      "pending": "Oczekiwanie na pierwszą sondę.",
+      "sample": "Jak wyglądała odpowiedź modelu"
+    },
+    "asks": {
+      "title": "Pytania",
+      "none": "Brak odpowiedzi na pytania."
+    },
+    "summary": {
+      "title": "Podsumowanie według obszarów"
+    },
+    "compare": {
+      "title": "Porównaj modele",
+      "hint": "Włącz do {max} zakończonych testów. Najnowszy przebieg każdego profilu jest włączony na początku.",
+      "none": "Brak zakończonych testów do porównania.",
+      "run": "Porównaj",
+      "viabilityChart": "Możliwości względem wzorca według modelu"
+    },
+    "recommendation": {
+      "role": "Rola",
+      "hint": "Najmniejszy model, który spełnia wymagania każdej roli, według poziomu pamięci.",
+      "notes": {
+        "0": "–",
+        "1": "Brak wzorca do porównania.",
+        "2": "Żaden model nie osiąga progu."
+      }
+    },
+    "states": {
+      "1": "Oczekuje",
+      "2": "W toku",
+      "3": "Zakończony",
+      "4": "Nieudany",
+      "5": "Anulowany"
+    },
+    "outcomes": {
+      "1": "Zaliczone",
+      "2": "Ostrzeżenie",
+      "3": "Niezaliczone",
+      "4": "Pominięte",
+      "5": "Z błędem"
+    },
+    "kinds": {
+      "1": "Kontrola zgodności",
+      "2": "Test wydajności"
+    },
+    "tiers": {
+      "1": "Tylko CPU",
+      "2": "8 GB",
+      "3": "16 GB",
+      "4": "24 GB",
+      "5": "Większa",
+      "6": "Hostowana"
+    },
+    "roles": {
+      "1": "Główny czat",
+      "2": "Walidator",
+      "3": "Narzędziowy"
+    },
+    "areas": {
+      "1": "Sprawy",
+      "2": "Przepływy spraw",
+      "3": "Modele",
+      "4": "Reguły",
+      "5": "Procesy",
+      "6": "Sankcje",
+      "7": "Wizualizacja",
+      "8": "Graf",
+      "9": "Obserwator",
+      "10": "Administracja",
+      "11": "Ustawienia",
+      "12": "Zachowanie danych",
+      "13": "Obserwowalność",
+      "14": "Ask Jooby",
+      "15": "Obliczenia"
+    },
+    "dialects": {
+      "1": "DeepSeek",
+      "2": "None",
+      "3": "Reasoning Effort",
+      "4": "OpenRouter Reasoning",
+      "5": "Enable Thinking Flag",
+      "6": "Chat Template Kwargs"
+    },
+    "viability": {
+      "title": "Możliwości względem wzorca",
+      "hint": "Przebieg wzorcowy to 100. To nie jest ranking według poziomu pamięci i stoi obok werdyktów ról, nigdy zamiast nich.",
+      "noBaseline": "Brak zakończonego przebiegu wzorcowego do porównania, więc nie podano wyniku.",
+      "tooFewAsks": "Oceniono zbyt mało zapytań, by przedział miał znaczenie.",
+      "baselineWeak": "Słaba linia bazowa: linia bazowa nie wywołała żadnego z oczekiwanych narzędzi lub nie ukończyła zapytań, więc składniki to bezwzględne wartości modelu, a wydajność i opóźnienie pominięto.",
+      "partial": "Częściowy: przebieg zatrzymano przed ocenieniem wszystkich zaplanowanych zapytań, więc wynik obejmuje tylko ukończone.",
+      "gate": "Wynik zero: nie powiódł się blokujący test zgodności.",
+      "weight": "waga {weight}",
+      "components": {
+        "ToolRecall": "Trafność narzędzi",
+        "ToolCorrectness": "Poprawność narzędzi",
+        "Reliability": "Niezawodność",
+        "Efficiency": "Efektywność",
+        "Latency": "Opóźnienie (mediana)"
+      }
+    }
   }
 }

@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelTaskPerformanceCounterListQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
     using Poco;
@@ -49,7 +48,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelTaskPerformanceCounterListQuery
                     samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var totalMicroseconds = statisticsRows.Select(s => (double)s.TotalMicroseconds.GetValueOrDefault())
                 .ToArray();

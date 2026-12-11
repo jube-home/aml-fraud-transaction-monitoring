@@ -82,7 +82,7 @@ const icons: Record<string, Component> = {
   CaseWorkflowMacro: Workflow,
   CaseWorkflowFilter: Filter,
   CaseWorkflowFormValidator: ShieldCheck,
-  CaseWorkflowReleaseHook: Webhook,
+  EntityAnalysisModelReleaseHook: Webhook,
   CaseWorkflowChecklist: ListChecks,
   CaseWorkflowChecklistItem: ListChecks,
   GraphRegistryEdge: Waypoints,

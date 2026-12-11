@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>The image location must be the file name of an icon and cannot contain path separators.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>The success message cannot exceed {0} characters.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>The failure message cannot exceed {0} characters.</value>
+  </data>
 </root>

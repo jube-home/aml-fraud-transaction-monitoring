@@ -49,18 +49,9 @@
     <value>Pemanggilan alat tersebut tidak ada.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Giliran tersebut tidak ada.</value>
+    <value>Eksekusi tersebut tidak ada.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>Tenant tersebut tidak ada.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>Pengenal status bukan salah satu dari 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) atau 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>Pengenal alasan berhenti tidak dikenali.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>Pengenal lencana kesehatan tidak dikenali.</value>
   </data>
 </root>

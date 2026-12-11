@@ -43,8 +43,19 @@ namespace Jube.Test.Service.Agent
         [
             "AskJoobyConversationCreate", "AskJoobyConversationGetMessages", "AskJoobyConversationList",
             "AskJoobyConversationSendMessage",
+            "HealthGet",
             "IconsGet",
             "UserRegistryApiKeyDelete", "UserRegistryApiKeyListByUserRegistryId"
+        ];
+
+        private static readonly string[] observerToolsWithoutTheEngine =
+            ["ProcessSearchList", "ProcessSearchGetStatistics", "ProcessDecisionLogList"];
+
+        private static readonly string[] operationsToolsWithoutTheEngine =
+        [
+            "ProcessHookList", "ProcessHookListEvents", "ProcessHookListByCaseWorkflowId", "ProcessBindingList",
+            "ProcessBindingGet", "CaseDecisionRequestList", "CaseDecisionRequestListWaiting", "CaseDecisionRequestGet",
+            "CaseDecisionRequestGetDetail", "CaseDecisionRequestWithdraw"
         ];
 
         private static ServiceAgentBindingContext Context(DatabaseFixture fx, bool readOnly)
@@ -57,9 +68,8 @@ namespace Jube.Test.Service.Agent
                     NullLoggerFactory.Instance),
                 new NullServiceChangeBus(), null, new Jube.DynamicEnvironment.DynamicEnvironment());
 
-            return new ServiceAgentBindingContext(fx.GetDbContext(), fx.Seed.UserWithPermission, services,
-                CancellationToken.None, readOnly,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            return new ServiceAgentBindingContext(fx.GetDbContext(), fx.Seed.UserWithPermission, services, readOnly,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
         }
 
         private static Dictionary<string, IReadOnlyList<string>> BindAll(DatabaseFixture fx, bool readOnly)
@@ -92,6 +102,15 @@ namespace Jube.Test.Service.Agent
             var peak = 0;
             var peakGate = new object();
 
+            await Task.WhenAll(Enumerable.Range(0, callers).Select(_ =>
+                cache.InvokeIsolatedAsync(typeof(EntityAnalysisModelTagService),
+                    BodyAsync, CancellationToken.None)));
+
+            peak.Should().BeLessThanOrEqualTo(cap,
+                "the cap is what stands between a wide fan-out and the database connection budget");
+
+            return;
+
             async Task<bool> BodyAsync()
             {
                 var now = Interlocked.Increment(ref inFlight);
@@ -106,13 +125,6 @@ namespace Jube.Test.Service.Agent
 
                 return true;
             }
-
-            await Task.WhenAll(Enumerable.Range(0, callers).Select(_ =>
-                cache.InvokeIsolatedAsync(typeof(EntityAnalysisModelTagService),
-                    BodyAsync, CancellationToken.None)));
-
-            peak.Should().BeLessThanOrEqualTo(cap,
-                "the cap is what stands between a wide fan-out and the database connection budget");
         }
 
         [Fact]
@@ -120,7 +132,7 @@ namespace Jube.Test.Service.Agent
         {
             var bound = BindAll(fx, false);
 
-            var empty = bound.Where(p => p.Value.Count == 0).Select(p => p.Key).OrderBy(k => k).ToList();
+            var empty = bound.Where(p => p.Value.Count == 0).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
 
             empty.Should().BeEmpty(
                 "an agent that binds nothing is registered but useless: " + string.Join(", ", empty));
@@ -134,7 +146,7 @@ namespace Jube.Test.Service.Agent
 
             var skipped = AgentDefinitions.HierarchyToolNames.SelectMany(p => p.Value)
                 .Where(name => !boundNames.Contains(name))
-                .Where(name => !notBindableYet.Contains(name)).OrderBy(n => n).ToList();
+                .Where(name => !notBindableYet.Contains(name)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             skipped.Should().BeEmpty(
                 "a tool skipped here is one whose service needs a dependency ServiceAgentServiceProvider does "
@@ -156,11 +168,11 @@ namespace Jube.Test.Service.Agent
             {
                 PageAgentToolBinder.Bind(context, AgentDefinitions.HierarchyToolNames["process-observer"], TestLog.NoOp)
                     .Select(t => t.Function.Name).Should().BeEquivalentTo(
-                        new[] { "ProcessSearchList", "ProcessSearchGetStatistics", "ProcessDecisionLogList" },
+                        observerToolsWithoutTheEngine,
                         "every other observer tool reads the engine or needs it to be built");
 
                 PageAgentToolBinder.Bind(context, names, TestLog.NoOp).Select(t => t.Function.Name)
-                    .Should().BeEquivalentTo(new[] { "ProcessHookList", "ProcessHookListEvents", "ProcessBindingList", "ProcessBindingGet", "CaseDecisionRequestList", "CaseDecisionRequestListWaiting", "CaseDecisionRequestGet", "CaseDecisionRequestGetDetail", "CaseDecisionRequestWithdraw" },
+                    .Should().BeEquivalentTo(operationsToolsWithoutTheEngine,
                         "only the tools that need the engine disappear when the feature is off");
             }
             finally
@@ -170,25 +182,24 @@ namespace Jube.Test.Service.Agent
         }
 
         [Fact]
-        public void TheOnlyUnbindableToolsAreTheSevenWhoseDependenciesAreNotYetSupplied()
+        public void TheOnlyUnbindableToolsAreTheEightWhoseDependenciesAreNotYetSupplied()
         {
             var boundNames = BindAll(fx, false).SelectMany(p => p.Value).ToHashSet();
 
             var skipped = AgentDefinitions.HierarchyToolNames.SelectMany(p => p.Value)
-                .Where(name => !boundNames.Contains(name)).OrderBy(n => n).ToList();
+                .Where(name => !boundNames.Contains(name)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             skipped.Should().BeEquivalentTo(notBindableYet,
                 "narrowing this set is progress and widening it is a regression, so it is asserted exactly");
 
-            boundNames.Count.Should().Be(1104);
+            boundNames.Count.Should().Be(1173);
         }
 
         private static ServiceAgentBindingContext ContextWith(DatabaseFixture fx,
             ServiceAgentServiceProvider services)
         {
-            return new ServiceAgentBindingContext(fx.GetDbContext(), fx.Seed.UserWithPermission, services,
-                CancellationToken.None, false,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString"));
+            return new ServiceAgentBindingContext(fx.GetDbContext(), fx.Seed.UserWithPermission, services, false,
+                CancellationToken.None, Environment.GetEnvironmentVariable("JubeTestConnectionString"));
         }
 
         [Fact]
@@ -226,7 +237,7 @@ namespace Jube.Test.Service.Agent
 
             (await act.Should().ThrowAsync<InvalidOperationException>(
                     "a quiet fallback to one approval is a two-man-rule bypass"))
-                .WithMessage("*approvalsRequired*");
+                .WithMessage("*approval requirements*");
         }
 
         [Fact]

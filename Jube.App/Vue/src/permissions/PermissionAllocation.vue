@@ -14,6 +14,7 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Lock, Save, Undo2 } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
@@ -79,6 +80,8 @@ const lockedIds = computed(
 
 const changes = computed(() => planChanges(grants.data.value ?? [], desired.value))
 const dirty = computed(() => changes.value.length > 0)
+
+useDirtyGuard(dirty, () => t('crud.leave'))
 
 const groups = computed(() => {
   const needle = search.value.trim().toLowerCase()
@@ -210,7 +213,6 @@ defineExpose({ dirty })
                 @change="toggle(item.id, ($event.target as HTMLInputElement).checked)"
               />
               <span class="flex-1">{{ permissionName(item) }}</span>
-              <span class="badge badge-ghost badge-sm font-mono">{{ item.id }}</span>
               <span v-if="lockedIds.has(item.id)" class="badge badge-sm font-mono">
                 <Lock aria-hidden="true" class="size-3" />
                 {{ t('permissions.locked') }}

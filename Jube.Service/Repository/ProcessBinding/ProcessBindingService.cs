@@ -12,13 +12,16 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Poco;
+using Jube.Data.Helpers;
 using Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery;
 using Jube.Data.Query.GetProcessBindingEntityNameQuery;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessBinding;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
@@ -29,8 +32,7 @@ using Jube.Service.Observability;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
+using Jube.Validations;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -51,16 +53,14 @@ namespace Jube.Service.Repository.ProcessBinding
         private readonly PermissionValidation permissionValidation;
         private readonly ProcessBindingRepository repository;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly IStringLocalizerFactory stringLocalizerFactory;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private ProcessBindingService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizerFactory stringLocalizerFactory, IStringLocalizer strings)
+            IStringLocalizer strings)
         {
-            this.stringLocalizerFactory = stringLocalizerFactory;
             this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
@@ -115,7 +115,7 @@ namespace Jube.Service.Repository.ProcessBinding
                 .ConfigureAwait(false);
 
             return new ProcessBindingService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
-                serviceChangeBus, stringLocalizerFactory, strings);
+                serviceChangeBus, strings);
         }
 
         [Description("Lists the processes attached to case workflow forms, macros, statuses, workflows and actions, and the processes that take a model's approvals: which entity, which " +
@@ -128,7 +128,7 @@ namespace Jube.Service.Repository.ProcessBinding
             {
                 var rows = await repository.ListAsync(token).ConfigureAwait(false);
                 var dtos = new List<ProcessBindingDto>();
-                var names = await NamesAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+                var names = await NamesAsync([.. rows.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
 
                 foreach (var row in rows)
                 {
@@ -192,7 +192,7 @@ namespace Jube.Service.Repository.ProcessBinding
                 var rows = await repository.ListByEntityGuidAsync(entityGuid, token).ConfigureAwait(false);
                 var name = await EntityNameAsync((ProcessBindingEntityKind)kind.Value, entityGuid, token)
                     .ConfigureAwait(false) ?? string.Empty;
-                var names = await NamesAsync(rows.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+                var names = await NamesAsync([.. rows.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
 
                 op.Rows(rows.Count);
 
@@ -262,27 +262,63 @@ namespace Jube.Service.Repository.ProcessBinding
                     .Select(decision => new ProcessBindingChoiceDto
                     {
                         Id = decision,
-                        Name = ProcessBindingCatalogue.DecisionName(decision)
+                        Name = DecisionName(decision)
                     })
                     .ToList();
             });
         }
 
-        [Description("Lists the approved processes a binding may start, by definition key and name.")]
+        [Description("Lists the approved processes a binding may start, by definition key, name and type.")]
         [ServiceOperation("ProcessBindingListProcesses", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessBindingProcessDto>> ProcessesAsync(CancellationToken token = default)
         {
             return RunAsync("Processes", administerPermissions, async _ =>
-            {
-                var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
-                    .ExecuteAsync(token).ConfigureAwait(false);
+                await ApprovedProcessesAsync(null, token).ConfigureAwait(false));
+        }
 
-                return approved.Select(item => new ProcessBindingProcessDto
-                {
-                    DefinitionKey = item.DefinitionKey,
-                    Name = string.IsNullOrWhiteSpace(item.Name) ? item.DefinitionKey : item.Name
-                }).ToList();
+        [Description("Lists the approved processes that can be bound to one entity: approval processes for a model, " +
+                     "case processes and processes with no type for a case workflow entity.")]
+        [ServiceOperation("ProcessBindingListProcessesByEntityGuid", OperationKind.Read, Idempotent = true)]
+        public Task<List<ProcessBindingProcessDto>> ProcessesByEntityGuidAsync(
+            [Description("Guid of the form, macro, status, case workflow, action or model.")]
+            Guid entityGuid,
+            CancellationToken token = default)
+        {
+            return RunAsync("ProcessesByEntity", administerPermissions, async _ =>
+            {
+                var kind = await KindOfAsync(entityGuid, token).ConfigureAwait(false);
+
+                return kind is null
+                    ? []
+                    : await ApprovedProcessesAsync(PlaceOf((ProcessBindingEntityKind)kind.Value), token)
+                        .ConfigureAwait(false);
             });
+        }
+
+        private async Task<List<ProcessBindingProcessDto>> ApprovedProcessesAsync(
+            ProcessOfferPlace? place, CancellationToken token)
+        {
+            var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
+
+            return
+            [
+                .. approved
+                    .Where(item => place is null || ProcessTypeRules.IsOffered(item.ProcessTypeId, place.Value))
+                    .Select(item => new ProcessBindingProcessDto
+                    {
+                        DefinitionKey = item.DefinitionKey,
+                        Name = string.IsNullOrWhiteSpace(item.Name) ? item.DefinitionKey : item.Name,
+                        ProcessTypeId = item.ProcessTypeId
+                    })
+            ];
+        }
+
+        private static ProcessOfferPlace PlaceOf(ProcessBindingEntityKind kind)
+        {
+            return kind == ProcessBindingEntityKind.Model
+                ? ProcessOfferPlace.ModelApproval
+                : ProcessOfferPlace.Case;
         }
 
         private async Task<int?> KindOfAsync(Guid guid, CancellationToken token)
@@ -291,7 +327,8 @@ namespace Jube.Service.Repository.ProcessBinding
                      {
                          ProcessBindingEntityKind.Model, ProcessBindingEntityKind.Workflow,
                          ProcessBindingEntityKind.Status, ProcessBindingEntityKind.Form,
-                         ProcessBindingEntityKind.Macro, ProcessBindingEntityKind.Action
+                         ProcessBindingEntityKind.Macro, ProcessBindingEntityKind.Action,
+                         ProcessBindingEntityKind.ReleaseHook
                      })
             {
                 if (await EntityNameAsync(kind, guid, token).ConfigureAwait(false) is not null)
@@ -308,11 +345,21 @@ namespace Jube.Service.Repository.ProcessBinding
                      "process or waits for its decision. The process named must have an approved version.")]
         [ServiceOperation("ProcessBindingSave", OperationKind.Write)]
         public Task<ProcessBindingDto> SaveAsync(
-            [Description("The binding: entity kind, entity guid, process definition key, mode, variable mapping, re-entrancy, enabled flag and, where the mode waits for a decision, the decision and completion policy. Leave the id empty to create.")] ProcessBindingDto request, CancellationToken token = default, [Description("True to refuse when a binding already exists for the same entity and decision instead of updating it. Defaults to false.")] bool createOnly = false)
+            [Description(
+                "The binding: entity kind, entity guid, process definition key, mode, variable mapping, re-entrancy, enabled flag and, where the mode waits for a decision, the decision and completion policy. Leave the id empty to create.")]
+            ProcessBindingDto request,
+            [Description(
+                "True to refuse when a binding already exists for the same entity and decision instead of updating it. Defaults to false.")]
+            bool createOnly = false, CancellationToken token = default)
         {
             return RunAsync("Save", administerPermissions, async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+
+                if (request.Id == 0)
+                {
+                    AdoptLegacyDurations(request);
+                }
 
                 var existingById = request.Id > 0
                     ? await repository.GetByIdAsync(request.Id, token).ConfigureAwait(false)
@@ -371,9 +418,9 @@ namespace Jube.Service.Repository.ProcessBinding
                         throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversRange, "RequiredApproversRange");
                     }
 
-                    if (request.DecisionKindId == 9 && request.ExpireAfterHours is not null)
+                    if (request is { DecisionKindId: 9, ExpireAfterValue: not null })
                     {
-                        throw Invalid("ExpireAfterHours", ProcessBindingResources.ApprovalDoesNotExpire, "ApprovalDoesNotExpire");
+                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ApprovalDoesNotExpire, "ApprovalDoesNotExpire");
                     }
 
                     if (request.DecisionKindId != 9 && !request.AllowOutside)
@@ -381,10 +428,7 @@ namespace Jube.Service.Repository.ProcessBinding
                         throw Invalid("AllowOutside", ProcessBindingResources.RefuseButtonsModelOnly, "RefuseButtonsModelOnly");
                     }
 
-                    if (request.ExpireAfterHours is not null and (< 1 or > 8760))
-                    {
-                        throw Invalid("ExpireAfterHours", ProcessBindingResources.ExpireAfterHoursRange, "ExpireAfterHoursRange");
-                    }
+                    RequireExpiry(request);
                 }
                 else
                 {
@@ -393,9 +437,9 @@ namespace Jube.Service.Repository.ProcessBinding
                         throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversDecidingOnly, "RequiredApproversDecidingOnly");
                     }
 
-                    if (request.ExpireAfterHours is not null)
+                    if (request.ExpireAfterValue is not null)
                     {
-                        throw Invalid("ExpireAfterHours", ProcessBindingResources.ExpireDecidingOnly, "ExpireDecidingOnly");
+                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ExpireDecidingOnly, "ExpireDecidingOnly");
                     }
 
                     if (request.CompletionPolicyId is not (0 or 1 or 2)
@@ -440,6 +484,11 @@ namespace Jube.Service.Repository.ProcessBinding
                     .GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, key, token).ConfigureAwait(false)
                                  ?? throw Invalid("DefinitionKey", ProcessBindingResources.DefinitionKeyNotFound, "DefinitionKeyNotFound", key);
 
+                if (definition.ProcessTypeId is { } type && !ProcessTypeRules.IsOffered(type, PlaceOf(kind)))
+                {
+                    throw Invalid("DefinitionKey", ProcessBindingResources.ProcessTypeMismatch, "ProcessTypeMismatch", definition.DefinitionKey);
+                }
+
                 var approved = await new ProcessDefinitionVersionRepository(dbContext, userName)
                     .GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token).ConfigureAwait(false);
 
@@ -482,7 +531,10 @@ namespace Jube.Service.Repository.ProcessBinding
                 row.DefinitionKey = definition.DefinitionKey;
                 row.ModeId = ProcessBindingCatalogue.Mode(request.DecisionKindId);
                 row.CompletionPolicyId = (short)request.CompletionPolicyId;
-                row.ExpireAfterHours = request.ExpireAfterHours;
+                row.ExpireAfterHours =
+                    IntervalDuration.WholeHours(request.ExpireAfterInterval, request.ExpireAfterValue);
+                row.ExpireAfterInterval = request.ExpireAfterInterval;
+                row.ExpireAfterValue = request.ExpireAfterValue;
                 row.RequiredApprovers = request.RequiredApprovers;
                 row.AllowOutside = request.AllowOutside;
                 row.VariableMappingJson = JsonConvert.SerializeObject(mapping);
@@ -512,6 +564,46 @@ namespace Jube.Service.Repository.ProcessBinding
 
                 return ToDto(row, name, await NamesAsync([row.DefinitionKey], token).ConfigureAwait(false));
             });
+        }
+
+        private void RequireExpiry(ProcessBindingDto request)
+        {
+            if (request.ExpireAfterValue is not { } value)
+            {
+                return;
+            }
+
+            var interval = request.ExpireAfterInterval;
+
+            if (!IntervalDuration.Allowed(interval, "h", "d"))
+            {
+                throw Invalid("ExpireAfterInterval", ProcessBindingResources.DurationIntervalInvalid,
+                    "ExpireAfterIntervalInvalid");
+            }
+
+            if (value < 1 || value > IntervalLimits.Max(interval))
+            {
+                throw Invalid("ExpireAfterValue", ProcessBindingResources.DurationValueOutOfRange,
+                    "ExpireAfterValueOutOfRange", 1, IntervalLimits.Max(interval));
+            }
+
+            if (IntervalDuration.WholeHours(interval, value) is not (>= 1 and <= 8760))
+            {
+                throw Invalid("ExpireAfterValue", ProcessBindingResources.ExpireAfterHoursRange,
+                    "ExpireAfterHoursRange");
+            }
+        }
+
+        private static void AdoptLegacyDurations(ProcessBindingDto model)
+        {
+            if (model.ExpireAfterValue is not null ||
+                IntervalDuration.FromHours(model.ExpireAfterHours) is not { } expireAfter)
+            {
+                return;
+            }
+
+            model.ExpireAfterInterval = expireAfter.Interval;
+            model.ExpireAfterValue = expireAfter.Value;
         }
 
         public Task<bool> DeleteAsync(
@@ -618,6 +710,15 @@ namespace Jube.Service.Repository.ProcessBinding
             return new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).GetNamesByDefinitionKeysAsync(keys, token);
         }
 
+        private static string DecisionName(int decision)
+        {
+            var member = Enum.GetName((ProcessBindingDecisionKind)decision);
+
+            return member is null
+                ? decision.ToString(CultureInfo.InvariantCulture)
+                : typeof(ProcessBindingDecisionKind).GetField(member)!.GetCustomAttribute<DescriptionAttribute>()!.Description;
+        }
+
         private static ProcessBindingDto ToDto(
             BindingRow row, string entityName, IReadOnlyDictionary<string, string> definitionNames)
         {
@@ -632,6 +733,10 @@ namespace Jube.Service.Repository.ProcessBinding
                 DecisionKindId = row.DecisionKindId,
                 CompletionPolicyId = row.CompletionPolicyId,
                 ExpireAfterHours = row.ExpireAfterHours,
+                ExpireAfterInterval = row.ExpireAfterValue is null
+                    ? IntervalDuration.FromHours(row.ExpireAfterHours)?.Interval ?? row.ExpireAfterInterval ?? "h"
+                    : row.ExpireAfterInterval,
+                ExpireAfterValue = row.ExpireAfterValue ?? IntervalDuration.FromHours(row.ExpireAfterHours)?.Value,
                 RequiredApprovers = row.RequiredApprovers,
                 AllowOutside = row.AllowOutside,
                 VariableMapping = ProcessEventVariables.ParseMapping(row.VariableMappingJson)

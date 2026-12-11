@@ -14,12 +14,8 @@
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Archiver
 {
     using System;
-    using System.Diagnostics;
-    using System.Linq;
-    using System.Net;
     using System.Threading;
     using System.Threading.Tasks;
-    using Cache;
     using Data.Context;
     using Data.Poco;
     using Data.Repository;
@@ -29,84 +25,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
 
     public static class ArchiverArchiveRepository
     {
-        public static async Task BulkCopyArchiveBufferAsync(int tenantRegistryId, Guid entityAnalysisModelGuid,
-            ArchiveBuffer bulkInsertMessageBuffer,
-            DynamicEnvironment dynamicEnvironment, CacheService cacheService, ILog log,
-            CancellationToken token = default)
-        {
-            try
-            {
-                var sw = new Stopwatch();
-                sw.Start();
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info(
-                        "Database Persist: The bulk copy threshold has been exceeded and the SQL Bulk Copy will be executed. A timer has been started.");
-                }
-
-                await using var dbContext =
-                    DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-                dbContext.CommandTimeout = 0;
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info("Database Persist: Opened an SQL Bulk Collection via repository.");
-                }
-
-                var repositoryArchive = new ArchiveRepository(dbContext);
-
-                try
-                {
-                    await repositoryArchive.BulkCopyAsync(bulkInsertMessageBuffer.Archive, token).ConfigureAwait(false);
-
-                    await cacheService.CacheWalRepository.FlushWalAsync(tenantRegistryId, entityAnalysisModelGuid,
-                        Dns.GetHostName(),
-                        [.. bulkInsertMessageBuffer.Archive.Select(s => s.EntityAnalysisModelInstanceEntryGuid)]);
-
-                    bulkInsertMessageBuffer.Archive.Clear();
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    bulkInsertMessageBuffer.Archive.Clear();
-                    log.Error($"Database Persist:  Archive Bulk Copy failed {ex}.");
-                }
-
-                var repositoryArchiveKeys = new ArchiveKeyRepository(dbContext);
-
-                try
-                {
-                    // ReSharper disable once MethodSupportsCancellation
-#pragma warning disable CA2016
-                    await repositoryArchiveKeys.BulkCopyAsync(bulkInsertMessageBuffer.ArchiveKeys)
-                        .ConfigureAwait(false);
-#pragma warning restore CA2016
-
-                    Jube.Engine.Graph.GraphBuildQueue.Enqueue(bulkInsertMessageBuffer.ArchiveKeys
-                        .Select(k => k.EntityAnalysisModelInstanceEntryGuid).Distinct());
-                    bulkInsertMessageBuffer.ArchiveKeys.Clear();
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    bulkInsertMessageBuffer.ArchiveKeys.Clear();
-                    log.Error($"Database Persist:  Archive Keys Bulk Copy failed {ex}.");
-                }
-
-                await dbContext.CloseAsync().ConfigureAwait(false);
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info("Database Persist: Closed an SQL Bulk Collection.");
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                log.Error($"Database Persist: An error has been created on build insert as {ex}");
-            }
-        }
-
         public static async Task UpdateArchiveAsync(EntityAnalysisModelInstanceEntryPayload payload,
             string jsonString, DynamicEnvironment dynamicEnvironment, ILog log, CancellationToken token = default)
         {

@@ -17,24 +17,21 @@
     "preservationMove": "Impor dan ekspor JEMP",
     "adminSecurity": "Keamanan",
     "adminPerformance": "Kinerja",
-    "adminVisualisations": "Pengaturan visualisasi",
     "adminTelemetry": "Pengaturan telemetri",
     "adminSanctionsLoader": "Pemuat sanksi",
     "adminPreservation": "Pelestarian",
     "adminTenants": "Tenant",
     "graph": "Grafik",
-    "adminGraphs": "Penyiapan grafik",
+    "adminGraphs": "Graf",
     "svirfd": "Svirfd",
     "adminErasure": "Penghapusan dan akses data",
-    "adminGovernance": "Tata kelola model",
     "adminProcesses": "Definisi proses",
     "adminProcessInstances": "Instans proses",
     "adminProcessStatus": "Status proses",
-    "adminProcessHooks": "Hook proses",
     "adminQueue": "Antrean masuk",
-    "adminReplay": "Putar ulang agen",
-    "adminResolution": "Resolusi entitas",
-    "adminEntityRisk": "Peringkat risiko entitas",
+    "adminFirstResponder": "Penanggap pertama",
+    "adminReplay": "Putar ulang triase kasus",
+    "adminEntityRisk": "Peringkat risiko kunci kasus",
     "adminProcessMap": "Peta proses",
     "adminHubPlatform": "Platform",
     "adminHubData": "Data dan integrasi",
@@ -42,19 +39,20 @@
     "adminHubProcesses": "Proses",
     "adminWorkingHours": "Jam kerja",
     "adminAskJoobySettings": "Pengaturan Ask Jooby",
-    "adminAskJoobyRuns": "Eksekusi Ask Jooby",
     "adminHubAskJooby": "Ask Jooby",
-    "adminAskJoobyConversations": "Percakapan Ask Jooby"
+    "adminAskJoobyConversations": "Percakapan Ask Jooby",
+    "adminPlatformHold": "Penahanan platform",
+    "adminEnvironmentSettings": "Pengaturan lingkungan",
+    "adminAskJoobyModelBenchmark": "Tolok ukur model"
   },
   "adminHub": {
-    "breadcrumb": "Jejak navigasi",
     "denied": "Anda tidak memiliki izin untuk membuka halaman mana pun di grup ini.",
     "hubs": {
       "platform": "Penyewa, pengguna dan peran, pengaturan telemetri, serta kinerja platform.",
       "data": "Tempat data masuk dan disiapkan untuk digunakan: visualisasi, grafik, antrean masuk, daftar sanksi, dan resolusi entitas.",
-      "governance": "Persetujuan, retensi, dan akuntabilitas: tata kelola model, pelestarian, penghapusan dan akses subjek data, risiko entitas, serta pemutaran ulang agen.",
+      "governance": "Persetujuan, retensi, dan akuntabilitas: tata kelola model, pelestarian, penghapusan dan akses subjek data, peringkat risiko kunci kasus, serta pemutaran ulang triase kasus.",
       "processes": "Gambar, setujui, hubungkan, cari, dan pantau proses.",
-      "askJooby": "Pengaturan, percakapan, dan eksekusi Ask Jooby: bagaimana ia diatur, apa yang ditanyakan kepadanya, dan bagaimana setiap giliran berjalan."
+      "askJooby": "Pengaturan, percakapan, dan eksekusi Ask Jooby: bagaimana ia diatur, apa yang ditanyakan kepadanya, dan bagaimana setiap eksekusi berjalan."
     },
     "kinds": {
       "records": "Rekaman",
@@ -66,25 +64,24 @@
       "security": "Pengguna, peran, izin, dan audit masuk.",
       "telemetry": "Penghitung log dan entri log yang dikecualikan untuk telemetri. Hanya pemilik platform.",
       "performance": "Penghitung kinerja, serangan WAF, log, dan statistik basis data. Hanya pemilik platform.",
-      "visualisations": "Registri visualisasi, sumber data, parameter, dan kebijakan keamanan.",
-      "graphs": "Registri grafik, sumber data, dan konfigurasi.",
+      "graphs": "Registri graf, sisinya, dan resolusi entitas.",
       "queue": "Pesan yang menunggu diproses, dengan coba ulang dan pembuangan.",
       "sanctionsLoader": "Muat daftar sanksi dari berkas atau sesuai jadwal. Hanya pemilik platform.",
-      "resolution": "Tinjau pasangan simpul grafik yang mungkin entitas yang sama.",
-      "entityRisk": "Cari, usulkan, dan setujui perubahan peringkat risiko entitas.",
-      "governance": "Tinjau dan setujui perubahan model per tingkat.",
+      "entityRisk": "Cari peringkat risiko kunci kasus, setujui perubahan, dan kerjakan tinjauan jatuh tempo.",
       "preservation": "Rekam jepret, serta impor dan ekspor konfigurasi.",
       "erasure": "Pratinjau, ajukan, dan ekspor penghapusan dan akses subjek data.",
-      "replay": "Ukur prompt dan model terhadap proses agen sebelumnya.",
-      "processHooks": "Mulai atau bangunkan proses dari peristiwa platform.",
+      "firstResponder": "Jalankan laporan kesehatan untuk suatu rentang waktu dan lihat pemeriksaan mana yang terpicu. Hanya pemilik platform.",
+      "replay": "Audit agen triase kasus terhadap keputusan analis pada kasus tertutup, dan bandingkan satu prompt atau model dengan yang lain.",
       "processInstances": "Cari setiap instans proses dan buka salah satunya.",
       "processStatus": "Kesehatan mesin proses, emisi, dan antrean ulang.",
       "processMap": "Tempat proses digunakan di seluruh platform.",
       "processDefinitions": "Unggah, beri versi, dan setujui definisi proses.",
       "workingHours": "Hari kerja, jam kerja, dan hari libur yang dipakai untuk menghitung tenggat dalam jam kerja.",
-      "askJoobySettings": "Batas giliran, pencarian, validasi, dan pengaturan model yang menjaga Ask Jooby tetap di jalurnya, lengkap dengan nilai yang berlaku, asalnya, dan riwayat versi yang dapat dikembalikan.",
-      "askJoobyRuns": "Setiap giliran Ask Jooby: siapa yang bertanya, bagaimana berakhir, biayanya, dan apakah tetap pada rencana, beserta pohon spesialis dan jalur setiap giliran.",
-      "askJoobyConversations": "Setiap percakapan Ask Jooby di penyewa, termasuk yang dimulai oleh narasi kasus, triase kasus, dan langkah proses: cari apa yang dikatakan, oleh siapa dan kapan, lalu baca yang mana pun."
+      "askJoobySettings": "Batas eksekusi, pencarian, validasi, dan pengaturan model yang menjaga Ask Jooby tetap di jalurnya, lengkap dengan nilai yang berlaku, asalnya, dan riwayat versi yang dapat dikembalikan.",
+      "askJoobyConversations": "Setiap percakapan Ask Jooby di penyewa, termasuk yang dimulai oleh narasi kasus, triase kasus, dan langkah proses: cari apa yang dikatakan, oleh siapa dan kapan, lalu baca yang mana pun. Setiap percakapan juga menampilkan eksekusinya: bagaimana masing-masing berakhir, berapa biayanya, dan seberapa sehat.",
+      "platformHold": "Menahan aliran transaksi dan setiap tugas latar belakang yang berulang agar basis data atau cache dapat dimigrasikan, dan menunjukkan kapan setiap node sudah tenang. Khusus pemilik platform.",
+      "environmentSettings": "Pengaturan yang dilaporkan setiap instans yang berjalan, beserta penggantian yang dapat ditetapkan pemilik platform untuknya. Khusus pemilik platform.",
+      "askJoobyModelBenchmark": "Periksa model mana yang dapat menjalankan Ask Jooby dan seberapa baik: profil, pemeriksaan kompatibilitas, tolok ukur, perbandingan, dan rekomendasi."
     }
   },
   "prefs": {
@@ -111,6 +108,7 @@
     "resetExpansion": "Atur ulang",
     "summaryFailed": "Ringkasan tidak dapat dimuat.",
     "pager": {
+      "pageNumber": "Halaman {page}",
       "navigation": "Penomoran halaman",
       "first": "Halaman pertama",
       "previous": "Halaman sebelumnya",
@@ -188,6 +186,91 @@
     "negotiateFailed": "Komputer Anda tidak memasukkan Anda secara otomatis, dan instalasi ini tidak menerima kata sandi. Pastikan Anda sudah masuk ke jaringan organisasi Anda, lalu coba lagi.",
     "retry": "Coba lagi"
   },
+  "platformHold": {
+    "title": "Penahanan platform",
+    "hint": "Menahan aliran transaksi dan setiap tugas latar belakang yang berulang agar basis data atau cache dapat dimigrasikan. Transaksi yang masuk menunggu dan diproses saat penahanan dilepas. Selama penahanan berlaku, setiap halaman lain dan setiap panggilan API ditolak.",
+    "loading": "Memuat penahanan platform",
+    "failed": "Penahanan platform tidak dapat dibaca.",
+    "denied": "Hanya pemilik platform yang dapat menahan atau melepas platform.",
+    "refused": "Perubahan ditolak.",
+    "conflict": "Orang lain mengubah penahanan saat Anda melihatnya. Halaman kini menampilkan keadaan terbaru. Periksa lalu coba lagi.",
+    "nowHeld": "Platform ditahan.",
+    "nowReleased": "Penahanan dilepas.",
+    "stateHeld": "Ditahan",
+    "stateRunning": "Berjalan",
+    "changedBy": "Terakhir diubah oleh",
+    "changedDate": "Terakhir diubah",
+    "reasonShown": "Alasan",
+    "reason": "Alasan penahanan",
+    "reasonPlaceholder": "Misalnya, memindahkan basis data ke server baru",
+    "reasonHelp": "Wajib untuk menahan. Paling banyak 500 karakter. Alasan tetap disimpan saat penahanan dilepas.",
+    "hold": "Tahan platform",
+    "release": "Lepas penahanan",
+    "nodes": "Node",
+    "noNodes": "Belum ada node yang melapor.",
+    "safe": "Setiap node aktif sudah tenang. Aman untuk bermigrasi.",
+    "waiting": "{quiesced} dari {total} node aktif sudah tenang. Tunggu semua node aktif sebelum bermigrasi.",
+    "ignored": "{count} node berhenti atau tidak merespons dan tidak dihitung.",
+    "noLive": "Tidak ada node aktif yang melapor. Node yang berhenti atau tidak merespons tidak dihitung.",
+    "stateLive": "Aktif",
+    "stateStopped": "Berhenti",
+    "stateNotResponding": "Tidak merespons",
+    "yes": "Ya",
+    "no": "Tidak",
+    "columns": {
+      "instance": "Instans",
+      "reported": "Dilaporkan",
+      "held": "Ditahan",
+      "state": "Status",
+      "quiesced": "Tenang",
+      "invocations": "Transaksi berjalan",
+      "jobs": "Eksekusi tugas berjalan",
+      "requests": "Permintaan berjalan"
+    }
+  },
+  "environmentSettings": {
+    "title": "Pengaturan lingkungan",
+    "hint": "Pengaturan yang dilaporkan setiap instans yang berjalan, beserta asal nilai yang sedang dipakainya. Penggantian yang ditetapkan di sini diterapkan instans dalam beberapa detik dan tetap berlaku sampai dihapus. Setiap nilai ditampilkan seperti yang dikonfigurasi; rahasia disimpan di Docker Secrets dan hanya tampak di sini sebagai token.",
+    "loading": "Memuat pengaturan lingkungan",
+    "failed": "Pengaturan lingkungan tidak dapat dibaca.",
+    "denied": "Hanya pemilik platform yang dapat melihat atau mengubah pengaturan lingkungan.",
+    "none": "Belum ada instans yang melaporkan pengaturannya.",
+    "refused": "Penggantian ditolak.",
+    "conflict": "Orang lain mengubah penggantian ini. Daftar telah dimuat ulang. Periksa lalu coba lagi.",
+    "saved": "Penggantian disimpan.",
+    "cleared": "Penggantian dihapus.",
+    "instance": "Instans",
+    "instanceOption": "{instance} ({settings} pengaturan, {overrides} penggantian)",
+    "filter": "Nama pengaturan",
+    "edit": "Ubah",
+    "overrideHelp": "Nilai yang dijalankan sebagai ganti variabel lingkungan. Paling banyak 4.000 karakter. Untuk kembali ke variabel lingkungan, gunakan Hapus penggantian.",
+    "allInstances": "Terapkan ke setiap instans yang melaporkan pengaturan ini",
+    "save": "Simpan penggantian",
+    "clear": "Hapus penggantian",
+    "record": {
+      "reported": "Yang dilaporkan instans",
+      "missing": "Instans ini tidak lagi melaporkan pengaturan ini."
+    },
+    "columns": {
+      "key": "Pengaturan",
+      "running": "Nilai berjalan",
+      "source": "Sumber",
+      "override": "Penggantian",
+      "instance": "Instans"
+    },
+    "sources": {
+      "1": "Bawaan",
+      "2": "Variabel lingkungan",
+      "3": "Penggantian"
+    }
+  },
+  "maintenance": {
+    "title": "Platform dalam keadaan ditahan untuk pemeliharaan",
+    "body": "Transaksi dan pekerjaan latar belakang dijeda selama platform dipelihara. Halaman ini membawa Anda kembali ke tempat semula begitu penahanan dilepas.",
+    "checking": "Memeriksa apakah penahanan sudah dilepas.",
+    "signOut": "Keluar",
+    "signInNotice": "Platform dalam keadaan ditahan untuk pemeliharaan. Anda dapat masuk, tetapi aplikasi tidak tersedia sampai penahanan dilepas."
+  },
   "notFound": {
     "title": "Halaman tidak ditemukan",
     "previous": "Kembali",
@@ -198,7 +281,6 @@
     "off": "Nonaktif"
   },
   "shell": {
-    "resources": "Sumber daya",
     "documentation": "Dokumentasi",
     "account": "Akun",
     "signedInAs": "Masuk sebagai",
@@ -208,7 +290,8 @@
     "sessionExpired": "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan.",
     "dismiss": "Tutup",
     "tenant": "Tenant",
-    "sessionWarning": "Sesi Anda akan segera berakhir.",
+    "sessionRemaining": "Sesi berakhir dalam {minutes} menit",
+    "sessionRemainingUnderMinute": "Sesi berakhir dalam kurang dari satu menit",
     "extendSession": "Perpanjang sesi",
     "toggleMenu": "Alihkan navigasi",
     "tenantSearch": "Cari tenant...",
@@ -251,7 +334,11 @@
     "errorStartConversation": "Tidak dapat memulai percakapan: {message}",
     "errorGuidance": "Itu tidak sampai ke Jooby -- coba kirim lagi sebentar lagi.",
     "stopped": "Dihentikan.",
-    "errorFileType": "Hanya file .txt, .md, .csv, .json, atau .log yang dapat dilampirkan.",
+    "dropHint": "Letakkan berkas di sini untuk melampirkannya",
+    "errorFileEmpty": "\"{name}\" kosong.",
+    "errorFileTooLarge": "\"{name}\" lebih besar dari {limit} MB.",
+    "errorFileCount": "Satu pesan paling banyak membawa {limit} berkas.",
+    "errorFileType": "Jenis berkas \"{name}\" tidak dapat dilampirkan.",
     "errorAttach": "\"{name}\" tidak dapat dilampirkan.",
     "errorFeedback": "Tidak dapat menyimpan umpan balik: {message}",
     "hintTickOrType": "Centang satu atau lebih, atau ketik jawaban Anda sendiri di bawah.",
@@ -276,6 +363,7 @@
     "stopRequested": "Menghentikan: Jooby menyelesaikan dengan apa yang dimilikinya. Tekan Hentikan lagi untuk memaksanya.",
     "stopForced": "Memaksa berhenti.",
     "planTitle": "Rencana",
+    "validationNoteTitle": "Catatan validasi",
     "planProgress": "{done} dari {total} langkah selesai",
     "planRevision": "Revisi {revision}",
     "planReason": "Alasan perubahan: {reason}",
@@ -286,11 +374,15 @@
     "planSkipped": "Dilewati",
     "planReturned": "Sudah melapor, perlu diperiksa",
     "olderConversations": "Percakapan lebih lama",
-    "noConversationsFound": "Tidak ada percakapan yang cocok."
+    "noConversationsFound": "Tidak ada percakapan yang cocok.",
+    "newConversationUnavailable": "Percakapan ini sudah baru.",
+    "attachTypes": "Lampirkan berkas teks (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 halaman) atau gambar (.png, .jpg, .gif, .webp; 5 MB). Bisa juga ditempel atau diletakkan di sini.",
+    "sendEmpty": "Ketik pesan terlebih dahulu.",
+    "sendUploading": "Tunggu hingga unggahan selesai."
   },
   "turnHealth": {
-    "title": "Kesehatan giliran",
-    "chipLabel": "Kesehatan giliran: buka rincian",
+    "title": "Kesehatan eksekusi",
+    "chipLabel": "Kesehatan eksekusi: buka rincian",
     "levels": {
       "OnTrack": "Di jalur",
       "Watching": "Diawasi",
@@ -307,7 +399,7 @@
       "Narrow": "Persempit pertanyaan dan berhenti memperluas pencarian.",
       "StopDelegating": "Berhenti mengirim spesialis dan gunakan yang sudah mereka kembalikan."
     },
-    "quiet": "Tidak ada yang perlu dilaporkan. Giliran ini di jalur dan upayanya proporsional.",
+    "quiet": "Tidak ada yang perlu dilaporkan. Eksekusi ini di jalur dan upayanya proporsional.",
     "peak": "Terburuk sejauh ini: {level}, {effort}.",
     "peakLevel": "Puncak: {level}",
     "metersTitle": "Seberapa banyak tiap batas terpakai",
@@ -333,8 +425,8 @@
       "AnomalousFinish": "Panggilan model berakhir karena batas token atau filter keamanan.",
       "OffAsk": "Jawaban yang diperiksa hanya menjawab sebagian permintaan.",
       "NotWhatIAsked": "Seseorang berkata jawabannya bukan yang ia minta.",
-      "DriftRecorded": "Giliran tercatat menjauh dari permintaan.",
-      "EndedOffTrack": "Giliran dihentikan karena menjauh dari permintaan.",
+      "DriftRecorded": "Eksekusi tercatat menjauh dari permintaan.",
+      "EndedOffTrack": "Eksekusi dihentikan karena menjauh dari permintaan.",
       "EffortRagSearches": "{value} pencarian dokumentasi, padahal {limit} sudah berat.",
       "EffortToolCalls": "{value} panggilan alat, padahal {limit} sudah berat.",
       "EffortDelegations": "{value} spesialis dikirim, padahal {limit} sudah berat.",
@@ -342,26 +434,41 @@
       "EffortCallsAfterEvidence": "{value} panggilan dilakukan setelah bukti cukup untuk menjawab.",
       "EffortTokensPerEvidence": "{value} token dihabiskan untuk setiap bukti yang ditemukan.",
       "EffortSpawnsOverPlan": "{value} spesialis lebih banyak dikirim daripada langkah dalam rencana.",
-      "RouteUncertain": "Giliran ini diarahkan dengan bertanya kepada model atau secara bawaan, bukan oleh aturan atau makna, jadi rute adalah hal pertama yang diperiksa jika jawabannya meleset.",
+      "RouteUncertain": "Eksekusi ini diarahkan dengan bertanya kepada model atau secara bawaan, bukan oleh aturan atau makna, jadi rute adalah hal pertama yang diperiksa jika jawabannya meleset.",
       "RouteDeclined": "Spesialis yang menjawab mengatakan permintaan itu di luar cakupannya, sehingga pesan berikutnya diarahkan ulang."
     },
-    "observeOnly": "Ini hanya memberi informasi. Tidak menghentikan atau mengarahkan giliran.",
+    "observeOnly": "Ini hanya memberi informasi. Tidak menghentikan atau mengarahkan eksekusi.",
     "steerLabel": "Arahan untuk Jooby",
     "steerPlaceholder": "Beri tahu Jooby apa yang harus dilakukan",
-    "steer": "Arahkan"
+    "steer": "Arahkan",
+    "measuresTitle": "Upaya dibandingkan dengan yang dianggap berat",
+    "measureValue": "{value} dari {heavy}",
+    "measures": {
+      "EffortRagSearches": "Pencarian dokumentasi",
+      "EffortToolCalls": "Panggilan alat",
+      "EffortDelegations": "Spesialis yang dikirim",
+      "EffortWastedCalls": "Panggilan berulang atau kosong",
+      "EffortCallsAfterEvidence": "Panggilan setelah bukti cukup",
+      "EffortTokensPerEvidence": "Token per bukti",
+      "EffortSpawnsOverPlan": "Spesialis di luar rencana"
+    }
   },
   "notifications": {
     "label": "Notifikasi",
     "labelUnread": "tidak ada notifikasi | {count} notifikasi belum dibaca",
     "title": "Notifikasi",
     "markAllRead": "Tandai semua sudah dibaca",
+    "driftAction": {
+      "backtest": "Langkah berikutnya: tinjau model dan uji ulang aturannya.",
+      "retrain": "Langkah berikutnya: tinjau model dan latih ulang."
+    },
     "kinds": {
       "9": "Sebuah langkah memerlukan tindakan Anda: {task}",
       "8": "Unit menanggapi laporan pada kasus {id}: {detail}",
       "7": "Laporan regulasi Anda pada kasus {id}: {detail}",
       "6": "Laporan regulasi pada kasus {id} menunggu persetujuan Anda",
-      "5": "{count} peringkat risiko entitas perlu ditinjau",
-      "4": "Model {model}: skor {score} bergeser signifikan (PSI {psi})",
+      "5": "{count} peringkat risiko kunci kasus perlu ditinjau",
+      "4": "Model {model}: skor {score} bergeser signifikan (PSI {psi}). {action}",
       "3": "{workflow}: {open} terbuka, {unassigned} belum dipegang, {overdue} melewati tingkat layanan, {closed} ditutup dalam sehari terakhir",
       "2": "Penyaringan ulang menemukan {count} kemungkinan kecocokan sanksi baru",
       "1": "Kasus {id} melampaui tingkat layanan: {dimension}",
@@ -369,7 +476,8 @@
       "10": "{action} pada kasus {id}: {outcome}. {detail}",
       "11": "Sebuah langkah terlambat: {task}",
       "12": "{user} mengambil alih kasus {id}: {reason}",
-      "13": "{user} meminta pengecualian sanksi untuk {name}, menunggu keputusan Anda"
+      "13": "{user} meminta pengecualian sanksi untuk {name}, menunggu keputusan Anda",
+      "14": "Tinjauan tata kelola model terlambat: {count}"
     },
     "dimensions": {
       "0": "tidak diketahui",
@@ -401,6 +509,7 @@
     "builder": "Pembangun",
     "coder": "Pengkode",
     "coderLabel": "Kode aturan",
+    "generatedScript": "Skrip yang dihasilkan",
     "diverged": "Kode tidak lagi cocok dengan pembangun, sehingga pembangun dikunci sampai Anda mengatur ulang.",
     "reset": "Atur ulang ke pembangun",
     "addRule": "Tambah aturan",
@@ -413,8 +522,8 @@
     "placeholderMany": "{name}, dipisahkan koma",
     "placeholderDate": "{text} (2026-01-31T00:00:00)",
     "orAField": "{text}, atau sebuah bidang",
-    "droppedFields": "Bidang berikut tidak lagi tersedia dan telah dihapus dari aturan: {fields}. Tinjau aturan ini.",
-    "restoreFailed": "Aturan pembangun yang tersimpan tidak dapat dipulihkan. Tinjau aturan ini.",
+    "droppedFields": "Bidang ini tidak lagi tersedia: {fields}. Aturan tersimpan dipertahankan tanpa perubahan dan berjalan seperti tertulis.",
+    "restoreFailed": "Aturan pembuat yang tersimpan tidak dapat ditampilkan di pembuat. Aturan tersimpan dipertahankan tanpa perubahan dan berjalan seperti tertulis.",
     "compiled": "Terkompilasi",
     "errors": "Galat",
     "disconnected": "Terputus",
@@ -427,7 +536,12 @@
       "date": "{argument}: tanggal dan waktu seperti 2026-01-31T00:00:00 diperlukan.",
       "list": "{argument}: pilih daftar.",
       "field": "{argument}: pilih bidang.",
-      "controlCharacters": "{argument}: pemisah baris dan karakter kontrol tidak dapat digunakan."
+      "controlCharacters": "{argument}: pemisah baris dan karakter kontrol tidak dapat digunakan.",
+      "quotes": "{argument}: tanda kutip melengkung atau lebar penuh tidak dapat digunakan; ketik tanda kutip lurus.",
+      "boolean": "{argument}: pilih True atau False.",
+      "tooMany": "{argument}: paling banyak 200 nilai.",
+      "mixed": "{argument}: berikan nilai atau bidang, bukan keduanya.",
+      "extra": "{argument}: operator ini tidak menerima nilai."
     },
     "field": "Bidang",
     "operator": "Operator",
@@ -546,13 +660,25 @@
       "notAllowed": "{word} tidak diizinkan dalam jenis aturan ini.",
       "noMember": "{owner} tidak memiliki anggota bernama {name}.",
       "useSuggestion": "Gunakan {suggestion}",
-      "assignToMatched": "Tetapkan ke Matched"
+      "assignToMatched": "Tetapkan ke Matched",
+      "loop": "{word} tidak diizinkan: aturan sudah berjalan sekali per catatan dan tidak memiliki perulangan sendiri.",
+      "loopInScan": "{word} tidak diizinkan: aturan sudah berjalan sekali per catatan; tulis Exit For untuk mengakhiri pemindaian atau Continue For untuk lanjut ke catatan berikutnya.",
+      "scanOnly": "{word} hanya untuk aturan abstraksi, untuk mengakhiri pemindaian atau lanjut ke catatan berikutnya.",
+      "commentNotSupported": "Komentar tidak dapat digunakan dalam aturan; hapus, atau tulis penjelasannya di Deskripsi.",
+      "dateLiteralNotSupported": "{word} tidak dapat digunakan: tulis tanggal sebagai teks, misalnya \"2026-01-31\".ToIsoDateTime().",
+      "exponentNotSupported": "{word} tidak dapat digunakan: tulis angka secara lengkap, misalnya 100000 sebagai ganti 1e5."
     },
     "gutter": {
       "stop": "Mengakhiri pemindaian",
       "skip": "Melompat ke rekaman berikutnya",
       "answer": "Menetapkan jawaban"
-    }
+    },
+    "notCompiled": "Aturan tidak dapat dikompilasi.",
+    "preserved": "Aturan tersimpan dibuka di editor kode tanpa perubahan dan berjalan seperti tertulis. Atur ulang membangunnya kembali dari pembuat.",
+    "regenerationDiffers": "Pembuat sekarang akan menulis aturan ini secara berbeda, jadi teks tersimpan dipertahankan.",
+    "resetTitle": "Atur ulang kode?",
+    "resetBody": "Atur ulang mengganti kode dengan teks yang ditulis pembuat. Kode yang ditulis tangan dibuang; urungkan mengembalikannya.",
+    "resetCancel": "Pertahankan kode"
   },
   "filterBuilder": {
     "operator": {
@@ -607,8 +733,8 @@
     "noColumns": "Belum ada kolom yang dapat difilter untuk sumber data ini.",
     "loading": "Memuat pembangun filter",
     "loadFailed": "Pembangun filter tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
-    "droppedFields": "Bidang berikut tidak lagi tersedia dan telah dihapus dari filter: {fields}. Tinjau filter ini.",
-    "restoreFailed": "Filter tersimpan tidak dapat dipulihkan. Tinjau filter ini.",
+    "droppedFields": "Bidang ini tidak lagi tersedia: {fields}. Filter tersimpan dipertahankan tanpa perubahan sampai Anda mengeditnya; mengedit akan menghapusnya.",
+    "restoreFailed": "Filter tersimpan tidak dapat ditampilkan di pembuat. Filter dipertahankan tanpa perubahan sampai Anda mengeditnya.",
     "diaryType1": "Tinjauan",
     "diaryType2": "Respons nasabah",
     "diaryType3": "Tenggat regulasi",
@@ -754,18 +880,12 @@
     "history": "Riwayat persetujuan",
     "historyEmpty": "Tidak ada persetujuan atau penolakan yang tercatat.",
     "historyDenied": "Riwayat persetujuan tidak tersedia untuk Anda.",
-    "versions": "Versi yang digantikan",
-    "versionsEmpty": "Belum ada versi yang digantikan.",
-    "versionsDenied": "Riwayat versi tidak tersedia untuk Anda.",
     "awaitingDecision": "Menunggu keputusan",
     "notePlaceholder": "Catatan (opsional)",
     "approve": "Setujui",
     "reject": "Tolak",
     "resubmit": "Kirim ulang",
     "retract": "Tarik kembali",
-    "compare": "Bandingkan",
-    "changesTitle": "Perubahan pada versi {version}",
-    "firstVersion": "Ini versi pertama, jadi tidak ada yang lebih awal untuk dibandingkan.",
     "changesEmpty": "Tidak ada bidang yang terlihat berubah.",
     "changesFailed": "Perubahan tidak dapat dimuat.",
     "refused": "{action} ditolak.",
@@ -803,12 +923,26 @@
       "Reject": "Ditolak.",
       "Resubmit": "Dikirim ulang.",
       "Retract": "Ditarik kembali."
+    },
+    "whatChanged": "Apa yang berubah",
+    "returnTitle": "Kirim ulang atau tarik kembali",
+    "fullRecord": "Rekaman lengkap",
+    "superseded": "Digantikan",
+    "changes": {
+      "created": "Dibuat pada versi ini, jadi tidak ada versi sebelumnya untuk dibandingkan.",
+      "deleted": "Versi ini menghapus rekaman.",
+      "restored": "Versi ini memulihkan rekaman.",
+      "against": "Dibandingkan dengan versi {version}.",
+      "edited": "Diedit",
+      "added": "Ditambahkan",
+      "removed": "Dihapus"
     }
   },
   "valueGrid": {
     "title": "Nilai",
     "search": "Cari nilai",
-    "add": "Tambah nilai",
+    "addBlocked": "Simpan atau batalkan dulu baris yang terbuka.",
+    "nothingToApprove": "Tidak ada yang menunggu persetujuan Anda.",
     "approveAll": "Setujui semua yang tertunda",
     "loading": "Memuat nilai",
     "loadFailed": "Nilai tidak dapat dimuat. Segarkan halaman untuk mencoba lagi.",
@@ -832,7 +966,7 @@
     "refused": "Permintaan ditolak.",
     "notNumber": "{field} harus berupa angka.",
     "confirmTitle": "Hapus nilai ini?",
-    "confirmBody": "Nilai ini tetap terdaftar sebagai penghapusan tertunda hingga pemeriksa menyetujuinya.",
+    "confirmBody": "Belum ada yang dihapus: penghapusan dikirim kepada pemeriksa, yaitu orang kedua, untuk disetujui. Sampai disetujui, nilai ini tetap berlaku seperti sekarang dan terdaftar sebagai Penghapusan menunggu persetujuan.",
     "state": {
       "approved": "Disetujui",
       "awaiting": "Menunggu persetujuan",
@@ -860,18 +994,25 @@
     "title": "Statistik kolom",
     "empty": "Tidak ada statistik untuk pilihan ini.",
     "noValues": "Tidak ada nilai",
-    "chartOpen": "Tampilkan grafik lengkap",
-    "histogramLabel": "Distribusi {bins} bin dari {min} hingga {max}, sebagian besar nilai mendekati {peak} ({count})",
-    "bar": "{bin}: {count}",
     "col": {
       "column": "Kolom",
-      "distribution": "Distribusi",
       "min": "Min",
       "max": "Maks",
       "mean": "Rata-rata",
       "median": "Median",
-      "standardDeviation": "Simpangan baku"
-    }
+      "standardDeviation": "Simpangan baku",
+      "count": "Jumlah",
+      "firstQuartile": "Q1",
+      "thirdQuartile": "Q3"
+    },
+    "histogramOf": "Histogram {column}",
+    "boxPlotOf": "Diagram kotak {column}",
+    "range": "Rentang",
+    "interquartileRange": "Rentang antarkuartil",
+    "whiskers": "Whisker",
+    "whiskersValue": "{lower} hingga {upper}",
+    "outliers": "Pencilan",
+    "outliersHint": "Di luar 1,5 kali rentang antarkuartil"
   },
   "chart": {
     "loading": "Menggambar diagram",
@@ -919,8 +1060,7 @@
       "model": "Model",
       "createdUser": "Dibuat oleh",
       "createdDate": "Dibuat",
-      "actions": "Tindakan",
-      "approval": "Persetujuan"
+      "actions": "Tindakan"
     },
     "page": {
       "loading": "Memuat override",
@@ -934,11 +1074,8 @@
       "forced": "satu dipaksa | {count} dipaksa"
     },
     "approval": {
-      "review": "Tinjau",
-      "close": "Tutup",
-      "title": "Persetujuan penimpaan Force {name}",
-      "note": "Penimpaan Force baru berlaku setelah orang kedua yang memiliki izin persetujuan menyetujuinya. Sebelum itu, penimpaan tidak berpengaruh pada penilaian. Perubahan atau penghapusannya juga menunggu persetujuan, dan versi terakhir yang disetujui tetap berlaku selama itu.",
-      "awaiting": "Tidak ada penimpaan Force yang menunggu persetujuan | {n} penimpaan Force menunggu persetujuan"
+      "note": "Penimpaan baru berlaku setelah persetujuan yang disyaratkan modelnya diberikan oleh orang selain pembuatnya. Sampai saat itu penimpaan tidak berpengaruh pada penilaian. Perubahan atau penghapusannya juga menunggu persetujuan, dan versi terakhir yang disetujui tetap berlaku untuk sementara.",
+      "awaiting": "Tidak ada penimpaan yang menunggu persetujuan | Satu penimpaan menunggu persetujuan | {n} penimpaan menunggu persetujuan"
     },
     "updating": "Memperbarui…"
   },
@@ -1004,12 +1141,15 @@
       "when": "Tanggal dan waktu sinkronisasi",
       "schedule": "Jadwalkan model ini",
       "now": "Sinkronkan model ini sekarang",
-      "refresh": "Segarkan",
       "empty": "Belum ada instans mesin yang melapor.",
       "chooseFirst": "Pilih tanggal dan waktu terlebih dahulu.",
       "tooFar": "Jadwal terlalu jauh di masa depan. Pilih tanggal yang lebih dekat.",
       "refused": "Anda tidak memiliki izin untuk menjadwalkan sinkronisasi.",
       "failed": "Sinkronisasi tidak dapat dijadwalkan.",
+      "status": {
+        "synced": "Disinkronkan pada {done} dari {total} instans mesin.",
+        "pending": "Sedang menyinkronkan. {done} dari {total} instans mesin sudah terbaru."
+      },
       "col": {
         "instance": "Instans",
         "heartbeat": "Detak",
@@ -1068,10 +1208,6 @@
       "key": "Entitas berjalan dari kiri ke kanan: masing-masing berada di sebelah kiri entitas yang digunakannya. Kotak dengan angka mengelompokkan semua entitas jenis itu; pilih kotak atau tombolnya untuk menampilkannya satu per satu. Entitas dengan temuan selalu digambar sendiri, dengan cincin kuning untuk peringatan dan merah untuk kesalahan."
     },
     "pending": {
-      "label": "Persetujuan tertunda menurut jenis",
-      "entities": "Entitas yang menunggu persetujuan",
-      "empty": "Tidak ada yang menunggu persetujuan.",
-      "nothing": "Tidak ada yang menunggu persetujuan dalam model ini.",
       "noView": "Anda tidak memiliki izin untuk melihat persetujuan tertunda.",
       "loadFailed": "Persetujuan tertunda tidak dapat dimuat.",
       "noPermission": "Anda tidak memiliki izin untuk melakukan itu.",
@@ -1081,20 +1217,6 @@
       "approve": "Setujui",
       "reject": "Tolak",
       "approveValues": "Setujui nilai",
-      "deletion": "Penghapusan",
-      "edit": "Ubah",
-      "col": {
-        "kind": "Jenis",
-        "waiting": "Menunggu (entitas dan nilai)",
-        "deletions": "Di antaranya penghapusan",
-        "name": "Nama",
-        "change": "Perubahan",
-        "version": "Versi",
-        "madeBy": "Dibuat oleh",
-        "values": "Nilai",
-        "actions": "Tindakan",
-        "step": "Langkah"
-      },
       "step": {
         "waitingTitle": "Menunggu dalam proses persetujuan",
         "waiting": "Perubahan ini ada di proses {process}, dimulai oleh {user}. Langkah berikutnya tidak menunggu Anda.",
@@ -1112,20 +1234,9 @@
       "sound": "Sehat"
     },
     "section": {
-      "findings": "Apa yang salah",
-      "engine": "Apakah mesin menjalankannya",
-      "dependencies": "Apa yang menjadi dependensinya",
-      "pending": "Apa yang menunggu persetujuan"
-    },
-    "hint": {
-      "findings": "Setiap pemeriksaan yang gagal, menurut entitas",
-      "engine": "Instans mana yang telah memuatnya, dan kapan sinkronisasi berikutnya",
-      "dependencies": "Entitas yang digunakannya, dan yang hilang",
-      "pending": "Perubahan yang belum berlaku hingga disetujui"
-    },
-    "index": "Bagian pemeriksaan integritas",
-    "panes": {
-      "index": "indeks bagian"
+      "findings": "Temuan",
+      "dependencies": "Dependensi",
+      "status": "Status"
     },
     "category": {
       "dependencies": "Dependensi",
@@ -1157,6 +1268,8 @@
       "missing": "Nama hilang"
     },
     "approvalKind": {
+      "24": "Permintaan pembayaran ditahan",
+      "25": "Hook rilis",
       "1": "Model",
       "2": "Daftar",
       "3": "Nilai daftar",
@@ -1174,10 +1287,12 @@
       "15": "Instans menyeluruh",
       "16": "Aturan aktivasi",
       "17": "Tag",
+      "18": "Instans analitik",
+      "19": "Rentang elevasi respons",
       "20": "Pemanggilan graf",
       "21": "Svirfd",
-      "22": "Penimpaan Force",
-      "23": "Penimpaan Force aturan"
+      "22": "Penimpaan model",
+      "23": "Penimpaan aturan"
     }
   },
   "ruleTools": {
@@ -1397,14 +1512,10 @@
     "summary": "Aktivasi per aturan",
     "summaryEmpty": "Ringkasan muncul setelah aktivasi tiba.",
     "col": {
-      "created": "Dibuat",
       "entity": "Entitas",
-      "rule": "Aturan aktivasi",
       "elevation": "Elevasi",
-      "content": "Respons",
       "colour": "Warna aktivasi",
-      "actions": "Tindakan",
-      "range": "Rentang"
+      "actions": "Tindakan"
     },
     "page": {
       "loading": "Memuat Watcher",
@@ -1427,10 +1538,17 @@
   "sanction": {
     "title": "Pencarian sanksi",
     "multiPartString": "String multibagian",
-    "multiPartHint": "Nama atau frasa; setiap bagian dicocokkan dengan daftar sanksi.",
     "distance": "Jarak",
     "maxDistanceRatio": "Rasio jarak maksimum",
     "maxCoverageRatio": "Rasio cakupan maksimum",
+    "matchAlgorithm": "Algoritma pencocokan",
+    "matchAlgorithms": {
+      "levenshtein": "Jarak Levenshtein",
+      "jaroWinkler": "Kemiripan Jaro-Winkler",
+      "tokenSet": "Himpunan token"
+    },
+    "minimumSimilarity": "Kemiripan minimum",
+    "transliterate": "Transliterasikan aksara Sirilik dan Yunani",
     "check": "Periksa",
     "checking": "Memeriksa",
     "prompt": "Masukkan nama atau frasa untuk dicari.",
@@ -1481,6 +1599,9 @@
     "csv": "CSV"
   },
   "crud": {
+    "savedAs": "Akan disimpan sebagai {name}",
+    "choiceGone": "{value} (sudah tidak ada)",
+    "exactLevel": "{field}: nilai tepat dari {min} hingga {max}",
     "loading": "Memuat formulir",
     "modelFailed": "Tidak ada model formulir yang tersedia untuk {area}.",
     "recordsFailed": "Rekaman tidak dapat dimuat.",
@@ -1536,6 +1657,7 @@
     "changedCount": "tidak ada bidang yang diubah | {count} bidang diubah",
     "externalPending": "{actor} mengubah rekaman ini saat Anda memiliki perubahan yang belum disimpan.",
     "externalConflict": "Rekaman ini berubah sejak Anda membukanya, sehingga penyimpanan Anda ditolak.",
+    "externalConflictReloaded": "Rekaman ini berubah sejak Anda membukanya, sehingga penyimpanan Anda ditolak. Versi terbaru kini ditampilkan: buat perubahan Anda lagi lalu simpan.",
     "externalDeleted": "{actor} menghapus rekaman ini.",
     "reload": "Muat ulang dan buang perubahan saya",
     "keepEditing": "Lanjutkan mengubah",
@@ -1546,6 +1668,8 @@
     },
     "incomplete": "Lengkapi tampilan sebelum menyimpan: SQL harus valid dan grafik atau grid harus dipilih.",
     "restrictedByPermission": "Beberapa tindakan disembunyikan karena peran Anda tidak memiliki izin yang diperlukan.",
+    "outcomeLabel": "Hasil",
+    "outcomeNone": "Tidak ada",
     "reduction": {
       "label": "Reduksi variabel",
       "default": "Bawaan algoritma",
@@ -1555,6 +1679,7 @@
     }
   },
   "hierarchy": {
+    "shown": "{count} ditampilkan",
     "add": "Baru",
     "total": "{count} total",
     "none": "Belum ada",
@@ -1562,6 +1687,7 @@
     "locked": "{count} terkunci",
     "failed": "Tidak dapat dimuat",
     "awaiting": "{count} menunggu",
+    "valuesAwaiting": "Nilai menunggu: {count}",
     "find": "Cari kartu",
     "noMatch": "Tidak ada yang cocok"
   },
@@ -1620,7 +1746,38 @@
     "file": "File CSV",
     "loaded": "{name} dimuat.",
     "failed": "File tidak dapat dimuat.",
-    "refused": "Hanya landlord yang dapat memuat file sanksi."
+    "refused": "Hanya landlord yang dapat memuat file sanksi.",
+    "queued": "{name} diterima dan sedang diimpor.",
+    "status": "Status impor",
+    "failedUnknown": "Impor gagal tanpa memberikan alasan.",
+    "followFailed": "Kemajuan impor tidak dapat dibaca.",
+    "byLoader": "Diunduh oleh pemuat",
+    "states": {
+      "pending": "Menunggu",
+      "running": "Berjalan",
+      "succeeded": "Berhasil",
+      "failed": "Gagal"
+    },
+    "counts": {
+      "rows": "Baris",
+      "inserted": "Disisipkan",
+      "revived": "Dipulihkan",
+      "unchanged": "Tidak berubah",
+      "removed": "Dihapus",
+      "rejected": "Ditolak"
+    },
+    "recent": {
+      "title": "Impor terbaru",
+      "hint": "50 impor terbaru dari sumber yang dipilih, baik yang diunggah di sini maupun yang diunduh oleh pemuat.",
+      "none": "Sumber ini belum memiliki impor.",
+      "failed": "Impor tidak dapat dibaca."
+    },
+    "columns": {
+      "created": "Dibuat",
+      "createdBy": "Dibuat oleh",
+      "file": "File",
+      "status": "Status"
+    }
   },
   "dataset": {
     "title": "Dataset pelatihan",
@@ -1677,6 +1834,12 @@
     "inUse": "Dataset masih dipakai oleh Exhaustive adaptation yang belum selesai berlatih.",
     "refused": "Anda tidak memiliki izin untuk mengelola dataset.",
     "uploadFailed": "Dataset tidak dapat diunggah.",
+    "uploadQueueFull": "Terlalu banyak unggahan yang sedang menunggu. Coba lagi setelah salah satunya selesai.",
+    "uploadPending": "Berkas telah diterima dan menunggu untuk dibaca.",
+    "uploadRunning": "Berkas sedang dibaca.",
+    "uploadFollowFailed": "Kemajuan unggahan tidak dapat dibaca.",
+    "uploadRejected": "Berkas ditolak.",
+    "uploadReadFailed": "Berkas tidak dapat dibaca.",
     "confirmFailed": "Pemetaan tidak dapat disimpan.",
     "deleteFailed": "Dataset tidak dapat dihapus."
   },
@@ -1688,7 +1851,9 @@
       "completed": "Selesai",
       "models": "Model dilatih",
       "sinceBest": "Sejak terbaik",
-      "updated": "Diperbarui"
+      "updated": "Diperbarui",
+      "threshold": "Ambang pemantauan",
+      "thresholdHint": "Skor pada atau di atas nilai ini membuat model dihitung melanggar. Kosong berarti 0.5. Perubahan harus disetujui sebelum digunakan mesin."
     },
     "batch": {
       "baseValue": "Nilai dasar",
@@ -1864,7 +2029,8 @@
       "off": "nonaktif",
       "summary": "{source}, definisi kelas {filter}, bootstrap {bootstrap}, deteksi anomali {anomaly}. Buka untuk mengubah."
     },
-    "activateFailed": "Status Aktif tidak dapat diubah."
+    "activateFailed": "Status Aktif tidak dapat diubah.",
+    "thresholdFailed": "Ambang pemantauan tidak dapat diubah."
   },
   "analytics": {
     "band": {
@@ -2049,14 +2215,26 @@
     },
     "viewOnly": "Halaman ini hanya-baca. Promosi, pemulihan, alokasi, pelatihan, dan setiap perubahan lain pada Advanced Analytics dilakukan melalui agen, yang memutuskan berdasarkan bukti ini. Versi dengan statistik yang tidak layak tidak boleh dipromosikan: tidak ada koefisien signifikan, himpunan uji sangat kecil, pemisahan sempurna, tidak konvergen, atau AUC uji mendekati 0,5."
   },
+  "codeEditor": {
+    "tooLong": "Perubahan tidak diterapkan: editor ini menampung paling banyak {limit} karakter."
+  },
+  "caseTemplate": {
+    "label": "Templat HTML",
+    "preview": "Pratinjau",
+    "previewHint": "Token ditampilkan seperti tertulis; token diisi pada kasus.",
+    "placeholder": "{'<'}p{'>'}[{'@'}Payload.AccountId{'@'}]{'<'}/p{'>'}"
+  },
   "caseSql": {
     "label": "SQL untuk kasus",
-    "hint": "Satu SELECT yang dijalankan untuk sebuah kasus, hanya-baca terhadap baris Anda sendiri. Gunakan {'@'}Id untuk kasus dan {'@'}CaseKeyValue untuk nilai kuncinya. Baris yang dikembalikan tersedia bagi tata letak serta templat email dan HTTP sebagai rows, misalnya [{'@'} rows[0].Name {'@'}]. Biarkan kosong untuk menggambar dari payload kasus yang tersimpan seperti sebelumnya.",
+    "hint": "Satu SELECT yang dijalankan untuk sebuah kasus, hanya-baca terhadap baris Anda sendiri. Baris yang dikembalikan tersedia bagi tata letak serta templat email dan HTTP sebagai rows, misalnya [{'@'}rows[0].Name{'@'}]. Biarkan kosong untuk menggambar dari payload kasus yang tersimpan seperti sebelumnya.",
     "caseId": "ID kasus untuk mencobanya",
     "run": "Jalankan SQL",
     "summary": "{count} baris dalam {ms} md",
     "truncated": "Baris yang kembali lebih banyak daripada yang ditampilkan.",
     "empty": "SQL berjalan dan tidak mengembalikan baris.",
+    "noSql": "Tulis SQL terlebih dahulu.",
+    "placeholder": "select c.\"Id\", c.\"CaseKeyValue\" from \"Case\" c where c.\"Id\" = {'@'}Id",
+    "booleanAccess": "SQL ini membaca baris milik organisasi Anda, apa pun izin tabel orang yang menangani kasus. Hanya benar atau salah yang dikembalikan.",
     "noCase": "Masukkan ID kasus untuk mencobanya.",
     "grid": "Baris yang dikembalikan SQL",
     "authorAccess": "SQL ini berjalan dengan akses penulisnya, bukan akses orang yang membuka kasus. Semua orang yang dapat membuka kasus dalam alur kerja ini melihat hasilnya, apa pun izin tabel mereka sendiri. SQL ini hanya menerima id kasus dan nilai kuncinya, sebagai {'@'}Id dan {'@'}CaseKeyValue."
@@ -2077,7 +2255,16 @@
     "columns": {
       "title": "Kolom hasil",
       "empty": "Kolom muncul di sini setelah perintah valid.",
-      "unused": "Tidak digambar"
+      "unused": "Tidak digambar",
+      "ordinal": "#",
+      "name": "Nama",
+      "type": "Tipe",
+      "role": "Peran",
+      "chosen": "{role}, dipilih",
+      "byPosition": "{role}, menurut posisi",
+      "inGrid": "Di kisi-kisi",
+      "shown": "Ditampilkan",
+      "hidden": "Disembunyikan"
     },
     "show": {
       "title": "Tampilkan sebagai",
@@ -2111,7 +2298,7 @@
     },
     "template": {
       "label": "Templat",
-      "hint": "Tata baris dalam markup Anda sendiri. Cetak nilai dengan token seperti [{'@'} rows[0].column {'@'}], ulangi elemen dengan v-for=\"row in rows\", pilih dengan v-if dan v-else, taruh token di dalam atribut seperti class=\"badge [{'@'} row.status {'@'}]\", dan format nilai dengan filter number, percent, currency, date, dateTime, round, truncate, upper, lower, default, dan join, ditulis setelah simbol pipa. Nama tidak peka huruf besar-kecil. Hanya tag aman yang diizinkan dan setiap nilai di-escape. Gunakan row['nama kolom'] untuk nama dengan spasi."
+      "hint": "Tata baris dalam markup Anda sendiri. Cetak nilai dengan token seperti [{'@'}rows[0].column{'@'}], ulangi elemen dengan v-for=\"row in rows\", pilih dengan v-if dan v-else, taruh token di dalam atribut seperti class=\"badge [{'@'}row.status{'@'}]\", dan format nilai dengan filter number, percent, currency, date, dateTime, round, truncate, upper, lower, default, dan join, ditulis setelah simbol pipa. Nama tidak peka huruf besar-kecil. Hanya tag aman yang diizinkan dan setiap nilai di-escape. Gunakan row['nama kolom'] untuk nama dengan spasi."
     },
     "test": {
       "run": "Jalankan SQL",
@@ -2134,41 +2321,23 @@
       "title": "Visualisasi",
       "empty": "Tidak ada visualisasi yang terdaftar di direktori.",
       "back": "Semua visualisasi",
-      "col": {
-        "name": "Nama",
-        "tiles": "Ubin",
-        "parameters": "Parameter",
-        "lastRun": "Terakhir dijalankan",
-        "runBy": "Dijalankan oleh",
-        "runs": "Eksekusi, {days} hari",
-        "failed": "Gagal, {days} hari",
-        "average": "Rata-rata"
-      },
-      "open": "Buka",
       "search": "Cari visualisasi",
       "searchPlaceholder": "Cari berdasarkan nama",
       "count": "tidak ada visualisasi | {count} visualisasi",
       "list": "Direktori visualisasi",
       "noMatch": "Tidak ada visualisasi yang cocok.",
-      "neverRun": "Belum pernah dijalankan",
-      "unavailable": "t/a",
-      "ms": "{count} md",
       "windowNote": "Eksekusi, kegagalan, dan rata-rata mencakup {days} hari terakhir dan menghitung eksekusi ubin: satu kali menjalankan dasbor mengeksekusi setiap ubin. Terakhir dijalankan mencakup seluruh waktu.",
-      "detail": {
+      "includeInactive": "Sertakan yang tidak aktif",
+      "new": "Visualisasi baru",
+      "setupTitle": "Siapkan visualisasi",
+      "col": {
+        "name": "Nama",
         "tiles": "Ubin",
         "parameters": "Parameter",
-        "noTiles": "Dasbor ini tidak memiliki ubin aktif.",
-        "noParameters": "Dasbor ini tidak meminta parameter.",
-        "failed": "Tidak dapat memuat ini.",
-        "unknownKind": "Ubin",
-        "type": {
-          "text": "Teks",
-          "integer": "Bilangan bulat",
-          "decimal": "Desimal",
-          "dateTime": "Tanggal dan waktu",
-          "flag": "Penanda"
-        }
-      }
+        "lastRun": "Terakhir dijalankan",
+        "failed": "Gagal"
+      },
+      "open": "Buka"
     },
     "retry": "Coba lagi",
     "story": {
@@ -2176,14 +2345,116 @@
       "tiles": "tidak ada ubin | {count} ubin",
       "parameters": "tidak ada parameter | {count} parameter"
     },
-    "refresh": "Segarkan"
+    "refresh": "Segarkan",
+    "present": "Layar penuh",
+    "print": "Cetak",
+    "edit": {
+      "start": "Ubah",
+      "done": "Selesai",
+      "save": "Simpan tata letak",
+      "saving": "Menyimpan",
+      "discard": "Buang perubahan",
+      "saved": "Tata letak disimpan.",
+      "conflict": "Orang lain telah mengubah dasbor ini sejak Anda membukanya. Muat ulang untuk melihat perubahannya, lalu atur lagi.",
+      "reload": "Muat ulang",
+      "failed": "Tata letak tidak dapat disimpan. Coba lagi.",
+      "hint": "Seret ubin pada pegangannya untuk memindahkannya, atau seret sudutnya untuk mengubah ukuran. Saat ubin difokuskan, tombol panah memindahkannya dan Shift dengan tombol panah mengubah ukuran.",
+      "canvas": "Editor tata letak dasbor",
+      "move": "Pindahkan ubin {name}",
+      "resize": "Ubah ukuran ubin {name}",
+      "size": "{columns} kali {rows}",
+      "position": "{name}: kolom {column}, baris {row}, {columns} kolom kali {rows} baris",
+      "remove": "Hapus ubin {name}",
+      "confirmRemove": "Konfirmasi penghapusan ubin {name}",
+      "confirm": "Konfirmasi",
+      "removeFailed": "Ubin tidak dapat dihapus.",
+      "locked": "{name} terkunci dan tidak dapat dipindahkan.",
+      "add": "Tambah ubin",
+      "duplicate": "Gandakan ubin {name}",
+      "newTile": "Ubin baru",
+      "copyOf": "{name} (salinan)",
+      "starter": "Ubah kueri ubin ini",
+      "createFailed": "Ubin tidak dapat dibuat.",
+      "editTile": "Ubah ubin {name}",
+      "params": {
+        "usedBy": "dipakai oleh {count}",
+        "unused": "tidak dipakai",
+        "none": "Tidak ada parameter. Ketik {'@'}nama dalam kueri untuk memakainya.",
+        "dataType": "Tipe",
+        "default": "Nilai bawaan",
+        "required": "Wajib",
+        "save": "Simpan",
+        "delete": "Hapus",
+        "failed": "Parameter tidak dapat disimpan.",
+        "type": {
+          "1": "Teks",
+          "2": "Bilangan bulat",
+          "3": "Desimal",
+          "4": "Tanggal dan waktu",
+          "5": "Bendera"
+        },
+        "legend": "Parameter",
+        "add": "Tambah parameter",
+        "declare": "{'@'}{name} dipakai oleh {count}: deklarasikan",
+        "editOne": "Edit parameter {name}",
+        "name": "Nama",
+        "daysBefore": "Hari sebelum hari ini",
+        "cancel": "Batal",
+        "history": "Riwayat dan detail",
+        "renameEffect": "Belum ada tile yang memakai nama ini. | 1 tile memakai nama ini; SQL-nya akan diperbarui saat Simpan. | {count} tile memakai nama ini; SQL-nya akan diperbarui saat Simpan.",
+        "savedAs": "Akan disimpan sebagai {name}",
+        "nameLocked": "Tile terkunci {tile} memakai nama ini, jadi namanya tidak dapat diubah.",
+        "deleteTitle": "Hapus parameter {name}?",
+        "deleteBody": "Tidak ada tile yang memakai parameter ini. | 1 tile memakai parameter ini dan tidak akan lagi memiliki nilainya. | {count} tile memakai parameter ini dan tidak akan lagi memiliki nilainya."
+      },
+      "undo": "Urungkan",
+      "redo": "Ulangi",
+      "undone": "Dibatalkan",
+      "redone": "Diulangi",
+      "view": {
+        "label": "Tampilkan sebagai",
+        "edit": "Ubah",
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "phone": "Ponsel",
+        "saved": "Ini menampilkan susunan yang tersimpan. Simpan perubahan Anda untuk melihatnya di sini."
+      },
+      "tile": {
+        "query": "Kueri dan tampilan",
+        "details": "Detail dan akses",
+        "sections": "Bagian ubin",
+        "subtitle": "Ubah apa yang ditampilkan ubin, siapa yang dapat melihatnya, dan riwayatnya.",
+        "title": "Ubah ubin {name}",
+        "name": "Nama",
+        "save": "Simpan ubin",
+        "locked": "Ubin ini terkunci dan tidak dapat diubah.",
+        "loadFailed": "Ubin tidak dapat dimuat.",
+        "conflict": "Orang lain mengubah ubin ini. Tutup editor dan buka lagi untuk melihat versinya.",
+        "invalid": "Ubin tidak diterima. Periksa kueri dan tampilannya, lalu coba lagi.",
+        "failed": "Ubin tidak dapat disimpan."
+      },
+      "settings": "Pengaturan",
+      "recordTitle": "Pengaturan visualisasi",
+      "record": {
+        "title": "Visualisasi",
+        "singular": "Visualisasi",
+        "hint": "Tentukan dasbor, sumber data, dan parameternya."
+      },
+      "blank": "Dasbor ini belum memiliki ubin. Tambahkan ubin, atau jelaskan apa yang ingin Anda lihat dan minta Jooby merancangnya.",
+      "paramTitle": "Detail parameter",
+      "paramSubtitle": "Nama, tipe, berbagi, dan riwayat parameter ini.",
+      "recordSubtitle": "Nama, berbagi, dan riwayat dasbor ini.",
+      "ask": "Tanya Jooby"
+    }
   },
   "preservation": {
-    "password": {
-      "title": "Kata sandi paket",
-      "hint": "Kata sandi adalah kunci enkripsi paket. Kata sandi yang sama diperlukan untuk mengimpornya kembali.",
-      "label": "Kata sandi",
-      "short": "Kata sandi harus terdiri dari minimal {count} karakter. Ekspor dan impor tetap nonaktif sampai syarat ini terpenuhi."
+    "transfer": {
+      "uploading": "Mengunggah paket",
+      "waiting": "Menunggu dimulai",
+      "running": "Berjalan",
+      "downloading": "Mengunduh paket",
+      "cancel": "Batal",
+      "cancelled": "Operasi dibatalkan."
     },
     "export": {
       "title": "Ekspor paket",
@@ -2191,7 +2462,11 @@
       "summaryFailed": "Isi paket tidak dapat ditentukan.",
       "download": "Unduh paket",
       "total": "Sekitar {size} sebelum kompresi dan enkripsi.",
-      "failed": "Paket tidak dapat diekspor."
+      "failed": "Paket tidak dapat diekspor.",
+      "limit": "Paket yang lebih besar dari {size} ditolak pada instalasi ini.",
+      "password": "Kata sandi",
+      "passwordHint": "Kata sandi adalah kunci enkripsi paket. Kata sandi yang sama diperlukan untuk mengimpornya kembali.",
+      "passwordShort": "Kata sandi harus terdiri dari minimal {count} karakter. Ekspor tetap nonaktif sampai syarat ini terpenuhi."
     },
     "flag": {
       "visualisations": "Visualisasi",
@@ -2203,7 +2478,13 @@
       "dictionaries": "Kamus",
       "dictionariesHint": "Kamus beserta pasangannya, yang mungkin sensitif.",
       "exhaustive": "Exhaustive",
-      "exhaustiveHint": "Model beserta data pelatihannya, yang mungkin sangat besar.",
+      "exhaustiveHint": "Instance beserta percobaan, promosi, variabel, dan dataset-nya. Rincian pelatihan yang besar adalah sakelar terpisah.",
+      "exhaustiveTrainingDetail": "Rincian pelatihan Exhaustive",
+      "exhaustiveTrainingDetailHint": "Baris pelatihan yang tersimpan dan hasil prediksi terhadap aktual per baris dari model yang dipromosikan. Sangat besar. Memerlukan Exhaustive. Promosi dan percobaan tetap dibawa tanpa ini, tetapi grafik yang memakai rincian ini kosong setelah impor.",
+      "exhaustiveDatasetRows": "Baris dataset Exhaustive",
+      "exhaustiveDatasetRowsHint": "Baris dari dataset pelatihan yang diunggah. Tanpa baris, dataset yang dipulihkan tetap memiliki catatan dan kolomnya tetapi tidak punya baris, dan instance tidak dapat dilatih ulang dengannya sampai berkas diunggah lagi. Memerlukan Exhaustive.",
+      "datasetUploadContent": "Isi unggahan dataset",
+      "datasetUploadContentHint": "Byte unggahan yang masih menunggu atau sedang dibaca, agar dibaca setelah impor. Memerlukan Exhaustive. Tanpa ini, unggahan tersebut dipulihkan sebagai gagal.",
       "askJoobyAnalytics": "Analitik Lanjutan",
       "askJoobyAnalyticsHint": "Instans, model terlatih, dan riwayat pelatihan.",
       "models": "Model dan konfigurasinya",
@@ -2234,9 +2515,12 @@
       "refused": "Paket ditolak karena definisi proses {key} gagal validasi ({codes}). Tidak ada yang diubah.",
       "skippedTitle": "Definisi proses yang dilewati karena gagal validasi: {count}.",
       "skippedItem": "{key} (versi {version}): {codes}",
-      "tooLarge": "Paket lebih besar daripada yang diterima server ini. Minta administrator menaikkan PreservationImportMaxBytes atau ekspor lebih sedikit."
+      "tooLarge": "Paket lebih besar daripada yang diterima server ini. Minta administrator menaikkan PreservationImportMaxBytes atau ekspor lebih sedikit.",
+      "password": "Kata sandi",
+      "passwordHint": "Kata sandi yang digunakan saat paket diekspor."
     },
     "preview": {
+      "largeSectionsNotCompared": "Rincian pelatihan Exhaustive, baris dataset, dan isi unggahan dataset terlalu besar untuk dibandingkan, sehingga tidak disertakan dalam perbandingan ini di kedua sisi.",
       "added": "Ditambahkan",
       "removed": "Dihapus",
       "changed": "Diubah",
@@ -2256,7 +2540,10 @@
       "path": "Lokasi",
       "kind": "Perubahan",
       "detail": "Detail",
-      "title": "Pratinjau"
+      "title": "Pratinjau",
+      "options": "Paket ini dibuat dengan: {options}.",
+      "optionsNone": "Paket ini hanya membawa bagian yang selalu disertakan.",
+      "optionsUnrecorded": "Paket ini tidak mencatat dibuat dengan opsi apa."
     },
     "snapshots": {
       "title": "Snapshot",
@@ -2338,12 +2625,64 @@
     "newHint": "Isi kolom di bawah, lalu simpan untuk membuatnya."
   },
   "models": {
+    "holds": {
+      "newer": "Lebih baru",
+      "title": "Pembayaran ditahan",
+      "hint": "Rilis atau tolak di luar kasus",
+      "intro": "Pembayaran yang ditahan pada transaksi model ini. Rilis atau penolakan di sini diminta oleh satu orang dan disetujui orang lain; persetujuan langsung memanggil sistem pembayaran.",
+      "filter": "Status",
+      "all": "Semua status",
+      "none": "Tidak ada pembayaran model ini dalam status ini.",
+      "older": "Lebih lama",
+      "requestRelease": "Minta rilis",
+      "requestRefuse": "Minta penolakan",
+      "requestNote": "Tidak ada yang dipanggil atau dipindahkan sampai orang lain menyetujui permintaan.",
+      "reasonHint": "Dicatat bersama permintaan dan keputusan.",
+      "send": "Kirim untuk persetujuan",
+      "requested": "Dikirim untuk persetujuan. Belum ada yang dipanggil.",
+      "recorded": "Tercatat.",
+      "note": "Catatan (opsional)",
+      "approveWarning": "Persetujuan dapat langsung memanggil sistem pembayaran dan memindahkan uang.",
+      "approve": "Setujui",
+      "reject": "Tolak permintaan",
+      "apply": "Terapkan lagi",
+      "retract": "Tarik",
+      "resubmit": "Ajukan ulang",
+      "asksRelease": "{user} meminta rilis pembayaran ini.",
+      "asksRefuse": "{user} meminta penolakan pembayaran ini.",
+      "approvedBy": "Disetujui oleh {users}",
+      "status": {
+        "awaiting": "Menunggu persetujuan",
+        "rejected": "Ditolak",
+        "notApplied": "Disetujui, belum diterapkan",
+        "applied": "Diterapkan",
+        "overtaken": "Terlampaui: pembayaran tidak lagi ditahan"
+      },
+      "overdue": "Terlambat",
+      "key": "Nilai kunci",
+      "range": "Rentang",
+      "elevation": "Elevasi",
+      "request": "Permintaan",
+      "any": "Semua",
+      "notOverdue": "Tidak terlambat",
+      "from": "Dari",
+      "to": "Sampai",
+      "limit": "Batas",
+      "clear": "Bersihkan",
+      "capped": "Menampilkan {count} terlama. Persempit tanggal untuk melihat yang lain.",
+      "requestFilter": {
+        "1": "Diminta",
+        "2": "Menunggu persetujuan saya",
+        "3": "Belum diminta"
+      }
+    },
     "title": "Model",
     "search": "Cari model",
     "searchPlaceholder": "Cari berdasarkan nama",
     "count": "tidak ada model | {count} model",
     "new": "Baru",
     "newTitle": "Model baru",
+    "modelBeat": "Model",
     "open": "Buka",
     "empty": "Tidak ada model yang cocok.",
     "list": "Model",
@@ -2379,24 +2718,47 @@
     "unlock": "Buka kunci",
     "unlockHint": "Buka kunci model ini",
     "unlockFailed": "Model tidak dapat dibuka kuncinya.",
+    "pipeline": "Alur pemanggilan",
     "analytics": {
-      "title": "AskJooby Analytics",
-      "hint": "Model statistik dan pembelajaran mesin yang dilatih AskJooby untuk model ini."
+      "title": "AskJooby Analytics"
     },
     "waiting": {
       "title": "Menunggu Anda",
-      "hint": "Persetujuan perubahan model yang menunggu Anda.",
+      "hint": "Perubahan model yang menunggu persetujuan dan tugas proses yang menunggu Anda. Buka baris untuk meninjau dan memutuskan.",
       "change": "Setujui {kind} {name}, versi {version}, di {model}",
       "deletion": "Setujui penghapusan {kind} {name} di {model}",
       "madeBy": "Dibuat oleh {name}",
-      "review": "Tinjau",
       "column": {
         "model": "Model",
         "kind": "Jenis",
         "who": "Dipegang atau dibuat oleh"
       },
       "approval": "Persetujuan",
-      "task": "Tugas proses"
+      "task": "Tugas proses",
+      "decide": "Keputusan",
+      "review": "Tinjau"
+    },
+    "governance": {
+      "title": "Tata kelola",
+      "hint": "Pernyataan, dan pada apa aturan serta skor terpicu menurut tag"
+    },
+    "approvals": {
+      "title": "Persetujuan yang diperlukan",
+      "hint": "Berapa persetujuan yang diperlukan tiap jenis rekaman",
+      "intro": "Berapa persetujuan yang diperlukan agar perubahan pada tiap jenis rekaman di model ini berlaku. Jenis yang dibiarkan pada bawaan instalasi memakai angka yang ditetapkan untuk instalasi. Nol berarti perubahan disetujui saat disimpan.\nPerubahan pada angka-angka ini adalah perubahan pada rekaman model, sehingga memerlukan persetujuan model itu sendiri dan baru berlaku setelah versi model tersebut disetujui.",
+      "default": "Bawaan instalasi",
+      "none": "Disetujui saat disimpan",
+      "number": "Persetujuan yang diperlukan untuk {kind}",
+      "range": "Masukkan bilangan bulat dari {min} sampai {max}.",
+      "discard": "Buang perubahan",
+      "saved": "Persetujuan yang diperlukan tersimpan. Angka-angka ini berlaku setelah versi model ini disetujui.",
+      "saveFailed": "Persetujuan yang diperlukan tidak dapat disimpan.",
+      "loadFailed": "Persetujuan yang diperlukan tidak dapat dimuat."
+    },
+    "tabs": {
+      "models": "Model",
+      "overrides": "Override",
+      "overridesWaiting": "Override ({count})"
     }
   },
   "sanctions": {
@@ -2458,6 +2820,7 @@
       "BackgroundJobPerformanceCounter": "penghitung kinerja tugas latar belakang",
       "DynamicSqlPerformanceCounter": "penghitung kinerja SQL dinamis",
       "BackgroundQueuePerformanceCounter": "penghitung kinerja antrean latar belakang",
+      "RespMessageQueuePerformanceCounter": "penghitung kinerja antrean pesan",
       "CachePayloadRemovalBatch": "batch penghapusan payload cache",
       "CachePayloadLatestRemovalBatch": "batch penghapusan payload terbaru cache",
       "CacheTtlCounterEntryRemovalBatch": "batch penghapusan entri penghitung TTL cache",
@@ -2484,6 +2847,9 @@
       "RespConnectionMultiplexerMetric": "metrik multiplekser koneksi RESP",
       "RespSentinelStatus": "status sentinel RESP",
       "RespSentinelEvent": "peristiwa sentinel RESP",
+      "RespOrchestratorQuorum": "Kuorum orkestrator RESP",
+      "RespOrchestratorStatus": "Status node orkestrator RESP",
+      "RespOrchestratorEvent": "Peristiwa orkestrator RESP",
       "RespConnectionEvent": "peristiwa koneksi RESP",
       "RespCallCounter": "penghitung panggilan RESP",
       "OpenTelemetryMetric": "metrik OpenTelemetry",
@@ -2618,14 +2984,20 @@
     "loading": "Memuat tenant",
     "denied": "Hanya landlord yang dapat mengelola tenant."
   },
-  "adminVisualisations": {
-    "title": "Visualisasi",
-    "singular": "Visualisasi",
-    "hint": "Tentukan dasbor, sumber data, dan parameternya.",
-    "loading": "Memuat visualisasi",
-    "denied": "Anda tidak memiliki izin untuk menyiapkan visualisasi."
-  },
   "cases": {
+    "create": {
+      "button": "Buat kasus",
+      "title": "Buat sebuah kasus",
+      "status": "Status",
+      "key": "Kunci kasus",
+      "chooseKey": "Pilih kunci kasus",
+      "value": "Nilai kunci kasus",
+      "submit": "Buat",
+      "incomplete": "Pilih kunci kasus dan masukkan nilainya.",
+      "forbidden": "Anda tidak memiliki izin untuk membuat kasus dengan status yang dipilih.",
+      "failed": "Kasus tidak dapat dibuat.",
+      "loadFailed": "Pilihan untuk kasus baru tidak dapat dimuat."
+    },
     "needsAction": {
       "title": "Perlu tindakan Anda",
       "count": "{count} menunggu",
@@ -2791,6 +3163,12 @@
     },
     "noWorkflows": "Tidak ada alur kerja kasus yang tersedia untuk peran Anda.",
     "peek": {
+      "card": {
+        "evidence": "Bukti",
+        "trail": "Waktu dan riwayat",
+        "followUp": "Tindak lanjut",
+        "record": "Catatan"
+      },
       "baseRate": "Tingkat dasar {rate}",
       "close": "Tutup intipan",
       "contributions": "Mengapa peringkat ini",
@@ -2870,7 +3248,6 @@
       "value": "Nilai tertinggi"
     },
     "stay": {
-      "barLabel": "Waktu di setiap status, {count} masa tinggal berurutan waktu",
       "closed": "Ditutup",
       "created": "Dibuat",
       "current": "Saat ini",
@@ -2881,7 +3258,6 @@
       "movedOn": "Dipindahkan",
       "overBy": "{duration} melebihi batas",
       "reopened": "Dibuka kembali",
-      "segmentLabel": "{name}, {duration}",
       "statusChanged": "Status diubah",
       "totalVisits": "{duration} total selama {count} kunjungan",
       "unnamed": "Status tanpa nama"
@@ -2903,6 +3279,7 @@
       "model": "Pengaturan peringkat diubah",
       "neighbour": "Hasil tetangga",
       "sweep": "Penyisiran terjadwal",
+      "entityRating": "Peringkat entitas",
       "typology": "Tipologi"
     },
     "value": {
@@ -2935,7 +3312,6 @@
       "deleteBody": "{name} akan dihapus untuk Anda dan semua yang diberi akses.",
       "saved": "Filter disimpan",
       "deleted": "Filter dihapus",
-      "close": "Tutup editor",
       "loading": "Memuat filter",
       "loadFailed": "Filter tidak dapat dimuat.",
       "invalid": "Filter memiliki masalah yang harus diperbaiki sebelum dapat disimpan.",
@@ -3067,6 +3443,23 @@
       "takenOver": "Kasus diambil alih"
     },
     "diary": {
+      "dialog": {
+        "what": "Apa",
+        "when": "Kapan",
+        "confirm": "Konfirmasi",
+        "back": "Kembali",
+        "next": "Berikutnya",
+        "choice": {
+          "set": "Atur atau ubah diary",
+          "suspend": "Tangguhkan kasus",
+          "clear": "Hapus diary",
+          "resume": "Lanjutkan kasus"
+        },
+        "confirmSet": "Diary untuk {type} akan jatuh tempo pada {when}.",
+        "confirmSuspend": "Kasus akan diubah menjadi {status} sampai {when}.",
+        "confirmClear": "Diary akan dihapus.",
+        "confirmResume": "Penangguhan akan berakhir dan kasus dibuka kembali."
+      },
       "title": "Diari",
       "none": "Tidak ada diari yang ditetapkan.",
       "notOpen": "Hanya kasus terbuka yang dapat memiliki diari. Kasus yang ditangguhkan menggunakan diarinya untuk menentukan kapan dibuka kembali.",
@@ -3183,12 +3576,58 @@
       "waitingOnOthers": "Menunggu pihak lain"
     },
     "find": {
+      "submit": "Cari",
       "label": "Cari kasus",
       "placeholder": "Cari kasus: nilai kunci, Key:value, Field=exact",
       "help": "Ketik sebagian nilai kunci kasus untuk menemukannya, misalnya ACC-441.\nKetik Key:value untuk mencari di satu bidang, misalnya AccountId:ACC-441 atau BillingCountry:GB. Key=value cocok persis dengan seluruh nilai.\nBeberapa istilah harus cocok semuanya. Beri tanda kutip pada nilai yang mengandung spasi. Tekan Tab untuk melengkapi nama bidang."
     }
   },
   "caseDetail": {
+    "statusBand": {
+      "label": "Posisi kasus",
+      "inStatus": "Dalam status ini",
+      "since": "Sejak {date}",
+      "movedBy": "Dipindahkan oleh {user}",
+      "limit": "Batas {limit}, sisa {left}",
+      "over": "Batas {limit}, terlewat {duration}",
+      "noLimit": "Tidak ada batas waktu pada status ini",
+      "progress": "Waktu terpakai dalam status ini",
+      "deadlines": "Tenggat berikutnya",
+      "noDeadlines": "Tidak ada yang jatuh tempo",
+      "checklist": "Daftar periksa",
+      "diary": "Agenda",
+      "risk": "Tenggat risiko",
+      "escalatesTo": "Dieskalasi ke {status}",
+      "escalatesOnLimit": "Dieskalasi ke {status} saat batas terlewat",
+      "closedAfter": "Ditutup setelah {duration}",
+      "showViews": "Tampilkan riwayat dilihat"
+    },
+    "tileState": {
+      "notes": "Catatan: {n}, terakhir {date}",
+      "noNotes": "Belum ada catatan",
+      "research": "Entri riset: {n}",
+      "noResearch": "Belum ada riset",
+      "noDiary": "Tidak ada agenda",
+      "noOverrides": "Tidak ada pada kasus ini",
+      "overrides": "Pada kasus ini: {n}",
+      "closeBlocked": "Butir daftar periksa terbuka: {n}",
+      "closeReady": "Siap ditutup",
+      "closedBy": "Ditutup {date} oleh {user}"
+    },
+    "cardHints": {
+      "nextSteps": "Langkah proses yang menunggu Anda pada kasus ini.",
+      "record": "Catat temuan atau pasang pengingat. Tidak ada di sini yang menutup atau memindahkan kasus.",
+      "decide": "Pindahkan, periksa, kesampingkan atau tutup kasus.",
+      "start": "Mulai formulir, proses atau makro pada kasus ini.",
+      "yourView": "Penilaian Anda atas kasus dan kunci.",
+      "more": "Kasus tertaut dan laporan regulator.",
+      "currentStatus": "Eskalasi memindahkan kasus langsung ke status eskalasi dari status saat ini.",
+      "moveTo": "Tidak ada yang berubah sampai Anda menyimpan.",
+      "rating": "Seberapa berguna peringatan ini. Disimpan bersama status.",
+      "sources": "Asal setiap temuan, agar orang lain dapat memeriksanya.",
+      "withdraw": "Membatalkan permintaan Anda sebelum diputuskan.",
+      "dismiss": "Menyembunyikan pemberitahuan ini di peramban ini. Keputusan tetap tercatat."
+    },
     "failed": "Kasus ini tidak dapat dimuat.",
     "back": "Kembali ke kasus",
     "header": {
@@ -3196,7 +3635,8 @@
       "closed": "Ditutup",
       "priority": "Prioritas {n}",
       "heldBy": "Dipegang oleh {user}",
-      "free": "Tidak dipegang"
+      "free": "Tidak dipegang",
+      "nextBlocked": "Tutup, tangguhkan, atau lepaskan kasus ini dahulu: kasus ini masih berada di urutan teratas antrean Anda"
     },
     "panel": {
       "label": "Kunci kasus",
@@ -3223,6 +3663,12 @@
       "noKey": "Kasus ini tidak memiliki kunci, jadi tidak ada jurnal untuk ditampilkan."
     },
     "notes": {
+      "preview": {
+        "view": "Lihat {name}",
+        "newTab": "Buka {name} di tab baru",
+        "unavailable": "Berkas ini tidak dapat ditampilkan di sini. Unduh saja.",
+        "shortened": "Hanya bagian awal berkas yang ditampilkan."
+      },
       "nothing": "Belum ada yang dicatat pada kunci ini. Catatan dan riset ditambahkan dari Decide.",
       "failed": "Catatan tidak dapat dimuat.",
       "action": "Aksi: {name}",
@@ -3362,16 +3808,44 @@
       "whyNone": "Belum ada yang ditandai selain posisinya dalam antrean."
     },
     "decide": {
+      "refused": "Perubahan tidak dilakukan.",
+      "statusUnchanged": "Pilih dahulu status atau peringkat yang berbeda.",
+      "statusGated": "Selesaikan dahulu butir yang masih terbuka.",
+      "researchFailed": "Riset tidak ditambahkan.",
+      "researchMissing": "Untuk menambahkan riset, isi: {fields}",
+      "researchSourcesWrong": "Perbaiki sumber yang ditandai di bawah.",
+      "researchAttachedSome": "Riset ditambahkan; {n} dari {m} berkas dilampirkan",
+      "researchWhat": "Apa yang Anda teliti",
+      "researchTopicPlaceholder": "Siapa pemilik ACME Trading Ltd?",
+      "researchFindingsPlaceholder": "Apa yang Anda temukan, dengan kata-kata sendiri, dan seberapa yakin Anda.",
+      "sourceTitlePlaceholder": "Riwayat pelaporan di daftar perusahaan",
+      "sourceUrlPlaceholder": "https://…",
+      "sourceColumns": {
+        "title": "Judul",
+        "address": "Alamat",
+        "retrieved": "Diambil"
+      },
+      "sourceProblem": {
+        "addressMissing": "Isi alamat, atau kosongkan judul.",
+        "scheme": "Awali alamat dengan http:// atau https://.",
+        "invalid": "Masukkan alamat lengkap tanpa spasi, kredensial, atau kurung sudut.",
+        "titleLong": "Persingkat judul menjadi {max} karakter."
+      },
+      "notePlaceholder": "Apa yang Anda temukan dan artinya bagi kasus, misalnya: Sudah berbicara dengan nasabah, yang membenarkan tiga transfer ke penerima baru.",
+      "noteFailed": "Catatan tidak ditambahkan.",
+      "attachFailed": "Berkas tidak dapat dilampirkan.",
+      "files": "Berkas",
+      "removeFile": "Hapus {name}",
+      "noteMissing": "Untuk menambahkan catatan, isi: {fields}",
+      "attachedSome": "Catatan ditambahkan; {n} dari {m} berkas terlampir",
+      "retry": "Coba lagi",
+      "done": "Selesai",
       "group": {
-        "actions": "Tindakan",
-        "record": "Pada kasus ini",
         "start": "Mulai",
-        "formsMacros": "Formulir dan makro ({count})",
         "more": "Lainnya pada catatan"
       },
       "title": "Putuskan",
       "heldByYou": "Dipegang oleh Anda",
-      "noteTitle": "Tambah catatan",
       "action": "Aksi",
       "choose": "Pilih",
       "priority": "Prioritas",
@@ -3380,7 +3854,7 @@
       "close": "Tutup kasus",
       "cancel": "Batal",
       "submitKey": "untuk mengirim",
-      "closeTitle": "Tutup {id}?",
+      "loading": "Memuat",
       "closeBody": "Kasus ditutup untuk semua orang dan keluar dari antrean. Anda dapat membukanya kembali setelahnya.",
       "closeReason": "Alasan penutupan",
       "closeReasonNone": "Tanpa alasan",
@@ -3410,8 +3884,6 @@
       "attach": "Lampirkan file",
       "attachHint": "Opsional. Setiap file disimpan bersama catatan ini sebagai bukti.",
       "researchAttachHint": "Opsional. Setiap file disimpan bersama riset ini sebagai bukti.",
-      "notAttached": "Catatan ditambahkan, tetapi {n} file tidak dapat dilampirkan.",
-      "researchNotAttached": "Riset ditambahkan, tetapi {n} file tidak dapat dilampirkan.",
       "researchTitle": "Tambah riset",
       "researchTopic": "Topik",
       "researchFindings": "Temuan",
@@ -3422,10 +3894,25 @@
       "addSource": "Tambah sumber",
       "removeSource": "Hapus sumber {n}",
       "sourcesLimit": "Hingga {max} sumber. Alamat disimpan sebagaimana ditulis dan tidak pernah dibuka oleh Jube.",
-      "sourceInvalid": "Masukkan alamat http atau https lengkap tanpa spasi.",
       "addResearch": "Tambah riset",
       "researchAdded": "Riset ditambahkan",
       "tile": {
+        "journalTags": {
+          "label": "Beri tag transaksi",
+          "tip": "Tambahkan atau hapus tag pada transaksi yang Anda pilih di jurnal."
+        },
+        "journalTagAll": {
+          "label": "Beri tag semua yang cocok",
+          "tip": "Beri tag pada setiap transaksi yang cocok dengan jendela dan filter jurnal saat ini, sebagai tugas latar belakang."
+        },
+        "journalViews": {
+          "label": "Tampilan tersimpan",
+          "tip": "Simpan jendela, jalur, dan filter jurnal saat ini dengan sebuah nama, atau muat atau hapus tampilan tersimpan."
+        },
+        "overrides": {
+          "label": "Pengecualian",
+          "tip": "Permintaan pengecualian model pada kasus ini: lihat, putuskan, atau ajukan yang baru."
+        },
         "note": {
           "label": "Catatan",
           "tip": "Tulis catatan pada kasus ini. Catatan disimpan pada lini masa kasus dan dapat membawa file bukti."
@@ -3435,12 +3922,7 @@
           "tip": "Catat temuan riset beserta topik dan sumber. Alamat disimpan sebagaimana ditulis dan tidak pernah dibuka oleh Jube."
         },
         "override": {
-          "label": "Pengesampingan model",
-          "tip": "Minta untuk menekan atau memaksa aturan model untuk suatu nilai kunci. Berlaku untuk setiap kasus dengan nilai tersebut dan berlaku setelah disetujui."
-        },
-        "overrideAwaiting": {
-          "label": "Persetujuan pengesampingan",
-          "tip": "Permintaan pengesampingan model pada kasus ini yang menunggu keputusan Anda."
+          "label": "Pengesampingan model"
         },
         "status": {
           "label": "Status",
@@ -3474,17 +3956,85 @@
           "label": "Lepaskan",
           "tip": "Kembalikan kasus agar siapa pun dapat mengambilnya."
         },
-        "form": "Buka formulir {name} untuk mengisinya bagi kasus ini.",
         "nextStep": {
           "label": "Langkah berikutnya: {task}",
           "tip": "Kerjakan langkah yang ditunggu kasus ini dari Anda"
         },
         "startProcess": {
           "label": "Mulai proses",
-          "tip": "Mulai proses yang disetujui pada kasus ini"
+          "tip": "Mulai proses yang disetujui pada kasus ini",
+          "offered": "tidak ada proses | 1 proses tersedia | {n} proses tersedia"
+        },
+        "assessment": {
+          "label": "Penilaian Anda",
+          "tip": "Catat pandangan Anda tentang seberapa besar kemungkinan kasus ini terkonfirmasi, di samping kemungkinan yang dihitung.",
+          "none": "Belum ada pandangan"
+        },
+        "tags": {
+          "label": "Tag",
+          "tip": "Tambah atau hapus tag kasus ini.",
+          "count": "tanpa tag | 1 tag | {n} tag"
+        },
+        "rating": {
+          "label": "Peringkat entitas",
+          "tip": "Usulkan peringkat baru untuk kunci kasus ini. Orang kedua yang memutuskan.",
+          "notRated": "Belum diperingkat"
+        },
+        "legalHold": {
+          "label": "Penahanan hukum",
+          "tip": "Tempatkan kasus di bawah penahanan hukum, atau cabut, agar retensi dan penghapusan tidak menyentuhnya."
+        },
+        "triage": {
+          "label": "Rekomendasi triase",
+          "tip": "Baca rekomendasi asisten triase untuk kasus ini, lalu terima atau ganti dengan alasan.",
+          "pending": "{outcome}, belum diputuskan",
+          "accepted": "Diterima",
+          "overridden": "Diganti"
+        },
+        "findings": {
+          "label": "Temuan Anda",
+          "tip": "Tandai atau lepas tanda catatan Anda sendiri sebagai temuan. Temuan dihitung sebagai fakta yang sudah Anda periksa.",
+          "count": "tanpa temuan | 1 temuan | {n} temuan"
+        },
+        "qa": {
+          "label": "Tinjauan mutu",
+          "tip": "Tinjau cara kasus ini ditangani dan baca tinjauan sebelumnya.",
+          "awaiting": "Menunggu tinjauan Anda",
+          "count": "tanpa tinjauan | 1 tinjauan | {n} tinjauan",
+          "reviews": "Tinjauan"
+        },
+        "links": {
+          "label": "Kasus terkait",
+          "tip": "Kaitkan kasus ini dengan kasus terkait, misalnya dua rekening dari satu penipuan, atau hapus kaitan.",
+          "count": "tidak ada kasus terkait | 1 kasus terkait | {n} kasus terkait"
+        },
+        "reports": {
+          "label": "Laporan regulasi",
+          "tip": "Mulai, ubah, setujui, dan ajukan laporan ke unit intelijen keuangan tentang kasus ini.",
+          "count": "tidak ada laporan | 1 laporan | {n} laporan",
+          "awaiting": "{n} menunggu persetujuan"
+        },
+        "openForm": {
+          "label": "Formulir",
+          "tip": "Pilih formulir dan isi untuk kasus ini.",
+          "offered": "tidak ada formulir | 1 formulir tersedia | {n} formulir tersedia"
+        },
+        "macro": {
+          "label": "Jalankan makro",
+          "tip": "Pilih makro dan jalankan pada kasus ini.",
+          "offered": "tidak ada makro | 1 makro tersedia | {n} makro tersedia"
+        },
+        "noneAvailable": "0 tersedia",
+        "noneAvailableTip": {
+          "form": "Alur kerja ini tidak menawarkan formulir.",
+          "macro": "Alur kerja ini tidak menawarkan makro.",
+          "checklist": "Status ini tidak memiliki daftar periksa.",
+          "process": "Alur kerja ini tidak menawarkan proses."
         }
       },
       "takeOver": {
+        "needReason": "Berikan alasan untuk mengambil alih kasus.",
+        "reasonPlaceholder": "Analis sedang cuti dan nasabah menunggu keputusan hari ini.",
         "label": "Ambil alih",
         "tip": "Ambil alih kasus ini dari {user}. Alasan wajib diisi dan mereka akan diberi tahu.",
         "needsPermission": "Perlu izin Read Write Case Workflow untuk mengambil alih kasus.",
@@ -3498,8 +4048,32 @@
         "heldTip": "Dipegang oleh {user}. Ambil alih untuk melakukan ini.",
         "stepAssigned": "Ditugaskan kepada {user}"
       },
-      "rating": "Peringkat",
-      "ratingStars": "{count} bintang"
+      "rating": "Kualitas peringatan",
+      "ratingStars": "{count} bintang",
+      "cards": {
+        "nextSteps": "Langkah berikutnya",
+        "record": "Catat",
+        "decide": "Putuskan",
+        "yourView": "Pandangan Anda",
+        "nextStepsEmpty": "Tidak ada yang menunggu Anda pada kasus ini"
+      },
+      "findings": {
+        "title": "Temuan Anda",
+        "help": "Temuan adalah catatan Anda sendiri yang telah Anda tandai. Temuan dihitung untuk narasi kasus dan laporan sebagai fakta yang telah Anda periksa. Tandai atau hapus tanda catatan di sini; tidak ada yang dikonfigurasi di tempat lain.",
+        "none": "Anda belum menulis catatan apa pun pada kasus ini."
+      },
+      "startCard": {
+        "form": "Formulir",
+        "chooseForm": "Pilih formulir",
+        "process": "Proses",
+        "chooseMacro": "Pilih makro",
+        "macro": "Makro",
+        "macroReady": "Menjalankan akan menerapkan makro ini pada kasus. Tidak perlu informasi lain.",
+        "processReady": "Memulai akan menambahkan proses ini ke kasus. Tidak perlu informasi lain.",
+        "run": "Jalankan"
+      },
+      "noteTabNew": "Catatan baru",
+      "noteTabs": "Bagian catatan"
     },
     "agent": {
       "title": "Rekomendasi triase",
@@ -3518,7 +4092,8 @@
         "inconclusive": "Belum meyakinkan",
         "confirmed": "Terkonfirmasi",
         "notConfirmed": "Tidak terkonfirmasi"
-      }
+      },
+      "back": "Kembali"
     },
     "qa": {
       "title": "Tinjauan mutu",
@@ -3548,9 +4123,6 @@
       "save": "Simpan isian",
       "validate": "Validasi",
       "requestApproval": "Minta persetujuan",
-      "approve": "Setujui",
-      "reject": "Tolak",
-      "rejectReason": "Catatan (wajib untuk menolak)",
       "withdraw": "Tarik",
       "download": "Unduh XML",
       "newVersion": "Perbaiki sebagai versi baru",
@@ -3580,7 +4152,8 @@
         "1": "Pengakuan penerimaan",
         "2": "Penolakan",
         "3": "Permintaan informasi"
-      }
+      },
+      "rejectNeedsNote": "Catatan wajib diisi untuk menolak laporan."
     },
     "links": {
       "title": "Kasus terkait",
@@ -3697,6 +4270,8 @@
         }
       },
       "override": {
+        "needReason": "Berikan alasan untuk mengesampingkan.",
+        "reasonPlaceholder": "Nasabah tidak dapat dihubungi lewat telepon; identitas dikonfirmasi saat kunjungan ke cabang.",
         "counter": "{n} / {max}",
         "granted": "Pengesampingan diberikan. Pemegang kini dapat memindahkan atau menutup kasus.",
         "help": "Dicatat atas nama Anda pada kasus.",
@@ -3771,7 +4346,7 @@
       "overdue": "Terlambat sejak",
       "hook": "Hook pelepasan",
       "noHook": "Tidak ada yang menangani pembayaran ini",
-      "noHookNote": "Tidak ada hook pelepasan aktif pada alur kerja kasus yang menangani pembayaran ini, sehingga tidak dapat dilepas. Menolak masih memungkinkan.",
+      "noHookNote": "Tidak ada hook rilis model yang disetujui dan aktif untuk pembayaran ini, sehingga tidak dapat dirilis. Penolakan masih dapat dilakukan.",
       "needPermission": "Melepas atau menolak pembayaran memerlukan izin pelepasan.",
       "release": "Lepaskan",
       "refuse": "Tolak",
@@ -3802,7 +4377,9 @@
           "sms": "SMS",
           "webhook": "Webhook",
           "release": "Hook pelepasan",
-          "refuse": "Hook penolakan"
+          "refuse": "Hook penolakan",
+          "noticeEmail": "Email pemberitahuan",
+          "noticeSms": "SMS pemberitahuan"
         },
         "outcome": {
           "queued": "Dalam antrean",
@@ -3811,7 +4388,9 @@
           "refused": "Tidak terkirim"
         },
         "answer": "Jawaban {status}"
-      }
+      },
+      "duePeriod": "Jatuh tempo (periode penahanan)",
+      "overduePeriod": "Terlambat sejak (periode penahanan)"
     },
     "research": {
       "heading": "Riset",
@@ -3913,6 +4492,7 @@
       "map": "Peta"
     },
     "activationsOnly": "Hanya aktivasi",
+    "keyNotIndexed": "{key} bukan kunci arsip, sehingga jurnal didapat dengan memindai transaksi tersimpan seperti di versi 1 dan menampilkan paling banyak {limit}. Tandai bidang sebagai Kunci Arsip pada model untuk mengindeksnya.",
     "charts": {
       "correlation": "Bagaimana ukuran-ukuran bergerak bersama",
       "counterparties": "Pihak lawan",
@@ -3971,9 +4551,7 @@
       "values": "Apa yang dilihat aturan",
       "highlights": "Disorot karena",
       "map": "Tampilkan di peta",
-      "hold": "Penahanan pembayaran",
-      "openFired": "Apa yang terpicu",
-      "openFacts": "Fakta model"
+      "hold": "Penahanan pembayaran"
     },
     "empty": "Tidak ada transaksi untuk key ini dalam jendela waktu ini.",
     "failed": "Jurnal tidak dapat dimuat.",
@@ -4035,6 +4613,7 @@
       "label": "Jendela waktu"
     },
     "tags": {
+      "allUnavailable": "Tidak ada yang bisa diberi tag, hanya transaksi yang disematkan yang ditampilkan, atau tugas pemberian tag sedang berjalan.",
       "select": "Pilih",
       "selectRow": "Pilih transaksi ini",
       "selected": "{n} dipilih",
@@ -4266,8 +4845,6 @@
     },
     "fired": {
       "label": "Apa yang terpicu",
-      "title": "Apa yang terpicu · #{id}",
-      "close": "Tutup apa yang terpicu",
       "failed": "Apa yang terpicu tidak dapat dimuat.",
       "none": "Tidak ada yang terpicu pada transaksi ini.",
       "rules": "Aturan",
@@ -4278,9 +4855,6 @@
     },
     "facts": {
       "label": "Fakta model",
-      "title": "Fakta model · #{id}",
-      "close": "Tutup fakta model",
-      "failed": "Fakta model tidak dapat dimuat.",
       "none": "Tidak ada model yang menilai transaksi ini.",
       "jump": "Lompat ke model",
       "notDeclared": "Tidak dinyatakan oleh model",
@@ -4339,33 +4913,47 @@
     }
   },
   "suppression": {
+    "overrides": {
+      "title": "Pengecualian model",
+      "requests": "Permintaan",
+      "new": "Permintaan baru",
+      "empty": "Belum ada pengecualian model yang diminta dari kasus ini."
+    },
     "pair": "{key} = {value}",
     "approval": {
-      "title": "Permintaan override model",
-      "choose": "Permintaan",
       "change": "Apa yang akan berubah",
       "suppressLine": "Tekan {target} untuk {key} {value} hingga {date}.",
       "forceLine": "Paksa {target} untuk {key} {value} hingga {date}.",
       "reason": "Alasan",
       "evidence": "Transaksi bukti",
-      "history": "Keputusan",
-      "note": "Catatan (opsional)",
       "newExpiry": "Kedaluwarsa baru",
       "approve": "Setujui",
       "reject": "Tolak",
       "retract": "Tarik kembali",
       "resubmit": "Ajukan ulang",
-      "approved": "Persetujuan dicatat.",
-      "rejected": "Penekanan ditolak.",
-      "retracted": "Permintaan penekanan ditarik kembali.",
-      "resubmitted": "Permintaan penekanan diajukan ulang.",
-      "cannotDecide": "Anda tidak dapat menyetujui permintaan ini: Anda yang membuatnya, Anda sudah menyetujuinya, atau Anda tidak memiliki izin persetujuan.",
       "failedLoad": "Permintaan penekanan tidak dapat dimuat.",
       "decision": {
         "approved": "Disetujui",
         "rejected": "Ditolak",
         "retracted": "Ditarik kembali",
         "resubmitted": "Diajukan ulang"
+      },
+      "block": {
+        "notPending": "Permintaan ini sudah diputuskan atau ditarik kembali, sehingga tidak dapat diputuskan lagi.",
+        "lapsed": "Permintaan ini sudah kedaluwarsa atau masa berlakunya telah lewat. Minta pembuatnya untuk menarik kembali dan mengajukannya ulang.",
+        "ownRequest": "Anda yang membuat permintaan ini, jadi orang lain yang memiliki izin Approve Case Suppressions harus memutuskannya. Anda dapat menariknya kembali.",
+        "alreadyApproved": "Anda sudah menyetujui versi ini. Permintaan ini menunggu penyetuju lain.",
+        "noPermission": "Anda tidak memiliki izin Approve Case Suppressions, sehingga tidak dapat memutuskan permintaan ini."
+      },
+      "apply": {
+        "notAUser": "{maker} membuat permintaan ini tetapi bukan pengguna di sini, sehingga tidak dapat diterapkan. Tolak permintaan ini, lalu minta agar diajukan lagi dari kasus.",
+        "notActive": "{maker} membuat permintaan ini tetapi terkunci atau dinonaktifkan, sehingga tidak dapat diterapkan. Pulihkan pengguna lalu setujui lagi, atau tolak permintaan ini.",
+        "anotherTenant": "{maker} membuat permintaan ini tetapi bekerja di tenant lain, sehingga tidak dapat diterapkan. Setujui lagi setelah {maker} kembali ke tenant ini, atau tolak permintaan ini.",
+        "lacksPermission": "{maker} membuat permintaan ini tetapi tidak lagi memiliki {permission} (izin {id}) yang diperlukan untuk menerapkannya. Pulihkan izin lalu setujui lagi, atau tolak permintaan ini.",
+        "permission": {
+          "override": "Read Write Suppression",
+          "force": "Apply Force Override"
+        }
       }
     },
     "back": "Kembali",
@@ -4373,7 +4961,6 @@
     "request": "Minta override model",
     "requested": "Override model diminta. Berlaku setelah disetujui.",
     "failed": "Penekanan tidak dapat diminta.",
-    "title": "Override model",
     "card": {
       "askJooby": "Diminta oleh AskJooby",
       "decidedBy": "Diputuskan oleh {user}",
@@ -4381,6 +4968,7 @@
       "now": "Sekarang",
       "then": "Saat diminta",
       "progress": "{n} dari {total} persetujuan",
+      "onOverride": "Persetujuan ada di halaman Penimpaan",
       "requestedBy": "Diminta oleh {user} pada {date}",
       "until": "Hingga {date}"
     },
@@ -4434,7 +5022,7 @@
       "days": "Hari ini | {n} hari",
       "empty": "Tidak ada yang menunggu persetujuan.",
       "failed": "Persetujuan tidak dapat dimuat.",
-      "hint": "Permintaan yang menunggu orang selain yang membuatnya.",
+      "hint": "Permintaan penimpaan model yang menunggu keputusan. Anda tidak dapat memutuskan permintaan Anda sendiri.",
       "kind": "Jenis",
       "maker": "Diminta oleh",
       "open": "Tinjau",
@@ -4444,7 +5032,12 @@
       "targets": "Model dan aturan",
       "title": "Persetujuan",
       "today": "Hari ini",
-      "waiting": "Menunggu"
+      "waiting": "Menunggu",
+      "youCan": "Anda dapat",
+      "canApproveReject": "Menyetujui atau menolak",
+      "canReject": "Hanya menolak",
+      "canRetract": "Milik Anda, tarik kembali",
+      "canNone": "Tidak ada"
     },
     "section": {
       "meta": "{expiry} · {user} · {origin}",
@@ -4499,6 +5092,16 @@
     "show": "Tampilkan {name}"
   },
   "adminGraphs": {
+    "resolutionTitle": "Resolusi entitas",
+    "resolutionSingular": "Antrean tinjauan",
+    "resolutionHint": "Sisi keras (sakelar Hard pada sisi) dan pencocokan nama mengusulkan bahwa dua simpul adalah satu entitas nyata; konfirmasi atau penolakan dilakukan di sini.",
+    "resolutionIntro": "Sisi keras diatur pada sisi sebuah graf.",
+    "anyModel": "Model apa pun",
+    "preview": "Sisi sebagaimana akan dibangun",
+    "icon": {
+      "automatic": "Otomatis",
+      "filter": "Saring ikon"
+    },
     "title": "Grafik",
     "singular": "Grafik",
     "hint": "Tentukan registri grafik dan sisi yang diturunkan dari kunci laporan.",
@@ -4655,68 +5258,6 @@
       "resolution": "Resolusi",
       "case": "Kasus"
     },
-    "rail": {
-      "label": "Rel grafik",
-      "explorations": "Eksplorasi",
-      "name": "Beri nama tampilan ini",
-      "save": "Simpan",
-      "saved": "Eksplorasi disimpan.",
-      "failed": "Eksplorasi tidak dapat dimuat.",
-      "empty": "Tidak ada eksplorasi tersimpan untuk grafik ini.",
-      "delete": "Hapus {name}",
-      "patterns": "Pola",
-      "communities": "Komunitas",
-      "hubs": "Hub",
-      "patternState": "Status pola",
-      "state": {
-        "all": "Semua status"
-      },
-      "patternsFailed": "Pola tidak dapat dimuat.",
-      "patternsEmpty": "Tidak ada pola terdeteksi.",
-      "score": "skor {score}",
-      "members": "{count} anggota",
-      "markSeen": "Tandai dilihat",
-      "dismiss": "Tolak",
-      "toCase": "Lampirkan ke kasus",
-      "casedAs": "Kasus {id}",
-      "decideAsk": {
-        "title": "Putuskan pola ini?",
-        "seen": "Tandai {name} sebagai dilihat?",
-        "dismiss": "Tolak {name}? Pola keluar dari daftar baru.",
-        "confirm": "Konfirmasi",
-        "cancel": "Pertahankan"
-      },
-      "caseAsk": {
-        "title": "Lampirkan ke kasus",
-        "body": "Masukkan id kasus tempat {name} berada.",
-        "label": "Id kasus",
-        "confirm": "Lampirkan",
-        "cancel": "Batal"
-      },
-      "communitiesFailed": "Komunitas tidak dapat dimuat.",
-      "communitiesEmpty": "Belum ada komunitas yang dihitung.",
-      "ratio": "{ratio}×",
-      "hubsFailed": "Hub tidak dapat dimuat.",
-      "hubsEmpty": "Tidak ada hub terdeteksi.",
-      "degree": "{count} tetangga",
-      "hubOverride": {
-        "label": "Penimpaan hub",
-        "none": "Otomatis",
-        "never": "Bukan hub",
-        "always": "Selalu hub"
-      },
-      "hubAsk": {
-        "title": "Ubah penimpaan hub?",
-        "body": "Ini mengubah cara penelusuran memperlakukan {value} bagi semua orang di tenant.",
-        "confirm": "Ubah",
-        "cancel": "Pertahankan"
-      },
-      "decided": "Pola diperbarui.",
-      "overridden": "Penimpaan hub disimpan.",
-      "noAnchor": "Pola ini tidak memiliki simpul jangkar untuk dibuka.",
-      "noMembers": "Komunitas ini tidak memiliki anggota untuk dibuka.",
-      "communityId": "#{id}"
-    },
     "explorer": {
       "noSeed": "Pilih kunci dan nilai untuk menggambar jaringan.",
       "forbidden": "Anda tidak memiliki izin untuk melihat grafik ini.",
@@ -4755,16 +5296,11 @@
       }
     },
     "page": {
-      "back": "Semua grafik",
       "registry": "Grafik",
       "seedKey": "Kunci",
       "keyPlaceholder": "mis. AccountId",
       "seedValue": "Nilai",
-      "go": "Gambar",
-      "notFound": "Grafik ini tidak ditemukan.",
-      "pickSeed": "Masukkan kunci dan nilai di atas untuk menggambar jaringannya.",
-      "rail": "Rel",
-      "closeRail": "Tutup rel"
+      "notFound": "Grafik ini tidak ditemukan."
     },
     "paths": {
       "title": "Jalur",
@@ -4801,7 +5337,234 @@
         "seen": "Dilihat",
         "dismissed": "Ditolak",
         "cased": "Dijadikan kasus"
+      },
+      "kind": {
+        "1": {
+          "name": "Menyebar",
+          "meaning": "Satu entitas membayar banyak pihak lawan dalam jendela."
+        },
+        "2": {
+          "name": "Mengumpul",
+          "meaning": "Banyak pihak lawan membayar satu entitas dalam jendela."
+        },
+        "3": {
+          "name": "Kumpul lalu sebar",
+          "meaning": "Dana terkumpul di satu entitas dari banyak sumber, lalu menyebar ke banyak tujuan."
+        },
+        "4": {
+          "name": "Sebar lalu kumpul",
+          "meaning": "Dana meninggalkan satu entitas melalui beberapa perantara dan tiba di satu tujuan."
+        },
+        "5": {
+          "name": "Siklus waktu",
+          "meaning": "Dana berjalan melalui rantai entitas dan kembali ke tempat asalnya, menurut urutan waktu."
+        },
+        "6": {
+          "name": "Lewat terus",
+          "meaning": "Sebuah entitas menerima dana dan meneruskan jumlah yang hampir sama tidak lama kemudian."
+        },
+        "7": {
+          "name": "Smurfing, tipe satu",
+          "meaning": "Beberapa pengirim membayar satu pengumpul, yang kemudian meneruskan dana terkumpul dalam transfer yang lebih besar."
+        },
+        "8": {
+          "name": "Smurfing, tipe dua",
+          "meaning": "Satu sumber membagi suatu jumlah ke beberapa perantara, yang masing-masing meneruskannya ke satu tujuan."
+        },
+        "9": {
+          "name": "Jendela penstrukturan",
+          "meaning": "Beberapa pembayaran berada tepat di bawah ambang pelaporan dalam jendela yang singkat."
+        },
+        "10": {
+          "name": "Blok padat",
+          "meaning": "Sekelompok kecil entitas bertransaksi di antara mereka jauh lebih banyak daripada dengan bagian jaringan lainnya."
+        }
       }
+    },
+    "findings": {
+      "capped": "{count}+",
+      "noAnchor": "Pola ini tidak memiliki simpul jangkar untuk dibuka.",
+      "noMembers": "Komunitas ini tidak memiliki anggota untuk dibuka.",
+      "decided": "Pola diperbarui.",
+      "saved": "Eksplorasi disimpan.",
+      "retry": "Coba lagi",
+      "open": "Buka",
+      "patternsFailed": "Pola tidak dapat dimuat.",
+      "patternsEmpty": "Tidak ada pola terdeteksi.",
+      "communitiesFailed": "Komunitas tidak dapat dimuat.",
+      "communitiesEmpty": "Belum ada komunitas yang dihitung.",
+      "hubsFailed": "Hub tidak dapat dimuat.",
+      "hubsEmpty": "Tidak ada hub terdeteksi.",
+      "explorationsFailed": "Eksplorasi tidak dapat dimuat.",
+      "band": {
+        "hubs": "Hub",
+        "label": "Yang menunggu",
+        "toReview": "Pola untuk ditinjau",
+        "toReviewMeaning": "Baru, menunggu keputusan",
+        "toReviewAction": "Tampilkan pola",
+        "atRisk": "Komunitas berisiko",
+        "atRiskMeaning": "Dua kali tingkat konfirmasi penyewa atau lebih",
+        "atRiskMeaningCapped": "Dua kali tingkat konfirmasi penyewa atau lebih, di antara {limit} yang paling banyak terkonfirmasi",
+        "atRiskAction": "Tampilkan komunitas",
+        "hubsMeaning": "Entitas dengan begitu banyak tetangga sehingga penelusuran berhenti padanya",
+        "hubsAction": "Tampilkan hub",
+        "explorations": "Eksplorasi tersimpan",
+        "explorationsMeaning": "Tampilan grafik ini yang disimpan untuk nanti",
+        "explorationsAction": "Tampilkan eksplorasi"
+      },
+      "tab": {
+        "patterns": "Pola",
+        "communities": "Komunitas",
+        "hubs": "Hub",
+        "explorations": "Eksplorasi",
+        "label": "Temuan"
+      },
+      "filter": {
+        "allStates": "Semua status",
+        "state": "Status",
+        "kind": "Jenis",
+        "allKinds": "Semua jenis",
+        "clear": "Hapus filter",
+        "period": "Terdeteksi",
+        "periodDays": "{count} hari terakhir",
+        "anyTime": "Kapan saja"
+      },
+      "community": {
+        "ratioValue": "{ratio}×",
+        "id": "Komunitas",
+        "label": "Label",
+        "density": "Kepadatan",
+        "confirmed": "Terkonfirmasi",
+        "closed": "Ditutup",
+        "ratio": "Tingkat penyewa",
+        "noRatio": "Tidak diukur",
+        "ratioAtRisk": "{ratio}× · berisiko",
+        "size": "Anggota"
+      },
+      "hub": {
+        "key": "Kunci",
+        "value": "Nilai",
+        "degree": "Tetangga",
+        "automatic": "Otomatis",
+        "never": "Bukan hub",
+        "always": "Selalu hub",
+        "policy": "Kebijakan",
+        "setPolicy": "Atur kebijakan"
+      },
+      "exploration": {
+        "delete": "Hapus {name}",
+        "deleteAsk": {
+          "cancel": "Pertahankan",
+          "title": "Hapus eksplorasi ini?",
+          "body": "{name} dihapus untuk Anda. Grafik tidak berubah.",
+          "confirm": "Hapus"
+        },
+        "restores": "Memulihkan benih, tampilan, filter, dan pilihan.",
+        "deleteShort": "Hapus"
+      },
+      "overridden": "Kebijakan hub disimpan.",
+      "removed": "Eksplorasi dihapus.",
+      "loading": "Memuat temuan",
+      "patternsNoMatch": "Tidak ada pola yang cocok dengan status dan jenis yang dipilih.",
+      "explorationsEmpty": "Tidak ada eksplorasi tersimpan untuk grafik ini. Gambar jaringan, lalu gunakan Simpan eksplorasi di panel keputusan untuk menyimpan tampilan.",
+      "seed": {
+        "title": "Mulai dari sebuah entitas",
+        "hint": "Menggambar jaringan di sekitar satu entitas bila kunci dan nilainya sudah diketahui.",
+        "draw": "Gambar jaringan"
+      },
+      "pattern": {
+        "score": "Skor",
+        "members": "Anggota",
+        "window": "Jendela",
+        "to": "sampai",
+        "investigate": "Selidiki",
+        "decide": "Putuskan",
+        "inCase": "Dalam kasus {id}"
+      },
+      "showMore": "Tampilkan lebih banyak"
+    },
+    "decide": {
+      "caseId": "Id kasus",
+      "cancel": "Batal",
+      "option": {
+        "cased": "Lampirkan ke kasus",
+        "seen": "Tandai dilihat",
+        "dismissed": "Tolak"
+      },
+      "save": {
+        "confirm": "Simpan",
+        "title": "Simpan eksplorasi ini",
+        "body": "Menyimpan benih, tampilan, filter, dan pilihan dengan sebuah nama, untuk Anda, pada grafik ini.",
+        "name": "Nama",
+        "tile": "Simpan eksplorasi",
+        "hint": "Simpan tampilan ini untuk dibuka lagi dari temuan."
+      },
+      "pane": {
+        "name": "panel keputusan",
+        "pattern": "Pola ini",
+        "patternHint": "Setiap keputusan membuka konfirmasi. Pola yang dilampirkan ke kasus tidak dapat diputuskan lagi.",
+        "community": "Komunitas ini",
+        "keep": "Simpan",
+        "state": "Status: {state}",
+        "stateBy": "Status: {state}, oleh {user}",
+        "title": "Putuskan"
+      },
+      "title": "Putuskan pola ini",
+      "current": "Status saat ini",
+      "none": "Pola ini dilampirkan ke kasus dan tidak dapat diputuskan lagi.",
+      "legend": "Keputusan",
+      "confirm": "Konfirmasi keputusan",
+      "effect": {
+        "cased": "Mencatat pola pada kasus yang Anda sebutkan.",
+        "seen": "Mengeluarkannya dari daftar baru dan membiarkannya terbuka.",
+        "dismissed": "Menutupnya sebagai tidak menarik. Pola keluar dari daftar baru."
+      },
+      "reason": {
+        "cased": "Sudah dilampirkan ke kasus.",
+        "notNew": "Hanya pola baru yang dapat ditandai dilihat.",
+        "dismissed": "Sudah ditolak."
+      },
+      "hub": {
+        "title": "Atur kebijakan hub",
+        "body": "{value} memiliki {count} tetangga. Kebijakan mengubah cara penelusuran memperlakukannya bagi semua orang di penyewa.",
+        "confirm": "Simpan kebijakan",
+        "tile": "Kebijakan hub",
+        "current": "Sekarang: {policy}",
+        "automaticEffect": "Ditentukan oleh jumlah tetangganya.",
+        "neverEffect": "Selalu ditelusuri, berapa pun jumlah tetangganya.",
+        "alwaysEffect": "Tidak pernah ditelusuri kecuali hub ditampilkan.",
+        "legend": "Kebijakan"
+      }
+    },
+    "band": {
+      "label": "Sedang ditinjau",
+      "communityName": "Komunitas {id}",
+      "subject": {
+        "pattern": "Pola",
+        "entity": "Entitas",
+        "community": "Komunitas"
+      },
+      "demand": {
+        "new": "Pola ini menunggu keputusan. Tinjau jaringannya, lalu lampirkan ke kasus, tandai dilihat, atau tolak.",
+        "seen": "Dilihat, belum diselesaikan. Lampirkan ke kasus atau tolak.",
+        "dismissed": "Ditolak. Tidak ada lagi yang diminta; masih dapat dilampirkan ke kasus.",
+        "cased": "Dilampirkan ke kasus {id}. Tidak ada lagi yang diminta.",
+        "community": "Komunitas tidak memerlukan keputusan. Tinjau anggotanya dan buka entitas yang penting.",
+        "entity": "Menjelajahi satu entitas. Pilih simpul untuk melihat faktanya.",
+        "decidedNext": "Diputuskan. Temuan lain sedang menunggu.",
+        "decidedLast": "Diputuskan. Tidak ada lagi yang menunggu di antrean ini."
+      },
+      "queue": "{total} dalam antrean",
+      "position": "{position} dari {total}",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "nextFinding": "Temuan berikutnya",
+      "backToFindings": "Kembali ke temuan"
+    },
+    "frame": {
+      "network": "Jaringan",
+      "activity": "Aktivitas dari waktu ke waktu",
+      "activityHint": "Jendela membatasi jaringan pada satu periode. Kursor menyembunyikan sisi yang muncul kemudian."
     }
   },
   "svirfd": {
@@ -4814,7 +5577,6 @@
     "ipHint": "Alamat IPv4 atau IPv6.",
     "check": "Periksa",
     "checking": "Memeriksa",
-    "prompt": "Masukkan alamat IP untuk melihat catatannya.",
     "invalidIp": "Itu bukan alamat IP.",
     "failed": "Pencarian gagal.",
     "forbidden": "Anda tidak memiliki izin untuk mencari alamat.",
@@ -4972,6 +5734,9 @@
     "lessThan": "Kurang dari {value}"
   },
   "erasure": {
+    "subject": "Cari subjek",
+    "needSubject": "Masukkan nama kunci dan nilai kunci.",
+    "needReason": "Masukkan nama kunci, nilai kunci, dan alasan.",
     "title": "Penghapusan dan akses data",
     "hint": "Hapus semua yang disimpan tentang satu orang dengan persetujuan orang kedua, atau ekspor. Orang dikenali dari nama dan nilai kunci arsip.",
     "keyName": "Nama kunci",
@@ -5010,17 +5775,18 @@
     }
   },
   "processHooks": {
-    "unscoped": "Hook ini berlaku untuk semua alur kerja kasus. Hook untuk satu alur kerja kasus disimpan di bawah alur kerja tersebut di Model.",
-    "title": "Hook proses",
-    "hint": "Hook memulai proses yang disetujui, atau mengirim pesan ke proses yang menunggu, saat sesuatu terjadi di platform, misalnya kasus dibuat. Hanya variabel yang diekspos peristiwa yang dapat diteruskan.",
-    "denied": "Anda tidak memiliki izin untuk mengelola hook proses.",
     "mappingNote": "Peristiwa mengekspos: {variables}.",
     "target": "Variabel proses",
     "source": "Variabel peristiwa",
     "remove": "Hapus",
-    "addMapping": "Tambah variabel"
+    "addMapping": "Tambah variabel",
+    "targetExample": "referensiKasus",
+    "mappingEmpty": "Tidak ada variabel yang dinamai, sehingga setiap variabel yang diekspos peristiwa diteruskan dengan namanya sendiri.",
+    "noVariables": "Peristiwa yang dipilih belum mengekspos variabel apa pun."
   },
   "processTasks": {
+    "outcomeMissing": "Pilih hasil, beserta alasannya bila diwajibkan.",
+    "decisionReasonExample": "Faktur yang diberikan tidak mencakup transfer ketiga.",
     "refresh": "Segarkan",
     "refreshTip": "Periksa kembali sekarang perubahan pada langkah proses",
     "title": "Tugas tanpa kasus",
@@ -5169,7 +5935,6 @@
     "failed": "Instans proses tidak dapat dimuat.",
     "businessKey": "Kunci bisnis",
     "definition": "Proses",
-    "state": "Status",
     "startedBy": "Dimulai oleh",
     "started": "Dimulai",
     "back": "Kembali ke instans",
@@ -5186,6 +5951,7 @@
     "canceled": "Dibatalkan",
     "incidents": "Insiden",
     "noIncidents": "Tidak ada insiden.",
+    "noActivities": "Belum ada aktivitas.",
     "message": "Pesan",
     "raised": "Terjadi",
     "status": "Status",
@@ -5223,7 +5989,6 @@
     "cancelReason": "Alasan",
     "cancel": "Batalkan proses",
     "cancelled": "Proses dibatalkan.",
-    "startLabel": "Mulai proses pada kasus ini",
     "startPlaceholder": "Pilih proses untuk dimulai",
     "startAction": "Mulai",
     "startedToast": "Proses dimulai.",
@@ -5346,6 +6111,7 @@
       "other": "Elemen {type} dari proses."
     },
     "topics": {
+      "llmPrompt": "Bertanya kepada model bahasa",
       "approvalApprove": "mencatat persetujuan",
       "approvalReject": "mencatat penolakan",
       "decisionApply": "menerapkan keputusan yang diminta untuk dijalankan proses",
@@ -5369,6 +6135,21 @@
     "dueWorking": "Jatuh tempo setelah {duration} jam kerja sejak langkah dimulai"
   },
   "process": {
+    "type": "Tipe",
+    "types": {
+      "1": "Kasus",
+      "2": "Persetujuan",
+      "3": "Ask Jooby",
+      "4": "Transaksi"
+    },
+    "typeHints": {
+      "1": "Bekerja pada kasus: peristiwa kasus, formulir kasus, langkah kasus dan keputusan.",
+      "2": "Menyetujui perubahan pada model atau konfigurasinya.",
+      "3": "Bertanya kepada agen Ask Jooby. Tanpa kasus dan tanpa formulir kasus.",
+      "4": "Dimulai oleh aturan aktivasi untuk transaksi yang cocok. Tanpa kasus dan tanpa formulir kasus."
+    },
+    "typePermanent": "Pilihan tipe bersifat permanen.",
+    "typeKeep": "Pertahankan tipe tersimpan",
     "title": "Definisi proses",
     "hint": "Proses BPMN dan tabel keputusan DMN yang berjalan di mesin Fluxnova. Setiap unggahan diperiksa oleh penjaga penerapan sebelum apa pun disimpan, dan versi yang disetujui diterapkan ke mesin oleh orang kedua.",
     "denied": "Anda tidak memiliki izin untuk melihat definisi proses.",
@@ -5418,6 +6199,7 @@
     },
     "submitTitle": "Ajukan versi {version} untuk persetujuan",
     "requiredPermissions": "ID izin yang diperlukan untuk memulai (dipisahkan koma)",
+    "requiredPermissionsShort": "Izin yang diperlukan",
     "authorityNote": "Penyetuju menyetujui wewenang pengguna penjalan bersama dokumen.",
     "reason": "Alasan",
     "cancel": "Batal",
@@ -5435,29 +6217,28 @@
     "previewLoading": "Menggambar diagram…",
     "previewFailed": "Diagram tidak dapat digambar. Sumber dokumen masih tersedia di bawah.",
     "previewLabel": "Pratinjau diagram",
-    "previewNote": "Pratinjau digambar dengan bpmn.io."
+    "previewNote": "Pratinjau digambar dengan bpmn.io.",
+    "uploadDelimiter": "Definisi ini memuat penanda templat, seperti tanda dolar sebelum kurung kurawal, sehingga tidak dapat diunggah. Definisi dalam bentuk ekspresi lama, atau yang diekspor dari alat lain, harus ditulis kondisinya dengan kata dan diikat variabelnya dengan nama."
   },
   "governance": {
-    "title": "Tata kelola model",
-    "hint": "Setiap model dengan pemilik, tujuan, tingkat risiko, dan pengawasan manusianya. Simpan pernyataan untuk masing-masing, pantau tanggal tinjauannya, dan unduh kartu model.",
-    "model": "Model",
-    "kind": "Jenis",
     "owner": "Pemilik",
-    "tier": "Tingkat risiko",
+    "tier": "Tingkat risiko model",
     "nextReview": "Tinjauan berikutnya",
     "status": "Tinjauan",
-    "edit": "Ubah",
-    "card": "Kartu model",
-    "save": "Simpan pernyataan",
-    "cancel": "Batal",
+    "save": "Catat versi baru",
+    "intro": "Tujuan dan pengawasan adalah pernyataan terdokumentasi model.",
+    "provenance": "Versi {version}, disimpan oleh {user} pada {when}",
+    "unchanged": "Tidak ada yang berubah sejak versi saat ini.",
+    "previous": "Versi sebelumnya ({count})",
     "purpose": "Tujuan yang dimaksud",
     "oversight": "Pengawasan manusia",
-    "none": "Belum ada model.",
     "saved": "Pernyataan disimpan.",
     "failed": "Model tidak dapat dimuat.",
     "kinds": {
       "1": "Model analisis entitas",
-      "2": "Adaptasi menyeluruh"
+      "2": "Adaptasi menyeluruh",
+      "3": "Model terlatih Analitik Lanjutan",
+      "4": "Adaptasi HTTP"
     },
     "tiers": {
       "1": "Rendah",
@@ -5468,7 +6249,58 @@
       "1": "Belum dicatat",
       "2": "Terkini",
       "3": "Segera jatuh tempo",
-      "4": "Terlambat"
+      "4": "Terlambat",
+      "5": "Tinjauan dipicu"
+    },
+    "drift": "Pergeseran",
+    "drifts": {
+      "1": "Stabil",
+      "2": "Sedang",
+      "3": "Signifikan"
+    },
+    "open": "Buka",
+    "panel": "Tata kelola dan pemantauan",
+    "statement": "Pernyataan",
+    "noStatement": "Belum ada pernyataan.",
+    "triggered": "Sebuah skor bergeser signifikan sejak pernyataan ini disimpan. {action}",
+    "noObservations": "Belum ada pemeriksaan pergeseran yang dicatat.",
+    "sliding": "Garis dasar bergulir",
+    "fixed": "Garis dasar tetap",
+    "month": "Bulan",
+    "score": "Skor",
+    "offered": "Tanggal tinjauan yang ditawarkan untuk tingkat ini {months} bulan dari hari ini. Anda dapat mengubahnya.",
+    "noActivity": "Tidak ada transaksi pada periode ini yang diarsipkan untuk model ini.",
+    "transactions": "Transaksi",
+    "held": "Ditahan",
+    "declined": "Ditampik",
+    "signals": "Aturan dan skor",
+    "signalsHint": "Pada apa aturan aktivasi dan skor model ini terpicu selama periode, dibandingkan dengan tag yang diberikan pada transaksinya. Setiap tag memiliki kolom sendiri dan dihitung di mana pun tag itu diberikan; tag tidak dianggap berarti penipuan, dan transaksi dengan beberapa tag dihitung di bawah masing-masing. Persentase adalah bagian dari transaksi yang memicu aturan atau skor.",
+    "signalsFailed": "Tidak dapat memuat aturan dan skor.",
+    "period": "Periode",
+    "days": "{n} hari terakhir",
+    "rules": "Aturan aktivasi",
+    "rulesHint": "Diaktifkan berarti aturan cocok dengan transaksi. Hanya aturan aktivasi yang mengaktifkan.",
+    "noRules": "Model ini tidak memiliki aturan aktivasi yang aktif.",
+    "scores": "Skor",
+    "scoresHint": "Terlampaui berarti skor berada pada atau di atas ambang pemantauannya. Itu bukan aktivasi: skor hanya bertindak bila dibaca oleh aturan aktivasi. Bagian dihitung dari transaksi yang memiliki skor. Ambang suatu skor diatur di halaman skor itu sendiri dan perubahannya harus disetujui.",
+    "noScores": "Model ini tidak memiliki skor.",
+    "rule": "Aturan",
+    "threshold": "Ambang",
+    "scored": "Berskor",
+    "activated": "Diaktifkan",
+    "breached": "Ambang terlampaui",
+    "breachedNotActivated": "Ambang terlampaui, tidak diaktifkan",
+    "untagged": "Tanpa tag",
+    "noDrift": "Belum diperiksa",
+    "driftChecked": "Pemeriksaan pergeseran terakhir",
+    "driftHint": "Pergeseran adalah indeks stabilitas populasi: seberapa jauh bagian transaksi terbaru yang terpicu telah bergerak dari garis dasarnya. Di bawah 0,1 stabil, mulai 0,1 sedang, dan mulai 0,25 signifikan.",
+    "byMonth": "Per bulan",
+    "ownerChoose": "Pilih pengguna",
+    "ownerGone": "{name} (bukan lagi pengguna aktif)",
+    "saveHint": "Menyimpan mencatat versi baru, yang muncul di register tata kelola dan menetapkan pengingat tinjauan berikutnya bagi pemilik.",
+    "unlinked": {
+      "title": "Model terlatih tanpa model",
+      "hint": "Model terlatih dari Advanced Analytics yang tidak terhubung ke model mana pun. Buka salah satunya untuk mengerjakan pernyataan tata kelolanya."
     }
   },
   "queue": {
@@ -5485,12 +6317,381 @@
     "created": "Dibuat",
     "requeue": "Antrekan ulang",
     "delete": "Hapus",
+    "deleteTitle": "Hapus baris mati ini?",
+    "deleteBody": "Transaksi dihapus dari antrean dan tidak diproses. Tindakan ini tidak dapat dibatalkan.",
+    "cancel": "Batal",
     "done": "Selesai.",
     "failed": "Antrean tidak dapat dimuat."
   },
+  "firstResponder": {
+    "title": "Penanggap pertama",
+    "one": "Laporan",
+    "hint": "Menjalankan serangkaian pemeriksaan kesehatan yang tetap untuk suatu rentang waktu dan menampilkan yang terpicu, peringatan sebelum catatan. Pemeriksaan bersifat deterministik: katalog yang sama untuk rentang yang sama menghasilkan laporan yang sama.",
+    "loading": "Memuat penanggap pertama",
+    "denied": "Penanggap pertama hanya tersedia untuk landlord.",
+    "run": "Jalankan laporan",
+    "none": "Belum ada laporan yang dijalankan.",
+    "failed": "Laporan tidak dapat dimuat.",
+    "recordFailed": "Laporan ini tidak dapat dimuat.",
+    "columns": {
+      "newAlerts": "Peringatan baru",
+      "created": "Dibuat",
+      "windowFrom": "Rentang dari",
+      "windowTo": "Rentang sampai",
+      "status": "Status",
+      "checks": "Pemeriksaan dievaluasi",
+      "alerts": "Peringatan",
+      "notes": "Catatan",
+      "createdBy": "Dibuat oleh"
+    },
+    "states": {
+      "1": "Menunggu",
+      "2": "Berjalan",
+      "3": "Berhasil",
+      "4": "Gagal",
+      "5": "Dibatalkan"
+    },
+    "severities": {
+      "1": "Peringatan",
+      "2": "Catatan"
+    },
+    "families": {
+      "1": "Runtime",
+      "2": "Mesin",
+      "3": "Node mesin",
+      "4": "HTTP",
+      "5": "Pekerjaan latar belakang",
+      "6": "Antrean",
+      "7": "Postgres",
+      "8": "RESP",
+      "9": "Proksi dan jaringan",
+      "10": "Etcd dan Patroni",
+      "11": "Docker",
+      "12": "Pengarsip dan pembuatan kasus",
+      "13": "Log",
+      "14": "Keamanan",
+      "15": "Proses",
+      "16": "Ask Jooby",
+      "17": "Garis dasar"
+    },
+    "comparisons": {
+      "1": "Di atas",
+      "2": "Di bawah",
+      "3": "Sama dengan atau di atas",
+      "4": "Sama dengan atau di bawah"
+    },
+    "verdicts": {
+      "1": "{value} berada di atas ambang {threshold}",
+      "2": "{value} berada di bawah ambang {threshold}",
+      "3": "{value} sama dengan atau di atas ambang {threshold}",
+      "4": "{value} sama dengan atau di bawah ambang {threshold}"
+    },
+    "sources": {
+      "1": "Bawaan",
+      "2": "Penggantian"
+    },
+    "departures": {
+      "new": "Baru",
+      "ongoing": "Berlanjut"
+    },
+    "departureMeanings": {
+      "new": "Ini baru: ambang tidak terlampaui dalam periode pembanding.",
+      "ongoing": "Ini berlanjut: ambang juga terlampaui dalam periode pembanding."
+    },
+    "start": {
+      "contrast": "Bandingkan dengan",
+      "contrastChoices": {
+        "before": "Periode tepat sebelumnya",
+        "day": "Periode yang sama sehari sebelumnya",
+        "custom": "Periode khusus"
+      },
+      "contrastFromHelp": "Awal periode pembanding, dalam waktu lokal Anda.",
+      "contrastToHelp": "Akhir periode pembanding, dalam waktu lokal Anda.",
+      "guide": "Laporan membaca sampel kesehatan yang tersimpan untuk rentang tersebut dan membandingkan setiap pemeriksaan dengan ambangnya. Hanya satu laporan yang berjalan pada satu waktu. Rentang paling lama 24 jam dan tidak boleh dimulai lebih dari 7 hari yang lalu.",
+      "window": "Rentang waktu",
+      "choices": {
+        "quarter": "15 menit terakhir",
+        "hour": "Satu jam terakhir",
+        "custom": "Rentang khusus"
+      },
+      "from": "Dari",
+      "fromHelp": "Awal rentang, dalam waktu lokal Anda.",
+      "to": "Sampai",
+      "toHelp": "Akhir rentang, dalam waktu lokal Anda. Tidak boleh di masa depan.",
+      "cancel": "Batal",
+      "started": "Laporan telah dimasukkan ke antrean.",
+      "refused": "Rentang waktu tidak diterima.",
+      "busy": "Sebuah laporan sudah menunggu atau sedang berjalan.",
+      "incomplete": "Isi kedua ujung setiap periode khusus, dengan awal sebelum akhir."
+    },
+    "record": {
+      "figures": "Jumlah",
+      "contrast": "Dibandingkan dengan",
+      "before": "Sebelumnya",
+      "change": "Perubahan",
+      "departure": "Baru atau berlanjut",
+      "what": "Apa yang dijalankan",
+      "whatHint": "Rentang yang dibaca pemeriksaan, siapa yang meminta laporan, dan kapan laporan dijalankan.",
+      "requested": "Diminta",
+      "window": "Rentang waktu",
+      "ran": "Dijalankan",
+      "progress": "Kemajuan",
+      "catalogue": "Katalog",
+      "deleted": "Laporan telah dihapus.",
+      "failedUnknown": "Laporan gagal tanpa memberikan alasan.",
+      "dropped": "{count} hasil yang cocok tidak disimpan karena laporan mencapai batas hasilnya.",
+      "sourcesFailed": "Sumber gagal",
+      "results": "Hasil",
+      "resultsHint": "Setiap pemeriksaan yang terpicu dalam laporan ini, peringatan lebih dahulu. Buka salah satu untuk melihat artinya.",
+      "resultsFailed": "Hasil tidak dapat dimuat.",
+      "resultsPending": "Laporan belum selesai. Hasil muncul di sini selama laporan berjalan.",
+      "resultsNone": "Tidak ada pemeriksaan yang terpicu.",
+      "all": "Semua",
+      "severity": "Tingkat keparahan",
+      "family": "Kelompok",
+      "check": "Pemeriksaan",
+      "subject": "Subjek",
+      "value": "Nilai",
+      "comparison": "Perbandingan",
+      "threshold": "Ambang",
+      "unit": "Satuan",
+      "samples": "Sampel",
+      "deleteTitle": "Hapus laporan ini?",
+      "deleteBody": "Laporan dan hasilnya akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+      "cancel": "Batalkan proses",
+      "cancelTitle": "Batalkan laporan ini?",
+      "cancelBody": "Laporan berhenti dalam beberapa detik. Hasil yang sudah ditemukan tetap disimpan.",
+      "cancelled": "Laporan diminta untuk berhenti.",
+      "keepRunning": "Lanjutkan"
+    },
+    "help": {
+      "newAlerts": "Berapa banyak peringatan yang terpicu dalam rentang ini dan tidak terpicu dalam periode pembanding.",
+      "checks": "Berapa banyak evaluasi yang dilakukan, satu untuk setiap pemeriksaan dan subjek, baik terpicu maupun tidak.",
+      "alerts": "Berapa banyak evaluasi yang terpicu dengan tingkat keparahan Peringatan.",
+      "notes": "Berapa banyak evaluasi yang terpicu dengan tingkat keparahan Catatan.",
+      "sourcesFailed": "Berapa banyak kelompok pemeriksaan yang tidak dapat dibaca. Masing-masing juga ditampilkan sebagai peringatan."
+    },
+    "result": {
+      "noBefore": "Tidak ada yang dapat dievaluasi",
+      "contrast": "Terhadap periode sebelumnya",
+      "title": "Hasil",
+      "back": "Kembali ke laporan",
+      "missing": "Hasil ini sudah tidak ada dalam laporan.",
+      "measured": "Terukur",
+      "meaning": "Apa artinya",
+      "platform": "Platform secara keseluruhan",
+      "source": "Sumber ambang",
+      "checkKey": "Kunci pemeriksaan",
+      "written": "Ditulis",
+      "baseline": "Garis dasar",
+      "baselineHint": "Riwayat yang disimpan sebelum rentang, yang menjadi pembanding nilai.",
+      "baselineMean": "Rata-rata",
+      "baselineDeviation": "Simpangan baku"
+    },
+    "units": {
+      "bytes": "byte",
+      "count": "jumlah",
+      "milliseconds": "milidetik",
+      "minutes": "menit",
+      "perSecond": "per detik",
+      "percent": "persen",
+      "seconds": "detik",
+      "threadsPerCore": "thread per core"
+    },
+    "thresholds": {
+      "tabReports": "Laporan",
+      "tabThresholds": "Ambang",
+      "title": "Ambang",
+      "one": "Pemeriksaan",
+      "hint": "Setiap pemeriksaan yang dievaluasi penanggap pertama, beserta ambang yang digunakan saat ini, apakah ambang itu bawaan atau penggantian, dan apakah pemeriksaan dievaluasi sama sekali. Buka pemeriksaan untuk mengubah ambangnya, menonaktifkan atau mengaktifkannya, atau memulihkan versi sebelumnya.",
+      "takesEffect": "Perubahan yang disimpan berlaku untuk laporan berikutnya dan evaluasi kesehatan berikutnya.",
+      "filter": "Cari pemeriksaan",
+      "noMatch": "Tidak ada pemeriksaan yang cocok.",
+      "failed": "Ambang tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+      "changed": "{count} diubah",
+      "muted": "{count} dinonaktifkan",
+      "columns": {
+        "check": "Pemeriksaan",
+        "comparison": "Perbandingan",
+        "default": "Bawaan",
+        "effective": "Digunakan",
+        "evaluated": "Dievaluasi"
+      },
+      "on": "Dievaluasi",
+      "off": "Dinonaktifkan",
+      "family": "Kelompok",
+      "value": "Ambang",
+      "defaultIs": "Bawaan: {value}",
+      "range": "Diizinkan: {min} hingga {max} {unit}",
+      "emptyMeansDefault": "Biarkan kosong untuk menggunakan nilai bawaan.",
+      "issues": {
+        "empty": "Masukkan ambang, atau nonaktifkan pemeriksaan.",
+        "notNumber": "Masukkan angka.",
+        "low": "Ambang harus paling sedikit {min}.",
+        "high": "Ambang harus paling banyak {max}."
+      },
+      "evaluate": "Evaluasi pemeriksaan ini",
+      "evaluateOn": "Pemeriksaan dievaluasi di setiap laporan dan evaluasi kesehatan.",
+      "evaluateOff": "Pemeriksaan dinonaktifkan dan tidak pernah terpicu. Pemeriksaan tetap tercantum dalam respons kesehatan sebagai dinonaktifkan.",
+      "note": "Alasan perubahan",
+      "notePlaceholder": "Alasan (opsional)",
+      "save": "Simpan",
+      "reset": "Kembalikan ke bawaan",
+      "saved": "Ambang disimpan.",
+      "resetDone": "Pemeriksaan dikembalikan ke nilai bawaan.",
+      "revertDone": "Versi sebelumnya dipulihkan.",
+      "revert": "Kembali ke versi ini",
+      "revertedFrom": "memulihkan versi {version}",
+      "defaultValue": "bawaan",
+      "orphaned": "Katalog tidak lagi memuat pemeriksaan ini. Penggantiannya diabaikan dan hanya dapat dikembalikan ke bawaan.",
+      "fixed": "Pemeriksaan ini melaporkan bahwa suatu sumber tidak dapat dibaca. Ambangnya tetap, sehingga hanya dapat dinonaktifkan atau diaktifkan.",
+      "editShortcut": "Ubah ambang",
+      "actions": {
+        "1": "Atur",
+        "2": "Kembalikan",
+        "3": "Pulihkan"
+      }
+    }
+  },
+  "archiveKeys": {
+    "title": "Archive Keys",
+    "platform": "Semua model (platform)",
+    "denied": "Archive Keys hanya tersedia untuk pemilik platform.",
+    "field": {
+      "title": "Kolom",
+      "afterApproval": "Kunci ditulis untuk transaksi baru; riwayat menyusul setelah perubahan disetujui dan disinkronkan.",
+      "failed": "Riwayat tidak dapat ditulis.",
+      "written": "Riwayat ditulis {date}, {count} kunci",
+      "writtenUndated": "Riwayat ditulis, {count} kunci",
+      "running": "{phrase} {percent}"
+    },
+    "states": {
+      "1": "Menunggu sinkronisasi",
+      "2": "Dalam antrean",
+      "3": "Menulis riwayat",
+      "4": "Riwayat ditulis",
+      "5": "Gagal",
+      "6": "Dihentikan"
+    },
+    "kinds": {
+      "6": "XPath permintaan",
+      "7": "Skrip sebaris",
+      "8": "Fungsi sebaris",
+      "11": "Aturan abstraksi",
+      "12": "Perhitungan abstraksi",
+      "13": "Penghitung TTL",
+      "14": "Adaptasi HTTP",
+      "16": "Aturan aktivasi"
+    },
+    "requestKinds": {
+      "1": "Penanda disetujui",
+      "2": "Diminta manual",
+      "3": "Definisi berubah",
+      "4": "Peningkatan versi"
+    },
+    "columns": {
+      "tenant": "Penyewa",
+      "model": "Model",
+      "key": "Kunci",
+      "kind": "Jenis",
+      "status": "Status",
+      "progress": "Kemajuan",
+      "scanned": "Dibaca",
+      "withValue": "Dengan nilai",
+      "inserted": "Disisipkan",
+      "updated": "Dikoreksi",
+      "castFailed": "Gagal dikonversi",
+      "requestedBy": "Diminta oleh",
+      "requested": "Tanggal permintaan",
+      "completed": "Selesai"
+    },
+    "status": {
+      "title": "Archive Keys saat ini",
+      "hint": "Apa yang ditulis di seluruh platform, dibaca dari katalog basis data tanpa membaca kuncinya.",
+      "failed": "Angka Archive Keys tidak dapat dimuat.",
+      "keys": "Kunci",
+      "keysHelp": "Perkiraan jumlah Archive Keys di semua penyewa, tidak dihitung.",
+      "size": "Ukuran",
+      "sizeHelp": "Ukuran Archive Keys beserta struktur pencariannya.",
+      "perTransaction": "Kunci per transaksi",
+      "perTransactionHelp": "Perkiraan jumlah Archive Keys untuk setiap transaksi yang diarsipkan.",
+      "dead": "Baris mati",
+      "deadHelp": "Bagian baris yang menunggu pembersihan. Bagian yang tinggi memperlambat pencarian.",
+      "clear": "Tidak ada yang perlu diperhatikan."
+    },
+    "fields": {
+      "title": "Kolom",
+      "hint": "Setiap kolom yang menulis Archive Keys, beserta kemajuan riwayatnya. Kolom yang belum disinkronkan oleh semua node mesin menunggu sebelum ditulis.",
+      "all": "Semua",
+      "none": "Tidak ada kolom yang menulis Archive Keys.",
+      "failed": "Kolom tidak dapat dimuat.",
+      "capped": "Menampilkan {count} bidang pertama. Sisanya tidak ditampilkan di sini."
+    },
+    "record": {
+      "what": "Riwayat kolom",
+      "whatHint": "Apakah riwayat kolom ini sudah ada, dan hitungan yang disimpan proses terakhir.",
+      "request": "Tulis ulang riwayat",
+      "requestTitle": "Tulis ulang riwayat?",
+      "requestBody": "Setiap transaksi yang diarsipkan dari model dibaca ulang dan Archive Key-nya ditulis atau dikoreksi. Tidak ada yang dihapus, dan transaksi tetap diberi kunci saat tiba.",
+      "cancel": "Batal",
+      "requestedToast": "Permintaan sudah masuk antrean.",
+      "failed": "Kolom ini tidak dapat dimuat.",
+      "requested": "Diminta",
+      "eligible": "Memenuhi syarat",
+      "started": "Dimulai",
+      "heartbeat": "Detak terakhir",
+      "runs": "Jumlah proses",
+      "position": "Posisi",
+      "counters": "Hitungan",
+      "countersHint": "Tepat per proses terakhir.",
+      "sampleNone": "Belum ada sampel yang dibandingkan.",
+      "sampleAgrees": "Sampel sebanyak {count} cocok dengan transaksi yang diarsipkan.",
+      "sampleDiffers": "{count} dari sampel {compared} berbeda dari transaksi yang diarsipkan dan telah dikoreksi."
+    },
+    "storage": {
+      "title": "Penyimpanan",
+      "hint": "Seberapa besar ruang yang dipakai Archive Keys dan bagaimana basis data menjangkaunya.",
+      "name": "Nama",
+      "size": "Ukuran",
+      "scans": "Pindai",
+      "unique": "Unik",
+      "valid": "Valid",
+      "validYes": "Valid",
+      "validNo": "Tidak valid",
+      "filter": "Filter",
+      "unfiltered": "Semua baris",
+      "none": "Belum ada yang tersimpan.",
+      "estimates": "Kunci paling umum",
+      "estimatesHint": "Perkiraan di semua penyewa dari statistik basis data, tidak dihitung.",
+      "noEstimates": "Belum ada perkiraan.",
+      "share": "Porsi kunci",
+      "rows": "Perkiraan baris"
+    },
+    "tile": {
+      "failed": "{count} gagal",
+      "indexing": "{count} berjalan",
+      "indexed": "Semua tertulis",
+      "meta": "{written} dari {total} memiliki riwayat"
+    },
+    "findings": {
+      "title": "Temuan",
+      "severity": "Prioritas",
+      "about": "Tentang",
+      "found": "Temuan",
+      "meaning": "Artinya",
+      "action": "Tindakan",
+      "whole": "Kunci arsip",
+      "severities": {
+        "1": "Sekadar informasi",
+        "2": "Perlu dilihat",
+        "3": "Perlu tindakan"
+      }
+    }
+  },
   "replay": {
-    "title": "Putar ulang agen",
-    "one": "Putar ulang",
+    "title": "Putar ulang triase kasus",
+    "one": "Putar ulang triase",
+    "lede": "Putar ulang menjalankan kembali agen triase kasus pada kasus tertutup dengan hasil disembunyikan, sehingga rekomendasi agen dapat diaudit terhadap keputusan analis.",
     "hint": "Jalankan agen triase pada kasus tertutup tanpa memperlihatkan hasilnya, lalu audit di mana agen berbeda dari analis dan bandingkan satu prompt atau model dengan yang lain.",
     "from": "Dari",
     "fromHelp": "Kasus yang ditutup pada atau setelah hari ini diputar ulang.",
@@ -5624,6 +6825,8 @@
       "case": "Kasus",
       "caseTitle": "Kasusnya",
       "openCase": "Buka kasus",
+      "peek": "Baca kasus di sini",
+      "peekNote": "Kasus sebagaimana adanya hari ini, sehingga mencakup apa yang terjadi setelah batas waktu yang dikenakan pada agen. Tidak ada yang dapat diubah di sini, dan kasus hanya dimuat bagi yang diizinkan membaca kasus.",
       "key": "Kunci",
       "workflow": "Alur kerja kasus",
       "created": "Dibuat",
@@ -5680,14 +6883,11 @@
     }
   },
   "entityRisk": {
-    "title": "Peringkat risiko entitas",
-    "hint": "Cari peringkat risiko kunci entitas, usulkan perubahan dengan alasan, dan setujui atau tolak perubahan yang diusulkan orang lain.",
+    "title": "Peringkat risiko kunci kasus",
+    "hint": "Daftar peringkat risiko kunci kasus, yaitu kunci yang menjadi dasar dibukanya kasus: cari, buka kunci berperingkat untuk melihat bukti dan riwayatnya, setujui atau tolak perubahan usulan orang lain, dan kerjakan tinjauan jatuh tempo. Perubahan diusulkan dari kasus.",
     "keyName": "Nama kunci",
     "keyValue": "Nilai kunci",
-    "lookup": "Cari",
-    "unrated": "Kunci ini belum diberi peringkat.",
     "tier": "Tingkat",
-    "score": "Skor",
     "review": "Tinjau sebelum",
     "reason": "Alasan",
     "propose": "Usulkan perubahan",
@@ -5710,20 +6910,42 @@
     "sources": {
       "1": "Diimpor",
       "2": "Diatur manual"
-    }
+    },
+    "badge": "Peringkat entitas: {tier}",
+    "notRated": "Peringkat entitas: belum diberi",
+    "waiting": "Perubahan menunggu persetujuan",
+    "history": "Riwayat peringkat",
+    "card": "Peringkat entitas",
+    "cardHelp": "Peringkat kunci kasus ini. Usulan menunggu orang kedua dan tidak mengubah apa pun sampai disetujui.",
+    "evidence": "Bukti untuk kunci ini: {confirmed} terkonfirmasi dari {closed} kasus tertutup, {open} terbuka, {sanctions} kecocokan sanksi tanpa pengecualian.",
+    "distance": "Lompatan graf ke kasus terkonfirmasi: {hops}",
+    "suggested": "Tingkat yang disarankan: {tier}",
+    "noSuggestion": "Tidak ada yang diketahui tentang kunci ini, jadi tidak ada saran.",
+    "factors": {
+      "1": "Kasus terkonfirmasi dalam setahun",
+      "2": "Kasus terkonfirmasi lebih lama",
+      "3": "Kecocokan sanksi tanpa pengecualian",
+      "4": "Dalam dua lompatan dari kasus terkonfirmasi",
+      "5": "Kasus tertutup, tidak ada terkonfirmasi"
+    },
+    "tierHelp": "Tingkat yang Anda usulkan. Orang kedua memutuskan.",
+    "reviewHelp": "Kosongkan, dan peringkat tidak akan pernah muncul sebagai jatuh tempo.",
+    "reasonHelp": "Wajib. Tanpa alasan usulan tidak dapat dikirim.",
+    "caseClosed": "Kasus sudah ditutup.",
+    "register": "Kunci berperingkat",
+    "noRatings": "Tidak ada kunci berperingkat yang cocok.",
+    "search": "Cari",
+    "openCase": "Buka kasus"
   },
   "processMap": {
     "title": "Peta proses",
-    "hint": "Setiap model beserta alur kasusnya dan proses yang melekat pada status, formulir, makro, tindakan, hook, dan persetujuannya, dibuat dari konfigurasi yang berjalan. Garis putus-putus berarti nonaktif.",
+    "hint": "Setiap model beserta alur kasusnya dan proses yang melekat pada status, formulir, makro, tindakan, peristiwa kasus, dan persetujuannya, dibuat dari konfigurasi yang berjalan. Garis putus-putus berarti nonaktif.",
     "denied": "Anda tidak memiliki izin untuk melihat peta proses.",
     "failed": "Peta proses tidak dapat dimuat.",
     "none": "Belum ada proses yang melekat pada apa pun.",
     "graphLabel": "Diagram model, alur, dan proses yang melekat",
-    "runs": "{running} berjalan, {runs} dalam 24 jam",
     "on": "Aktif",
     "off": "Nonaktif",
-    "modelTitle": "Alur model ini",
-    "modelHint": "Alur kasus model ini dan setiap proses yang melekat, beserta aktivitas terbaru.",
     "kinds": {
       "model": "Model",
       "workflow": "Alur kerja kasus",
@@ -5731,23 +6953,27 @@
       "form": "Formulir",
       "macro": "Makro",
       "action": "Tindakan",
-      "hook": "Hook",
-      "process": "Proses"
+      "hook": "Peristiwa kasus",
+      "process": "Proses",
+      "releaseHook": "Hook pelepasan"
     },
     "show": "Tampilkan",
     "showAll": "Semua item",
     "showAttached": "Hanya item dengan proses",
-    "attachedCount": "{count} dengan proses",
-    "groups": {
-      "status": "Status",
-      "form": "Formulir",
-      "macro": "Makro",
-      "action": "Tindakan",
-      "hook": "Hook"
-    },
     "nothingAttached": "Tidak ada yang melekat",
-    "emptyWorkflow": "Alur ini tidak memiliki status, formulir, makro, tindakan, atau hook untuk ditampilkan.",
-    "tile": "Tempat digunakan"
+    "tile": "Tempat digunakan",
+    "col": {
+      "kind": "Jenis",
+      "item": "Item",
+      "workflow": "Alur kerja",
+      "starts": "Dimulai saat",
+      "process": "Proses",
+      "state": "Status",
+      "running": "Berjalan",
+      "runs": "Dijalankan dalam 24 jam"
+    },
+    "hostsTitle": "Tempat proses dilampirkan",
+    "diagram": "Diagram"
   },
   "processSearch": {
     "title": "Instans proses",
@@ -5829,9 +7055,8 @@
     }
   },
   "processOffer": {
-    "title": "Proses yang ditawarkan",
+    "title": "Proses yang ditawarkan kepada analis",
     "hint": "Proses yang boleh dimulai analis secara manual pada kasus dengan status ini. Biarkan daftar kosong untuk memakai bawaan alur kerja kasus.",
-    "workflowTitle": "Proses yang ditawarkan secara bawaan (dipakai status yang tidak menawarkan apa pun)",
     "workflowHint": "Proses yang boleh dimulai analis secara manual pada kasus yang statusnya tidak menawarkan proses sendiri.",
     "empty": "Tidak ada proses yang ditawarkan.",
     "add": "Tambah proses",
@@ -5839,8 +7064,7 @@
     "saved": "Proses yang ditawarkan disimpan.",
     "moveUp": "Pindahkan {name} ke atas",
     "moveDown": "Pindahkan {name} ke bawah",
-    "remove": "Hapus {name}",
-    "tile": "Proses yang ditawarkan"
+    "remove": "Hapus {name}"
   },
   "editor": {
     "titleNew": "Gambar proses",
@@ -5857,7 +7081,6 @@
     "download": "Unduh BPMN",
     "undo": "Urungkan",
     "redo": "Ulangi",
-    "fit": "Sesuaikan tampilan",
     "startFrom": "Mulai dari",
     "startBlank": "Diagram kosong",
     "startFromFailed": "Proses itu tidak dapat disalin.",
@@ -5867,7 +7090,7 @@
     "keyInvalid": "Kunci harus diawali huruf kecil dan hanya memakai huruf kecil, angka, dan tanda hubung, maksimal 64 karakter.",
     "nameInvalid": "Nama harus diawali huruf atau angka dan hanya memakai huruf, angka, spasi, titik, garis bawah, dan tanda hubung, maksimal 100 karakter.",
     "canvas": "Gambar proses {name}",
-    "canvasHint": "Seret langkah dari palet di kiri, atau gunakan ikon di samping langkah yang dipilih untuk menambahkan langkah berikutnya. Pilih langkah untuk menjelaskannya di panel.",
+    "canvasHint": "Seret langkah dari palet di kiri, atau gunakan ikon di samping langkah yang dipilih untuk menambahkan langkah berikutnya. Pilih langkah untuk menjelaskannya di panel. Gulir untuk memperbesar dan seret untuk menggeser.",
     "panel": "Properti langkah yang dipilih",
     "findings": "Pemeriksaan",
     "findingsNone": "Tidak ada yang perlu diperbaiki.",
@@ -5995,6 +7218,7 @@
     "resultVariable": "Nama untuk hasil",
     "resultHint": "Opsional. Nama variabel biasa yang dapat dipakai panah berikutnya.",
     "lint": {
+      "PromptTokenUnknown": "{name} memakai {tokens}, yang bukan masukan langkah ini.",
       "HistoryTimeToLiveRequired": "Seluruh proses memerlukan waktu riwayat 1 sampai 3650 hari. Atur saat tidak ada yang dipilih.",
       "UserTaskNeedsInstruction": "{name} tidak menyebutkan apa yang harus dilakukan orang itu.",
       "UserTaskNeedsWho": "{name} tidak menyebutkan siapa yang mengerjakannya, jadi tidak ada yang bisa mengambilnya.",
@@ -6010,7 +7234,15 @@
       "GatewayNeedsDocumentation": "{name} tidak menyebutkan apa yang diputuskannya.",
       "TimerNeedsDocumentation": "{name} tidak menyebutkan apa yang ditunggunya.",
       "EndEventNeedsOutcome": "{name} tidak menyebutkan hasilnya.",
-      "GatewayFlowNeedsName": "{name} meninggalkan gerbang tanpa nama yang menyebutkan kapan diikuti."
+      "GatewayFlowNeedsName": "{name} meninggalkan gerbang tanpa nama yang menyebutkan kapan diikuti.",
+      "DelimiterNotAllowed": "{name} memuat penanda templat, yang tidak boleh ada dalam definisi.",
+      "DelimiterInDocument": "Diagram memuat penanda templat sehingga tidak dikirim. Tulis kondisi dengan kata dan ikat variabel dengan namanya.",
+      "ConditionNotAllowed": "{name} memiliki kondisi yang tidak ditulis dengan kata kondisi.",
+      "ConditionNotBoolean": "{name} memiliki kondisi yang tidak menghasilkan benar atau salah.",
+      "VariableReserved": "{name} memiliki kondisi yang memakai nama yang dicadangkan.",
+      "FieldConditionNotAllowed": "Tulis kondisi dengan kata: nama variabel, teks dalam tanda petik tunggal, angka, and, or, not, empty, eq, ne, lt, le, gt, ge, dan tanda kurung.",
+      "FieldConditionNotBoolean": "Kondisi harus menghasilkan benar atau salah.",
+      "FieldVariableReserved": "Sebuah nama dalam kondisi dicadangkan dan tidak dapat dipakai sebagai variabel."
     },
     "palette": {
       "create": {
@@ -6102,13 +7334,15 @@
       "startExplained": "Setiap kali terjadi, instans baru proses ini dimulai untuk kasus itu.",
       "messageExplained": "Setiap kali terjadi, instans yang menunggu pesan di bawah dibangunkan.",
       "messageName": "Nama pesan",
-      "scope": "Hanya untuk satu alur kerja kasus (opsional)",
-      "scopeHint": "Kosongkan untuk bereaksi di setiap alur kerja kasus.",
       "add": "Tambahkan pemicu ini",
       "added": "Pemicu ditambahkan.",
-      "denied": "Anda memerlukan izin untuk mengelola hook agar dapat menambahkan pemicu."
+      "denied": "Anda memerlukan izin untuk mengelola hook agar dapat menambahkan pemicu.",
+      "workflow": "Alur kerja kasus",
+      "workflowChoose": "Pilih alur kerja kasus"
     },
     "docs": {
+      "llmSentencePlain": "Mengajukan satu pertanyaan kepada model bahasa dan menyimpan jawabannya.",
+      "llmSentence": "Bertanya kepada model bahasa: {prompt}",
       "heading": "Untuk apa proses ini",
       "hint": "Teks ini disimpan bersama proses, sehingga siapa pun yang membukanya dapat memahami fungsinya.",
       "purpose": "Tujuan",
@@ -6142,7 +7376,9 @@
       "button": "Coba",
       "close": "Tutup",
       "heading": "Coba proses ini sebelum digunakan",
-      "hint": "Tidak ada yang disimpan, dimulai, atau dikirim di sini. Proses hanya ditelusuri di dalam Jube, pada diagram seperti sekarang.",
+      "hint": "Tidak ada yang dimulai atau dikirim. Proses hanya dijalankan di dalam Jube, pada versi tersimpan; perubahan yang belum disimpan disimpan sebagai draf terlebih dahulu.",
+      "saveAndRun": "Simpan draf dan jalankan",
+      "saveBlocked": "Beri proses nama dan kunci yang valid sebelum dapat disimpan dan dijalankan.",
       "modeDryRun": "Uji coba",
       "modeBacktest": "Uji riwayat",
       "startVariables": "Variabel awal",
@@ -6201,7 +7437,11 @@
       "stoppedHeading": "Kasus yang penelusurannya berhenti",
       "capHint": "{count} pertama ditampilkan.",
       "stoppedRow": "Kasus {id}: {message}"
-    }
+    },
+    "processVariables": "Variabel yang diisi dari luar",
+    "processVariablesHint": "Nama, dipisahkan koma, dari variabel yang diisi oleh pemicu, hook, proses yang dipanggil, atau saat proses dimulai, agar kondisi dan parameter boleh memakainya.",
+    "processVariablesInvalid": "Gunakan nama variabel sederhana yang tidak dicadangkan dan tidak diawali jube.",
+    "declareVariable": "Deklarasikan variabel ini"
   },
   "workingHours": {
     "title": "Jam kerja",
@@ -6235,13 +7475,11 @@
   },
   "promptAdditions": {
     "tab": "Tambahan prompt",
-    "ownTenant": "Penyewa Anda sendiri",
     "title": "Tambahan prompt",
-    "note": "Tambahan prompt adalah panduan yang ditambahkan organisasi Anda pada apa yang diberitahukan kepada Ask Jooby, dengan kata-kata Anda sendiri. Tambahan ini ditempelkan pada prompt dan tidak pernah menggantikan atau melonggarkan aturan platform: cakupannya, keamanan penulisannya, pemeriksaan jawabannya, cara pertanyaan diarahkan, dan format rekomendasi. Jika sebuah tambahan tampak bertentangan dengan aturan itu, aturan itulah yang berlaku. Teks diperiksa terhadap upaya menimpa platform sebelum disimpan, setiap perubahan diberi versi, dan sidik jari singkat dari tambahan yang berlaku dicatat pada setiap giliran.",
+    "note": "Tambahan prompt adalah panduan yang ditambahkan organisasi Anda pada apa yang diberitahukan kepada Ask Jooby, dengan kata-kata Anda sendiri. Tambahan ini ditempelkan pada prompt dan tidak pernah menggantikan atau melonggarkan aturan platform: cakupannya, keamanan penulisannya, pemeriksaan jawabannya, cara pertanyaan diarahkan, dan format rekomendasi. Jika sebuah tambahan tampak bertentangan dengan aturan itu, aturan itulah yang berlaku. Teks diperiksa terhadap upaya menimpa platform sebelum disimpan, setiap perubahan diberi versi, dan sidik jari singkat dari tambahan yang aktif dicatat pada setiap eksekusi.",
     "failed": "Tambahan prompt tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
     "used": "Karakter terpakai: {used} dari {total}",
-    "hash": "Sidik jari tambahan yang berlaku:",
-    "noneActive": "Tidak ada tambahan yang berlaku.",
+    "hash": "Sidik jari tambahan yang aktif:",
     "add": "Tambah tambahan",
     "edit": "Ubah tambahan",
     "scope": "Berlaku untuk",
@@ -6249,23 +7487,15 @@
     "scopeNarrative": "Narasi kasus",
     "scopeTriage": "Triase kasus",
     "body": "Panduan",
-    "count": "{used} dari {total} karakter",
     "description": "Untuk apa (opsional, tidak pernah dikirim ke model)",
-    "active": "Berlaku",
-    "cancel": "Batalkan pengubahan",
+    "active": "Aktif",
     "issueNoBody": "Masukkan panduan yang akan ditambahkan.",
     "issueLongBody": "Panduan paling banyak {max} karakter.",
     "issueLongDescription": "Deskripsi paling banyak {max} karakter.",
     "saved": "Tambahan disimpan.",
     "deleted": "Tambahan dihapus.",
     "reverted": "Isi sebelumnya dipulihkan.",
-    "retired": "Tambahan dinonaktifkan.",
-    "activated": "Tambahan berlaku kembali.",
     "empty": "Belum ada tambahan prompt.",
-    "stateActive": "Berlaku",
-    "stateRetired": "Dinonaktifkan",
-    "retire": "Nonaktifkan",
-    "activate": "Aktifkan kembali",
     "delete": "Hapus",
     "confirmDelete": "Hapus tambahan ini? Riwayatnya tetap disimpan.",
     "actionSet": "Disimpan",
@@ -6275,18 +7505,13 @@
   "askJoobySettings": {
     "title": "Pengaturan Ask Jooby",
     "tabSettings": "Pengaturan",
-    "hint": "Setiap pengaturan Ask Jooby beserta nilai yang berlaku, asal nilai itu (bawaan, lingkungan, penimpaan untuk semua penyewa, atau penimpaan untuk penyewa ini), rentang yang diizinkan, dan riwayat setiap perubahan yang dapat Anda kembalikan. Perubahan yang disimpan sampai ke setiap node dalam waktu yang ditampilkan. Giliran yang sedang berjalan tetap memakai pengaturan saat dimulai.",
+    "hint": "Semua pengaturan Ask Jooby yang dapat diubah di aplikasi untuk tenant yang sedang Anda pilih, beserta nilai saat ini, asal nilai tersebut (bawaan, lingkungan, atau penimpaan untuk tenant ini), rentang yang diizinkan, dan riwayat setiap perubahan yang dapat Anda kembalikan. Perubahan yang disimpan mencapai setiap node dalam waktu yang ditampilkan. Proses yang sedang berjalan tetap memakai pengaturan saat dimulai.",
     "denied": "Anda tidak memiliki izin untuk melihat pengaturan Ask Jooby.",
     "failed": "Pengaturan tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
-    "tenant": "Nomor penyewa (hanya pemilik platform)",
-    "everyTenant": "Semua penyewa",
     "filter": "Cari pengaturan",
-    "scopeGlobal": "Menampilkan penimpaan yang berlaku untuk semua penyewa.",
-    "scopeTenant": "Menampilkan pengaturan efektif untuk penyewa {tenant}.",
+    "changed": "{count} diubah",
+    "noMatch": "Tidak ada pengaturan yang cocok.",
     "takesEffect": "Perubahan yang disimpan berlaku dalam {seconds} detik.",
-    "differ": "Pengaturan yang berbeda dari bawaan: {count}",
-    "overridden": "Ditimpa di aplikasi",
-    "restart": "Perlu dimulai ulang",
     "defaultIs": "Bawaan: {value}",
     "range": "Diizinkan: {range}",
     "ceiling": "Penyewa tidak boleh melebihi {value}",
@@ -6303,10 +7528,8 @@
     "noHistory": "Belum ada perubahan.",
     "defaultValue": "bawaan",
     "notSet": "belum diatur",
-    "secretSet": "sudah diatur (tidak pernah ditampilkan)",
-    "secretNotSet": "belum diatur",
     "categories": {
-      "TurnLimits": "Batas giliran",
+      "TurnLimits": "Batas eksekusi",
       "Retrieval": "Pencarian",
       "RoutingAndContext": "Pengarahan dan konteks",
       "StayingOnTrail": "Tetap di jalur",
@@ -6314,18 +7537,16 @@
       "ModelBehaviour": "Perilaku model",
       "RateLimits": "Batas laju",
       "Tools": "Alat",
-      "ChatAudit": "Audit obrolan",
-      "Infrastructure": "Model dan titik akhir (diatur di lingkungan)"
+      "ChatAudit": "Audit obrolan"
     },
     "sources": {
       "Default": "Bawaan",
       "Environment": "Lingkungan",
-      "Global": "Semua penyewa",
       "Tenant": "Penyewa ini"
     },
     "notes": {
       "InvalidIgnored": "Nilai yang tersimpan berada di luar rentang yang diizinkan dan diabaikan.",
-      "AboveCeilingIgnored": "Nilai penyewa melebihi batas global dan diabaikan."
+      "AboveCeilingIgnored": "Nilai melebihi batas lingkungan atau bawaan dan diabaikan."
     },
     "issues": {
       "empty": "Masukkan nilai.",
@@ -6361,29 +7582,14 @@
     "byProcess": "Keputusan yang dibuat proses ini"
   },
   "askJoobyRuns": {
-    "title": "Eksekusi Ask Jooby",
-    "hint": "Setiap giliran yang diambil Ask Jooby di semua sesi: siapa yang bertanya, agen mana yang menjawab, bagaimana berakhir, berapa biayanya, dan apakah tetap pada rencananya. Buka sebuah giliran untuk melihat pohon spesialis yang dikirim dan jalur yang ditempuh. Hanya 200 karakter pertama pertanyaan yang ditampilkan di sini.",
     "denied": "Anda tidak memiliki izin untuk melihat eksekusi Ask Jooby.",
-    "failed": "Eksekusi tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
-    "empty": "Tidak ada giliran yang cocok dengan filter ini.",
-    "liveCount": "Giliran yang sedang berjalan: {count}",
+    "liveCount": "Eksekusi yang sedang berjalan: {count}",
     "offPlan": "{count} di luar rencana",
-    "newer": "Lebih baru",
-    "older": "Lebih lama",
     "filters": {
-      "state": "Status",
       "stopReason": "Alasan berhenti",
       "health": "Lencana kesehatan",
       "agent": "Agen",
-      "user": "Pengguna",
-      "tenant": "Nomor penyewa",
-      "from": "Dari",
-      "to": "Sampai",
-      "minDuration": "Detik minimal",
-      "minTokens": "Token minimal",
-      "apply": "Terapkan",
-      "clear": "Bersihkan",
-      "any": "Semua"
+      "user": "Pengguna"
     },
     "col": {
       "started": "Mulai",
@@ -6396,7 +7602,7 @@
       "plan": "Rencana",
       "health": "Kesehatan",
       "work": "Agen / alat",
-      "turnHealth": "Kesehatan giliran"
+      "turnHealth": "Kesehatan eksekusi"
     },
     "states": {
       "Live": "Berjalan",
@@ -6457,16 +7663,16 @@
       "FanOut": "Satu eksekusi mengirim lebih dari lima spesialis: periksa delegasi yang tak terkendali.",
       "Bounce": "Kendali kembali ke agen yang sama dua tingkat di atas, alih-alih maju.",
       "OffPlan": "Spesialis yang tidak disebut rencana dikirim, atau tugas sebelumnya diulang.",
-      "Drift": "Giliran menjauh dari permintaan: spesialis yang tidak disebut rencana, tidak ada kemajuan pada rencana, tidak ada hal baru yang dipelajari, atau tidak ada rencana padahal seharusnya ada. Pada mode amati ini hanya dicatat; pada mode arahkan dan paksakan giliran juga diingatkan tentang permintaan, dan pada mode paksakan giliran diakhiri jika tidak pulih.",
-      "WrapUp": "Giliran dipotong oleh batas dan dijawab dari bukti yang terkumpul sejauh ini.",
-      "GuardBlock": "Satu aturan penjaga aktif tiga kali atau lebih pada percakapan selama giliran berjalan.",
+      "Drift": "Eksekusi menjauh dari permintaan: spesialis yang tidak disebut rencana, tidak ada kemajuan pada rencana, tidak ada hal baru yang dipelajari, atau tidak ada rencana padahal seharusnya ada. Pada mode amati ini hanya dicatat; pada mode arahkan dan paksakan eksekusi juga diingatkan tentang permintaan, dan pada mode paksakan eksekusi diakhiri jika tidak pulih.",
+      "WrapUp": "Eksekusi dipotong oleh batas dan dijawab dari bukti yang terkumpul sejauh ini.",
+      "GuardBlock": "Satu aturan penjaga aktif tiga kali atau lebih pada percakapan selama eksekusi berjalan.",
       "EffortNoOutput": "Satu eksekusi melakukan tiga panggilan model atau lebih tanpa menghasilkan hasil.",
-      "Steered": "Seseorang mengirim arahan ke giliran ini saat berjalan: orang yang bertanya, atau seorang administrator.",
-      "UserStopped": "Seseorang menekan Hentikan. Giliran diselesaikan dari bukti yang ada, atau dipaksa berakhir.",
+      "Steered": "Seseorang mengirim arahan ke eksekusi ini saat berjalan: orang yang bertanya, atau seorang administrator.",
+      "UserStopped": "Seseorang menekan Hentikan. Eksekusi diselesaikan dari bukti yang ada, atau dipaksa berakhir.",
       "AnomalousFinish": "Satu panggilan model terpotong oleh batas token atau filter keamanan, yang sering menyebabkan panggilan alat rusak dan percobaan ulang.",
       "RoutingFallback": "Pertanyaan jatuh ke tingkat model atau tanpa kandidat dalam perutean, bukan cocok dengan pola, kemiripan, atau kelanjutan.",
       "OffAsk": "Tahap validasi menilai bahwa jawaban hanya menjawab sebagian permintaan, atau tidak menjawabnya. Ini penilaian relevansi, bukan apakah ada yang salah. Jawaban membawa catatan, dan langkah rencana yang tidak terjawab dicantumkan bila ada rencana.",
-      "NotWhatIAsked": "Orang yang bertanya menandai jawaban sebagai bukan yang diminta. Ini label paling langsung untuk giliran yang menyimpang."
+      "NotWhatIAsked": "Orang yang bertanya menandai jawaban sebagai bukan yang diminta. Ini label paling langsung untuk eksekusi yang menyimpang."
     },
     "alignment": {
       "None": "tanpa rencana",
@@ -6482,14 +7688,12 @@
       "events": "Peristiwa"
     },
     "detail": {
-      "title": "Giliran {id}",
-      "hint": "Satu giliran secara lengkap: pohon spesialis yang dikirim, setiap panggilan alat dan model, arti lencana kesehatan, dan jalur yang ditempuh terhadap rencananya. Jalur dibangun ulang dari panggilan alat dan eksekusi yang tercatat.",
-      "back": "Kembali ke eksekusi",
-      "failed": "Giliran ini tidak dapat dimuat. Mungkin tidak ada atau Anda tidak diizinkan melihatnya.",
-      "tree": "Eksekusi dalam giliran ini",
+      "hint": "Satu eksekusi secara lengkap: pohon spesialis yang dikirim, setiap panggilan alat dan model, arti lencana kesehatan, dan jalur yang ditempuh terhadap rencananya. Jalur dibangun ulang dari panggilan alat dan eksekusi yang tercatat.",
+      "failed": "Eksekusi ini tidak dapat dimuat. Mungkin tidak ada atau Anda tidak diizinkan melihatnya.",
+      "tree": "Eksekusi spesialis dalam eksekusi ini",
       "stamp": "Cap pengaturan",
       "promptAdditions": "Sidik jari tambahan prompt",
-      "noFlags": "Tidak ada lencana kesehatan untuk giliran ini.",
+      "noFlags": "Tidak ada lencana kesehatan untuk eksekusi ini.",
       "noToolCalls": "Tidak ada panggilan alat.",
       "showFull": "Tampilkan lengkap",
       "cut": "Dipotong hingga {limit} karakter.",
@@ -6500,18 +7704,18 @@
       "finish": "Selesai",
       "firstChunk": "Keluaran pertama",
       "runNumber": "(eksekusi {id})",
-      "guard": "Penolakan penjaga selama giliran",
+      "guard": "Penolakan penjaga selama eksekusi",
       "task": "Tugas",
       "result": "Hasil",
       "routedBy": "Diarahkan ke {agent} sebagai {stage}",
       "fromProcess": "Dimulai oleh instans proses {id}"
     },
     "path": {
-      "noPlan": "Tidak ada rencana yang ditulis untuk giliran ini. Spesialis yang dikirim tercantum di bawah.",
-      "label": "Rencana dan apa yang dilakukan giliran terhadapnya",
+      "noPlan": "Tidak ada rencana yang ditulis untuk eksekusi ini. Spesialis yang dikirim tercantum di bawah.",
+      "label": "Rencana dan apa yang dilakukan eksekusi terhadapnya",
       "direct": "dijawab langsung",
       "offLane": "Di luar rencana",
-      "left": "Keluar dari rencana di sini: {subject} ({reason}). Giliran berakhir sebagai: {outcome}.",
+      "left": "Keluar dari rencana di sini: {subject} ({reason}). Eksekusi berakhir sebagai: {outcome}.",
       "revision": "Rencana {number}",
       "step": "langkah {number}",
       "status": {
@@ -6547,7 +7751,7 @@
       "replanned": "langkah diubah"
     },
     "events": {
-      "none": "Tidak ada yang dilakukan dari luar terhadap giliran ini saat berjalan.",
+      "none": "Tidak ada yang dilakukan dari luar terhadap eksekusi ini saat berjalan.",
       "UserStop": "Penghentian diminta",
       "UserSteer": "Arahan dikirim",
       "WrapUp": "Diselesaikan dari bukti",
@@ -6571,8 +7775,8 @@
       "driftNote": "Sinyal: {signals}. {action}",
       "driftActions": {
         "Observed": "Hanya dicatat.",
-        "Steer": "Giliran diingatkan tentang permintaan.",
-        "Stop": "Giliran diakhiri dan menjawab dari bukti yang ada."
+        "Steer": "Eksekusi diingatkan tentang permintaan.",
+        "Stop": "Eksekusi diakhiri dan menjawab dari bukti yang ada."
       },
       "softSteerNote": "Dekat dengan: {reason}.",
       "PlanWritten": "Rencana ditulis",
@@ -6581,7 +7785,7 @@
       "Refusal": "Ditolak",
       "OnTaskVerdict": "Jawaban diperiksa terhadap permintaan",
       "UserFlag": "Ditandai: bukan yang diminta",
-      "Resume": "Melanjutkan giliran sebelumnya",
+      "Resume": "Melanjutkan eksekusi sebelumnya",
       "onTaskVerdicts": {
         "Yes": "menjawab permintaan",
         "Partial": "hanya menjawab sebagian permintaan",
@@ -6589,26 +7793,26 @@
       },
       "onTaskNote": "Jawaban {verdict}.",
       "unaddressedNote": "Langkah rencana yang tidak terjawab: {steps}.",
-      "resumeNote": "Melanjutkan giliran {from} yang berhenti karena: {reason}. {steps} langkah rencana dibawa.",
+      "resumeNote": "Melanjutkan eksekusi {from} yang berhenti karena: {reason}. {steps} langkah rencana dibawa.",
       "flagNote": "Ditandai oleh orang yang bertanya, pada pesan {messageId}."
     },
     "control": {
       "stop": "Hentikan",
       "forceStop": "Paksa berhenti",
       "stopping": "Menghentikan",
-      "stopConfirm": "Hentikan giliran ini? Jooby akan menyelesaikan dengan apa yang sudah ditemukan.",
-      "forceConfirm": "Paksa giliran ini berakhir sekarang tanpa menunggu penyelesaian?",
+      "stopConfirm": "Hentikan eksekusi ini? Jooby akan menyelesaikan dengan apa yang sudah ditemukan.",
+      "forceConfirm": "Paksa eksekusi ini berakhir sekarang tanpa menunggu penyelesaian?",
       "confirm": "Ya, hentikan",
       "cancel": "Lanjutkan",
-      "steerLabel": "Arahan untuk giliran yang berjalan",
+      "steerLabel": "Arahan untuk eksekusi yang berjalan",
       "steerPlaceholder": "Misalnya: fokus pada 30 hari terakhir saja.",
-      "steerHint": "Sampai ke panggilan model berikutnya dari giliran itu, di server mana pun yang menjalankannya, dan ditampilkan kepada pengguna sebagai arahan dari administrator.",
+      "steerHint": "Sampai ke panggilan model berikutnya dari eksekusi itu, di server mana pun yang menjalankannya, dan ditampilkan kepada pengguna sebagai arahan dari administrator.",
       "steer": "Kirim arahan",
       "result": {
-        "Accepted": "Penghentian diminta. Giliran sedang diselesaikan.",
-        "Forced": "Memaksa giliran berakhir.",
-        "AlreadyFinished": "Giliran itu sudah selesai.",
-        "steered": "Arahan dikirim ke giliran."
+        "Accepted": "Penghentian diminta. Eksekusi sedang diselesaikan.",
+        "Forced": "Memaksa eksekusi berakhir.",
+        "AlreadyFinished": "Eksekusi itu sudah selesai.",
+        "steered": "Arahan dikirim ke eksekusi."
       }
     },
     "outcomes": {
@@ -6648,26 +7852,6 @@
       "stuck": "Proses macet",
       "expiresSoon": "Segera kedaluwarsa"
     }
-  },
-  "processHub": {
-    "tile": "Proses",
-    "tileMeta": "Apa yang dimulai sendiri, apa yang boleh dimulai analis, dan apa yang memutuskan suatu tindakan.",
-    "hooksTitle": "Dimulai sendiri",
-    "hooksHint": "Hook memulai proses ketika sesuatu terjadi di platform, misalnya kasus dibuat.",
-    "offersTitle": "Ditawarkan kepada analis",
-    "offersHint": "Proses yang boleh dimulai analis secara manual pada sebuah kasus.",
-    "decidesTitle": "Memutuskan suatu tindakan",
-    "decidesHint": "Proses yang memutuskan penutupan, pembukaan kembali, pelepasan, atau penolakan kasus pada alur kerja ini. Status, formulir, makro, dan tindakan memiliki prosesnya sendiri.",
-    "show": "Tampilkan",
-    "hide": "Sembunyikan",
-    "add": "Tambah",
-    "edit": "Ubah",
-    "off": "Nonaktif",
-    "none": "Belum ada yang diatur.",
-    "startsWhenUsed": "Dimulai saat digunakan",
-    "hookStarts": "Ketika {event}, mulai {process}",
-    "hookWakes": "Ketika {event}, bangunkan {process} yang menunggu {message}",
-    "decideSentence": "{decision}: {process}"
   },
   "hotkeys": {
     "title": "Pintasan papan ketik",
@@ -6728,7 +7912,7 @@
   },
   "askJoobyConversations": {
     "title": "Percakapan Ask Jooby",
-    "hint": "Setiap percakapan dengan Ask Jooby di penyewa ini, siapa pun yang memulainya, termasuk percakapan yang telah dihapus pemiliknya dan yang dimulai otomatis oleh narasi kasus, triase kasus, dan langkah proses. Cari kata yang dipakai dalam judul atau dalam apa pun yang dikatakan. Membuka percakapan menampilkan seluruh isinya dan dicatat dalam log audit.",
+    "hint": "Setiap percakapan dengan Ask Jooby di penyewa ini, siapa pun yang memulainya, termasuk percakapan yang telah dihapus pemiliknya dan yang dimulai otomatis oleh narasi kasus, triase kasus, dan langkah proses. Cari kata yang dipakai dalam judul atau dalam apa pun yang dikatakan. Membuka percakapan menampilkan seluruh isinya dan dicatat dalam log audit. Setiap percakapan juga menampilkan eksekusinya: bagaimana masing-masing berakhir, berapa biayanya, dan seberapa sehat.",
     "denied": "Anda tidak memiliki izin untuk mencari percakapan Ask Jooby.",
     "failed": "Percakapan tidak dapat dimuat. Segarkan halaman untuk mencoba lagi.",
     "empty": "Tidak ada percakapan yang cocok dengan filter ini.",
@@ -6740,14 +7924,16 @@
       "user": "Pengguna",
       "origin": "Dimulai oleh",
       "state": "Disimpan atau dihapus",
-      "tenant": "Nomor penyewa",
       "from": "Dari",
       "to": "Sampai",
       "flagged": "Ditandai bukan yang ditanyakan",
       "guard": "Ditolak oleh penjaga",
       "apply": "Terapkan",
       "clear": "Bersihkan",
-      "any": "Semua"
+      "any": "Semua",
+      "turnState": "Status eksekusi",
+      "level": "Kesehatan eksekusi minimal",
+      "effort": "Upaya minimal"
     },
     "col": {
       "started": "Mulai",
@@ -6755,7 +7941,7 @@
       "origin": "Dimulai oleh",
       "lastActivity": "Aktivitas terakhir",
       "messages": "Pesan",
-      "turns": "Giliran",
+      "turns": "Eksekusi",
       "marks": "Tanda",
       "runAs": "Dijalankan sebagai"
     },
@@ -6763,7 +7949,8 @@
       "User": "Seseorang",
       "CaseNarrative": "Narasi kasus",
       "CaseTriage": "Triase kasus",
-      "ProcessStep": "Langkah proses"
+      "ProcessStep": "Langkah proses",
+      "Benchmark": "Tolok ukur model"
     },
     "states": {
       "Active": "Disimpan",
@@ -6778,33 +7965,69 @@
     "record": {
       "title": "Percakapan",
       "transcript": "Apa yang dikatakan",
-      "hint": "Percakapan sebagaimana ditulis, dari yang paling lama, ditampilkan sebagai teks biasa. Tidak ada yang dapat diubah di sini.",
+      "hint": "Percakapan seperti yang dilihat orang tersebut, dari yang terlama. Tidak ada yang dapat diubah di sini.",
       "failed": "Percakapan ini tidak dapat dimuat. Mungkin tidak ada, atau Anda tidak diizinkan melihatnya.",
       "empty": "Tidak ada yang dikatakan dalam percakapan ini.",
-      "working": "Tampilkan proses kerja ({count})",
       "case": "Kasus {id}",
       "process": "Instans proses {id}",
       "lastActivity": "Aktivitas terakhir {when}",
-      "turns": "Giliran: {count}",
-      "person": "Orang",
-      "jooby": "Ask Jooby",
-      "kinds": {
-        "Step": "Langkah",
-        "Thought": "Pikiran",
-        "Thinking": "Penalaran",
-        "Delegation": "Delegasi",
-        "Handoff": "Serah terima",
-        "Validation": "Validasi",
-        "Revision": "Revisi",
-        "Guard": "Penjaga",
-        "Plan": "Rencana"
-      }
+      "turns": "Eksekusi: {count}",
+      "noTranscript": "Isi percakapan tidak ditampilkan. Membacanya memerlukan izin untuk membaca percakapan Ask Jooby."
     },
-    "runAs": "Dijalankan sebagai {user}"
+    "runAs": "Dijalankan sebagai {user}",
+    "peek": {
+      "asked": "Pertanyaan",
+      "answered": "Jawaban",
+      "tokensIn": "Token masuk",
+      "tokensOut": "Token keluar",
+      "steps": "Langkah",
+      "files": "Berkas",
+      "noAnswer": "Tidak ada jawaban yang diberikan."
+    },
+    "numbered": "Percakapan {id}",
+    "strip": {
+      "healthHelp": "Kesehatan terburuk dan upaya terberat yang dicapai oleh eksekusi mana pun dalam percakapan ini.",
+      "cachedShare": "{percent}% masukan dibaca dari cache",
+      "clean": "Tidak ada panggilan yang gagal atau berulang",
+      "times": "× {count}",
+      "unaddressed": "Jawaban yang tidak sepenuhnya menjawab permintaan: {count}",
+      "flagged": "Jawaban yang ditandai bukan yang ditanyakan: {count}"
+    },
+    "runs": {
+      "one": "Eksekusi",
+      "hint": "Satu baris untuk setiap pertanyaan dalam percakapan ini, dari yang terlama: bagaimana eksekusi berakhir, seberapa sehat, ke mana waktunya habis, dan berapa biayanya. Buka sebuah eksekusi untuk melihat spesialis, panggilan alat, dan panggilan modelnya.",
+      "empty": "Tidak ada eksekusi yang tercatat untuk percakapan ini.",
+      "latest": "{shown} terbaru dari {count}",
+      "matching": "Cocok dengan filter: {count}",
+      "answer": "Jawaban",
+      "verdicts": {
+        "Yes": "Terjawab",
+        "Partial": "Terjawab sebagian",
+        "No": "Tidak terjawab"
+      },
+      "continued": "Lanjutan dari eksekusi {id}",
+      "summarised": "Diringkas dahulu",
+      "settingsChanged": "Pengaturan berubah",
+      "continuity": "Kesinambungan",
+      "timeSplit": "Model {model} · alat {tools}",
+      "modelTime": "Waktu model",
+      "toolTime": "Waktu alat",
+      "slowest": "Paling lambat: {tool} ({time})",
+      "firstOutput": "Keluaran pertama setelah {time}",
+      "failedCalls": "{count} gagal",
+      "repeatedCalls": "{count} berulang",
+      "guardRejections": "{count} ditolak penjaga"
+    }
   },
   "caseTest": {
+    "chooseField": "Pilih bidang",
+    "notInTemplate": "{name} (tidak ada di templat)",
+    "caseKey": "Kunci kasus",
+    "caseKeyValue": "Nilai kunci kasus",
+    "noCaseKey": "Tidak ada",
+    "caseFound": "Kasus {id} digunakan sebagai {'@'}CaseId.",
+    "caseNotFound": "Tidak ada kasus yang cocok, jadi {'@'}CaseId bernilai 0.",
     "addValue": "Tambah nilai",
-    "caseId": "Id kasus (0 jika tidak ada)",
     "failed": "Gagal",
     "milliseconds": "{count} md",
     "name": "Nama bidang",
@@ -6826,5 +8049,489 @@
   "processEngineOff": {
     "title": "Mesin proses dimatikan",
     "body": "Instalasi ini dimulai tanpa mesin proses, sehingga tidak ada definisi proses, hook, instans, atau tugas untuk ditampilkan di sini. Kasus, formulir, dan persetujuan bekerja seperti biasa. Untuk menyalakannya, setel EnableProcess ke True, berikan alamat dan kata sandi mesin, lalu mulai ulang."
+  },
+  "changePassword": {
+    "title": "Ubah kata sandi",
+    "existing": "Kata sandi saat ini",
+    "submit": "Ubah kata sandi",
+    "done": "Kata sandi Anda telah diubah. Semua sesi Anda yang lain telah dikeluarkan.",
+    "invalid": "Kata sandi saat ini tidak diterima. Periksa lalu coba lagi. Percobaan gagal yang berulang akan mengunci akun.",
+    "unavailable": "Kata sandi tidak dapat diubah. Coba lagi sebentar lagi.",
+    "notOffered": "Kata sandi dikelola oleh penyedia identitas Anda sehingga tidak dapat diubah di sini."
+  },
+  "reprocessing": {
+    "title": "Eksekusi pemrosesan ulang",
+    "reprocess": "Proses ulang",
+    "cancel": "Batal",
+    "stop": "Hentikan",
+    "expand": "Tampilkan catatan eksekusi",
+    "collapse": "Sembunyikan catatan eksekusi",
+    "window": "{value} {unit} terakhir, dihitung mundur dari transaksi arsip terbaru model",
+    "reads": "Eksekusi membaca {window}, dan menguji {sample}% catatan tersebut yang diambil secara acak.",
+    "held": "Platform sedang ditahan. Eksekusi yang diminta sekarang menunggu sampai penahanan dilepas.",
+    "empty": "Belum ada eksekusi. Proses ulang memulai yang pertama.",
+    "refused": "Anda tidak memiliki izin untuk ini.",
+    "startFailed": "Eksekusi tidak dapat dimulai.",
+    "stopFailed": "Eksekusi tidak dapat dihentikan.",
+    "loadFailed": "Daftar eksekusi tidak dapat dimuat.",
+    "confirm": {
+      "title": "Proses ulang transaksi arsip?",
+      "body": "Filter: {name}. Jendela: {window}. Sampel: {sample}%. Setiap catatan arsip yang cocok dengan filter diputar ulang melalui model sebagaimana adanya sekarang dan ditulis ulang. Versi sebelumnya dari setiap catatan disimpan."
+    },
+    "stopConfirm": {
+      "title": "Hentikan eksekusi ini?",
+      "body": "Catatan yang sudah ditulis ulang tetap tertulis ulang."
+    },
+    "blocked": {
+      "permission": "Anda tidak memiliki izin untuk memulai eksekusi.",
+      "inactive": "Filter tidak aktif.",
+      "dirty": "Simpan perubahan filter terlebih dahulu.",
+      "unfinished": "Eksekusi filter ini belum selesai.",
+      "pending": "Permintaan sedang dikirim."
+    },
+    "interval": {
+      "n": "menit",
+      "h": "jam",
+      "d": "hari",
+      "m": "bulan"
+    },
+    "status": {
+      "0": "Belum dialokasikan",
+      "1": "Dialokasikan",
+      "2": "Hitungan awal",
+      "3": "Memproses",
+      "4": "Selesai",
+      "5": "Gagal"
+    },
+    "column": {
+      "status": "Status",
+      "requested": "Diminta",
+      "by": "Oleh",
+      "started": "Dimulai",
+      "reached": "Dicapai",
+      "available": "Tersedia",
+      "sampled": "Disampel",
+      "matched": "Cocok",
+      "rewritten": "Ditulis ulang",
+      "unchanged": "Tidak berubah",
+      "errors": "Kesalahan",
+      "completed": "Selesai",
+      "actions": "Tindakan"
+    },
+    "record": {
+      "scope": "Cakupan",
+      "windowFrom": "Jendela dari",
+      "windowTo": "Jendela sampai",
+      "snapshot": "Cuplikan",
+      "sample": "Sampel",
+      "rule": "Aturan yang dijalankan",
+      "builder": "Pembangun",
+      "coder": "Kode",
+      "outcome": "Hasil",
+      "matched": "Cocok",
+      "rewritten": "Ditulis ulang",
+      "unchanged": "Tidak berubah",
+      "noGatewayMatch": "Dibiarkan karena tidak cocok aturan gerbang",
+      "partialHistory": "Riwayat sebagian",
+      "errors": "Kesalahan",
+      "notRecorded": "Tidak tercatat"
+    }
+  },
+  "caseWorkflow": {
+    "cards": "Alur kerja kasus",
+    "processes": "Proses",
+    "processesMeta": "Di mana proses digunakan pada alur kerja kasus ini."
+  },
+  "caseRisk": {
+    "outcome": {
+      "noOutcome": "Alur kerja ini tidak dapat belajar: tidak ada status yang mencatat hasil.",
+      "noConfirmed": "Alur kerja ini tidak dapat belajar: tidak ada status yang mencatat hasil terkonfirmasi.",
+      "noNotConfirmed": "Alur kerja ini tidak dapat belajar: tidak ada status yang mencatat hasil tidak terkonfirmasi."
+    },
+    "title": "Risiko kasus saat ini",
+    "environmentDefault": "bawaan lingkungan",
+    "workflowValue": "diatur pada alur kerja ini",
+    "setting": {
+      "1": "Kepercayaan pada bukti",
+      "2": "Potongan tumpang tindih",
+      "3": "Kasus awal",
+      "4": "Tingkat konfirmasi awal",
+      "5": "Rentang mendekati tenggat, hari",
+      "6": "Waktu paruh riwayat kunci, hari",
+      "7": "Bobot dampak",
+      "8": "Rentang nilai uang",
+      "9": "Tingkat sampel tinjauan mutu"
+    }
+  },
+  "extractionSource": {
+    "choose": "Pilih bidang sumber",
+    "search": "Cari sumber",
+    "failed": "Bidang sumber tidak dapat dibaca.",
+    "noMatches": "Tidak ada sumber yang cocok.",
+    "archiveKey": "Kunci Arsip",
+    "path": "Jalur yang dibaca dari arsip",
+    "sourceNotNamed": "Sumber belum ditentukan",
+    "legacyPath": "Dibaca melalui jalur versi 1 sampai bidang sumber dipilih.",
+    "previewFailed": "Pratinjau tidak dapat dibaca.",
+    "rows": "Transaksi arsip terbaru yang dibaca: {count}",
+    "member": "Anggota",
+    "coverage": "Cakupan",
+    "samples": "Contoh nilai",
+    "of": "{count} dari {total}",
+    "masked": "Terenkripsi, nilai tidak ditampilkan",
+    "dataTypes": {
+      "1": "String",
+      "2": "Bilangan bulat",
+      "3": "Desimal",
+      "4": "Tanggal",
+      "5": "Boolean",
+      "6": "Lintang",
+      "7": "Bujur",
+      "8": "IP"
+    },
+    "groups": "Kelompok sumber",
+    "allGroups": "Semua",
+    "preview": "Pratinjau",
+    "reading": "Membaca pratinjau",
+    "noRows": "Belum ada transaksi terarsip untuk dibaca.",
+    "noSamples": "Tidak ada nilai dalam transaksi ini",
+    "valueTypes": {
+      "text": "Teks",
+      "number": "Angka",
+      "date": "Tanggal",
+      "boolean": "Benar atau salah"
+    },
+    "composition": {
+      "kind": "Komposisi",
+      "kinds": {
+        "0": "Satu bidang",
+        "1": "Yang pertama ada",
+        "2": "Gabung",
+        "3": "Hitung",
+        "4": "Kasus",
+        "5": "Cacah",
+        "6": "Daftar"
+      },
+      "inputs": "Masukan",
+      "input": "Masukan {number}",
+      "addInput": "Tambah masukan",
+      "remove": "Hapus",
+      "steps": "Langkah",
+      "step": "Langkah",
+      "addStep": "Tambah langkah",
+      "value": "Nilai",
+      "fixedValue": "Nilai tetap",
+      "operandField": "Bidang operan",
+      "low": "Terendah",
+      "high": "Tertinggi",
+      "find": "Cari",
+      "replaceWith": "Ganti dengan",
+      "separator": "Pemisah",
+      "case": "Kasus {number}",
+      "addCase": "Tambah kasus",
+      "label": "Label",
+      "otherwise": "Selain itu",
+      "result": "Hasil",
+      "builderFailed": "Pembuat kondisi tidak dapat dimuat.",
+      "kindHelp": {
+        "0": "Membaca satu bidang model apa adanya.",
+        "1": "Membaca masukan secara berurutan dan mengambil yang pertama yang memiliki nilai.",
+        "2": "Menggabungkan masukan yang memiliki nilai menjadi satu teks.",
+        "3": "Melewatkan satu masukan melalui langkah-langkah, secara berurutan.",
+        "4": "Menampilkan label kasus pertama yang syaratnya terpenuhi.",
+        "5": "Menghitung masukan yang memiliki nilai dan tidak salah.",
+        "6": "Mendaftar masukan yang memiliki nilai; penanda benar disebut dengan namanya."
+      },
+      "notDrillable": "Nilai gabungan tidak dapat ditelusuri lebih dalam.",
+      "missing": {
+        "source": "Pilih bidang sumber untuk melihat pratinjau.",
+        "inputs": "Pilih bidang untuk setiap masukan untuk melihat pratinjau.",
+        "steps": "Tambahkan setidaknya satu langkah untuk melihat pratinjau.",
+        "operand": "Langkah {number} memerlukan nilai yang dapat digunakan.",
+        "cases": "Tambahkan kasus, dan beri setiap kasus syarat dan label, untuk melihat pratinjau."
+      },
+      "stepsRemoved": "Langkah dihapus: {count}. Nilai yang sampai ke langkah itu sekarang {type}.",
+      "dismiss": "Tutup",
+      "gives": "Menghasilkan {type}",
+      "removeInput": "Hapus masukan {number}",
+      "removeStep": "Hapus langkah {number}",
+      "removeCase": "Hapus kasus {number}",
+      "places": "Tempat desimal",
+      "characters": "Karakter",
+      "cases": "Kasus",
+      "otherwiseHelp": "Ditampilkan bila tidak ada kasus yang terpenuhi. Biarkan kosong agar tidak menampilkan apa pun.",
+      "moveUp": "Naikkan langkah {number}",
+      "moveDown": "Turunkan langkah {number}",
+      "operators": {
+        "add": "Tambah",
+        "subtract": "Kurangi",
+        "multiply": "Kalikan dengan",
+        "divide": "Bagi dengan",
+        "percent_of": "Persen dari",
+        "absolute": "Nilai mutlak",
+        "round": "Bulatkan ke desimal",
+        "min_with": "Paling banyak",
+        "max_with": "Paling sedikit",
+        "clamp": "Batasi antara",
+        "from_minor_units": "Dari satuan terkecil",
+        "upper": "Huruf besar",
+        "lower": "Huruf kecil",
+        "trim": "Pangkas spasi",
+        "left": "Karakter awal",
+        "right": "Karakter akhir",
+        "keep_last": "Samarkan kecuali akhir",
+        "replace": "Ganti teks",
+        "length": "Panjang",
+        "start_of_day": "Awal hari",
+        "start_of_month": "Awal bulan",
+        "start_of_year": "Awal tahun",
+        "hour_of_day": "Jam dalam hari",
+        "day_of_week": "Hari dalam minggu",
+        "days_between": "Hari sampai",
+        "hours_between": "Jam sampai"
+      }
+    }
+  },
+  "defaults": {
+    "provision": {
+      "visualisation": "Sediakan laporan bawaan",
+      "process": "Sediakan proses bawaan",
+      "role": "Sediakan peran bawaan",
+      "workingCalendar": "Sediakan kalender kerja bawaan"
+    },
+    "reset": {
+      "visualisation": "Setel ulang laporan bawaan",
+      "process": "Setel ulang proses bawaan",
+      "role": "Setel ulang peran bawaan",
+      "workingCalendar": "Setel ulang kalender kerja bawaan",
+      "confirm": "Setel ulang"
+    },
+    "resetConfirm": {
+      "title": "Setel ulang bawaan?",
+      "body": {
+        "visualisation": "Laporan bawaan. Tidak berubah: {pristine}, diganti dengan salinan baru. Diubah oleh Anda: {edited}, dipertahankan sebagai milik Anda dengan nama ditambah tanggal dan waktu, dan bawaan baru ditambahkan di samping masing-masing. Hilang: {missing}, dibuat ulang. Tidak ada perubahan Anda yang hilang.",
+        "process": "Proses bawaan. Tidak berubah: {pristine}, diganti dengan salinan baru. Diubah oleh Anda: {edited}, dipertahankan sebagai milik Anda dengan nama ditambah tanggal dan waktu, dan bawaan baru ditambahkan di samping masing-masing. Hilang: {missing}, dibuat ulang. Tidak ada perubahan Anda yang hilang.",
+        "role": "Peran bawaan. Sesuai kiriman: {pristine}, dibiarkan apa adanya. Diubah oleh Anda: {edited}, izinnya dikembalikan ke bawaan dan peran yang diganti namanya mendapat kembali nama bawaannya; pengguna peran tetap berada di dalamnya. Hilang: {missing}, dibuat ulang. Peran yang Anda buat tidak pernah disentuh.",
+        "workingCalendar": "Kalender kerja bawaan. Sesuai kiriman: {pristine}. Diubah oleh Anda: {edited}, jam kerja dikembalikan ke bawaan sementara zona waktu dan hari libur Anda dipertahankan. Hilang: {missing}, dibuat ulang."
+      }
+    },
+    "cancel": "Batal",
+    "provisioned": "Bawaan disediakan: {count}.",
+    "resetDone": "Setel ulang selesai: {replaced} diganti, {kept} dipertahankan sebagai milik Anda.",
+    "renamed": "Item ini memakai nama lain karena namanya sudah dipakai: {names}",
+    "keptNames": "Dipertahankan sebagai salinan milik Anda: {names}"
+  },
+  "askJoobyBenchmark": {
+    "title": "Tolok ukur model",
+    "hint": "Profil model yang dapat dijalankan Ask Jooby, masing-masing dengan pemeriksaan kompatibilitas dan tolok ukur.",
+    "tabModels": "Model",
+    "tabCompare": "Bandingkan",
+    "denied": "Hanya pemilik platform yang dapat memakai tolok ukur model.",
+    "failed": "Tidak dapat dimuat.",
+    "none": "Belum ada profil model.",
+    "baseline": "Garis dasar",
+    "yes": "Ya",
+    "no": "Tidak",
+    "overall": "Keseluruhan",
+    "stop": "Hentikan",
+    "same": "Sama",
+    "differs": "Berbeda dari garis dasar",
+    "columns": {
+      "name": "Nama",
+      "model": "Model",
+      "host": "Host",
+      "tier": "Tingkat memori",
+      "dialect": "Dialek berpikir",
+      "keySet": "Kunci",
+      "baseline": "Garis dasar",
+      "kind": "Jenis",
+      "status": "Status",
+      "progress": "Kemajuan",
+      "probesPassed": "Probe lulus",
+      "tokensIn": "Token masuk",
+      "tokensOut": "Token keluar",
+      "created": "Dibuat",
+      "outcome": "Hasil",
+      "probe": "Probe",
+      "observed": "Teramati",
+      "blocking": "Memblokir",
+      "durationMs": "Durasi (md)",
+      "askId": "ID pertanyaan",
+      "ask": "Pertanyaan",
+      "area": "Area",
+      "errorKind": "Galat",
+      "toolCalls": "Panggilan alat",
+      "asks": "Pertanyaan",
+      "toolRecall": "Perolehan alat",
+      "wasted": "Panggilan sia-sia per pertanyaan",
+      "unexpectedWrites": "Penulisan tak terduga",
+      "tokensPerAsk": "Token per pertanyaan",
+      "p50": "Median (md)",
+      "p90": "Persentil ke-90 (md)",
+      "flake": "Tingkat ketidakstabilan",
+      "errored": "Galat",
+      "blockingFailures": "Kegagalan memblokir",
+      "differs": "Garis dasar",
+      "viability": "Kemampuan"
+    },
+    "fields": {
+      "endpoint": "Alamat titik akhir",
+      "description": "Deskripsi",
+      "maxOutputTokens": "Token keluaran maksimum",
+      "parameterBillions": "Parameter (miliar)",
+      "enableThinking": "Aktifkan berpikir",
+      "planningCallThinking": "Berpikir hanya pada panggilan perencanaan",
+      "thirdParty": "Dihosting pihak ketiga",
+      "active": "Aktif"
+    },
+    "key": {
+      "title": "Kunci API",
+      "hint": "Kunci disimpan terenkripsi dan tidak pernah ditampilkan lagi. Masukkan kunci baru untuk menggantinya.",
+      "field": "Kunci API baru",
+      "save": "Simpan kunci",
+      "clear": "Hapus kunci",
+      "set": "Kunci diatur",
+      "notSet": "Tanpa kunci",
+      "saved": "Kunci disimpan.",
+      "cleared": "Kunci dihapus."
+    },
+    "platform": {
+      "title": "Pengaturan platform yang setara",
+      "hint": "Untuk memakai model ini bagi Ask Jooby, atur nilai-nilai ini di pengaturan lingkungan."
+    },
+    "profile": {
+      "one": "Profil model",
+      "new": "Profil model baru",
+      "deleteBody": "Hapus profil ini beserta eksekusinya?"
+    },
+    "run": {
+      "one": "Eksekusi",
+      "many": "Eksekusi",
+      "none": "Belum ada eksekusi.",
+      "start": "Mulai eksekusi",
+      "cancelTitle": "Hentikan eksekusi ini?",
+      "cancelBody": "Eksekusi berhenti setelah permintaan yang berjalan dan menyimpan yang sudah diukur.",
+      "keepRunning": "Lanjutkan",
+      "cancelled": "Penghentian diminta.",
+      "cancelRequested": "Menghentikan",
+      "deleteBody": "Hapus eksekusi ini beserta hasilnya?",
+      "failedUnknown": "Eksekusi gagal tanpa alasan."
+    },
+    "start": {
+      "repeats": "Pengulangan per pertanyaan",
+      "areas": "Area",
+      "areasHint": "Biarkan semua nonaktif untuk mencakup semua area.",
+      "benchmarkHint": "Mengajukan pertanyaan acuan ke model dan mengukur kualitas, kecepatan, dan biaya jawabannya.",
+      "compatibilityHint": "Mengirim beberapa probe kecil untuk memeriksa titik akhir, dialek berpikir, dan panggilan alat berfungsi.",
+      "run": "Mulai"
+    },
+    "egress": {
+      "title": "Kirim prompt ke luar platform?",
+      "body": "Memulai eksekusi ini mengirim prompt ke titik akhir model profil ini, di luar platform, dan memakai token yang ditagihkan ke kuncinya.",
+      "consent": "Saya mengerti bahwa prompt keluar dari platform dan token akan terpakai.",
+      "confirm": "Kirim dan mulai"
+    },
+    "probes": {
+      "title": "Probe kompatibilitas",
+      "none": "Tidak ada probe tercatat.",
+      "pending": "Menunggu probe pertama.",
+      "sample": "Tampilan jawaban model"
+    },
+    "asks": {
+      "title": "Pertanyaan",
+      "none": "Belum ada pertanyaan terjawab."
+    },
+    "summary": {
+      "title": "Ringkasan per area"
+    },
+    "compare": {
+      "title": "Bandingkan model",
+      "hint": "Aktifkan hingga {max} eksekusi tolok ukur selesai. Eksekusi terbaru tiap profil aktif di awal.",
+      "none": "Tidak ada eksekusi tolok ukur selesai untuk dibandingkan.",
+      "run": "Bandingkan",
+      "viabilityChart": "Kemampuan relatif terhadap acuan per model"
+    },
+    "recommendation": {
+      "role": "Peran",
+      "hint": "Model terkecil yang memenuhi tiap peran, menurut tingkat memori.",
+      "notes": {
+        "0": "–",
+        "1": "Tidak ada garis dasar pembanding.",
+        "2": "Tidak ada model yang memenuhi batas."
+      }
+    },
+    "states": {
+      "1": "Menunggu",
+      "2": "Berjalan",
+      "3": "Berhasil",
+      "4": "Gagal",
+      "5": "Dibatalkan"
+    },
+    "outcomes": {
+      "1": "Lulus",
+      "2": "Peringatan",
+      "3": "Gagal",
+      "4": "Dilewati",
+      "5": "Galat"
+    },
+    "kinds": {
+      "1": "Pemeriksaan kompatibilitas",
+      "2": "Tolok ukur"
+    },
+    "tiers": {
+      "1": "Hanya CPU",
+      "2": "8 GB",
+      "3": "16 GB",
+      "4": "24 GB",
+      "5": "Lebih besar",
+      "6": "Dihosting"
+    },
+    "roles": {
+      "1": "Obrolan utama",
+      "2": "Validator",
+      "3": "Utilitas"
+    },
+    "areas": {
+      "1": "Kasus",
+      "2": "Alur kasus",
+      "3": "Model",
+      "4": "Aturan",
+      "5": "Proses",
+      "6": "Sanksi",
+      "7": "Visualisasi",
+      "8": "Graf",
+      "9": "Pengawas",
+      "10": "Administrasi",
+      "11": "Pengaturan",
+      "12": "Pelestarian",
+      "13": "Observabilitas",
+      "14": "Ask Jooby",
+      "15": "Kalkulasi"
+    },
+    "dialects": {
+      "1": "DeepSeek",
+      "2": "None",
+      "3": "Reasoning Effort",
+      "4": "OpenRouter Reasoning",
+      "5": "Enable Thinking Flag",
+      "6": "Chat Template Kwargs"
+    },
+    "viability": {
+      "title": "Kemampuan relatif terhadap acuan",
+      "hint": "Eksekusi acuan bernilai 100. Ini bukan peringkat per tingkat memori dan ditampilkan di samping putusan peran, bukan menggantikannya.",
+      "noBaseline": "Tidak ada eksekusi acuan selesai untuk dibandingkan, sehingga tidak ada skor.",
+      "tooFewAsks": "Terlalu sedikit permintaan yang dinilai agar rentang bermakna.",
+      "baselineWeak": "Baseline lemah: baseline tidak memanggil satu pun alat yang diharapkan atau tidak menyelesaikan permintaannya, sehingga komponen adalah nilai absolut model dan efisiensi serta latensi dihilangkan.",
+      "partial": "Parsial: proses berhenti sebelum semua permintaan yang direncanakan dinilai, sehingga skor hanya mencakup yang selesai.",
+      "gate": "Ditahan di nol: probe kompatibilitas pemblokir gagal.",
+      "weight": "bobot {weight}",
+      "components": {
+        "ToolRecall": "Perolehan alat",
+        "ToolCorrectness": "Ketepatan alat",
+        "Reliability": "Keandalan",
+        "Efficiency": "Efisiensi",
+        "Latency": "Latensi (median)"
+      }
+    }
   }
 }

@@ -12,6 +12,12 @@
  */
 
 
+using System.Linq;
+using System.Threading;
+using Jube.Data.Poco;
+using Jube.RespMessageQueue.Models;
+using LinqToDB;
+using LinqToDB.Async;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -19,6 +25,7 @@ using FluentAssertions;
 using Jube.Engine.BackgroundTasks.TaskStarters;
 using Jube.Engine.BackgroundTasks.TaskStarters.Models;
 using Jube.TaskCancellation;
+using Jube.Test.Engine.Queues;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ConnectionLeak;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -46,41 +53,70 @@ namespace Jube.Test.ConnectionLeak
             return Task.CompletedTask;
         }
 
-        [Fact]
+        [RespFact]
         public async Task ProcessingManyTagsOpensAContextPerTagAndNeverHoldsAPooledConnectionAsync()
         {
             var cancellation = new CancellationTokenProvider();
             var log = new TestLog(false);
 
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = log;
-            context.Services.TaskCoordinator = new TaskCoordinator(cancellation, log);
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
             {
-                ["ConnectionString"] = isolated,
-                ["ReportConnectionString"] = isolated
-            });
+                Services =
+                {
+                    Log = log,
+                    TaskCoordinator = new TaskCoordinator(cancellation, log),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+                    {
+                        ["ConnectionString"] = isolated,
+                        ["ReportConnectionString"] = isolated
+                    })
+                }
+            };
 
-            for (var i = 0; i < TagCount; i++)
+            await using var tenancy = fx.GetDbContext();
+            var (tenantRegistryId, modelId) = await TenantModelProbe.SeedAsync(tenancy);
+            var owner = new RespMessageQueueOwner(tenantRegistryId, null);
+            context.ConcurrentQueues.PendingTagging =
+                TestRespMessageQueues.Queue<TagMessage>(RespMessageQueueName.Tag, owner);
+            var guids = Enumerable.Range(0, TagCount).Select(_ => Guid.NewGuid()).ToArray();
+
+            await using (var seed = fx.GetDbContext())
             {
-                context.ConcurrentQueues.PendingTagging.Enqueue(new TagMessage
+                foreach (var guid in guids)
+                {
+                    await seed.InsertAsync(new Archive
+                    {
+                        EntityAnalysisModelInstanceEntryGuid = guid, EntityAnalysisModelId = modelId, Json = "{}",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+            }
+
+            foreach (var guid in guids)
+            {
+                await context.ConcurrentQueues.PendingTagging.EnqueueAsync(owner, new TagMessage
                 {
                     Tag = ["leak-guard"],
-                    EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
+                    EntityAnalysisModelInstanceEntryGuid = guid,
                     UserName = "leak-guard"
-                });
+                }, CancellationToken.None);
             }
 
             var run = new TaggingStarter(context).StartAsync();
 
             var deadline = DateTime.UtcNow.AddSeconds(30);
 
-            while (!context.ConcurrentQueues.PendingTagging.IsEmpty && DateTime.UtcNow < deadline)
+            await using var reader = fx.GetDbContext();
+
+            while (await reader.ArchiveTag.CountAsync(w => guids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                   < TagCount && DateTime.UtcNow < deadline)
             {
                 await Task.Delay(100);
             }
 
-            context.ConcurrentQueues.PendingTagging.IsEmpty.Should().BeTrue("the starter must drain the queue");
+            (await reader.ArchiveTag.CountAsync(w => guids.Contains(w.EntityAnalysisModelInstanceEntryGuid)))
+                .Should().Be(TagCount, "the starter must drain the queue");
+            (await context.ConcurrentQueues.PendingTagging.CountAsync(owner, CancellationToken.None)).Should().Be(0);
 
             cancellation.Cancel();
 

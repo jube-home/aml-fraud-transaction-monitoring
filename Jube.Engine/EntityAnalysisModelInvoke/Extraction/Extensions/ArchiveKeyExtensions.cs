@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -24,8 +25,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions
     {
         public static class ArchiveKeyExtensions
         {
-            public const byte RequestXPathProcessingTypeId = 1;
-
             public static void AddArchiveKey(
                 this List<ArchiveKey> reportDatabaseValues,
                 EntityAnalysisModelRequestXPath xPath,
@@ -43,7 +42,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions
 
                 var key = new ArchiveKey
                 {
-                    ProcessingTypeId = RequestXPathProcessingTypeId,
+                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
                     Key = xPath.Name,
                     EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid,
                     Version = 1

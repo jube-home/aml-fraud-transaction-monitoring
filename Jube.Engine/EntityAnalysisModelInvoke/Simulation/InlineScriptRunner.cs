@@ -46,7 +46,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
 
         public static async Task<InlineScriptRunResult> RunAsync(string code, byte languageId, string dependencies,
             string binaryPath, string frameworkPath, RuleRunInputs inputs, DateTime? referenceDate,
-            TimeSpan timeout, ILog log, CancellationToken token = default, bool xmlResponse = false)
+            TimeSpan timeout, ILog log, bool xmlResponse = false, CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(inputs);
 
@@ -95,8 +95,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     Flags =
                     {
                         PayloadFormat = xmlResponse
-                            ? Jube.Dto.Options.PayloadFormat.Xml
-                            : Jube.Dto.Options.PayloadFormat.Json
+                            ? Dto.Options.PayloadFormat.Xml
+                            : Dto.Options.PayloadFormat.Json
                     }
                 },
                 ResponseJObject = ResponseOf(inputs)
@@ -171,22 +171,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
         {
             var payload = new Newtonsoft.Json.Linq.JObject();
 
-            if (inputs.Data != null)
+            if (inputs.Data == null)
             {
-                foreach (var entry in inputs.Data)
+                return new Newtonsoft.Json.Linq.JObject { ["Payload"] = payload };
+            }
+
+            foreach (var entry in inputs.Data)
+            {
+                payload[entry.Key] = entry.Value.Type switch
                 {
-                    payload[entry.Key] = entry.Value.Type switch
-                    {
-                        InternalValue.ValueType.String => entry.Value.AsString(),
-                        InternalValue.ValueType.Int => entry.Value.AsInt(),
-                        InternalValue.ValueType.Double => entry.Value.AsDouble(),
-                        InternalValue.ValueType.Bool => entry.Value.AsBool(),
-                        InternalValue.ValueType.DateTime => entry.Value.AsDateTime()
-                            .ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-                        InternalValue.ValueType.Guid => entry.Value.AsGuid().ToString(),
-                        _ => null
-                    };
-                }
+                    InternalValue.ValueType.String => entry.Value.AsString(),
+                    InternalValue.ValueType.Int => entry.Value.AsInt(),
+                    InternalValue.ValueType.Double => entry.Value.AsDouble(),
+                    InternalValue.ValueType.Bool => entry.Value.AsBool(),
+                    InternalValue.ValueType.DateTime => entry.Value.AsDateTime()
+                        .ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                    InternalValue.ValueType.Guid => entry.Value.AsGuid().ToString(),
+                    _ => null
+                };
             }
 
             return new Newtonsoft.Json.Linq.JObject { ["Payload"] = payload };

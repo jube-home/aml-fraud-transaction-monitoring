@@ -131,7 +131,7 @@ Signing out removes the cookie, revokes every token issued to the user so far (s
 
 ## Changing the password
 
-A password is changed at sign-in, at the New password step, whenever the server demands it, as is the case for the first sign-in and where an administrator has reset the password. The account menu offers no page for the changing of a password by a user who is already signed in, which is done through `POST /api/Authentication/ChangePassword`. Changing a password revokes every token issued to the user so far.
+A password is changed at sign-in, at the New password step, whenever the server demands it, as is the case for the first sign-in and where an administrator has reset the password. A user who is already signed in changes their password at Change password in the account menu, entering the existing password, then the new password twice. The entry is not offered where OAuth or Negotiate authentication is in use. Changing a password revokes every token issued to the user so far, and the browser that made the change is issued with a new one.
 
 ## The JSON Web Token
 

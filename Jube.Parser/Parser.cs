@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -44,6 +45,7 @@ namespace Jube.Parser
         public Dictionary<string, int> EntityAnalysisModelsInlineFunctions;
         public List<string> EntityAnalysisModelsLists;
         public List<string> EntityAnalysisModelsSanctions;
+        public List<string> EntityAnalysisModelsThresholdBreaches;
         public List<string> EntityAnalysisModelsTtlCounters;
 
         public Parser(ILog log,
@@ -107,6 +109,11 @@ namespace Jube.Parser
             if (!this.ruleScriptTokens.Contains("ExhaustiveAdaptation"))
             {
                 this.ruleScriptTokens.Add("ExhaustiveAdaptation");
+            }
+
+            if (!this.ruleScriptTokens.Contains("ThresholdBreach"))
+            {
+                this.ruleScriptTokens.Add("ThresholdBreach");
             }
 
             if (!this.ruleScriptTokens.Contains("HttpAdaptation"))
@@ -357,6 +364,48 @@ namespace Jube.Parser
                 .FirstOrDefault();
         }
 
+        private static readonly HashSet<string> loopWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "For", "Each", "Next", "While", "Wend", "Do", "Loop", "Until", "GoTo"
+        };
+
+        private static string RootOperand(string token)
+        {
+            var dot = token.IndexOf('.');
+            var root = dot < 0 ? token : token[..dot];
+            var operatorAt = root.LastIndexOfAny(['+', '-', '*', '/', '\\', '&', '^']);
+
+            return operatorAt < 0 ? token : token[(operatorAt + 1)..];
+        }
+
+        private static string RestrictedTokenHint(string token, bool allowCursor)
+        {
+            if (string.Equals(token, "Exit", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(token, "Continue", StringComparison.OrdinalIgnoreCase))
+            {
+                return allowCursor
+                    ? " A rule already runs once per record and has no loops of its own: write Exit For to end the scan or Continue For to go on to the next record."
+                    : " A rule already runs once per record and has no loops of its own; Exit For and Continue For are for abstraction rules only.";
+            }
+
+            if (loopWords.Contains(token))
+            {
+                return allowCursor
+                    ? " A rule already runs once per record and has no loops of its own: write Exit For to end the scan or Continue For to go on to the next record."
+                    : " A rule already runs once per record and has no loops of its own.";
+            }
+
+            if (string.Equals(token, "IsNot", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(token, "Nothing", StringComparison.OrdinalIgnoreCase))
+            {
+                return " Rule values are never missing: compare with a value, for example Payload.Country = \"\".";
+            }
+
+            return string.Equals(token, "REM", StringComparison.OrdinalIgnoreCase)
+                ? " Comments are not part of the rule language; put the explanation in the rule's description."
+                : string.Empty;
+        }
+
         public ParsedRule Parse(ParsedRule parsedRule, bool allowCursor = false)
         {
             if (!allowCursor || parsedRule.ErrorSpans == null)
@@ -461,11 +510,7 @@ namespace Jube.Parser
 
                             var valid = false;
 
-                            if (NumericHelper.IsNumeric(tokens[j]))
-                            {
-                                valid = true;
-                            }
-                            else if (tokenIndex.Value.SingleWords.Contains(tokens[j]))
+                            if (NumericHelper.IsNumeric(tokens[j]) || tokenIndex.Value.SingleWords.Contains(tokens[j]))
                             {
                                 valid = true;
                             }
@@ -499,7 +544,7 @@ namespace Jube.Parser
                                     }
 
                                     if (string.Equals(ruleScriptToken, testToken,
-                                            StringComparison.CurrentCultureIgnoreCase))
+                                            StringComparison.OrdinalIgnoreCase))
                                         //Check fof the test token (perhaps derived) matches.
                                     {
                                         valid = true;
@@ -547,7 +592,8 @@ namespace Jube.Parser
                                 Code = RestrictedTokenCode,
                                 Line = i,
                                 Message =
-                                    $"Line {i + 1}: Security restricted token '{tokens[j]}'  has been discovered in user code."
+                                    $"Line {i + 1}: Security restricted token '{tokens[j]}'  has been discovered in user code." +
+                                    RestrictedTokenHint(tokens[j], allowCursor)
                             };
 
                             if (tokenAt >= 0)
@@ -575,7 +621,7 @@ namespace Jube.Parser
                     foreach (var (name, resultTypeId) in EvalExpressionRegistry.Entries)
                     {
                         var vbKeyword = EvalExpressionRegistry.ResultTypes[resultTypeId].VbKeyword;
-                        var pattern = $@"\.{Regex.Escape(name)}\b(?:\(\s*\))?";
+                        var pattern = $@"\.{Regex.Escape(name)}(?![\p{{L}}\p{{Mn}}\p{{Mc}}\p{{Nd}}_])(?:\(\s*\))?";
 
                         parsedRule.ParsedRuleText =
                             Regex.Replace(parsedRule.ParsedRuleText, pattern, $".Eval(Of {vbKeyword})(\"{name}\")");
@@ -828,7 +874,7 @@ namespace Jube.Parser
             countLine += 1;
 
             sb.AppendLine(
-                "Public Shared Function Match(Data As DictionaryNoBoxing(Of String),TTLCounter As PooledDictionary(Of String, Double),Abstraction As PooledDictionary(Of String, Double),HttpAdaptation As PooledDictionary(Of String, Adaptation),ExhaustiveAdaptation As PooledDictionary(Of String, Double),AdvancedAnalyticsAdaptation As PooledDictionary(Of String, Double),Graph As PooledDictionary(Of String, GraphEntity),List as Dictionary(Of String,List(Of String)),Calculation As PooledDictionary(Of String, Double),Sanctions As PooledDictionary(Of String, Double),KVP As PooledDictionary(Of String, Double),Activation as ICollection(Of String),Svirfd As PooledDictionary(Of String, IpResponse),Log as ILog) As Boolean");
+                "Public Shared Function Match(Data As DictionaryNoBoxing(Of String),TTLCounter As PooledDictionary(Of String, Double),Abstraction As PooledDictionary(Of String, Double),HttpAdaptation As PooledDictionary(Of String, Adaptation),ExhaustiveAdaptation As PooledDictionary(Of String, Double),AdvancedAnalyticsAdaptation As PooledDictionary(Of String, Double),Graph As PooledDictionary(Of String, GraphEntity),List as Dictionary(Of String,List(Of String)),Calculation As PooledDictionary(Of String, Double),Sanctions As PooledDictionary(Of String, Double),KVP As PooledDictionary(Of String, Double),Activation as ICollection(Of String),ThresholdBreach as ICollection(Of String),Svirfd As PooledDictionary(Of String, IpResponse),Log as ILog) As Boolean");
 
             countLine += 1;
             sb.AppendLine("Dim Matched as Boolean");
@@ -1028,20 +1074,20 @@ namespace Jube.Parser
 
             for (var i = 0; i < lines.Length; i++)
             {
-                var originalLine = lines[i];
+                var originalLine = MaskLiterals(lines[i]);
                 var dictionaryFindReplace = new Dictionary<string, string>();
 
                 var separators = new[]
                 {
-                    " ", ",", "=", ">", "(", ")", "<", ">=", "<=", "<>", "not"
+                    " ", ",", "=", ">", "(", ")", "<", ">=", "<=", "<>"
                 };
 
                 var specialTokens = new[]
                 {
-                    "in", "like"
+                    "in", "like", "not"
                 };
 
-                var tokens = lines[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+                var tokens = originalLine.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
                 foreach (var t in tokens)
                 {
@@ -1053,7 +1099,7 @@ namespace Jube.Parser
                         continue;
                     }
 
-                    var elements = t.Split(".", StringSplitOptions.RemoveEmptyEntries);
+                    var elements = RootOperand(t).Split(".", StringSplitOptions.RemoveEmptyEntries);
 
                     if (elements.Length <= 0)
                     {
@@ -1106,7 +1152,6 @@ namespace Jube.Parser
                                                 5 => "AsBool",
                                                 6 => "AsDouble()",
                                                 7 => "AsDouble()",
-                                                8 => "AsString()",
                                                 _ => "AsString()"
                                             };
 
@@ -1126,7 +1171,9 @@ namespace Jube.Parser
                                                     databaseCast = "::float8";
                                                     defaultValue = value.DefaultValue;
 
-                                                    if (!double.TryParse(defaultValue, out _))
+                                                    if (!double.TryParse(defaultValue,
+                                                            NumberStyles.Float | NumberStyles.AllowThousands,
+                                                            CultureInfo.InvariantCulture, out _))
                                                     {
                                                         defaultValue = "0";
                                                     }
@@ -1136,7 +1183,8 @@ namespace Jube.Parser
                                                     databaseCast = "::timestamp";
                                                     defaultValue = value.DefaultValue;
 
-                                                    if (!DateTime.TryParse(defaultValue, out _))
+                                                    if (!DateTime.TryParse(defaultValue, CultureInfo.InvariantCulture,
+                                                            DateTimeStyles.None, out _))
                                                     {
                                                         defaultValue = "'" + DateTime.UtcNow.ToString("O") + "'";
                                                     }
@@ -1155,7 +1203,9 @@ namespace Jube.Parser
                                                 case 6:
                                                     databaseCast = "::float8";
 
-                                                    if (!double.TryParse(defaultValue, out _))
+                                                    if (!double.TryParse(defaultValue,
+                                                            NumberStyles.Float | NumberStyles.AllowThousands,
+                                                            CultureInfo.InvariantCulture, out _))
 
                                                     {
                                                         defaultValue = EntityAnalysisModelRequestXPaths[elements[k]]
@@ -1167,7 +1217,9 @@ namespace Jube.Parser
                                                     databaseCast = "::float8";
                                                     defaultValue = value.DefaultValue;
 
-                                                    if (!double.TryParse(defaultValue, out _))
+                                                    if (!double.TryParse(defaultValue,
+                                                            NumberStyles.Float | NumberStyles.AllowThousands,
+                                                            CultureInfo.InvariantCulture, out _))
                                                     {
                                                         defaultValue = "0";
                                                     }
@@ -1179,9 +1231,10 @@ namespace Jube.Parser
                                             }
                                         }
                                     }
-                                    else if (EntityAnalysisModelInlineScriptProperties.ContainsKey(elements[k]))
+                                    else if (EntityAnalysisModelInlineScriptProperties.TryGetValue(elements[k],
+                                                 out var inlineScriptPropertyType))
                                     {
-                                        asFunction = EntityAnalysisModelInlineScriptProperties[elements[k]] switch
+                                        asFunction = inlineScriptPropertyType switch
                                         {
                                             1 => "AsString()",
                                             2 => "AsInt()",
@@ -1193,7 +1246,7 @@ namespace Jube.Parser
                                             _ => "AsString()"
                                         };
 
-                                        databaseCast = EntityAnalysisModelInlineScriptProperties[elements[k]] switch
+                                        databaseCast = inlineScriptPropertyType switch
                                         {
                                             2 => "::int",
                                             3 => "::float8",
@@ -1203,9 +1256,10 @@ namespace Jube.Parser
                                             _ => databaseCast
                                         };
                                     }
-                                    else if (EntityAnalysisModelsInlineFunctions.ContainsKey(elements[k]))
+                                    else if (EntityAnalysisModelsInlineFunctions.TryGetValue(elements[k],
+                                                 out var inlineFunctionType))
                                     {
-                                        asFunction = EntityAnalysisModelsInlineFunctions[elements[k]] switch
+                                        asFunction = inlineFunctionType switch
                                         {
                                             1 => "AsString()",
                                             2 => "AsInt()",
@@ -1217,7 +1271,7 @@ namespace Jube.Parser
                                             _ => "AsString()"
                                         };
 
-                                        databaseCast = EntityAnalysisModelsInlineFunctions[elements[k]] switch
+                                        databaseCast = inlineFunctionType switch
                                         {
                                             2 => "::int",
                                             3 => "::float8",
@@ -1339,7 +1393,7 @@ namespace Jube.Parser
                                         var errorSpan = new ErrorSpan
                                         {
                                             Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                                $"Line {i + 1}: Sanction does not exist for {elements[k]}.",
                                             Line = i,
                                             Column = ColumnOf(originalLine, findString),
                                             EndColumn = EndColumnOf(originalLine, findString)
@@ -1362,7 +1416,7 @@ namespace Jube.Parser
                                         var errorSpan = new ErrorSpan
                                         {
                                             Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                                $"Line {i + 1}: Abstraction calculation does not exist for {elements[k]}.",
                                             Line = i,
                                             Column = ColumnOf(originalLine, findString),
                                             EndColumn = EndColumnOf(originalLine, findString)
@@ -1385,7 +1439,7 @@ namespace Jube.Parser
                                         var errorSpan = new ErrorSpan
                                         {
                                             Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                                $"Line {i + 1}: Exhaustive adaptation does not exist for {elements[k]}.",
                                             Line = i,
                                             Column = ColumnOf(originalLine, findString),
                                             EndColumn = EndColumnOf(originalLine, findString)
@@ -1408,7 +1462,7 @@ namespace Jube.Parser
                                         var errorSpan = new ErrorSpan
                                         {
                                             Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                                $"Line {i + 1}: Advanced analytics adaptation does not exist for {elements[k]}.",
                                             Line = i,
                                             Column = ColumnOf(originalLine, findString),
                                             EndColumn = EndColumnOf(originalLine, findString)
@@ -1526,7 +1580,7 @@ namespace Jube.Parser
                                 }
                                 else
                                 {
-                                    replaceString = replaceString + svirfdEntity;
+                                    replaceString += svirfdEntity;
                                 }
 
                                 replaceKey = findString;
@@ -1543,7 +1597,7 @@ namespace Jube.Parser
                                         var errorSpan = new ErrorSpan
                                         {
                                             Message =
-                                                $"Line {i + 1}: Dictionary does not exist for {elements[k]}.",
+                                                $"Line {i + 1}: HTTP adaptation does not exist for {elements[k]}.",
                                             Line = i,
                                             Column = ColumnOf(originalLine, findString),
                                             EndColumn = EndColumnOf(originalLine, findString)
@@ -1602,6 +1656,29 @@ namespace Jube.Parser
 
                                 replaceString = replaceString + "Activation.Contains(\"" + elements[k] + "\")";
                             }
+                            else if (string.Equals("ThresholdBreach", firstString,
+                                         StringComparison.OrdinalIgnoreCase))
+                            {
+                                findString = firstString + "." + elements[k];
+
+                                if (EntityAnalysisModelsThresholdBreaches != null)
+                                {
+                                    if (EntityAnalysisModelsThresholdBreaches.All(w => w != elements[k]))
+                                    {
+                                        var errorSpan = new ErrorSpan
+                                        {
+                                            Message =
+                                                $"Line {i + 1}: Score does not exist for {elements[k]}.",
+                                            Line = i,
+                                            Column = ColumnOf(originalLine, findString),
+                                            EndColumn = EndColumnOf(originalLine, findString)
+                                        };
+                                        parsedRule.ErrorSpans.Add(errorSpan);
+                                    }
+                                }
+
+                                replaceString = replaceString + "ThresholdBreach.Contains(\"" + elements[k] + "\")";
+                            }
 
                             else
                             {
@@ -1625,7 +1702,7 @@ namespace Jube.Parser
                     dictionaryFindReplace.TryAdd(replaceKey, replaceString);
                 }
 
-                var tracked = new TrackedLine(originalLine);
+                var tracked = new TrackedLine(lines[i]);
 
                 foreach (var kvp in dictionaryFindReplace.OrderByDescending(k => k.Key.Length))
                 {

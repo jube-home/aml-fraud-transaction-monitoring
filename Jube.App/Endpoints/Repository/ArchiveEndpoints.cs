@@ -16,6 +16,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.Archive;
 using Jube.Service.Repository.Archive;
@@ -38,6 +39,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ArchiveService.RequiredPermissions)
                 .WithTags("Archive");
 
             group.MapPut("tag", TagAsync)

@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429125029)]
-    public class AddEntityAnalysisModelAbstractionRuleTableIndex : Migration
+    public class AddEntityAnalysisModelAbstractionRuleTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -58,9 +59,10 @@ namespace Jube.Migrations.Baseline
                                             "   Return True " + Environment.NewLine +
                                             "End If";
 
-            var jsonApproved = "{\"not\": false, \"rules\": [{\"id\": \"Payload.ResponseCode\", \"type\": \"string\", " +
-                               "\"field\": \"Payload.ResponseCode\", \"input\": \"text\", \"value\": \"0\", " +
-                               "\"operator\": \"equal\"}], \"valid\": true, \"condition\": \"AND\"}";
+            const string jsonApproved =
+                "{\"not\": false, \"rules\": [{\"id\": \"Payload.ResponseCode\", \"type\": \"string\", " +
+                "\"field\": \"Payload.ResponseCode\", \"input\": \"text\", \"value\": \"0\", " +
+                "\"operator\": \"equal\"}], \"valid\": true, \"condition\": \"AND\"}";
 
             Insert.IntoTable("EntityAnalysisModelAbstractionRule").Row(new
             {
@@ -87,9 +89,10 @@ namespace Jube.Migrations.Baseline
                                             "   Return True" + Environment.NewLine +
                                             "End If";
 
-            var jsonDeclined = "{\"not\": true, \"rules\": [{\"id\": \"Payload.ResponseCode\", \"type\": \"string\", " +
-                               "\"field\": \"Payload.ResponseCode\", \"input\": \"text\", \"value\": \"0\", " +
-                               "\"operator\": \"equal\"}], \"valid\": true, \"condition\": \"AND\"}";
+            const string jsonDeclined =
+                "{\"not\": true, \"rules\": [{\"id\": \"Payload.ResponseCode\", \"type\": \"string\", " +
+                "\"field\": \"Payload.ResponseCode\", \"input\": \"text\", \"value\": \"0\", " +
+                "\"operator\": \"equal\"}], \"valid\": true, \"condition\": \"AND\"}";
 
             Insert.IntoTable("EntityAnalysisModelAbstractionRule").Row(new
             {

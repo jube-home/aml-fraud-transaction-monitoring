@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Vous n'êtes pas authentifié.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>Seul le propriétaire de la plateforme peut utiliser le rapport de premier intervenant.</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>Le rapport est introuvable.</value>
+  </data>
+    <data name="InstanceAlreadyActive" xml:space="preserve">
+    <value>Un rapport est déjà en attente ou en cours. Attendez qu'il se termine.</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>Un rapport en attente ou en cours ne peut pas être supprimé.</value>
+  </data>
+    <data name="WindowToBeforeFrom" xml:space="preserve">
+    <value>La fin de la fenêtre doit suivre son début d'au moins une minute.</value>
+  </data>
+    <data name="WindowMaxHours" xml:space="preserve">
+    <value>La fenêtre ne doit pas dépasser {0} heures.</value>
+  </data>
+    <data name="WindowTooOld" xml:space="preserve">
+    <value>La fenêtre doit commencer dans les {0} derniers jours.</value>
+  </data>
+    <data name="WindowInFuture" xml:space="preserve">
+    <value>La fenêtre ne doit pas se terminer dans le futur.</value>
+  </data>
+    <data name="ContrastToBeforeFrom" xml:space="preserve">
+    <value>La fin de la fenêtre de comparaison doit suivre son début d'au moins une minute, et les deux doivent être indiqués.</value>
+  </data>
+    <data name="ContrastMaxHours" xml:space="preserve">
+    <value>La fenêtre de comparaison ne doit pas dépasser {0} heures.</value>
+  </data>
+    <data name="ContrastInFuture" xml:space="preserve">
+    <value>La fenêtre de comparaison ne doit pas se terminer dans le futur.</value>
+  </data>
+</root>

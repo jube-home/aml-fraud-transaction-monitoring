@@ -20,7 +20,7 @@ import {
   groupTools,
   inputsFor,
   outcomeVariable,
-  rawOf,
+  inputOf,
   resultVariable,
   toolNameOf,
   toolSentence,
@@ -79,17 +79,19 @@ describe('toolSteps', () => {
   })
 
   it('reads and writes the four parameter sources as plain text or expressions', () => {
-    expect(bindingOf('hello')).toEqual({ source: 'value', value: 'hello' })
-    expect(bindingOf('${caseId}')).toEqual({ source: 'case', value: '' })
-    expect(bindingOf('${ review_outcome }')).toEqual({ source: 'choice', value: 'review' })
-    expect(bindingOf('${amount}')).toEqual({ source: 'variable', value: 'amount' })
+    const input = (variable: string) => ({ name: 'p', value: '', variable })
+
+    expect(bindingOf({ name: 'p', value: 'hello' })).toEqual({ source: 'value', value: 'hello' })
+    expect(bindingOf(input('caseId'))).toEqual({ source: 'case', value: '' })
+    expect(bindingOf(input('review_outcome'))).toEqual({ source: 'choice', value: 'review' })
+    expect(bindingOf(input('amount'))).toEqual({ source: 'variable', value: 'amount' })
     expect(bindingOf(undefined)).toEqual({ source: 'value', value: '' })
 
-    expect(rawOf({ source: 'value', value: 'x' })).toBe('x')
-    expect(rawOf({ source: 'case', value: '' })).toBe('${caseId}')
-    expect(rawOf({ source: 'choice', value: 'ask-it' })).toBe('${ask_it_outcome}')
-    expect(rawOf({ source: 'variable', value: ' amount ' })).toBe('${amount}')
-    expect(rawOf({ source: 'variable', value: '' })).toBe('')
+    expect(inputOf('p', { source: 'value', value: 'x' })).toEqual({ name: 'p', value: 'x' })
+    expect(inputOf('p', { source: 'case', value: '' })).toEqual(input('caseId'))
+    expect(inputOf('p', { source: 'choice', value: 'ask-it' })).toEqual(input('ask_it_outcome'))
+    expect(inputOf('p', { source: 'variable', value: ' amount ' })).toEqual(input('amount'))
+    expect(inputOf('p', { source: 'variable', value: '' })).toEqual({ name: 'p', value: '' })
   })
 
   it('names the variables a step reads and writes as the worker does', () => {
@@ -109,11 +111,13 @@ describe('toolSteps', () => {
         caseId: { source: 'case', value: '' },
         text: { source: 'value', value: '' },
       }),
-    ).toEqual([{ name: 'caseId', value: '${caseId}' }])
+    ).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
     expect(inputsFor(chosen, { caseId: { source: 'value', value: '' } })).toEqual([
       { name: 'caseId', value: '' },
     ])
-    expect(bindingsFrom(chosen, [{ name: 'caseId', value: '${caseId}' }]).caseId).toEqual({
+    expect(
+      bindingsFrom(chosen, [{ name: 'caseId', value: '', variable: 'caseId' }]).caseId,
+    ).toEqual({
       source: 'case',
       value: '',
     })

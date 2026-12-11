@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>Wniosek wygasł bez decyzji. Poproś osobę, która go złożyła, o wycofanie i ponowne złożenie.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>Osoba, która złożyła wniosek, nie ma już uprawnienia potrzebnego do jego zastosowania.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} złożył(a) ten wniosek, ale nie jest tu użytkownikiem, więc nie można go zastosować. Odrzuć go i poproś o ponowne złożenie ze sprawy.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} złożył(a) ten wniosek, ale jest zablokowany(-a) lub wyłączony(-a), więc nie można go zastosować. Przywróć użytkownika i zatwierdź ponownie albo odrzuć wniosek.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} złożył(a) ten wniosek, ale pracuje w innym tenancie, więc nie można go zastosować. Zatwierdź ponownie, gdy {0} wróci do tego tenanta, albo odrzuć wniosek.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} złożył(a) ten wniosek, ale nie ma już uprawnienia {1} (uprawnienie {2}), które jest potrzebne do jego zastosowania. Przywróć uprawnienie i zatwierdź ponownie albo odrzuć wniosek.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>Inne nadpisanie jest już w mocy dla {0}; najpierw je usuń.</value>

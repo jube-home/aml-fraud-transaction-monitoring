@@ -36,6 +36,7 @@ namespace Jube.Service.Repository.ProcessDryRun
         private static readonly int[] permissions = [ProcessDefinitionService.AuthorPermission];
 
         private readonly ILog auditLog;
+        private readonly DbContext dbContext;
         private readonly IProcessDefinitionGuard guard;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -45,10 +46,12 @@ namespace Jube.Service.Repository.ProcessDryRun
         private readonly int tenantRegistryId;
         private readonly string userName;
 
-        private ProcessDryRunService(string userName, int tenantRegistryId, PermissionValidation permissionValidation,
+        private ProcessDryRunService(DbContext dbContext, string userName, int tenantRegistryId,
+            PermissionValidation permissionValidation,
             IProcessDefinitionGuard guard, IProcessToolCatalogue tools, ILog log, ILog auditLog,
             IServiceChangeBus serviceChangeBus, IStringLocalizer strings)
         {
+            this.dbContext = dbContext;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
@@ -102,7 +105,7 @@ namespace Jube.Service.Repository.ProcessDryRun
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessDryRunService(userName, resolvedTenantRegistryId.Value, permissionValidation, guard,
+            return new ProcessDryRunService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, guard,
                 tools ?? ProcessToolRegistry.Default, log, auditLog, serviceChangeBus, strings);
         }
 
@@ -161,6 +164,26 @@ namespace Jube.Service.Repository.ProcessDryRun
                 log.Error($"ProcessDryRun.Run: unexpected failure user={userName}", ex);
                 throw;
             }
+        }
+
+        [Description("Runs a stored version of a process in simulation, with the variables, choices and results " +
+                     "given, and reports the path it takes and the guard findings, without starting an instance, " +
+                     "calling a tool or changing anything. No document is sent.")]
+        [ServiceOperation("ProcessDryRunRunVersion", OperationKind.Read, Idempotent = true)]
+        public async Task<ProcessDryRunResultDto> RunVersionAsync(
+            [Description("Numeric identifier of the version, from ProcessDefinitionListVersions.")]
+            int versionId,
+            [Description("The simulation: the starting variables, the choices to take at gateways, the results to return from steps and the steps to fail.")]
+            ProcessDryRunVersionRequestDto request,
+            CancellationToken token = default)
+        {
+            EnsurePermitted("ProcessDryRun.RunVersion");
+
+            var content = await StoredProcessDocument
+                .LoadAsync(dbContext, tenantRegistryId, userName, versionId, strings, token).ConfigureAwait(false);
+
+            return await RunAsync(new ProcessDryRunRequestDto(content, request.Variables, request.Choices,
+                request.Results, request.FailingSteps), token).ConfigureAwait(false);
         }
 
         private void EnsurePermitted(string op)

@@ -11,7 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import { useApi } from '../api/useApi'
-import type { ApprovalKind, ApprovalRecord, ApprovalStatus, VersionRow } from './model'
+import type {
+  ApprovalChangeSet,
+  ApprovalKind,
+  ApprovalRecord,
+  ApprovalStatus,
+  VersionRow,
+} from './model'
 
 export interface ApprovalTarget {
   endpoint: string
@@ -30,9 +36,14 @@ export const approvalApi = {
     }),
   versions: (target: ApprovalTarget) =>
     useApi<VersionRow[]>(`${target.kind.historyRoute}/ByParent/${target.entityId}`),
-  compare: (target: ApprovalTarget, fromId: number, toId: number) =>
-    useApi<VersionRow[]>(`${target.kind.historyRoute}/Compare`, {
-      query: { fromId, toId },
+  changes: (target: ApprovalTarget, version: number, against: number | null) =>
+    useApi<ApprovalChangeSet>('/api/EntityApproval/Changes', {
+      query: {
+        kind: target.kind.kind,
+        entityId: target.entityId,
+        version,
+        ...(against === null ? {} : { against }),
+      },
     }),
   decide: (
     target: ApprovalTarget,

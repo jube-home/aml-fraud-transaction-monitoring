@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107260000)]
-    public class AddDeleteExpiryDateToSuppressionAndFrameValues : Migration
+    public class AddDeleteExpiryDateToSuppressionAndFrameValues : AnnouncedMigration
     {
         public override void Up()
         {

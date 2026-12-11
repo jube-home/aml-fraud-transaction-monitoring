@@ -14,7 +14,7 @@
 <script setup vapor lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '../../composables/useFormat'
-import { legKindText, legOutcomeClass, legOutcomeText } from './holdText'
+import { legFailed, legKindText, legOutcomeClass, legOutcomeText } from './holdText'
 import type { HoldLeg } from './operationsApi'
 
 defineProps<{ legs: readonly HoldLeg[]; testid: string }>()
@@ -46,7 +46,12 @@ const format = useFormat()
         t('caseDetail.hold.leg.answer', { status: leg.httpStatus })
       }}</span>
       <span class="ms-auto font-mono text-base-content/70">{{ format.dateTime(leg.date) }}</span>
-      <span v-if="leg.detail" class="w-full wrap-break-word text-error">{{ leg.detail }}</span>
+      <span
+        v-if="leg.detail"
+        class="w-full wrap-break-word"
+        :class="legFailed(leg.outcomeId) ? 'text-error' : 'text-base-content/70'"
+        >{{ leg.detail }}</span
+      >
     </li>
   </ol>
 </template>

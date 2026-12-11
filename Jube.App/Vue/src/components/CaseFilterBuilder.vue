@@ -28,7 +28,7 @@ import {
   type FilterLabels,
   type SqlFilter,
 } from '../filterBuilder/filters'
-import { emptyGroup, prepareInitialRules } from '../filterBuilder/initial'
+import { emptyGroup, prepareInitialRules, storedJson } from '../filterBuilder/initial'
 import { builderProblem, type Problem } from '../ruleBuilder/problems'
 import type { BuilderGroup, CompileState } from '../ruleBuilder/types'
 import BuilderStatus from './BuilderStatus.vue'
@@ -41,6 +41,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   change: [value: CaseFilterValue]
+  settle: [value: CaseFilterValue]
   loadFailed: []
 }>()
 
@@ -92,6 +93,7 @@ const whereIsland = ref<FilterIslandApi>()
 const targets = new WeakMap<Problem, 'select' | 'where'>()
 
 let settleTimer: ReturnType<typeof setTimeout> | undefined
+let preserved = false
 
 function evaluate(): boolean {
   const select = selectIsland.value
@@ -131,6 +133,14 @@ function evaluate(): boolean {
 function currentValue(): CaseFilterValue {
   const valid = evaluate()
 
+  if (preserved) {
+    return {
+      selectJson: storedJson(props.initialValue?.selectJson),
+      filterJson: storedJson(props.initialValue?.filterJson),
+      valid,
+    }
+  }
+
   return {
     selectJson: JSON.stringify(selectIsland.value?.getRules() ?? emptyGroup, null, 2),
     filterJson: JSON.stringify(whereIsland.value?.getRules() ?? emptyGroup, null, 2),
@@ -142,15 +152,21 @@ function onChanged(): void {
   clearTimeout(settleTimer)
 
   settleTimer = setTimeout(() => {
+    preserved = false
+
     if (loaded.value) emit('change', currentValue())
   }, settleDelayMs)
+}
+
+function onRestoreFailed(): void {
+  restoreFailed.value = true
+  preserved = true
 }
 
 function onReady(): void {
   if (!selectIsland.value || !whereIsland.value) return
 
-  evaluate()
-  emit('change', currentValue())
+  emit('settle', currentValue())
 }
 
 function showProblem(problem: Problem): void {
@@ -202,6 +218,7 @@ onMounted(async () => {
     initialSelect.value = restoredSelect.group
     dropped.value = [...restoredSelect.dropped, ...restoredFilter.dropped]
     restoreFailed.value = restoredFilter.failed || restoredSelect.failed
+    preserved = restoreFailed.value || dropped.value.length > 0
 
     loaded.value = true
   } catch {
@@ -238,7 +255,7 @@ defineExpose({ getValue })
 
     <template v-else>
       <section class="flex min-w-0 flex-col gap-2" data-testid="case-select-section">
-        <h3 class="text-sm font-semibold">{{ t('filterBuilder.select') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('filterBuilder.select') }}</h3>
         <div class="min-w-0 overflow-auto">
           <FilterBuilderIsland
             ref="selectIsland"
@@ -250,14 +267,14 @@ defineExpose({ getValue })
             :initial-rules="initialSelect"
             @ready="onReady"
             @change="onChanged"
-            @restore-failed="restoreFailed = true"
+            @restore-failed="onRestoreFailed"
             @load-failed="loadFailed = true"
           />
         </div>
       </section>
 
       <section class="flex min-w-0 flex-col gap-2" data-testid="case-where-section">
-        <h3 class="text-sm font-semibold">{{ t('filterBuilder.where') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('filterBuilder.where') }}</h3>
         <div class="min-w-0 overflow-auto">
           <FilterBuilderIsland
             ref="whereIsland"
@@ -267,7 +284,7 @@ defineExpose({ getValue })
             :initial-rules="initialFilter"
             @ready="onReady"
             @change="onChanged"
-            @restore-failed="restoreFailed = true"
+            @restore-failed="onRestoreFailed"
             @load-failed="loadFailed = true"
           />
         </div>

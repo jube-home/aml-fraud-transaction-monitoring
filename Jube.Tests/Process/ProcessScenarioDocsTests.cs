@@ -49,7 +49,7 @@ namespace Jube.Test.Process
 
         internal static string PageFile(string slug)
         {
-            return Path.Combine(Root(), "docs", "Process", "Scenarios", slug, "index.md");
+            return Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios", slug, "index.md");
         }
 
         internal static string Page(string slug)
@@ -67,8 +67,7 @@ namespace Jube.Test.Process
 
         private static HashSet<string> Anchors(string file)
         {
-            return File.ReadAllLines(file).Where(l => Regex.IsMatch(l, @"^#{1,6}\s")).Select(l => Slug(l.TrimStart('#')))
-                .ToHashSet();
+            return [.. File.ReadAllLines(file).Where(l => Regex.IsMatch(l, @"^#{1,6}\s")).Select(l => Slug(l.TrimStart('#')))];
         }
 
         private static HashSet<string> RoutePatterns()
@@ -129,7 +128,7 @@ namespace Jube.Test.Process
                     continue;
                 }
 
-                if (parts.Length == 2 && parts[1].Length > 0 && !Anchors(resolved).Contains(parts[1]))
+                if (parts is [_, { Length: > 0 }] && !Anchors(resolved).Contains(parts[1]))
                 {
                     problems.Add($"{target}: no heading with that anchor");
                 }
@@ -223,7 +222,7 @@ namespace Jube.Test.Process
         [Fact]
         public void EveryScenarioDirectoryHasACatalogueEntryAndEveryEntryADirectory()
         {
-            var directories = Directory.GetDirectories(Path.Combine(Root(), "docs", "Process", "Scenarios"))
+            var directories = Directory.GetDirectories(Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios"))
                 .Select(Path.GetFileName).ToList();
 
             directories.Should().BeEquivalentTo(ProcessScenarioCatalogue.All.Select(s => s.Slug));

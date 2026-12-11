@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Repository.Models;
 
 namespace Jube.Data.Repository
@@ -148,7 +149,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             var now = DateTime.UtcNow;
-            var threshold = now - stale;
+            var threshold = PlatformHoldStale.Cutoff(now, stale);
 
             var failed = await dbContext.EntityAnalysisModelBacktestInstance
                 .Where(w => w.Status == (short)BacktestInstanceStatus.Running &&

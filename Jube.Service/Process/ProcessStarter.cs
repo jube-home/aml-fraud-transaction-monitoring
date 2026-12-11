@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -120,6 +121,7 @@ namespace Jube.Service.Process
                 row.EngineInstanceId = engineInstanceId;
 
                 ProcessMetrics.InstanceStarted();
+                JobWakeSignal.Signal(JobWakeNames.ProcessWorker);
                 announcer?.AnnounceProcess(tenantRegistryId, ProcessChangeAnnouncer.CaseOf(command.BusinessKey));
 
                 return Describe(row, false);

@@ -43,10 +43,10 @@
     <value>თქვენ არ გაქვთ ამის გაკეთების უფლება.</value>
   </data>
     <data name="ManagedByBindingChange" xml:space="preserve">
-    <value>ამ ჰუკს მართავს პროცესის მიბმა ფორმაზე, მაკროზე ან სტატუსზე. შეცვალეთ მიბმა.</value>
+    <value>ამ საქმის მოვლენას მართავს ფორმის, მაკროს ან სტატუსის მიბმა. შეცვალეთ მიბმა.</value>
   </data>
     <data name="ManagedByBindingRemove" xml:space="preserve">
-    <value>ამ ჰუკს მართავს პროცესის მიბმა ფორმაზე, მაკროზე ან სტატუსზე. წაშალეთ მიბმა.</value>
+    <value>ამ საქმის მოვლენას მართავს ფორმის, მაკროს ან სტატუსის მიბმა. წაშალეთ მიბმა.</value>
   </data>
     <data name="NameLength" xml:space="preserve">
     <value>Name უნდა იყოს 1-დან {0} სიმბოლომდე.</value>
@@ -61,7 +61,7 @@
     <value>Mode უნდა იყოს 1 დასაწყებად ან 2 შეტყობინების კორელაციისთვის.</value>
   </data>
     <data name="MessageNameRequired" xml:space="preserve">
-    <value>კორელაციის ჰუკს სჭირდება MessageName არაუმეტეს {0} სიმბოლოსი.</value>
+    <value>დამაკავშირებელ საქმის მოვლენას სჭირდება MessageName მაქსიმუმ {0} სიმბოლო.</value>
   </data>
     <data name="MaxStartsPerMinuteRange" xml:space="preserve">
     <value>MaxStartsPerMinute უნდა იყოს 1-დან {0}-მდე.</value>
@@ -73,7 +73,7 @@
     <value>CompletionPolicy უნდა იყოს 0 (არაფერი) ან 1 (საქმის დახურვა დაუშვებელია, სანამ ის მიმდინარეობს).</value>
   </data>
     <data name="CompletionPolicyStartOnly" xml:space="preserve">
-    <value>საქმის დასრულებამდე შეკავება შეუძლია მხოლოდ ჰუკს, რომელიც იწყებს პროცესს.</value>
+    <value>მხოლოდ პროცესის დამწყებ საქმის მოვლენას შეუძლია საქმის შეკავება დასრულებამდე.</value>
   </data>
     <data name="VariableNameNotAllowed" xml:space="preserve">
     <value>მიბმული ცვლადის სახელი '{0}' დაუშვებელია.</value>
@@ -85,9 +85,30 @@
     <value>პროცესი გასაღებით '{0}' არ არსებობს.</value>
   </data>
     <data name="DefinitionNotApproved" xml:space="preserve">
-    <value>პროცესს '{0}' არ აქვს დამტკიცებული ვერსია, ამიტომ ჰუკი ვერ მიუთითებს მას.</value>
+    <value>პროცესს '{0}' არ აქვს დამტკიცებული ვერსია, ამიტომ საქმის მოვლენა ვერ მიუთითებს მასზე.</value>
   </data>
     <data name="HookNotFound" xml:space="preserve">
-    <value>პროცესის ჰუკი {0} არ არსებობს.</value>
+    <value>საქმის მოვლენა {0} არ არსებობს.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>პროცესი {0} ისეთი ტიპისაა, რომელიც აქ ვერ გამოიყენება.</value>
+  </data>
+  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>საქმის მოვლენა საქმის სამუშაო პროცესს ეკუთვნის: შექმენით მასზე.</value>
+  </data>
+  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>საქმის სამუშაო პროცესი არ არსებობს.</value>
+  </data>
+  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>აქტივაციის წესის დამთხვევა წესზე ყენდება და არა საქმის მოვლენად.</value>
+  </data>
+  <data name="EventKindFixed" xml:space="preserve">
+    <value>მოვლენის შეცვლა შეუძლებელია. შექმენით ახალი საქმის მოვლენა.</value>
+  </data>
+  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>ყველა საქმის სამუშაო პროცესი</value>
+  </data>
+  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>ეს საქმის სამუშაო პროცესი</value>
   </data>
 </root>

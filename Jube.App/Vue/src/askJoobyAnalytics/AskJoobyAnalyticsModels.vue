@@ -103,7 +103,6 @@ function act(event: GridActionEvent): void {
       :direction="direction"
       :empty-text="t('analytics.models.empty')"
       :label="t('analytics.models.title')"
-      auto-height
       @action="act"
     />
   </div>

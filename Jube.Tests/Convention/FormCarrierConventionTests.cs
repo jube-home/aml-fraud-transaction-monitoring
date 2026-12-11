@@ -30,8 +30,6 @@ namespace Jube.Test.Convention
 
         private static readonly Dictionary<string, string> allowedFileOnlyCarriers = new(StringComparer.Ordinal)
         {
-            ["Endpoints/AskJoobyFileEndpoints.cs"] =
-                "a conversation attachment is a binary file; the conversation is named by the route and the form carries only the file",
             ["Endpoints/ExhaustiveInstanceDatasetEndpoints.cs"] =
                 "a CSV or JSON dataset can run to the dataset size limit and is streamed through a multipart reader without buffering; the form carries only the file",
             ["Endpoints/InvokeEndpoints.cs"] =
@@ -65,10 +63,9 @@ namespace Jube.Test.Convention
             var root = AppDirectory();
             var separator = Path.DirectorySeparatorChar;
 
-            return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            return [.. Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
                 .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
-                .Select(p => (Path.GetRelativePath(root, p).Replace(separator, '/'), File.ReadAllText(p)))
-                .ToList();
+                .Select(p => (Path.GetRelativePath(root, p).Replace(separator, '/'), File.ReadAllText(p)))];
         }
 
         [Fact]

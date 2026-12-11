@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.RespMessageQueue.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Helpers;
 using Jube.Data.Repository;
@@ -26,7 +26,6 @@ using Jube.Engine.BackgroundTasks.TaskStarters;
 using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.Helpers;
 using Jube.Process;
-using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
 using Jube.TaskCancellation;
@@ -79,14 +78,19 @@ namespace Jube.Test.Process
 
         private BackgroundContext NewContext(CancellationTokenProvider provider)
         {
-            var context = new BackgroundContext();
-            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+            var context = new BackgroundContext
             {
-                ["ConnectionString"] = fx.ConnectionString,
-                ["EnableProcess"] = "True"
-            });
-            context.Services.Log = TestLog.NoOp;
-            context.Services.TaskCoordinator = new TaskCoordinator(provider, TestLog.NoOp);
+                Services =
+                {
+                    DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    {
+                        ["ConnectionString"] = fx.ConnectionString,
+                        ["EnableProcess"] = "True"
+                    }),
+                    Log = TestLog.NoOp,
+                    TaskCoordinator = new TaskCoordinator(provider, TestLog.NoOp)
+                }
+            };
 
             return context;
         }
@@ -147,7 +151,7 @@ namespace Jube.Test.Process
             return act.Should().NotThrowAsync();
         }
 
-        [Fact]
+        [RespFact]
         public async Task TheConcurrentQueueStarterDrainsTheQueueAndTheDrainerStartsTheProcessAsync()
         {
             var tenant = await SeedTenantAsync();
@@ -155,7 +159,11 @@ namespace Jube.Test.Process
             var entry = Guid.NewGuid();
             var provider = new CancellationTokenProvider();
             var context = NewContext(provider);
-            context.ConcurrentQueues.PendingProcesses.Enqueue(NewProcess(tenant, entry, "review"));
+            var owner = new RespMessageQueueOwner(tenant, Guid.NewGuid());
+            context.ConcurrentQueues.PendingProcesses =
+                TestRespMessageQueues.Queue<ActivationProcess>(RespMessageQueueName.Process, owner);
+            await context.ConcurrentQueues.PendingProcesses.EnqueueAsync(owner, NewProcess(tenant, entry, "review"),
+                CancellationToken.None);
 
             var starter = new ProcessesViaConcurrentQueueStarter(context).StartAsync();
 
@@ -171,7 +179,8 @@ namespace Jube.Test.Process
             provider.Cancel();
             await starter;
 
-            context.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await TestRespMessageQueues.TakeAllAsync(context.ConcurrentQueues.PendingProcesses, owner))
+                .Should().BeEmpty();
 
             var row = await dbContext.ProcessOutbox.SingleAsync(w => w.TenantRegistryId == tenant);
             row.EventKindId.Should().Be(17);

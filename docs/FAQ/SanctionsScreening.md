@@ -23,7 +23,7 @@ A: Per-model aggregation can be Sum, Average, Count, Max, Min, First, Last or Co
 
 **Q: Can I remove common words like "Ltd" from matching?**
 
-A: Yes. Stop tokens are administratively available in a server-wide table (seeded with examples by migration) and are removed before matching. They refresh on the next cache sync without a restart.
+A: Yes. Stop tokens are administratively available in a server-wide table (filled with examples by migration) and are removed before matching. They refresh on the next cache sync without a restart.
 
 **Q: How are the maximum distance and coverage tuned?**
 
@@ -37,7 +37,7 @@ A: Levenshtein distance is the most CPU-intensive part. It runs entirely in memo
 
 **Q: How are the sanctions lists updated?**
 
-A: Sources are defined in the SanctionEntrySource table (an HTTP URL or directory path, CSV with delimiter and name fields; the OFAC SDN list and its alternate names, the UK OFSI list and the EU list are seeded). A background loader, which runs only where `EnableSanctionLoader` is True, reconciles by hash, soft-deletes entries no longer present in the source, and keeps import and rejection audit tables. A landlord-only page, Administration then Data and integration then Sanctions loader, allows manual CSV upload, merged by hash with a created-user marker. The default polling interval is hourly (`SanctionLoaderWait`) to avoid upstream rate limits. See [Sanctions Loader](../Configuration/Sanctions/SanctionsLoader/index.html).
+A: Sources are defined in the SanctionEntrySource table (an HTTP URL or directory path, CSV with delimiter and name fields; the OFAC SDN list and its alternate names, the UK Sanctions List and the EU list are supplied, as is a third party compilation of US restricted party lists). A background loader, which runs only where `EnableSanctionLoader` is True, reconciles by hash, soft-deletes entries no longer present in the source, and keeps import and rejection audit tables. A landlord-only page, Administration then Data and integration then Sanctions loader, allows manual CSV upload, merged by hash with a created-user marker. The default polling interval is hourly (`SanctionLoaderWait`) to avoid upstream rate limits. See [Sanctions Loader](../Configuration/Sanctions/SanctionsLoader/index.html).
 
 **Q: What if the source list has aliases or is not a CSV?**
 

@@ -58,19 +58,19 @@
     <value>RequiredApprovers უნდა იყოს 1-დან 10-მდე.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>დამტკიცებას ვადა არ გასდის: ExpireAfterHours უნდა იყოს ცარიელი.</value>
+    <value>დამტკიცებას ვადა არ გასდის: ვადის მნიშვნელობა ცარიელი დატოვეთ.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>ჩვეულებრივ Approve და Reject ღილაკებზე უარის თქმა შეუძლია მხოლოდ მოდელის ცვლილებების დამტკიცებას.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours უნდა იყოს 1-დან 8760-მდე (ერთი წელი) ან ცარიელი.</value>
+    <value>ვადა უნდა იყოს 1 საათიდან 365 დღემდე ან ცარიელი.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>დამმტკიცებლები სჭირდება მხოლოდ პროცესს, რომელიც წყვეტს: RequiredApprovers უნდა იყოს 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>ვადა შეიძლება გაუვიდეს მხოლოდ პროცესს, რომელიც წყვეტს: ExpireAfterHours უნდა იყოს ცარიელი.</value>
+    <value>ვადა შეიძლება გაუვიდეს მხოლოდ პროცესს, რომელიც წყვეტს: ვადის მნიშვნელობა ცარიელი დატოვეთ.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy უნდა იყოს 0 (არაფერი) ან 1 (საქმის დახურვა დაუშვებელია, სანამ პროცესი მიმდინარეობს); სტატუსის მიბმამ შეიძლება გამოიყენოს 2-იც (საქმე ვერ დატოვებს სტატუსს).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 ერთადერთი რეჟიმია პროცესისთვის, რომელიც იწყება ერთეულის გამოყენებისას.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>პროცესი {0} ისეთი ტიპისაა, რომელიც აქ ვერ გამოიყენება.</value>
   </data>
 </root>

@@ -13,6 +13,7 @@
 
 using System.Globalization;
 using Jube.CaseRisk.Models;
+using Jube.Dto.Options;
 
 namespace Jube.CaseRisk
 {
@@ -44,6 +45,29 @@ namespace Jube.CaseRisk
                 MoneyBandThresholds = TryParseList(overrides.MoneyBands, MoneyBandCount) ?? defaults.MoneyBandThresholds,
                 QaSampleRate = overrides.QaSampleRate ?? defaults.QaSampleRate
             };
+        }
+
+        public static IReadOnlyList<EffectiveCaseRiskSetting> Effective(CaseRiskSettings defaults,
+            CaseRiskOverrides? overrides)
+        {
+            var settings = Resolve(defaults, overrides);
+
+            return
+            [
+                Of(CaseRiskSettingKind.Kappa, Text(settings.Kappa), overrides?.Kappa is null),
+                Of(CaseRiskSettingKind.Rho, Text(settings.Rho), overrides?.Rho is null),
+                Of(CaseRiskSettingKind.PriorStrength, Text(settings.PriorStrength), overrides?.PriorStrength is null),
+                Of(CaseRiskSettingKind.BaseRatePrior, Text(settings.BaseRatePrior), overrides?.BaseRatePrior is null),
+                Of(CaseRiskSettingKind.DeadlineLaneDays, Text(settings.DeadlineLaneDays),
+                    overrides?.DeadlineLaneDays is null),
+                Of(CaseRiskSettingKind.KeyHistoryHalfLifeDays, Text(settings.KeyHistoryHalfLifeDays),
+                    overrides?.KeyHistoryHalfLifeDays is null),
+                Of(CaseRiskSettingKind.ImpactWeights, List(settings.ImpactWeights),
+                    TryParseList(overrides?.ImpactWeights, ImpactWeightCount) is null),
+                Of(CaseRiskSettingKind.MoneyBands, List(settings.MoneyBandThresholds),
+                    TryParseList(overrides?.MoneyBands, MoneyBandCount) is null),
+                Of(CaseRiskSettingKind.QaSampleRate, Text(settings.QaSampleRate), overrides?.QaSampleRate is null)
+            ];
         }
 
         public static IReadOnlyList<CaseRiskSettingsProblem> Check(CaseRiskOverrides? overrides)
@@ -132,6 +156,13 @@ namespace Jube.CaseRisk
 
             return values;
         }
+
+        private static EffectiveCaseRiskSetting Of(CaseRiskSettingKind kind, string value, bool environmentDefault) =>
+            new(kind, value, environmentDefault);
+
+        private static string Text(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+
+        private static string List(double[] values) => string.Join(",", values.Select(Text));
 
         private static bool IsNotFinite(double? value) => value.HasValue && !double.IsFinite(value.Value);
 

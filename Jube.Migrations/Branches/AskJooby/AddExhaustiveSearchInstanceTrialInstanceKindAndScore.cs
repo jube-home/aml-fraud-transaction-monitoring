@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107570000)]
-    public class AddExhaustiveSearchInstanceTrialInstanceKindAndScore : Migration
+    public class AddExhaustiveSearchInstanceTrialInstanceKindAndScore : AnnouncedMigration
     {
         public override void Up()
         {

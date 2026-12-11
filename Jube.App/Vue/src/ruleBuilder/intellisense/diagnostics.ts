@@ -14,8 +14,26 @@ import type { Completion } from '../types'
 import { tokenise, type RuleToken } from '../language/tokens'
 import { overloadsFor, type Vocabulary } from './typeResolver'
 import { declaredVariables } from './variables'
+import type { ColourRules } from '../language/ruleLanguage'
 
-export type LocalProblemKind = 'unknownField' | 'notAllowed' | 'noMember'
+export type LocalProblemKind =
+  | 'unknownField'
+  | 'notAllowed'
+  | 'noMember'
+  | 'commentNotSupported'
+  | 'dateLiteralNotSupported'
+  | 'exponentNotSupported'
+
+const exponent = /^\d+(?:\.\d+)?[eE]/
+
+export function refusedLiteral(token: RuleToken): LocalProblemKind | undefined {
+  if (token.type === 'comment') return 'commentNotSupported'
+  if (token.type !== 'literal') return undefined
+  if (token.text.startsWith('#')) return 'dateLiteralNotSupported'
+  if (exponent.test(token.text)) return 'exponentNotSupported'
+
+  return undefined
+}
 
 export interface LocalProblem {
   kind: LocalProblemKind
@@ -65,10 +83,14 @@ export function nearest(name: string, candidates: string[]): string | undefined 
   return best
 }
 
+const scanPhrase = /^(?:exit|continue)\s+for$/i
+
 function allowedWords(vocabulary: Vocabulary): Set<string> {
   const allowed = new Set<string>()
 
   for (const word of vocabulary.words) {
+    if (scanPhrase.test(word.name)) continue
+
     for (const part of word.name.toLowerCase().split(/\s+/)) allowed.add(part)
   }
 
@@ -139,6 +161,19 @@ export function localProblems(
 
     tokens.forEach((token, at) => {
       const lower = token.text.toLowerCase()
+      const refused = refusedLiteral(token)
+
+      if (refused) {
+        problems.push({
+          kind: refused,
+          line,
+          column: token.from,
+          endColumn: token.to,
+          name: token.text,
+        })
+
+        return
+      }
 
       if (token.type === 'root') {
         const member = memberOf(tokens, at)
@@ -228,4 +263,33 @@ export function localProblems(
   })
 
   return problems
+}
+
+export function colourRules(vocabulary: Vocabulary): ColourRules {
+  if (vocabulary.words.length === 0) return { scanAllowed: true, wordAllowed: () => true }
+
+  const allowed = allowedWords(vocabulary)
+
+  return {
+    scanAllowed: phrases(vocabulary).has('exit for'),
+    wordAllowed: (word) => isAllowed(word, allowed),
+  }
+}
+
+export type LoopAdvice = 'loop' | 'loopInScan' | 'scanOnly'
+
+const loopWords = new Set(['for', 'each', 'next', 'while', 'wend', 'do', 'loop', 'until', 'goto'])
+
+export function loopAdvice(problem: LocalProblem, vocabulary: Vocabulary): LoopAdvice | undefined {
+  if (problem.kind !== 'notAllowed') return undefined
+
+  const name = problem.name.toLowerCase().replace(/\s+/g, ' ')
+  const scan = phrases(vocabulary).has('exit for')
+
+  if (name === 'exit for' || name === 'continue for') return scan ? undefined : 'scanOnly'
+
+  if (name === 'exit' || name === 'continue' || loopWords.has(name))
+    return scan ? 'loopInScan' : 'loop'
+
+  return undefined
 }

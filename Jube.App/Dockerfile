@@ -41,57 +41,59 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 WORKDIR /src
-COPY ["Jube.App/Jube.App.csproj", "Jube.App/"]
-COPY ["Jube.Data/Jube.Data.csproj", "Jube.Data/"]
-COPY ["Accord.Statistics/Accord.Statistics.csproj", "Accord.Statistics/"]
-COPY ["Accord.Math/Accord.Math.csproj", "Accord.Math/"]
-COPY ["Accord.Math.Core/Accord.Math.Core.csproj", "Accord.Math.Core/"]
-COPY ["Accord.Core/Accord.Core.csproj", "Accord.Core/"]
-COPY ["Jube.Extensions/Jube.Extensions.csproj", "Jube.Extensions/"]
-COPY ["Jube.DynamicEnvironment/Jube.DynamicEnvironment.csproj", "Jube.DynamicEnvironment/"]
-COPY ["Jube.Engine/Jube.Engine.csproj", "Jube.Engine/"]
-COPY ["Jube.HttpAdaptationProtocol/Jube.HttpAdaptationProtocol.csproj", "Jube.HttpAdaptationProtocol/"]
-COPY ["Accord.Genetic/Accord.Genetic.csproj", "Accord.Genetic/"]
-COPY ["Accord.Fuzzy/Accord.Fuzzy.csproj", "Accord.Fuzzy/"]
-COPY ["Accord.MachineLearning/Accord.MachineLearning.csproj", "Accord.MachineLearning/"]
-COPY ["Accord.Neuro/Accord.Neuro.csproj", "Accord.Neuro/"]
-COPY ["Jube.Parser/Jube.Parser.csproj", "Jube.Parser/"]
-COPY ["Jube.Case/Jube.Case.csproj", "Jube.Case/"]
-COPY ["Jube.Migrations/Jube.Migrations.csproj", "Jube.Migrations/"]
-COPY ["Jube.Service/Jube.Service.csproj", "Jube.Service/"]
-COPY ["Jube.Validations/Jube.Validations.csproj", "Jube.Validations/"]
-COPY ["Jube.Cache/Jube.Cache.csproj", "Jube.Cache/"]
-COPY ["Jube.Dictionary/Jube.Dictionary.csproj", "Jube.Dictionary/"]
-COPY ["Jube.HealthCheck/Jube.HealthCheck.csproj", "Jube.HealthCheck/"]
-COPY ["Jube.BackgroundJobs/Jube.BackgroundJobs.csproj", "Jube.BackgroundJobs/"]
-COPY ["Jube.TaskCancellation/Jube.TaskCancellation.csproj", "Jube.TaskCancellation/"]
-COPY ["Jube.Tests/Jube.Tests.csproj", "Jube.Tests/"]
-COPY ["Jube.ResilientNpgsql/Jube.ResilientNpgsql.csproj", "Jube.ResilientNpgsql/"]
-COPY ["Jube.ResilientRespConnection/Jube.ResilientRespConnection.csproj", "Jube.ResilientRespConnection/"]
-COPY ["Jube.Tokenisation/Jube.Tokenisation.csproj", "Jube.Tokenisation/"]
-COPY ["Jube.ApiTokensCache/Jube.ApiTokensCache.csproj", "Jube.ApiTokensCache/"]
-COPY ["Jube.CLI/Jube.CLI.csproj", "Jube.CLI/"]
-COPY ["Jube.Cryptography/Jube.Cryptography.csproj", "Jube.Cryptography/"]
-COPY ["Jube.Analytics/Jube.Analytics.csproj", "Jube.Analytics/"]
-COPY ["Jube.Charting/Jube.Charting.csproj", "Jube.Charting/"]
-COPY ["Jube.Preservation/Jube.Preservation.csproj", "Jube.Preservation/"]
-COPY ["Jube.Mfa/Jube.Mfa.csproj", "Jube.Mfa/"]
-COPY ["Jube.HttpHeaders/Jube.HttpHeaders.csproj", "Jube.HttpHeaders/"]
+COPY --parents Directory.Build.props **/*.csproj ./
 
 RUN dotnet restore "Jube.App/Jube.App.csproj"
-COPY . .
+
+# The committed RAG corpus is the one thing the image ships besides the published application. It is copied in
+# on its own, before the source, so it is written once, and so a change to application code leaves it alone.
+# Jube.App/Dockerfile.dockerignore lets docs/ and the markdown through for the chunker; the final stage never
+# sees them. The image build runs the same BuildRagCorpus target a developer build runs, and it never embeds:
+# there is no key and no network call. With RagStrictCurrent=true the corpus must be current for the sources
+# (a stale one fails the build with JUBERAG002) and the step only checks, so the image carries exactly the
+# committed directory; with RagStrictVectors=true a release also refuses pending vectors (JUBERAG001).
+COPY --link Jube.App/Rag/Corpus/ Jube.App/Rag/Corpus/
+COPY --exclude=Jube.App/Rag/Corpus . .
 WORKDIR "/src/Jube.App"
-RUN dotnet build "Jube.App.csproj" -c $BUILD_CONFIGURATION -o /app/build
+ARG RagStrictCurrent=false
+ARG RagStrictVectors=false
+RUN dotnet build "Jube.App.csproj" -c $BUILD_CONFIGURATION -o /app/build \
+    -p:RagStrictCurrent=$RagStrictCurrent -p:RagCheck=$RagStrictCurrent -p:RagStrictVectors=$RagStrictVectors \
+    -p:SchemaCheck=$RagStrictCurrent -p:SchemaStrictCurrent=$RagStrictCurrent
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "Jube.App.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+ARG RagStrictCurrent=false
+ARG RagStrictVectors=false
+RUN dotnet publish "Jube.App.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false \
+    -p:RagStrictCurrent=$RagStrictCurrent -p:RagCheck=$RagStrictCurrent -p:RagStrictVectors=$RagStrictVectors \
+    -p:SchemaCheck=$RagStrictCurrent -p:SchemaStrictCurrent=$RagStrictCurrent
 
 WORKDIR /src
 RUN dotnet publish "Jube.HealthCheck/Jube.HealthCheck.csproj" -c $BUILD_CONFIGURATION -o /app/publish/HealthCheck /p:UseAppHost=false
 
+# CI only: the same runtime as final, from an application the pipeline has already published once on the runner, so
+# the gate never compiles the solution a second time inside the image. Build it with
+#   docker buildx build -f Jube.App/Dockerfile --target prebuilt \
+#     --build-context published=<dotnet publish output, HealthCheck/ inside it> \
+#     --build-context corpus=Jube.App/Rag/Corpus .
+# It sits ahead of final so that a plain build still produces final.
+FROM base AS prebuilt
+WORKDIR /app
+COPY --link --chown=$APP_UID:$APP_UID --chmod=a-w,a+rX --from=corpus . /app/Rag/Corpus/
+COPY --from=published . .
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=30s \
+    CMD dotnet /app/HealthCheck/Jube.HealthCheck.dll || exit 1
+ENTRYPOINT ["dotnet", "Jube.App.dll"]
+
 FROM base AS final
 WORKDIR /app
+
+# The corpus is its own layer, ahead of the application, owned by the runtime user in the same instruction (a later
+# chown would store the corpus twice). It is left read-only to that user: the sync task reads it and, finding it
+# not writable, keeps any vectors it embeds in the table only.
+COPY --link --chown=$APP_UID:$APP_UID --chmod=a-w,a+rX --from=publish /src/Jube.App/Rag/Corpus/ /app/Rag/Corpus/
+
 COPY --from=publish /app/publish .
 
 COPY --from=publish /app/publish/HealthCheck/ /app/HealthCheck/

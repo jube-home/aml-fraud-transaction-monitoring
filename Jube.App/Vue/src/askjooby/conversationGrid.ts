@@ -12,7 +12,7 @@
  */
 
 import type { GridColumn } from '../components/dataGridTypes'
-import type { GridSummaryFact, GridSummaryStat } from '../components/gridRowSummaryTypes'
+import { badgeChips, element, gradeChips, tokensText } from './turnGrid'
 import {
   excerptParts,
   originClass,
@@ -27,19 +27,11 @@ export interface ConversationsView {
 
 export interface ConversationGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
-  landlord: boolean
   when: (value: string | null) => string
   href: (conversationId: number) => string
   open: (conversationId: number) => void
-}
-
-function element(tag: string, className: string, text?: string): HTMLElement {
-  const created = document.createElement(tag)
-
-  created.className = className
-  if (text !== undefined) created.textContent = text
-
-  return created
+  canReadTranscript: boolean
+  canReadTurns: boolean
 }
 
 export function startedCell(row: ConversationRow, context: ConversationGridContext): HTMLElement {
@@ -47,13 +39,6 @@ export function startedCell(row: ConversationRow, context: ConversationGridConte
 
   holder.append(element('span', '', context.when(row.createdDate)))
   holder.append(element('span', 'text-xs text-base-content/70', row.createdUser ?? ''))
-
-  if (context.landlord && row.tenantName) {
-    const tenant = element('span', 'text-xs text-base-content/70', row.tenantName)
-
-    tenant.dataset.testid = `conversations-tenant-${row.id}`
-    holder.append(tenant)
-  }
 
   return holder
 }
@@ -77,7 +62,10 @@ export function conversationCell(
   context: ConversationGridContext,
 ): HTMLElement {
   const holder = element('div', 'flex flex-col items-start py-0.5 leading-tight whitespace-normal')
-  const anchor = element('a', 'link', row.title || context.t('askJooby.untitled'))
+  const untitled = context.canReadTranscript
+    ? context.t('askJooby.untitled')
+    : context.t('askJoobyConversations.numbered', { id: row.id })
+  const anchor = element('a', 'link', row.title || untitled)
 
   anchor.setAttribute('href', context.href(row.id))
   anchor.dataset.testid = `conversations-open-${row.id}`
@@ -112,6 +100,16 @@ export function marksCell(row: ConversationRow, context: ConversationGridContext
 
   holder.dataset.testid = `conversations-marks-${row.id}`
 
+  if (row.liveTurns > 0) {
+    holder.append(
+      element(
+        'span',
+        'badge badge-sm badge-info whitespace-nowrap',
+        context.t('askJoobyRuns.states.Live'),
+      ),
+    )
+  }
+
   if (row.deleted) {
     holder.append(
       element(
@@ -143,6 +141,48 @@ export function marksCell(row: ConversationRow, context: ConversationGridContext
   }
 
   return holder
+}
+
+export function healthCell(row: ConversationRow, context: ConversationGridContext): HTMLElement {
+  return row.healthLevel === null
+    ? element('span', 'text-base-content/70', '—')
+    : gradeChips(
+        row.healthLevel,
+        row.healthEffort ?? 'Proportionate',
+        context.t,
+        `conversations-health-${row.id}`,
+      )
+}
+
+function turnColumns(context: ConversationGridContext): GridColumn[] {
+  const { t } = context
+
+  return [
+    {
+      field: 'healthLevel',
+      title: t('askJoobyRuns.col.turnHealth'),
+      width: 190,
+      draw: (row) => healthCell(row as ConversationRow, context),
+    },
+    {
+      field: 'health',
+      title: t('askJoobyRuns.col.health'),
+      width: 220,
+      draw: (row) =>
+        badgeChips(
+          (row as ConversationRow).health,
+          t,
+          `conversations-badge-${(row as ConversationRow).id}`,
+        ),
+    },
+    {
+      field: 'inputTokens',
+      title: t('askJoobyRuns.col.tokens'),
+      width: 200,
+      draw: (row) =>
+        element('span', 'font-mono text-xs whitespace-nowrap', tokensText(row as ConversationRow)),
+    },
+  ]
 }
 
 export function conversationColumns(context: ConversationGridContext): GridColumn[] {
@@ -180,6 +220,7 @@ export function conversationColumns(context: ConversationGridContext): GridColum
       type: 'number',
     },
     { field: 'turns', title: t('askJoobyConversations.col.turns'), width: 100, type: 'number' },
+    ...(context.canReadTurns ? turnColumns(context) : []),
     {
       field: 'deleted',
       title: t('askJoobyConversations.col.marks'),
@@ -194,54 +235,5 @@ export function conversationColumns(context: ConversationGridContext): GridColum
       pinned: true,
       actions: () => [{ id: 'open', label: t('crud.open') }],
     },
-  ]
-}
-
-export function conversationStats(
-  row: ConversationRow,
-  context: ConversationGridContext,
-): GridSummaryStat[] {
-  const { t } = context
-
-  return [
-    { label: t('askJoobyConversations.col.messages'), value: String(row.messages) },
-    { label: t('askJoobyConversations.col.turns'), value: String(row.turns) },
-    {
-      label: t('askJoobyConversations.col.lastActivity'),
-      value: context.when(row.lastActivityDate) || '—',
-    },
-  ]
-}
-
-export function conversationFacts(
-  row: ConversationRow,
-  context: ConversationGridContext,
-): GridSummaryFact[] {
-  const { t } = context
-
-  return [
-    {
-      label: t('askJoobyConversations.col.conversation'),
-      value: row.title || t('askJooby.untitled'),
-    },
-    { label: t('askJoobyConversations.filters.user'), value: row.createdUser ?? '—' },
-    {
-      label: t('askJoobyConversations.col.origin'),
-      value: t(`askJoobyConversations.origins.${row.origin}`),
-    },
-    ...(row.runAsUser
-      ? [{ label: t('askJoobyConversations.col.runAs'), value: row.runAsUser }]
-      : []),
-    ...(row.deleted
-      ? [
-          {
-            label: t('askJoobyConversations.marks.deleted'),
-            value: t('askJoobyConversations.deletedBy', {
-              user: row.deletedUser ?? '—',
-              when: context.when(row.deletedDate),
-            }),
-          },
-        ]
-      : []),
   ]
 }

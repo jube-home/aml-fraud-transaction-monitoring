@@ -16,6 +16,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.GraphRecall;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -24,7 +25,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         public static Task<Context> ExecuteGraphRecallAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
-            var startBytes = GC.GetAllocatedBytesForCurrentThread();
+            var startBytes = AllocationMeter.AllocatedBytes();
 
             try
             {
@@ -83,7 +84,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         Items = new Dictionary<string, TaskPerformance>
                         {
                             ["Graph"] = new(microseconds,
-                                Math.Max(GC.GetAllocatedBytesForCurrentThread() - startBytes, 0))
+                                Math.Max(AllocationMeter.AllocatedBytes() - startBytes, 0))
                         }
                     };
                 }

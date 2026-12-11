@@ -75,4 +75,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description must be {0} characters or fewer.</value>
   </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>The monitoring threshold must be a number.</value>
+  </data>
 </root>

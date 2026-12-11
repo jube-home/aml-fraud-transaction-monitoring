@@ -12,6 +12,8 @@
  */
 
 using FluentValidation;
+using Jube.Data.Helpers;
+using Jube.Validations.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.GraphRegistry;
 using Jube.Resources;
@@ -63,10 +65,24 @@ namespace Jube.Validations.Repository.GraphRegistry
                 .WithMessage(_ => localiser[GraphRegistryResources.DefaultHopsOutOfRange])
                 .WithErrorCode("DefaultHopsOutOfRange");
 
-            RuleFor(p => p.DefaultWindowDays)
-                .InclusiveBetween(1, 3650)
+            RuleFor(p => p.DefaultWindowValue)
+                .NotNull()
                 .WithMessage(_ => localiser[GraphRegistryResources.DefaultWindowDaysOutOfRange])
                 .WithErrorCode("DefaultWindowDaysOutOfRange");
+
+            this.RuleForDuration(new DurationRule<GraphRegistryDto>
+            {
+                Name = "DefaultWindow",
+                Interval = p => p.DefaultWindowInterval,
+                Value = p => p.DefaultWindowValue,
+                Letters = ["d", "m", "y"],
+                WithinBounds = dto => IntervalDuration.WholeDays(dto.DefaultWindowInterval, dto.DefaultWindowValue) is >= 1 and <= 3650,
+                BoundsCode = "DefaultWindowDaysOutOfRange",
+                BoundsMessage = () => localiser[GraphRegistryResources.DefaultWindowDaysOutOfRange],
+                IntervalMessage = () => localiser[GraphRegistryResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[GraphRegistryResources.DurationValueOutOfRange], from, to)
+            });
 
             RuleFor(p => p.RenderCap)
                 .InclusiveBetween(10, 150)

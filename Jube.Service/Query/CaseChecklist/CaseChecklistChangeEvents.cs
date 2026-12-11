@@ -25,7 +25,7 @@ namespace Jube.Service.Query.CaseChecklist
             string actor, ILog log)
         {
             Observability.ObservedChangePublish.FireAndForget(serviceChangeBus, new ServiceChangeEvent(Area,
-                tenantRegistryId, ServiceChangeKind.Updated, caseId, null, actor, DateTimeOffset.UtcNow, "-"), log,
+                tenantRegistryId, ServiceChangeKind.Updated, caseId, null, actor, DateTimeOffset.UtcNow, "-", caseId), log,
                 $"{Area} caseId={caseId}");
         }
     }

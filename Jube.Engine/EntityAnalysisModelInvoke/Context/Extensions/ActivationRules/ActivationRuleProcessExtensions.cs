@@ -14,8 +14,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cache;
+using Jube.RespMessageQueue.Exceptions;
 using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.InlineScriptEvents;
@@ -61,10 +63,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                         continue;
                     }
 
-                    QueueProcess(context, processEvent.Value);
+                    await QueueProcessAsync(context, processEvent.Value).ConfigureAwait(false);
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException and not RespMessageQueueException)
             {
                 context.Log.Error(
                     $"Entity Invoke: GUID {context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {context.EntityAnalysisModel.Instance.Id} error in activation rule process queueing as {ex} .");
@@ -80,13 +82,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 return true;
             }
 
-            var claimed = await cacheService
-                .CacheActivationNotificationIdempotencyRepository.CheckAndClaimIdempotencyAsync(
-                    context.EntityAnalysisModel.Instance.TenantRegistryId,
-                    context.EntityAnalysisModel.Instance.Guid,
-                    rule.Guid,
-                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)
-                .ConfigureAwait(false);
+            var claimed = await context.ClaimActivationAsync(
+                cacheService.CacheActivationNotificationIdempotencyRepository, rule.Guid).ConfigureAwait(false);
 
             if (!claimed)
             {
@@ -119,7 +116,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             };
         }
 
-        private static void QueueProcess(Context context, ActivationProcess process)
+        private static async ValueTask QueueProcessAsync(Context context, ActivationProcess process)
         {
             if (string.Equals(context.Environment.AppSettings("AMQP"), "True", StringComparison.OrdinalIgnoreCase))
             {
@@ -134,7 +131,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             }
             else
             {
-                context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Enqueue(process);
+                await context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses
+                    .EnqueueAsync(context.QueueOwner(), process, CancellationToken.None).ConfigureAwait(false);
 
                 context.TraceLog(
                     $"has not sent a message to the internal process dispatcher because AMQP is not enabled.");

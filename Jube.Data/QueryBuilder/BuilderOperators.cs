@@ -46,6 +46,11 @@ namespace Jube.Data.QueryBuilder
 
         public bool Supports(BuilderFieldType type, BuilderTarget target)
         {
+            if (target == BuilderTarget.Extraction)
+            {
+                return BuilderOperators.SupportsExtraction(Type, type);
+            }
+
             return target == BuilderTarget.RuleText
                 ? Template != null && RuleTextTypes.Contains(type)
                 : InMemoryCapable && Evaluators.ContainsKey(type);
@@ -134,6 +139,27 @@ namespace Jube.Data.QueryBuilder
         public static IReadOnlyDictionary<string, BuilderOperator> ByType { get; } =
             All.ToDictionary(o => o.Type, StringComparer.Ordinal);
 
+        public static bool SupportsExtraction(string operatorType, BuilderFieldType type)
+        {
+            return operatorType switch
+            {
+                BuilderProfile.Equal or BuilderProfile.NotEqual => type is BuilderFieldType.String
+                    or BuilderFieldType.Integer or BuilderFieldType.Double or BuilderFieldType.DateTime
+                    or BuilderFieldType.Boolean,
+                BuilderProfile.IsNull or BuilderProfile.IsNotNull => type is BuilderFieldType.String
+                    or BuilderFieldType.Integer or BuilderFieldType.Double or BuilderFieldType.DateTime
+                    or BuilderFieldType.Boolean,
+                BuilderProfile.In => type is BuilderFieldType.String or BuilderFieldType.Integer
+                    or BuilderFieldType.Double,
+                BuilderProfile.Less or BuilderProfile.LessOrEqual or BuilderProfile.Greater
+                    or BuilderProfile.GreaterOrEqual or BuilderProfile.Between => type is BuilderFieldType.Integer
+                    or BuilderFieldType.Double or BuilderFieldType.DateTime,
+                BuilderProfile.Contains or BuilderProfile.BeginsWith or BuilderProfile.EndsWith =>
+                    type == BuilderFieldType.String,
+                _ => false
+            };
+        }
+
         public static IReadOnlyList<BuilderOperator> For(BuilderFieldType type, BuilderTarget target)
         {
             return [.. All.Where(o => o.Supports(type, target))];
@@ -152,8 +178,7 @@ namespace Jube.Data.QueryBuilder
 
         private static List<BuilderOperator> Build()
         {
-            var operators = new List<BuilderOperator>();
-            operators.AddRange(BasicOperators());
+            List<BuilderOperator> operators = [.. BasicOperators()];
 
             operators.Add(new BuilderOperator(BuilderProfile.Has, "has", Lists,
                 [new BuilderArgument("field", BuilderArgumentKind.Field)], ".contains(?)", [BuilderFieldType.List],
@@ -212,21 +237,21 @@ namespace Jube.Data.QueryBuilder
 
             yield return new BuilderOperator(BuilderProfile.NotIn, "not in", Basic, [valuesArgument],
                 ".MatchNotIn(?).ToBoolean()", listable,
-                Evaluate(listable, (v, a) => !Many(a[0]).Any(x => Compare(v, x) == 0)));
+                Evaluate(listable, (v, a) => Many(a[0]).All(x => Compare(v, x) != 0)));
 
             yield return new BuilderOperator(BuilderProfile.Less, "less", Basic, [valueArgument], " < ?",
                 numbersAndDates,
-                Evaluate(numbersAndDates, (v, a) => Compare(v, a[0]) < 0));
+                Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) < 0));
 
             yield return new BuilderOperator(BuilderProfile.LessOrEqual, "less or equal", Basic, [valueArgument],
                 " <= ?",
-                numbersAndDates, Evaluate(numbersAndDates, (v, a) => Compare(v, a[0]) <= 0));
+                numbersAndDates, Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) <= 0));
 
             yield return new BuilderOperator(BuilderProfile.Greater, "greater", Basic, [valueArgument], " > ?",
-                numbersAndDates, Evaluate(numbersAndDates, (v, a) => Compare(v, a[0]) > 0));
+                numbersAndDates, Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) > 0));
 
             yield return new BuilderOperator(BuilderProfile.GreaterOrEqual, "greater or equal", Basic, [valueArgument],
-                " >= ?", numbersAndDates, Evaluate(numbersAndDates, (v, a) => Compare(v, a[0]) >= 0));
+                " >= ?", numbersAndDates, Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) >= 0));
 
             yield return new BuilderOperator(BuilderProfile.Between, "between", Basic, range,
                 ".MatchInRange(?).ToBoolean()", numbersAndDates,
@@ -336,13 +361,11 @@ namespace Jube.Data.QueryBuilder
                         (v, _) => X.IsReservedIpAddress(v))
                 ];
 
-            foreach (var definition in definitions)
+            foreach (var (type, label, group, arguments, method, test) in definitions)
             {
-                var test = definition.Test;
-
-                yield return new BuilderOperator(definition.Type, definition.Label, definition.Group,
-                    definition.Arguments,
-                    "." + definition.Method + (definition.Arguments.Length == 0 ? "()" : "(?)"), strings,
+                yield return new BuilderOperator(type, label, group,
+                    arguments,
+                    "." + method + (arguments.Length == 0 ? "()" : "(?)"), strings,
                     Evaluate(strings, (v, a) => test(v as string ?? string.Empty, a)));
             }
         }
@@ -613,12 +636,17 @@ namespace Jube.Data.QueryBuilder
             return Convert.ToDouble(value, CultureInfo.InvariantCulture);
         }
 
+        private static bool Unordered(object value, object argument)
+        {
+            return value is double or float && (double.IsNaN(D(value)) || double.IsNaN(D(argument)));
+        }
+
         private static int Compare(object value, object argument)
         {
             return value switch
             {
                 string s => string.CompareOrdinal(s, argument as string),
-                bool b => b.CompareTo(argument is bool other && other),
+                bool b => b.CompareTo(argument is true),
                 Guid g => argument is Guid other ? g.CompareTo(other) : 1,
                 DateTime t => argument is DateTime other ? t.CompareTo(other) : 1,
                 _ => D(value).CompareTo(D(argument))

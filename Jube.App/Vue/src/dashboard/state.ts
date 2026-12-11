@@ -100,10 +100,9 @@ export function orderedTiles(tiles: TileDefinition[]): TileDefinition[] {
 
 export function gridStyle(registry: VisualisationRegistry): Record<string, string> {
   const columns = Math.max(registry.columns, 1)
-  const width = Math.max(registry.columnWidth, 120)
 
   return {
-    '--dash-columns': `repeat(${columns}, minmax(0, ${width}px))`,
+    '--dash-columns': `repeat(${columns}, minmax(0, 1fr))`,
     '--dash-rows': `${Math.max(registry.rowHeight, 80)}px`,
   }
 }
@@ -115,11 +114,14 @@ export function tileStyle(
   const columns = Math.max(registry.columns, 1)
   const span = Math.min(Math.max(tile.columnSpan, 1), columns)
   const half = Math.ceil(columns / 2)
+  const rows = Math.max(tile.rowSpan, 1)
+  const placed = (tile.columnStart ?? 0) > 0 && (tile.rowStart ?? 0) > 0
+  const start = Math.min(Math.max(tile.columnStart ?? 1, 1), columns - span + 1)
 
   return {
-    '--tile-columns': String(span),
     '--tile-columns-mid': String(span <= half ? half : columns),
-    '--tile-rows': String(Math.max(tile.rowSpan, 1)),
+    '--tile-column': placed ? `${start} / span ${span}` : `span ${span}`,
+    '--tile-row': placed ? `${tile.rowStart} / span ${rows}` : `span ${rows}`,
     '--tile-height': `${tileSize(registry, tile).height}px`,
   }
 }

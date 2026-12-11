@@ -287,7 +287,7 @@ namespace Jube.Test.Service.UserLogin
         }
 
         [Fact]
-        public async Task LandlordSeesTheLoginAttemptsOfEveryTenantAsync()
+        public async Task ALandlordSeesTheTenantSwitchedIntoAndAttemptsByNamesThatBelongToNoTenantAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var user = $"{DatabaseFixture.Prefix}User{Guid.NewGuid():N}";
@@ -295,7 +295,15 @@ namespace Jube.Test.Service.UserLogin
 
             var landlordService = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            (await landlordService.ListAsync(search: user)).Rows.Should().Contain(r => r.CreatedUser == user);
+            var unknown = $"{DatabaseFixture.Prefix}User{Guid.NewGuid():N}";
+            await CreateSampleAsync(dbContext, unknown, 1, 1, inTenantA: false);
+
+            (await landlordService.ListAsync(search: user)).Rows.Should().BeEmpty();
+            (await landlordService.ListAsync(search: unknown)).Rows.Should().Contain(r => r.CreatedUser == unknown);
+
+            var tenantService = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            (await tenantService.ListAsync(search: unknown)).Rows.Should().BeEmpty();
         }
 
         [Fact]

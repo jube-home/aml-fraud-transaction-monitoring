@@ -15,6 +15,7 @@ using System;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
+using Jube.Test.Infrastructure;
 using Xunit;
 
 namespace Jube.Test.DynamicEnvironment
@@ -39,12 +40,11 @@ namespace Jube.Test.DynamicEnvironment
         [Fact]
         public void TheApplicationHasNoDefaultForEnableCallback()
         {
-            new Jube.DynamicEnvironment.DynamicEnvironment().AppSettings("EnableCallback").Should().BeNull();
+            TestDynamicEnvironment.Create().AppSettings("EnableCallback").Should().BeNull();
         }
 
         [Theory]
         [InlineData("Jube.Cluster/docker-compose.yml")]
-        [InlineData("Jube.Cluster/docker-compose.redis.yml")]
         [InlineData("Jube.Helm/values.yaml")]
         public void NoDeploymentFileSetsEnableCallback(string relative)
         {

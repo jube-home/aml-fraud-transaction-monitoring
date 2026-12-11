@@ -41,10 +41,13 @@ namespace Jube.App.Code.AskJooby
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             IChatClient chatClient, IChatClient validationChatClient,
             IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
-            IServiceProvider serviceProvider, CancellationToken token, bool forceReadOnly = false)
+            IServiceProvider serviceProvider, CancellationToken token, bool forceReadOnly = false,
+            bool automated = false)
         {
-            var settings = await ResolveSettingsAsync(dbContext, userName, dynamicEnvironment, serviceProvider, token)
+            var resolved = await ResolveSettingsAsync(dbContext, userName, dynamicEnvironment, serviceProvider, token)
                 .ConfigureAwait(false);
+
+            var settings = automated ? resolved.ForAutomatedTurn() : resolved;
 
             var enableValidation = settings.Flag("AskJoobyEnableValidation");
             var enableReranking = settings.Flag("AskJoobyEnableReranking");
@@ -99,8 +102,8 @@ namespace Jube.App.Code.AskJooby
                 serviceProvider.GetService<IWebSearchClient>(), webSearchMaxResults, webSearchDepth,
                 webSearchAnswerMode, webSearchRawContentMode,
                 serviceProvider.GetService<IOpenCorporatesClient>(), openCorporatesMaxResults,
-                serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), token, settings,
-                serviceProvider.GetService<Jube.AskJooby.Control.Interfaces.ILiveTurnRegistry>())
+                serviceProvider.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>(), settings,
+                serviceProvider.GetService<Jube.AskJooby.Control.Interfaces.ILiveTurnRegistry>(), token)
                 .ConfigureAwait(false);
         }
 

@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>اس دوبارہ پروسیسنگ قاعدے کی پہلے سے ایک نامکمل دوبارہ پروسیسنگ مثال موجود ہے۔</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ کا قاعدہ فعال نہیں ہے۔ رن کی درخواست سے پہلے اسے فعال کر کے محفوظ کریں۔</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>اس دوبارہ پروسیسنگ قاعدے کا ماڈل فعال نہیں ہے۔</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>اس ماڈل پر قاعدہ '{0}' کا دوبارہ پروسیسنگ رن مکمل نہیں ہوا۔ ایک ماڈل پر ایک وقت میں صرف ایک نامکمل رن ہو سکتا ہے۔</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>اس ماڈل پر کسی دوسرے قاعدے کا دوبارہ پروسیسنگ رن مکمل نہیں ہوا۔ ایک ماڈل پر ایک وقت میں صرف ایک نامکمل رن ہو سکتا ہے۔</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ رن ایک غیر متوقع خرابی پر رک گیا۔ انجن لاگ دیکھیں۔</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ کا قاعدہ لوڈ نہیں ہو سکا۔</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ کا قاعدہ خالی ہے یا پارس نہیں ہوتا۔</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ کا قاعدہ کمپائل نہیں ہوتا۔</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>کمپائل شدہ دوبارہ پروسیسنگ قاعدے میں Match فنکشن موجود نہیں۔</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>دوبارہ پروسیسنگ کا وقفہ درست نہیں ہے۔</value>
+  </data>
 </root>

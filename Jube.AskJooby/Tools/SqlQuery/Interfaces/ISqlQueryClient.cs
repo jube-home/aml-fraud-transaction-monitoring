@@ -29,6 +29,12 @@ namespace Jube.AskJooby.Tools.SqlQuery.Interfaces
         Task<SqlQueryHistory> QueryHistoryAsync(string sql, CancellationToken token = default);
         IReadOnlyList<string> ListQueryableTables();
 
+        string DescribeSchemaTable(string name);
+
+        string DescribeSchemaRelations(string name);
+
+        string DescribeSchemaJoinPath(string from, string to);
+
         Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,
             CancellationToken token = default);
     }

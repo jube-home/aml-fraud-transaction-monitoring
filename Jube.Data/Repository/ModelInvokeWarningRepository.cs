@@ -20,7 +20,6 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 
@@ -62,7 +61,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var elapsedMicroseconds = rows.Select(s => (double)s.ElapsedMicroseconds.GetValueOrDefault())
                 .ToArray();
@@ -109,7 +108,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.EntityAnalysisModelName != null && w.EntityAnalysisModelName.ToLower().Contains(lowerSearch)) ||

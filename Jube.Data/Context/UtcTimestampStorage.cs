@@ -22,9 +22,20 @@ namespace Jube.Data.Context
         public const string Utc = "UTC";
         public const string NpgsqlLegacyTimestampSwitch = "Npgsql.EnableLegacyTimestampBehavior";
 
+        private static TimeZoneInfo hostTimeZone;
+
+        public static TimeZoneInfo HostTimeZone
+        {
+            get
+            {
+                return hostTimeZone ?? TimeZoneInfo.Local;
+            }
+        }
+
         [ModuleInitializer]
         public static void Apply()
         {
+            hostTimeZone ??= TimeZoneInfo.Local;
             Environment.SetEnvironmentVariable(TimeZoneVariable, Utc);
             TimeZoneInfo.ClearCachedData();
             AppContext.SetSwitch(NpgsqlLegacyTimestampSwitch, true);

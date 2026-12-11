@@ -23,6 +23,7 @@ using Jube.Data.Repository.Models;
 using Jube.Engine.EntityAnalysisModelManager.Helpers;
 using Jube.Engine.Sanctions;
 using Jube.Engine.Sanctions.Models;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure;
 using log4net;
 using Microsoft.VisualBasic.FileIO;
@@ -605,6 +606,42 @@ namespace Jube.Test.Engine.Sanctions
 
             matches.Should().ContainSingle();
             matches[0].LevenshteinDistance.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task ImportAsyncLoadsEachNameOfAUsRestrictedPartiesFileWithTheSeededColumnsAsync()
+        {
+            using var parser = NewParser(
+                "RECORD_ID,NAME,NAME_TYPE,DATA_SOURCE,LIST_NAME,LISTED_ON,PARENT_NAME,SOURCE_URL\n" +
+                "us_dod_1260h-example,\"Example Technology Co., Ltd.\",PRIMARY,US_DOD_1260H,Section 1260H,2026-06-10,,https://example.invalid/1\n" +
+                "us_dod_1260h-example,EXT,ALIAS,US_DOD_1260H,Section 1260H,2026-06-10,,https://example.invalid/1\n" +
+                "us_far_889-example,Example Video Company,PRIMARY,US_FAR_889,Section 889,2019-08-13,,https://example.invalid/2\n");
+            var capture = new Capture();
+
+            var result = await SanctionEntryFileImporter.ImportAsync(parser, 1,
+                SanctionData.UsRestrictedPartiesMultiPartStringIndex,
+                SanctionData.UsRestrictedPartiesReferenceIndex, SanctionData.UsRestrictedPartiesSkip,
+                capture.OnRecordAsync, capture.OnRejectedAsync, noOpLog);
+
+            capture.Rejections.Should().BeEmpty();
+            capture.Records.Select(s => s.ElementValue).Should().Equal("Example Technology Co., Ltd.", "EXT",
+                "Example Video Company");
+            capture.Records[1].Reference.Should().Be(capture.Records[0].Reference,
+                "an alias row carries the record id of its primary name");
+            result.TotalRows.Should().Be(3, "the header row is skipped");
+            result.Hashes.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public void TheUsRestrictedPartiesSourceIsSeededSwitchedOnAndOnlyWhenAbsent()
+        {
+            var sql = SanctionData.UsRestrictedPartiesSql;
+
+            SanctionData.UsRestrictedPartiesHttpLocation.Should().StartWith("https://github.com/");
+            sql.Should().Contain($"0, 1, '{SanctionData.UsRestrictedPartiesHttpLocation}'",
+                "directory polling is off and HTTP polling is on");
+            sql.Should().Contain("WHERE NOT EXISTS");
+            sql.Should().NotContain("public.");
         }
 
         private sealed class Capture

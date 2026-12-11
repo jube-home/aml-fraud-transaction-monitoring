@@ -19,12 +19,16 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dictionary;
 using Jube.Dto.EntityAnalysisModelAbstractionRule;
+using Jube.Dto.EntityAnalysisModelRequestXPath;
 using Jube.Dto.Query.EntityAnalysisModelInvocationContext;
 using Jube.Service.Agent.ServiceToolCatalogue;
+using Jube.Service.EntityAnalysisModelRequestXPath;
 using Jube.Service.Query.EntityAnalysisModelHistorySimulation;
 using Jube.Service.Query.EntityAnalysisModelInvocationContext;
 using Jube.Service.Reactivity;
@@ -32,6 +36,7 @@ using Jube.TaskCancellation;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
+using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -60,7 +65,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
 
             cache = new CacheService(
                 Environment.GetEnvironmentVariable("JubeTestRespConnectionString") ?? "localhost,defaultDatabase=1",
-                Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty,
+                () => Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty,
                 new ConcurrentDictionary<Guid,
                     TaskCompletionSource<global::Jube.Cache.Resp.Callback.Callback>>(), 3000, false, false,
                 50_000_000, false, false, false, false, TimeSpan.FromDays(1), false, TestLog.NoOp);
@@ -82,6 +87,14 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
             {
                 await dbContext.GetTable<Data.Poco.EntityAnalysisModelTtlCounter>()
                     .Where(w => w.EntityAnalysisModelId == id).DeleteAsync();
+
+                var xpathIds = await dbContext.EntityAnalysisModelRequestXpath
+                    .Where(w => w.EntityAnalysisModelId == id).Select(s => s.Id).ToListAsync();
+
+                await dbContext.EntityApproval.Where(w => xpathIds.Contains(w.EntityId ?? 0)
+                                                          && w.EntityApprovalKindId ==
+                                                          (int)EntityApprovalKind.EntityAnalysisModelRequestXPath)
+                    .DeleteAsync();
 
                 await dbContext.EntityAnalysisModelRequestXpath.Where(w => w.EntityAnalysisModelId == id)
                     .DeleteAsync();
@@ -181,7 +194,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
             await SeedAsync(tenantId, modelGuid, "A2", 1000, 1);
 
             var context = await ContextAsync(dbContext, modelId,
-                new() { ["Payload.AccountId"] = "A1", ["Payload.Amount"] = "10" });
+                new Dictionary<string, string?> { ["Payload.AccountId"] = "A1", ["Payload.Amount"] = "10" });
 
             var service = await ServiceAsync(dbContext, cache);
 
@@ -203,7 +216,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
         {
             await using var dbContext = fx.GetDbContext();
             var (modelId, _, _) = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new() { ["Payload.AccountId"] = "A1" });
+            var context = await ContextAsync(dbContext, modelId, new Dictionary<string, string?> { ["Payload.AccountId"] = "A1" });
             var service = await ServiceAsync(dbContext, null);
 
             var result = await service.AbstractionAggregationAsync(Rule(modelId, 1), context);
@@ -217,7 +230,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
         {
             await using var dbContext = fx.GetDbContext();
             var (modelId, _, _) = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new());
+            var context = await ContextAsync(dbContext, modelId, new Dictionary<string, string?>());
             var service = await ServiceAsync(dbContext, cache);
             var notSearching = Rule(modelId, 1);
             notSearching.Search = false;
@@ -227,6 +240,37 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
 
             (await service.AbstractionAggregationAsync(Rule(modelId, 1), context)).Errors.Should()
                 .ContainSingle(e => e.ErrorCode == "SearchKeyValueUnset");
+        }
+
+        [Fact]
+        public async Task ASearchKeyStoredAsATokenFindsAFieldTypedWithASpaceAndARawOneDoesNotAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (modelId, _, _) = await CreateModelAsync(dbContext);
+            var fields = await EntityAnalysisModelRequestXPathService.CreateAsync(dbContext,
+                fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus(), TestLog.NoOp);
+            await fields.InsertAsync(new EntityAnalysisModelRequestXPathDto
+            {
+                EntityAnalysisModelId = modelId, Name = "Account Ref", Active = true, Cache = true, DataTypeId = 1, XPath = "$.AccountRef",
+                EncryptionId = 0, SearchKeyTtlInterval = "h", SearchKeyTtlIntervalValue = 1,
+                SearchKeyFetchLimit = 100, SearchKeyCacheInterval = "h", SearchKeyCacheValue = 1,
+                SearchKeyCacheFetchLimit = 100, SearchKeyCacheTtlInterval = "h", SearchKeyCacheTtlValue = 1
+            });
+
+            var context = await ContextAsync(dbContext, modelId,
+                new Dictionary<string, string?> { ["Payload.Account_Ref"] = "A1" });
+            var service = await ServiceAsync(dbContext, null);
+            var escaped = Rule(modelId, 1);
+            escaped.SearchKey = TokenName.Escape("Account Ref");
+            var raw = Rule(modelId, 1);
+            raw.SearchKey = "Account Ref";
+
+            var found = await service.AbstractionAggregationAsync(escaped, context);
+            var missing = await service.AbstractionAggregationAsync(raw, context);
+
+            found.SearchKeyValue.Should().Be("A1");
+            found.Errors.Should().ContainSingle(e => e.ErrorCode == "CacheUnavailable");
+            missing.Errors.Should().ContainSingle(e => e.ErrorCode == "SearchKeyNotFound");
         }
 
         [Fact]
@@ -244,10 +288,10 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
 
             var service = await ServiceAsync(dbContext, cache);
 
-            var unset = await service.TtlCounterValueAsync(counterId, await ContextAsync(dbContext, modelId, new()));
+            var unset = await service.TtlCounterValueAsync(counterId, await ContextAsync(dbContext, modelId, new Dictionary<string, string?>()));
 
             var read = await service.TtlCounterValueAsync(counterId,
-                await ContextAsync(dbContext, modelId, new() { ["Payload.AccountId"] = "Nobody" }));
+                await ContextAsync(dbContext, modelId, new Dictionary<string, string?> { ["Payload.AccountId"] = "Nobody" }));
 
             unset.Errors.Should().ContainSingle(e => e.ErrorCode == "DataValueUnset");
             read.Read.Should().BeTrue();
@@ -259,10 +303,9 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
         public void TheCatalogueListsTheHistoryOperations()
         {
             ServiceToolCatalogue.All.Where(t => t.Name.StartsWith("EntityAnalysisModelHistorySimulation"))
-                .Select(t => t.Name).Should().BeEquivalentTo([
+                .Select(t => t.Name).Should().BeEquivalentTo(
                     "EntityAnalysisModelHistorySimulationAbstractionAggregation",
-                    "EntityAnalysisModelHistorySimulationTtlCounterValue"
-                ]);
+                    "EntityAnalysisModelHistorySimulationTtlCounterValue");
         }
     }
 }

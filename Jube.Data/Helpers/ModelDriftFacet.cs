@@ -18,9 +18,19 @@ namespace Jube.Data.Helpers
         public const string Exhaustive = "exhaustiveAdaptation";
         public const string AdvancedAnalytics = "advancedAnalyticsAdaptation";
 
+        public const string HttpAdaptation = "httpAdaptation";
+        public const string ResponseElevationName = "Response elevation";
+        public const string Activation = "activation";
+
         public static string Of(short sourceId)
         {
-            return sourceId == 1 ? Exhaustive : AdvancedAnalytics;
+            return sourceId switch
+            {
+                1 => Exhaustive,
+                3 => HttpAdaptation,
+                5 => Activation,
+                _ => AdvancedAnalytics
+            };
         }
     }
 }

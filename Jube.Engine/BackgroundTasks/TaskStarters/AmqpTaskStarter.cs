@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
+    using Jube.Engine.EntityAnalysisModelInvoke.Exceptions;
     using System;
     using System.Globalization;
     using System.IO;
@@ -105,10 +106,25 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
 
             using var input = new MemoryStream(payload);
-            var result = await EntityAnalysisModelInvoke.InvokeAsync(model, input).ConfigureAwait(false);
-            var payloadResult = result.EntityAnalysisModelInstanceEntryPayload;
 
-            return payloadResult.ResponseJson is { Length: > 0 } || payloadResult.ArchiveJson is { Length: > 0 };
+            try
+            {
+                var result = await EntityAnalysisModelInvoke.InvokeAsync(model, input).ConfigureAwait(false);
+                var payloadResult = result.EntityAnalysisModelInstanceEntryPayload;
+
+                return payloadResult.ResponseJson is { Length: > 0 } || payloadResult.ArchiveJson is { Length: > 0 };
+            }
+            catch (DuplicateInvocationException ex)
+            {
+                context.Services.Log.Info(
+                    $"Inbound: model {guid} was sent a duplicate of {ex.EntityAnalysisModelInstanceEntryGuid}, in progress is {ex.InProgress}.");
+
+                return !ex.InProgress;
+            }
+            catch (InvokeIdempotencyUnavailableException)
+            {
+                return false;
+            }
         }
     }
 }

@@ -13,14 +13,17 @@
 
 <script setup vapor lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { CalendarClock, ClipboardCheck, Search, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { CalendarClock, ClipboardCheck, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
-import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
+import type { GridExpandEvent } from '../components/dataGridTypes'
+import SearchCard from '../components/SearchCard.vue'
 import { meQueryOptions } from '../auth/me'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
 import { useToasts } from '../stores/toasts'
@@ -33,17 +36,25 @@ import {
   maximumKeyName,
   maximumKeyValue,
   maximumReason,
-  proposalReady,
-  type RatingHistory,
+  tierClass,
+  type Rating,
 } from './entityRiskApi'
 import { dueColumns } from './entityRiskGrid'
+import EntityRatingBadge from './EntityRatingBadge.vue'
 
 const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
-const dueGridColumns = computed(() => dueColumns({ t }))
+const router = useRouter()
+
+function openCase(caseId: number): void {
+  void router.push(`/cases/${caseId}`)
+}
+
+const dueGridColumns = computed(() => dueColumns({ t, openCase }))
+const registerGridColumns = computed(() => dueColumns({ t }))
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -55,17 +66,35 @@ const user = computed(() => me.data.value?.userName ?? null)
 const canWrite = computed(() => held.value.includes(entityRiskPermission.write))
 const canApprove = computed(() => held.value.includes(entityRiskPermission.approve))
 
-const tierClass = (id: number) =>
-  id === 3 ? 'badge-error' : id === 2 ? 'badge-warning' : 'badge-success'
-
 const keyName = ref('')
 const keyValue = ref('')
-const tier = ref(2)
-const score = ref<number | null>(null)
-const review = ref('')
-const reason = ref('')
+const wanted = ref({ keyName: '', keyValue: '' })
 const notes = ref<Record<string, string>>({})
-const found = ref<RatingHistory | null>(null)
+
+useDirtyGuard(
+  computed(() => Object.values(notes.value).some((note) => note.trim() !== '')),
+  () => t('crud.leave'),
+)
+
+const search = useQuery({
+  queryKey: computed(() => [
+    ...entityRiskKey,
+    'search',
+    wanted.value.keyName,
+    wanted.value.keyValue,
+  ]),
+  queryFn: () => entityRiskApi.search(wanted.value.keyName, wanted.value.keyValue),
+  retry: false,
+})
+
+const withId = (row: Rating) => ({ ...row, id: `${row.keyName}\u0000${row.keyValue}` })
+
+const ratedRows = computed(() => (search.data.value ?? []).map(withId))
+
+function runSearch(): void {
+  wanted.value = { keyName: keyName.value.trim(), keyValue: keyValue.value.trim() }
+  void search.refetch()
+}
 
 const requests = useQuery({
   queryKey: [...entityRiskKey, 'requests'],
@@ -79,41 +108,46 @@ const due = useQuery({
   retry: false,
 })
 
-const dueRows = computed(() =>
-  (due.data.value ?? []).map((row) => ({ ...row, id: `${row.keyName}\u0000${row.keyValue}` })),
+const dueRows = computed(() => (due.data.value ?? []).map(withId))
+
+const openedIds = ref<string[]>([])
+
+function onExpand(event: GridExpandEvent): void {
+  const id = String(event.id)
+  const others = openedIds.value.filter((opened) => opened !== id)
+
+  openedIds.value = event.host ? [...others, id] : others
+}
+
+const openedRows = computed(() =>
+  openedIds.value.flatMap((id) => ratedRows.value.filter((row) => row.id === id)),
 )
 
-const ready = computed(() => proposalReady(keyName.value, keyValue.value, tier.value, reason.value))
+const evidence = useQueries({
+  queries: computed(() =>
+    openedRows.value.map((row) => ({
+      queryKey: [...entityRiskKey, 'evidence', row.keyName, row.keyValue],
+      queryFn: () => entityRiskApi.evidence(row.keyName, row.keyValue),
+      retry: false,
+    })),
+  ),
+})
+
+function opened(id: unknown) {
+  const index = openedRows.value.findIndex((row) => row.id === id)
+  const rating = openedRows.value[index]
+
+  if (!rating) return []
+
+  const found = evidence.value[index]
+  const openCaseId = found?.data?.openCaseId ?? null
+
+  return [{ rating, openCaseId, evidence: found }]
+}
 
 function refresh(): void {
   void client.invalidateQueries({ queryKey: entityRiskKey })
 }
-
-const lookup = useMutation({
-  mutationFn: () => entityRiskApi.byKey(keyName.value.trim(), keyValue.value),
-  onSuccess: (result) => {
-    found.value = result
-  },
-  onError: (error) => toasts.apiError(error),
-})
-
-const propose = useMutation({
-  mutationFn: () =>
-    entityRiskApi.propose({
-      keyName: keyName.value.trim(),
-      keyValue: keyValue.value,
-      tierId: tier.value,
-      score: typeof score.value === 'number' ? score.value : null,
-      reviewByDate: review.value ? `${review.value}T00:00:00Z` : null,
-      reason: reason.value.trim(),
-    }),
-  onSuccess: () => {
-    reason.value = ''
-    toasts.success(t('entityRisk.proposed'))
-    refresh()
-  },
-  onError: (error) => toasts.apiError(error),
-})
 
 const decide = useMutation({
   mutationFn: (work: () => Promise<unknown>) => work(),
@@ -125,145 +159,208 @@ const decide = useMutation({
 })
 
 function approve(guid: string): void {
-  decide.mutate(() => entityRiskApi.approve(guid, notes.value[guid]?.trim() || null))
+  decide.mutate(async () => {
+    await entityRiskApi.approve(guid, notes.value[guid]?.trim() || null)
+    delete notes.value[guid]
+  })
 }
 
 function reject(guid: string): void {
-  decide.mutate(() => entityRiskApi.reject(guid, (notes.value[guid] ?? '').trim()))
+  decide.mutate(async () => {
+    await entityRiskApi.reject(guid, (notes.value[guid] ?? '').trim())
+    delete notes.value[guid]
+  })
 }
 
 function retract(guid: string): void {
-  decide.mutate(() => entityRiskApi.retract(guid))
+  decide.mutate(async () => {
+    await entityRiskApi.retract(guid)
+    delete notes.value[guid]
+  })
 }
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-4" data-testid="adminEntityRisk-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <ShieldAlert class="size-4" aria-hidden="true" />
-      {{ t('entityRisk.title') }}
-      <FieldHelp :label="t('entityRisk.title')" :text="t('entityRisk.hint')" />
-    </h1>
+  <section
+    class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]"
+    data-testid="adminEntityRisk-page"
+  >
+    <h1 class="sr-only">{{ t('entityRisk.title') }}</h1>
 
-    <PanelCard :title="t('entityRisk.lookup')" :level="2">
+    <SearchCard
+      :title="t('entityRisk.search')"
+      :submit-label="t('entityRisk.search')"
+      submit-testid="entity-risk-lookup"
+      form-testid="entity-risk-form"
+      :busy="search.isFetching.value"
+      @search="runSearch"
+    >
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('entityRisk.keyName') }}</span>
+        <input
+          v-model="keyName"
+          type="text"
+          class="input input-sm w-full"
+          :maxlength="maximumKeyName"
+          :placeholder="t('entityRisk.keyName')"
+          data-testid="entity-risk-key-name"
+        />
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 lg:col-span-3">
+        <span class="label text-xs">{{ t('entityRisk.keyValue') }}</span>
+        <input
+          v-model="keyValue"
+          type="text"
+          class="input input-sm w-full"
+          :maxlength="maximumKeyValue"
+          :placeholder="t('entityRisk.keyValue')"
+          data-testid="entity-risk-key-value"
+        />
+      </label>
+    </SearchCard>
+
+    <PanelCard
+      :title="t('entityRisk.register')"
+      :hint="t('entityRisk.hint')"
+      :level="2"
+      :flush="ratedRows.length > 0"
+    >
       <template #icon>
-        <Search class="size-4" />
+        <ShieldAlert class="size-4" />
       </template>
-      <fieldset class="fieldset" data-testid="entity-risk-form">
-        <div class="flex flex-wrap items-end gap-3">
-          <label class="flex flex-col gap-1">
-            <span class="label text-xs">{{ t('entityRisk.keyName') }}</span>
-            <input
-              v-model="keyName"
-              type="text"
-              class="input input-sm"
-              :maxlength="maximumKeyName"
-              :placeholder="t('entityRisk.keyName')"
-              :aria-label="t('entityRisk.keyName')"
-              data-testid="entity-risk-key-name"
-            />
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="label text-xs">{{ t('entityRisk.keyValue') }}</span>
-            <input
-              v-model="keyValue"
-              type="text"
-              class="input input-sm"
-              :maxlength="maximumKeyValue"
-              :placeholder="t('entityRisk.keyValue')"
-              :aria-label="t('entityRisk.keyValue')"
-              data-testid="entity-risk-key-value"
-            />
-          </label>
-          <button
-            type="button"
-            class="btn btn-sm"
-            :disabled="!keyName.trim() || !keyValue || lookup.isPending.value"
-            data-testid="entity-risk-lookup"
-            @click="lookup.mutate()"
-          >
-            {{ t('entityRisk.lookup') }}
-          </button>
-        </div>
-
-        <div
-          v-if="found"
-          class="rounded-box border-base-300 bg-base-200 flex flex-wrap items-center gap-2 border p-3 text-sm"
-          data-testid="entity-risk-current"
+      <template #actions>
+        <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
+          ratedRows.length
+        }}</span>
+      </template>
+      <div v-if="search.isError.value" role="alert" class="alert alert-error">
+        <TriangleAlert class="size-5" aria-hidden="true" />
+        <span>{{ t('crud.recordsFailed') }}</span>
+      </div>
+      <p
+        v-else-if="ratedRows.length === 0"
+        class="text-base-content/70 py-6 text-center text-sm"
+        data-testid="entity-risk-register-empty"
+      >
+        {{ t('entityRisk.noRatings') }}
+      </p>
+      <div v-else class="min-w-0" data-testid="entity-risk-register">
+        <DataGrid
+          :columns="registerGridColumns"
+          :rows="ratedRows"
+          :direction="direction"
+          :pager-labels="pagerLabels"
+          :page-size="25"
+          :empty-text="t('entityRisk.noRatings')"
+          :label="t('entityRisk.register')"
+          :expand-labels="expandLabels"
+          row-key="id"
+          @expand="onExpand"
         >
-          <template v-if="found.current">
-            <span class="badge badge-sm" :class="tierClass(found.current.tierId)">{{
-              t(`entityRisk.tiers.${found.current.tierId}`)
-            }}</span>
-            <span>{{ t(`entityRisk.sources.${found.current.sourceId}`) }}</span>
-            <span class="text-base-content/70">{{ found.current.createdUser }}</span>
-            <span v-if="found.current.reason" class="text-base-content/70">{{
-              found.current.reason
-            }}</span>
-          </template>
-          <template v-else>{{ t('entityRisk.unrated') }}</template>
-        </div>
-
-        <template v-if="canWrite">
-          <div class="divider my-1"></div>
-          <div class="flex flex-wrap items-end gap-3">
-            <label class="flex flex-col gap-1">
-              <span class="label text-xs">{{ t('entityRisk.tier') }}</span>
-              <select
-                v-model.number="tier"
-                class="select select-sm"
-                :aria-label="t('entityRisk.tier')"
-                data-testid="entity-risk-tier"
-              >
-                <option v-for="id in [1, 2, 3]" :key="id" :value="id">
-                  {{ t(`entityRisk.tiers.${id}`) }}
-                </option>
-              </select>
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="label text-xs">{{ t('entityRisk.score') }}</span>
-              <input
-                v-model.number="score"
-                type="number"
-                step="any"
-                class="input input-sm w-28"
-                :placeholder="t('entityRisk.score')"
-                :aria-label="t('entityRisk.score')"
-              />
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="label text-xs">{{ t('entityRisk.review') }}</span>
-              <input
-                v-model="review"
-                type="date"
-                class="input input-sm"
-                :aria-label="t('entityRisk.review')"
-              />
-            </label>
-            <label class="flex min-w-48 grow flex-col gap-1">
-              <span class="label text-xs">{{ t('entityRisk.reason') }}</span>
-              <input
-                v-model="reason"
-                type="text"
-                class="input input-sm w-full"
-                :maxlength="maximumReason"
-                :placeholder="t('entityRisk.reason')"
-                :aria-label="t('entityRisk.reason')"
-                data-testid="entity-risk-reason"
-              />
-            </label>
-            <button
-              type="button"
-              class="btn btn-sm btn-primary"
-              :disabled="!ready || propose.isPending.value"
-              data-testid="entity-risk-propose"
-              @click="propose.mutate()"
+          <template #summary="{ id: rowId }">
+            <div
+              v-for="item in opened(rowId)"
+              :key="item.rating.id"
+              class="flex min-w-0 flex-col gap-2 p-3 text-sm"
+              data-testid="entity-risk-opened"
             >
-              {{ t('entityRisk.propose') }}
-            </button>
-          </div>
-        </template>
-      </fieldset>
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <span class="font-mono">{{ item.rating.keyName }}</span>
+                <span class="font-mono font-semibold">{{ item.rating.keyValue }}</span>
+                <span class="badge badge-ghost badge-sm" data-testid="entity-risk-opened-source">{{
+                  t(`entityRisk.sources.${item.rating.sourceId}`)
+                }}</span>
+                <span
+                  v-if="item.rating.reviewByDate"
+                  key="review"
+                  class="text-base-content/70 text-xs"
+                  data-testid="entity-risk-opened-review"
+                >
+                  {{ t('entityRisk.review') }}
+                  <span class="font-mono">{{ item.rating.reviewByDate.slice(0, 10) }}</span>
+                </span>
+                <button
+                  v-if="item.openCaseId"
+                  key="case"
+                  type="button"
+                  class="btn btn-sm ms-auto"
+                  data-testid="entity-risk-opened-case"
+                  @click="openCase(item.openCaseId)"
+                >
+                  {{ t('entityRisk.openCase') }}
+                </button>
+              </div>
+              <p class="text-base-content/70 flex min-w-0 flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono">{{ item.rating.createdDate.slice(0, 10) }}</span>
+                <span>{{ item.rating.createdUser }}</span>
+                <span v-if="item.rating.reason" key="reason" dir="auto">{{
+                  item.rating.reason
+                }}</span>
+              </p>
+              <div
+                v-if="item.evidence?.isError"
+                key="failed"
+                role="alert"
+                class="alert alert-error alert-soft"
+              >
+                <TriangleAlert class="size-5" aria-hidden="true" />
+                <span>{{ t('crud.recordsFailed') }}</span>
+              </div>
+              <div
+                v-else-if="!item.evidence?.data"
+                key="loading"
+                class="skeleton h-10 w-full"
+                role="status"
+              >
+                <span class="sr-only">{{ t('crud.loading') }}</span>
+              </div>
+              <div
+                v-else
+                key="evidence"
+                class="text-base-content/70 flex min-w-0 flex-col gap-1 text-xs"
+                data-testid="entity-risk-opened-evidence"
+              >
+                <p>
+                  {{
+                    t('entityRisk.evidence', {
+                      confirmed: item.evidence.data.confirmedCases,
+                      closed: item.evidence.data.closedCases,
+                      open: item.evidence.data.openCases,
+                      sanctions: item.evidence.data.sanctionMatchesNotExempted,
+                    })
+                  }}
+                </p>
+                <p v-if="item.evidence.data.distanceToConfirmed !== null" key="distance">
+                  {{ t('entityRisk.distance', { hops: item.evidence.data.distanceToConfirmed }) }}
+                </p>
+                <p data-testid="entity-risk-opened-suggestion">
+                  {{
+                    item.evidence.data.suggestedTierId
+                      ? t('entityRisk.suggested', {
+                          tier: t(`entityRisk.tiers.${item.evidence.data.suggestedTierId}`),
+                        })
+                      : t('entityRisk.noSuggestion')
+                  }}
+                </p>
+                <ul
+                  v-if="item.evidence.data.factorIds.length > 0"
+                  key="factors"
+                  class="list-disc ps-4"
+                >
+                  <li v-for="factor in item.evidence.data.factorIds" :key="factor">
+                    {{ t(`entityRisk.factors.${factor}`) }}
+                  </li>
+                </ul>
+              </div>
+              <EntityRatingBadge
+                :key-name="item.rating.keyName"
+                :key-value="item.rating.keyValue"
+                history
+              />
+            </div>
+          </template>
+        </DataGrid>
+      </div>
     </PanelCard>
 
     <PanelCard :title="t('entityRisk.pending')" :level="2">
@@ -308,35 +405,18 @@ function retract(guid: string): void {
             }}</span>
           </div>
           <p class="text-base-content/70">{{ item.reason }}</p>
-          <div v-if="canApprove && canDecide(item, user)" class="join w-full">
-            <input
-              v-model="notes[item.guid]"
-              type="text"
-              class="input input-sm join-item grow"
-              :maxlength="maximumReason"
-              :placeholder="t('entityRisk.note')"
-              :aria-label="t('entityRisk.note')"
-            />
+          <input
+            v-if="canApprove && canDecide(item, user)"
+            v-model="notes[item.guid]"
+            type="text"
+            class="input input-sm w-full"
+            :maxlength="maximumReason"
+            :placeholder="t('entityRisk.note')"
+            :aria-label="t('entityRisk.note')"
+          />
+          <div class="flex flex-wrap justify-end gap-2">
             <button
-              type="button"
-              class="btn btn-sm btn-primary join-item"
-              :data-testid="`entity-risk-approve-${item.guid}`"
-              @click="approve(item.guid)"
-            >
-              {{ t('entityRisk.approve') }}
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm join-item"
-              :disabled="!(notes[item.guid] ?? '').trim()"
-              :data-testid="`entity-risk-reject-${item.guid}`"
-              @click="reject(item.guid)"
-            >
-              {{ t('entityRisk.reject') }}
-            </button>
-          </div>
-          <div v-if="canWrite && canRetract(item, user)">
-            <button
+              v-if="canRetract(item, user) && canWrite"
               type="button"
               class="btn btn-sm"
               :data-testid="`entity-risk-retract-${item.guid}`"
@@ -344,6 +424,25 @@ function retract(guid: string): void {
             >
               {{ t('entityRisk.retract') }}
             </button>
+            <template v-if="canApprove && canDecide(item, user)">
+              <button
+                type="button"
+                class="btn btn-sm"
+                :disabled="!(notes[item.guid] ?? '').trim()"
+                :data-testid="`entity-risk-reject-${item.guid}`"
+                @click="reject(item.guid)"
+              >
+                {{ t('entityRisk.reject') }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                :data-testid="`entity-risk-approve-${item.guid}`"
+                @click="approve(item.guid)"
+              >
+                {{ t('entityRisk.approve') }}
+              </button>
+            </template>
           </div>
         </li>
       </ul>
@@ -378,7 +477,6 @@ function retract(guid: string): void {
           :empty-text="t('entityRisk.noneDue')"
           :label="t('entityRisk.due')"
           :expand-labels="expandLabels"
-          auto-height
           row-key="id"
         />
       </div>

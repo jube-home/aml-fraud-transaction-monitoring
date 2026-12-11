@@ -294,7 +294,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 try
                 {
-                    var token = Data.Helpers.BoundedJsonPath.Select(json, xPath.XPath);
+                    var token = xPath.Select(json);
 
                     if (token is not null && token.Type is not (JTokenType.Object or JTokenType.Array))
                     {
@@ -325,7 +325,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var xPath in xPaths.Where(xPath => xPath.BoldLineMatched))
             {
-                var value = ScalarText(caseJson, xPath.XPath);
+                var value = ScalarText(caseJson, xPath);
 
                 if (value is not null)
                 {
@@ -343,7 +343,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var xPath in xPaths)
             {
-                var value = ScalarText(json, xPath.XPath);
+                var value = ScalarText(json, xPath);
 
                 if (value is null)
                 {
@@ -383,16 +383,21 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
         }
 
-        private static string? ScalarText(JObject json, string? path)
+        private static string? ScalarText(JObject json, GetCaseWorkflowXPathByCaseWorkflowIdQueryDto xPath)
         {
-            if (string.IsNullOrWhiteSpace(path))
+            if (xPath.Expression is null && string.IsNullOrWhiteSpace(xPath.XPath))
             {
                 return null;
             }
 
             try
             {
-                var token = Data.Helpers.BoundedJsonPath.Select(json, path);
+                var token = xPath.Select(json);
+
+                if (xPath.Expression is not null && token is { Type: JTokenType.String })
+                {
+                    return token.Value<string>();
+                }
 
                 return token is null or { Type: JTokenType.Object or JTokenType.Array or JTokenType.Null }
                     ? null

@@ -20,9 +20,14 @@ namespace Jube.Service.Query.AskJoobyConversationSearch.Models
         DateTime? From = null,
         DateTime? To = null,
         string? State = null,
-        int? TenantRegistryId = null,
         bool Flagged = false,
         bool GuardRejected = false,
         int? AfterId = null,
-        int? PageSize = null);
+        int? PageSize = null,
+        int? TurnStateId = null,
+        int? StopReasonId = null,
+        int? HealthFlagId = null,
+        string? Agent = null,
+        int? HealthLevelId = null,
+        int? HealthEffortId = null);
 }

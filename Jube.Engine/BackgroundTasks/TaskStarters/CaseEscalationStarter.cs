@@ -21,8 +21,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Data.Poco;
     using Data.Query.GetTenantRegistryIdByCaseWorkflowGuidQuery;
     using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using Newtonsoft.Json;
     using Jube.Engine.CaseEscalation.Models;
 
@@ -42,6 +41,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CaseEscalationTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -57,15 +58,15 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         run.Items(result.Examined);
 
-                        if (result.Examined == 0)
+                        switch (result.Examined)
                         {
-                            run.Skipped();
-                        }
-
-                        if (result.Examined > 0 && log.IsInfoEnabled)
-                        {
-                            log.Info($"Case Escalation: {result.Rules} rules, examined {result.Examined} cases, " +
-                                     $"moved {result.Moved}, {result.Failed} failed, {result.Skipped} rules skipped.");
+                            case 0:
+                                run.Skipped();
+                                break;
+                            case > 0 when log.IsInfoEnabled:
+                                log.Info($"Case Escalation: {result.Rules} rules, examined {result.Examined} cases, " +
+                                         $"moved {result.Moved}, {result.Failed} failed, {result.Skipped} rules skipped.");
+                                break;
                         }
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)

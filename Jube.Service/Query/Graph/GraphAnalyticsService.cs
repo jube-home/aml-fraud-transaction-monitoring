@@ -23,8 +23,6 @@ using Jube.Service.Exceptions.Query.Graph;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -118,24 +116,26 @@ namespace Jube.Service.Query.Graph
                 ArgumentNullException.ThrowIfNull(request);
                 EnsurePermitted(permissions);
                 var limit = Math.Clamp(request.Limit ?? DefaultPatterns, 1, MaximumPatterns);
-                var patterns = await new GraphPatternRepository(dbContext, tenantRegistryId).GetByStateIdKindIdOrderByLastDetectedDateDescAsync(request.StateId.HasValue ? (byte)request.StateId.Value : null,
-                    request.KindId.HasValue ? (byte)request.KindId.Value : null, limit, token).ConfigureAwait(false);
+                var patterns = await new GraphPatternRepository(dbContext, tenantRegistryId).GetByStateIdKindIdFromLastDetectedDateOrderByLastDetectedDateDescAsync(
+                    request.StateId.HasValue ? (byte)request.StateId.Value : null,
+                    request.KindId.HasValue ? (byte)request.KindId.Value : null,
+                    request.From?.ToUniversalTime(), limit, token).ConfigureAwait(false);
                 var memberRows = patterns.Count == 0
                     ? []
                     : await new GraphPatternNodeRepository(dbContext)
-                        .GetByGraphPatternIdsAsync(patterns.Select(p => p.Id).ToList(), token).ConfigureAwait(false);
+                        .GetByGraphPatternIdsAsync([.. patterns.Select(p => p.Id)], token).ConfigureAwait(false);
                 var membersByPattern = memberRows.GroupBy(m => m.GraphPatternId).ToDictionary(g => g.Key,
                     g => g.OrderBy(m => m.Role).ThenBy(m => m.GraphNodeId).Take(MembersPerListedPattern).ToList());
-                var anchors = await NodesAsync(patterns.Select(p => p.AnchorNodeId)
-                    .Concat(membersByPattern.Values.SelectMany(m => m.Select(n => n.GraphNodeId))).Distinct().ToList(),
+                var anchors = await NodesAsync([.. patterns.Select(p => p.AnchorNodeId)
+                    .Concat(membersByPattern.Values.SelectMany(m => m.Select(n => n.GraphNodeId))).Distinct()],
                     token).ConfigureAwait(false);
                 var result = patterns.Select(p =>
                     {
                         var dto = GraphAnalyticsMapper.ToPattern(p, anchors.GetValueOrDefault(p.AnchorNodeId), strings);
-                        dto.Members = membersByPattern.GetValueOrDefault(p.Id, [])
+                        dto.Members = [.. membersByPattern.GetValueOrDefault(p.Id, [])
                             .Where(m => anchors.ContainsKey(m.GraphNodeId))
                             .Select(m => new GraphPatternMemberDto { Node = anchors[m.GraphNodeId], Role = m.Role })
-                            .ToList();
+                            ];
 
                         return dto;
                     })
@@ -183,12 +183,12 @@ namespace Jube.Service.Query.Graph
                               ?? throw new NotFoundException(strings[GraphResources.PatternNotFound]);
                 var members = await new GraphPatternNodeRepository(dbContext)
                     .GetByGraphPatternIdAsync(pattern.Id, token).ConfigureAwait(false);
-                var nodes = await NodesAsync(members.Select(m => m.GraphNodeId).Append(pattern.AnchorNodeId).ToList(), token)
+                var nodes = await NodesAsync([.. members.Select(m => m.GraphNodeId).Append(pattern.AnchorNodeId)], token)
                     .ConfigureAwait(false);
                 var result = GraphAnalyticsMapper.ToPattern(pattern, nodes.GetValueOrDefault(pattern.AnchorNodeId), strings);
-                result.Members = members.OrderBy(m => m.Role).ThenBy(m => m.GraphNodeId)
+                result.Members = [.. members.OrderBy(m => m.Role).ThenBy(m => m.GraphNodeId)
                     .Where(m => nodes.ContainsKey(m.GraphNodeId))
-                    .Select(m => new GraphPatternMemberDto { Node = nodes[m.GraphNodeId], Role = m.Role }).ToList();
+                    .Select(m => new GraphPatternMemberDto { Node = nodes[m.GraphNodeId], Role = m.Role })];
                 op.Rows(result.Members.Count);
 
                 return result;
@@ -230,7 +230,7 @@ namespace Jube.Service.Query.Graph
                 ArgumentNullException.ThrowIfNull(request);
                 EnsurePermitted(resolvePermissions);
 
-                if (request.StateId is < 2 or > 4 || (request.StateId == 4 && !request.CaseId.HasValue))
+                if (request.StateId is < 2 or > 4 || request is { StateId: 4, CaseId: null })
                 {
                     throw Invalid("StateId", GraphResources.PatternStateInvalid);
                 }
@@ -472,7 +472,7 @@ namespace Jube.Service.Query.Graph
                 return [];
             }
 
-            var rows = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync(ids.Distinct().ToList(), token)
+            var rows = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync([.. ids.Distinct()], token)
                 .ConfigureAwait(false);
 
             return (await ToNodesAsync(rows, token).ConfigureAwait(false)).ToDictionary(n => n.Id);
@@ -484,7 +484,7 @@ namespace Jube.Service.Query.Graph
                 .ConfigureAwait(false);
             var cases = await GraphService.CasesAsync(dbContext, tenantRegistryId, userName, visible, token).ConfigureAwait(false);
 
-            return visible.Select(n => GraphMapper.ToDto(n, 0, null, false, cases)).ToList();
+            return [.. visible.Select(n => GraphMapper.ToDto(n, 0, null, false, cases))];
         }
 
         private void EnsurePermitted(int[] required)

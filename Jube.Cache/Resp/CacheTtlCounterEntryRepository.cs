@@ -23,7 +23,8 @@ namespace Jube.Cache.Resp
 {
     public class CacheTtlCounterEntryRepository(
         IHybridResilientRespDatabase resilientRespResilientRespDatabase,
-        ILog log) : ICacheTtlCounterEntryRepository
+        ILog log,
+        int scanPageSize = 10000) : ICacheTtlCounterEntryRepository
     {
         public Task<List<ExpiredTtlCounterEntry>>
             GetAllExpiredByTtlCounterPreferReplicaAsync(int tenantRegistryId, Guid entityAnalysisModelGuid,
@@ -56,7 +57,7 @@ namespace Jube.Cache.Resp
                         {
                             var parts = ((string)expiredMember.Element)?.Split(':', 2);
 
-                            if (parts == null || parts.Length != 2 || !long.TryParse(parts[0], out var entryTimestamp))
+                            if (parts is not { Length: 2 } || !long.TryParse(parts[0], out var entryTimestamp))
                             {
                                 continue;
                             }
@@ -114,7 +115,7 @@ namespace Jube.Cache.Resp
                         var sum = 0d;
 
                         await foreach (var hashEntry in resilientRespResilientRespDatabase.HashScanAsync(respKey,
-                                           flags: CommandFlags.PreferReplica))
+                                           pageSize: scanPageSize, flags: CommandFlags.PreferReplica))
                         {
                             var timestamp = (long)hashEntry.Name;
 

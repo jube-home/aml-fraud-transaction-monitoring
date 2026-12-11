@@ -13,12 +13,32 @@
 import { decode } from '@msgpack/msgpack'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const useApi = vi.hoisted(() => vi.fn())
+interface Sent {
+  method?: string
+  query?: unknown
+  formData?: unknown
+  body: { content: Uint8Array; sha256: string; sequence: number }
+}
 
-vi.mock('../../api/useApi', () => ({ useApi, useApiDownload: vi.fn() }))
+const useApi = vi.hoisted(() => vi.fn<(url: string, options: Sent) => Promise<unknown>>())
 
+vi.mock('../../api/useApi', async (original) => ({
+  ...(await original<typeof import('../../api/useApi')>()),
+  useApi,
+  useApiDownload: vi.fn<() => void>(),
+}))
+
+import { ApiError } from '../../api/useApi'
 import { encodeWire, resetWire, setWireSchema } from '../../api/wire'
-import { preservationApi } from '../api'
+import {
+  downloadPackage,
+  followOperation,
+  pieceAttempts,
+  resumable,
+  sha256Of,
+  uploadPackage,
+} from '../transfer'
+import type { Operation, StoredPackage } from '../types'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -26,44 +46,172 @@ beforeEach(() => {
   resetWire()
 })
 
-describe('preservationApi package transport', () => {
-  it.each([
-    ['previewPackage', '/api/Preservation/ImportPreview'],
-    ['importPackage', '/api/Preservation/Import'],
-  ] as const)(
-    '%s sends the password and the package bytes in one serialised body, never a form',
-    async (method, path) => {
-      const file = new File([new Uint8Array([1, 2, 3, 250])], 'abc.jemp')
-
-      await preservationApi[method](file, 'hunter2-hunter2')
-
-      const [url, options] = useApi.mock.calls[0]!
-
-      expect(url).toBe(path)
-      expect(options.method).toBe('POST')
-      expect(options.formData).toBeUndefined()
-      expect(options.query).toBeUndefined()
-      expect(options.body.password).toBe('hunter2-hunter2')
-      expect(options.body.fileName).toBe('abc.jemp')
-      expect(options.body.package).toBeInstanceOf(Uint8Array)
-      expect([...options.body.package]).toEqual([1, 2, 3, 250])
-    },
-  )
+const stored = (overrides: Partial<StoredPackage> = {}): StoredPackage => ({
+  guid: 'p1',
+  statusId: 1,
+  fileName: 'abc.jemp',
+  sizeBytes: 5,
+  receivedBytes: 0,
+  chunkBytes: 2,
+  chunkCount: 3,
+  receivedChunks: 0,
+  ...overrides,
 })
 
-describe('preservationApi skipping definitions that fail validation', () => {
-  it.each(['previewPackage', 'importPackage'] as const)(
-    '%s leaves the option off unless it is asked for and sends it in the body when it is',
-    async (method) => {
-      const file = new File([new Uint8Array([1])], 'abc.jemp')
+const operation = (overrides: Partial<Operation> = {}): Operation => ({
+  guid: 'o1',
+  preservationOperationKindId: 2,
+  statusId: 1,
+  packageGuid: 'p1',
+  createdUser: 'alex',
+  errorMessage: null,
+  refusal: null,
+  preview: null,
+  import: null,
+  exportWarnings: [],
+  cancelRequested: false,
+  ...overrides,
+})
 
-      await preservationApi[method](file, 'hunter2-hunter2')
-      await preservationApi[method](file, 'hunter2-hunter2', true)
+const source = () => {
+  const blob = new Blob([new Uint8Array([1, 2, 3, 4, 250])])
+  const whole = vi.fn<() => Promise<ArrayBuffer>>()
 
-      expect(useApi.mock.calls[0]![1].body.skipInvalidProcessDefinitions).toBe(false)
-      expect(useApi.mock.calls[1]![1].body.skipInvalidProcessDefinitions).toBe(true)
-    },
-  )
+  return {
+    whole,
+    file: Object.assign(blob, { name: 'abc.jemp', arrayBuffer: whole }),
+  }
+}
+
+const pause = () => Promise.resolve()
+
+const pieces = () => useApi.mock.calls.filter(([url]) => String(url).endsWith('/Chunk'))
+
+describe('uploading a package in pieces', () => {
+  it('sends each piece with its hash in a serialised body and never reads the whole file', async () => {
+    useApi.mockImplementation((url: string) =>
+      Promise.resolve(url === '/api/PreservationPackage' ? stored() : stored({ receivedBytes: 5 })),
+    )
+    const { file, whole } = source()
+    const progress = vi.fn<(fraction: number) => void>()
+
+    expect(await uploadPackage(file, { progress })).toBe('p1')
+
+    expect(whole).not.toHaveBeenCalled()
+    expect(useApi.mock.calls[0]![1].body).toEqual({ fileName: 'abc.jemp', sizeBytes: 5 })
+    expect(pieces().map(([, options]) => [...options.body.content])).toEqual([
+      [1, 2],
+      [3, 4],
+      [250],
+    ])
+    expect(pieces()[0]![1].body.sha256).toBe(await sha256Of(new Uint8Array([1, 2]).buffer))
+    expect(pieces().every(([, o]) => o.method === 'PUT' && !o.formData && !o.query)).toBe(true)
+    expect(useApi.mock.calls.at(-1)![0]).toBe('/api/PreservationPackage/p1/Complete')
+    expect(progress).toHaveBeenLastCalledWith(1)
+  })
+
+  it('sends the same piece again after a dropped connection or a platform hold', async () => {
+    let failures = 2
+
+    useApi.mockImplementation((url: string) => {
+      if (url.endsWith('/Chunk') && failures > 0) {
+        failures -= 1
+
+        return Promise.reject(new ApiError(failures === 1 ? 0 : 503, undefined, true))
+      }
+
+      return Promise.resolve(stored({ chunkCount: 1, sizeBytes: 2 }))
+    })
+
+    await uploadPackage(source().file, { pause })
+
+    expect(pieces().map(([, options]) => options.body.sequence)).toEqual([0, 0, 0])
+  })
+
+  it('gives up after the last attempt and does not retry a refusal', async () => {
+    useApi.mockImplementation((url: string) =>
+      url.endsWith('/Chunk')
+        ? Promise.reject(new ApiError(0, undefined))
+        : Promise.resolve(stored()),
+    )
+
+    await expect(uploadPackage(source().file, { pause })).rejects.toThrow('HTTP 0')
+    expect(pieces()).toHaveLength(pieceAttempts)
+
+    useApi.mockClear()
+    useApi.mockImplementation((url: string) =>
+      url.endsWith('/Chunk')
+        ? Promise.reject(new ApiError(413, undefined))
+        : Promise.resolve(stored()),
+    )
+
+    await expect(uploadPackage(source().file, { pause })).rejects.toThrow('HTTP 413')
+    expect(pieces()).toHaveLength(1)
+  })
+
+  it('stops between pieces when it is cancelled', async () => {
+    const controller = new AbortController()
+
+    useApi.mockImplementation((url: string) => {
+      if (url.endsWith('/Chunk')) controller.abort()
+
+      return Promise.resolve(stored())
+    })
+
+    await expect(uploadPackage(source().file, { signal: controller.signal })).rejects.toMatchObject(
+      {
+        name: 'AbortError',
+      },
+    )
+    expect(pieces()).toHaveLength(1)
+  })
+})
+
+describe('following and downloading', () => {
+  it('waits on the operation, never longer than twenty seconds, until it has ended', async () => {
+    useApi
+      .mockResolvedValueOnce(operation({ statusId: 2 }))
+      .mockResolvedValueOnce(operation({ statusId: 3 }))
+    const seen: number[] = []
+
+    const done = await followOperation(operation(), {
+      changed: (current) => seen.push(current.statusId),
+    })
+
+    expect(done.statusId).toBe(3)
+    expect(seen).toEqual([1, 2, 3])
+    expect(useApi.mock.calls[0]![1].query).toEqual({ waitSeconds: 20 })
+  })
+
+  it('joins the pieces in order into one file named for the package', async () => {
+    useApi.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/Chunk/0')
+          ? { content: new Uint8Array([1, 2]) }
+          : url.endsWith('/Chunk/1')
+            ? { content: btoa(String.fromCharCode(3)) }
+            : stored({ chunkCount: 2 }),
+      ),
+    )
+
+    const { blob, disposition } = await downloadPackage('p1')
+
+    expect(blob.size).toBe(3)
+    expect(disposition).toBe('attachment; filename="abc.jemp"')
+  })
+
+  it('finds this user own unfinished operation again', () => {
+    const list = [
+      operation({ guid: 'done', statusId: 3 }),
+      operation({ guid: 'theirs', createdUser: 'sam' }),
+      operation({ guid: 'export', preservationOperationKindId: 3 }),
+      operation({ guid: 'mine' }),
+    ]
+
+    expect(resumable(list, 'alex', [1, 2])?.guid).toBe('mine')
+    expect(resumable(list, 'alex', [3])?.guid).toBe('export')
+    expect(resumable(undefined, 'alex', [1])).toBeUndefined()
+  })
 })
 
 describe('a bytes member on the wire', () => {

@@ -12,12 +12,13 @@
  */
 
 using System;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.TraceImplicitTimeoutAndTests
 {
     [Migration(20260910130000)]
-    public class AddImplicitAsyncRecallAndTimeoutFeatures : Migration
+    public class AddImplicitAsyncRecallAndTimeoutFeatures : AnnouncedMigration
     {
         public override void Up()
         {
@@ -50,9 +51,9 @@ namespace Jube.Migrations.Branches.TraceImplicitTimeoutAndTests
                         END $$;
                         """);
 
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm;");
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector;");
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_stat_statements;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_stat_statements WITH SCHEMA public;");
 
             AddEntityAnalysisModelImplicitAsyncColumns();
             AddEntityAnalysisModelTraceColumn();

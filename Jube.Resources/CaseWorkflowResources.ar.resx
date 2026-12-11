@@ -112,6 +112,24 @@
     <value>لم يتم العثور على سجل الرسم البياني.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>يجب أن يكون هدف مستوى الخدمة بين 1 و525600 دقيقة، أو يُترك فارغًا إن لم يكن هناك هدف.</value>
+    <value>يجب أن يكون هدف مستوى الخدمة من دقيقة واحدة إلى 365 يومًا، أو يُترك فارغًا إن لم يكن هناك هدف.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز حقل القيمة {0} حرفًا.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>يجب أن يسمي حقل القيمة حقل طلب نشطًا في النموذج من النوع Integer أو Float.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>يجب أن تكون خطورة النمط قيمة من 1 إلى 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>يجب ألا يكون هدف الحل أقصر من هدف العرض الأول أو هدف تولي الملكية.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>اختر إحدى الوحدات المعروضة.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>أدخل عددًا صحيحًا من {0} إلى {1}.</value>
   </data>
 </root>

@@ -16,7 +16,7 @@ import { useSlots } from 'vue'
 import FieldHelp from './FieldHelp.vue'
 
 defineProps<{
-  title: string
+  title?: string
   step?: number
   flush?: boolean
   compact?: boolean
@@ -32,6 +32,7 @@ const slots = useSlots()
 <template>
   <section :class="['card card-border border-base-300 bg-base-100', fill ? 'min-h-0' : '']">
     <header
+      v-if="title || step !== undefined || slots.icon || slots.actions || hint"
       :class="[
         'flex flex-wrap items-center gap-3 border-t-2 border-t-accent bg-base-200',
         bodyless ? 'rounded-box' : 'rounded-t-box border-b border-b-base-300',
@@ -53,19 +54,13 @@ const slots = useSlots()
       >
         <slot name="icon" />
       </span>
-      <h2
-        v-if="title && level === 2"
-        :class="['font-semibold text-primary', compact ? 'text-sm' : 'text-base']"
-      >
+      <h2 v-if="title && level === 2" :class="['heading-title', compact ? 'text-sm' : 'text-base']">
         {{ title }}
       </h2>
-      <h3
-        v-else-if="title"
-        :class="['font-semibold text-primary', compact ? 'text-sm' : 'text-base']"
-      >
+      <h3 v-else-if="title" :class="['heading-title', compact ? 'text-sm' : 'text-base']">
         {{ title }}
       </h3>
-      <FieldHelp v-if="hint" :label="title" :text="hint" />
+      <FieldHelp v-if="hint && title" :label="title" :text="hint" />
       <slot name="actions" />
     </header>
     <div

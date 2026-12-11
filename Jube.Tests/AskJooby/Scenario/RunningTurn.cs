@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -30,8 +29,8 @@ namespace Jube.Test.AskJooby.Scenario
         {
             Completion = Task.Run(async () =>
             {
-                await foreach (var item in service.SendMessageAsync(conversationId, text, null, null,
-                                   CancellationToken.None))
+                await foreach (var item in service.SendMessageAsync(conversationId, text,
+                                   token: CancellationToken.None))
                 {
                     lock (gate)
                     {

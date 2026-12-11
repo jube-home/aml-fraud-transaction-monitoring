@@ -18,9 +18,12 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
 {
+    using System;
+
     public class EntityAnalysisModelRequestXPath
     {
         public string Name { get; set; }
+        public Guid Guid { get; set; }
         public int DataTypeId { get; set; }
         public string XPath { get; set; }
         public bool SearchKey { get; set; }

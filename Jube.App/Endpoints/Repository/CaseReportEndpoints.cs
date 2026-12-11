@@ -19,6 +19,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseReport;
 using Jube.Service.Reactivity.Interfaces;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Repository
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("CaseReport");
 
             group.MapGet("ByCaseId/{caseId:int}", ListAsync)
+                .RequirePermission(CaseReportService.RequiredPermissions)
                 .Produces<List<CaseReportDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -47,6 +49,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportByCaseId");
             group.MapGet("AwaitingApproval", AwaitingAsync)
+                .RequirePermission(CaseReportService.ApprovePermissions)
                 .Produces<List<CaseReportDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -54,6 +57,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportAwaitingApproval");
             group.MapGet("{guid:guid}", GetAsync)
+                .RequirePermission(CaseReportService.RequiredPermissions)
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -61,6 +65,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportGet");
             group.MapPost("Start", StartAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -69,6 +74,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportStart");
             group.MapPost("Save", SaveAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -77,6 +83,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportSave");
             group.MapPost("Validate/{guid:guid}", ValidateAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -85,6 +92,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportValidate");
             group.MapPost("RequestApproval/{guid:guid}", RequestApprovalAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -93,6 +101,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportRequestApproval");
             group.MapPost("Approve", ApproveAsync)
+                .RequirePermission(CaseReportService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -101,6 +110,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportApprove");
             group.MapPost("Reject", RejectAsync)
+                .RequirePermission(CaseReportService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -109,6 +119,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportReject");
             group.MapPost("Withdraw/{guid:guid}", WithdrawAsync)
+                .RequirePermission(CaseReportService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -117,6 +128,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportWithdraw");
             group.MapPost("NewVersion/{guid:guid}", NewVersionAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -125,6 +137,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportNewVersion");
             group.MapPost("RecordSubmission", RecordSubmissionAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -133,6 +146,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportRecordSubmission");
             group.MapPost("RecordFeedback", RecordFeedbackAsync)
+                .RequirePermission(CaseReportService.FilePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseReportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -141,6 +155,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseReportRecordFeedback");
             group.MapGet("Download/{guid:guid}", DownloadAsync)
+                .RequirePermission(CaseReportService.DownloadPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)

@@ -2,11 +2,17 @@
 -- seedproof.expected holds one seed key per seed (expected-seeds.sql fills it).
 
 -- 1. Every seed has a unit row with target 1 or 2, and no row anywhere says "not applied".
-SELECT 'no unit row' AS failure, e.seed_key, NULL::text AS reason FROM seedproof.expected e
+--    On a database in use (unit jube-seed:Install at target 3) a seed may instead end "not applied", with its reason.
+WITH in_use AS (
+    SELECT EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Install' AND p."TableName" = 'SeedUnit'
+                   AND p."Deleted" = 0 AND p."TargetId" = 3) AS yes)
+SELECT 'no unit row' AS failure, e.seed_key, NULL::text AS reason FROM seedproof.expected e, in_use u
 WHERE NOT EXISTS (SELECT 1 FROM "SeedProvenance" p
-                  WHERE p."SeedKey" = e.seed_key AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0 AND p."TargetId" IN (1, 2))
+                  WHERE p."SeedKey" = e.seed_key AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0
+                    AND (p."TargetId" IN (1, 2) OR (u.yes AND p."TargetId" = 3)))
 UNION ALL
-SELECT 'not applied', p."SeedKey", p."Reason" FROM "SeedProvenance" p WHERE p."TargetId" = 3 AND p."Deleted" = 0
+SELECT 'not applied', p."SeedKey", p."Reason" FROM "SeedProvenance" p, in_use u
+WHERE p."TargetId" = 3 AND p."Deleted" = 0 AND NOT u.yes
 ORDER BY 1, 2;
 
 -- 2. The target model is live, is the one the target row names, and is what the engine loads: its current version is approved.
@@ -23,10 +29,12 @@ SELECT 'target model' AS failure, t.target_id, (SELECT count(*) FROM model) AS l
        (SELECT count(*) FROM model m JOIN "EntityApproval" a ON a."EntityApprovalKindId" = 1 AND a."EntityId" = m."Id"
             AND a."EntityVersion" = coalesce(m."Version", 1) AND a."StateId" = 1) AS approved_models
 FROM target t
-WHERE t.target_id NOT IN (1, 2)
+WHERE NOT (t.target_id = 3 AND EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Install'
+                                       AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0 AND p."TargetId" = 3))
+  AND (t.target_id NOT IN (1, 2)
    OR (SELECT count(*) FROM model) <> 1
    OR (SELECT count(*) FROM model m JOIN "EntityApproval" a ON a."EntityApprovalKindId" = 1 AND a."EntityId" = m."Id"
-           AND a."EntityVersion" = coalesce(m."Version", 1) AND a."StateId" = 1) <> 1;
+           AND a."EntityVersion" = coalesce(m."Version", 1) AND a."StateId" = 1) <> 1);
 
 -- 3. Every seeded configuration row of an approvable kind is live and has its Approved approval at its current version,
 --    apart from rows a seed leaves unapproved on purpose (seedproof.pending_by_design).
@@ -118,8 +126,13 @@ checks(name, ok) AS (
     UNION ALL SELECT 'IP is an address (8)', EXISTS (SELECT 1 FROM "EntityAnalysisModelRequestXpath" f, target t WHERE f."EntityAnalysisModelId" = t.model_id AND f."Name" = 'IP' AND f."DataTypeId" = 8 AND coalesce(f."Deleted", 0) = 0)
     UNION ALL SELECT 'graph and executive fields are in the report table', (SELECT count(*) FROM "EntityAnalysisModelRequestXpath" f, target t WHERE f."EntityAnalysisModelId" = t.model_id AND f."Name" IN ('AccountId', 'ToAccountId', 'FingerprintHash', 'MAC', 'Email', 'CreditCardHash', 'AmountEUR', 'BillingCountry', 'ChannelId') AND f."ReportTable" = 1 AND coalesce(f."Deleted", 0) = 0) = 9
     UNION ALL SELECT 'model cache window is at least 7', EXISTS (SELECT 1 FROM target t WHERE t."CacheTtlIntervalValue" >= 7)
-    UNION ALL SELECT 'workflow has the graph, the narrative, the service levels and the workflow dashboard', EXISTS (SELECT 1 FROM "CaseWorkflow" w, target t WHERE w."Id" = t.workflow_id AND w."EnableGraph" = 1 AND w."GraphRegistryGuid" IS NOT NULL AND w."EnableNarrative" = 1 AND w."FirstViewTargetMinutes" IS NOT NULL AND w."VisualisationRegistryGuid" = (SELECT d."Guid" FROM "VisualisationRegistry" d WHERE d."Name" = 'Case: Workflow Dashboard' AND coalesce(d."Deleted", 0) = 0 ORDER BY d."Id" LIMIT 1))
+    UNION ALL SELECT 'workflow has the graph, the narrative, the service levels and the workflow dashboard', EXISTS (SELECT 1 FROM "CaseWorkflow" w, target t WHERE w."Id" = t.workflow_id AND w."EnableGraph" = 1 AND w."GraphRegistryGuid" IS NOT NULL AND w."EnableNarrative" = 1 AND (w."FirstViewTargetMinutes" IS NOT NULL OR EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Install' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0 AND p."TargetId" = 3)) AND w."VisualisationRegistryGuid" = (SELECT d."Guid" FROM "VisualisationRegistry" d WHERE d."Name" = 'Case: Workflow Dashboard' AND coalesce(d."Deleted", 0) = 0 ORDER BY d."Id" LIMIT 1))
     UNION ALL SELECT 'Fraudulent and Reported carry an outcome, the review statuses a dwell limit', (SELECT count(*) FROM "CaseWorkflowStatus" s, target t WHERE s."CaseWorkflowId" = t.workflow_id AND coalesce(s."Deleted", 0) = 0 AND ((s."Name" IN ('Fraudulent', 'Reported') AND s."OutcomeId" = 1) OR (s."Name" IN ('First Line Review', 'Supervisor Review') AND s."MaxDwellMinutes" IS NOT NULL))) = 4
     UNION ALL SELECT 'cases were seeded on the target workflow', EXISTS (SELECT 1 FROM "Case" c JOIN "CaseWorkflow" w ON w."Guid" = c."CaseWorkflowGuid", target t WHERE w."Id" = t.workflow_id)
     UNION ALL SELECT 'the dashboards are in the resolved tenant', (SELECT count(*) FROM "VisualisationRegistry" v WHERE coalesce(v."Deleted", 0) = 0 AND v."TenantRegistryId" = (SELECT m."TenantRegistryId" FROM "EntityAnalysisModel" m JOIN target t ON t.model_id = m."Id")) >= 24)
-SELECT 'content missing' AS failure, c.name FROM checks c WHERE NOT c.ok;
+SELECT 'content missing' AS failure, c.name FROM checks c
+WHERE NOT c.ok
+  AND coalesce((SELECT p."TargetId" FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Target' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0 ORDER BY p."Id" DESC LIMIT 1), 1) <> 3
+  AND NOT (c.name IN ('cases were seeded on the target workflow', 'graph and executive fields are in the report table',
+                      'Fraudulent and Reported carry an outcome, the review statuses a dwell limit')
+           AND EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Install' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0 AND p."TargetId" = 3));

@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
     using Repository;
@@ -37,16 +36,9 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
                 .Select(s => s.TenantRegistryId).FirstOrDefault();
         }
 
-        public Task<IEnumerable<EntityAnalysisModelActivationRuleOverrideQueryRow>> ExecuteAsync(
-            Guid entityAnalysisModelGuid, string overrideKey,
-            string overrideKeyValue, CancellationToken token = default)
-        {
-            return ExecuteAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, 1, token);
-        }
-
         public async Task<IEnumerable<EntityAnalysisModelActivationRuleOverrideQueryRow>> ExecuteAsync(
             Guid entityAnalysisModelGuid, string overrideKey,
-            string overrideKeyValue, int approvalsRequired, CancellationToken token = default)
+            string overrideKeyValue, CancellationToken token = default)
         {
             var liveRows = await dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w => w.OverrideKey == overrideKey && w.OverrideKeyValue == overrideKeyValue
@@ -67,8 +59,8 @@ namespace Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery
 
             var pendingRemovals = (await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext,
                         tenantRegistryId)
-                    .GetForcePendingRemovalAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue,
-                        approvalsRequired, token).ConfigureAwait(false))
+                    .GetPendingRemovalAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, token)
+                    .ConfigureAwait(false))
                 .Select(s => new
                 {
                     s.Id,

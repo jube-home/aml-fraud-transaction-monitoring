@@ -31,7 +31,7 @@ namespace Jube.Service.Charts
                 throw new ArgumentException("There is no evidence to chart.");
             }
 
-            var builder = Chart.Waterfall()
+            var builder = Chart.Waterfall().ExternalStyles()
                 .Title("Why this ranking")
                 .Subtitle($"From the base rate of {baseRate:P0} to a likelihood of {likelihood:P0}, in log odds")
                 .Size(520, 40 + 34 * (contributions.Count + 2))

@@ -21,6 +21,7 @@ using Jube.Engine.Exhaustive.Models;
 using Jube.Engine.InlineScriptEvents;
 using Jube.Engine.Exhaustive.Utilities;
 using Jube.HttpAdaptationProtocol;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -105,7 +106,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.TraceLog($"evaluating Exhaustive Search Instance Id {exhaustive.Id}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
@@ -197,7 +198,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[exhaustive.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),

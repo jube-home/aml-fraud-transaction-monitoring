@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>მოთხოვნას ვადა გაუვიდა გადაწყვეტილების გარეშე. სთხოვეთ ავტორს გააუქმოს და ხელახლა გააგზავნოს.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>მოთხოვნის ავტორს აღარ აქვს მისი გამოსაყენებლად საჭირო ნებართვა.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0}-მა ეს მოთხოვნა შექმნა, მაგრამ აქ მომხმარებელი არ არის, ამიტომ მისი გამოყენება შეუძლებელია. უარყავით და სთხოვეთ, თავიდან მოითხოვოს საქმიდან.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0}-მა ეს მოთხოვნა შექმნა, მაგრამ დაბლოკილია ან გამორთულია, ამიტომ მისი გამოყენება შეუძლებელია. აღადგინეთ მომხმარებელი და თავიდან დაამტკიცეთ, ან უარყავით.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0}-მა ეს მოთხოვნა შექმნა, მაგრამ სხვა ტენანტში მუშაობს, ამიტომ მისი გამოყენება შეუძლებელია. თავიდან დაამტკიცეთ, როცა {0} ამ ტენანტში დაბრუნდება, ან უარყავით.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0}-მა ეს მოთხოვნა შექმნა, მაგრამ აღარ აქვს {1} (ნებართვა {2}), რომელიც მის გამოსაყენებლად არის საჭირო. აღადგინეთ ნებართვა და თავიდან დაამტკიცეთ, ან უარყავით.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>{0}-ისთვის უკვე მოქმედებს განსხვავებული გადაფარვა; ჯერ ის წაშალეთ.</value>

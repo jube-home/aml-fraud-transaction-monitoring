@@ -11,9 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.Metrics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,12 +29,18 @@ using log4net;
 namespace Jube.Engine.Observability
 {
     public sealed class LogCounterRuleCache(
-        string connectionString,
+        Func<string> connectionString,
         ILog log,
         TimeSpan? matchTimeout = null,
         IBackgroundJobRegistry backgroundJobs = null)
     {
         private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
+        public LogCounterRuleCache(string connectionString, ILog log, TimeSpan? matchTimeout = null,
+            IBackgroundJobRegistry backgroundJobs = null)
+            : this(() => connectionString, log, matchTimeout, backgroundJobs)
+        {
+        }
 
         public OpenTelemetryExcludeCache ExcludeCache { private get; set; }
 
@@ -56,6 +64,8 @@ namespace Jube.Engine.Observability
 
                 try
                 {
+                    await PlatformHoldGate.WaitAsync("LogCounterRuleCacheTask", token).ConfigureAwait(false);
+
                     run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
                     run.Dispose();
@@ -111,20 +121,13 @@ namespace Jube.Engine.Observability
         private async Task RefreshAsync(CancellationToken token)
         {
             await using var dbContext =
-                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
 
             var repository = new OpenTelemetryLogCounterRepository(dbContext);
 
             var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
 
-            var definitions = new List<(string Name, string Pattern)>(rows.Count);
-
-            foreach (var row in rows)
-            {
-                definitions.Add((row.Name, row.Regex));
-            }
-
-            ApplyRules(definitions);
+            ApplyRules(rows.Select(row => (row.Name, Pattern: row.Regex)).ToList());
         }
     }
 }

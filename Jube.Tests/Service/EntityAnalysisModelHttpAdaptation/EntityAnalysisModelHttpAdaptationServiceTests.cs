@@ -219,6 +219,34 @@ namespace Jube.Test.Service.EntityAnalysisModelHttpAdaptation
         }
 
         [Fact]
+        public async Task TheMonitoringThresholdRoundTripsAndIsKeptInTheVersionRowAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = NewDto(modelId, UniqueName("Threshold"));
+            dto.MonitoringThreshold = 0.7;
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.MonitoringThreshold.Should().Be(0.7);
+
+            var change = NewDto(modelId, saved.Name!);
+            change.Id = saved.Id;
+            change.MonitoringThreshold = 0.9;
+            await service.UpdateAsync(change);
+
+            (await service.GetByIdAsync(saved.Id))!.MonitoringThreshold.Should().Be(0.9);
+
+            var archived = await dbContext.GetTable<EntityAnalysisModelHttpAdaptationVersion>()
+                .Where(w => w.EntityAnalysisModelHttpAdaptationId == saved.Id).Select(s => s.MonitoringThreshold)
+                .ToListAsync();
+
+            archived.Should().Equal(0.7);
+        }
+
+        [Fact]
         public async Task DeleteKeepsRowReachableByIdAndHidesItFromListsAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -949,6 +977,33 @@ namespace Jube.Test.Service.EntityAnalysisModelHttpAdaptation
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

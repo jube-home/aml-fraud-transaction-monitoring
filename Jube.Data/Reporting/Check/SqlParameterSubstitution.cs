@@ -20,8 +20,6 @@ namespace Jube.Data.Reporting.Check
 {
     internal sealed class SqlParameterSubstitution
     {
-        private static readonly Regex namedParameterPattern = new(@"@\w+", RegexOptions.Compiled);
-
         private SqlParameterSubstitution(string text, IReadOnlyList<string> names,
             IReadOnlyList<SqlParameterReplacement> replacements)
         {
@@ -41,9 +39,9 @@ namespace Jube.Data.Reporting.Check
             var builder = new StringBuilder();
             var cursor = 0;
 
-            foreach (Match match in namedParameterPattern.Matches(sql))
+            foreach (Match match in ParameterReference.Pattern.Matches(sql))
             {
-                names.Add(match.Value[1..]);
+                names.Add(match.Groups["name"].Value);
                 var replacement = "$" + names.Count;
 
                 builder.Append(sql, cursor, match.Index - cursor).Append(replacement);

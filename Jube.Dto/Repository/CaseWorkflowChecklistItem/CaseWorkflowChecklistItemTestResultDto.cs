@@ -41,5 +41,9 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
         [Description("Milliseconds the check took.")]
         [Key(3)]
         public int Milliseconds { get; set; }
+
+        [Description("Integer Id of the case found for the case key and value and used as @Id; 0 for none.")]
+        [Key(4)]
+        public int CaseId { get; set; }
     }
 }

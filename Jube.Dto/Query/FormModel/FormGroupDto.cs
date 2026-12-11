@@ -37,12 +37,8 @@ namespace Jube.Dto.Query.FormModel
         [Key(2)]
         public int Order { get; set; } = 0;
 
-        [Description("Whether the group starts collapsed.")]
-        [Key(3)]
-        public bool Collapsed { get; set; } = false;
-
         [Description("How the group is drawn.")]
-        [Key(4)]
+        [Key(3)]
         public string Widget { get; set; } = "default";
 
         public FormGroupDto Copy()

@@ -97,8 +97,8 @@ function byTestId(id: string): HTMLElement | null {
 }
 
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal ??= vi.fn()
-  HTMLDialogElement.prototype.close ??= vi.fn()
+  HTMLDialogElement.prototype.showModal ??= vi.fn<() => void>()
+  HTMLDialogElement.prototype.close ??= vi.fn<() => void>()
 })
 
 afterEach(() => {

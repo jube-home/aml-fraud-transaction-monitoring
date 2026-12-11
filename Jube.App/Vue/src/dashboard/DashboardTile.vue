@@ -68,7 +68,7 @@ const failure = computed(() => {
 
 <template>
   <section
-    class="flex min-h-(--tile-height) min-w-0 flex-col @2xl/dash:col-[span_var(--tile-columns-mid)] @2xl/dash:min-h-0 @5xl/dash:col-[span_var(--tile-columns)] @5xl/dash:row-[span_var(--tile-rows)]"
+    class="flex min-h-(--tile-height) min-w-0 flex-col overflow-auto rounded-box border border-base-300 bg-base-100 p-3 @2xl/dash:col-[span_var(--tile-columns-mid)] @2xl/dash:min-h-0 @5xl/dash:col-[var(--tile-column)] @5xl/dash:row-[var(--tile-row)]"
     :style="tileStyle(registry, tile)"
     :aria-label="tile.name ?? ''"
     :data-testid="`tile-${tile.id}`"

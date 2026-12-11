@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,20 +20,56 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Depth of the archive and activation watcher queues for one model on one instance at a point in time.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelAsynchronousQueueBalance")]
+    [TableIndex("IX_EntityAnalysisModelAsynchronousQueueBalance_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_EntityAnalysisModelAsynchronousQueueBalance_EntityAnalysisMo", ["EntityAnalysisModelGuid"])]
     public class EntityAnalysisModelAsynchronousQueueBalance
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public Guid EntityAnalysisModelGuid { get; set; }
-        [Column] [Nullable] [Key(2)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(3)] public int? Archive { get; set; }
-        [Column] [Nullable] [Key(4)] public int? ActivationWatcher { get; set; }
-        [Column] [Nullable] [Key(5)] public string Instance { get; set; }
-        [Column] [Nullable] [Key(7)] public int? ImplicitAsyncOverdue { get; set; }
+        [Column(Order = 6)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(1)]
+        public Guid EntityAnalysisModelGuid { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(2)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(3)]
+        public int? Archive { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int? ActivationWatcher { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public string Instance { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(7)]
+        public int? ImplicitAsyncOverdue { get; set; }
 
         [Association(ThisKey = "EntityAnalysisModelGuid", OtherKey = "Guid", CanBeNull = true)]
         [Key(6)]

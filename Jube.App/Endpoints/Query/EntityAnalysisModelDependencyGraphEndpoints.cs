@@ -11,12 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.Dto.Query.EntityAnalysisModelIntegrity;
 using Jube.Resources;
 using Jube.Service.Charts;
+using Jube.Service.Query.EntityAnalysisModelIntegrity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -36,10 +39,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelDependencyGraph");
 
             group.MapGet("{entityAnalysisModelId:int}", GetAsync)
+                .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
                 .Produces<ModelGraphDto>()
                 .WithName("EntityAnalysisModelDependencyGraphGet");
 
             group.MapGet("{entityAnalysisModelId:int}/Svg", GetSvgAsync)
+                .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .WithName("EntityAnalysisModelDependencyGraphSvgGet");
         }
@@ -59,7 +64,7 @@ namespace Jube.App.Endpoints.Query
             return IntegrityEndpoints.ExecuteAsync(Base + "/Svg", httpContext,
                 (service, t) => service.GraphAsync(entityAnalysisModelId, focusKind, focusId, radius ?? 2,
                     DrawingMaxNodes, t), token,
-                graph => ChartsEndpoints.Svg(httpContext,
+                graph => ChartResponse.Svg(httpContext,
                     ModelDependencyChartRenderer.Render(graph, dark ?? false, kinds,
                         httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>()
                             .Create(typeof(ModelDependencyChartResources)))));

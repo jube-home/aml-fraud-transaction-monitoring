@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,17 +20,80 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("A quality review of a closed case that was picked for sampling: a second person judges how the case was handled and, when the triage agent made a recommendation, how good that recommendation was. Append only; the latest review of a case is current.")]
+    [PrimaryKeyConstraint("PK_CaseQaReview")]
+    [TableIndex("IX_CaseQaReview_Case", ["CaseId", "Id DESC"])]
+    [TableIndex("IX_CaseQaReview_Guid", ["Guid"], Unique = true)]
     public class CaseQaReview
     {
-        [Column] [PrimaryKey] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Key(1)] public Guid Guid { get; set; }
-        [Column] [Key(2)] public int TenantRegistryId { get; set; }
-        [Column] [Key(3)] public int CaseId { get; set; }
-        [Column] [Key(4)] public string ReviewerUser { get; set; }
-        [Column] [Key(5)] public short AnalystVerdictId { get; set; }
-        [Column] [Nullable] [Key(6)] public short? AgentVerdictId { get; set; }
-        [Column] [Nullable] [Key(7)] public Guid? CaseAgentRunGuid { get; set; }
-        [Column] [Nullable] [Key(8)] public string Comment { get; set; }
-        [Column] [Key(9)] public DateTime CreatedDate { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("uuid")]
+        [NotNull]
+        [Key(1)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The tenant the case belongs to.")]
+        [Key(2)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("integer")]
+        [NotNull]
+        [ColumnComment("The case reviewed.")]
+        [Key(3)]
+        public int CaseId { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("text")]
+        [NotNull]
+        [ColumnComment("The reviewer, who is never the user who closed the case.")]
+        [Key(4)]
+        public string ReviewerUser { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("smallint")]
+        [NotNull]
+        [ColumnComment("Enumeration (CaseQaVerdict): how the analyst handled the case. 1 Pass, 2 Fail, 3 Not applicable.")]
+        [Key(5)]
+        public short AnalystVerdictId { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Enumeration (CaseQaVerdict): how good the triage agent recommendation was. Empty when there was none.")]
+        [Key(6)]
+        public short? AgentVerdictId { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [ColumnComment("The triage recommendation judged, when AgentVerdictId is given. Joins CaseAgentRun on Guid.")]
+        [Key(7)]
+        public Guid? CaseAgentRunGuid { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("character varying(1000)")]
+        [Nullable]
+        [ColumnComment("Optional free text from the reviewer.")]
+        [Key(8)]
+        public string Comment { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [NotNull]
+        [Key(9)]
+        public DateTime CreatedDate { get; set; }
     }
 }

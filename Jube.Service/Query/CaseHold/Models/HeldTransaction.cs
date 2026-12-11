@@ -18,6 +18,7 @@ namespace Jube.Service.Query.CaseHold.Models
 {
     internal sealed record HeldTransaction(
         CaseHoldDto Dto,
-        CaseWorkflowReleaseHook? Hook,
-        IReadOnlyDictionary<string, string?> Payload);
+        EntityAnalysisModelReleaseHook? Hook,
+        IReadOnlyDictionary<string, string?> Payload,
+        int EntityAnalysisModelId);
 }

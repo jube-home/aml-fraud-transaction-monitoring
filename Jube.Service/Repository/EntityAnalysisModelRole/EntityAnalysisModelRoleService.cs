@@ -262,6 +262,17 @@ namespace Jube.Service.Repository.EntityAnalysisModelRole
                 op.Outcome("forbidden");
                 throw;
             }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"EntityAnalysisModelRole.Delete: not found or not visible id={id} user={userName}");
+                }
+
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");

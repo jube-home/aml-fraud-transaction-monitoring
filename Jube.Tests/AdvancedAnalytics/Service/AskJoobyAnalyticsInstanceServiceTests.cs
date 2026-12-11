@@ -25,7 +25,6 @@ using Jube.Service.Repository.AskJoobyAnalyticsInstance;
 using Jube.Service.Repository.AdvancedAnalyticsOperation;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Xunit;
@@ -157,6 +156,31 @@ namespace Jube.Test.AdvancedAnalytics.Service
                 { Id = instance.Id, Name = UniqueName("Renamed"), Active = true });
             renamed.Active.Should().BeTrue();
             renamed.EntityAnalysisModelId.Should().Be(modelId);
+        }
+
+        [Fact]
+        public async Task ChangingTheMonitoringThresholdNeedsThePromotePermissionAndMustBeFiniteAsync()
+        {
+            var instance = await CreateAsync();
+            var analyticsOnly = await UserWithSpecsAsync(AdvancedAnalyticsPermissionSpecifications.Analytics);
+            var analyticsService = await InstanceServiceAsync(analyticsOnly);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => analyticsService.UpdateAsync(
+                new AskJoobyAnalyticsInstanceDto
+                    { Id = instance.Id, Name = instance.Name, MonitoringThreshold = 0.9 }));
+
+            var full = await InstanceServiceAsync(Permitted);
+            var changed = await full.UpdateAsync(new AskJoobyAnalyticsInstanceDto
+                { Id = instance.Id, Name = instance.Name, MonitoringThreshold = 0.9 });
+
+            changed.MonitoringThreshold.Should().Be(0.9);
+            changed.Version.Should().Be(instance.Version + 1);
+
+            var invalid = await Assert.ThrowsAsync<DtoValidationException>(() => full.UpdateAsync(
+                new AskJoobyAnalyticsInstanceDto
+                    { Id = instance.Id, Name = instance.Name, MonitoringThreshold = double.NaN }));
+
+            invalid.Result.Errors.Should().Contain(e => e.ErrorCode == "MonitoringThresholdInvalid");
         }
 
         [Fact]

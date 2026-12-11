@@ -24,12 +24,12 @@ namespace Jube.AskJooby.Tools.Health
         public const string ToolName = "CheckTurnHealth";
 
         [Description(
-            "Reports how this turn is going, from counts the platform keeps and without asking a model: a level " +
+            "Reports how this run is going, from counts the platform keeps and without asking a model: a level " +
             "(OnTrack, Watching or OffTrack), an effort grade (Proportionate, Heavy or Extreme), the reasons, how much " +
             "of each limit is used and one thing to do next. Call it when you are unsure whether to keep " +
             "searching, send out another specialist or answer, and before sending out a specialist for a " +
             "question you may already be able to answer. It is read only, takes no arguments, and does not " +
-            "count as a tool call against the turn.")]
+            "count as a tool call against the run.")]
         public string CheckTurnHealth()
         {
             return Describe(governor.Health());
@@ -47,7 +47,7 @@ namespace Jube.AskJooby.Tools.Health
             }
 
             builder.Append("Used: ").AppendJoin(", ", report.Meters
-                    .Where(meter => meter.Limit > 0 && meter.Used > 0)
+                    .Where(meter => meter is { Limit: > 0, Used: > 0 })
                     .Select(meter => string.Create(CultureInfo.InvariantCulture,
                         $"{meter.Key} {meter.Used}/{meter.Limit}")))
                 .AppendLine(".");

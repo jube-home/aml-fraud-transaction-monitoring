@@ -29,7 +29,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     + "visible instead of absent. Each row carries Depth (items waiting at sample time), MaximumDepth (the "
                     + "highest seen in the minute where the queue tracks it), Enqueued, Dequeued and Dropped for the minute "
                     + "(zero where the queue does not count them) and OldestMilliseconds (age of the oldest waiting item, "
-                    + "empty where unknown). Queues include CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, "
+                    + "empty where unknown). Queues include CaseNarrativeRefreshQueue, WafAttackCapture, "
                     + "ApplicationLogCapture, the ProcessOutbox Pending, Processing and Dead backlogs, the AMQP queue "
                     + "backlogs and consumer counts, and the database ConnectionPool Busy, Idle and Max gauges. Supports "
                     + "optional date-range and search filters, not scoped to any tenant. Also accepts samplePercentage "

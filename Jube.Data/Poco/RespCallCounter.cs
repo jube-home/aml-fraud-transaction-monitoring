@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,20 +20,61 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Timing of each kind of Redis call made by one instance per sampling period.")]
+    [PrimaryKeyConstraint("PK_RespCallCounter")]
+    [TableIndex("IX_RespCallCounter_Call_Trgm", ["(lower(\"Call\")) gin_trgm_ops"], Method = "gin")]
+    [TableIndex("IX_RespCallCounter_CreatedDate", ["CreatedDate"])]
     public class RespCallCounter
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Call { get; set; }
-        [Column] [Nullable] [Key(2)] public long? Count { get; set; }
-        [Column] [Nullable] [Key(3)] public long? TotalMicroseconds { get; set; }
-        [Column] [Nullable] [Key(4)] public long? MinMicroseconds { get; set; }
-        [Column] [Nullable] [Key(5)] public long? MaxMicroseconds { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(1)]
+        public string Call { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(2)]
+        public long? Count { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(3)]
+        public long? TotalMicroseconds { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(4)]
+        public long? MinMicroseconds { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(5)]
+        public long? MaxMicroseconds { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("character varying(255)")]
+        [Nullable]
+        [Key(7)]
+        public string Instance { get; set; }
     }
 }

@@ -87,4 +87,7 @@
     <data name="ActivationRuleOverrideKeyMismatch" xml:space="preserve">
     <value>सक्रियण नियम किसी अन्य ओवरराइड कुंजी से बंधा है।</value>
   </data>
+  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>यह ओवरराइड हटाया जा रहा है और हटाने को अनुमोदन की प्रतीक्षा है, इसलिए यह अभी भी लागू है। इसे फिर से जोड़ने से पहले हटाने को अनुमोदित कराएँ, या अस्वीकार कराकर वापस लें।</value>
+  </data>
 </root>

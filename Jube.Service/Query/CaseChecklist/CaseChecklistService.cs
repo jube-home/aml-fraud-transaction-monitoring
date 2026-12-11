@@ -18,9 +18,6 @@ using Jube.Data.Context;
 using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetCaseChecklistItemValidationQuery;
 using Jube.Data.Poco;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseChecklist;
@@ -94,6 +91,8 @@ namespace Jube.Service.Query.CaseChecklist
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static IReadOnlyList<int> OverridePermissions => overridePermissions;
 
         public static Task<CaseChecklistService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -176,6 +175,7 @@ namespace Jube.Service.Query.CaseChecklist
                 var result = await SnapshotAsync(caseId, token).ConfigureAwait(false);
 
                 op.Entity(caseId);
+                op.Subject(caseId);
                 op.Rows(result.Required);
 
                 if (changes > 0)
@@ -242,7 +242,7 @@ namespace Jube.Service.Query.CaseChecklist
                 op.Entity(caseId);
                 op.Rows(events.Count);
 
-                return events.Select(e => new CaseChecklistHistoryEntryDto
+                return [.. events.Select(e => new CaseChecklistHistoryEntryDto
                 {
                     Id = e.Id,
                     ActionId = e.ActionId,
@@ -252,7 +252,7 @@ namespace Jube.Service.Query.CaseChecklist
                     Actor = e.Actor,
                     CreatedDate = CaseSearchMapper.Utc(e.CreatedDate),
                     Detail = e.Detail
-                }).ToList();
+                })];
             }
             catch (Exception ex)
             {
@@ -362,6 +362,7 @@ namespace Jube.Service.Query.CaseChecklist
                 }
 
                 op.Entity(caseId);
+                op.Subject(caseId);
                 op.Updated();
 
                 return await SnapshotAsync(caseId, token).ConfigureAwait(false);
@@ -438,6 +439,7 @@ namespace Jube.Service.Query.CaseChecklist
                 }
 
                 op.Entity(caseId);
+                op.Subject(caseId);
                 op.Updated();
 
                 return await SnapshotAsync(caseId, token).ConfigureAwait(false);
@@ -566,6 +568,7 @@ namespace Jube.Service.Query.CaseChecklist
                 }
 
                 op.Entity(caseId);
+                op.Subject(caseId);
                 op.Updated();
 
                 return new CaseChecklistOverrideDto
@@ -575,7 +578,7 @@ namespace Jube.Service.Query.CaseChecklist
                     Reason = granted.Reason,
                     GrantedUser = granted.GrantedUser,
                     GrantedDate = CaseSearchMapper.Utc(granted.GrantedDate),
-                    OpenItems = open.Select(s => s.Name).Concat(steps.Select(CaseChecklistGate.Describe)).ToList()
+                    OpenItems = [.. open.Select(s => s.Name).Concat(steps.Select(CaseChecklistGate.Describe))]
                 };
             }
             catch (Exception ex)
@@ -615,10 +618,10 @@ namespace Jube.Service.Query.CaseChecklist
             var stepGate = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
                 .EvaluateAsync(caseId, null, token).ConfigureAwait(false);
 
-            snapshot.OpenSteps = stepGate.Steps.Select(s => new CaseOpenStepDto
+            snapshot.OpenSteps = [.. stepGate.Steps.Select(s => new CaseOpenStepDto
             {
                 TaskId = s.TaskId, StepName = s.StepName, ProcessName = s.ProcessName, Assignee = s.Assignee
-            }).ToList();
+            })];
 
             snapshot.OpenStepsUnavailable = stepGate.Unavailable;
 
@@ -656,7 +659,7 @@ namespace Jube.Service.Query.CaseChecklist
         private async Task<(bool Passed, string Detail)> ValidateAsync(
             GetCaseChecklistItemValidationQueryDto? definition, CaseRow caseRow, CancellationToken token)
         {
-            if (definition == null || !definition.EnableValidation || string.IsNullOrWhiteSpace(definition.ValidateSql))
+            if (definition is not { EnableValidation: true } || string.IsNullOrWhiteSpace(definition.ValidateSql))
             {
                 return (true, $"Ticked by {userName}; the item has no validation condition.");
             }

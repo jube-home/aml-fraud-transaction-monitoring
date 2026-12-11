@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>Det här värdet finns redan i listan.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>Värdet får inte innehålla ett kommatecken, eftersom kommatecken skiljer en listas värden åt.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>En giltig lista krävs.</value>
   </data>

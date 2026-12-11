@@ -23,7 +23,6 @@ namespace Jube.Dto.Forms
         public string Path { get; } = path;
         public string? Label { get; init; }
         public int Order { get; init; }
-        public bool Collapsed { get; init; }
         public string Widget { get; init; } = "default";
     }
 }

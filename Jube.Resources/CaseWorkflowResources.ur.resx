@@ -112,6 +112,24 @@
     <value>گراف رجسٹری نہیں ملی۔</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>سروس لیول کا ہدف 1 اور 525600 منٹ کے درمیان ہونا چاہیے، یا ہدف نہ ہونے پر خالی چھوڑ دیں۔</value>
+    <value>سروس لیول ہدف 1 منٹ سے 365 دن تک ہونا چاہیے، یا ہدف نہ ہونے پر خالی چھوڑ دیں۔</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>ویلیو فیلڈ {0} حروف یا اس سے کم ہونی چاہیے۔</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>ویلیو فیلڈ میں ماڈل کی کسی فعال Integer یا Float درخواست فیلڈ کا نام ہونا چاہیے۔</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>ٹائپولوجی کی شدت 1 سے 5 تک کی قدر ہونی چاہیے۔</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>حل کا ہدف پہلی بار دیکھنے یا ملکیت لینے کے ہدف سے کم نہیں ہونا چاہیے۔</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
   </data>
 </root>

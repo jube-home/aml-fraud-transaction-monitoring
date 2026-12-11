@@ -33,7 +33,8 @@ namespace Jube.Process
             + "<bpmn:endEvent id=\"e\"/><bpmn:endEvent id=\"e2\"/>"
             + "<bpmn:sequenceFlow id=\"f3\" sourceRef=\"b\" targetRef=\"e2\"/>"
             + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"t\"/>"
-            + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"t\" targetRef=\"e\"/>"
+            + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"t\" targetRef=\"e\">"
+            + "<bpmn:conditionExpression>priority eq 1</bpmn:conditionExpression></bpmn:sequenceFlow>"
             + "</bpmn:process></bpmn:definitions>");
 
         public static readonly IReadOnlyList<ProcessDefinitionSubmission> Hostile =
@@ -51,6 +52,16 @@ namespace Jube.Process
                 Header
                 + "<bpmn:process id=\"p\" camunda:historyTimeToLive=\"7\"><bpmn:serviceTask id=\"t\" "
                 + "camunda:expression=\"${1+1}\"/></bpmn:process></bpmn:definitions>"),
+            Submission("SelfTestDelimiter",
+                Header
+                + "<bpmn:process id=\"p\" camunda:historyTimeToLive=\"7\"><bpmn:sequenceFlow id=\"f\">"
+                + "<bpmn:conditionExpression>${priority == 1}</bpmn:conditionExpression></bpmn:sequenceFlow>"
+                + "</bpmn:process></bpmn:definitions>"),
+            Submission("SelfTestMethodCall",
+                Header
+                + "<bpmn:process id=\"p\" camunda:historyTimeToLive=\"7\"><bpmn:sequenceFlow id=\"f\">"
+                + "<bpmn:conditionExpression>priority.getClass()</bpmn:conditionExpression></bpmn:sequenceFlow>"
+                + "</bpmn:process></bpmn:definitions>"),
             Submission("SelfTestDoctype",
                 "<?xml version=\"1.0\"?><!DOCTYPE d [<!ENTITY x \"x\">]>"
                 + Header.Replace("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", string.Empty)

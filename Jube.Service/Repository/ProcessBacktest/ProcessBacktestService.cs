@@ -29,9 +29,8 @@ using Jube.Service.Process.DryRun.Models;
 using Jube.Service.Process.Tools;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
+using Jube.Service.Repository.ProcessDryRun;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -307,10 +306,33 @@ namespace Jube.Service.Repository.ProcessBacktest
             }
         }
 
+        [Description("Replays a stored version of a process over a sample of existing cases and reports the paths " +
+                     "it would have taken and how often, without starting an instance or changing a case. No " +
+                     "document is sent.")]
+        [ServiceOperation("ProcessBacktestRunVersion", OperationKind.Read, Idempotent = true)]
+        public async Task<ProcessBacktestResultDto> RunVersionAsync(
+            [Description("Numeric identifier of the version, from ProcessDefinitionListVersions.")]
+            int versionId,
+            [Description("The backtest: the case workflow, the sample size, an optional date range, the starting variables and the branch weights.")]
+            ProcessBacktestVersionRequestDto request,
+            CancellationToken token = default)
+        {
+            EnsurePermitted("ProcessBacktest.RunVersion");
+
+            var content = await StoredProcessDocument
+                .LoadAsync(dbContext, tenantRegistryId, userName, versionId, dryRunStrings, token)
+                .ConfigureAwait(false);
+
+            return await RunAsync(new ProcessBacktestRequestDto(content, request.CaseWorkflowGuid,
+                    request.CaseWorkflowStatusGuid, request.SampleSize, request.From, request.To, request.Variables,
+                    request.Weights), token)
+                .ConfigureAwait(false);
+        }
+
         private static string Pick(IReadOnlyList<(string Key, int Weight)> options, int caseId)
         {
             var total = options.Sum(o => (long)o.Weight);
-            var slot = (long)(((ulong)caseId * 2654435761UL) % (ulong)total);
+            var slot = (long)((ulong)caseId * 2654435761UL % (ulong)total);
 
             foreach (var option in options)
             {

@@ -17,7 +17,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Repository.Models;
-using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -41,7 +40,7 @@ namespace Jube.Test.AskJooby.TurnControl
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private Task<AskJoobyTurnControlService> ServiceAsync(string user, TurnNode node)
+        private static Task<AskJoobyTurnControlService> ServiceAsync(string user, TurnNode node)
         {
             return node.ControlAsync(user);
         }
@@ -252,7 +251,7 @@ namespace Jube.Test.AskJooby.TurnControl
         }
 
         [Fact]
-        public async Task ALandlordCanControlATurnInAnyTenantAsync()
+        public async Task ALandlordControlsAnotherTenantsTurnOnlyAfterSwitchingIntoItAsync()
         {
             var (tenant, owner, _, conversation) = await SeedAsync();
             var (landlordTenant, _) = await Scenario.SeedTenantAsync();
@@ -267,11 +266,20 @@ namespace Jube.Test.AskJooby.TurnControl
 
             await using var node = TurnNode.Create(Fixture, ScriptedModelClient.FromSteps());
 
+            await ((Func<Task>)(async () => await (await ServiceAsync(landlord, node)).StopAsync(run)))
+                .Should().ThrowAsync<NotFoundException>();
+
+            await using (var db = Fixture.GetDbContext())
+            {
+                await db.UserInTenant.Where(w => w.User == landlord)
+                    .Set(s => s.TenantRegistryId, tenant).UpdateAsync();
+            }
+
             (await (await ServiceAsync(landlord, node)).StopAsync(run)).Outcome.Should().Be("Accepted");
 
             var command = (await CommandsAsync(conversation)).Should().ContainSingle().Subject;
 
-            command.TenantRegistryId.Should().Be(tenant, "the command belongs to the turn's tenant, not the landlord's");
+            command.TenantRegistryId.Should().Be(tenant, "the command belongs to the turn's tenant");
         }
 
         [Fact]

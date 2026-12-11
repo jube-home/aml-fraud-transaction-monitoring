@@ -92,26 +92,43 @@ namespace Jube.Service.DynamicSql
                    RoleGrantedToUser("CaseWorkflowStatusRole", "CaseWorkflowStatusGuid", "s", "st");
         }
 
+        private static string LiveVisualisationGrant(string alias, string tenantAlias)
+        {
+            return "EXISTS (SELECT 1 FROM \"VisualisationRegistryRole\" vg JOIN \"RoleRegistry\" vr ON vr.\"Guid\" = " +
+                   "vg.\"RoleRegistryGuid\" AND vr.\"TenantRegistryId\" = " + tenantAlias + ".\"Id\" AND " +
+                   "(vr.\"Deleted\" = 0 OR vr.\"Deleted\" IS NULL) WHERE vg.\"VisualisationRegistryGuid\" = " +
+                   alias + ".\"Guid\" AND " + NotDeleted("vg") + ")";
+        }
+
+        private static string Landlord()
+        {
+            return "EXISTS (SELECT 1 FROM \"UserRegistry\" lu JOIN \"RoleRegistry\" lr ON lr.\"Guid\" = " +
+                   "lu.\"RoleRegistryGuid\" AND lr.\"Active\" = 1 AND (lr.\"Deleted\" = 0 OR lr.\"Deleted\" IS NULL) " +
+                   "JOIN \"TenantRegistry\" lt " +
+                   "ON lt.\"Id\" = lr.\"TenantRegistryId\" AND lt.\"Active\" = 1 AND lt.\"Landlord\" = 1 WHERE " +
+                   "lu.\"Active\" = 1 AND (lu.\"PasswordLocked\" = 0 OR lu.\"PasswordLocked\" IS NULL) AND " +
+                   NotDeleted("lu") + " AND lu.\"Name\" = " + User + ")";
+        }
+
+        private static string VisualisationIds()
+        {
+            return "SELECT r.\"Id\" FROM \"VisualisationRegistry\" r JOIN \"TenantRegistry\" vt ON vt.\"Id\" = " +
+                   "r.\"TenantRegistryId\" AND " + NotDeleted("vt") + " WHERE " + NotDeleted("r") + " AND " +
+                   InTenant("vt") + " AND (" +
+                   RoleGrantedToUser("VisualisationRegistryRole", "VisualisationRegistryGuid", "r", "vt") +
+                   " OR (NOT " + LiveVisualisationGrant("r", "vt") + " AND " + Landlord() + "))";
+        }
+
         private static string VisualisationDatasourceIds()
         {
-            return "SELECT d.\"Id\" FROM \"VisualisationRegistryDatasource\" d JOIN \"VisualisationRegistry\" r ON " +
-                   "r.\"Id\" = d.\"VisualisationRegistryId\" AND " + NotDeleted("r") + " JOIN \"TenantRegistry\" vt ON " +
-                   "vt.\"Id\" = r.\"TenantRegistryId\" AND " + NotDeleted("vt") + " WHERE " + NotDeleted("d") +
-                   " AND " + InTenant("vt") + " AND " +
-                   OpenOrRoleGrantedToUser("VisualisationRegistryRole", "VisualisationRegistryGuid", "r", "vt") +
-                   " AND " + OpenOrRoleGrantedToUser("VisualisationRegistryDatasourceRole",
-                       "VisualisationRegistryDatasourceGuid", "d", "vt");
+            return "SELECT d.\"Id\" FROM \"VisualisationRegistryDatasource\" d WHERE " + NotDeleted("d") + " AND " +
+                   "d.\"VisualisationRegistryId\" = " + AnyOf(VisualisationIds());
         }
 
         private static string VisualisationParameterIds()
         {
-            return "SELECT p.\"Id\" FROM \"VisualisationRegistryParameter\" p JOIN \"VisualisationRegistry\" r ON " +
-                   "r.\"Id\" = p.\"VisualisationRegistryId\" AND " + NotDeleted("r") + " JOIN \"TenantRegistry\" vt ON " +
-                   "vt.\"Id\" = r.\"TenantRegistryId\" AND " + NotDeleted("vt") + " WHERE " + NotDeleted("p") +
-                   " AND " + InTenant("vt") + " AND " +
-                   OpenOrRoleGrantedToUser("VisualisationRegistryRole", "VisualisationRegistryGuid", "r", "vt") +
-                   " AND " + OpenOrRoleGrantedToUser("VisualisationRegistryParameterRole",
-                       "VisualisationRegistryParameterGuid", "p", "vt");
+            return "SELECT p.\"Id\" FROM \"VisualisationRegistryParameter\" p WHERE " + NotDeleted("p") + " AND " +
+                   "p.\"VisualisationRegistryId\" = " + AnyOf(VisualisationIds());
         }
 
         internal static string ModelOwned(string from, string alias, string column, string extra = "")
@@ -156,6 +173,11 @@ namespace Jube.Service.DynamicSql
         {
             return from + "WHERE t0.\"" + column + "\" = " +
                    AnyOf("SELECT uit.\"TenantRegistryId\" FROM \"UserInTenant\" uit WHERE uit.\"User\" = " + User);
+        }
+
+        internal static string VisualisationVisible(string alias)
+        {
+            return alias + ".\"Id\" = " + AnyOf(VisualisationIds());
         }
 
         internal static string VisualisationDatasourceOwned(string from, string column)

@@ -22,6 +22,7 @@ namespace Jube.AskJooby.Agents.Basic
             "For something to be done, not knowing how to do the thing yet is the reason to delegate, not a reason to research it first: the specialist already knows its own slice, holds the operations that change it, and can validate its own work. " +
             "\"Write me a rule\", \"create a counter\", \"change this list\" are requests to be handed over on the first turn, and the specialist will ask the caller for whatever it still needs. " +
             "Delegate when the request needs live data or a change; answer directly when retrieved or already-held knowledge covers it. " +
+            "Dates, business days, time zones, percentages, rounding, currency minor units, check digits, distances, name similarity and text transformations are never worked out by reasoning: once the values are in hand they go to calculation-desk, with the actual values written into the task. " +
             "All of that is about things to be done. " +
             "When the caller wants something known and the Pasture already answers it, answer from the Pasture directly: do not hand a question to a Joobrik only for it to search for the same documentation you are already holding. " +
             "Once a plan exists, a handover to a stable it does not name is refused, so a question that spans two stables needs a step for each. " +
@@ -65,6 +66,7 @@ namespace Jube.AskJooby.Agents.Basic
             "Use the filters, date ranges, search terms and limits an operation offers, rather than pulling everything back and reading it yourself. " +
             "A result small enough to be useful comes back to you in full; a greedy sweep is stored and handed back as a pointer with only an extract, and you then have to go and query that pointer to find what one properly-scoped call would have put straight in front of you. " +
             "Narrow is faster, cheaper, and gives you the actual rows. " +
+            "When SQL needs a join or a column, do not search the documentation for it: SchemaRelations returns every join of a table, SchemaJoinPath the shortest chain of joins between two tables, and SchemaTable the exact columns, types and keys of one, each as exact text you can paste. " +
             "Before you run SQL anywhere you have not already queried successfully this turn, check it first rather than discovering the problem by running it: " +
             "ValidateSqlQuery checks the statement against the schema you may use without executing it and returns findings you fix before running; a database rejection carries only a SQLSTATE and means the validator missed something, InspectTableStatistics tells you how big the tables actually are, AnalyseQueryHistory tells you how statements against them have behaved before, and ExplainSqlQuery gives you the planner's cost and whether an index is used. " +
             "One or two of these is cheaper than one bad query against an archive or counter table, and where a scan of something large turns out to be unavoidable, say so in your answer so the caller knows what the number cost to produce.";
@@ -93,16 +95,14 @@ namespace Jube.AskJooby.Agents.Basic
             "Don't paste the SQL into your answer unless the caller specifically asked to see the query.";
 
         public static readonly string Text = string.Join("\n\n",
-            [
-                Labelled("Delegation", Delegation),
-                Labelled("Workflows", Workflows),
-                Labelled("Validation", Validation),
-                Labelled("Retrieval and grounding", RetrievalAndGrounding),
-                Labelled("SQL and R", SqlAndR),
-                Labelled("Memory", Memory),
-                Labelled("Stopping", Stopping),
-                Labelled("Answering", Answering)
-            ]);
+            Labelled("Delegation", Delegation),
+            Labelled("Workflows", Workflows),
+            Labelled("Validation", Validation),
+            Labelled("Retrieval and grounding", RetrievalAndGrounding),
+            Labelled("SQL and R", SqlAndR),
+            Labelled("Memory", Memory),
+            Labelled("Stopping", Stopping),
+            Labelled("Answering", Answering));
 
         private static string Labelled(string label, string paragraph)
         {

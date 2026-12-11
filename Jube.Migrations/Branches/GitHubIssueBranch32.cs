@@ -11,13 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 using FluentMigrator.Postgres;
 
 namespace Jube.Migrations.Branches
 {
     [Migration(2024050107041100)]
-    public class GitHubIssueBranch32 : Migration
+    public class GitHubIssueBranch32 : AnnouncedMigration
     {
         public override void Up()
         {

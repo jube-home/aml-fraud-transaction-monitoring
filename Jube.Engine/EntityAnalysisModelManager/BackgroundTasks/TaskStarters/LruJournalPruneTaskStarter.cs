@@ -12,9 +12,9 @@
  */
 
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
-using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -22,7 +22,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     {
         internal static TimeSpan ComputeMaxAge(string interval, string value)
         {
-            if (!double.TryParse(value, out var parsedValue))
+            if (!double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture,
+                    out var parsedValue))
             {
                 parsedValue = 1;
             }
@@ -55,6 +56,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("LruJournalPruneTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     if (context.Services.Log.IsDebugEnabled)
                     {
                         context.Services.Log.Debug(

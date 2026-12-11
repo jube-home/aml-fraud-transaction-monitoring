@@ -180,9 +180,19 @@ test.describe('preservation safeguard', () => {
     await page.getByTestId('take-name').fill('Before the audit')
     await page.getByTestId('take-run').click()
 
-    await expect
-      .poll(() => calls.find((call) => call.startsWith('Take')))
-      .toContain('"name":"Before the audit"')
+    await expect.poll(() => calls.find((call) => call.startsWith('Take'))).toBeDefined()
+
+    const body = JSON.parse(calls.find((call) => call.startsWith('Take'))!.slice(5))
+
+    expect(body).toMatchObject({
+      name: 'Before the audit',
+      snapshotSourceId: 1,
+      roles: true,
+      lists: true,
+      dictionaries: true,
+      visualisations: true,
+      advancedAnalytics: true,
+    })
   })
 
   test('defaults the comparison to the newest snapshot against live', async ({ page }) => {
@@ -310,7 +320,7 @@ test.describe('preservation safeguard', () => {
       .getByRole('button', { name: 'Delete' })
       .first()
       .click()
-    await page.getByTestId('snapshot-confirm-no').click()
+    await page.getByTestId('snapshot-remove-cancel').click()
     expect(calls).not.toContain('DELETE 2')
 
     await page
@@ -318,7 +328,7 @@ test.describe('preservation safeguard', () => {
       .getByRole('button', { name: 'Delete' })
       .first()
       .click()
-    await page.getByTestId('snapshot-confirm-yes').click()
+    await page.getByTestId('snapshot-remove-confirm').click()
 
     await expect.poll(() => calls).toContain('DELETE 2')
   })

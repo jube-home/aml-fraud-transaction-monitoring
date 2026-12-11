@@ -77,11 +77,11 @@ Upon a TTL Counter definition having been created, it will be available in the f
 
 ## Fields
 
-The form is arranged in the groups Identity, Decrement, Output (collapsed) and Audit (collapsed). The remaining fields of the Decrement group are presented only where Enable live forever is off, and TTL counter data value only where Enable sum is on.
+The form is arranged in the groups Identity, Decrement, Output and Audit. The Decrement group holds Enable live forever, the interval, value and resolution fields, Enable sum, TTL counter data value and, after them, Online aggregation. The interval, value, resolution and sum fields are presented only where Enable live forever is off, TTL counter data value only where Enable sum is on, and Online aggregation is always presented.
 
 | Value | Description | Example |
 |-------|-------------|---------|
-| Name | The name of the TTL Counter, by which rules refer to it. | IP |
+| Name | The name of the TTL Counter, by which rules refer to it. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Declines in 24 hours` is saved as `Declines_in_24_hours` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)). | IP |
 | Description | An optional free text description of what the TTL Counter is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | Counts the payments from one IP address in a day |
 | Active | Whether the TTL Counter is taken up by the engine. Active is off for a new TTL Counter and must be switched on. | True |
 | Locked | Whether the TTL Counter is protected from change. | False |
@@ -92,9 +92,9 @@ The form is arranged in the groups Identity, Decrement, Output (collapsed) and A
 | Resolution interval | The truncation of the Reference Date for the purpose of deprecation, stored as TTL Counter Entries in cache, being one of Minutes, Hours or Days. TTL Counter Entries are used to decrement the TTL Counter on expiration of it by a background task. The resolution allows for pragmatic storage of the TTL Counter Values in the cache, given that TTL Counters exist for the purpose of maintaining very long term state, and their deprecation might not be time sensitive. For example, suppose that the resolution is Days, it implies that a single TTL Counter Entry will be made for a given day truncated, with the value being incremented on new increments of the TTL Counter, only spilling into a new TTL Counter Entry when the actual truncated day lapses, whereby the implication is that the TTL Counter is decremented daily. | Hours |
 | Enable sum | A flag to indicate if a Float or Integer value extracted from the invocation payload should be used to increment the TTL Counter and its TTL Counter Entry for deprecation, otherwise incremented by one. | False |
 | TTL counter data value | The Float value from the payload to increment the TTL Counter value by, extracted from the invocation payload during invocation. | None |
-| Response payload | Whether the value of the TTL Counter is returned in the response to the transaction, as described in [Response Payload](../../../Navigation/ResponsePayload/index.html). | True |
-| Archive Key | Whether the value is promoted for the purposes of reporting, as described in [Report Table](../../../Navigation/ReportTable/index.html). | False |
 | Online aggregation | A flag that indicates if the TTL counter entries should be counted up in real time on each event, which is computationally expensive and places load on the Cache, but reduces the need for the upsert of the TTL Counter counters cache on match and in the real-time recall of a model. Online aggregation only stores the instance or entry of a TTL Counter being incremented and does not update a summary value which is faster and less computationally expensive at this stage, but far more expensive in retrieval. In the event that neither Online nor cache aggregation returns records during processing, the TTL Counter value is added to the collection, albeit with a value of 0 alongside the TTL Counter Name. If a record is returned, the TTL Counter Value is extracted from the results set, with that value being added to the collection alongside the TTL Counter name. Online Aggregation targets the Reference Date of the transaction, otherwise it is the Created \ System date of insert of the transaction. | False (Recommended) |
+| Response payload | Whether the value of the TTL Counter is returned in the response to the transaction, as described in [Response Payload](../../../Navigation/ResponsePayload/index.html). | True |
+| Archive Key | Whether the value is promoted for the purposes of reporting, as described in [Archive Key](../../../Navigation/ArchiveKey/index.html). | False |
 
 A new TTL Counter is presented with a TTL counter interval of Hours, a TTL counter value of 1, a Resolution interval of Hours, and every switch off, being Active, Enable live forever, Enable sum, Response payload, Archive Key and Online aggregation. TTL counter data name, and TTL counter data value where Enable sum is on, are each chosen from a list of the fields of the model in alphabetical order, being the active Request XPath of Data type String, Float and IP together with the values returned by the active Inline Scripts and Inline Functions. A Request XPath of Data type Integer is not offered, as the engine reads the data value as a Float and an Integer would be read as zero; a whole number that is to be summed is therefore declared as a Float.
 
@@ -105,6 +105,12 @@ The window a TTL Counter covers depends on its type. An Online Aggregation count
 Where the background thread is relied upon to decrement TTL counters, the eligibility for TTL lapse is based on the model's own Reference Date tracking (the most recent transaction Reference Date seen for that model, advanced on every invocation), which is to say that it is not wall-clock system time, and not the date the counter entry was created. A model that stops receiving transactions stops advancing this Reference Date, so its TTL Counters stop ageing out too, however much real time passes, as the background thread only ever compares against the last Reference Date it has on record for that model.
 
 If the TTL counter interval is ever something other than the six values in Validation below, as would be the case for a malformed or legacy row, the background decrement thread falls back to treating it as Days, rather than leaving the threshold of the counter unchanged. This differs from the read-time online aggregation window, which leaves the Reference Date unchanged for an unrecognised interval. In practice this divergence should not be reachable, keeping in mind that the value is validated to one of the six units upon being saved.
+
+## Reprocessing
+
+A transaction replayed by [Reprocessing](../../Reprocessing/index.html) never reads, increments or decrements a TTL Counter, and nothing a replay does writes to the counter. Reprocessing never changes a counter. A replayed transaction keeps the counter values it was originally given, and a counter that did not exist at the time is shown as not available.
+
+The value held in the archived transaction is written back unchanged, and into the Archive Key of the counter where one is written. An Activation Rule that tests the counter during the replay sees that value. A counter created after the transactions being replayed is absent from them, not zero, so a replay does not fill a new counter in and a rule on that counter does not match on that history. [Reprocessing](../../Reprocessing/index.html) sets out the cases in a table, and why `ActivationRuleIdempotency` has no part in them.
 
 ## Negative and Sum values
 

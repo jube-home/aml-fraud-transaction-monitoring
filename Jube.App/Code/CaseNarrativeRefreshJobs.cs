@@ -10,7 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.BackgroundJobs.Interfaces;
+using Jube.Data.Context;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,10 +21,8 @@ using System.Threading.Tasks;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Query.CaseNarrative.Models;
-using Jube.BackgroundJobs;
 using Jube.AskJooby.Settings.Interfaces;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
@@ -32,7 +32,7 @@ namespace Jube.App.Code
         CaseNarrativeRefreshQueue queue,
         ILog log,
         IBackgroundJobRegistry backgroundJobs,
-        IAskJoobySettings settings = null) : BackgroundService
+        IAskJoobySettings settings = null)
     {
         public static string NarrativeUser(DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
         {
@@ -70,67 +70,51 @@ namespace Jube.App.Code
             return CaseNarrativeRefreshOutcome.NotEligible;
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public async Task StartAsync(CancellationToken token)
         {
-            var job = new CaseNarrativeJob(dynamicEnvironment.AppSettings("ConnectionString"), dynamicEnvironment,
+            var job = new CaseNarrativeJob(
+                new ConnectionStringSource(() => dynamicEnvironment.AppSettings("ConnectionString")),
+                dynamicEnvironment,
                 agent, log, settings: settings);
 
             var observed = backgroundJobs.Register("CaseNarrativeRefreshJobs:Refresh");
-            observed.Started();
 
-            Exception ended = null;
-
-            try
+            await foreach (var caseId in queue.ReadAllAsync(token).ConfigureAwait(false))
             {
-                await foreach (var caseId in queue.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+                await PlatformHoldGate.WaitAsync("CaseNarrativeRefreshJobs:Refresh", token).ConfigureAwait(false);
+
+                using var run = observed.Start();
+
+                try
                 {
-                    using var run = observed.Start();
+                    var users = NarrativeUsers(dynamicEnvironment);
 
-                    try
+                    if (users.Count == 0)
                     {
-                        var users = NarrativeUsers(dynamicEnvironment);
+                        run.Skipped();
 
-                        if (users.Count == 0)
-                        {
-                            run.Skipped();
-
-                            continue;
-                        }
-
-                        var outcome = await RefreshAsUsersAsync(users, caseId, job.RefreshCaseAsync, log,
-                            stoppingToken).ConfigureAwait(false);
-
-                        run.Items(1);
-
-                        if (log.IsInfoEnabled)
-                        {
-                            log.Info($"CaseNarrativeRefreshJobs: case {caseId} refresh outcome {outcome}.");
-                        }
+                        continue;
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
+
+                    var outcome = await RefreshAsUsersAsync(users, caseId, job.RefreshCaseAsync, log, token)
+                        .ConfigureAwait(false);
+
+                    run.Items(1);
+
+                    if (log.IsInfoEnabled)
                     {
-                        run.Failed(ex);
-                        log.Error($"CaseNarrativeRefreshJobs: refreshing case {caseId} failed.", ex);
-                    }
-                    finally
-                    {
-                        queue.Complete(caseId);
+                        log.Info($"CaseNarrativeRefreshJobs: case {caseId} refresh outcome {outcome}.");
                     }
                 }
-            }
-            catch (OperationCanceledException ex)
-            {
-                ended = ex;
-                log.Info("Graceful Cancellation CaseNarrativeRefreshJobs.");
-            }
-            catch (Exception ex)
-            {
-                ended = ex;
-                log.Error("CaseNarrativeRefreshJobs: the refresh loop ended and will not be restarted.", ex);
-            }
-            finally
-            {
-                observed.Ended(ended, stoppingToken.IsCancellationRequested);
+                catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+                {
+                    run.Failed(ex);
+                    log.Error($"CaseNarrativeRefreshJobs: refreshing case {caseId} failed.", ex);
+                }
+                finally
+                {
+                    queue.Complete(caseId);
+                }
             }
         }
     }

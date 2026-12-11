@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,35 +45,42 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("GraphRegistry");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(GraphRegistryService.ListPermissions)
                 .Produces<List<GraphRegistryDto>>()
                 .WithName("GraphRegistryList");
 
             group.MapGet("GetByShowInDirectory", GetByShowInDirectoryAsync)
+                .RequirePermission(GraphRegistryService.DirectoryPermissions)
                 .Produces<List<GraphRegistryDto>>()
                 .WithName("GraphRegistryListByShowInDirectory");
 
             group.MapGet("GetByGuidActiveOnly/{guid:guid}", GetByGuidActiveOnlyAsync)
+                .RequirePermission(GraphRegistryService.ReadPermissions)
                 .Produces<GraphRegistryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("GraphRegistryGetByGuidActiveOnly");
 
             group.MapGet("ByGuid/{guid:guid}", GetByGuidAsync)
+                .RequirePermission(GraphRegistryService.ReadPermissions)
                 .Produces<GraphRegistryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("GraphRegistryGetByGuid");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(GraphRegistryService.ReadPermissions)
                 .Produces<GraphRegistryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("GraphRegistryGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(GraphRegistryService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("GraphRegistryCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(GraphRegistryService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphRegistryDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -81,6 +89,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("GraphRegistryUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(GraphRegistryService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)

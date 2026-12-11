@@ -19,6 +19,7 @@ import { useRoute } from 'vue-router'
 import { parseJournalState } from '../cases/journal/state'
 import { useFormat } from '../composables/useFormat'
 import { FolderOpen, Layers } from 'lucide-vue-next'
+import CaseActionLauncher from '../cases/detail/CaseActionLauncher.vue'
 import TallySection from '../components/TallySection.vue'
 import TallyGroup from '../components/TallyGroup.vue'
 import { suppressionApi } from './api'
@@ -60,8 +61,11 @@ const elsewhere = computed(() =>
     :aria-label="t('suppression.section.title')"
     data-testid="case-suppressions"
   >
-    <div class="flex flex-col gap-1">
-      <h3 class="text-sm font-semibold">{{ t('suppression.section.title') }}</h3>
+    <div class="flex min-w-0 flex-col gap-1">
+      <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm heading-title">{{ t('suppression.section.title') }}</h3>
+        <CaseActionLauncher action="overrides" density="button" place="overrides" />
+      </div>
       <p class="text-xs text-base-content/70">{{ t('suppression.section.hint') }}</p>
     </div>
 

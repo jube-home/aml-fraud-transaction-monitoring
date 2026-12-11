@@ -11,15 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
 using Jube.Dto.Query.ModelGovernance;
+using Jube.Resources;
+using Jube.Service.Charts;
+using Jube.Service.Exceptions.Query.Charts;
 using Jube.Service.Exceptions.Query.ModelGovernance;
 using Jube.Service.Query.ModelGovernance;
 using Jube.Service.Reactivity.Interfaces;
@@ -42,22 +45,44 @@ namespace Jube.App.Endpoints.Query
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("ModelGovernance");
 
             group.MapGet("", InventoryAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
                 .Produces<List<ModelGovernanceInventoryRowDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceInventory");
             group.MapGet("ByKindIdModelGuid/{kindId:int}/{modelGuid:guid}", GetAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
                 .Produces<ModelGovernanceHistoryDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceByModel");
-            group.MapGet("Card/ByKindIdModelGuid/{kindId:int}/{modelGuid:guid}", CardAsync)
-                .Produces((int)HttpStatusCode.OK)
-                .Produces((int)HttpStatusCode.BadRequest)
+            group.MapGet("Owners", OwnersAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
+                .Produces<List<string>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ModelGovernanceListOwners");
+            group.MapGet("Monitoring/ByEntityAnalysisModelGuid/{modelGuid:guid}", DriftObservationsAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
+                .Produces<List<ModelDriftObservationDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
-                .WithName("ModelGovernanceCard");
+                .WithName("ModelGovernanceDriftObservations");
+            group.MapGet("Signals/ByEntityAnalysisModelGuid/{modelGuid:guid}/{days:int}", SignalAnalysisAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
+                .Produces<ModelSignalAnalysisDto>()
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ModelGovernanceSignalAnalysis");
+            group.MapPost("Signals/Chart", SignalChartAsync)
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<string>(contentType: "image/svg+xml")
+                .Produces<string>(contentType: "text/plain")
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("ModelGovernanceSignalChart");
             group.MapPost("Set", SetAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ModelGovernanceService.RequiredPermissions)
                 .Produces<ModelGovernanceRecordDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -80,14 +105,39 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.GetAsync(kindId, modelGuid, token)), token);
         }
 
-        private static Task<IResult> CardAsync(int kindId, Guid modelGuid, HttpContext httpContext, ILog log,
+        private static Task<IResult> OwnersAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+                async service => TypedResults.Ok(await service.ListOwnersAsync(token)), token);
+        }
+
+        private static Task<IResult> DriftObservationsAsync(Guid modelGuid, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+                async service => TypedResults.Ok(await service.DriftObservationsAsync(modelGuid, token)), token);
+        }
+
+        private static Task<IResult> SignalAnalysisAsync(Guid modelGuid, int days, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, bus,
+                async service => TypedResults.Ok(await service.SignalAnalysisAsync(modelGuid, days, token)), token);
+        }
+
+        private static Task<IResult> SignalChartAsync([FromBody] ModelSignalChartRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IServiceChangeBus bus, CancellationToken token)
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, bus, async service =>
             {
-                var (html, name) = await service.CardAsync(kindId, modelGuid, token);
+                var analysis = await service.SignalAnalysisAsync(request.ModelGuid, request.Days, token);
 
-                return TypedResults.File(Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", name);
+                return ChartResponse.Svg(httpContext,
+                    ModelSignalChartRenderer.Render(analysis, request.SourceId, request.Name, request.Dark,
+                        httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>()
+                            .Create(typeof(ModelGovernanceResources))));
             }, token);
         }
 
@@ -111,7 +161,8 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 return await action(await ModelGovernanceService.CreateAsync(dbContext, user, log,
-                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(), bus, token));
+                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(), bus,
+                    token));
             }
             catch (NotAuthenticatedException)
             {
@@ -128,6 +179,10 @@ namespace Jube.App.Endpoints.Query
             catch (ArgumentNullException)
             {
                 return TypedResults.BadRequest();
+            }
+            catch (NothingToChartException ex)
+            {
+                return Results.Text(ex.Message, "text/plain");
             }
             catch (NotFoundException)
             {

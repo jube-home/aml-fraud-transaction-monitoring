@@ -29,7 +29,7 @@ The Roles panel is common to the following Case entities, each being reached fro
 * Case Workflow Macro.
 * Case Workflow Filter.
 
-Release hooks, Form validators and the Checklists of a status do not carry a Roles panel.
+Form validators and the Checklists of a status do not carry a Roles panel.
 
 The Role allocations have different implications to data Case entity isolation, as is explained in the sections below.
 

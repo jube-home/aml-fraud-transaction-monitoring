@@ -47,6 +47,7 @@ const props = defineProps<{
 }>()
 
 const { t, te } = useI18n()
+const yesNo = { yes: t('filterBuilder.yes'), no: t('filterBuilder.no') }
 const queryClient = useQueryClient()
 const id = useId()
 
@@ -97,12 +98,20 @@ function completions(items: FilterField[]): Completion[] {
 const ready = computed(() => fields.data.value !== undefined && operators.data.value !== undefined)
 const filterSet = computed(() =>
   ready.value
-    ? filtersFromCompletions(completions(fields.data.value!.filterFields), operators.data.value!)
+    ? filtersFromCompletions(
+        completions(fields.data.value!.filterFields),
+        operators.data.value!,
+        yesNo,
+      )
     : undefined,
 )
 const classSet = computed(() =>
   ready.value
-    ? filtersFromCompletions(completions(fields.data.value!.classFields), operators.data.value!)
+    ? filtersFromCompletions(
+        completions(fields.data.value!.classFields),
+        operators.data.value!,
+        yesNo,
+      )
     : undefined,
 )
 const initialClass = computed<BuilderGroup | undefined>(() => {
@@ -229,7 +238,7 @@ async function stop(instanceId: number): Promise<void> {
     </p>
     <template v-else-if="filterSet && classSet">
       <section class="flex min-w-0 flex-col gap-1">
-        <h3 class="text-sm font-semibold">{{ t('ruleTools.whichTransactions') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('ruleTools.whichTransactions') }}</h3>
         <div class="min-w-0 overflow-auto">
           <RuleBuilderIsland
             ref="filterBuilder"
@@ -240,7 +249,7 @@ async function stop(instanceId: number): Promise<void> {
         </div>
       </section>
       <section class="flex min-w-0 flex-col gap-1">
-        <h3 class="text-sm font-semibold">{{ t('ruleTools.whatIsPositive') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('ruleTools.whatIsPositive') }}</h3>
         <div class="min-w-0 overflow-auto">
           <RuleBuilderIsland
             ref="classBuilder"

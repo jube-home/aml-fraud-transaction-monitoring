@@ -19,6 +19,8 @@ namespace Jube.Resources
         public const string NotAuthenticated = nameof(NotAuthenticated);
         public const string FileRequired = nameof(FileRequired);
         public const string ImportFailed = nameof(ImportFailed);
+        public const string ImportAlreadyActive = nameof(ImportAlreadyActive);
+        public const string ImportNotFound = nameof(ImportNotFound);
         public const string FileTooLarge = nameof(FileTooLarge);
         public const string SanctionEntrySourceNotFound = nameof(SanctionEntrySourceNotFound);
     }

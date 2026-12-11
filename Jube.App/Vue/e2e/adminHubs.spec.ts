@@ -43,51 +43,47 @@ const hubs: Record<
   { cards: string[]; gates: Record<string, { permissions?: number[]; landlord?: 'only' | 'any' }> }
 > = {
   platform: {
-    cards: ['tenants', 'security', 'telemetry', 'performance'],
+    cards: [
+      'tenants',
+      'security',
+      'environmentSettings',
+      'telemetry',
+      'firstResponder',
+      'performance',
+      'platformHold',
+    ],
     gates: {
       tenants: { landlord: 'only' },
+      environmentSettings: { landlord: 'only' },
+      platformHold: { landlord: 'only' },
       security: { permissions: [34, 35, 36], landlord: 'any' },
       telemetry: { landlord: 'only' },
+      firstResponder: { landlord: 'only' },
       performance: { landlord: 'only' },
     },
   },
   data: {
-    cards: ['visualisations', 'graphs', 'queue', 'sanctionsLoader', 'resolution'],
+    cards: ['graphs', 'queue', 'sanctionsLoader'],
     gates: {
-      visualisations: { permissions: [31, 32, 33] },
-      graphs: { permissions: [50] },
+      graphs: { permissions: [49, 50, 51] },
       queue: { permissions: [6] },
       sanctionsLoader: { landlord: 'only' },
-      resolution: { permissions: [49, 51] },
     },
   },
   governance: {
-    cards: ['governance', 'preservation', 'erasure', 'entityRisk', 'replay'],
+    cards: ['preservation', 'erasure', 'entityRisk', 'replay'],
     gates: {
-      governance: { permissions: [6] },
       preservation: { permissions: [38] },
       erasure: { permissions: [78, 79] },
       entityRisk: { permissions: [18, 80] },
       replay: { permissions: [18] },
     },
   },
-  processes: {
-    cards: ['definitions', 'hooks', 'workingHours', 'instances', 'status', 'map'],
-    gates: {
-      definitions: { permissions: [44, 81] },
-      hooks: { permissions: [85] },
-      workingHours: { permissions: [85] },
-      instances: { permissions: [82] },
-      status: { permissions: [86] },
-      map: { permissions: [82] },
-    },
-  },
   askJooby: {
-    cards: ['askJoobySettings', 'askJoobyConversations', 'askJoobyRuns'],
+    cards: ['askJoobySettings', 'askJoobyConversations'],
     gates: {
       askJoobySettings: { permissions: [87, 88], landlord: 'any' },
-      askJoobyConversations: { permissions: [91] },
-      askJoobyRuns: { permissions: [89, 90] },
+      askJoobyConversations: { permissions: [89, 90, 91] },
     },
   },
 }
@@ -142,6 +138,7 @@ test.describe('Administration hubs', () => {
       await stub(page)
       await page.goto(`/administration/hubs/${hub}`)
       await expect(page.getByTestId('adminHub-denied')).toBeVisible()
+      await expect(page.getByTestId('adminHub-tiles')).toHaveCount(0)
       await expect(page.getByTestId('adminHub-group-records')).toHaveCount(0)
     })
 
@@ -152,7 +149,7 @@ test.describe('Administration hubs', () => {
       })
       await page.goto(`/administration/hubs/${hub}`)
       await page.getByTestId(`hub-open-${cards[0]}`).click()
-      await expect(page).not.toHaveURL(/\/administration\/hubs\//, { timeout: 20000 })
+      await expect(page.getByTestId(`hub-open-${cards[0]}`)).toHaveCount(0, { timeout: 20000 })
     })
 
     test(`${hub} hub has no accessibility violations in light and dark`, async ({ page }) => {
@@ -175,19 +172,39 @@ test.describe('Administration hubs', () => {
   }
 
   test('each hub is served at its own address', async ({ page }) => {
-    await stub(page, { landlord: true, permissions: [6, 44, 85, 91] })
+    await stub(page, { landlord: true, permissions: [6, 38, 44, 85, 91] })
 
     for (const [path, card] of [
       ['/administration/hubs/platform', 'security'],
       ['/administration/hubs/data', 'queue'],
-      ['/administration/hubs/governance', 'governance'],
-      ['/administration/hubs/processes', 'definitions'],
+      ['/administration/hubs/governance', 'preservation'],
       ['/administration/hubs/askJooby', 'askJoobyConversations'],
     ] as const) {
       await page.goto(path)
       await expect(page.getByTestId('adminHub-page')).toBeVisible()
       await expect(page.getByTestId(`hub-open-${card}`)).toBeVisible()
     }
+  })
+
+  test('a hub of more than five cards of several kinds shows kind headings and groups', async ({
+    page,
+  }) => {
+    await stub(page, { landlord: true, permissions: [34] })
+    await page.goto('/administration/hubs/platform')
+
+    await expect(page.getByTestId('adminHub-group-records')).toBeVisible()
+    await expect(page.getByTestId('adminHub-group-reports')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+    await expect(page.getByTestId('adminHub-tiles')).toHaveCount(0)
+  })
+
+  test('a hub of five cards or fewer, or of one kind, shows a flat tile grid', async ({ page }) => {
+    await stub(page, { landlord: true, permissions: [18, 38, 78] })
+    await page.goto('/administration/hubs/governance')
+
+    await expect(page.getByTestId('adminHub-tiles')).toBeVisible()
+    await expect(page.getByTestId('adminHub-group-tools')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1)
   })
 
   test('a failing Me request does not show cards', async ({ page }) => {
@@ -237,5 +254,17 @@ test.describe('Not found page', () => {
       await settleAnimations(page)
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     }
+  })
+
+  test('the processes hub address lands on the processes spine and offers its sections', async ({
+    page,
+  }) => {
+    await stub(page, { landlord: true, permissions: [44, 81, 82, 85, 86] })
+    await page.goto('/administration/hubs/processes')
+
+    await expect(page).toHaveURL(/\/administration\/processes$/)
+
+    for (const section of ['definitions', 'hours', 'search', 'status', 'map'])
+      await expect(page.getByTestId(`hub-open-${section}`)).toBeVisible()
   })
 })

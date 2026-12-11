@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>Den här omprocessningsregeln har redan en ofullbordad omprocessningsinstans.</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>Ombearbetningsregeln är inte aktiv. Aktivera och spara den innan du begär en körning.</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>Modellen för denna ombearbetningsregel är inte aktiv.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>En ombearbetningskörning av regeln '{0}' på denna modell är inte avslutad. Endast en oavslutad körning får finnas per modell.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>En ombearbetningskörning av en annan regel på denna modell är inte avslutad. Endast en oavslutad körning får finnas per modell.</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>Ombearbetningskörningen stoppades av ett oväntat fel. Se motorloggen.</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>Ombearbetningsregeln kunde inte läsas in.</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>Ombearbetningsregeln är tom eller kan inte tolkas.</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>Ombearbetningsregeln kan inte kompileras.</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>Den kompilerade ombearbetningsregeln har ingen Match-funktion.</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>Ombearbetningsintervallet är inte giltigt.</value>
+  </data>
 </root>

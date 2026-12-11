@@ -83,7 +83,7 @@ namespace Jube.Charting.More
             var matrix = Correlations(variables);
             var array = Enumerable.Range(0, n).ToArray();
 
-            if (this.order == MatrixOrder.Cluster && n > 2)
+            if (order == MatrixOrder.Cluster && n > 2)
             {
                 var distance = new double[n, n];
 
@@ -111,7 +111,7 @@ namespace Jube.Charting.More
             }
 
             var description = Options.Description ??
-                              "Correlation heatmap of " + n + " variables" + (this.order == MatrixOrder.Cluster
+                              "Correlation heatmap of " + n + " variables" + (order == MatrixOrder.Cluster
                                   ? " ordered by hierarchical clustering: " + MoreKit.Names(labels, 8) + "."
                                   : ".");
 

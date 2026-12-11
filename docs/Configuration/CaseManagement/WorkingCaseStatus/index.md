@@ -14,7 +14,7 @@ Several cases workflow statuses may be created and allocated at case creation or
 
 Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The status of the case is shown in the header of the case page, as a badge in the colours configured for the [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html), and in the Status column of the list on the Cases page.
 
-The status is changed from the Status tile of the Decide pane, which shows the present status beneath its label, and which opens a lightbox titled Status. The Status drop down in the status bar of earlier versions is replaced by this lightbox.
+The status is changed from the Status tile of the Decide pane, which shows the present status beneath its label, and which opens a lightbox titled Status.
 
 {% comment %}SHOT id=case-management-working-case-status-lightbox
      route=/cases
@@ -35,7 +35,7 @@ The lightbox presents the Current status, and two ways of changing it:
 | Escalate       | Moves the case, in a single step, to the status configured as the escalation target of the current status or, where none is configured, to the status of the next higher Priority. The status to which the case would move is stated, and where there is none the lightbox states No stronger status to escalate to. | Moves to DAMLCO    |
 | Move to status | The active statuses of the Case Workflow, of which one is selected, to be committed with Save changes.                                                                                                                                                                                                       | Restricted         |
 
-Beneath the statuses the lightbox carries the Rating, a row of five stars described in [Working Case Rating](../WorkingCaseRating/index.html). Upon the lightbox being opened, the present status is selected under Move to status and the present rating is shown, and Save changes remains disabled until a different status or a different rating has been selected. Escalate acts at once upon being selected, without a further confirmation, and is disabled where there is no stronger status, where the case is closed, and where the checklist stands in the way. Cancel closes the lightbox and changes nothing, a selection made and not saved being discarded.
+Beneath the statuses the lightbox carries the Rating, a row of five stars described in [Working Case Rating](../WorkingCaseRating/index.html). Upon the lightbox being opened, the present status is selected under Move to status and the present rating is shown, and Save changes remains disabled until a different status or a different rating has been selected. Escalate acts at once upon being selected, without a further confirmation, and is disabled where there is no stronger status, where the case is closed, and where the checklist stands in the way. Closing a case is a separate lightbox, opened from the Close tile, and does not change the status, as described below. Cancel closes the lightbox and changes nothing, a selection made and not saved being discarded.
 
 Upon the status being changed, the message Case updated is shown, the lightbox closes, the case is reloaded and the badge in the header is coloured to reflect the new status having been allocated. The Status tile of the Decide pane, the Status column of the Cases page and the checklist, which belongs to the status, follow.
 

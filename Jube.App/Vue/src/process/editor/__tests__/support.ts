@@ -13,6 +13,7 @@
 
 import { BpmnModdle } from 'bpmn-moddle'
 import camunda from 'camunda-bpmn-moddle/resources/camunda.json'
+import jube from '../jubeModdle.json'
 import type { Bo, ElementLike, Services } from '../moddleAccess'
 
 export const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -49,7 +50,7 @@ function flowsOf(process: Bo): Bo[] {
 }
 
 export async function load(xml = sampleXml): Promise<Loaded> {
-  const moddle = new BpmnModdle({ camunda })
+  const moddle = new BpmnModdle({ camunda, jube })
   const { rootElement } = await moddle.fromXML(xml)
   const definitions = rootElement as unknown as Bo
   const process = (definitions.rootElements as Bo[]).find((root) => root.$type === 'bpmn:Process')!

@@ -22,6 +22,7 @@ namespace Jube.Service.Process.Library
         private const string CasesSeedName = "ProcessDemonstrationSeeder.Cases";
         private const string OffersSeedName = "ProcessDemonstrationSeeder.Offers";
         private const string StartFormSeedName = "ProcessDemonstrationSeeder.StartForm";
+        private const string EventsSeedName = "ProcessDemonstrationSeeder.Events";
 
         private const string Seed = """
                         DO $seed$
@@ -186,6 +187,71 @@ namespace Jube.Service.Process.Library
                         $startform$;
                         """;
 
+        private const string Events = """
+                        DO $events$
+                        DECLARE
+                            v_tenant integer;
+                            v_workflow_id integer;
+                            v_workflow uuid;
+                            v_hook uuid;
+                            v_now timestamp := now() at time zone 'utc';
+                        BEGIN
+                            IF pg_temp.seed_skip({seedKey}) THEN
+                                RETURN;
+                            END IF;
+
+                            v_tenant := pg_temp.seed_tenant();
+                            v_workflow_id := pg_temp.seed_workflow_id();
+                            v_workflow := pg_temp.seed_workflow_guid();
+
+                            IF v_workflow IS NULL THEN
+                                PERFORM pg_temp.seed_not_applied({seedKey}, 'The example workflow could not be resolved.');
+                                RETURN;
+                            END IF;
+
+                            UPDATE "ProcessHook" h SET "Description" = d.description
+                            FROM (VALUES ('Escalate on checklist breach', 'When a checklist item misses its service level, gives a reviewer a task with a due time. Switched off.'),
+                                         ('Triage new cases', 'Routes each new case to a senior or standard review by its priority. Switched off.'),
+                                         ('Information received', 'A note added to a case wakes the process that is waiting for the reply.')) AS d(name, description)
+                            WHERE h."TenantRegistryId" = v_tenant AND h."ScopeId" = v_workflow_id AND h."Name" = d.name AND h."Deleted" = 0
+                              AND h."CreatedUser" = 'Administrator' AND h."UpdatedUser" IS NULL AND h."Description" IS NULL;
+
+                            INSERT INTO "ProcessHook" ("Guid", "TenantRegistryId", "Name", "Description", "EventKindId", "ScopeId", "ModeId", "DefinitionKey",
+                                "VariableMappingJson", "ReEntrant", "Enabled", "DedupePerBusinessKey", "MaxStartsPerMinute", "MaxConcurrentInstances",
+                                "CreatedDate", "CreatedUser", "Deleted")
+                            SELECT pg_temp.seed_guid('ProcessHook', 'Summarise new cases/' || v_workflow::text), v_tenant, 'Summarise new cases',
+                                'Asks the language model for a short summary of a new case. Switched off, because each case spends a request to the model.',
+                                1, v_workflow_id, 1, 'case-summary-by-language-model',
+                                '{"caseId":"caseId","caseKeyValue":"caseKeyValue","status":"status","priority":"priority"}', false, false, true, 6, 5,
+                                v_now, 'Administrator', 0
+                            WHERE EXISTS (SELECT 1 FROM "ProcessDefinition" p WHERE p."TenantRegistryId" = v_tenant AND p."Deleted" = 0
+                                          AND p."DefinitionKey" = 'case-summary-by-language-model')
+                              AND NOT EXISTS (SELECT 1 FROM "ProcessHook" h WHERE h."Deleted" = 0
+                                          AND (h."Guid" = pg_temp.seed_guid('ProcessHook', 'Summarise new cases/' || v_workflow::text)
+                                          OR (h."TenantRegistryId" = v_tenant AND h."ScopeId" = v_workflow_id AND h."EventKindId" = 1
+                                              AND h."DefinitionKey" = 'case-summary-by-language-model')));
+
+                            UPDATE "ProcessBinding" b SET "ExpireAfterValue" = 2, "ExpireAfterInterval" = 'd', "ExpireAfterHours" = 48
+                            WHERE b."TenantRegistryId" = v_tenant AND b."Deleted" = 0 AND b."EntityKindId" = 4 AND b."EntityGuid" = v_workflow
+                              AND b."DecisionKindId" = 1 AND b."DefinitionKey" = 'decision-review' AND b."CreatedUser" = 'Administrator'
+                              AND b."UpdatedUser" IS NULL AND b."ExpireAfterHours" IS NULL AND b."ExpireAfterValue" IS NULL;
+
+                            SELECT h."Guid" INTO v_hook FROM "EntityAnalysisModelReleaseHook" h
+                            WHERE h."EntityAnalysisModelId" = pg_temp.seed_model_id() AND h."Name" = 'Demonstration release (mock bank)'
+                              AND coalesce(h."Deleted", 0) = 0
+                            ORDER BY h."Id" LIMIT 1;
+
+                            INSERT INTO "ProcessBinding" ("Guid", "TenantRegistryId", "EntityKindId", "EntityGuid", "DefinitionKey", "ModeId", "VariableMappingJson",
+                                "ReEntrant", "Enabled", "CreatedDate", "CreatedUser", "DecisionKindId", "CompletionPolicyId", "RequiredApprovers", "AllowOutside")
+                            SELECT pg_temp.seed_guid('ProcessBinding', 'decision-review/releasehook/' || v_hook::text), v_tenant, 7, v_hook, 'decision-review', 2,
+                                '{}', false, false, v_now, 'Administrator', 4, 0, 1, true
+                            WHERE v_hook IS NOT NULL
+                              AND EXISTS (SELECT 1 FROM "ProcessDefinition" p WHERE p."TenantRegistryId" = v_tenant AND p."Deleted" = 0 AND p."DefinitionKey" = 'decision-review')
+                              AND NOT EXISTS (SELECT 1 FROM "ProcessBinding" b WHERE b."TenantRegistryId" = v_tenant AND b."Deleted" = 0 AND b."EntityKindId" = 7 AND b."EntityGuid" = v_hook);
+                        END
+                        $events$;
+                        """;
+
         public async Task SeedAsync(CancellationToken token = default)
         {
             var query = new ExecuteSeedQuery(dbContext);
@@ -200,6 +266,7 @@ namespace Jube.Service.Process.Library
 
             await new ProcessScenarioSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
             await new AskJoobyHealthReviewSeeder(dbContext).SeedAsync(token).ConfigureAwait(false);
+            await query.ExecuteAsync(EventsSeedName, For(Events, EventsSeedName), token).ConfigureAwait(false);
         }
 
         private static string For(string sql, string seedName)

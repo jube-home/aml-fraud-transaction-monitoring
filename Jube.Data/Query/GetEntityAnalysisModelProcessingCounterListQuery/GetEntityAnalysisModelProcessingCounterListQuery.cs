@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
     using Poco;
@@ -40,7 +39,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                     s.EntityAnalysisModelGuid, s.EntityAnalysisModel.Name, s.CreatedDate, s.Instance,
                     s.ModelInvoke, s.GatewayMatch, s.ResponseElevation, s.ResponseElevationSum,
                     s.ActivationWatcher, s.ResponseElevationLimit, s.ModelTotalResponseTime,
-                    s.MinResponseTimeMicroseconds, s.MaxResponseTimeMicroseconds, s.ArchiveWalPendingCount))
+                    s.MinResponseTimeMicroseconds, s.MaxResponseTimeMicroseconds))
                 .ToListAsync(token).ConfigureAwait(false);
 
             var total = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
@@ -49,7 +48,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var modelInvoke = statisticsRows.Select(s => (double)s.ModelInvoke.GetValueOrDefault())
                 .ToArray();
@@ -85,10 +84,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 .Select(s => (double)s.MaxResponseTimeMicroseconds.GetValueOrDefault())
                 .ToArray();
 
-            var archiveWalPendingCount = statisticsRows
-                .Select(s => (double)s.ArchiveWalPendingCount.GetValueOrDefault())
-                .ToArray();
-
             var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
             {
                 ["modelInvoke"] = modelInvoke,
@@ -99,8 +94,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 ["responseElevationLimit"] = responseElevationLimit,
                 ["modelTotalResponseTime"] = modelTotalResponseTime,
                 ["minResponseTimeMicroseconds"] = minResponseTimeMicroseconds,
-                ["maxResponseTimeMicroseconds"] = maxResponseTimeMicroseconds,
-                ["archiveWalPendingCount"] = archiveWalPendingCount
+                ["maxResponseTimeMicroseconds"] = maxResponseTimeMicroseconds
             });
 
             return new GetEntityAnalysisModelProcessingCounterListQueryDto
@@ -159,7 +153,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelProcessingCounterListQuery
                 "modelTotalResponseTime" => query.OrderByField(o => o.ModelTotalResponseTime, descending),
                 "minResponseTimeMicroseconds" => query.OrderByField(o => o.MinResponseTimeMicroseconds, descending),
                 "maxResponseTimeMicroseconds" => query.OrderByField(o => o.MaxResponseTimeMicroseconds, descending),
-                "archiveWalPendingCount" => query.OrderByField(o => o.ArchiveWalPendingCount, descending),
                 _ => query.OrderByField(o => o.Id, true)
             };
         }

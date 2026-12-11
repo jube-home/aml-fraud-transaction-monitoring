@@ -92,7 +92,7 @@ namespace Jube.Engine.Exhaustive.Algorithms
 
         public static T Copy<T>(this T original)
         {
-            return (T)Copy((Object)original);
+            return (T)DeepMemberwiseClone((Object)original);
         }
     }
 }

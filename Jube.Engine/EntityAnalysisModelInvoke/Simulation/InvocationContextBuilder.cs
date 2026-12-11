@@ -78,7 +78,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
             ["Graph"] = "graph",
             ["HTTPAdaptation"] = "httpAdaptation",
             ["Dictionary"] = "dictionary",
-            ["Activation"] = "activation"
+            ["Activation"] = "activation",
+            ["ThresholdBreach"] = "thresholdBreach"
         };
 
         public static InvocationContext Blank(int entityAnalysisModelId,
@@ -306,9 +307,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     "Not recorded in the archived transaction.");
             }
 
-            if (field.Namespace == "Activation")
+            switch (field.Namespace)
             {
-                return new InvocationValue(field, group[field.Key] != null, InvocationValueOrigin.Archive);
+                case "Activation":
+                    return new InvocationValue(field, group[field.Key] != null, InvocationValueOrigin.Archive);
+                case "ThresholdBreach":
+                    return new InvocationValue(field,
+                        group[field.Key] is { Type: JTokenType.Boolean } breach && breach.Value<bool>(),
+                        InvocationValueOrigin.Archive);
             }
 
             var token = field.Namespace == "Graph" ? GraphToken(group, field.Key) : group[field.Key];
@@ -349,21 +355,17 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 return null;
             }
 
-            JToken token = group[entityName];
+            var token = group[entityName];
 
-            foreach (var segment in member.Segments)
-            {
-                token = token is JObject owner ? owner[GraphEntityMembers.CamelCase(segment)] : null;
-            }
-
-            return token;
+            return member.Segments.Aggregate(token,
+                (current, segment) => current is JObject owner ? owner[GraphEntityMembers.CamelCase(segment)] : null);
         }
 
         private static string EntryId(JObject json, string entryXPath)
         {
             try
             {
-                return string.IsNullOrEmpty(entryXPath) ? string.Empty : Jube.Data.Helpers.BoundedJsonPath.Select(json, entryXPath)?.ToString() ?? "";
+                return string.IsNullOrEmpty(entryXPath) ? string.Empty : Data.Helpers.BoundedJsonPath.Select(json, entryXPath)?.ToString() ?? "";
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

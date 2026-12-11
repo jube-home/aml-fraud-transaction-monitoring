@@ -15,29 +15,37 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { ShieldAlert } from 'lucide-vue-next'
-import { hasPermission, meQueryOptions } from '../auth/me'
+import { GitMerge, ShieldAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
 import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
 import { useStoryPath } from '../composables/useStoryPath'
-
-const authorPermission = 50
+import { adminGraphRoots } from '../graph/adminRoots'
+import ResolutionPanel from '../resolution/ResolutionPanel.vue'
 
 const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const { start, generation, remember } = useStoryPath()
 
-const allowed = computed(() => hasPermission(me.data.value, authorPermission))
-
-const roots = computed<AreaRoot[]>(() => [
-  {
-    id: 'adminGraphs',
-    area: 'GraphRegistry',
-    title: t('adminGraphs.title'),
-    singular: t('adminGraphs.singular'),
-    hint: t('adminGraphs.hint'),
-  },
-])
+const roots = computed<AreaRoot[]>(() =>
+  adminGraphRoots(me.data.value).map((root) =>
+    root.id === 'resolution'
+      ? {
+          id: root.id,
+          icon: GitMerge,
+          title: t('adminGraphs.resolutionTitle'),
+          singular: t('adminGraphs.resolutionSingular'),
+          hint: t('adminGraphs.resolutionHint'),
+        }
+      : {
+          id: root.id,
+          area: root.area,
+          title: t('adminGraphs.title'),
+          singular: t('adminGraphs.singular'),
+          hint: t('adminGraphs.hint'),
+        },
+  ),
+)
 </script>
 
 <template>
@@ -57,7 +65,7 @@ const roots = computed<AreaRoot[]>(() => [
     </div>
 
     <div
-      v-else-if="me.isError.value || !allowed"
+      v-else-if="me.isError.value || roots.length === 0"
       key="denied"
       role="alert"
       class="alert alert-error"
@@ -74,8 +82,12 @@ const roots = computed<AreaRoot[]>(() => [
       :title="t('nav.adminGraphs')"
       :roots="roots"
       :views="{}"
-      solo
+      :solo="roots.length === 1"
       @path="remember"
-    />
+    >
+      <template #view="{ rootId }">
+        <ResolutionPanel v-if="rootId === 'resolution'" />
+      </template>
+    </AreaStory>
   </section>
 </template>

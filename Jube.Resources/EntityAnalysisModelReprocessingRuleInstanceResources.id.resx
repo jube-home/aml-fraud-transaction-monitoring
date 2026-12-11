@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>Aturan Pemrosesan Ulang ini sudah memiliki instans pemrosesan ulang yang belum selesai.</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>Aturan pemrosesan ulang tidak aktif. Aktifkan dan simpan sebelum meminta eksekusi.</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>Model dari aturan pemrosesan ulang ini tidak aktif.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>Eksekusi pemrosesan ulang aturan '{0}' pada model ini belum selesai. Hanya satu eksekusi yang belum selesai diperbolehkan per model.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>Eksekusi pemrosesan ulang aturan lain pada model ini belum selesai. Hanya satu eksekusi yang belum selesai diperbolehkan per model.</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>Eksekusi pemrosesan ulang berhenti karena kesalahan tak terduga. Lihat log mesin.</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>Aturan pemrosesan ulang tidak dapat dimuat.</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>Aturan pemrosesan ulang kosong atau tidak dapat diurai.</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>Aturan pemrosesan ulang tidak dapat dikompilasi.</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>Aturan pemrosesan ulang yang dikompilasi tidak menyediakan fungsi Match.</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>Interval pemrosesan ulang tidak valid.</value>
+  </data>
 </root>

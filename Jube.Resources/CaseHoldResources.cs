@@ -30,5 +30,8 @@ namespace Jube.Resources
         public const string HookFailed = nameof(HookFailed);
         public const string HookBlockedByPolicy = nameof(HookBlockedByPolicy);
         public const string HookStatusNotOk = nameof(HookStatusNotOk);
+        public const string NotificationDisabled = nameof(NotificationDisabled);
+        public const string NotificationNoDestination = nameof(NotificationNoDestination);
+        public const string NotificationFailed = nameof(NotificationFailed);
     }
 }

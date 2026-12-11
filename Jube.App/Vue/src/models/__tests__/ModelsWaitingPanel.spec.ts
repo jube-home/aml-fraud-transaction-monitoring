@@ -26,18 +26,36 @@ import {
   cellOf,
   gridOrder,
   gridReady,
+  gridTable,
 } from '../../components/__tests__/waitingGridSupport'
+import { queryKeys } from '../../api/queryKeys'
 import ModelsWaitingPanel from '../ModelsWaitingPanel.vue'
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
 let router: ReturnType<typeof createRouter> | undefined
 
-beforeEach(() => installDialogStubs())
+const sizes = ['offsetHeight', 'offsetWidth', 'clientHeight', 'clientWidth'] as const
+const originals = sizes.map((name) => Object.getOwnPropertyDescriptor(HTMLElement.prototype, name))
+
+beforeEach(() => {
+  installDialogStubs()
+
+  for (const name of sizes) {
+    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
+  }
+})
 
 afterEach(() => {
   harness?.unmount()
+  harness = undefined
   stub?.restore()
+  sizes.forEach((name, index) => {
+    const original = originals[index]
+
+    if (original) Object.defineProperty(HTMLElement.prototype, name, original)
+    else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]
+  })
 })
 
 function task(patch: Partial<ProcessTask>): ProcessTask {
@@ -114,6 +132,7 @@ async function mount(
   extra: StubRoute[] = [],
 ): Promise<Harness> {
   stub = stubApi([
+    ...extra,
     [
       'GET',
       /^\/api\/Me$/,
@@ -129,7 +148,6 @@ async function mount(
       (call) => ({ status: 200, body: pending[Number(call.path.split('=')[1])] ?? [] }),
     ],
     ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: tasks })],
-    ...extra,
   ])
 
   const page = { template: '<div></div>' }
@@ -154,8 +172,20 @@ async function mount(
 
 const ids = gridOrder
 
+async function expandRow(mounted: Harness, rowId: string): Promise<void> {
+  const row = gridTable()
+    .getRows()
+    .find((candidate) => (candidate.getData() as { rowId: string }).rowId === rowId)!
+
+  const cell = row.getCells()[0]!.getElement()
+
+  ;(cell.querySelector('[data-testid="grid-expand"]') as HTMLButtonElement).click()
+  await mounted.settle()
+  await mounted.settle()
+}
+
 describe('ModelsWaitingPanel', () => {
-  it('lists ordinary approvals with what, who and the model, and leaves out my own changes', async () => {
+  it('lists approvals with what, who and the model, my own changes after the others', async () => {
     harness = await mount([])
 
     expect(harness.root.textContent).toContain('Waiting for you')
@@ -164,9 +194,9 @@ describe('ModelsWaitingPanel', () => {
     expect(cellOf('1-3-7', 'key').textContent).toBe('Fraud')
     expect(cellOf('1-3-7', 'who').textContent).toContain('sam')
     expect(cellOf('1-3-7', 'process').textContent).toBe('Approval')
-    expect(ids()).not.toContain('1-3-8')
+    expect(ids()).toEqual(['1-3-7', '2-3-9', '1-3-8'])
     expect(cellOf('2-3-9', 'what').textContent).toContain('deletion')
-    expect(harness.byTestId('models-waiting-count')!.textContent).toBe('2')
+    expect(harness.byTestId('models-waiting-count')!.textContent).toBe('3')
   })
 
   it('shows the kind of each approval beside its model', async () => {
@@ -175,21 +205,201 @@ describe('ModelsWaitingPanel', () => {
     expect(cellOf('1-3-7', 'kindLabel').textContent).not.toBe('')
   })
 
-  it('opens the integrity view of the model from an approval row', async () => {
+  it('links the model of an approval row and offers no Review button', async () => {
     harness = await mount([])
 
     const link = cellOf('1-3-7', 'key').querySelector('a') as HTMLAnchorElement
 
     expect(decodeURIComponent(link.getAttribute('href') ?? '')).toBe(
-      '/models?path=EntityAnalysisModel:1,~integrity',
+      '/models?path=EntityAnalysisModel:1',
     )
-    expect(actionOf('1-3-7').textContent).toBe('Review')
+    expect(harness.root.textContent).not.toContain('Review')
+    expect(document.querySelector('[data-testid="grid-action-open"]')).toBeNull()
+    expect(document.querySelector('dialog')).toBeNull()
+  })
 
-    actionOf('1-3-7').click()
+  it('expands an approval in place, approves with the note and drops the row', async () => {
+    const pending: Record<number, object[]> = { 1: [pendingRows[1]![0]!], 2: [] }
+
+    harness = await mount([], [44, 45], pending, [
+      [
+        'POST',
+        /\/api\/EntityApproval\/Approve$/,
+        () => {
+          pending[1] = []
+
+          return { status: 204 }
+        },
+      ],
+    ])
+
+    await expandRow(harness, '1-3-7')
+
+    const note = harness.byTestId('waiting-note-3-7') as HTMLInputElement
+
+    note.value = 'Checked'
+    note.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness.settle()
+    harness.byTestId('waiting-approve-3-7')!.click()
+    await harness.settle()
     await harness.settle()
 
-    expect(decodeURIComponent(router!.currentRoute.value.fullPath)).toBe(
-      '/models?path=EntityAnalysisModel:1,~integrity',
+    expect(stub!.calls.find((call) => call.path === '/api/EntityApproval/Approve')?.body).toEqual({
+      kind: 3,
+      entityId: 7,
+      version: 2,
+      note: 'Checked',
+    })
+    expect(harness.byTestId('models-waiting')).toBeNull()
+  })
+
+  it('answers what changed under the decision, and folds the full record away', async () => {
+    const field = {
+      name: 'name',
+      label: 'Name',
+      type: 'string',
+      options: [],
+      group: '',
+      order: 1,
+      visibleWhen: [],
+      enabledWhen: [],
+    }
+    const rule = {
+      area: 'Rule',
+      endpoint: '/api/Rule',
+      approval: { kind: 3, historyRoute: '/api/RuleVersionHistory' },
+      operations: ['list', 'read'],
+      keys: { id: 'id', parent: 'parentId', naturalKey: 'name' },
+      groups: [],
+      lockFields: [],
+      listColumns: [],
+      children: [],
+      editors: [],
+      fields: [field],
+    }
+
+    harness = await mount([], [44, 45], { 1: [pendingRows[1]![0]!], 2: [] }, [
+      ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [rule] })],
+      [
+        'GET',
+        /^\/api\/EntityApproval\/Status/,
+        () => ({
+          status: 200,
+          body: { currentVersion: 2, effectiveVersion: 1, deleted: false, pending: true },
+        }),
+      ],
+      [
+        'GET',
+        /^\/api\/EntityApproval\/Changes/,
+        () => ({
+          status: 200,
+          body: {
+            outcome: 'Changed',
+            against: 1,
+            changes: [
+              { field: 'Name', before: 'Before', after: 'After', status: 'Changed', lines: [] },
+            ],
+          },
+        }),
+      ],
+    ])
+
+    await expandRow(harness, '1-3-7')
+
+    const detail = harness.byTestId('waiting-approval-3-7')!
+    const order = [...detail.children].map(
+      (child) => child.getAttribute('data-testid') ?? child.tagName,
+    )
+
+    expect(order.indexOf('waiting-record-3-7')).toBeGreaterThan(order.indexOf('approval-changes-2'))
+    expect(detail.firstElementChild!.textContent).toContain('Decision')
+    expect(detail.children[1]!.getAttribute('data-testid')).toBe('approval-changes-2')
+    expect(harness.byTestId('approval-change-name')!.textContent).toContain('Before')
+    expect(harness.byTestId('approval-change-name')!.textContent).toContain('After')
+    expect((harness.byTestId('waiting-record-3-7') as HTMLDetailsElement).open).toBe(false)
+  })
+
+  it('rejects in the expansion and says why the server refused', async () => {
+    harness = await mount([], [44, 45], pendingRows, [
+      [
+        'POST',
+        /\/api\/EntityApproval\/Reject$/,
+        () => ({
+          status: 400,
+          body: { reasons: ['A maker cannot reject their own change.'] },
+        }),
+      ],
+    ])
+
+    await expandRow(harness, '1-3-8')
+    harness.byTestId('waiting-reject-3-8')!.click()
+    await harness.settle()
+
+    expect(harness.byTestId('pending-problems')!.textContent).toContain(
+      'A maker cannot reject their own change.',
+    )
+  })
+
+  it('approves the values of a list in bulk from its expansion', async () => {
+    const list = {
+      kind: 2,
+      entityId: 10,
+      name: 'Watch list',
+      version: 1,
+      deleted: false,
+      makerUser: 'sam',
+      parentId: null,
+    }
+    const value = { ...list, kind: 3, entityId: 11, name: 'entry', parentId: 10 }
+
+    harness = await mount([], [44, 45], { 1: [list, value], 2: [] }, [
+      [
+        'POST',
+        /\/api\/EntityApproval\/ApproveValues$/,
+        () => ({ status: 200, body: { approved: 1, refusals: ['One value was left.'] } }),
+      ],
+    ])
+
+    await expandRow(harness, '1-2-10')
+    harness.byTestId('waiting-values-2-10')!.click()
+    await harness.settle()
+
+    expect(
+      stub!.calls.find((call) => call.path === '/api/EntityApproval/ApproveValues')?.body,
+    ).toEqual({ kind: 2, entityId: 10 })
+    expect(harness.byTestId('pending-note')!.textContent).toContain('Approved 1 value(s).')
+    expect(harness.byTestId('pending-problems')!.textContent).toContain('One value was left.')
+  })
+
+  it('marks the record status and every pending list as stale after an approval', async () => {
+    harness = await mount([], [44, 45], pendingRows, [
+      ['POST', /\/api\/EntityApproval\/Approve$/, () => ({ status: 204 })],
+    ])
+
+    const invalidated: unknown[] = []
+    const original = harness.client.invalidateQueries.bind(harness.client)
+
+    harness.client.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
+      invalidated.push(filters?.queryKey)
+
+      return original(filters as never)
+    }) as typeof harness.client.invalidateQueries
+
+    await expandRow(harness, '1-3-7')
+    harness.byTestId('waiting-approve-3-7')!.click()
+    await harness.settle()
+
+    expect(invalidated).toContainEqual(queryKeys.approvalAll())
+    expect(invalidated).toContainEqual(queryKeys.integrityPendingAll())
+  })
+
+  it('says so when the person may not see the pending approvals', async () => {
+    harness = await mount([], [44, 45], {}, [
+      ['GET', /^\/api\/EntityApproval\/Pending/, () => ({ status: 403, body: {} })],
+    ])
+
+    expect(harness.byTestId('pending-error')!.textContent).toContain(
+      'do not have permission to view pending approvals',
     )
   })
 
@@ -225,7 +435,7 @@ describe('ModelsWaitingPanel', () => {
       task({ taskId: 'later', dueDate: '2026-11-30T09:00:00Z', subject: 'Later' }),
     ])
 
-    expect(ids()).toEqual(['over', '1-3-7', '2-3-9', 'soon', 'later'])
+    expect(ids()).toEqual(['over', '1-3-7', '2-3-9', '1-3-8', 'soon', 'later'])
   })
 
   it('says who holds a task claimed by someone else', async () => {
@@ -256,10 +466,10 @@ describe('ModelsWaitingPanel', () => {
     await harness.settle()
 
     expect(harness.byTestId('models-waiting')).toBeNull()
-    expect(harness.byTestId('models-waiting-count')!.textContent).toBe('2')
+    expect(harness.byTestId('models-waiting-count')!.textContent).toBe('3')
   })
 
-  it('opens a dialog hosting approve and reject for a task and sends the decision', async () => {
+  it('expands a task to approve and reject in place and sends the decision', async () => {
     harness = await mount([task({})], [83], {}, [
       [
         'POST',
@@ -268,11 +478,10 @@ describe('ModelsWaitingPanel', () => {
       ],
     ])
 
-    expect(harness.byTestId('models-waiting-dialog')?.hasAttribute('open')).toBe(false)
-    actionOf('t1').click()
-    await harness.settle()
+    expect(harness.byTestId('task-reason')).toBeNull()
+    await expandRow(harness, 't1')
 
-    expect(harness.byTestId('models-waiting-dialog')?.hasAttribute('open')).toBe(true)
+    expect(document.querySelector('dialog')).toBeNull()
 
     const reason = harness.byTestId('task-reason') as HTMLInputElement
 

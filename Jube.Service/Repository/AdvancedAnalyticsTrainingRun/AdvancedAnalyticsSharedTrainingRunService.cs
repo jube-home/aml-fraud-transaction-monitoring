@@ -104,6 +104,14 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             });
         }
 
+        public Task WaitForRunAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.analyticsOnly, "WaitForRun",
+                AdvancedAnalyticsTrainingResources.PermissionDenied);
+
+            return AdvancedAnalyticsTrainingRunWait.UntilTerminalAsync(runs, runId, waitSeconds, token);
+        }
+
         public Task<AdvancedAnalyticsSharedTrainingRunResultDto> GetRunResultAsync(int runId,
             CancellationToken token = default)
         {

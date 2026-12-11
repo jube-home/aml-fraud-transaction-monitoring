@@ -12,63 +12,28 @@
  */
 
 using Jube.Process.Guard.Exceptions;
-using Jube.Process.Guard.Models;
 
 namespace Jube.Process.Guard
 {
     public static class ProcessExpressionEvaluator
     {
-        public static bool ContainsExpression(string value)
+        public static ExpressionEvaluation EvaluateCondition(string text, IReadOnlyDictionary<string, object?> variables)
         {
-            return ExpressionGrammar.ContainsExpression(value);
-        }
-
-        public static ExpressionEvaluation Evaluate(string text, IReadOnlyDictionary<string, object?> variables)
-        {
-            if (!ExpressionGrammar.TryValidate(text, out var reason))
-            {
-                return ExpressionEvaluation.Failed(reason);
-            }
-
-            var trimmed = text.Trim();
-            var body = trimmed[2..^1];
-            var tokens = new List<ExpressionToken>();
-            var position = 0;
-
-            while (position < body.Length)
-            {
-                var match = ExpressionGrammar.NextToken(body, position);
-
-                position += match.Length;
-
-                if (match.Groups["ws"].Success)
-                {
-                    continue;
-                }
-
-                if (match.Groups["str"].Success)
-                {
-                    var literal = match.Groups["str"].Value;
-
-                    tokens.Add(new ExpressionToken("str", literal[1..^1]));
-                }
-                else if (match.Groups["num"].Success)
-                {
-                    tokens.Add(new ExpressionToken("num", match.Groups["num"].Value));
-                }
-                else if (match.Groups["op"].Success)
-                {
-                    tokens.Add(new ExpressionToken("op", match.Groups["op"].Value));
-                }
-                else
-                {
-                    tokens.Add(new ExpressionToken("id", match.Groups["id"].Value));
-                }
-            }
-
             try
             {
-                return ExpressionEvaluation.Of(new ExpressionParser(tokens, variables).Parse());
+                var value = ExpressionEvaluator.Evaluate(ConditionParser.Parse(text), variables);
+
+                return value switch
+                {
+                    bool => ExpressionEvaluation.Of(value),
+                    null => ExpressionEvaluation.Of(false),
+                    string s when bool.TryParse(s, out var parsed) => ExpressionEvaluation.Of(parsed),
+                    _ => ExpressionEvaluation.Failed("the condition does not come out as true or false")
+                };
+            }
+            catch (ExpressionRefusedException exception)
+            {
+                return ExpressionEvaluation.Failed(exception.Message);
             }
             catch (ExpressionEvaluationException exception)
             {
@@ -76,22 +41,12 @@ namespace Jube.Process.Guard
             }
         }
 
-        public static ExpressionEvaluation EvaluateCondition(string text, IReadOnlyDictionary<string, object?> variables)
+        public static ExpressionEvaluation EvaluateVariable(string name,
+            IReadOnlyDictionary<string, object?> variables)
         {
-            var result = Evaluate(text, variables);
-
-            if (!result.Succeeded)
-            {
-                return result;
-            }
-
-            return result.Value switch
-            {
-                bool => result,
-                null => ExpressionEvaluation.Of(false),
-                string s when bool.TryParse(s, out var parsed) => ExpressionEvaluation.Of(parsed),
-                _ => ExpressionEvaluation.Failed("the condition does not come out as true or false")
-            };
+            return variables.TryGetValue(name, out var value)
+                ? ExpressionEvaluation.Of(value)
+                : ExpressionEvaluation.Failed($"the variable '{name}' has no value at this point");
         }
     }
 }

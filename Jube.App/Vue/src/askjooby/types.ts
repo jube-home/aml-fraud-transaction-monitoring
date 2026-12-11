@@ -14,6 +14,7 @@
 export interface Attachment {
   id: number
   name: string
+  kind?: 'Text' | 'Pdf' | 'Image' | 'Export'
 }
 
 export interface PendingAttachment {
@@ -21,6 +22,8 @@ export interface PendingAttachment {
   id?: number
   name: string
   uploading: boolean
+  kind?: 'Text' | 'Pdf' | 'Image'
+  previewUrl?: string
 }
 
 export interface ConversationSummary {

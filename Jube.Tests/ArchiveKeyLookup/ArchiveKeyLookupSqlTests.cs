@@ -128,13 +128,18 @@ namespace Jube.Test.ArchiveKeyLookup
         }
 
         [Fact]
-        public void AFieldNameThatIsNotAPlainIdentifierSelectsByBracket()
+        public void AnEntryKeyThatIsNotAPlainIdentifierSelectsByBracketAndAFieldNameIsKeyedAsItsToken()
         {
-            new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, Guid.NewGuid(), "My Field", 1,
-                    ArchiveKeyValueColumn.String, 1, "payload", true, null).SelectTokenPath
-                .Should().Be("payload['My Field']");
-            new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelAbstractionRule, Guid.NewGuid(), "Volume", 3,
-                    ArchiveKeyValueColumn.Float, 5, "abstraction", true, null).SelectTokenPath
+            ArchiveKeyField.ForEntryKey(Guid.NewGuid(), "My-Field").SelectTokenPath
+                .Should().Be("payload['My-Field']");
+            ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, Guid.NewGuid(), "My-Field", 1,
+                    true, null).SelectTokenPath
+                .Should().Be("payload.My_Field");
+            ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, Guid.NewGuid(), "My Field", 1,
+                    true, null).SelectTokenPath
+                .Should().Be("payload.My_Field");
+            ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelAbstractionRule, Guid.NewGuid(), "Volume", 3,
+                    true, null).SelectTokenPath
                 .Should().Be("abstraction.Volume");
         }
     }

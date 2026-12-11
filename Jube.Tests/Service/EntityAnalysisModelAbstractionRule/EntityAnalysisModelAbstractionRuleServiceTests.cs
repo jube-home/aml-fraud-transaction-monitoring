@@ -20,9 +20,11 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModelAbstractionRule;
+using Jube.Engine.Exhaustive.Utilities;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.EntityAnalysisModelAbstractionRule;
 using Jube.Service.Exceptions.EntityAnalysisModelAbstractionRule;
@@ -164,6 +166,23 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
             saved.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             saved.CreatedDate.Should().NotBeNull();
             saved.CreatedDate!.Value.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        }
+
+        [Fact]
+        public async Task TheSearchKeyIsStoredAndReturnedAsTheTokenOfThePayloadFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var dto = NewDto(modelId, UniqueName("Token"));
+            dto.SearchKey = "Account Id";
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            saved.SearchKey.Should().Be("Account_Id");
+            (await dbContext.EntityAnalysisModelAbstractionRule.Where(w => w.Id == saved.Id)
+                .Select(s => s.SearchKey).FirstAsync()).Should().Be("Account_Id");
         }
 
         [Fact]
@@ -1355,6 +1374,55 @@ namespace Jube.Test.Service.EntityAnalysisModelAbstractionRule
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        [Fact]
+        public async Task TheExhaustiveColumnOfANameTypedWithASpaceIsTheTokenTheArchiveHoldsAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Col");
+            var dto = NewDto(modelId, $"{stem} Count");
+            dto.Active = true;
+
+            var saved = await service.InsertAsync(dto);
+            createdIds.Add(saved.Id);
+
+            var fields = await new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery(dbContext,
+                tenantRegistryId).ExecuteAsync(modelId, 5, true);
+            var variable = Extraction.BuildVariablesFromFields(fields).Values
+                .Single(v => v.Name.StartsWith("Abstraction.", StringComparison.Ordinal));
+
+            variable.Name.Should().Be($"Abstraction.{stem}_Count");
+            variable.ValueJsonPath.Should().Be($"abstraction.{stem}_Count");
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
         }
     }
 }

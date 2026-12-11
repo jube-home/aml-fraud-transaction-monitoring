@@ -25,5 +25,6 @@ namespace Jube.Resources
         public const string EntityKindInvalid = nameof(EntityKindInvalid);
         public const string CaseWorkflowStatusNotFound = nameof(CaseWorkflowStatusNotFound);
         public const string CaseWorkflowNotFound = nameof(CaseWorkflowNotFound);
+        public const string ProcessTypeMismatch = nameof(ProcessTypeMismatch);
     }
 }

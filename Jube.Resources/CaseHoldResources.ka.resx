@@ -64,7 +64,7 @@
     <value>საქმე დაბლოკილია სხვა მომხმარებლის მიერ.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>საქმის სამუშაო პროცესის არცერთი აქტიური გათავისუფლების ჰუკი ამ გადახდას არ ამუშავებს, ამიტომ მისი გათავისუფლება შეუძლებელია.</value>
+    <value>მოდელის არცერთი დამტკიცებული აქტიური გამოშვების ჰუკი ამ გადახდას არ ამუშავებს, ამიტომ ის ვერ გამოვა.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>გათავისუფლების ჰუკი არ გამოიძახა, რადგან მისი მისამართი უარყოფილია: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>გათავისუფლების ჰუკმა უპასუხა სტატუსით {0} 200-ის ნაცვლად.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>შეტყობინებები ამ პლატფორმაზე გამორთულია, ამიტომ არაფერი გაიგზავნა.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>დანიშნულებამ არ მოგვცა მისამართი ან ნომერი, ამიტომ არაფერი გაიგზავნა.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>შეტყობინება ვერ გაიგზავნა. გადაწყვეტილება ძალაში რჩება.</value>
   </data>
 </root>

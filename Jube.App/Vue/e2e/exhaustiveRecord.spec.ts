@@ -57,7 +57,7 @@ const model = {
   editors: [],
   children: [],
   lockFields: ['locked'],
-  groups: [{ path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' }],
+  groups: [{ path: 'Identity', label: 'Identity', order: 10, widget: 'default' }],
   fields: [field({ name: 'name', label: 'Name', required: true })],
   listColumns: [
     { field: 'name', title: 'Name', order: 10, sortable: true, filterable: true, hidden: false },
@@ -121,7 +121,7 @@ async function openRecord(page: Page) {
 test.describe('Exhaustive adaptation record', () => {
   test.use({ viewport: { width: 1500, height: 1200 } })
 
-  test('shows the results below the form and folds a trained configuration to a summary', async ({
+  test('shows the results below the form and summarises a trained configuration that the user can fold away', async ({
     page,
   }) => {
     await stub(page, 16)
@@ -130,12 +130,12 @@ test.describe('Exhaustive adaptation record', () => {
     await expect(page.getByTestId('crud-form-fold')).toBeVisible()
     await expect(page.getByTestId('crud-form-summary')).toContainText('Archive data')
     await expect(page.getByTestId('crud-form-summary')).toContainText('class definition on')
-    await expect(page.getByTestId('field-name')).toBeHidden()
+    await expect(page.getByTestId('field-name')).toBeVisible()
     await expect(page.getByTestId('exhaustive-status')).toContainText('Finished')
 
-    await page.getByTestId('crud-form-fold').locator('summary').click()
+    await page.getByTestId('crud-form-fold').locator('summary').first().click()
 
-    await expect(page.getByTestId('field-name')).toBeVisible()
+    await expect(page.getByTestId('field-name')).toBeHidden()
   })
 
   test('leaves the configuration open while the training is still early', async ({ page }) => {
@@ -167,19 +167,17 @@ const condition = (property: string, value: unknown) => ({
 const richModel = {
   ...model,
   groups: [
-    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
+    { path: 'Identity', label: 'Identity', order: 10, widget: 'default' },
     {
       path: 'Training Data',
       label: 'Training Data',
       order: 15,
-      collapsed: false,
       widget: 'default',
     },
     {
       path: 'Training Data Filter',
       label: 'Training Data Filter',
       order: 30,
-      collapsed: false,
       widget: 'default',
     },
   ],
@@ -193,7 +191,7 @@ const richModel = {
     {
       kind: 'exhaustiveFilter',
       parseType: null,
-      roles: { filterJson: 'filterJson', filterSql: 'filterSql', filterTokens: 'filterTokens' },
+      roles: { filterJson: 'filterJson' },
       reads: {
         source: 'dataSourceId',
         csv: 'exhaustiveInstanceCsvId',
@@ -240,16 +238,14 @@ const richModel = {
       order: 10,
       nullable: false,
     }),
-    ...['filterJson', 'filterSql', 'filterTokens'].map((name, index) =>
-      field({
-        name,
-        label: name,
-        group: 'Training Data Filter',
-        order: 20 + index,
-        editor: 'exhaustiveFilter',
-        visibleWhen: [condition('filter', true)],
-      }),
-    ),
+    field({
+      name: 'filterJson',
+      label: 'Filter rules',
+      group: 'Training Data Filter',
+      order: 20,
+      editor: 'exhaustiveFilter',
+      visibleWhen: [condition('filter', true)],
+    }),
     field({
       name: 'statusId',
       label: 'Status',

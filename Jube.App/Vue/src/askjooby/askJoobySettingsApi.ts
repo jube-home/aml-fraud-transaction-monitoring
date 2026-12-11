@@ -12,6 +12,7 @@
  */
 
 import { useApi } from '../api/useApi'
+import type { GridTone } from '../components/dataGridTypes'
 
 export const readSettingsPermission = 87
 export const writeSettingsPermission = 88
@@ -27,7 +28,6 @@ export const settingCategories = [
   'RateLimits',
   'Tools',
   'ChatAudit',
-  'Infrastructure',
 ] as const
 
 export type SettingCategory = (typeof settingCategories)[number]
@@ -40,7 +40,6 @@ export const settingCategoryIds: Record<SettingCategory, number> = {
   RateLimits: 5,
   Tools: 6,
   ChatAudit: 7,
-  Infrastructure: 8,
   RoutingAndContext: 9,
   StayingOnTrail: 10,
 }
@@ -53,7 +52,7 @@ export const settingActionKeys: Record<number, string> = {
   3: 'askJoobySettings.actions.Revert',
 }
 
-export type SettingSource = 'Default' | 'Environment' | 'Global' | 'Tenant'
+export type SettingSource = 'Default' | 'Environment' | 'Tenant'
 
 export interface AskJoobySetting {
   key: string
@@ -68,7 +67,6 @@ export interface AskJoobySetting {
   effectiveValue: string | null
   source: SettingSource
   tenantValue: string | null
-  globalValue: string | null
   environmentValue: string | null
   overrideModeId: number
   restartRequired: boolean
@@ -82,8 +80,7 @@ export interface AskJoobySetting {
 }
 
 export interface AskJoobySettingList {
-  scope: 'Global' | 'Tenant'
-  tenantRegistryId: number | null
+  tenantRegistryId: number
   canWrite: boolean
   landlord: boolean
   cacheSeconds: number
@@ -102,55 +99,32 @@ export interface AskJoobySettingVersion {
 
 const base = '/api/AskJoobySetting'
 
-export const settingsKey = (tenant: number | null) =>
-  ['service', 'AskJoobySetting', tenant] as const
+export const settingsKey = () => ['service', 'AskJoobySetting'] as const
 
-export const versionsKey = (tenant: number | null, key: string) =>
-  ['service', 'AskJoobySetting', tenant, key, 'versions'] as const
-
-function scopePath(tenant: number | null): string {
-  return tenant === null ? '' : `/ByTenantRegistryId/${tenant}`
-}
-
-function scopeBody(tenant: number | null): { tenantRegistryId?: number } {
-  return tenant === null ? {} : { tenantRegistryId: tenant }
-}
+export const versionsKey = (key: string) => ['service', 'AskJoobySetting', key, 'versions'] as const
 
 export const askJoobySettingsApi = {
-  list: (tenant: number | null) => useApi<AskJoobySettingList>(`${base}${scopePath(tenant)}`),
-  versions: (tenant: number | null, key: string) =>
-    useApi<AskJoobySettingVersion[]>(`${base}/${key}/Versions${scopePath(tenant)}`),
-  set: (
-    tenant: number | null,
-    key: string,
-    value: string,
-    changeNote: string,
-    expectedVersion: number,
-  ) =>
+  list: () => useApi<AskJoobySettingList>(`${base}`),
+  versions: (key: string) => useApi<AskJoobySettingVersion[]>(`${base}/${key}/Versions`),
+  set: (key: string, value: string, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}`, {
       method: 'PUT',
-      body: { value, changeNote, expectedVersion, ...scopeBody(tenant) },
+      body: { value, changeNote, expectedVersion },
     }),
-  reset: (tenant: number | null, key: string, changeNote: string, expectedVersion: number) =>
+  reset: (key: string, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}/Reset`, {
       method: 'POST',
-      body: { changeNote, expectedVersion, ...scopeBody(tenant) },
+      body: { changeNote, expectedVersion },
     }),
-  revert: (
-    tenant: number | null,
-    key: string,
-    version: number,
-    changeNote: string,
-    expectedVersion: number,
-  ) =>
+  revert: (key: string, version: number, changeNote: string, expectedVersion: number) =>
     useApi<AskJoobySetting>(`${base}/${key}/Revert`, {
       method: 'POST',
-      body: { version, changeNote, expectedVersion, ...scopeBody(tenant) },
+      body: { version, changeNote, expectedVersion },
     }),
 }
 
 export function isOverridden(setting: AskJoobySetting): boolean {
-  return setting.source === 'Tenant' || setting.source === 'Global'
+  return setting.source === 'Tenant'
 }
 
 export function groupByCategory(
@@ -164,13 +138,67 @@ export function groupByCategory(
     .filter((group) => group.items.length > 0)
 }
 
-export function matchesFilter(setting: AskJoobySetting, filter: string): boolean {
+export function matchesFilter(setting: AskJoobySetting, filter: string, category = ''): boolean {
   const text = filter.trim().toLowerCase()
 
   return (
     text === '' ||
-    `${setting.key} ${setting.label} ${setting.description}`.toLowerCase().includes(text)
+    `${setting.key} ${setting.label} ${setting.description} ${category}`
+      .toLowerCase()
+      .includes(text)
   )
+}
+
+export function categoryOf(setting: AskJoobySetting): SettingCategory | undefined {
+  return settingCategories.find((category) => settingCategoryIds[category] === setting.categoryId)
+}
+
+export type AskJoobySettingAddress = { kind: 'list' } | { kind: 'setting'; key: string }
+
+export function encodeSettingAddress(address: AskJoobySettingAddress): string {
+  return address.kind === 'setting' ? `setting:${encodeURIComponent(address.key)}` : ''
+}
+
+export function decodeSettingAddress(text: string | undefined): AskJoobySettingAddress {
+  const [kind, key] = (text ?? '').split(':')
+
+  if (kind !== 'setting' || !key) return { kind: 'list' }
+
+  try {
+    return { kind: 'setting', key: decodeURIComponent(key) }
+  } catch {
+    return { kind: 'list' }
+  }
+}
+
+export function sourceTone(source: SettingSource): GridTone {
+  return source === 'Tenant' ? 'warning' : source === 'Environment' ? 'info' : 'neutral'
+}
+
+export function storedOf(setting: AskJoobySetting): string {
+  if (setting.typeId === settingType.bool)
+    return setting.effectiveValue === 'True' ? 'True' : 'False'
+
+  return setting.effectiveValue ?? ''
+}
+
+export function rangeText(setting: AskJoobySetting): string {
+  if (setting.min === null || setting.max === null) return ''
+
+  return `${setting.min} - ${setting.max}${setting.unit ? ` ${setting.unit}` : ''}`
+}
+
+export interface VersionRow {
+  version: number
+  versionText: string
+  actionText: string
+  valueText: string
+  scopeText?: string
+  createdUser: string
+  whenText: string
+  changeNote: string
+  revertable: boolean
+  detail?: string
 }
 
 export function draftIssue(
@@ -198,4 +226,12 @@ export function draftIssue(
   if (setting.ceiling !== null && number > Number(setting.ceiling)) return 'ceiling'
 
   return null
+}
+
+export function formatWhen(value: string | null, format: (date: Date) => string): string {
+  if (value === null) return ''
+
+  const date = new Date(value)
+
+  return Number.isNaN(date.getTime()) ? value : format(date)
 }

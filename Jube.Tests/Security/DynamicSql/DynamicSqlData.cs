@@ -41,8 +41,8 @@ internal sealed class DynamicSqlData
         this.fx = fx;
     }
 
-    public string UserA { get; private set; } = string.Empty;
-    public string UserB { get; private set; } = string.Empty;
+    public string UserA { get; private init; } = string.Empty;
+    public string UserB { get; private init; } = string.Empty;
     public int TenantA { get; private set; }
     public int TenantB { get; private set; }
     public Guid RoleA { get; private set; }
@@ -74,9 +74,9 @@ internal sealed class DynamicSqlData
         (data.RegistryB, data.RegistryGuidB) =
             await data.AddRegistryAsync(db, data.TenantB, data.RoleB, data.UserB, "B");
 
-        data.DatasourceA = await data.AddDatasourceAsync(db, data.RegistryA, data.RoleA, data.UserA,
+        data.DatasourceA = await data.AddDatasourceAsync(db, data.RegistryA, data.UserA,
             $"SELECT '{MarkerA}' AS \"Marker\"");
-        data.DatasourceB = await data.AddDatasourceAsync(db, data.RegistryB, data.RoleB, data.UserB,
+        data.DatasourceB = await data.AddDatasourceAsync(db, data.RegistryB, data.UserB,
             $"SELECT '{MarkerB}' AS \"Marker\"");
 
         data.ParameterA = await data.AddParameterAsync(db, data.RegistryA, data.UserA, "Term", 1, "default");
@@ -118,7 +118,7 @@ internal sealed class DynamicSqlData
         return (id, guid);
     }
 
-    public async Task<int> AddDatasourceAsync(DbContext db, int registryId, Guid role, string user, string command,
+    public async Task<int> AddDatasourceAsync(DbContext db, int registryId, string user, string command,
         byte active = 1)
     {
         var guid = Guid.NewGuid();
@@ -142,17 +142,6 @@ internal sealed class DynamicSqlData
         });
         // ReSharper disable once InconsistentlySynchronizedField
         datasourceIds.Add(id);
-
-        await db.InsertAsync(new VisualisationRegistryDatasourceRole
-        {
-            VisualisationRegistryDatasourceGuid = guid,
-            Guid = Guid.NewGuid(),
-            RoleRegistryGuid = role,
-            CreatedDate = DateTime.UtcNow,
-            CreatedUser = user,
-            Deleted = 0,
-            Version = 1
-        });
 
         return id;
     }
@@ -217,10 +206,6 @@ internal sealed class DynamicSqlData
         await RegisterAllDatasourcesOfRegistryAsync(0);
         await using var db = fx.GetDbContext();
 
-        var datasourceGuids = await db.GetTable<VisualisationRegistryDatasource>()
-            // ReSharper disable once InconsistentlySynchronizedField
-            .Where(w => datasourceIds.Contains(w.Id)).Select(w => w.Guid).ToListAsync();
-
         var logIds = db.GetTable<VisualisationRegistryDatasourceExecutionLog>()
             // ReSharper disable once InconsistentlySynchronizedField
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).Select(w => w.Id);
@@ -233,9 +218,6 @@ internal sealed class DynamicSqlData
         await db.GetTable<VisualisationRegistryDatasourceSeries>()
             // ReSharper disable once InconsistentlySynchronizedField
             .Where(w => datasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
-
-        await db.GetTable<VisualisationRegistryDatasourceRole>()
-            .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
 
         await db.GetTable<VisualisationRegistryDatasourceVersion>()
             // ReSharper disable once InconsistentlySynchronizedField
@@ -282,7 +264,7 @@ internal sealed class DynamicSqlData
     {
         await using var db = fx.GetDbContext();
 
-        return await AddDatasourceAsync(db, RegistryA, RoleA, UserA, SafeCommand, active: 0);
+        return await AddDatasourceAsync(db, RegistryA, UserA, SafeCommand, active: 0);
     }
 
     public async Task<int> DatasourceCountAsync(int registryId)

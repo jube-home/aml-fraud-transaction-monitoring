@@ -41,7 +41,8 @@ namespace Jube.Service.Process.Tools
             "CaseChecklistUncheck",
             "CaseHoldRelease",
             "CaseHoldRefuse",
-            "ProcessInstanceStart"
+            "ProcessInstanceStart",
+            "EntityRiskRatingProposeForCase"
         };
 
         public static readonly IReadOnlySet<string> Unbindable = new HashSet<string>(StringComparer.Ordinal)

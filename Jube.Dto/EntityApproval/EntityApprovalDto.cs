@@ -64,5 +64,7 @@ namespace Jube.Dto.EntityApproval
         [property: Key(4)] bool Deleted,
         [property: Key(5)] string? MakerUser,
         [property: Key(6)] int ModelId,
-        [property: Key(7)] int? ParentId);
+        [property: Key(7)] int? ParentId,
+        [property: Key(8)] string? ScopeKey,
+        [property: Key(9)] string? ScopeValue);
 }

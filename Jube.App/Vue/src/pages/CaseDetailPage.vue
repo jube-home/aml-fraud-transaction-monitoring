@@ -12,6 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
+import EntityRatingBadge from '../entityRisk/EntityRatingBadge.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
@@ -28,11 +29,13 @@ import CanvasIndex from '../components/CanvasIndex.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 import PaneToggles from '../components/PaneToggles.vue'
 import { usePanes } from '../composables/usePanes'
+import CaseActionLauncher from '../cases/detail/CaseActionLauncher.vue'
 import CanvasSection from '../components/CanvasSection.vue'
 import { casesApi } from '../cases/api'
-import { statusStyle } from '../caseRecord/statusStyle'
+import CaseStatusBand from '../cases/detail/CaseStatusBand.vue'
 import CaseSummaryBody from '../cases/CaseSummaryBody.vue'
 import { caseDetailApi } from '../cases/detail/api'
+import { useViewRefresh } from '../cases/detail/useViewRefresh'
 import CaseKeyJournal from '../cases/journal/CaseKeyJournal.vue'
 import CaseSuppressionSection from '../suppression/CaseSuppressionSection.vue'
 import CaseDecide from '../cases/detail/CaseDecide.vue'
@@ -57,14 +60,14 @@ import CaseSimilar from '../cases/detail/CaseSimilar.vue'
 import { similarityApi, similarityKey, similaritySectionId } from '../cases/detail/similarityApi'
 import { caseLabel, laneKeys } from '../cases/labels'
 import { loadLastUsed } from '../cases/lastUsed'
-import { defaultSort, defaultView, requestFor } from '../cases/pageState'
-import { checklistOverridePermission } from '../cases/checklist/types'
+import { probeRequest, stillFirstCandidate } from '../cases/nextCase'
+import { defaultSort, defaultView, requestFor, type CasesPageState } from '../cases/pageState'
+import CaseActionHost from '../cases/detail/CaseActionHost.vue'
+import { useCaseActions } from '../cases/detail/useCaseActions'
 import { useFormat } from '../composables/useFormat'
 import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
 const casesPermission = 1
-const overridePermission = 2
-const forceOverridePermission = 62
 
 const ids = [
   'dashboard',
@@ -82,39 +85,62 @@ const panes = usePanes('case')
 
 const columns = computed(() => {
   if (panes.left.value && panes.right.value)
-    return 'lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_20rem]'
+    return 'lg:grid-cols-[15rem_minmax(0,1fr)] 2xl:grid-cols-[15rem_minmax(0,1fr)_40rem]'
   if (panes.left.value) return 'lg:grid-cols-[15rem_minmax(0,1fr)]'
-  if (panes.right.value) return 'xl:grid-cols-[minmax(0,1fr)_20rem]'
+  if (panes.right.value)
+    return 'xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:grid-cols-[minmax(0,1fr)_40rem]'
 
   return ''
 })
+
+const stacked = computed(() => panes.left.value && panes.right.value)
+
+const frame = computed(() =>
+  stacked.value
+    ? {
+        page: '2xl:h-[max(44rem,calc(100dvh-6rem))] 2xl:min-h-0',
+        columns: '2xl:min-h-0 2xl:flex-1 2xl:grid-rows-[minmax(0,1fr)]',
+        story: '2xl:h-full',
+        decide: 'lg:col-span-full 2xl:col-span-1 2xl:h-full',
+      }
+    : {
+        page: 'xl:h-[max(44rem,calc(100dvh-6rem))] xl:min-h-0',
+        columns: 'xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]',
+        story: 'xl:h-full',
+        decide: 'lg:col-span-full xl:col-span-1 xl:h-full',
+      },
+)
 const { number, dateTime } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 
 const allowed = computed(() => hasPermission(me.data.value, casesPermission))
-const canSuppress = computed(() => hasPermission(me.data.value, overridePermission))
-const canForce = computed(() => hasPermission(me.data.value, forceOverridePermission))
-const canOverrideChecklist = computed(() =>
-  hasPermission(me.data.value, checklistOverridePermission),
-)
 const caseId = computed(() => Number(route.params.caseId))
 const valid = computed(() => Number.isInteger(caseId.value) && caseId.value > 0)
 
+const viewDetail = useViewRefresh()
+const viewSummary = useViewRefresh()
+
 const detail = useQuery({
   queryKey: computed(() => ['service', 'Case', 'detail', caseId.value] as const),
-  queryFn: () => caseDetailApi.byId(caseId.value),
+  queryFn: () => viewDetail(caseId.value, (refresh) => caseDetailApi.byId(caseId.value, refresh)),
   enabled: computed(() => allowed.value && valid.value),
   retry: false,
 })
 
 const summary = useQuery({
   queryKey: computed(() => ['service', 'Case', 'summary', caseId.value] as const),
-  queryFn: () => casesApi.summary(caseId.value),
+  queryFn: () => viewSummary(caseId.value, (refresh) => casesApi.summary(caseId.value, refresh)),
   enabled: computed(() => allowed.value && valid.value),
   staleTime: 15_000,
   retry: false,
+})
+
+useCaseActions({
+  detail: () => detail.data.value,
+  row: () => summary.data.value?.case ?? null,
+  userName: () => me.data.value?.userName ?? '',
 })
 
 const workflow = computed(() => detail.data.value?.caseWorkflowGuid ?? '')
@@ -225,7 +251,6 @@ const statusNames = computed(() =>
 )
 
 const risk = computed(() => summary.data.value?.case.risk ?? null)
-const closed = computed(() => (detail.data.value?.closedStatusId ?? 0) !== 0)
 const nothingNext = ref(false)
 const skimFailed = ref(false)
 
@@ -235,19 +260,14 @@ const activationNames = computed(() =>
     .filter((name) => name !== ''),
 )
 
-const { opened, pick } = useCanvasSections<(typeof ids)[number]>(
-  ids,
-  {
-    dashboard: true,
-    summary: true,
-    journal: true,
-    network: true,
-    notes: true,
-    events: true,
-    forms: false,
-    messages: false,
+const { opened, pick } = useCanvasSections<(typeof ids)[number]>('case', ids, ref(true))
+
+watch(
+  () => route.query.action,
+  (action) => {
+    if (typeof action === 'string' && action.startsWith('journal')) opened.value.journal = true
   },
-  ref(true),
+  { immediate: true },
 )
 
 const similarity = useQuery({
@@ -327,7 +347,7 @@ useHotkey({
   spec: 'w',
   labelKey: 'hotkeys.case.next',
   groupKey: 'hotkeys.group.case',
-  enabled: () => detail.data.value !== undefined,
+  enabled: () => canNext.value,
   handler: () => void next(),
 })
 
@@ -367,15 +387,26 @@ useHotkey({
   spec: 'g d',
   labelKey: 'hotkeys.case.decide',
   groupKey: 'hotkeys.group.case',
-  handler: () => {
-    const root = document.querySelector<HTMLElement>('[data-testid="case-decide"]')
-
-    root?.scrollIntoView({ block: 'start' })
-    root
-      ?.querySelector<HTMLElement>('[data-testid="case-decide-actions"] button:not([disabled])')
-      ?.focus({ preventScroll: true })
-  },
+  handler: () => void focusDecide(),
 })
+
+async function focusDecide(): Promise<void> {
+  if (!panes.right.value) {
+    panes.toggleRight()
+    await nextTick()
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-testid="case-decide"]')
+
+  root?.scrollIntoView({ block: 'start' })
+
+  const target =
+    root?.querySelector<HTMLElement>(
+      '[data-testid="case-decide-actions"] button:not([disabled])',
+    ) ?? root?.querySelector<HTMLElement>('button:not([disabled])')
+
+  target?.focus({ preventScroll: true })
+}
 
 useHotkey({
   id: 'case.toggleLeft',
@@ -409,27 +440,60 @@ watch(
   },
 )
 
+const nextState = computed<CasesPageState>(() => {
+  const last = loadLastUsed(
+    me.data.value
+      ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
+      : undefined,
+  )
+
+  return {
+    workflow: workflow.value,
+    source: last?.source ?? { kind: 'view', view: defaultView },
+    sort: last?.sort ?? defaultSort,
+    caseId: null,
+    tab: 'queue',
+  }
+})
+
+const nextProbe = useQuery({
+  queryKey: computed(
+    () => ['service', 'Case', 'nextProbe', caseId.value, nextState.value] as const,
+  ),
+  queryFn: () => casesApi.page(probeRequest(nextState.value, keyValue.value)),
+  enabled: computed(() => detail.data.value !== undefined),
+  staleTime: 15_000,
+  retry: false,
+})
+
+const canNext = computed(() => {
+  if (detail.data.value === undefined) return false
+  if (nextProbe.isError.value) return true
+
+  const page = nextProbe.data.value
+
+  return (
+    page !== undefined &&
+    !stillFirstCandidate(page.rows, caseId.value, me.data.value?.userName ?? '')
+  )
+})
+
+const nextReason = computed(() => {
+  if (canNext.value) return undefined
+
+  return nextProbe.data.value === undefined
+    ? t('cases.loading')
+    : t('caseDetail.header.nextBlocked')
+})
+
 async function next(): Promise<void> {
   nothingNext.value = false
   skimFailed.value = false
 
   try {
-    const last = loadLastUsed(
-      me.data.value
-        ? { userName: me.data.value.userName, tenantRegistryId: me.data.value.tenantRegistryId }
-        : undefined,
-    )
-    const result = await casesApi.skim(
-      requestFor({
-        workflow: workflow.value,
-        source: last?.source ?? { kind: 'view', view: defaultView },
-        sort: last?.sort ?? defaultSort,
-        caseId: null,
-        tab: 'queue',
-      }),
-    )
+    const result = await casesApi.skim(requestFor(nextState.value))
 
-    if (result.case)
+    if (result.case && result.case.caseId !== caseId.value)
       void router.push({ name: 'caseDetail', params: { caseId: result.case.caseId } })
     else nothingNext.value = true
   } catch {
@@ -443,6 +507,7 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
 <template>
   <section
     class="flex min-h-[calc(100dvh-6rem)] min-w-0 flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-4"
+    :class="frame.page"
     data-testid="case-page"
   >
     <LoadingBlock
@@ -454,7 +519,11 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
 
     <ApiAlert v-else-if="!allowed" key="refused" kind="denied">{{ t('cases.refused') }}</ApiAlert>
 
-    <div v-else-if="!valid || detail.isError.value" key="failed" class="flex flex-col gap-3">
+    <div
+      v-else-if="!valid || (detail.isError.value && detail.data.value === undefined)"
+      key="failed"
+      class="flex flex-col gap-3"
+    >
       <ApiAlert data-testid="case-failed">{{ t('caseDetail.failed') }}</ApiAlert>
       <BackLink :to="{ name: 'cases' }">{{ t('caseDetail.back') }}</BackLink>
     </div>
@@ -467,6 +536,9 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
     />
 
     <template v-else-if="detail.data.value">
+      <ApiAlert v-if="detail.isError.value" key="stale" data-testid="case-stale">{{
+        t('caseDetail.failed')
+      }}</ApiAlert>
       <header class="flex flex-wrap items-center justify-between gap-3" data-testid="case-header">
         <div class="flex min-w-0 flex-wrap items-center gap-3">
           <BackLink :to="{ name: 'cases' }" data-testid="case-back">
@@ -480,17 +552,6 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
           >
             {{ caseLabel(detail.data.value.id) }}
           </h1>
-          <span
-            v-if="statusName !== ''"
-            class="badge badge-sm"
-            :style="statusStyle(detail.data.value.backColor, detail.data.value.foreColor)"
-            data-testid="case-status"
-          >
-            {{ statusName }}
-          </span>
-          <span v-if="closed" class="badge badge-ghost badge-sm">{{
-            t('caseDetail.header.closed')
-          }}</span>
           <span
             v-if="risk && risk.assessed"
             class="badge badge-ghost badge-sm gap-2"
@@ -510,6 +571,10 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
                 : t('caseDetail.header.free')
             }}
           </span>
+          <EntityRatingBadge
+            :key-name="detail.data.value.caseKey ?? ''"
+            :key-value="detail.data.value.caseKeyValue ?? ''"
+          />
           <button
             v-if="similarCount > 0"
             key="similar"
@@ -529,18 +594,29 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
             {{ t('cases.skim.empty') }}
           </span>
           <span v-if="skimFailed" class="text-sm" role="alert">{{ t('cases.skim.failed') }}</span>
-          <button
-            type="button"
-            class="btn btn-sm btn-primary"
-            data-testid="case-next"
-            @click="next()"
-          >
-            <FastForward class="size-4" aria-hidden="true" />
-            {{ t('caseDetail.header.next') }}
-            <HotkeyHint id="case.next" />
-          </button>
+          <div class="tooltip tooltip-left" :data-tip="nextReason">
+            <button
+              type="button"
+              class="btn btn-sm btn-primary"
+              data-testid="case-next"
+              :disabled="!canNext"
+              :title="nextReason"
+              @click="next()"
+            >
+              <FastForward class="size-4" aria-hidden="true" />
+              {{ t('caseDetail.header.next') }}
+              <HotkeyHint id="case.next" />
+            </button>
+          </div>
         </div>
       </header>
+
+      <CaseStatusBand
+        :detail="detail.data.value"
+        :summary="summary.data.value"
+        :statuses="statuses.data.value ?? []"
+        :status-name="statusName"
+      />
 
       <h2 class="sr-only">{{ t('caseDetail.story') }}</h2>
 
@@ -555,7 +631,7 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
         @toggle-right="panes.toggleRight"
       />
 
-      <div class="grid min-w-0 gap-4" :class="columns" data-testid="case-columns">
+      <div class="grid min-w-0 gap-4" :class="[frame.columns, columns]" data-testid="case-columns">
         <div
           v-show="panes.left.value"
           class="flex min-w-0 flex-col gap-3 lg:self-start"
@@ -568,7 +644,8 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
         </div>
 
         <div
-          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pe-1 lg:h-[max(24rem,calc(100dvh-14rem))]"
+          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-x-hidden overflow-y-auto pe-1 [--grid-port:max(16rem,calc(100dvh-22rem))] lg:h-[max(24rem,calc(100dvh-14rem))]"
+          :class="frame.story"
           tabindex="0"
           role="region"
           :aria-label="t('caseDetail.story')"
@@ -611,18 +688,6 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
           <CaseProcesses :case-id="detail.data.value.id" />
 
           <CaseDecisionLog :case-id="detail.data.value.id" left-over />
-
-          <CaseDecide
-            v-if="!panes.right.value"
-            key="decide-story"
-            layout="story"
-            :detail="detail.data.value"
-            :row="summary.data.value?.case ?? null"
-            :user-name="me.data.value?.userName ?? ''"
-            :can-suppress="canSuppress"
-            :can-force="canForce"
-            :can-override-checklist="canOverrideChecklist"
-          />
 
           <CanvasSection
             v-if="visualisationGuid"
@@ -766,6 +831,9 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
             :hint="hintOf('forms')"
             :help="helpOf('forms')"
           >
+            <template #actions>
+              <CaseActionLauncher action="form" density="button" place="forms" />
+            </template>
             <CaseFormEntries :case-id="detail.data.value.id" />
           </CanvasSection>
 
@@ -783,21 +851,15 @@ useJoobyPageContext(() => ({ pageName: 'Case', state: 'edit', record: { id: case
 
         <div
           v-show="panes.right.value"
-          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pe-1 lg:col-span-full xl:col-span-1 xl:h-[max(24rem,calc(100dvh-14rem))]"
+          class="flex min-h-0 min-w-0 flex-col gap-3 overflow-x-hidden overflow-y-auto pe-1 [--grid-port:max(16rem,calc(100dvh-22rem))]"
+          :class="frame.decide"
           data-testid="case-right-pane"
         >
-          <CaseDecide
-            v-if="panes.right.value"
-            key="decide-side"
-            :detail="detail.data.value"
-            :row="summary.data.value?.case ?? null"
-            :user-name="me.data.value?.userName ?? ''"
-            :can-suppress="canSuppress"
-            :can-force="canForce"
-            :can-override-checklist="canOverrideChecklist"
-          />
+          <CaseDecide v-if="panes.right.value" key="decide-side" />
         </div>
       </div>
+
+      <CaseActionHost />
     </template>
   </section>
 </template>

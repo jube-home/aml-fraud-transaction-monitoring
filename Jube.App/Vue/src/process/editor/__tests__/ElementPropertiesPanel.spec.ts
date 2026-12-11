@@ -313,6 +313,21 @@ describe('ElementPropertiesPanel', () => {
     expect(readAttr(element.businessObject, 'formKey')).toBe('')
   })
 
+  it('offers a case form on a case process and not on an Ask Jooby process', async () => {
+    await mount('review', { forms, processType: 1 })
+
+    expect(harness!.byTestId('editor-form-select')).not.toBeNull()
+    harness!.unmount()
+    await mount('review', { forms, processType: 3 })
+
+    expect(harness!.byTestId('editor-form')).toBeNull()
+    harness!.unmount()
+    await mount('review-alert', { forms, processType: 3 })
+
+    expect(harness!.byTestId('editor-start-form-select')).toBeNull()
+    expect(harness!.root.querySelector('[data-testid^="editor-trigger"]')).toBeNull()
+  })
+
   it('shows a form guid that is not among the case forms read-only with a warning', async () => {
     const unknown = '5b7c1d0e-0000-4000-8000-0000000000ff'
     const element = await mount('review', { forms })
@@ -424,7 +439,7 @@ describe('ElementPropertiesPanel', () => {
 
     const [first, second] = element.outgoing!
 
-    expect(readCondition(first!)).toBe("${!empty review_outcome && review_outcome == 'reject'}")
+    expect(readCondition(first!)).toBe("not empty review_outcome and review_outcome eq 'reject'")
     expect((harness!.byTestId('editor-condition-0') as HTMLInputElement).value).toContain(
       'review_outcome',
     )
@@ -444,17 +459,24 @@ describe('ElementPropertiesPanel', () => {
 
     await pick('editor-insert-1', 'verdict|close|CRITICAL')
 
-    expect(readCondition(second!)).toBe("${!empty close_verdict && close_verdict == 'CRITICAL'}")
+    expect(readCondition(second!)).toBe("not empty close_verdict and close_verdict eq 'CRITICAL'")
 
-    await type('editor-condition-1', '${true}')
+    await type('editor-condition-1', 'true')
 
-    expect(readCondition(second!)).toBe('${true}')
+    expect(readCondition(second!)).toBe('true')
+    expect(harness!.byTestId('editor-condition-problem-1')).toBeNull()
+
+    await type('editor-condition-1', 'amount == 1')
+
+    expect(harness!.byTestId('editor-condition-problem-1')).not.toBeNull()
+
+    await type('editor-condition-1', 'true')
   })
 
   it('makes one flow the default, which carries no condition', async () => {
     const element = await mount('route')
 
-    await type('editor-condition-1', '${true}')
+    await type('editor-condition-1', 'true')
     await tick('editor-default-1', true)
 
     expect(readDefaultFlowId(element)).toBe('f4')

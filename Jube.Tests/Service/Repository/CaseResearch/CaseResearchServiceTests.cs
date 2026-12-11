@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -49,7 +48,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<CaseResearchService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string? user) =>
+        private static Task<CaseResearchService> ServiceAsync(Data.Context.DbContext dbContext, string? user) =>
             CaseResearchService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private static CaseResearchDto Draft(CaseNoteSeed seed, params CaseResearchSourceDto[] sources) => new()
@@ -234,7 +233,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
         }
 
         [Fact]
-        public async Task AnOverlongAddressOrTitleOrElevenSourcesAreRefusedAndTenAreAllowedAsync()
+        public async Task AnOverlongAddressOrTitleOrFiftyOneSourcesAreRefusedAndFiftyAreAllowedAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             await using var dbContext = fx.GetDbContext();
@@ -246,7 +245,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             var title = () => service.CreateAsync(Draft(seed,
                 new CaseResearchSourceDto { Title = new string('t', 301), Url = "https://example.org/" }));
 
-            var many = () => service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 11)
+            var many = () => service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 51)
                 .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })]));
 
             await address.Should().ThrowAsync<DtoValidationException>();
@@ -254,10 +253,10 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await many.Should().ThrowAsync<DtoValidationException>();
             (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
 
-            var ten = await service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 10)
+            var fifty = await service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 50)
                 .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })]));
 
-            ten.Sources.Should().HaveCount(10);
+            fifty.Sources.Should().HaveCount(50);
         }
 
         [Fact]
@@ -290,6 +289,12 @@ namespace Jube.Test.Service.Repository.CaseResearch
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
 
+            var results = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => WriteAsync(i))));
+
+            results.Where(r => r.Agent).Should().OnlyContain(r => r.Source == 2);
+            results.Where(r => !r.Agent).Should().OnlyContain(r => r.Source == 1);
+            AgentInvocationScope.Active.Should().BeFalse();
+
             async Task<(bool Agent, int Source)> WriteAsync(int index)
             {
                 var agent = index % 2 == 0;
@@ -303,12 +308,6 @@ namespace Jube.Test.Service.Repository.CaseResearch
 
                 return (agent, (await dbContext.CaseResearch.FirstAsync(w => w.Id == saved.Id)).SourceId);
             }
-
-            var results = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => WriteAsync(i))));
-
-            results.Where(r => r.Agent).Should().OnlyContain(r => r.Source == 2);
-            results.Where(r => !r.Agent).Should().OnlyContain(r => r.Source == 1);
-            AgentInvocationScope.Active.Should().BeFalse();
         }
 
         [Fact]
@@ -323,7 +322,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             services.AddSingleton<IServiceChangeBus>(new NullServiceChangeBus());
 
             var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission,
-                services.BuildServiceProvider(), CancellationToken.None, false, fx.ConnectionString);
+                services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
 
             var tool = PageAgentToolBinder.Bind(context, ["CaseResearchCreate"], TestLog.NoOp).Single();
 

@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>फ़ाइल को अंत तक नहीं पढ़ा जा सका, इसलिए आयात को असफल दर्ज किया गया और कोई प्रविष्टि नहीं हटाई गई।</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>इस स्रोत के लिए किसी फ़ाइल का आयात पहले से प्रतीक्षा में है या चल रहा है। उसके समाप्त होने की प्रतीक्षा करें।</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>आयात नहीं मिला।</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>फ़ाइल अधिकतम अनुमत आकार {0} MiB से बड़ी है।</value>
   </data>

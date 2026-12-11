@@ -12,7 +12,11 @@
  */
 
 import type { GuardFinding } from '../processApi'
+import { conditionProblem } from './conditionGrammar'
+import { hasTemplateDelimiter } from './delimiters'
 import { needsErrorBoundary } from './jubeSteps'
+import { llmPromptTool, missing } from './promptTokens'
+import { toolTopic } from './toolSteps'
 import {
   hasErrorBoundary,
   kindOf,
@@ -23,8 +27,10 @@ import {
   readCondition,
   readDefaultFlowId,
   readDocumentation,
+  readInputs,
   readMessageName,
   readName,
+  readOutputs,
   readStep,
   readTimer,
   type ElementLike,
@@ -107,12 +113,25 @@ function eventKind(element: ElementLike): string {
   return (first?.$type ?? '').replace(/^bpmn:|EventDefinition$/g, '')
 }
 
+function holdsDelimiter(element: ElementLike): boolean {
+  const values = [readName(element), readDocumentation(element)]
+
+  if (kindOf(element) === 'SequenceFlow') values.push(readCondition(element))
+
+  if (kindOf(element) === 'ServiceTask')
+    values.push(...[...readInputs(element), ...readOutputs(element)].map((row) => row.value))
+
+  return values.some(hasTemplateDelimiter)
+}
+
 const decisionPattern = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 
 export function lintElements(elements: ElementLike[]): EditorFinding[] {
   const found: EditorFinding[] = []
 
   for (const element of elements) {
+    if (holdsDelimiter(element)) found.push(local('DelimiterNotAllowed', element, false))
+
     switch (kindOf(element)) {
       case 'Process': {
         const days = Number(readAttr(element.businessObject, 'historyTimeToLive'))
@@ -136,6 +155,22 @@ export function lintElements(elements: ElementLike[]): EditorFinding[] {
         break
       case 'ServiceTask': {
         const topic = readStep(element)
+
+        if (topic === toolTopic(llmPromptTool)) {
+          const inputs = readInputs(element)
+          const prompt = inputs.find((input) => input.name === 'prompt')?.value ?? ''
+          const unknown = missing(
+            prompt,
+            inputs.map((input) => input.name),
+          )
+
+          if (unknown.length > 0) {
+            const finding = local('PromptTokenUnknown', element, false)
+
+            finding.params.tokens = unknown.map((name) => `[@${name}@]`).join(', ')
+            found.push(finding)
+          }
+        }
 
         if (!/^jube\.[a-z]+\.[A-Za-z0-9_.-]+$/.test(topic)) {
           found.push(local('ServiceTaskNotAllowed', element, false))
@@ -180,6 +215,12 @@ export function lintElements(elements: ElementLike[]): EditorFinding[] {
 
         break
       case 'SequenceFlow': {
+        const condition = readCondition(element)
+        const problem = condition === '' ? null : conditionProblem(condition)
+
+        if (problem !== null && !hasTemplateDelimiter(condition))
+          found.push(local(problem, element, false))
+
         const source =
           (element.businessObject.sourceRef as { $type?: string } | undefined)?.$type ?? ''
 

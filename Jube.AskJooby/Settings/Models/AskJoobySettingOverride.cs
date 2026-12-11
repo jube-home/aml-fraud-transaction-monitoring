@@ -18,5 +18,5 @@
 
 namespace Jube.AskJooby.Settings.Models
 {
-    public sealed record AskJoobySettingOverride(int? TenantRegistryId, string Key, string Value, int Version);
+    public sealed record AskJoobySettingOverride(string Key, string Value, int Version);
 }

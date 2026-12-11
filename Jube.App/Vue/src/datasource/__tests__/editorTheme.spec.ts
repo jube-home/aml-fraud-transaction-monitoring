@@ -43,6 +43,38 @@ describe('editorLook', () => {
     parent.remove()
   })
 
+  it('paints the active line and the selection see-through, so a selection on the cursor line shows', () => {
+    const parent = document.createElement('div')
+
+    document.body.append(parent)
+    view = new EditorView({
+      state: EditorState.create({ doc: 'select 1', extensions: editorLook() }),
+      parent,
+    })
+
+    const sheets = [...(document.adoptedStyleSheets ?? []), ...document.styleSheets]
+    const scope = [...view.dom.classList].filter((name) => name.startsWith('ͼ'))
+    const rules = sheets
+      .flatMap((sheet) => [...sheet.cssRules])
+      .filter((rule): rule is CSSStyleRule => 'selectorText' in rule)
+      .filter((rule) => scope.some((name) => rule.selectorText.includes(name)))
+    const backgroundOf = (selector: string) =>
+      rules
+        .filter((rule) => rule.selectorText.endsWith(selector))
+        .map((rule) => rule.style.backgroundColor)
+        .filter((colour) => colour.includes('--color-'))
+
+    expect(backgroundOf('.cm-activeLine')).toHaveLength(1)
+    expect(backgroundOf('.cm-activeLine')[0]).toContain('transparent')
+    expect(backgroundOf('.cm-selectionLayer .cm-selectionBackground')).toHaveLength(2)
+
+    for (const colour of backgroundOf('.cm-selectionLayer .cm-selectionBackground')) {
+      expect(colour).toContain('transparent')
+    }
+
+    parent.remove()
+  })
+
   it('gives each call its own extensions so editors do not share state', () => {
     expect(editorLook()).not.toBe(editorLook())
   })

@@ -86,8 +86,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
-            GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(
-                int entityAnalysisModelDictionaryId, CancellationToken token = default, bool includeDeleted = false)
+            GetByEntityAnalysisModelDictionaryIdOrderByIdAsync(int entityAnalysisModelDictionaryId,
+                bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelDictionaryKvp
                 .Where(w =>
@@ -132,7 +132,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<bool> ExistsUnresolvedDeletionAsync(int entityAnalysisModelDictionaryId, int excludeId,
-            string kvpKey, int approvalsRequired, CancellationToken token = default)
+            string kvpKey, CancellationToken token = default)
         {
             var candidates = await dbContext.EntityAnalysisModelDictionaryKvp
                 .Where(w =>
@@ -154,11 +154,11 @@ namespace Jube.Data.Repository
                 : new EntityApprovalRepository(dbContext);
 
             var approvals = await approvalRepository.GetRowsByKindAndEntityIdsAsync(
-                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp, candidates.Select(c => c.Id).ToList(), token)
+                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp, [.. candidates.Select(c => c.Id)], token)
                 .ConfigureAwait(false);
 
             return candidates.Any(c => EntityApprovalResolver.EffectiveVersion(
-                approvals.Where(a => a.EntityId == c.Id), c.Version ?? 1, approvalsRequired) != c.Version);
+                approvals.Where(a => a.EntityId == c.Id), c.Version ?? 1) != c.Version);
         }
 
         public async Task<EntityAnalysisModelDictionaryKvp> InsertAsync(EntityAnalysisModelDictionaryKvp model,
@@ -181,8 +181,58 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelDictionaryKvp>
-            UpdateAsync(EntityAnalysisModelDictionaryKvp model, CancellationToken token = default)
+        public Task<EntityAnalysisModelDictionaryKvp> UpdateAsync(EntityAnalysisModelDictionaryKvp model,
+            CancellationToken token = default)
+        {
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
+        }
+
+        public Task DeleteAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
+        }
+
+        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance, int importId,
+            CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelDictionaryKvp
+                .Where(d =>
+                    d.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
+                    tenantRegistryIdOutsideOfInstance
+                    && (d.Deleted == 0 || d.Deleted == null))
+                .Set(s => s.ImportId, importId)
+                .Set(s => s.Deleted, Convert.ToByte(1))
+                .Set(s => s.DeletedDate, DateTime.UtcNow)
+                .UpdateAsync(token);
+        }
+
+        public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
+            GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(
+                int entityAnalysisModelDictionaryId,
+                CancellationToken token = default)
+        {
+            var current = await dbContext.EntityAnalysisModelDictionaryKvp
+                .Where(w =>
+                    (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                     !tenantRegistryId.HasValue)
+                    && (w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == 0 ||
+                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null)
+                    && w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId
+                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
+                .OrderBy(o => o.Id)
+                .ToListAsync(token).ConfigureAwait(false);
+
+            return await new GetApprovedEntityQuery<EntityAnalysisModelDictionaryKvp,
+                    EntityAnalysisModelDictionaryKvpVersion>(dbContext,
+                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
+                    nameof(EntityAnalysisModelDictionaryKvpVersion.EntityAnalysisModelDictionaryKvpId),
+                    tenantRegistryId)
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelDictionaryKvp> UpdateVersionedAsync(
+            EntityAnalysisModelDictionaryKvp model,
+            CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelDictionaryKvp
                 .FirstOrDefaultAsync(w => w.Id == model.Id
@@ -196,9 +246,10 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelDictionaryKvp>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
 
-            model.Version = existing.Version + 1;
+            model.Version = existing.Version.GetValueOrDefault() + 1;
             model.Deleted = 0;
             model.DeletedDate = null;
             model.DeletedUser = null;
@@ -224,49 +275,6 @@ namespace Jube.Data.Repository
             }
 
             return model;
-        }
-
-        public Task DeleteAsync(int id, CancellationToken token = default)
-        {
-            return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
-        }
-
-        public Task DeleteByTenantRegistryIdOutsideOfInstanceAsync(int tenantRegistryIdOutsideOfInstance, int importId,
-            CancellationToken token = default)
-        {
-            return dbContext.EntityAnalysisModelDictionaryKvp
-                .Where(d =>
-                    d.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId ==
-                    tenantRegistryIdOutsideOfInstance
-                    && (d.Deleted == 0 || d.Deleted == null))
-                .Set(s => s.ImportId, importId)
-                .Set(s => s.Deleted, Convert.ToByte(1))
-                .Set(s => s.DeletedDate, DateTime.UtcNow)
-                .UpdateAsync(token);
-        }
-
-        public async Task<IEnumerable<EntityAnalysisModelDictionaryKvp>>
-            GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(
-                int entityAnalysisModelDictionaryId, int approvalsRequired = 1,
-                CancellationToken token = default)
-        {
-            var current = await dbContext.EntityAnalysisModelDictionaryKvp
-                .Where(w =>
-                    (w.EntityAnalysisModelDictionary.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                     !tenantRegistryId.HasValue)
-                    && (w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == 0 ||
-                        w.EntityAnalysisModelDictionary.EntityAnalysisModel.Deleted == null)
-                    && w.EntityAnalysisModelDictionaryId == entityAnalysisModelDictionaryId
-                    && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow))
-                .OrderBy(o => o.Id)
-                .ToListAsync(token).ConfigureAwait(false);
-
-            return await new GetApprovedEntityQuery<EntityAnalysisModelDictionaryKvp,
-                    EntityAnalysisModelDictionaryKvpVersion>(dbContext,
-                    EntityApprovalKind.EntityAnalysisModelDictionaryKvp,
-                    nameof(EntityAnalysisModelDictionaryKvpVersion.EntityAnalysisModelDictionaryKvpId),
-                    tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>फ़िल्टर ऐसे फ़ील्ड, ऑपरेटर या मान का उपयोग करता है जो इस प्रशिक्षण डेटा के लिए उपलब्ध नहीं है। फ़िल्टर दोबारा बनाएँ और फिर से सहेजें।</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>निगरानी सीमा एक संख्या होनी चाहिए।</value>
+  </data>
 </root>

@@ -72,12 +72,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
                 .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
-            var datasourceGuids = dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
-                .Where(d => createdDatasourceIds.Contains(d.Id)).Select(d => d.Guid);
-
-            await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceRole>()
-                .Where(w => datasourceGuids.Contains(w.VisualisationRegistryDatasourceGuid)).DeleteAsync();
-
             await dbContext.GetTable<VisualisationRegistryDatasourceVersion>()
                 .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
@@ -252,6 +246,23 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             return $"{DatabaseFixture.Prefix}{label}{Guid.NewGuid():N}"[..40];
         }
 
+        private static async Task GrantVisualisationRoleAsync(DbContext dbContext, Data.Poco.RoleRegistry role,
+            int registryId, string userName)
+        {
+            var registry = await dbContext.VisualisationRegistry.FirstAsync(r => r.Id == registryId);
+
+            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryRole
+            {
+                Guid = Guid.NewGuid(),
+                VisualisationRegistryGuid = registry.Guid,
+                RoleRegistryGuid = role.Guid,
+                CreatedUser = userName,
+                CreatedDate = DateTime.UtcNow,
+                Deleted = 0,
+                Version = 1
+            });
+        }
+
         [Fact]
         public async Task InsertPersistsAndReturnsVersionOneAsync()
         {
@@ -319,7 +330,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         }
 
         [Fact]
-        public async Task GetByVisualisationRegistryIdActiveOnlyRequiresRoleVisibilityOnBothParentAndRowAsync()
+        public async Task GetByVisualisationRegistryIdActiveOnlyRequiresARoleGrantOnTheVisualisationOnlyAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -344,16 +355,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             {
                 Guid = Guid.NewGuid(),
                 VisualisationRegistryGuid = registry.Guid,
-                RoleRegistryGuid = role.Guid,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
-                Version = 1
-            });
-            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceRole
-            {
-                Guid = Guid.NewGuid(),
-                VisualisationRegistryDatasourceGuid = saved.Guid,
                 RoleRegistryGuid = role.Guid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
@@ -394,16 +395,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 Deleted = 0,
                 Version = 1
             });
-            await dbContext.InsertAsync(new Data.Poco.VisualisationRegistryDatasourceRole
-            {
-                Guid = Guid.NewGuid(),
-                VisualisationRegistryDatasourceGuid = saved.Guid,
-                RoleRegistryGuid = role.Guid,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
-                Version = 1
-            });
 
             var asAuthor = await author.GetByVisualisationRegistryIdActiveOnlyAsync(registryId);
             asAuthor.Single(d => d.Id == saved.Id).Command.Should().Be(ValidCommand);
@@ -416,6 +407,105 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var asViewer = await viewer.GetByVisualisationRegistryIdActiveOnlyAsync(registryId);
 
             asViewer.Single(d => d.Id == saved.Id).Command.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetByVisualisationRegistryIdWithholdsTheSqlFromACallerWhoCannotAuthorAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (tenantId, userName) =
+                await CreateTenantWithPermissionAsync(dbContext, "ByParentSqlHidden", [DatasourcePermissionSpec, 28]);
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, tenantId, userName);
+            var author = await BuildServiceAsync(dbContext, userName);
+
+            var saved = await author.InsertAsync(NewDto(registryId, UniqueName("ByParentSqlHidden")));
+            createdDatasourceIds.Add(saved.Id);
+
+            var asAuthor = await author.GetByVisualisationRegistryIdAsync(registryId);
+            asAuthor.Single(d => d.Id == saved.Id).Command.Should().Be(ValidCommand);
+
+            var role = await dbContext.RoleRegistry.FirstAsync(r =>
+                r.TenantRegistryId == tenantId && r.Name != null && r.Name.Contains("ByParentSqlHidden"));
+
+            await dbContext.GetTable<Data.Poco.RoleRegistryPermission>()
+                .Where(w => w.RoleRegistryId == role.Id && w.PermissionSpecificationId == DatasourcePermissionSpec)
+                .DeleteAsync();
+
+            await GrantVisualisationRoleAsync(dbContext, role, registryId, userName);
+
+            var viewer = await BuildServiceAsync(dbContext, userName);
+            var row = (await viewer.GetByVisualisationRegistryIdAsync(registryId)).Single(d => d.Id == saved.Id);
+
+            row.Name.Should().Be(saved.Name);
+            row.Command.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetByVisualisationRegistryIdShowsAViewerEveryActiveRowOfAVisualisationTheirRoleIsGrantedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (tenantId, userName) =
+                await CreateTenantWithPermissionAsync(dbContext, "ByParentViewer", [DatasourcePermissionSpec, 28]);
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, tenantId, userName);
+            var author = await BuildServiceAsync(dbContext, userName);
+
+            var granted = await author.InsertAsync(NewDto(registryId, UniqueName("ByParentGranted")));
+            createdDatasourceIds.Add(granted.Id);
+            var ungranted = await author.InsertAsync(NewDto(registryId, UniqueName("ByParentUngranted")));
+            createdDatasourceIds.Add(ungranted.Id);
+
+            var inactiveDto = NewDto(registryId, UniqueName("ByParentInactive"));
+            inactiveDto.Active = false;
+            var inactive = await author.InsertAsync(inactiveDto);
+            createdDatasourceIds.Add(inactive.Id);
+
+            var role = await dbContext.RoleRegistry.FirstAsync(r =>
+                r.TenantRegistryId == tenantId && r.Name != null && r.Name.Contains("ByParentViewer"));
+
+            await GrantVisualisationRoleAsync(dbContext, role, registryId, userName);
+
+            var asAuthor = await author.GetByVisualisationRegistryIdAsync(registryId);
+            asAuthor.Select(d => d.Id).Should().Equal(granted.Id, ungranted.Id, inactive.Id);
+
+            await dbContext.GetTable<Data.Poco.RoleRegistryPermission>()
+                .Where(w => w.RoleRegistryId == role.Id && w.PermissionSpecificationId == DatasourcePermissionSpec)
+                .DeleteAsync();
+
+            var viewer = await BuildServiceAsync(dbContext, userName);
+            var asViewer = await viewer.GetByVisualisationRegistryIdAsync(registryId);
+
+            asViewer.Select(d => d.Id).Should().Equal(granted.Id, ungranted.Id);
+            asViewer.Should().OnlyContain(d => d.Command == null);
+        }
+
+        [Fact]
+        public async Task GetByVisualisationRegistryIdShowsAViewerNothingWhenTheirRolesMayNotSeeTheParentAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var (tenantId, userName) =
+                await CreateTenantWithPermissionAsync(dbContext, "ByParentNoParent", [DatasourcePermissionSpec, 28]);
+
+            var registryId = await CreateParentVisualisationRegistryAsync(dbContext, tenantId, userName);
+            var author = await BuildServiceAsync(dbContext, userName);
+
+            var saved = await author.InsertAsync(NewDto(registryId, UniqueName("ByParentNoParent")));
+            createdDatasourceIds.Add(saved.Id);
+
+            var role = await dbContext.RoleRegistry.FirstAsync(r =>
+                r.TenantRegistryId == tenantId && r.Name != null && r.Name.Contains("ByParentNoParent"));
+
+            await dbContext.GetTable<Data.Poco.RoleRegistryPermission>()
+                .Where(w => w.RoleRegistryId == role.Id && w.PermissionSpecificationId == DatasourcePermissionSpec)
+                .DeleteAsync();
+
+            var viewer = await BuildServiceAsync(dbContext, userName);
+
+            (await viewer.GetByVisualisationRegistryIdAsync(registryId)).Should().BeEmpty();
         }
 
         [Fact]
@@ -438,7 +528,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 TenantRegistryId = 1,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>().Where(w => w.Id == saved.Id)
@@ -801,7 +891,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var chartOnly = NewDto(registryId, UniqueName("ShowChart"));
             chartOnly.IncludeGrid = false;
             chartOnly.Command = "SELECT 'a' AS \"Day\", 1.5 AS \"Alpha\"";
-            chartOnly.DisplayKindId = (int)Jube.Dto.Options.DatasourceDisplayKind.Column;
+            chartOnly.DisplayKindId = (int)Dto.Options.DatasourceDisplayKind.Column;
             createdDatasourceIds.Add((await service.InsertAsync(chartOnly)).Id);
         }
 

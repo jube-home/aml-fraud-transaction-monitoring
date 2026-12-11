@@ -26,6 +26,7 @@ export interface VisualisationRegistry {
   columns: number
   columnWidth: number
   rowHeight: number
+  locked?: boolean
 }
 
 export interface DirectoryEntry {
@@ -41,6 +42,11 @@ export interface ParameterDefinition {
   dataTypeId: number
   defaultValue: string | null
   required: boolean
+  locked?: boolean
+  version?: number
+  description?: string | null
+  active?: boolean
+  visualisationRegistryId?: number
 }
 
 export interface DirectorySummary {
@@ -63,6 +69,38 @@ export interface TileDefinition {
   columnSpan: number
   rowSpan: number
   priority: number
+  columnStart?: number
+  rowStart?: number
+  version?: number
+  locked?: boolean
+  command?: string | null
+}
+
+export interface Placement {
+  id: number
+  col: number
+  row: number
+  colSpan: number
+  rowSpan: number
+  fixed: boolean
+  floating?: boolean
+}
+
+export interface LayoutTile {
+  id: number
+  version: number
+  columnStart: number
+  rowStart: number
+  columnSpan: number
+  rowSpan: number
+  priority: number
+}
+
+export interface Layout {
+  visualisationRegistryId: number
+  tiles: LayoutTile[]
 }
 
 export type ParameterValues = Record<number, string>
+
+export type ViewMode = 'edit' | 'desktop' | 'tablet' | 'phone'

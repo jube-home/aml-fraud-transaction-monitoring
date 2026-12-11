@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.Data.Helpers;
 using Jube.Data.Helpers.Exceptions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -35,6 +36,7 @@ namespace Jube.Service.Repository.GraphRegistry
 {
     public sealed class GraphRegistryService
     {
+        private static readonly int[] directoryPermissions = [49];
         private static readonly int[] listPermissions = [49, 50, 1];
         private static readonly int[] readPermissions = [49, 50, 1];
         private static readonly int[] writePermissions = [50];
@@ -63,7 +65,7 @@ namespace Jube.Service.Repository.GraphRegistry
             validator = new GraphRegistryDtoValidator(repository, strings);
         }
 
-        public static IReadOnlyList<int> DirectoryPermissions => [];
+        public static IReadOnlyList<int> DirectoryPermissions => directoryPermissions;
 
         public static IReadOnlyList<int> ListPermissions => listPermissions;
 
@@ -431,6 +433,8 @@ namespace Jube.Service.Repository.GraphRegistry
 
             try
             {
+                EnsurePermitted("GraphRegistry.ListByShowInDirectory", directoryPermissions);
+
                 var dtos = GraphRegistryMapper.ToDto(
                     await repository.GetByDirectoryActiveOrderByIdAsync(token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
@@ -467,6 +471,7 @@ namespace Jube.Service.Repository.GraphRegistry
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("GraphRegistry.Insert", writePermissions);
+                AdoptLegacyDurations(model);
                 using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|GraphRegistry|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
@@ -535,6 +540,12 @@ namespace Jube.Service.Repository.GraphRegistry
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("GraphRegistry.Validate", writePermissions);
+
+                if (model.Id == 0)
+                {
+                    AdoptLegacyDurations(model);
+                }
+
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
 
@@ -704,6 +715,19 @@ namespace Jube.Service.Repository.GraphRegistry
             }
 
             throw new ForbiddenException(strings[GraphRegistryResources.PermissionDenied], specs);
+        }
+
+        private static void AdoptLegacyDurations(GraphRegistryDto model)
+        {
+            if (model.DefaultWindowValue is not null
+                || IntervalDuration.FromDays(model.DefaultWindowDays == 0 ? null : model.DefaultWindowDays) is not
+                    { } defaultWindow)
+            {
+                return;
+            }
+
+            model.DefaultWindowInterval = defaultWindow.Interval;
+            model.DefaultWindowValue = defaultWindow.Value;
         }
     }
 }

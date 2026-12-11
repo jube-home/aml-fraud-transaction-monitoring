@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>अधिकतम कवरेज अनुपात 0 और 100 के बीच की संख्या होनी चाहिए।</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>मिलान एल्गोरिदम 1 (लेवेनश्टाइन), 2 (जारो-विंकलर) या 3 (टोकन सेट) होना चाहिए।</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>न्यूनतम समानता 0 और 1 के बीच की संख्या होनी चाहिए।</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>लिप्यंतरण true या false होना चाहिए।</value>
+  </data>
 </root>

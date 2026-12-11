@@ -15,10 +15,24 @@ namespace Jube.AskJooby.Agents
 {
     internal static class AgentToolSentences
     {
-        internal static readonly Dictionary<string, (string Starting, string Finished)> ByName =
+        internal static readonly Dictionary<string, (string Starting, string Finished)> byName =
             new(StringComparer.Ordinal)
             {
                 ["AdvancedAnalyticsTrainingDataPut"] = ("Storing advanced analytics training data", "Stored advanced analytics training data"),
+                ["DefaultProvisionProcessProvision"] = ("Providing the default processes", "Provided the default processes"),
+                ["DefaultProvisionProcessReset"] = ("Resetting the default processes", "Reset the default processes"),
+                ["DefaultProvisionProcessState"] = ("Checking the state of the default processes", "Checked the state of the default processes"),
+                ["DefaultProvisionRoleProvision"] = ("Providing the default security roles", "Provided the default security roles"),
+                ["DefaultProvisionRoleReset"] = ("Resetting the default security roles", "Reset the default security roles"),
+                ["DefaultProvisionRoleState"] = ("Checking the state of the default security roles", "Checked the state of the default security roles"),
+                ["DefaultProvisionVisualisationProvision"] = ("Providing the default dashboards", "Provided the default dashboards"),
+                ["DefaultProvisionVisualisationReset"] = ("Resetting the default dashboards", "Reset the default dashboards"),
+                ["DefaultProvisionVisualisationState"] = ("Checking the state of the default dashboards", "Checked the state of the default dashboards"),
+                ["FirstResponderThresholdRevert"] = ("Reverting a first responder threshold", "Reverted a first responder threshold"),
+                ["FirstResponderThresholdVersions"] = ("Reading the history of a first responder threshold", "Read the history of a first responder threshold"),
+                ["DefaultProvisionWorkingCalendarProvision"] = ("Providing the default working calendar", "Provided the default working calendar"),
+                ["DefaultProvisionWorkingCalendarReset"] = ("Resetting the default working calendar", "Reset the default working calendar"),
+                ["DefaultProvisionWorkingCalendarState"] = ("Checking the state of the default working calendar", "Checked the state of the default working calendar"),
                 ["CaseReportNewVersion"] = ("Starting a new case report version", "Started a new case report version"),
                 ["CaseReportRequestApproval"] = ("Requesting approval of a case report", "Requested approval of a case report"),
                 ["CaseSupervisionBreakLock"] = ("Breaking a case lock", "Broke a case lock"),
@@ -30,6 +44,7 @@ namespace Jube.AskJooby.Agents
                 ["CaseWorkflowDisplayExecutionRenderForm"] = ("Rendering a case workflow form", "Rendered a case workflow form"),
                 ["CaseWorkflowDisplayExecutionRenderFormEntries"] = ("Rendering case workflow form entries", "Rendered case workflow form entries"),
                 ["CaseWorkflowXPathFields"] = ("Fetching the case workflow XPath fields", "Fetched the case workflow XPath fields"),
+                ["CaseWorkflowXPathPreview"] = ("Previewing a case workflow XPath source", "Previewed a case workflow XPath source"),
                 ["DockerHostInfoNow"] = ("Fetching the Docker host information", "Fetched the Docker host information"),
                 ["EntityAnalysisModelActivationRuleOverrideUpdateOverrideKind"] = ("Updating an entity analysis model activation rule override kind", "Updated an entity analysis model activation rule override kind"),
                 ["EntityAnalysisModelActivationRuleProcesses"] = ("Fetching the processes of an entity analysis model activation rule", "Fetched the processes of an entity analysis model activation rule"),
@@ -59,6 +74,9 @@ namespace Jube.AskJooby.Agents
                 ["EtcdHashKv"] = ("Fetching the etcd KV hash", "Fetched the etcd KV hash"),
                 ["EtcdMaintenanceStatus"] = ("Fetching the etcd maintenance status", "Fetched the etcd maintenance status"),
                 ["GraphRegistryEdgeKeys"] = ("Fetching the edge keys of a graph registry", "Fetched the edge keys of a graph registry"),
+                ["GraphRegistryEdgeModels"] = ("Fetching the models an edge may name", "Fetched the models an edge may name"),
+                ["GraphRegistryEdgeFields"] = ("Fetching the fields an edge may name", "Fetched the fields an edge may name"),
+                ["GraphRegistryEdgeNodes"] = ("Fetching the nodes of a graph registry", "Fetched the nodes of a graph registry"),
                 ["GraphRenderSvg"] = ("Rendering a graph as SVG", "Rendered a graph as SVG"),
                 ["GraphTimeStripSvg"] = ("Rendering a graph time strip as SVG", "Rendered a graph time strip as SVG"),
                 ["PatroniClusterStatusNow"] = ("Fetching the Patroni cluster status", "Fetched the Patroni cluster status"),
@@ -67,7 +85,12 @@ namespace Jube.AskJooby.Agents
                 ["PreservationSummary"] = ("Fetching the preservation summary", "Fetched the preservation summary"),
                 ["ProcessOfferForCase"] = ("Fetching the processes offered for a case", "Fetched the processes offered for a case"),
                 ["ProcessTriggerAddHook"] = ("Adding a process trigger hook", "Added a process trigger hook"),
+                ["PaymentHoldApply"] = ("Applying an approved held payment decision", "Applied an approved held payment decision"),
+                ["PaymentHoldApprove"] = ("Approving a held payment request", "Approved a held payment request"),
+                ["PaymentHoldReject"] = ("Rejecting a held payment request", "Rejected a held payment request"),
+                ["PaymentHoldRequest"] = ("Requesting a held payment decision", "Requested a held payment decision"),
                 ["RespSentinelClusterStatusNow"] = ("Fetching the RESP Sentinel cluster status", "Fetched the RESP Sentinel cluster status"),
+                ["EntityRiskRatingProposeForCase"] = ("Proposing an entity risk rating for a case", "Proposed an entity risk rating for a case"),
                 ["SanctionExemptionRequest"] = ("Requesting a sanction exemption", "Requested a sanction exemption"),
                 ["SvirfdStatus"] = ("Fetching the Svirfd status", "Fetched the Svirfd status"),
                 ["VisualisationRegistryDatasourceChartKinds"] = ("Fetching the chart kinds of a visualisation registry datasource", "Fetched the chart kinds of a visualisation registry datasource"),

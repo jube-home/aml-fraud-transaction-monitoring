@@ -53,7 +53,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapPut("ReadAll", MarkAllReadAsync)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces((int)HttpStatusCode.NoContent)
+                .Produces<int>()
                 .Produces((int)HttpStatusCode.Unauthorized)
                 .WithName("UserNotificationMarkAllRead");
         }
@@ -176,9 +176,7 @@ namespace Jube.App.Endpoints.Repository
                 var service = await UserNotificationService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                await service.MarkAllReadAsync(token);
-
-                return TypedResults.NoContent();
+                return TypedResults.Ok(await service.MarkAllReadAsync(token));
             }
             catch (NotAuthenticatedException)
             {

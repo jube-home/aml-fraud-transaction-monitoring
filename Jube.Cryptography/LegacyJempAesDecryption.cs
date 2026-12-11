@@ -30,15 +30,27 @@ namespace Jube.Cryptography
         private readonly byte[] salt;
 
         public LegacyJempAesDecryption(string password, string? salt, bool fixedInitialisationVectorEnabled = true)
+            : this(DeriveKeyMaterial(password, salt), salt, fixedInitialisationVectorEnabled)
         {
+        }
+
+        public LegacyJempAesDecryption(byte[] keyMaterial, string? salt, bool fixedInitialisationVectorEnabled = true)
+        {
+            if (keyMaterial.Length != KeyLength + IvLength)
+            {
+                throw new InvalidDecryptionException("Not a supported Jube export package.");
+            }
+
             this.salt = Encoding.UTF8.GetBytes(salt ?? "");
             this.fixedInitialisationVectorEnabled = fixedInitialisationVectorEnabled;
+            key = keyMaterial[..KeyLength];
+            fixedInitialisationVector = keyMaterial[KeyLength..];
+        }
 
-            var derived = Rfc2898DeriveBytes.Pbkdf2(password, this.salt, Iterations, HashAlgorithmName.SHA256,
-                KeyLength + IvLength);
-
-            key = derived[..KeyLength];
-            fixedInitialisationVector = derived[KeyLength..];
+        public static byte[] DeriveKeyMaterial(string password, string? salt)
+        {
+            return Rfc2898DeriveBytes.Pbkdf2(password, Encoding.UTF8.GetBytes(salt ?? ""), Iterations,
+                HashAlgorithmName.SHA256, KeyLength + IvLength);
         }
 
         public byte[] Decrypt(byte[] encryptedData)
@@ -98,7 +110,7 @@ namespace Jube.Cryptography
             using var aes = Aes.Create();
             aes.Key = key;
 
-            return aes.DecryptCbc(cipherText, iv, PaddingMode.PKCS7);
+            return aes.DecryptCbc(cipherText, iv);
         }
     }
 }

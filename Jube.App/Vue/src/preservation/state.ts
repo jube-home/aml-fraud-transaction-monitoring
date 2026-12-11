@@ -14,15 +14,18 @@
 import type { GridBadge, GridColumn } from '../components/dataGridTypes'
 import {
   diffEntryKind,
+  operationStatus,
   snapshotSource,
   type Diff,
   type DiffChange,
   type DiffEntry,
   type ImportPreview,
   type MoveOptions,
+  type Operation,
   type OptionKey,
   type Refusal,
   type Snapshot,
+  type SnapshotRequest,
   type Summary,
   type SummarySection,
 } from './types'
@@ -33,6 +36,9 @@ export const optionKeys: OptionKey[] = [
   'lists',
   'dictionaries',
   'exhaustive',
+  'exhaustiveTrainingDetail',
+  'exhaustiveDatasetRows',
+  'datasetUploadContent',
   'advancedAnalytics',
 ]
 
@@ -55,13 +61,76 @@ export function refusalOf(error: unknown): Refusal | null {
         ]
       : []
 
-  if (typeof definitionKey !== 'string' || definitionKey === '') return null
+  const named = typeof definitionKey === 'string' ? definitionKey : ''
+  const reasons = Array.isArray(codes) ? codes.map(String) : []
+
+  if (named === '' && reasons.length === 0) return null
 
   return {
     message: typeof message === 'string' ? message : '',
-    definitionKey,
-    codes: Array.isArray(codes) ? codes.map(String) : [],
+    definitionKey: named,
+    codes: reasons,
   }
+}
+
+export type ImportProblem =
+  'invalid' | 'forbidden' | 'failed' | 'none-chosen' | 'too-large' | 'refused' | 'cancelled'
+
+export interface ImportOutcome {
+  problem: ImportProblem
+  refusal: Refusal | null
+}
+
+const sentence = (message: string): Refusal => ({ message, definitionKey: '', codes: [] })
+
+export function outcomeOfError(error: unknown): ImportOutcome {
+  const status = (error as { status?: number } | null)?.status
+
+  if (status === 403) return { problem: 'forbidden', refusal: null }
+  if (status === 413) return { problem: 'too-large', refusal: null }
+  if (status !== 400 && status !== 409) return { problem: 'failed', refusal: null }
+
+  const refusal = refusalOf(error)
+
+  if (!refusal) return { problem: status === 400 ? 'invalid' : 'failed', refusal: null }
+
+  return refusal.codes[0] === 'InvalidFile'
+    ? { problem: 'invalid', refusal: null }
+    : { problem: 'refused', refusal }
+}
+
+export function outcomeOfOperation(operation: Operation): ImportOutcome | null {
+  if (operation.statusId === operationStatus.succeeded) return null
+  if (operation.statusId === operationStatus.cancelled)
+    return { problem: 'cancelled', refusal: null }
+
+  const refusal = operation.refusal
+
+  if (operation.statusId !== operationStatus.rejected || !refusal)
+    return operation.errorMessage
+      ? { problem: 'refused', refusal: sentence(operation.errorMessage) }
+      : { problem: 'failed', refusal: null }
+
+  switch (refusal.codes[0]) {
+    case 'InvalidFile':
+      return { problem: 'invalid', refusal: null }
+    case 'Forbidden':
+      return { problem: 'forbidden', refusal: null }
+    case 'TooLarge':
+      return { problem: 'too-large', refusal: null }
+    default:
+      return { problem: 'refused', refusal }
+  }
+}
+
+export type TransferPhase = 'idle' | 'uploading' | 'waiting' | 'running' | 'downloading' | 'done'
+
+export function transferring(phase: TransferPhase): boolean {
+  return phase !== 'idle' && phase !== 'done'
+}
+
+export function phaseOf(operation: Operation): TransferPhase {
+  return operation.statusId === operationStatus.running ? 'running' : 'waiting'
 }
 
 export const alwaysIncluded = ['models', 'approvals', 'processes', 'graphs']
@@ -69,13 +138,67 @@ export const alwaysIncluded = ['models', 'approvals', 'processes', 'graphs']
 export function defaultOptions(): MoveOptions {
   return {
     password: '',
-    exhaustive: false,
+    exhaustive: true,
     lists: true,
     dictionaries: true,
     visualisations: true,
     roles: true,
     advancedAnalytics: true,
+    exhaustiveTrainingDetail: true,
+    exhaustiveDatasetRows: true,
+    datasetUploadContent: true,
   }
+}
+
+export function defaultSnapshotRequest(name: string | null): SnapshotRequest {
+  return {
+    name,
+    snapshotSourceId: snapshotSource.preservationPage,
+    lists: true,
+    dictionaries: true,
+    visualisations: true,
+    roles: true,
+    advancedAnalytics: true,
+    exhaustiveTrainingDetail: true,
+    datasetUploadContent: true,
+    exhaustiveDatasetRows: true,
+  }
+}
+
+export const largeOptionKeys: OptionKey[] = [
+  'exhaustiveTrainingDetail',
+  'exhaustiveDatasetRows',
+  'datasetUploadContent',
+]
+
+export function largeOptionAvailable(key: OptionKey, options: MoveOptions): boolean {
+  if (!largeOptionKeys.includes(key)) return true
+
+  return options.exhaustive
+}
+
+export function exportedOptions(options: MoveOptions): MoveOptions {
+  const carried = { ...options }
+
+  for (const key of largeOptionKeys) {
+    if (!largeOptionAvailable(key, options)) carried[key] = false
+  }
+
+  return carried
+}
+
+export function exportRefusalOf(error: unknown): string | null {
+  const body = (error as { body?: unknown } | null)?.body
+
+  const [message, codes] = Array.isArray(body)
+    ? [body[0], body[2]]
+    : typeof body === 'object' && body !== null
+      ? [(body as Record<string, unknown>).message, (body as Record<string, unknown>).codes]
+      : []
+
+  return Array.isArray(codes) && codes[0] === 'ExportRefused' && typeof message === 'string'
+    ? message
+    : null
 }
 
 export function sectionOf(summary: Summary | undefined, key: string): SummarySection | undefined {
@@ -85,7 +208,10 @@ export function sectionOf(summary: Summary | undefined, key: string): SummarySec
 export function selectedBytes(summary: Summary | undefined, options: MoveOptions): number {
   if (!summary) return 0
 
-  const keys = [...alwaysIncluded, ...optionKeys.filter((key) => options[key])]
+  const keys = [
+    ...alwaysIncluded,
+    ...optionKeys.filter((key) => options[key] && largeOptionAvailable(key, options)),
+  ]
 
   return keys.reduce((total, key) => total + (sectionOf(summary, key)?.bytes ?? 0), 0)
 }

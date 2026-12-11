@@ -21,14 +21,12 @@ using Jube.Dictionary.Fuzzy;
 using Jube.Dto.Options;
 using Jube.Engine.Sanctions;
 using Jube.Service.Query.Graph.Resolution.Models;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using log4net;
 using Jube.Data.Query.RecomputeGraphEntityResolutionQuery;
 
 namespace Jube.Service.Query.Graph.Resolution
 {
-    public sealed class GraphEntityResolutionJob(string connectionString, ILog log,
+    public sealed class GraphEntityResolutionJob(ConnectionStringSource connectionString, ILog log,
         GraphEntityResolutionOptions options)
     {
         public const double HardPosterior = 0.999;

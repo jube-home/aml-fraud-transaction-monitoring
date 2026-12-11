@@ -153,4 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>يجب أن تكون العملية عملية BPMN لها إصدار معتمد في هذا المستأجر.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>اختر عملية معاملة: هذه العملية من نوع آخر.</value>
+  </data>
 </root>

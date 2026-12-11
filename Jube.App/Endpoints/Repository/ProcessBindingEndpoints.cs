@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessBindingService.RequiredPermissions)
                 .WithTags("ProcessBinding");
 
             group.MapGet("", ListAsync)
@@ -67,6 +69,12 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBindingProcesses");
+
+            group.MapGet("ProcessesByEntityGuid/{entityGuid:guid}", ProcessesByEntityGuidAsync)
+                .Produces<List<ProcessBindingProcessDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessBindingProcessesByEntityGuid");
 
             group.MapGet("{id:int}", GetAsync)
                 .Produces<ProcessBindingDto>()
@@ -132,6 +140,14 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.ProcessesAsync(token)), token);
         }
 
+        private static Task<IResult> ProcessesByEntityGuidAsync(Guid entityGuid, HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/ProcessesByEntityGuid/{entityGuid}", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ProcessesByEntityGuidAsync(entityGuid, token)), token);
+        }
+
         private static Task<IResult> GetAsync(int id, HttpContext context, ILog log,
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
@@ -145,7 +161,7 @@ namespace Jube.App.Endpoints.Repository
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             return ExecuteAsync("POST", Base, context, log, environment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok(await service.SaveAsync(request, token, createOnly: true)), token);
+                async service => TypedResults.Ok(await service.SaveAsync(request, createOnly: true, token: token)), token);
         }
 
         private static Task<IResult> UpdateAsync([FromBody] ProcessBindingDto request, HttpContext context, ILog log,
@@ -162,7 +178,7 @@ namespace Jube.App.Endpoints.Repository
 
                     request.Mode = ProcessBindingCatalogue.Mode(request.DecisionKindId);
 
-                    return TypedResults.Ok(await service.SaveAsync(request, token));
+                    return TypedResults.Ok(await service.SaveAsync(request, token: token));
                 }, token);
         }
 

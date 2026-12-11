@@ -25,5 +25,9 @@ namespace Jube.Data.Query.GetModelGovernanceInventoryQuery
         public short KindId { get; set; }
         public Guid ModelGuid { get; set; }
         public string Name { get; set; }
+        public Guid? ParentModelGuid { get; set; }
+        public int? ParentModelId { get; set; }
+        public DateTime? LastApprovedDate { get; set; }
+        public string LastApprovedUser { get; set; }
     }
 }

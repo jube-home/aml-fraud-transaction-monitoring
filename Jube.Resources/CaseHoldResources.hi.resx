@@ -64,7 +64,7 @@
     <value>केस किसी अन्य उपयोगकर्ता द्वारा लॉक किया गया है।</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>केस वर्कफ़्लो का कोई सक्रिय रिलीज़ हुक इस भुगतान को संभालता नहीं है, इसलिए उसे जारी नहीं किया जा सकता।</value>
+    <value>मॉडल का कोई स्वीकृत, सक्रिय रिलीज़ हुक इस भुगतान को नहीं संभालता, इसलिए इसे रिलीज़ नहीं किया जा सकता।</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>रिलीज़ हुक को कॉल नहीं किया गया क्योंकि उसका पता अस्वीकृत कर दिया गया: {0}।</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>रिलीज़ हुक ने 200 के बजाय स्थिति {0} के साथ उत्तर दिया।</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>इस प्लेटफ़ॉर्म पर सूचना बंद है, इसलिए कुछ नहीं भेजा गया।</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>गंतव्य से कोई पता या नंबर नहीं मिला, इसलिए कुछ नहीं भेजा गया।</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>संदेश नहीं भेजा जा सका। निर्णय कायम है।</value>
   </data>
 </root>

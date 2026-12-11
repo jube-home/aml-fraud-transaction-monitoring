@@ -17,7 +17,7 @@ namespace Jube.Process.Abstractions.Models
     {
         internal GuardedDefinition(
             int tenantRegistryId, ProcessDefinitionKind kind, string name, string definitionKey, byte[] content,
-            string contentHash, int guardVersion, int? historyTimeToLiveDays, IReadOnlyList<string> topics,
+            byte[] engineContent, string contentHash, int guardVersion, int? historyTimeToLiveDays, IReadOnlyList<string> topics,
             IReadOnlyList<string> calledDefinitionKeys, IReadOnlyList<string> decisionKeys)
         {
             TenantRegistryId = tenantRegistryId;
@@ -25,6 +25,7 @@ namespace Jube.Process.Abstractions.Models
             Name = name;
             DefinitionKey = definitionKey;
             Content = content;
+            EngineContent = engineContent;
             ContentHash = contentHash;
             GuardVersion = guardVersion;
             HistoryTimeToLiveDays = historyTimeToLiveDays;
@@ -38,6 +39,7 @@ namespace Jube.Process.Abstractions.Models
         public string Name { get; }
         public string DefinitionKey { get; }
         public byte[] Content { get; }
+        public byte[] EngineContent { get; }
         public string ContentHash { get; }
         public int GuardVersion { get; }
         public int? HistoryTimeToLiveDays { get; }

@@ -19,21 +19,18 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Query.ArchiveKeyLookup;
 using Jube.Data.Query.GetCaseAnalyticsFactsQuery;
-using Jube.Data.Query.GetCaseKeyJournalMatchQuery;
 using Jube.Data.Query.GetCaseKeyJournalRowsQuery;
 using Jube.Data.Query.GetCaseSimilarityDueQuery;
 using Jube.Data.Query.GetCaseTriageCountsQuery;
-using Jube.Data.Query.GetCaseTriagePageQuery;
 using Jube.Data.Query.GetGraphNodeCasesQuery;
 using Jube.Data.Query.GetSimilarCaseComponentsQuery;
 using Jube.Dto.Options;
-using Jube.Migrations.Branches.ArchiveKeyIndexing;
+using Jube.Migrations.Branches.VueVapor;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Query.CaseSimilarity;
 using Jube.Service.Repository.SessionCaseSearchCompiledSql;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using Newtonsoft.Json;
@@ -62,7 +59,7 @@ namespace Jube.Test.Volume
         {
             await using var db = fx.GetDbContext();
             var compiled = await SessionCaseSearchCompiler.CompileAsync(db, world.Workflow.WorkflowGuid, null,
-                EmptyRules, EmptyRules, world.User, TestLog.NoOp, fx.ConnectionString, default, false, false);
+                EmptyRules, EmptyRules, world.User, TestLog.NoOp, fx.ConnectionString, false, false, default);
 
             return (compiled.WhereSql,
                 JsonConvert.DeserializeObject<List<object>>(compiled.FilterTokens ?? "[]") ?? []);
@@ -78,36 +75,25 @@ namespace Jube.Test.Volume
         }
 
         [Fact]
-        public async Task EveryIndexTheCasePagesMigrationCreatesExistsAndIsValidAsync()
+        public async Task EveryIndexBuiltConcurrentlyExistsAndIsValidAsync()
         {
             await WorldAsync();
             await using var db = fx.GetDbContext();
 
-            var created = AddCaseAndCasesPageIndexes.Statements
+            var created = BuildIndexesConcurrently.Statements
                 .Where(s => s.StartsWith("CREATE INDEX", StringComparison.Ordinal))
                 .Select(s => Regex.Match(s, "\"(IX_[A-Za-z0-9_]+)\"").Groups[1].Value).ToList();
-            var dropped = AddCaseAndCasesPageIndexes.Statements
-                .Where(s => s.StartsWith("DROP INDEX", StringComparison.Ordinal))
-                .Select(s => Regex.Match(s, "\"(IX_[A-Za-z0-9_]+)\"").Groups[1].Value).ToList();
-
             created.Should().NotBeEmpty();
 
             var state = (await db.QueryToListAsync<CasePagesQueryPlanIndexValidity>(
                 "select c.relname as \"Name\", i.indisvalid as \"Valid\" from pg_class c join pg_index i on i.indexrelid = c.oid " +
-                "where c.relname = any(@names)", new DataParameter("names", created.Append("IX_ArchiveKey_Entry_Request").ToArray())))
+                "where c.relname = any(@names)", new DataParameter("names", created.Append("IX_ArchiveKey_Entry_Kind_Key").ToArray())))
                 .ToDictionary(r => r.Name, r => r.Valid);
 
-            foreach (var name in created.Append("IX_ArchiveKey_Entry_Request"))
+            foreach (var name in created.Append("IX_ArchiveKey_Entry_Kind_Key"))
             {
                 state.Should().ContainKey(name, "the migration creates {0}", name);
                 state[name].Should().BeTrue("{0} must be valid, not left half built", name);
-            }
-
-            foreach (var name in dropped)
-            {
-                var exists = await db.QueryToListAsync<string>(
-                    "select relname from pg_class where relname = @name", new DataParameter("name", name));
-                exists.Should().BeEmpty("{0} was dropped by the migration", name);
             }
         }
 
@@ -236,7 +222,8 @@ namespace Jube.Test.Volume
             var plan = await QueryPlan.ExplainAsync(fx.ConnectionString, sql, tokens);
             output.WriteLine(plan.Witness("journal rows, heaviest key (" + world.HeavyAccountRows + " rows)"));
 
-            plan.Uses("IX_ArchiveKey_Key_KeyValueString").Should().BeTrue();
+            (plan.Uses("IX_ArchiveKey_Key_KeyValueString") || plan.Uses("IX_ArchiveKey_Key_KeyValueString_Partial"))
+                .Should().BeTrue();
             plan.Uses("IX_Archive_EntityAnalysisModelInstanceEntryGuid").Should().BeTrue();
             NoSequentialScans(plan, "Archive", "ArchiveKey");
             plan.RowsTouched("Archive").Should().BeLessOrEqualTo(world.HeavyAccountRows,
@@ -272,7 +259,8 @@ namespace Jube.Test.Volume
             var plan = await QueryPlan.ExplainAsync(fx.ConnectionString, sql, tokens);
             output.WriteLine(plan.Witness("journal capped count, heaviest key"));
 
-            plan.Uses("IX_ArchiveKey_Key_KeyValueString").Should().BeTrue();
+            (plan.Uses("IX_ArchiveKey_Key_KeyValueString") || plan.Uses("IX_ArchiveKey_Key_KeyValueString_Partial"))
+                .Should().BeTrue();
             NoSequentialScans(plan, "Archive", "ArchiveKey");
         }
 

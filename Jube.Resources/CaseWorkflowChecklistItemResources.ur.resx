@@ -64,7 +64,7 @@
     <value>ترجیح صفر یا اس سے زیادہ ہونی چاہیے۔</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>⁨SLA⁩ صفر سے بڑا پورا منٹوں کا عدد ہونا چاہیے، یا خالی۔</value>
+    <value>SLA صفر سے بڑا پورا عدد ہونا چاہیے، یا خالی۔</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>توثیقی پیغام 500 حروف یا اس سے کم ہونا چاہیے۔</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
   </data>
 </root>

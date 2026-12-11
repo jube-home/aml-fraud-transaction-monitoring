@@ -21,7 +21,6 @@ using Jube.Data.Poco;
 using Jube.Data.Reporting;
 using Jube.Data.Repository;
 using Jube.Dto.Query.EntityAnalysisModelSample;
-using Jube.Engine.EntityAnalysisModelInvoke.Extraction;
 using Jube.Resources;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Query.EntityAnalysisModelSample;
@@ -278,19 +277,18 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
                 var staticFields = new[]
                 {
                     QuoteCsvField(jObject["entityAnalysisModelInstanceEntryGuid"]?.Value<string>() ?? string.Empty),
-                    jObject["responseElevation"]?["value"]?.Value<double>()
-                        .ToString("G", CultureInfo.InvariantCulture) ?? "0",
-                    jObject["prevailingEntityAnalysisModelActivationRuleId"]?.Value<int>().ToString() ?? "0",
+                    ReadResponseElevation(jObject).ToString("G", CultureInfo.InvariantCulture),
+                    jObject["prevailingEntityAnalysisModelActivationRuleId"]?.Value<int?>()?.ToString() ?? "0",
                     QuoteCsvField(jObject["entityAnalysisModelGuid"]?.Value<string>() ?? string.Empty),
-                    jObject["entityAnalysisModelActivationRuleCount"]?.Value<int>().ToString() ?? "0",
-                    jObject["createdDate"]?.Value<DateTime>().ToString("O", CultureInfo.InvariantCulture) ??
+                    jObject["entityAnalysisModelActivationRuleCount"]?.Value<int?>()?.ToString() ?? "0",
+                    jObject["createdDate"]?.Value<DateTime?>()?.ToString("O", CultureInfo.InvariantCulture) ??
                     string.Empty,
-                    jObject["referenceDate"]?.Value<DateTime>().ToString("O", CultureInfo.InvariantCulture) ??
+                    jObject["referenceDate"]?.Value<DateTime?>()?.ToString("O", CultureInfo.InvariantCulture) ??
                     string.Empty
                 };
 
                 var payloadFields = completions.Select(completion =>
-                    ExtractValue(completion, Jube.Data.Helpers.BoundedJsonPath.Select(jObject, completion.ValueJsonPath)));
+                    ExtractValue(completion, Data.Helpers.BoundedJsonPath.Select(jObject, completion.ValueJsonPath)));
 
                 await writer.WriteLineAsync(string.Join(",", staticFields.Concat(payloadFields)));
                 await writer.FlushAsync(token).ConfigureAwait(false);
@@ -373,6 +371,15 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
 
                 return completion.DataTypeId is 1 or 8 ? QuoteCsvField(string.Empty) : "0";
             }
+        }
+
+        private static double ReadResponseElevation(JObject jObject)
+        {
+            var token = jObject["responseElevation"] is JObject elevation
+                ? elevation["value"]
+                : jObject["responseElevation"];
+
+            return token is { Type: JTokenType.Float or JTokenType.Integer } ? token.Value<double>() : 0;
         }
 
         private static string QuoteCsvField(string value)

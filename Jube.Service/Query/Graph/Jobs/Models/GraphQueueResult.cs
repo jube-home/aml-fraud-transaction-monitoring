@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Query.Graph.Jobs.Models
 {
-    public sealed record GraphQueueResult(int Entries, int Tenants, long Events, long Dropped);
+    public sealed record GraphQueueResult(int Entries, int Tenants, long Events);
 }

@@ -17,7 +17,9 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.AskJooby.Control.Interfaces;
+using Jube.AskJooby.Security;
 using Jube.Data.Context;
 using Jube.Dto.Query.AskJoobyRunMonitor;
 using Jube.Service.AskJoobyTurnControl;
@@ -41,6 +43,7 @@ namespace Jube.App.Endpoints
         {
             endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Stop", AskJoobyRunMonitorStopAsync)
                 .RequireAuthorization()
+                .RequirePermission([AskJoobyTurnControlService.ControlPermission, AskJoobyPermissions.Access])
                 .WithTags("AskJoobyRunMonitor")
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyRunMonitorControlResultDto>()
@@ -50,6 +53,7 @@ namespace Jube.App.Endpoints
 
             endpoints.MapPost($"{MonitorBase}/{{rootRunId:int}}/Steer", AskJoobyRunMonitorSteerAsync)
                 .RequireAuthorization()
+                .RequirePermission([AskJoobyTurnControlService.ControlPermission, AskJoobyPermissions.Access])
                 .WithTags("AskJoobyRunMonitor")
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyRunMonitorControlResultDto>()
@@ -60,6 +64,7 @@ namespace Jube.App.Endpoints
 
             endpoints.MapPost($"{ConversationBase}/{{id:int}}/Stop", AskJoobyConversationStopAsync)
                 .RequireAuthorization()
+                .RequirePermission([AskJoobyPermissions.Access])
                 .WithTags("AskJoobyConversation")
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyRunMonitorControlResultDto>()

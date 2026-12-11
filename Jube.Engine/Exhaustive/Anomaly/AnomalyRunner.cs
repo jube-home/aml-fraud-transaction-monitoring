@@ -117,7 +117,7 @@ namespace Jube.Engine.Exhaustive.Anomaly
 
             var detector = AnomalyCandidates.Create(algorithm, parameters, request.Log);
             detector.Fit(matrix, request.Seed, token);
-            var scores = AnomalyInput.ScoreAll(detector, matrix, token, detector is OneClassSvmDetector ? 1 : 0);
+            var scores = AnomalyInput.ScoreAll(detector, matrix, detector is OneClassSvmDetector ? 1 : 0, token);
 
             double[] labels;
             ThresholdApplied threshold;
@@ -170,7 +170,7 @@ namespace Jube.Engine.Exhaustive.Anomaly
         {
             var contamination = parameters.Contamination ?? request.Probability;
 
-            if (!(contamination is > 0 and <= 0.5))
+            if (contamination is not (> 0 and <= 0.5))
             {
                 throw new ArgumentException(
                     $"The contamination fraction {contamination} must be in (0, 0.5] for {request.Algorithm}.");

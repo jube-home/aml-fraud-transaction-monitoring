@@ -49,18 +49,9 @@
     <value>Det verktygsanropet finns inte.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Den turen finns inte.</value>
+    <value>Den körningen finns inte.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>Den hyresgästen finns inte.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>Tillståndets id är inte något av 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) eller 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>Stopporsakens id känns inte igen.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>Hälsomärkets id känns inte igen.</value>
   </data>
 </root>

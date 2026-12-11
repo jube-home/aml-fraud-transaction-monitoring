@@ -15,5 +15,5 @@ using System;
 
 namespace Jube.Data.Repository.Models
 {
-    public record AccessibleCaseWorkflow(Guid Guid, string Name, string ModelName);
+    public record AccessibleCaseWorkflow(Guid Guid, string Name, string ModelName, Guid ModelGuid);
 }

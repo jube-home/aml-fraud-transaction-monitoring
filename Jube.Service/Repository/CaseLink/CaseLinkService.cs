@@ -200,6 +200,7 @@ namespace Jube.Service.Repository.CaseLink
                     reason, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
+                op.Subject(model.CaseId);
                 op.Created();
             }
             catch (ForbiddenException)
@@ -270,6 +271,7 @@ namespace Jube.Service.Repository.CaseLink
                     null, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
+                op.Subject(model.CaseId);
                 op.Updated();
             }
             catch (ForbiddenException)

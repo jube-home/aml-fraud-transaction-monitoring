@@ -106,15 +106,18 @@ The Builder and Coder expose the following collections:
 
 ## Fields
 
-The form is arranged in the groups Identity, Rule, Search and Aggregation, Offset (collapsed), Output and Audit (collapsed). The fields of the Search and Aggregation and Offset groups are presented only where Search is on, and those of Offset only where Offset is on.
+The form is arranged in the groups Identity, Rule, Search and Aggregation, Output and Audit. The fields of Search and Aggregation are presented only where Search is on. The Offset switch stands at the top of that group, since the Offset shapes the set of records before the aggregation sees it, and Offset type and Offset value are presented beneath it only where Offset is on.
 
 | Value | Description | Example |
 |-------|-------------|---------|
-| Name | The name of the Abstraction Rule, by which rules refer to it as `Abstraction.Name`. | Volume1DayUSDForIP |
+| Name | The name of the Abstraction Rule, by which rules refer to it as `Abstraction.Name`. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Volume 1 Day` is saved as `Volume_1_Day` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)). | Volume1DayUSDForIP |
 | Description | An optional free text description of what the Abstraction Rule is for, of up to 500 characters, shown to investigators and read by Ask Jooby. | The sum of payments from one IP address in a day |
 | Active | Whether the Abstraction Rule is taken up by the engine. Active is off for a new Abstraction Rule and must be switched on. | True |
 | Locked | Whether the Abstraction Rule is protected from change. | False |
 | Search | The Search directs whether the rule is to be executed on a list of records having been returned from the Cache or only upon the transaction currently being processed through the model. False would imply that the scope of the Abstraction Rule is only the current transaction being processed and if it matches, then a 1 will be returned, otherwise 0 (keeping in mind that Exhaustive or Machine Learning will seek to weight it, hence the numeric values). If Search is selected, it would imply that a retrieval from the Cache Database need take place and the Abstraction Rule is going to be tested against each transaction returned. Search is on for a new Abstraction Rule. | True |
+| Offset | Whether the matches are reduced to a subset before aggregation. All data matching on a Search Key is retrieved from the cache, and the Offset helps to select data from a subset of these records, which can be helpful if analysis need be done only on the last x records, for example. In most cases it will be off. | False |
+| Offset type | The manner of the reduction, being First, Last, Skip first or Take last, as described under Offset below. | Skip first |
+| Offset value | The number of matches the Offset type works upon, for example the last x number of records returned from the cache. | 1 |
 | Search key | The Search Key is the basis for several distinct data retrievals to be made of the Cache Database. For example, if a Search Key is specified to be an IP, then it would imply that a fetch is going to be made of the Cache Database for all transactions matching on the IP of the current transaction in process, thereafter applying the Abstraction Rule on each of the records to test for a match. | IP |
 | Search value | Taken together with the Search interval, the length of time to reach back from the Reference Date. | 1 |
 | Search interval | The Search Interval is the time threshold reaching back from the Reference Date for the transaction being processed, whereby only transactions exceeding this threshold are eligible for matching, and is one of Seconds, Minutes, Hours or Days. For example, if a Search Interval is configured for 1 Day (taking the Search Interval and Search Value together) then this would imply that only records greater than the Reference Date minus One Day are eligible for matching. It is worthy of note that the Search Interval and Search Value are not used in the recall from the Cache Database, and everything matching on the key up to the fetch limit will be returned. | Days |
@@ -122,10 +125,7 @@ The form is arranged in the groups Identity, Rule, Search and Aggregation, Offse
 | Search function type | The process of aggregating the matches is different from the process of testing and matching the Abstraction Rule itself. The process of aggregation takes place after all matching has taken place and the transaction matches for the rule have been set aside. The Search function type is the aggregation to perform, as described under Functions and Function catalogue and parameters below. For example, if a Sum function is specified, then the function will look to add up records using the Search function key field (e.g. Transaction Amount). | Sum |
 | Search function key | The Search function key is available only on certain functions and represents the field inside the transaction that is to be used for aggregation. For example, if the Sum function is specified and the Search function key is specified as the Transaction Amount, the aggregation will seek to create a Sum for all of the Transaction Amounts having matched. It is not presented for Count or Cursor result. | AmountUSD |
 | Function parameters | One input for each static parameter of the selected function, with its default and allowed range. Where the function takes none, this is stated. | trimFraction 0.1 |
-| Offset | Whether the matches are reduced to a subset before aggregation. All data matching on a Search Key is retrieved from the cache, and the Offset helps to select data from a subset of these records, which can be helpful if analysis need be done only on the last x records, for example. In most cases it will be off. | False |
-| Offset type | The manner of the reduction, being First, Last, Skip first or Take last, as described under Offset below. | Skip first |
-| Offset value | The number of matches the Offset type works upon, for example the last x number of records returned from the cache. | 1 |
-| Archive Key | Whether the value is promoted for the purposes of reporting, as described in [Report Table](../../../Navigation/ReportTable/index.html). | False |
+| Archive Key | Whether the value is promoted for the purposes of reporting, as described in [Archive Key](../../../Navigation/ArchiveKey/index.html). | False |
 | Response payload | Whether the value is returned in the response to the transaction, as described in [Response Payload](../../../Navigation/ResponsePayload/index.html). | True |
 
 A new Abstraction Rule is presented with Search on, a Search value of 1, a Search interval of Hours, Iteration order as Ascending, Search function type as Count, Offset off (with an Offset type of First and an Offset value of 0 upon it being switched on), and Active, Archive Key and Response payload off. It follows that the value of a new Abstraction Rule is not returned in the response until Response payload is switched on, which is to be kept in mind when testing a rule by its response.
@@ -136,7 +136,7 @@ Under the heading Function parameters, each parameter of the selected function i
 
 ## Offset
 
-The first step of abstraction aggregation is to further filter the matches by their position (keeping in mind that the processing order will be ascending or earliest first, unless Iteration order is set otherwise). The Skip and Fetch feature, which is configured in the Offset group, allows only a subsection of the matched records to be returned (e.g. only the last record or only the first record) to the array for which a function will be targeted. The Offset types are as follows:
+The first step of abstraction aggregation is to further filter the matches by their position (keeping in mind that the processing order will be ascending or earliest first, unless Iteration order is set otherwise). The Skip and Fetch feature, which is configured by the Offset switch of the Search and Aggregation group, allows only a subsection of the matched records to be returned (e.g. only the last record or only the first record) to the array for which a function will be targeted. The Offset types are as follows:
 
 | Offset type | Description | Skip | Fetch |
 |-------------|-------------|------|-------|
@@ -175,7 +175,7 @@ The history for a Search Key is always fetched as the most recent transactions u
 
 | Value | Description |
 |-------|-------------|
-| Ascending | Oldest first, the default and the behaviour of every rule created before this setting existed. The transaction being processed is last. |
+| Ascending | Oldest first, the default. The transaction being processed is last.                                                                     |
 | Descending | Most recent first. The transaction being processed is first. |
 
 Taking the three matches of the worked scenario, being DEMO-TRV-05 (980), DEMO-TRV-06 (1450) and DEMO-TRV-08 (2200), Ascending presents them as 980, 1450, 2200 and Descending as 2200, 1450, 980. Sum returns 4630 in either order, since addition does not depend upon sequence, whereas Offset type First with an Offset value of 0 keeps 980 under Ascending and 2200 under Descending.
@@ -336,6 +336,10 @@ The window an abstraction rule aggregates over ends at the Reference Date of the
 
 The history is fetched from the cache for the search key's value before the window is applied, up to the lower of the model's Cache Fetch Limit and the search key's Fetch Limit. When that limit is reached, older transactions that fall inside the window are not considered. The transaction being processed is added to the fetched history before the rule is tested, so it counts towards its own aggregation. A search key retrieved from a cache (Search Key: Cache) does not fetch history for each transaction, and the value calculated in the background by the Search Key Cache thread is used.
 
+## Reprocessing
+
+A transaction replayed by [Reprocessing](../../Reprocessing/index.html) has its Abstraction Rules recomputed from the cache as it is now only where the cache still covers the window of the rule: the latest transactions held for the search key, windowed on the Reference Date of the transaction replayed. Where the cache no longer holds the transaction itself, no longer holds history as old as the window, or the fetch came back at its limit without reaching the start of the window, the value the transaction was given is kept and the row is counted as partial history. An Abstraction Rule backed by a cache of its own is not recomputed on a replay, as the cache holds only today's value, and keeps its archived value in the same way. A rule written after the transaction was archived has no archived value, so the recomputed value is written and the row is counted as partial history all the same. A rule with no search key is recomputed from the transaction alone. See [Reprocessing Eligibility](../../Reprocessing/ReprocessingEligibility/index.html).
+
 ## Validation
 
 An Abstraction Rule is validated in the server, and is rejected where:
@@ -403,6 +407,22 @@ Upon the Abstraction Rule being approved, and taken up by the engine at its next
 It can be seen that the sum of all events in the last day has been aggregated, and this will increase on each event. This value is available for subsequent Activation Rules, as `Abstraction.Volume1DayUSDForIP`, and crucially, as a variable for machine learning.
 
 The default model of a clean installation carries, beside ResponseCodeEqual0Volume and NotResponseCodeEqual0Volume, twenty Abstraction Rules that supply the variables of the Exhaustive Adaptation FraudScore, each of which is described under The inputs of FraudScore on a clean installation in [Recall](../../ExhaustiveAdaptation/Recall/index.html). Between them they are examples of a rule confined to the transaction being processed, Search being off, of Count, Sum, Distinct count and Same count over a window, of Offset type Last, and of Cursor result. Their Response payload is off, which is why they are absent from the abstraction element above.
+
+The default model also carries eleven rules whose names begin with Pattern, one worked example each of the more common uses of the cursor and of the functions that take parameters. Open one to read its rule and Description:
+
+| Abstraction Rule                   | What it shows                                                                                     |
+|------------------------------------|---------------------------------------------------------------------------------------------------|
+| PatternThirdAmount1Day             | The Nth record, ending the walk with `Exit For`, with Actual value.                               |
+| PatternFirstFiveDeclines1Week      | The first N matching records, using `Cursor.Matches`.                                             |
+| PatternSumBeforeThisOne1Day        | Skipping the transaction being processed, using `Cursor.IsCurrent` and `Continue For`.            |
+| PatternMostRecentThree1Week        | Iteration order Descending, so that the walk starts at the most recent transaction.               |
+| PatternTransactionsToReach1000     | A running total in a `Static` variable until a limit, returned through `Cursor.Result`.           |
+| PatternShareOfPositionsDeclined1Day | A value the rule computes from `Cursor.Position`.                                                |
+| PatternCountryChanges1Week         | Comparing each transaction with the one before it, using `Cursor.IsFirst`.                        |
+| PatternLargestStepUp1Week          | The largest increase from one transaction to the next.                                            |
+| PatternPercentile90Amount30Days    | Percentile with the parameter percentile set to 90.                                               |
+| PatternTrimmedMeanAmount30Days     | Trimmed mean with the parameter trimFraction set to 0.1.                                          |
+| PatternShareAbove500Amount1Week    | Share above with the parameter threshold set to 500.                                              |
 
 ## Permissions and security
 

@@ -33,6 +33,8 @@ namespace Jube.Test.Convention
         {
             ["Jube.Data/Query/ApproveEntireModelQuery/ApproveEntireModelQuery.cs"] =
                 "the model is pinned by its Id in the same statement, so the twin on Guid cannot multiply rows",
+            ["Jube.Data/Query/GetGraphBuildPairsQuery/GetGraphBuildPairsQuery.cs"] =
+                "the model is pinned by the Id the archive row holds, and an edge scoped to a model deliberately spans the archive history of every copy that shares the Guid",
             ["Jube.Data/Query/GetArchiveDistinctEntryKeyValue/GetArchiveDistinctEntryKeyValue.cs"] =
                 "archive history deliberately spans every copy of a model that shares the Guid",
             ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModel/Context/Extensions/SyncEntityAnalysisModelAbstractionRulesExtensions.cs"] =
@@ -170,7 +172,7 @@ namespace Jube.Test.Convention
                 }
             }
 
-            return offenders.Distinct().OrderBy(o => o, StringComparer.Ordinal).ToList();
+            return [.. offenders.Distinct().OrderBy(o => o, StringComparer.Ordinal)];
         }
 
         [Fact]

@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Helpers;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
 using ItemPoco = Jube.Data.Poco.CaseWorkflowChecklistItem;
 
@@ -37,6 +38,10 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
                 ValidateSql = poco.ValidateSql,
                 ValidateMessage = poco.ValidateMessage,
                 SlaMinutes = poco.SlaMinutes,
+                SlaInterval = poco.SlaValue is null
+                    ? IntervalDuration.FromMinutes(poco.SlaMinutes)?.Interval ?? poco.SlaInterval ?? "n"
+                    : poco.SlaInterval,
+                SlaValue = poco.SlaValue ?? IntervalDuration.FromMinutes(poco.SlaMinutes)?.Value,
                 Guid = poco.Guid,
                 CreatedDate = ToOffset(poco.CreatedDate),
                 CreatedUser = poco.CreatedUser,
@@ -48,7 +53,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             };
 
         public static List<CaseWorkflowChecklistItemDto> ToDto(IEnumerable<ItemPoco> source) =>
-            source.Select(poco => ToDto(poco)).ToList();
+            [.. source.Select(poco => ToDto(poco))];
 
         public static ItemPoco ToPoco(CaseWorkflowChecklistItemDto dto) => new()
         {
@@ -65,7 +70,9 @@ namespace Jube.Service.Repository.CaseWorkflowChecklistItem
             EnableValidation = (byte)(dto.EnableValidation ? 1 : 0),
             ValidateSql = Blank(dto.ValidateSql),
             ValidateMessage = Blank(dto.ValidateMessage),
-            SlaMinutes = dto.SlaMinutes
+            SlaMinutes = IntervalDuration.WholeMinutes(dto.SlaInterval, dto.SlaValue),
+            SlaInterval = dto.SlaInterval,
+            SlaValue = dto.SlaValue
         };
 
         public static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;

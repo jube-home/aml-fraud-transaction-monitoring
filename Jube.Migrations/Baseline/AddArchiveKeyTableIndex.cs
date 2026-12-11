@@ -13,11 +13,12 @@
 
 namespace Jube.Migrations.Baseline
 {
+    using Announcements;
     using FluentMigrator;
     using FluentMigrator.Postgres;
 
     [Migration(20220429124901)]
-    public class AddArchiveKeyTableIndex : Migration
+    public class AddArchiveKeyTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

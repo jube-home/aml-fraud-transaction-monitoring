@@ -63,12 +63,12 @@
     <data name="WarningOlderFormat" xml:space="preserve">
         <value>პაკეტის ფორმატის ვერსია არის {0}, რომელიც ძველია მიმდინარე ვერსიაზე {1}.</value>
     </data>
-    <data name="BlockerRoleRekey" xml:space="preserve">
-        <value>პაკეტის როლები უკვე არსებობს სხვა ტენანტში, ხოლო ამ ტენანტს ჰყავს მომხმარებლები, ამიტომ იმპორტი უარყოფილი იქნება.</value>
-    </data>
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>პაკეტი ან ტენანტის მიმდინარე როლები შეიცავს უფლებებს, რომლებიც თქვენ არ გაქვთ, ამიტომ იმპორტი უარყოფილი იქნება. იმპორტი შეუძლია მხოლოდ მომხმარებელს, რომელსაც ყველა ეს უფლება აქვს, ან landlord-ს.</value>
     </data>
+  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>იმპორტამდე გადასაღები უსაფრთხოების სნეპშოტი ვერ შეიქმნა, ამიტომ არაფერი იმპორტირებულა.</value>
+  </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
         <value>შედარების მინიმუმ ერთი მხარე უნდა იყოს სნეპშოტი.</value>
     </data>
@@ -89,5 +89,110 @@
   </data>
   <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>პაკეტი უარყოფილია, რადგან პროცესის განმარტება {0} ვალიდაციას ვერ გაუძლო ({1}). არაფერი შეცვლილა. გაასწორეთ ან ამოიღეთ ეს განმარტება, ან აირჩიეთ ვალიდაციაგაუვლელი განმარტებების გამოტოვება და თავიდან შემოიტანეთ.</value>
+  </data>
+  <data name="ExportTooLarge" xml:space="preserve">
+    <value>პაკეტი იქნებოდა დაახლოებით {0} MB, რაც აღემატება ამ ინსტალაციისთვის დაყენებულ ექსპორტის ლიმიტს {1} MB. გამორთეთ „{2}“ და ხელახლა გააკეთეთ ექსპორტი, ან სთხოვეთ ადმინისტრატორს გაზარდოს PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>პაკეტი იქნებოდა დაახლოებით {0} MB, რაც აღემატება ამ ინსტალაციისთვის დაყენებულ ექსპორტის ლიმიტს {1} MB. სთხოვეთ ადმინისტრატორს გაზარდოს PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>Exhaustive-ის ტრენინგის დეტალები</value>
+  </data>
+  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>ატვირთული მონაცემთა ნაკრების შიგთავსი</value>
+  </data>
+  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>გაფართოებული ანალიტიკა</value>
+  </data>
+  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>ვიზუალიზაციები</value>
+  </data>
+  <data name="ExportOptionLists" xml:space="preserve">
+    <value>სიები</value>
+  </data>
+  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>ლექსიკონები</value>
+  </data>
+  <data name="ExportOptionRoles" xml:space="preserve">
+    <value>როლები</value>
+  </data>
+  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>Exhaustive ეგზემპლარები, რომლებიც რიგშია ან ჯერ კიდევ ივარჯიშებს: {0}. პაკეტი მათ ინახავს ისე, როგორც ახლაა: რიგში მყოფი ეგზემპლარი ვარჯიშს იმპორტის გარემოში იწყებს, ხოლო ვარჯიშის შუაში მყოფი შუაშივე აღდგება და თავისით არ გაგრძელდება.</value>
+  </data>
+  <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>Exhaustive ეგზემპლარები, რომლებიც პაკეტის შექმნისას რიგში იყო: {0}. ისინი რიგშივე აღდგება და ამ გარემოში დაიწყებს ვარჯიშს.</value>
+  </data>
+  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>Exhaustive ეგზემპლარები, რომლებიც პაკეტის შექმნისას ჯერ კიდევ ვარჯიშობდა ან ჩერდებოდა: {0}. ისინი აღდგება ისე, როგორიც პაკეტში იყო და თავისით არ გაგრძელდება; შეაჩერეთ და თავიდან გაავარჯიშეთ, თუ მათი შედეგები გჭირდებათ.</value>
+  </data>
+  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>Exhaustive-ის მონაცემთა ნაკრების სტრიქონები</value>
+  </data>
+  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>მიმდინარე კონფიგურაციის უსაფრთხოების ასლი დაახლოებით {0} მბ იქნებოდა, რაც აღემატება ამ ინსტალაციისთვის დადგენილ ასლის {1} მბ ზღვარს, ამიტომ არაფერი შეცვლილა. სთხოვეთ ადმინისტრატორს გაზარდოს PreservationSnapshotMaxBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>გახსნის შემდეგ პაკეტი დაახლოებით {0} მბ იქნებოდა, რაც აღემატება {1} მბ-ს, რასაც იმპორტი იღებს ამ ინსტალაციაზე. გამორთეთ "{2}" და ხელახლა გააკეთეთ ექსპორტი, ან სთხოვეთ ადმინისტრატორს გაზარდოს PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>გახსნის შემდეგ პაკეტი დაახლოებით {0} მბ იქნებოდა, რაც აღემატება {1} მბ-ს, რასაც იმპორტი იღებს ამ ინსტალაციაზე. სთხოვეთ ადმინისტრატორს გაზარდოს PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>Exhaustive-ის სასწავლო დეტალები, მონაცემთა ნაკრების სტრიქონები და ატვირთული ფაილების შიგთავსი ძალიან დიდია სტრიქონობრივი შედარებისთვის, ამიტომ ორივე მხარეს ამ შედარებიდან ამოღებულია. ყველაფერი დანარჩენი შედარებულია.</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>ოპერაციის დასრულება ვერ მოხერხდა.</value>
+  </data>
+  <data name="OperationStale" xml:space="preserve">
+    <value>სერვერი, რომელიც ოპერაციას ასრულებდა, დასრულებამდე გაჩერდა. ხელახლა დაწყებამდე შეამოწმეთ, შევიდა თუ არა ცვლილება.</value>
+  </data>
+  <data name="OperationStartAgain" xml:space="preserve">
+    <value>ოპერაციის შესრულება აღარ შეიძლებოდა. დაიწყეთ ხელახლა და შეიყვანეთ პაროლი.</value>
+  </data>
+  <data name="OperationQueueFull" xml:space="preserve">
+    <value>უკვე ძალიან ბევრი შენახვის ოპერაცია ელოდება ან მიმდინარეობს. დაელოდეთ ერთის დასრულებას ან გააუქმეთ.</value>
+  </data>
+  <data name="OperationFinished" xml:space="preserve">
+    <value>ოპერაცია უკვე დასრულებულია.</value>
+  </data>
+  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>ამ ინსტალაციას არ აქვს სერვერის საიდუმლო პაკეტის გასაღების დასაცავად, ამიტომ ოპერაციის დაწყება შეუძლებელია.</value>
+  </data>
+  <data name="PackageQuotaFull" xml:space="preserve">
+    <value>ამ მოიჯარისთვის უკვე ძალიან ბევრი პაკეტი ინახება. წაშალეთ ერთი ან დაელოდეთ ვადის გასვლას.</value>
+  </data>
+  <data name="PackageNotFound" xml:space="preserve">
+    <value>პაკეტი ვერ მოიძებნა. შესაძლოა დაცარიელებულია.</value>
+  </data>
+  <data name="PackageSequence" xml:space="preserve">
+    <value>ეს არ არის შემდეგი მოსალოდნელი ნაწილი.</value>
+  </data>
+  <data name="PackageChunkSize" xml:space="preserve">
+    <value>ნაწილის ზომა არ შეესაბამება პაკეტის მოლოდინს.</value>
+  </data>
+  <data name="PackageChunkHash" xml:space="preserve">
+    <value>ნაწილი დაუზიანებლად ვერ მოვიდა. გაგზავნეთ ხელახლა.</value>
+  </data>
+  <data name="PackageWrongState" xml:space="preserve">
+    <value>პაკეტის მდგომარეობა ამის საშუალებას არ იძლევა.</value>
+  </data>
+  <data name="PackageInUse" xml:space="preserve">
+    <value>პაკეტს იყენებს მოლოდინში მყოფი ან მიმდინარე ოპერაცია.</value>
+  </data>
+  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>პაკეტში არსებული ფაილი უარყოფილია მავნე პროგრამების სკანირებით. არაფერი არ იქნა იმპორტირებული.</value>
+  </data>
+  <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>პაკეტის სკანირება ვერ მოხერხდა, ამიტომ არაფერი არ იქნა იმპორტირებული.</value>
+  </data>
+  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>პროცესის განმარტება {0} იყენებს გამოსახულების ძველ ფორმას ({1}), რომელსაც ეს ვერსია არ იღებს, ამიტომ იმპორტი უარყოფილი იქნებოდა. შეინახეთ განმარტება ხელახლა სიტყვებით ჩაწერილი პირობებით ან აირჩიეთ ვალიდაციაგაუვლელი განმარტებების გამოტოვება.</value>
+  </data>
+  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>პაკეტი უარყოფილია, რადგან პროცესის განმარტება {0} იყენებს გამოსახულების ძველ ფორმას ({1}), რომელსაც ეს ვერსია არ იღებს. არაფერი შეცვლილა. შეინახეთ განმარტება ხელახლა სიტყვებით ჩაწერილი პირობებით ან აირჩიეთ ვალიდაციაგაუვლელი განმარტებების გამოტოვება და თავიდან შემოიტანეთ.</value>
   </data>
 </root>

@@ -309,10 +309,10 @@ test.describe('Process instances page', () => {
     page,
   }) => {
     await stub(page, [86])
-    await page.goto('/administration/hubs/processes')
+    await page.goto('/administration/processes')
 
     await expect(page.getByTestId('hub-open-status')).toBeVisible()
-    await expect(page.getByTestId('hub-open-instances')).toHaveCount(0)
+    await expect(page.getByTestId('hub-open-search')).toHaveCount(0)
     await expect(page.getByTestId('hub-open-map')).toHaveCount(0)
   })
 
@@ -440,7 +440,7 @@ test.describe('Process instance page', () => {
     await expect(summary).toContainText('Periodic KYC')
     await expect(summary).toContainText('v3')
     await expect(summary).toContainText('chg-7')
-    await expect(summary).toContainText('Active')
+    await expect(page.getByTestId('instance-state')).toContainText('Active')
     await expect(summary).toContainText('alex')
     await expect(page.getByTestId('process-preview').locator('svg').first()).toBeVisible()
     await expect(page.getByTestId('instance-incidents')).toContainText('Screening vendor timed out')
@@ -463,7 +463,7 @@ test.describe('Process instance page', () => {
     await page.goto('/administration/processes/instances/7')
 
     await page.getByTestId('instance-back').click()
-    await expect(page).toHaveURL(/\/administration\/processes\/instances$/)
+    await expect(page).toHaveURL(/\/administration\/processes\?path=section:search$/)
     await expect(page.getByTestId('adminProcessInstances-page')).toBeVisible()
   })
 
@@ -491,8 +491,10 @@ test.describe('Process instance page', () => {
     )
     await page.goto('/administration/processes/instances/7')
 
-    await expect(page.getByTestId('incident-retry-inc-2')).toHaveCount(0)
-    await page.getByTestId('incident-retry-inc-1').click()
+    const buttons = page.getByTestId('instance-incidents').getByTestId('grid-action-retry')
+
+    await expect(buttons).toHaveCount(1)
+    await buttons.click()
     expect((await retry).method()).toBe('POST')
   })
 
@@ -539,7 +541,7 @@ test.describe('Process instance page', () => {
       detail({ instance: { ...detail().instance, state: 'COMPLETED', endTime: iso } }),
     )
     await page.reload()
-    await expect(page.getByTestId('instance-summary')).toContainText('Completed')
+    await expect(page.getByTestId('instance-state')).toContainText('Completed')
     await expect(page.getByTestId('instance-cancel')).toHaveCount(0)
   })
 

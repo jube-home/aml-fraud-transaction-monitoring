@@ -97,6 +97,32 @@ describe('WorkingHoursPage', () => {
     expect(harness.byTestId('hours-default')).toBeNull()
   })
 
+  it('offers the default provision button of the calendar area only with permission 96', async () => {
+    const state = {
+      areaId: 4,
+      provisioned: true,
+      templateCount: 1,
+      pristineCount: 1,
+      editedCount: 0,
+      missingCount: 0,
+    }
+    const withState = routes(saved, [
+      ['GET', /\/api\/DefaultProvision\/4$/, () => ({ status: 200, body: state })],
+    ])
+
+    me.mockResolvedValue({ userName: 'x', permissions: [85, 96], landlord: false })
+    api = stubApi(withState)
+    harness = await mountWith(WorkingHoursPage, {})
+    expect(harness.byTestId('default-reset-4')).not.toBeNull()
+    harness.unmount()
+    api.restore()
+
+    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
+    api = stubApi(withState)
+    harness = await mountWith(WorkingHoursPage, {})
+    expect(harness.byTestId('default-reset-4')).toBeNull()
+  })
+
   it('says so when the tenant is still on the built in calendar', async () => {
     me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
     api = stubApi(routes({ ...saved, timeZoneId: 'UTC', isDefault: true }))

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -43,6 +44,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseSupervision");
 
             group.MapPost("Workload", WorkloadAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSupervisionDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -51,6 +53,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionWorkload");
 
             group.MapPost("StuckLocks", StuckLocksAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<System.Collections.Generic.List<CaseStuckLockDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -59,6 +62,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionStuckLocks");
 
             group.MapPost("BreakLock", BreakLockAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -69,6 +73,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionBreakLock");
 
             group.MapGet("LegalHold/{caseId:int}", GetLegalHoldAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .Produces<CaseLegalHoldStateDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -76,6 +81,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionGetLegalHold");
 
             group.MapPost("LegalHold", LegalHoldAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -85,6 +91,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionLegalHold");
 
             group.MapPost("TakeOver", TakeOverAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseTakeOverResultDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -95,6 +102,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSupervisionTakeOver");
 
             group.MapPost("Reassign", ReassignAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)

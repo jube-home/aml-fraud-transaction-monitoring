@@ -36,5 +36,7 @@ namespace Jube.Resources
         public const string SqlNotPassed = nameof(SqlNotPassed);
         public const string SqlFailed = nameof(SqlFailed);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string DurationIntervalInvalid = nameof(DurationIntervalInvalid);
+        public const string DurationValueOutOfRange = nameof(DurationValueOutOfRange);
     }
 }

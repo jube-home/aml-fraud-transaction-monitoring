@@ -22,6 +22,7 @@ import {
   type InstanceGridRow,
 } from '../instanceGrid'
 import { searchRowState, waitKinds, type SearchRow } from '../searchApi'
+import { formatWhen } from '../instanceApi'
 
 const t: Translate = (key, params) =>
   params === undefined ? key : `${key}${JSON.stringify(params)}`
@@ -101,7 +102,7 @@ describe('instanceRow', () => {
 
     expect(row.process).toBe('Onboarding')
     expect(row.step).toBe('Review')
-    expect(row.due).toBe(new Date('2026-03-02T10:00:00Z').toLocaleString('en'))
+    expect(row.due).toBe(formatWhen('2026-03-02T10:00:00Z', 'en'))
     expect(row.result).toBe('')
   })
 

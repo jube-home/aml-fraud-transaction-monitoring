@@ -24,7 +24,7 @@ namespace Jube.Validations.EntityAnalysisModelListValue
         private const int MaxListValueLength = 512;
 
         public EntityAnalysisModelListValueDtoValidator(EntityAnalysisModelListRepository parentRepository,
-            EntityAnalysisModelListValueRepository repository, int approvalsRequired, IStringLocalizer localiser)
+            EntityAnalysisModelListValueRepository repository, IStringLocalizer localiser)
         {
             RuleFor(p => p.EntityAnalysisModelListId)
                 .GreaterThan(0)
@@ -43,14 +43,17 @@ namespace Jube.Validations.EntityAnalysisModelListValue
                 .WithMessage(_ =>
                     string.Format(localiser[EntityAnalysisModelListValueResources.ListValueMaxLength],
                         MaxListValueLength))
-                .WithErrorCode("ListValueMaximumLength");
+                .WithErrorCode("ListValueMaximumLength")
+                .Must(value => value == null || !value.Contains(','))
+                .WithMessage(_ => localiser[EntityAnalysisModelListValueResources.ListValueDelimiter])
+                .WithErrorCode("ListValueDelimiter");
 
             RuleFor(p => p.ListValue)
                 .MustAsync(async (model, value, cancellation) =>
                     !await repository.ExistsLiveDuplicateAsync(model.EntityAnalysisModelListId, model.Id, value,
                         cancellation) &&
                     !await repository.ExistsUnresolvedDeletionAsync(model.EntityAnalysisModelListId, model.Id,
-                        value, approvalsRequired, cancellation))
+                        value, cancellation))
                 .WithMessage(_ => localiser[EntityAnalysisModelListValueResources.ListValueDuplicate])
                 .WithErrorCode("ListValueDuplicate")
                 .When(p => !string.IsNullOrWhiteSpace(p.ListValue));

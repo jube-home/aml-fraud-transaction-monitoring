@@ -30,7 +30,7 @@ namespace Jube.Dto.EntityAnalysisModelList
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelGuid), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelListDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -39,9 +39,11 @@ namespace Jube.Dto.EntityAnalysisModelList
         [Key(0)]
         public Guid EntityAnalysisModelGuid { get; set; }
 
-        [Description("Display name of this List. Unique within the Model (case-insensitive). Referenced as an " +
+        [Description("Name of this List. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Blocked merchants is stored as Blocked_merchants. " +
+                     "Unique within the Model (case-insensitive). Referenced as an " +
                      "operator in Builder and Coder rules on the Model.")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Blocked merchants")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Blocked_merchants", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }

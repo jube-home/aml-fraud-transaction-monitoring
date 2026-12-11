@@ -27,7 +27,26 @@ const props = defineProps<{
   activating?: boolean
 }>()
 
-const emit = defineEmits<{ stop: []; refresh: []; activate: [active: boolean] }>()
+const emit = defineEmits<{
+  stop: []
+  refresh: []
+  activate: [active: boolean]
+  threshold: [value: number | null]
+}>()
+
+function setThreshold(event: Event): void {
+  const box = event.target as HTMLInputElement
+  const text = box.value.trim()
+  const wanted = text === '' ? null : Number(text)
+
+  if (box.validity.badInput || (wanted !== null && !Number.isFinite(wanted))) {
+    box.value = String(props.instance.monitoringThreshold ?? '')
+
+    return
+  }
+
+  if (wanted !== (props.instance.monitoringThreshold ?? null)) emit('threshold', wanted)
+}
 
 function activate(event: Event): void {
   const box = event.target as HTMLInputElement
@@ -163,6 +182,19 @@ const when = (value: string | null) => (value ? dateTime(new Date(value)) : '–
     </dl>
 
     <div class="ms-auto flex items-center gap-2">
+      <label class="flex items-center gap-2 text-sm" :title="t('exhaustive.band.thresholdHint')">
+        {{ t('exhaustive.band.threshold') }}
+        <input
+          type="number"
+          step="0.01"
+          class="input input-sm w-24"
+          :placeholder="'0.5'"
+          :value="instance.monitoringThreshold ?? ''"
+          :disabled="!canActivate || activating"
+          data-testid="exhaustive-threshold"
+          @change="setThreshold"
+        />
+      </label>
       <label class="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

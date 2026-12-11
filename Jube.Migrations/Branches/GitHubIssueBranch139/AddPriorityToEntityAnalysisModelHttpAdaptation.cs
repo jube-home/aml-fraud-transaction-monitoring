@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107150000)]
-    public class AddPriorityToEntityAnalysisModelHttpAdaptation : Migration
+    public class AddPriorityToEntityAnalysisModelHttpAdaptation : AnnouncedMigration
     {
         public override void Up()
         {

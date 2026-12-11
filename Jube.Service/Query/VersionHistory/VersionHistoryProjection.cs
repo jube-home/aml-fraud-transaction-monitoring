@@ -81,7 +81,7 @@ namespace Jube.Service.Query.VersionHistory
             ArgumentNullException.ThrowIfNull(newestFirst);
             ArgumentNullException.ThrowIfNull(fields);
 
-            return newestFirst.Take(ToolVersionLimit).Select(row => Project(row, fields)).ToList();
+            return [.. newestFirst.Take(ToolVersionLimit).Select(row => Project(row, fields))];
         }
 
         public static IReadOnlyList<VersionFieldChange> Changes(IReadOnlyList<VersionFieldChange> changes,
@@ -90,10 +90,7 @@ namespace Jube.Service.Query.VersionHistory
             ArgumentNullException.ThrowIfNull(changes);
             ArgumentNullException.ThrowIfNull(fields);
 
-            return changes.Where(c => fields.Contains(c.PropertyName))
-                .Select(c => new VersionFieldChange(c.PropertyName, VersionText.Shorten(c.FromValue),
-                    VersionText.Shorten(c.ToValue)))
-                .ToList();
+            return [.. changes.Where(c => fields.Contains(c.PropertyName))];
         }
 
         private static object? StampUtc(object? value)

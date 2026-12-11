@@ -14,6 +14,7 @@
 
 namespace Jube.Data.Repository
 {
+    using Jube.BackgroundJobs.PlatformHold;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -40,12 +41,12 @@ namespace Jube.Data.Repository
         {
             await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
-            await dbContext.ExecuteAsync("select pg_advisory_xact_lock(hashtext(@key))",
+            await dbContext.ExecuteAsync("select pg_advisory_xact_lock(hashtext(@key))", token,
                 new DataParameter("key", $"{job.RequestedUser}|{job.CaseWorkflowGuid}")).ConfigureAwait(false);
 
-            var queued = (byte)CaseKeyJournalTagJobState.Queued;
-            var running = (byte)CaseKeyJournalTagJobState.Running;
-            var stale = DateTime.UtcNow.AddMinutes(-HeartbeatTimeoutMinutes);
+            const byte queued = (byte)CaseKeyJournalTagJobState.Queued;
+            const byte running = (byte)CaseKeyJournalTagJobState.Running;
+            var stale = PlatformHoldStale.Cutoff(DateTime.UtcNow, TimeSpan.FromMinutes(HeartbeatTimeoutMinutes));
             var user = job.RequestedUser;
             var workflow = job.CaseWorkflowGuid;
 
@@ -83,8 +84,8 @@ namespace Jube.Data.Repository
 
         public Task<bool> ExistsLiveByUndoOfGuidAsync(Guid undoOf, CancellationToken token = default)
         {
-            var failed = (byte)CaseKeyJournalTagJobState.Failed;
-            var cancelled = (byte)CaseKeyJournalTagJobState.Cancelled;
+            const byte failed = (byte)CaseKeyJournalTagJobState.Failed;
+            const byte cancelled = (byte)CaseKeyJournalTagJobState.Cancelled;
 
             return dbContext.CaseKeyJournalTagJob.AnyAsync(
                 w => w.UndoOfGuid == undoOf && w.StateId != failed && w.StateId != cancelled, token);
@@ -97,11 +98,11 @@ namespace Jube.Data.Repository
                 "\"HeartbeatDate\" = @now " +
                 "where \"Id\" = (select \"Id\" from \"CaseKeyJournalTagJob\" " +
                 "where (\"StateId\" = @queued and \"CancelRequested\" = 0) or (\"StateId\" = @running and \"HeartbeatDate\" < @stale) " +
-                "order by \"Id\" limit 1 for update skip locked) returning *",
+                "order by \"Id\" limit 1 for update skip locked) returning *", token,
                 new DataParameter("running", (byte)CaseKeyJournalTagJobState.Running),
                 new DataParameter("queued", (byte)CaseKeyJournalTagJobState.Queued),
                 new DataParameter("now", DateTime.UtcNow, DataType.DateTime2),
-                new DataParameter("stale", DateTime.UtcNow.AddMinutes(-HeartbeatTimeoutMinutes), DataType.DateTime2))
+                new DataParameter("stale", PlatformHoldStale.Cutoff(DateTime.UtcNow, TimeSpan.FromMinutes(HeartbeatTimeoutMinutes)), DataType.DateTime2))
                 .ConfigureAwait(false);
 
             return found.FirstOrDefault();
@@ -115,8 +116,8 @@ namespace Jube.Data.Repository
 
         public async Task<bool> RequestCancelAsync(Guid guid, string user, CancellationToken token = default)
         {
-            var queued = (byte)CaseKeyJournalTagJobState.Queued;
-            var running = (byte)CaseKeyJournalTagJobState.Running;
+            const byte queued = (byte)CaseKeyJournalTagJobState.Queued;
+            const byte running = (byte)CaseKeyJournalTagJobState.Running;
             var done = await dbContext.CaseKeyJournalTagJob
                 .Where(w => w.Guid == guid && w.RequestedUser == user && (w.StateId == queued || w.StateId == running))
                 .Set(s => s.CancelRequested, (byte)1).UpdateAsync(token).ConfigureAwait(false);

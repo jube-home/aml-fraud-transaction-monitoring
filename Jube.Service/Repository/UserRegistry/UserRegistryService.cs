@@ -623,6 +623,17 @@ namespace Jube.Service.Repository.UserRegistry
                 op.Outcome("invalid");
                 throw;
             }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"UserRegistry.Create: not found or not visible user={userName} name={model?.Name}");
+                }
+
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -880,6 +891,17 @@ namespace Jube.Service.Repository.UserRegistry
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"UserRegistry.UpdatePassword: not found or not visible id={model?.Id} user={userName}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)

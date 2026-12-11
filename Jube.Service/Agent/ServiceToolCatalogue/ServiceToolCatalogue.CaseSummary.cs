@@ -26,7 +26,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "CaseSummaryGet", OperationKind.Read, true, false,
                     "Peeks at a case without locking it: its risk and the evidence behind it, how the risk has " +
                     "moved, its stays in each status, recent events and notes, and what changed since the caller " +
-                    "last looked. Records the peek.",
+                    "last looked. Records the peek (not for immediate repeats or refresh=true).",
                     CaseSummaryService.RequiredPermissions)
             ]);
         }

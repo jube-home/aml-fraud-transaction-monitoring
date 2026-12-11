@@ -71,7 +71,7 @@ describe('jube steps', () => {
 describe('gateway conditions', () => {
   it('writes the outcome condition the guide documents', () => {
     expect(outcomeCondition('review', 'reject')).toBe(
-      "${!empty review_outcome && review_outcome == 'reject'}",
+      "not empty review_outcome and review_outcome eq 'reject'",
     )
   })
 
@@ -82,7 +82,7 @@ describe('gateway conditions', () => {
 
   it('writes the verdict condition the platform library uses, prefixed with the agent step id', () => {
     expect(verdictCondition('assess', 'CRITICAL')).toBe(
-      "${!empty assess_verdict && assess_verdict == 'CRITICAL'}",
+      "not empty assess_verdict and assess_verdict eq 'CRITICAL'",
     )
     expect(verdictCondition('Activity-1', 'OK')).toContain('Activity_1_verdict')
   })

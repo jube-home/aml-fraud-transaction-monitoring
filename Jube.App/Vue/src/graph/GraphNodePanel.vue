@@ -12,6 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
+import { patternKind } from './patternKinds'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -46,6 +47,7 @@ const props = withDefaults(
     reseeds?: boolean
     pathsPicking?: boolean
     flowing?: boolean
+    bare?: boolean
   }>(),
   {
     pending: false,
@@ -57,6 +59,7 @@ const props = withDefaults(
     reseeds: false,
     pathsPicking: false,
     flowing: false,
+    bare: false,
   },
 )
 
@@ -122,6 +125,12 @@ function confirmHub(): void {
   if (props.nodeId) emit('expand', props.nodeId)
 }
 
+function patternName(pattern: { kindId: number; kind?: string | null }): string {
+  const known = patternKind(pattern.kindId)
+
+  return known ? t(known.nameKey) : (pattern.kind ?? '')
+}
+
 function pivot(): void {
   if (shown.value?.key && shown.value.value)
     emit('pivot', { key: shown.value.key, value: shown.value.value })
@@ -130,11 +139,14 @@ function pivot(): void {
 
 <template>
   <aside
-    class="flex min-w-0 flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-3 text-sm"
+    class="flex min-w-0 flex-col gap-3 text-sm"
+    :class="bare ? '' : 'rounded-box border border-base-300 bg-base-100 p-3'"
     :aria-label="t('graph.panel.title')"
     data-testid="graph-node-panel"
   >
-    <h3 class="text-xs font-semibold text-secondary">{{ t('graph.panel.title') }}</h3>
+    <h3 v-if="!bare" key="title" class="text-xs font-semibold text-secondary">
+      {{ t('graph.panel.title') }}
+    </h3>
 
     <div v-if="combo" key="combo" class="flex flex-col gap-2" data-testid="graph-combo-panel">
       <p>{{ t('graph.panel.combo', { count: combo.count, key: combo.key ?? '' }) }}</p>
@@ -281,7 +293,7 @@ function pivot(): void {
           :data-testid="`graph-panel-pattern-${pattern.id}`"
           @click="emit('pattern', pattern)"
         >
-          <span dir="auto">{{ pattern.kind }}</span>
+          <span dir="auto">{{ patternName(pattern) }}</span>
           <span class="font-mono">{{ stateLabels[patternStateKey(pattern.stateId)] }}</span>
         </button>
       </div>

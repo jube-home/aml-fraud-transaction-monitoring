@@ -19,22 +19,25 @@ import { queryKeys } from '../api/queryKeys'
 import { ApiError } from '../api/useApi'
 import { directionFor } from '../i18n'
 import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useToasts } from '../stores/toasts'
 import { entityApprovalSource, type ApprovalSource } from '../approval/source'
 import {
+  buildEntityHistoryRows,
   buildHistoryRows,
   refusalReasons,
   stateOf,
-  summariseChanges,
-  summariseVersions,
   type ApprovalState,
   type ApprovalKind,
   type ApprovalStatus,
   type ChangeKind,
   type HistoryRow,
-  type VersionSummary,
 } from '../approval/model'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import ApprovalChanges from './ApprovalChanges.vue'
+import ApprovalDecisionCard from './ApprovalDecisionCard.vue'
 import DataGrid from './DataGrid.vue'
+import PanelCard from './PanelCard.vue'
 import ProblemAlert from './ProblemAlert.vue'
 import type { GridActionEvent, GridBadge, GridColumn, GridInputEvent } from './dataGridTypes'
 
@@ -48,7 +51,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   changed: []
   status: [status: ApprovalStatus | undefined]
-  openVersion: [versionId: number]
 }>()
 
 const { t, locale } = useI18n()
@@ -57,6 +59,7 @@ const toasts = useToasts()
 const queryClient = useQueryClient()
 
 const direction = computed(() => directionFor(locale.value))
+const expandLabels = useGridExpandLabels()
 
 const source = computed<ApprovalSource>(
   () =>
@@ -67,6 +70,8 @@ const source = computed<ApprovalSource>(
       entityId: props.entityId!,
     }),
 )
+
+const expandable = computed(() => source.value.changes !== undefined)
 
 const base = computed(() => source.value.key)
 
@@ -94,32 +99,10 @@ const versions = useQuery({
   retry: false,
 })
 
-const compared = ref<VersionSummary>()
-
-const changes = useQuery({
-  queryKey: computed(() =>
-    queryKeys.approvalCompare(
-      String(base.value.join(':')),
-      compared.value?.previousId ?? 0,
-      compared.value?.id ?? 0,
-    ),
-  ),
-  queryFn: () => source.value.compare!(compared.value!.previousId!, compared.value!.id),
-  enabled: computed(() => source.value.compare !== undefined && compared.value?.previousId != null),
-  retry: false,
-})
-
 watch(
   () => status.data.value,
   (value) => emit('status', value),
   { immediate: true },
-)
-
-watch(
-  () => base.value.join(':'),
-  () => {
-    compared.value = undefined
-  },
 )
 
 class MissingNote extends Error {}
@@ -127,6 +110,13 @@ class MissingNote extends Error {}
 const checkerNote = ref('')
 const returnNote = ref('')
 const reasons = ref<string[]>([])
+
+useDirtyGuard(
+  computed(
+    () => (!expandable.value && checkerNote.value.trim() !== '') || returnNote.value.trim() !== '',
+  ),
+  () => t('crud.leave'),
+)
 
 const hasBaseline = computed(
   () =>
@@ -202,13 +192,56 @@ const facts = computed(() => {
 const historyRows = computed<HistoryRow[]>(() => {
   if (!status.data.value || !records.data.value) return []
 
-  const build = source.value.rows ?? buildHistoryRows
+  const build = source.value.rows ?? (expandable.value ? buildEntityHistoryRows : buildHistoryRows)
 
   return build(status.data.value, records.data.value, versions.data.value ?? [])
 })
 
-const versionRows = computed(() => summariseVersions(versions.data.value ?? []))
-const changeRows = computed(() => summariseChanges(changes.data.value ?? []))
+const expandableColumns = computed<GridColumn[]>(() => [
+  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
+  {
+    field: 'change',
+    title: t('approval.col.change'),
+    width: 120,
+    format: (value) => changeLabels[value as ChangeKind],
+  },
+  {
+    field: 'decision',
+    title: t('approval.col.decision'),
+    width: 150,
+    draw: (row) => decisionBadge(row as HistoryRow),
+  },
+  { field: 'by', title: t('approval.col.by'), width: 150 },
+  {
+    field: 'when',
+    title: t('approval.col.when'),
+    width: 170,
+    mono: true,
+    format: (value) => (value ? dateTime(String(value)) : ''),
+  },
+  { field: 'note', title: t('approval.col.checkerNote'), minWidth: 200 },
+  { field: 'returnNote', title: t('approval.col.returnNote'), minWidth: 200 },
+])
+
+function decisionBadge(row: HistoryRow): Element {
+  const badge = document.createElement('span')
+  const tone = row.awaiting
+    ? 'badge-warning'
+    : row.superseded
+      ? 'badge-ghost'
+      : row.decision === 'Rejected'
+        ? 'badge-error'
+        : 'badge-neutral'
+
+  badge.className = `badge badge-sm ${tone}`
+  badge.textContent = row.awaiting
+    ? t('approval.awaitingDecision')
+    : row.superseded
+      ? t('approval.superseded')
+      : row.decision
+
+  return badge
+}
 
 const historyColumns = computed<GridColumn[]>(() => [
   { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
@@ -291,34 +324,6 @@ const historyColumns = computed<GridColumn[]>(() => [
   },
 ])
 
-const versionColumns = computed<GridColumn[]>(() => [
-  { field: 'version', title: t('approval.col.version'), mono: true, width: 105 },
-  { field: 'by', title: t('approval.col.by'), width: 150 },
-  {
-    field: 'when',
-    title: t('approval.col.when'),
-    width: 170,
-    mono: true,
-    format: (value) => (value ? dateTime(String(value)) : ''),
-  },
-  {
-    field: '',
-    title: t('approval.col.actions'),
-    width: 120,
-    pinned: true,
-    actions: () =>
-      source.value.compare
-        ? [{ id: 'compare', label: t('approval.compare') }]
-        : [{ id: 'open', label: t('process.view') }],
-  },
-])
-
-const changeColumns = computed<GridColumn[]>(() => [
-  { field: 'field', title: t('approval.col.field'), width: 200 },
-  { field: 'earlier', title: t('approval.col.earlier') },
-  { field: 'version', title: t('approval.col.thisVersion') },
-])
-
 const act = useMutation({
   mutationFn: async (variables: { type: 'Approve' | 'Reject' | 'Resubmit' | 'Retract' }) => {
     const note = (
@@ -345,6 +350,7 @@ const act = useMutation({
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: base.value }),
       queryClient.invalidateQueries({ queryKey: statusKey.value }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() }),
     ])
     emit('changed')
   },
@@ -375,14 +381,22 @@ function onHistoryAction(event: GridActionEvent): void {
   else if (event.id === 'retract') act.mutate({ type: 'Retract' })
 }
 
+function decideOn(action: 'approve' | 'reject' | 'values', note: string): void {
+  if (action === 'values' || act.isPending.value) return
+
+  checkerNote.value = note
+  act.mutate({ type: action === 'approve' ? 'Approve' : 'Reject' })
+}
+
+function returnOn(type: 'Resubmit' | 'Retract'): void {
+  if (act.isPending.value) return
+
+  act.mutate({ type })
+}
+
 function onHistoryInput(event: GridInputEvent): void {
   if (event.field === 'note') checkerNote.value = event.value
   else returnNote.value = event.value
-}
-
-function onVersionAction(event: GridActionEvent): void {
-  if (event.id === 'compare') compared.value = event.row as VersionSummary
-  else if (event.id === 'open') emit('openVersion', (event.row as VersionSummary).id)
 }
 </script>
 
@@ -394,7 +408,7 @@ function onVersionAction(event: GridActionEvent): void {
     data-testid="approval-panel"
   >
     <header class="flex flex-wrap items-center gap-3">
-      <h3 class="text-base font-semibold">{{ t('approval.title') }}</h3>
+      <h3 class="text-base heading-title">{{ t('approval.title') }}</h3>
       <span class="badge badge-sm font-mono" :class="stateTone[state]" data-testid="approval-state">
         {{ stateLabels[state] }}
       </span>
@@ -415,12 +429,89 @@ function onVersionAction(event: GridActionEvent): void {
     <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="approval-reasons" />
 
     <section class="flex flex-col gap-2">
-      <h4 class="text-sm font-semibold">{{ t('approval.history') }}</h4>
+      <h4 class="text-sm heading-title">{{ t('approval.history') }}</h4>
       <p v-if="records.isError.value" class="text-sm" data-testid="approval-history-denied">
         {{ t('approval.historyDenied') }}
       </p>
       <DataGrid
+        v-else-if="records.isSuccess.value && expandable"
+        key="expandable"
+        :columns="expandableColumns"
+        :rows="historyRows"
+        :direction="direction"
+        :empty-text="t('approval.historyEmpty')"
+        :label="t('approval.history')"
+        :expand-labels="expandLabels"
+        row-key="rowId"
+      >
+        <template #summary="{ row }">
+          <div
+            v-if="row"
+            class="flex min-w-0 flex-col gap-3"
+            :data-testid="`approval-detail-${(row as HistoryRow).version}`"
+          >
+            <ApprovalDecisionCard
+              v-if="(row as HistoryRow).pending"
+              key="decide"
+              prefix="approval"
+              :suffix="String((row as HistoryRow).version)"
+              :busy="act.isPending.value"
+              @decide="decideOn"
+            />
+            <PanelCard
+              v-else-if="(row as HistoryRow).currentRejected"
+              key="return"
+              compact
+              :title="t('approval.returnTitle')"
+            >
+              <div class="flex min-w-0 flex-col gap-2">
+                <p v-if="(row as HistoryRow).returnNote" class="text-sm">
+                  {{ (row as HistoryRow).returnNote }}
+                </p>
+                <input
+                  v-model="returnNote"
+                  type="text"
+                  class="input input-sm w-full"
+                  :placeholder="t('approval.notePlaceholder')"
+                  :aria-label="t('approval.col.returnNote')"
+                  data-testid="approval-return-note"
+                />
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    v-if="hasBaseline"
+                    key="retract"
+                    type="button"
+                    class="btn btn-sm btn-error ms-auto"
+                    :disabled="act.isPending.value"
+                    data-testid="approval-retract"
+                    @click="returnOn('Retract')"
+                  >
+                    {{ t('approval.retract') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    :class="hasBaseline ? '' : 'ms-auto'"
+                    :disabled="act.isPending.value"
+                    data-testid="approval-resubmit"
+                    @click="returnOn('Resubmit')"
+                  >
+                    {{ t('approval.resubmit') }}
+                  </button>
+                </div>
+              </div>
+            </PanelCard>
+            <ApprovalChanges
+              :kind="status.data.value!.kind"
+              :entity-id="status.data.value!.entityId"
+              :version="(row as HistoryRow).version"
+            />
+          </div>
+        </template>
+      </DataGrid>
+      <DataGrid
         v-else-if="records.isSuccess.value"
+        key="plain"
         :columns="historyColumns"
         :rows="historyRows"
         :direction="direction"
@@ -428,46 +519,6 @@ function onVersionAction(event: GridActionEvent): void {
         :label="t('approval.history')"
         @action="onHistoryAction"
         @input="onHistoryInput"
-      />
-    </section>
-
-    <section class="flex flex-col gap-2">
-      <h4 class="text-sm font-semibold">{{ t('approval.versions') }}</h4>
-      <p v-if="versions.isError.value" class="text-sm" data-testid="approval-versions-denied">
-        {{ t('approval.versionsDenied') }}
-      </p>
-      <DataGrid
-        v-else-if="versions.isSuccess.value"
-        :columns="versionColumns"
-        :rows="versionRows"
-        :direction="direction"
-        :empty-text="t('approval.versionsEmpty')"
-        :label="t('approval.versions')"
-        @action="onVersionAction"
-      />
-    </section>
-
-    <section
-      v-if="compared"
-      class="flex flex-col gap-2"
-      :aria-label="t('approval.changesTitle', { version: compared.version })"
-      data-testid="approval-changes"
-    >
-      <h4 class="text-sm font-semibold">
-        {{ t('approval.changesTitle', { version: compared.version }) }}
-      </h4>
-      <p v-if="compared.previousId === null" class="text-sm" data-testid="approval-first">
-        {{ t('approval.firstVersion') }}
-      </p>
-      <p v-else-if="changes.isError.value" class="text-sm">{{ t('approval.changesFailed') }}</p>
-      <DataGrid
-        v-else-if="changes.isSuccess.value"
-        :key="compared.id"
-        :columns="changeColumns"
-        :rows="changeRows"
-        :direction="direction"
-        :empty-text="t('approval.changesEmpty')"
-        :label="t('approval.changesTitle', { version: compared.version })"
       />
     </section>
   </section>

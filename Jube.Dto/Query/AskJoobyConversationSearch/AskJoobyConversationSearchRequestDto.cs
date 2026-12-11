@@ -48,24 +48,44 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(5)]
         public string? State { get; set; }
 
-        [Description("Numeric identifier of the tenant to search; honoured for a landlord only, the caller's own tenant otherwise.")]
-        [Key(6)]
-        public int? TenantRegistryId { get; set; }
-
         [Description("True to return only conversations with an answer marked as not what was asked.")]
-        [Key(7)]
+        [Key(6)]
         public bool Flagged { get; set; }
 
         [Description("True to return only conversations in which a guard refused something.")]
-        [Key(8)]
+        [Key(7)]
         public bool GuardRejected { get; set; }
 
         [Description("Cursor: the identifier of the last conversation of the previous page; the first page when omitted.")]
-        [Key(9)]
+        [Key(8)]
         public int? AfterId { get; set; }
 
         [Description("Conversations per page; clamped to the service maximum.")]
-        [Key(10)]
+        [Key(9)]
         public int? PageSize { get; set; }
+
+        [Description("Only conversations with a turn in this state: 1 Live, 2 Completed, 3 WrappedUp, 4 Stopped, 5 Failed, 6 Abandoned. The turn filters apply together to one turn.")]
+        [Key(10)]
+        public int? TurnStateId { get; set; }
+
+        [Description("Only conversations with a turn that ended for this reason, by stop reason identifier.")]
+        [Key(11)]
+        public int? StopReasonId { get; set; }
+
+        [Description("Only conversations with a turn that earned this health badge, by badge identifier; one badge at a time.")]
+        [Key(12)]
+        public int? HealthFlagId { get; set; }
+
+        [Description("Only conversations with a turn routed to this agent.")]
+        [Key(13)]
+        public string? Agent { get; set; }
+
+        [Description("Only conversations with a turn whose run health reached at least this level: 2 Watching, 3 OffTrack.")]
+        [Key(14)]
+        public int? HealthLevelId { get; set; }
+
+        [Description("Only conversations with a turn whose effort reached at least this grade: 2 Heavy, 3 Extreme.")]
+        [Key(15)]
+        public int? HealthEffortId { get; set; }
     }
 }

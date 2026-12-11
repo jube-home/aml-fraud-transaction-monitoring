@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Diagnostics.Tracing;
 using System.Text.RegularExpressions;
+using System.Linq;
 using System.Threading;
 using Jube.Data.Observability.NpgsqlEventCounterBridge.Models;
 
@@ -26,6 +27,8 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
     {
         private static readonly HashSet<string> incrementingCounterNames =
             new(StringComparer.Ordinal) { "bytes-written-per-second", "bytes-read-per-second", "commands-per-second" };
+
+        private static readonly string[] pooledCounterNames = ["busy-connections", "idle-connections"];
 
         private static readonly Dictionary<string, Counter<double>> counters = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, Histogram<double>> histograms = new(StringComparer.Ordinal);
@@ -116,7 +119,7 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
                 poolGauges[counterName] = value;
             }
 
-            var metricName = "jube.postgres.client." + counterName.Replace('-', '_');
+            var metricName = MetricNameFor(counterName);
 
             if (incrementingCounterNames.Contains(counterName))
             {
@@ -128,15 +131,25 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
             }
         }
 
+        public static string MetricNameFor(string counterName)
+        {
+            var pooled = pooledCounterNames.FirstOrDefault(name =>
+                counterName.StartsWith(name, StringComparison.Ordinal));
+
+            return "jube.postgres.client." + (pooled ?? counterName).Replace('-', '_');
+        }
+
         private static Counter<double> GetCounter(string metricName)
         {
             lock (instrumentLock)
             {
-                if (!counters.TryGetValue(metricName, out var counter))
+                if (counters.TryGetValue(metricName, out var counter))
                 {
-                    counter = DataDiagnostics.Meter.CreateCounter<double>(metricName);
-                    counters[metricName] = counter;
+                    return counter;
                 }
+
+                counter = DataDiagnostics.Meter.CreateCounter<double>(metricName);
+                counters[metricName] = counter;
 
                 return counter;
             }

@@ -19,7 +19,6 @@ namespace Jube.Parser.Dependency
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
-    using Data.Query;
     using Data.Query.GetModelDependencyInputsQuery;
     using Data.Query.Models;
     using log4net;
@@ -29,11 +28,10 @@ namespace Jube.Parser.Dependency
     public static class ModelDependencyGraphBuilder
     {
         public static async Task<ModelDependencyGraph> BuildAsync(DbContext dbContext, int tenantRegistryId,
-            string userName, int entityAnalysisModelId, ILog log, CancellationToken token = default,
-            int approvalsRequired = 1)
+            string userName, int entityAnalysisModelId, ILog log, CancellationToken token = default)
         {
             var inputs = await new GetModelDependencyInputsQuery(dbContext, tenantRegistryId, userName)
-                .ExecuteAsync(entityAnalysisModelId, token, approvalsRequired).ConfigureAwait(false);
+                .ExecuteAsync(entityAnalysisModelId, token).ConfigureAwait(false);
 
             var environment = await new GetRuleParseEnvironmentQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(entityAnalysisModelId, RuleParse.ActivationRule, token).ConfigureAwait(false);

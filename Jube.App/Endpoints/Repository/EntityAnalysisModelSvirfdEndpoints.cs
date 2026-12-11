@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -46,29 +47,34 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("EntityAnalysisModelSvirfd");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.ListPermissions)
                 .Produces<List<EntityAnalysisModelSvirfdDto>>()
                 .WithName("EntityAnalysisModelSvirfdList");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.ListPermissions)
                 .Produces<List<EntityAnalysisModelSvirfdDto>>()
                 .WithName("EntityAnalysisModelSvirfdListByEntityAnalysisModelId");
 
             group.MapGet("Fields/{entityAnalysisModelId:int}", FieldsAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .Produces<List<EntityAnalysisModelSvirfdFieldDto>>()
                 .WithName("EntityAnalysisModelSvirfdFields");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.ReadPermissions)
                 .Produces<EntityAnalysisModelSvirfdDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelSvirfdGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelSvirfdDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelSvirfdCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelSvirfdDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -77,11 +83,13 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelSvirfdUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelSvirfdDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelSvirfdDto>()
                 .Produces<object>((int)HttpStatusCode.BadRequest)
@@ -89,6 +97,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelSvirfdResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelSvirfdService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelSvirfdDto>()
                 .Produces<object>((int)HttpStatusCode.BadRequest)
@@ -127,7 +136,7 @@ namespace Jube.App.Endpoints.Repository
             return ExecuteAsync("GET", $"{Base}/{id}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
                 serviceChangeBus, async service => await service.GetByIdAsync(id, token) is { } dto
                     ? TypedResults.Ok(dto)
-                    : TypedResults.NoContent(), token);
+                    : TypedResults.NotFound(), token);
         }
 
         private static Task<IResult> InsertAsync([FromBody] EntityAnalysisModelSvirfdDto model, HttpContext httpContext, ILog log,

@@ -173,22 +173,20 @@ export function exhaustiveFilterChanges(
   editor: FormEditor,
   value: ExhaustiveFilterValue,
 ): [string, unknown][] {
-  return [
-    [editor.roles.filterJson!, value.filterJson],
-    [editor.roles.filterSql!, value.filterSql],
-    [editor.roles.filterTokens!, value.filterTokens],
-  ]
+  return [[editor.roles.filterJson!, value.filterJson]]
 }
 
 export function datasourceInitial(editor: FormEditor, values: RecordValues): DatasourceValue {
   const { roles } = editor
   const mapping = values[roles.mapping!]
+  const gridHidden = roles.gridHidden ? values[roles.gridHidden] : undefined
 
   return {
     command: text(values[roles.command!]),
     displayKindId: whole(values[roles.displayKind!]),
     includeGrid: values[roles.grid!] === true,
     mapping: Array.isArray(mapping) ? (mapping as DatasourceValue['mapping']) : [],
+    gridHidden: Array.isArray(gridHidden) ? (gridHidden as string[]) : [],
     templateText: text(values[roles.template!]),
     valid: false,
   }
@@ -216,5 +214,23 @@ export function datasourceChanges(
   if (JSON.stringify(value.mapping) !== JSON.stringify(current.mapping))
     changes.push([roles.mapping!, value.mapping])
 
+  if (roles.gridHidden && JSON.stringify(value.gridHidden) !== JSON.stringify(current.gridHidden))
+    changes.push([roles.gridHidden, value.gridHidden])
+
   return changes
+}
+
+export type Outcome = 'none' | 'decline' | 'hold'
+
+export function outcomeOf(editor: FormEditor, values: RecordValues): Outcome {
+  if (values[editor.roles.decline!] === true) return 'decline'
+
+  return values[editor.roles.hold!] === true ? 'hold' : 'none'
+}
+
+export function outcomeChanges(editor: FormEditor, outcome: Outcome): [string, unknown][] {
+  return [
+    [editor.roles.decline!, outcome === 'decline'],
+    [editor.roles.hold!, outcome === 'hold'],
+  ]
 }

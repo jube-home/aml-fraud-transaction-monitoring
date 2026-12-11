@@ -37,55 +37,55 @@
         </value>
     </resheader>
         <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
-        <value>Temps alloué à un tour</value>
+        <value>Temps alloué à une exécution</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
-        <value>Durée maximale d'un message, spécialistes compris. À 70 % le tour est invité à conclure, à la limite il s'arrête et répond d'après les éléments réunis.</value>
+        <value>Durée maximale d'un message, spécialistes compris. À 70 % l'exécution est invitée à conclure, à la limite elle s'arrête et répond d'après les éléments réunis.</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
         <value>Silence toléré de l'agent principal</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
-        <value>Durée pendant laquelle l'agent principal peut ne rien produire avant que le tour soit arrêté comme bloqué.</value>
+        <value>Durée pendant laquelle l'agent principal peut ne rien produire avant que l'exécution soit arrêtée comme bloquée.</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
-        <value>Appels de modèle autorisés par tour</value>
+        <value>Appels de modèle autorisés par exécution</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
-        <value>Total des appels au modèle de langage dans un tour. Meilleure mesure d'un tour qui tourne en rond. Un tour normal en utilise 5 à 30.</value>
+        <value>Total des appels au modèle de langage dans une exécution. Meilleure mesure d'une exécution qui tourne en rond. Une exécution normale en utilise 5 à 30.</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
-        <value>Appels d'outils autorisés par tour</value>
+        <value>Appels d'outils autorisés par exécution</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
-        <value>Total des appels d'outils sur tout le tour. S'en approcher signifie presque toujours une recherche qui ne converge pas.</value>
+        <value>Total des appels d'outils sur toute l'exécution. S'en approcher signifie presque toujours une recherche qui ne converge pas.</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
-        <value>Spécialistes pouvant être envoyés par tour</value>
+        <value>Spécialistes pouvant être envoyés par exécution</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
-        <value>Nombre de spécialistes que le tour peut lancer. Chacun est une conversation distincte avec le modèle. La plupart des questions en demandent 0 à 3.</value>
+        <value>Nombre de spécialistes que l'exécution peut lancer. Chacun est une conversation distincte avec le modèle. La plupart des questions en demandent 0 à 3.</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
         <value>Temps accordé à un arrêt pour conclure</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
-        <value>Lorsqu'un tour est arrêté, par l'utilisateur qui appuie sur Arrêter ou par un administrateur, Jooby dispose de ce délai pour rédiger une courte réponse à partir des éléments déjà réunis. Si le modèle ne répond pas à temps, un résumé est construit à partir du journal, sans le modèle, de sorte qu'un arrêt se termine toujours vite. Un second arrêt le force immédiatement.</value>
+        <value>Lorsqu'une exécution est arrêtée, par l'utilisateur qui appuie sur Arrêter ou par un administrateur, Jooby dispose de ce délai pour rédiger une courte réponse à partir des éléments déjà réunis. Si le modèle ne répond pas à temps, un résumé est construit à partir du journal, sans le modèle, de sorte qu'un arrêt se termine toujours vite. Un second arrêt le force immédiatement.</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
-        <value>Fréquence à laquelle un tour en cours vérifie un arrêt ou une consigne</value>
+        <value>Fréquence à laquelle une exécution en cours vérifie un arrêt ou une consigne</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
-        <value>Fréquence, en secondes, à laquelle le serveur qui exécute un tour cherche un arrêt ou une consigne envoyée depuis un autre serveur. Lorsque le bus de changements de service est disponible, la vérification a aussi lieu immédiatement à l'envoi d'un arrêt ; ceci est donc le recours. Des valeurs plus basses réagissent plus vite et coûtent une petite requête par tour actif et par intervalle.</value>
+        <value>Fréquence, en secondes, à laquelle le serveur qui mène une exécution cherche un arrêt ou une consigne envoyée depuis un autre serveur. Lorsque le bus de changements de service est disponible, la vérification a aussi lieu immédiatement à l'envoi d'un arrêt ; ceci est donc le recours. Des valeurs plus basses réagissent plus vite et coûtent une petite requête par exécution active et par intervalle.</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
-        <value>Renvois autorisés par tour</value>
+        <value>Renvois autorisés par exécution</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
         <value>Combien de fois les spécialistes peuvent renvoyer la question car elle n'est pas la leur. Des renvois répétés signalent un désaccord entre routage et question.</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
-        <value>Seuil à partir duquel un tour est invité à conclure</value>
+        <value>Seuil à partir duquel une exécution est invitée à conclure</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
         <value>Part de toute limite à laquelle Jooby reçoit une seule fois l'ordre d'arrêter de collecter et de répondre. Plus bas, plus tôt.</value>
@@ -94,7 +94,7 @@
         <value>Appels identiques tolérés</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
-        <value>Combien de fois le même outil peut être appelé avec les mêmes arguments avant que le tour soit jugé en boucle et orienté vers la réponse.</value>
+        <value>Combien de fois le même outil peut être appelé avec les mêmes arguments avant que l'exécution soit jugée en boucle et orientée vers la réponse.</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
         <value>Profondeur de spécialistes appelant des spécialistes</value>
@@ -106,7 +106,7 @@
         <value>Itérations de raisonnement de l'agent principal</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
-        <value>Itérations maximales modèle et outil de l'agent principal par requête. Seconde ligne de défense derrière les limites du tour.</value>
+        <value>Itérations maximales modèle et outil de l'agent principal par requête. Seconde ligne de défense derrière les limites de l'exécution.</value>
     </data>
     <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
         <value>Itérations de raisonnement d'un spécialiste</value>
@@ -127,16 +127,16 @@
         <value>Durée pendant laquelle un spécialiste peut ne rien produire avant d'être arrêté et signalé à l'agent principal. Bien plus longue car les analyses sont longues.</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
-        <value>Jetons autorisés par tour</value>
+        <value>Jetons autorisés par exécution</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
-        <value>Total pondéré de jetons, entrée et sortie, sur tous les appels du tour, après lequel il s'arrête. Plafond de coût, pas de qualité.</value>
+        <value>Total pondéré de jetons, entrée et sortie, sur tous les appels de l'exécution, après lequel elle s'arrête. Plafond de coût, pas de qualité.</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
         <value>Jetons autorisés par spécialiste</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
-        <value>Le même plafond de jetons pour un seul spécialiste, afin qu'il ne dépense pas tout le budget du tour.</value>
+        <value>Le même plafond de jetons pour un seul spécialiste, afin qu'il ne dépense pas tout le budget de l'exécution.</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
         <value>Réponse la plus longue du modèle</value>
@@ -193,10 +193,10 @@
         <value>Les passages notés en dessous sont écartés. Le défaut -100 n'écarte rien : une recherche renvoie toujours ses meilleurs passages, même non pertinents.</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
-        <value>Recherches documentaires autorisées par tour</value>
+        <value>Recherches documentaires autorisées par exécution</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
-        <value>Nombre de recherches documentaires d'un tour. Un tour qui les épuise cherchait au lieu de répondre.</value>
+        <value>Nombre de recherches documentaires d'une exécution. Une exécution qui les épuise cherchait au lieu de répondre.</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
         <value>Résultat d'outil le plus long montré au modèle</value>
@@ -282,6 +282,24 @@
     <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
         <value>Si activé et le raisonnement coupé, la requête porte une consigne explicite pour le désactiver, nécessaire à certains fournisseurs qui raisonnent par défaut.</value>
     </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecte de requête de raisonnement du modèle de chat</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>Manière dont la requête demande au modèle de raisonner, ou non, car les serveurs diffèrent. Identifiants : 1 DeepSeek (thinking.type et reasoning_effort), 2 None (rien n'est envoyé), 3 ReasoningEffort (reasoning_effort seul, sans interrupteur), 4 OpenRouterReasoning (reasoning.enabled et reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecte de requête de raisonnement du validateur</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 signifie le même dialecte que le modèle de chat ; sinon l'un des identifiants listés pour le dialecte du modèle de chat.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecte de requête de raisonnement de l'analyse d'audit</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 signifie le même dialecte que le modèle de chat ; sinon l'un des identifiants listés pour le dialecte du modèle de chat.</value>
+    </data>
     <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
         <value>Mode de raisonnement pour le routage et les résumés</value>
     </data>
@@ -310,7 +328,7 @@
         <value>Dépassement toléré sur la longueur d'un récit</value>
     </data>
     <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
-        <value>Un récit de dossier est demandé en moins de 350 mots. Ceci est la part au-delà de cette longueur qui reste acceptée : 0.2 accepte jusqu'à 420 mots. Un récit qui la dépasse est renvoyé une fois avec le motif et, s'il reste trop long, n'est pas écrit. À 0, la longueur demandée est appliquée exactement, ce qui coûte un second tour de modèle à chaque léger dépassement.</value>
+        <value>Un récit de dossier est demandé en moins de 350 mots. Ceci est la part au-delà de cette longueur qui reste acceptée : 0.2 accepte jusqu'à 420 mots. Un récit qui la dépasse est renvoyé une fois avec le motif et, s'il reste trop long, n'est pas écrit. À 0, la longueur demandée est appliquée exactement, ce qui coûte une seconde exécution de modèle à chaque léger dépassement.</value>
     </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Afficher un bandeau de coût sous chaque réponse</value>
@@ -337,22 +355,22 @@
         <value>Nombre de messages que tous les utilisateurs d'un locataire peuvent envoyer ensemble dans la fenêtre.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
-        <value>Tours qu'un utilisateur peut exécuter simultanément</value>
+        <value>Exécutions qu'un utilisateur peut exécuter simultanément</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
-        <value>Combien de tours d'un même utilisateur peuvent s'exécuter au même moment.</value>
+        <value>Combien d'exécutions d'un même utilisateur peuvent s'exécuter au même moment.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
-        <value>Tours qu'un locataire peut exécuter simultanément</value>
+        <value>Exécutions qu'un locataire peut exécuter simultanément</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
-        <value>Combien de tours d'un locataire peuvent s'exécuter ensemble. Protège le point d'accès partagé du modèle contre un seul locataire.</value>
+        <value>Combien d'exécutions d'un locataire peuvent s'exécuter ensemble. Protège le point d'accès partagé du modèle contre un seul locataire.</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
         <value>Appels d'outils exécutés en parallèle</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
-        <value>Combien d'appels d'outils un tour peut exécuter au même moment.</value>
+        <value>Combien d'appels d'outils une exécution peut exécuter au même moment.</value>
     </data>
     <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
         <value>Résultats renvoyés par une recherche web</value>
@@ -389,6 +407,12 @@
     </data>
     <data name="EnableAskJoobyR.Description" xml:space="preserve">
         <value>Si activé, les agents peuvent écrire et exécuter des scripts d'analyse R lorsqu'un serveur R est configuré.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>Accepter les images jointes à une conversation</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>Si True, une personne peut joindre des images, et les images contenues dans un PDF joint sont envoyées au modèle avec son texte. Le contenu des images ne peut pas être filtré par le garde textuel et il est envoyé tel quel au fournisseur du modèle, métadonnées comprises. Désactivez si le modèle ne lit pas les images ou si les images ne doivent pas sortir.</value>
     </data>
     <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
         <value>Analyser les conversations auditées avec un modèle</value>
@@ -592,25 +616,25 @@
         <value>Obligation d'écrire d'abord un plan</value>
     </data>
     <data name="AskJoobyPlanMode.Description" xml:space="preserve">
-        <value>0 désactivé, 1 consultatif, 2 obligatoire. Le mode consultatif demande à l'agent principal d'écrire un court plan avant un tour qui fera plusieurs appels ou confiera du travail, et se contente de compter les tours où il ne l'a pas fait. Le mode obligatoire refuse la première délégation, ou le troisième appel d'outil, tant qu'aucun plan n'existe, une seule fois par tour. Désactivé, il ne demande plus de plan et n'en rappelle plus l'existence ; l'envoi de spécialistes vers plusieurs familles à la fois en exige toujours un.</value>
+        <value>0 désactivé, 1 consultatif, 2 obligatoire. Le mode consultatif demande à l'agent principal d'écrire un court plan avant une exécution qui fera plusieurs appels ou confiera du travail, et se contente de compter les exécutions où il ne l'a pas fait. Le mode obligatoire refuse la première délégation, ou le troisième appel d'outil, tant qu'aucun plan n'existe, une seule fois par exécution. Désactivé, il ne demande plus de plan et n'en rappelle plus l'existence ; l'envoi de spécialistes vers plusieurs familles à la fois en exige toujours un.</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
-        <value>Nombre de modifications du plan par tour</value>
+        <value>Nombre de modifications du plan par exécution</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
-        <value>Combien de fois l'agent principal peut modifier les étapes de son plan pendant un tour. Marquer des étapes comme terminées ne compte pas ; ajouter, retirer ou reformuler des étapes compte. Une modification au-delà est refusée avec un rappel de l'étape en cours, afin qu'un tour ne puisse pas réécrire sans cesse son propre objectif.</value>
+        <value>Combien de fois l'agent principal peut modifier les étapes de son plan pendant une exécution. Marquer des étapes comme terminées ne compte pas ; ajouter, retirer ou reformuler des étapes compte. Une modification au-delà est refusée avec un rappel de l'étape en cours, afin qu'une exécution ne puisse pas réécrire sans cesse son propre objectif.</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
         <value>Nombre d'étapes autorisées dans un plan</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
-        <value>Le nombre maximal d'étapes d'un plan. Un plan long signale une question découpée trop finement ; huit suffisent pour tout tour ordinaire.</value>
+        <value>Le nombre maximal d'étapes d'un plan. Un plan long signale une question découpée trop finement ; huit suffisent pour toute exécution ordinaire.</value>
     </data>
     <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
-        <value>Rappel de la demande à l'agent pendant un tour</value>
+        <value>Rappel de la demande à l'agent pendant une exécution</value>
     </data>
     <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
-        <value>0 désactivé, 1 seulement après le rapport d'un spécialiste, 2 aussi selon le calendrier ci-dessous. Le rappel est ajouté à la fin de ce que le modèle lit pour cet appel seulement, n'est jamais enregistré et ne touche pas au début du prompt mis en cache. Il reformule la demande, le plan avec chaque étape marquée et les appels utilisés jusqu'ici. Il n'est jamais ajouté pour un agent sans plan ni pour un tour qui n'exige qu'un appel.</value>
+        <value>0 désactivé, 1 seulement après le rapport d'un spécialiste, 2 aussi selon le calendrier ci-dessous. Le rappel est ajouté à la fin de ce que le modèle lit pour cet appel seulement, n'est jamais enregistré et ne touche pas au début du prompt mis en cache. Il reformule la demande, le plan avec chaque étape marquée et les appels utilisés jusqu'ici. Il n'est jamais ajouté pour un agent sans plan ni pour une exécution qui n'exige qu'un appel.</value>
     </data>
     <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
         <value>Appels au modèle entre deux rappels</value>
@@ -634,37 +658,37 @@
         <value>Laisser le premier appel réfléchir, pour planifier</value>
     </data>
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
-        <value>Si activé, le premier appel au modèle de l'agent principal, celui qui écrit le plan, utilise le mode de raisonnement au niveau d'effort réglé pour les agents, et aucun appel suivant ne le fait. C'est une expérience pour voir si réfléchir une fois au début garde un tour sur la bonne voie pour moins cher que réfléchir tout du long. Désactivé par défaut.</value>
+        <value>Si activé, le premier appel au modèle de l'agent principal, celui qui écrit le plan, utilise le mode de raisonnement au niveau d'effort réglé pour les agents, et aucun appel suivant ne le fait. C'est une expérience pour voir si réfléchir une fois au début garde une exécution sur la bonne voie pour moins cher que réfléchir tout du long. Désactivé par défaut.</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
-        <value>Spécialistes qu'un agent peut envoyer par tour</value>
+        <value>Spécialistes qu'un agent peut envoyer par exécution</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
-        <value>Combien de spécialistes un même agent, l'agent principal ou un spécialiste lui-même, peut lancer pendant un tour. Une demande au-delà est refusée avec un rappel de répondre à partir des rapports déjà reçus, et le tour continue. C'est l'équivalent par agent de la limite de tour ci-dessus, et cela empêche un seul agent d'envoyer spécialiste après spécialiste alors que les premières réponses suffisaient.</value>
+        <value>Combien de spécialistes un même agent, l'agent principal ou un spécialiste lui-même, peut lancer pendant une exécution. Une demande au-delà est refusée avec un rappel de répondre à partir des rapports déjà reçus, et l'exécution continue. C'est l'équivalent par agent de la limite d'exécution ci-dessus, et cela empêche un seul agent d'envoyer spécialiste après spécialiste alors que les premières réponses suffisaient.</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
         <value>Degré de ressemblance pour que deux tâches comptent comme identiques</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
-        <value>Avant l'envoi d'un spécialiste, sa tâche est comparée aux tâches déjà confiées au même type de spécialiste pendant ce tour, mot à mot après mise en minuscules et suppression de la ponctuation, comme la part de mots communs parmi tous les mots employés par l'une ou l'autre. À partir de cette part, le spécialiste n'est pas renvoyé : on indique qu'il a déjà rendu son rapport et on en montre le début. 1 signifie que seule une formulation identique compte ; des valeurs plus basses détectent des reformulations plus libres et risquent de refuser une tâche réellement différente.</value>
+        <value>Avant l'envoi d'un spécialiste, sa tâche est comparée aux tâches déjà confiées au même type de spécialiste pendant cette exécution, mot à mot après mise en minuscules et suppression de la ponctuation, comme la part de mots communs parmi tous les mots employés par l'une ou l'autre. À partir de cette part, le spécialiste n'est pas renvoyé : on indique qu'il a déjà rendu son rapport et on en montre le début. 1 signifie que seule une formulation identique compte ; des valeurs plus basses détectent des reformulations plus libres et risquent de refuser une tâche réellement différente.</value>
     </data>
     <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
         <value>Garder une relance avec le même spécialiste</value>
     </data>
     <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
-        <value>Si Vrai, un message qui se lit comme la suite du dernier tour reste chez le spécialiste qui a répondu à ce tour au lieu d'être acheminé à neuf. Il se lit comme une suite lorsqu'il est court, lorsqu'il renvoie en arrière (« oui, fais cela », « et pour l'autre modèle ? ») ou lorsqu'il est proche par le sens de ce que traite ce spécialiste. Un message qui change nettement de sujet est toujours acheminé vers le spécialiste de ce sujet. Désactivez pour acheminer chaque message seul.</value>
+        <value>Si Vrai, un message qui se lit comme la suite de la dernière exécution reste chez le spécialiste qui a répondu à cette exécution au lieu d'être acheminé à neuf. Il se lit comme une suite lorsqu'il est court, lorsqu'il renvoie en arrière (« oui, fais cela », « et pour l'autre modèle ? ») ou lorsqu'il est proche par le sens de ce que traite ce spécialiste. Un message qui change nettement de sujet est toujours acheminé vers le spécialiste de ce sujet. Désactivez pour acheminer chaque message seul.</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
         <value>Message le plus long compté comme une courte relance</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
-        <value>Un message de ce nombre de caractères ou moins est traité comme une suite et reste chez le spécialiste qui a répondu au dernier tour, sauf s'il relève nettement d'un autre sujet. Des réponses brèves comme « oui » ou « vas-y » n'ont pas de sujet propre : les acheminer seules les envoie au mauvais endroit.</value>
+        <value>Un message de ce nombre de caractères ou moins est traité comme une suite et reste chez le spécialiste qui a répondu à la dernière exécution, sauf s'il relève nettement d'un autre sujet. Des réponses brèves comme « oui » ou « vas-y » n'ont pas de sujet propre : les acheminer seules les envoie au mauvais endroit.</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
         <value>Similarité qui garde un message plus long chez le dernier spécialiste</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
-        <value>Un message trop long pour compter comme court, et qui ne renvoie pas au dernier tour, reste tout de même chez le spécialiste qui a répondu lorsque sa proximité de sens avec les questions d'exemple de ce spécialiste atteint ou dépasse ce score. Il est plus bas que le score requis pour choisir un spécialiste d'emblée, car une suite sur le même sujet reprend rarement les mêmes mots. Des valeurs plus hautes rendent l'acheminement moins collant.</value>
+        <value>Un message trop long pour compter comme court, et qui ne renvoie pas à la dernière exécution, reste tout de même chez le spécialiste qui a répondu lorsque sa proximité de sens avec les questions d'exemple de ce spécialiste atteint ou dépasse ce score. Il est plus bas que le score requis pour choisir un spécialiste d'emblée, car une suite sur le même sujet reprend rarement les mêmes mots. Des valeurs plus hautes rendent l'acheminement moins collant.</value>
     </data>
     <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
         <value>Messages récents gardés mot pour mot après un résumé</value>
@@ -682,37 +706,37 @@
         <value>Temps accordé pour résumer une conversation</value>
     </data>
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
-        <value>Le temps maximal dont le modèle dispose pour écrire le résumé d'une ancienne conversation. S'il est dépassé, ou en cas d'échec, la conversation reste telle quelle, l'échec est journalisé et un événement Résumé en échec est enregistré sur le tour qui l'a déclenché, de sorte qu'il apparaît dans le moniteur d'exécutions au lieu d'être ignoré en silence. Le tour suivant réessaie.</value>
+        <value>Le temps maximal dont le modèle dispose pour écrire le résumé d'une ancienne conversation. S'il est dépassé, ou en cas d'échec, la conversation reste telle quelle, l'échec est journalisé et un événement Résumé en échec est enregistré sur l'exécution qui l'a déclenché, de sorte qu'il apparaît dans le moniteur d'exécutions au lieu d'être ignoré en silence. L'exécution suivante réessaie.</value>
     </data>
     <data name="AskJoobyDriftMode.Label" xml:space="preserve">
-        <value>Ce qui se passe quand un tour s'éloigne de la demande</value>
+        <value>Ce qui se passe quand une exécution s'éloigne de la demande</value>
     </data>
     <data name="AskJoobyDriftMode.Description" xml:space="preserve">
-        <value>0 désactivé, 1 observer, 2 réorienter, 3 imposer. Observer enregistre seulement qu'un tour s'est éloigné de la demande, sous forme d'événements et d'un badge Dérive dans le moniteur des exécutions, sans jamais changer ce que fait le tour. Réorienter envoie en plus à l'agent principal un seul rappel de la demande et de l'étape en cours, et lui laisse une courte fenêtre pour revenir sur la bonne voie. Imposer termine en plus un tour qui a reçu le rappel sans revenir, en répondant avec les éléments réunis et le motif Dérive. Ne passez d'observer à réorienter, puis de réorienter à imposer, qu'après avoir comparé les détections enregistrées à des tours qui se sont vraiment égarés.</value>
+        <value>0 désactivé, 1 observer, 2 réorienter, 3 imposer. Observer enregistre seulement qu'une exécution s'est éloignée de la demande, sous forme d'événements et d'un badge Dérive dans le moniteur des exécutions, sans jamais changer ce que fait l'exécution. Réorienter envoie en plus à l'agent principal un seul rappel de la demande et de l'étape en cours, et lui laisse une courte fenêtre pour revenir sur la bonne voie. Imposer termine en plus une exécution qui a reçu le rappel sans revenir, en répondant avec les éléments réunis et le motif Dérive. Ne passez d'observer à réorienter, puis de réorienter à imposer, qu'après avoir comparé les détections enregistrées à des exécutions qui se sont vraiment égarées.</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
         <value>Spécialistes hors plan qui comptent comme un éloignement</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
-        <value>Nombre de spécialistes que l'agent principal peut envoyer sans que le plan les nomme, après celui qui est retenu une première fois, avant que le tour ne soit considéré comme éloigné du plan. La répétition d'une tâche antérieure n'est pas comptée ici. Augmentez-le pour les locataires dont les questions changent légitimement de forme en cours de route.</value>
+        <value>Nombre de spécialistes que l'agent principal peut envoyer sans que le plan les nomme, après celui qui est retenu une première fois, avant que l'exécution ne soit considérée comme éloignée du plan. La répétition d'une tâche antérieure n'est pas comptée ici. Augmentez-le pour les locataires dont les questions changent légitimement de forme en cours de route.</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
         <value>Appels au modèle sans progrès sur le plan</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
-        <value>Quand un plan existe, nombre d'appels au modèle pouvant s'écouler sans qu'aucune étape ne change d'état et sans qu'un spécialiste soit envoyé pour une étape avant que le tour soit considéré comme bloqué. Les tours ordinaires qui utilisent un plan changent une étape tous les quelques appels ; une longue série sans changement signifie que le travail tourne en rond sans atteindre l'étape suivante.</value>
+        <value>Quand un plan existe, nombre d'appels au modèle pouvant s'écouler sans qu'aucune étape ne change d'état et sans qu'un spécialiste soit envoyé pour une étape avant que l'exécution soit considérée comme bloquée. Les exécutions ordinaires qui utilisent un plan changent une étape tous les quelques appels ; une longue série sans changement signifie que le travail tourne en rond sans atteindre l'étape suivante.</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
         <value>Appels d'outils d'affilée qui n'apportent rien de nouveau</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
-        <value>Nombre d'appels d'outils d'affilée pouvant ne rien rapporter de nouveau avant que le tour soit considéré comme ayant cessé d'apprendre. Un appel n'apporte rien de nouveau quand il échoue, quand son résultat est identique à un résultat antérieur du tour, quand une recherche documentaire ne trouve que des extraits déjà donnés, ou quand le rapport vient d'un spécialiste que le plan ne nommait pas.</value>
+        <value>Nombre d'appels d'outils d'affilée pouvant ne rien rapporter de nouveau avant que l'exécution soit considérée comme ayant cessé d'apprendre. Un appel n'apporte rien de nouveau quand il échoue, quand son résultat est identique à un résultat antérieur de l'exécution, quand une recherche documentaire ne trouve que des extraits déjà donnés, ou quand le rapport vient d'un spécialiste que le plan ne nommait pas.</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
         <value>Appels au modèle pour se rétablir après un rappel</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
-        <value>Après un rappel en mode réorienter ou imposer, nombre d'appels au modèle dont le tour dispose pour montrer qu'il est revenu sur la bonne voie : une étape du plan qui change d'état, un spécialiste envoyé pour une étape, ou quelque chose de nouveau appris. Un tour qui met son plan à jour avec une raison indiquée est aussi considéré comme revenu sur la bonne voie. En mode imposer, un tour qui ne s'est pas rétabli à la fin de la fenêtre est terminé et répond avec les éléments réunis.</value>
+        <value>Après un rappel en mode réorienter ou imposer, nombre d'appels au modèle dont l'exécution dispose pour montrer qu'elle est revenue sur la bonne voie : une étape du plan qui change d'état, un spécialiste envoyé pour une étape, ou quelque chose de nouveau appris. Une exécution qui met son plan à jour avec une raison indiquée est aussi considérée comme revenue sur la bonne voie. En mode imposer, une exécution qui ne s'est pas rétablie à la fin de la fenêtre est terminée et répond avec les éléments réunis.</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
         <value>Score de pertinence minimal d’un passage renvoyé</value>
@@ -736,7 +760,7 @@
         <value>Appels de modèle d’une révision</value>
     </data>
     <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
-        <value>Nombre maximal d’appels de modèle que l’agent chargé de réviser une réponse refusée peut effectuer. Une révision ne peut pas envoyer de spécialistes : cela borne un petit travail, pas un tour entier.</value>
+        <value>Nombre maximal d’appels de modèle que l’agent chargé de réviser une réponse refusée peut effectuer. Une révision ne peut pas envoyer de spécialistes : cela borne un petit travail, pas une exécution entière.</value>
     </data>
     <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
         <value>Révisions autorisées pour une réponse</value>
@@ -745,87 +769,117 @@
         <value>Nombre de fois qu’une réponse refusée peut être renvoyée en révision puis revérifiée. Après la dernière révision autorisée, une note est ajoutée. Une suffit pour la plupart des réponses ; davantage ajoute des appels alors que la réponse est déjà affichée.</value>
     </data>
     <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
-        <value>Permettre de poursuivre un tour interrompu</value>
+        <value>Permettre de poursuivre une exécution interrompue</value>
     </data>
     <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
-        <value>Si True, un tour qui s’est terminé autrement qu’en se complétant conserve son plan et un court condensé des preuves réunies, et l’action Continuer, ou la saisie de « continue », démarre le tour suivant à partir de ceux-ci au lieu de repartir de zéro. Désactivez pour que chaque message démarre à froid.</value>
+        <value>Si True, une exécution qui s’est terminée autrement qu’en se complétant conserve son plan et un court condensé des preuves réunies, et l’action Continuer, ou la saisie de « continue », démarre l'exécution suivante à partir de ceux-ci au lieu de repartir de zéro. Désactivez pour que chaque message démarre à froid.</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
         <value>Longueur du condensé de preuves conservé pour poursuivre</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
-        <value>Nombre maximal de caractères du condensé de preuves stocké avec un tour interrompu et transmis au tour qui le poursuit. Le condensé est construit par le code à partir de l’enregistrement du tour, pas écrit par le modèle. Plus long conserve plus de découvertes mais est renvoyé au premier appel de modèle du tour poursuivi.</value>
+        <value>Nombre maximal de caractères du condensé de preuves stocké avec une exécution interrompue et transmis à l'exécution qui la poursuit. Le condensé est construit par le code à partir de l’enregistrement de l'exécution, pas écrit par le modèle. Plus long conserve plus de découvertes mais est renvoyé au premier appel de modèle de l'exécution poursuivie.</value>
     </data>
     <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
-        <value>Afficher la santé du tour</value>
+        <value>Afficher la santé de l'exécution</value>
     </data>
     <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
-        <value>Si True, chaque tour est classé Sur la bonne voie, Sous surveillance ou Hors piste, avec une note d'effort Proportionné, Lourd ou Extrême, affichée près du chat et sur le moniteur d'exécutions et proposée à Ask Jooby comme outil. Cela informe seulement : jamais un tour n'est arrêté ni réorienté, ce que décide seul le mode de dérive.</value>
+        <value>Si True, chaque exécution est classée Sur la bonne voie, Sous surveillance ou Hors piste, avec une note d'effort Proportionné, Lourd ou Extrême, affichée près du chat et sur le moniteur d'exécutions et proposée à Ask Jooby comme outil. Cela informe seulement : jamais une exécution n'est arrêtée ni réorientée, ce que décide seul le mode de dérive.</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
-        <value>Part d'une limite où un tour est sous surveillance</value>
+        <value>Part d'une limite où une exécution est sous surveillance</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
-        <value>Quand une limite du tour, qu'il s'agisse d'appels au modèle, d'appels d'outils, de recherches, de spécialistes, de jetons ou de temps, est consommée à ce pourcentage, le tour est classé Sous surveillance.</value>
+        <value>Quand une limite de l'exécution, qu'il s'agisse d'appels au modèle, d'appels d'outils, de recherches, de spécialistes, de jetons ou de temps, est consommée à ce pourcentage, l'exécution est classée Sous surveillance.</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
-        <value>Part d'une limite où un tour est hors piste</value>
+        <value>Part d'une limite où une exécution est hors piste</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
-        <value>Quand une limite du tour est consommée à ce pourcentage, le tour est classé Hors piste et le conseil est de répondre maintenant avec ce qui a été trouvé.</value>
+        <value>Quand une limite de l'exécution est consommée à ce pourcentage, l'exécution est classée Hors piste et le conseil est de répondre maintenant avec ce qui a été trouvé.</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
-        <value>Recherches documentaires qui rendent un tour lourd</value>
+        <value>Recherches documentaires qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
-        <value>Nombre de recherches documentaires dans un tour qui comptent comme un effort lourd. Par défaut, le double compte comme extrême. Une question dont la réponse est connue en demande au plus une.</value>
+        <value>Nombre de recherches documentaires dans une exécution qui comptent comme un effort lourd. Par défaut, le double compte comme extrême. Une question dont la réponse est connue en demande au plus une.</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
-        <value>Appels d'outils qui rendent un tour lourd</value>
+        <value>Appels d'outils qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
-        <value>Nombre d'appels d'outils dans un tour qui comptent comme un effort lourd. Augmentez-le pour les locataires dont les questions exigent légitimement de longues investigations.</value>
+        <value>Nombre d'appels d'outils dans une exécution qui comptent comme un effort lourd. Augmentez-le pour les locataires dont les questions exigent légitimement de longues investigations.</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
-        <value>Spécialistes qui rendent un tour lourd</value>
+        <value>Spécialistes qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
-        <value>Nombre de spécialistes envoyés dans un tour qui comptent comme un effort lourd. La plupart des questions en demandent de zéro à trois.</value>
+        <value>Nombre de spécialistes envoyés dans une exécution qui comptent comme un effort lourd. La plupart des questions en demandent de zéro à trois.</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
-        <value>Appels inutiles qui rendent un tour lourd</value>
+        <value>Appels inutiles qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
         <value>Nombre d'appels d'outils répétant un appel précédent ou n'apportant rien de nouveau qui comptent comme un effort lourd.</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
-        <value>Appels après preuves suffisantes qui rendent un tour lourd</value>
+        <value>Appels après preuves suffisantes qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
-        <value>Nombre d'appels effectués alors que le tour détenait déjà assez de preuves pour répondre, qui comptent comme un effort lourd.</value>
+        <value>Nombre d'appels effectués alors que l'exécution détenait déjà assez de preuves pour répondre, qui comptent comme un effort lourd.</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
-        <value>Jetons par élément de preuve qui rendent un tour lourd</value>
+        <value>Jetons par élément de preuve qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
         <value>Nombre de jetons dépensés par élément de preuve trouvé qui comptent comme un effort lourd. Un élément de preuve est un résultat d'outil qui a apporté du nouveau.</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
-        <value>Spécialistes au-delà du plan qui rendent un tour lourd</value>
+        <value>Spécialistes au-delà du plan qui rendent une exécution lourde</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
-        <value>Nombre de spécialistes de plus que d'étapes du plan qui comptent comme un effort lourd. Cela ne s'applique que si le tour a écrit un plan.</value>
+        <value>Nombre de spécialistes de plus que d'étapes du plan qui comptent comme un effort lourd. Cela ne s'applique que si l'exécution a écrit un plan.</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
-        <value>Multiple d'un seuil lourd qui rend un tour extrême</value>
+        <value>Multiple d'un seuil lourd qui rend une exécution extrême</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
-        <value>Un tour est classé Extrême quand une mesure d'effort atteint ce multiple de son seuil lourd, ou quand trois mesures sont lourdes en même temps.</value>
+        <value>Une exécution est classée Extrême quand une mesure d'effort atteint ce multiple de son seuil lourd, ou quand trois mesures sont lourdes en même temps.</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
         <value>Éléments de preuve suffisants pour répondre</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
-        <value>Nombre d'éléments de preuve nouveaux qu'un tour doit réunir avant que les appels suivants soient comptés comme effectués après des preuves suffisantes.</value>
+        <value>Nombre d'éléments de preuve nouveaux qu'une exécution doit réunir avant que les appels suivants soient comptés comme effectués après des preuves suffisantes.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Appels au modèle autorisés par exécution automatisée</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>Nombre total d'appels au modèle qu'une exécution lancée par une tâche de fond ou une étape de processus peut effectuer. Remplace la limite par exécution pour ces exécutions lorsqu'elle est la plus basse des deux.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>Jetons autorisés par exécution automatisée</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>Total pondéré de jetons après lequel une exécution lancée par une tâche de fond ou une étape de processus est arrêtée. Remplace le budget par exécution lorsqu'il est le plus bas des deux.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>Jetons autorisés par jour pour les exécutions automatisées</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>Total pondéré de jetons que les récits de dossier, le triage et les étapes d'agent peuvent chacun dépenser pour un locataire sur 24 heures. S'applique lorsque la mesure est Tokens, ou Cost sans coût enregistré.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>Coût autorisé par jour pour les exécutions automatisées</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>Coût, dans la devise des tarifs configurés, que les récits de dossier, le triage et les étapes d'agent peuvent chacun engager pour un locataire sur 24 heures. S'applique lorsque la mesure est Cost.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>Mesure du budget quotidien automatisé</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens ou Cost. Tokens limite les exécutions automatisées au budget de jetons ; Cost les limite au budget de coût, avec repli sur les jetons si aucun coût n'est enregistré.</value>
     </data>
 </root>

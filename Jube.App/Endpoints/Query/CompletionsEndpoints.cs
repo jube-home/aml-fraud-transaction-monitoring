@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,8 +45,8 @@ namespace Jube.App.Endpoints.Query
                     (int caseWorkflowId, HttpContext httpContext, ILog log,
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
-                        RunAsync("ByCaseWorkflowId", false, httpContext, log, dynamicEnvironment, localizers, bus,
-                            token, (s, t) => s.GetByCaseWorkflowIdAsync(caseWorkflowId, t)))
+                        RunAsync("ByCaseWorkflowId", false, httpContext, log, dynamicEnvironment, localizers, bus, (s, t) => s.GetByCaseWorkflowIdAsync(caseWorkflowId, t), token))
+                .RequirePermission(CompletionsService.ByCaseWorkflowIdPermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByCaseWorkflowId");
 
@@ -54,8 +55,9 @@ namespace Jube.App.Endpoints.Query
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByCaseWorkflowGuidIncludingDeleted", true, httpContext, log, dynamicEnvironment,
-                            localizers, bus, token,
-                            (s, t) => s.GetByCaseWorkflowGuidIncludingDeletedAsync(caseWorkflowGuid, t)))
+                            localizers, bus,
+                            (s, t) => s.GetByCaseWorkflowGuidIncludingDeletedAsync(caseWorkflowGuid, t), token))
+                .RequirePermission(CompletionsService.IncludingDeletedPermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByCaseWorkflowGuidIncludingDeleted");
 
@@ -64,8 +66,9 @@ namespace Jube.App.Endpoints.Query
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByCaseWorkflowIdIncludingDeleted", true, httpContext, log, dynamicEnvironment,
-                            localizers, bus, token,
-                            (s, t) => s.GetByCaseWorkflowIdIncludingDeletedAsync(caseWorkflowId, t)))
+                            localizers, bus,
+                            (s, t) => s.GetByCaseWorkflowIdIncludingDeletedAsync(caseWorkflowId, t), token))
+                .RequirePermission(CompletionsService.IncludingDeletedPermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByCaseWorkflowIdIncludingDeleted");
 
@@ -74,7 +77,8 @@ namespace Jube.App.Endpoints.Query
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByEntityAnalysisModelId", false, httpContext, log, dynamicEnvironment, localizers,
-                            bus, token, (s, t) => s.GetByEntityAnalysisModelIdAsync(entityAnalysisModelId, t)))
+                            bus, (s, t) => s.GetByEntityAnalysisModelIdAsync(entityAnalysisModelId, t), token))
+                .RequirePermission(CompletionsService.ByEntityAnalysisModelIdPermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByEntityAnalysisModelId");
 
@@ -83,9 +87,10 @@ namespace Jube.App.Endpoints.Query
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByEntityAnalysisModelIdParseTypeId", false, httpContext, log, dynamicEnvironment,
-                            localizers, bus, token,
+                            localizers, bus,
                             (s, t) => s.GetByEntityAnalysisModelIdParseTypeIdAsync(entityAnalysisModelId,
-                                parseTypeId, t)))
+                                parseTypeId, t), token))
+                .RequirePermission(CompletionsService.ByParseTypePermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByEntityAnalysisModelIdParseTypeId");
 
@@ -94,16 +99,17 @@ namespace Jube.App.Endpoints.Query
                             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByExhaustiveInstanceDataset", false, httpContext, log, dynamicEnvironment,
-                            localizers, bus, token,
-                            (s, t) => s.GetByExhaustiveInstanceDatasetAsync(kind, id, t)))
+                            localizers, bus,
+                            (s, t) => s.GetByExhaustiveInstanceDatasetAsync(kind, id, t), token))
+                .RequirePermission(CompletionsService.ByExhaustiveInstanceDatasetPermissions)
                 .Produces<List<CompletionDto>>()
                 .WithName("CompletionsGetByExhaustiveInstanceDataset");
         }
 
         private static async Task<IResult> RunAsync(string route, bool keyNotFoundIsNoContent,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-            IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token,
-            Func<CompletionsService, CancellationToken, Task<List<CompletionDto>>> call)
+            IStringLocalizerFactory localizers, IServiceChangeBus bus,
+            Func<CompletionsService, CancellationToken, Task<List<CompletionDto>>> call, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

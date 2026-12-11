@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>Zadania czekają w kolejce na wątek puli wątków</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>Średnia liczba elementów pracy oczekujących w kolejce puli wątków .NET węzła w okresie. Zdrowy węzeł utrzymuje ją na poziomie zera; średnia powyżej jednego oznacza, że żądania i liczniki czasu czekają na wątek, co opóźnia odpowiedzi i powoduje, że limity czasu są wyzwalane z opóźnieniem.</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>Skok długości kolejki puli wątków</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba elementów pracy oczekujących w kolejce puli wątków .NET węzła w okresie. Tak głęboki skok oznacza, że węzłowi brakowało wątków co najmniej w jednej próbce.</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>Zajętych wątków jest znacznie więcej niż rdzeni</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>Największa liczba jednocześnie zajętych wątków roboczych puli wątków węzła podzielona przez liczbę jego procesorów. Wartość znacznie powyżej liczby rdzeni oznacza, że wątki są zablokowane, a nie pracują.</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>Kontener był dławiony z powodu limitu CPU</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>Liczba okresów planisty w okresie, w których kontener węzła wykorzystał cały przydział CPU i był wstrzymany do następnego okresu planisty. Każde dławienie dodaje do każdego żądania przerwy trwające do jednego okresu planisty.</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>Odzyskiwanie pamięci wstrzymuje węzeł</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>Udział okresu, przez który węzeł był wstrzymany z powodu odzyskiwania pamięci.</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>Węzeł wykorzystuje prawie całe CPU</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>Czas CPU wykorzystany przez węzeł w okresie jako udział w tym, na co pozwalają jego rdzenie lub limit kontenera.</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>Kontener zbliża się do limitu pamięci</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>Najwyższe użycie pamięci przez kontener węzła w okresie jako udział w jego limicie. Po osiągnięciu limitu kontener zostaje zabity.</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>Wątki rywalizują o blokady</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>Liczba przypadków na sekundę, w których wątek węzła musiał czekać na blokadę trzymaną przez inny wątek.</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie metryk środowiska uruchomieniowego .NET zostało przerwane</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką metryk środowiska uruchomieniowego .NET a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli środowiska uruchomieniowego .NET</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole środowiska uruchomieniowego .NET zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>Zadanie w tle stale kończy się niepowodzeniem</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>Liczba kolejnych nieudanych przebiegów zadania w tle w jego ostatniej próbce w okresie. Od trzech platforma sama rejestruje zadanie jako nieudane.</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>Zadanie w tle wygląda na zawieszone</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>Jak długo zadanie w tle pozostawało w jednym cyklu w jego ostatniej próbce w okresie. Dziesięć minut to domyślny próg, od którego platforma uznaje zadanie za zawieszone.</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>Większość przebiegów zadania w tle zakończyła się niepowodzeniem</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>Udział nieudanych przebiegów spośród przebiegów wykonanych przez zadanie w tle w okresie.</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie liczników zadań w tle zostało przerwane</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką liczników zadań w tle a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli zadań w tle</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole zadań w tle zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>Kolejka w tle jest głęboka</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>Liczba elementów w kolejce w tle w jej ostatniej próbce w okresie. Dziesięć tysięcy to domyślny próg, od którego platforma rejestruje kolejkę jako głęboką; praca w niej czeka dłużej niż zwykle.</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>Kolejka w tle odrzuciła pracę</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>Liczba elementów odrzuconych przez kolejkę w tle w okresie, ponieważ była pełna. Odrzucona praca jest tracona.</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>Praca długo czeka w kolejce</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas oczekiwania dowolnego elementu w kolejce w tle w próbce w okresie.</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>Uruchomienia procesów są martwe w skrzynce nadawczej</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>Liczba wierszy skrzynki nadawczej procesów w stanie Dead w ostatniej próbce w okresie. Martwy wiersz to utracone uruchomienie procesu; nigdy nie jest ponawiane.</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>Kolejka AMQP ma komunikaty, ale nie ma konsumenta</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>Liczba komunikatów w kolejce AMQP w jej ostatniej próbce w okresie, gdy nie miała konsumenta, więc nic jej nie opróżniało.</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>Pula połączeń z bazą danych jest prawie wyczerpana</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>Największa liczba połączeń z bazą danych używanych przez węzeł w próbce w okresie jako udział w maksimum dozwolonym przez jego pulę. Po osiągnięciu limitu żądania czekają na połączenie.</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie liczników kolejek w tle zostało przerwane</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką liczników kolejek w tle a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli kolejek w tle</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole kolejek w tle zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>Kolejka komunikatów jest głęboka</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>Liczba komunikatów w kolejce najemcy i modelu w jej ostatniej próbce w okresie. Praca w niej czeka dłużej niż zwykle.</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>Komunikaty zostały zwrócone do kolejki</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>Liczba komunikatów zwróconych przez węzły na początek kolejki w okresie po niepowodzeniu. Są ponawiane aż do skutku.</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>Komunikaty trafiły do martwych komunikatów</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>Liczba komunikatów kolejki zapisanych w okresie do tabeli martwych komunikatów. Nie są przetwarzane, dopóki operator ich nie odtworzy.</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>Kolejka komunikatów nie jest opróżniana</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>Liczba komunikatów w kolejce w jej ostatniej próbce w okresie, gdy przez cały okres żaden węzeł nie przetworzył żadnego z jej komunikatów.</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli liczników kolejek komunikatów</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole liczników kolejek komunikatów zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>Moduł równoważenia obciążenia ma serwer, który nie działa</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1, gdy moduł równoważenia obciążenia zgłosił serwer jako działający, otwarty lub niesprawdzany w jego ostatniej próbce w okresie, w przeciwnym razie 0. Serwer, który nie działa, nie przyjmuje ruchu.</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>Kontrole kondycji modułu równoważenia obciążenia nie powiodły się</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>Liczba kontroli kondycji serwera, które moduł równoważenia obciążenia uznał w okresie za nieudane.</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>Serwer odpowiada błędami</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Udział odpowiedzi 5xx wśród łącznej liczby odpowiedzi 2xx i 5xx serwera w okresie. Oceniane tylko tam, gdzie było co najmniej dwadzieścia odpowiedzi.</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>Żądania czekają w kolejce modułu równoważenia obciążenia</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba żądań, które moduł równoważenia obciążenia trzymał w kolejce dla serwera w próbce w okresie. Każda kolejka oznacza, że serwer nie miał wolnego miejsca.</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>Nie można osiągnąć celu przez moduł równoważenia obciążenia</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>Udział nieudanych sond do celu przez moduł równoważenia obciążenia w okresie.</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>Łączenie przez moduł równoważenia obciążenia było wolne</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas nawiązywania połączenia sondy z celem przez moduł równoważenia obciążenia w okresie. W sieci lokalnej połączenie trwa około milisekundy.</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>Sieć nakładkowa nie zgadza się co do usługi</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>Udział próbek w okresie, w których adresy rozwiązane przez sieć nakładkową dla usługi różniły się od adresów jej uruchomionych zadań. Ruch wysłany na adres bez zadania zawiesza się.</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie stanów modułu równoważenia obciążenia zostało przerwane</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką stanów modułu równoważenia obciążenia a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli modułu równoważenia obciążenia i sieci nakładkowej</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole modułu równoważenia obciążenia i sieci nakładkowej zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>Wstrzymane płatności po terminie</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>Liczba płatności modelu nadal wstrzymanych, mimo że okres wstrzymania zakresu, który je wstrzymał, upłynął do końca okresu. Nic samo ich nie zwalnia ani nie odrzuca. Podmiotem jest model.</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli wstrzymanych płatności</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole wstrzymanych płatności zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>Wywołania przekraczają niejawny limit czasu asynchronicznego</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>Udział wywołań modelu na węźle w okresie, które przekroczyły niejawny limit czasu asynchronicznego i otrzymały odpowiedź z rekordem nagłówkowym. Oceniane tylko tam, gdzie było ich co najmniej dwadzieścia.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>Wywołania zakończyły się błędem po udzieleniu odpowiedzi wywołującemu</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>Liczba wywołań modelu na węźle w okresie, które przekroczyły limit czasu dla wywołującego, a następnie zakończyły się błędem w tle, więc transakcja nie została przetworzona.</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>Wywołanie modelu było bardzo wolne</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas pojedynczego wywołania modelu na węźle w okresie, mierzony wewnątrz silnika.</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>Wywołania modelu są średnio wolne</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>Średni czas wywołania modelu na węźle w okresie, mierzony wewnątrz silnika. Oceniane tylko tam, gdzie było ich co najmniej dwadzieścia.</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>Wywołania zarejestrowały wolne kroki</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>Liczba przypadków w okresie, w których krok wywołania modelu na węźle trwał dłużej niż jego próg ostrzegawczy.</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>Narastają zaległe wywołania asynchroniczne</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>Liczba wywołań asynchronicznych oczekujących na węźle w ostatniej próbce w okresie.</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>Wiele wywołań po przekroczeniu limitu czasu nadal działało</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba wywołań działających w tle na węźle po przekroczeniu limitu czasu dla wywołującego, w próbce w okresie. Węzeł, który nie nadąża, gromadzi je.</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>Narastają zaległości w tworzeniu spraw</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>Liczba spraw oczekujących na utworzenie na węźle w ostatniej próbce w okresie.</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>Narastają zaległe powiadomienia</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>Liczba powiadomień oczekujących na wysłanie na węźle w ostatniej próbce w okresie.</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>Narastają zaległe webhooki</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>Liczba webhooków oczekujących na wysłanie na węźle w ostatniej próbce w okresie.</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>Narastają zaległości w tagowaniu</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>Liczba tagów oczekujących na zapis na węźle w ostatniej próbce w okresie.</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie liczników modeli silnika zostało przerwane</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką liczników modeli silnika a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli liczników modeli silnika</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole liczników modeli silnika zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>Węzeł silnika przestał się zgłaszać</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>Liczba sekund od ostatniego zgłoszenia przez węzeł silnika, że działa. Dwie minuty to tolerancja, w której platforma uznaje węzeł za aktywny. Oceniane tylko dla okresu kończącego się teraz i tylko dla węzłów, które zgłosiły się w ciągu ostatniej godziny.</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>Synchronizacja modeli zarejestrowała błędy</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>Liczba błędów zarejestrowanych w okresie podczas wczytywania lub kompilowania konfiguracji modeli przez węzły silnika.</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli węzłów silnika</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole węzłów silnika zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>Żądania kończą się błędami</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>Udział żądań obsłużonych przez węzeł w okresie, które zakończyły się błędem. Oceniane tylko tam, gdzie było ich co najmniej pięćdziesiąt.</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>Wywołania zwrotne przekraczają limit czasu</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>Udział żądań wywołań zwrotnych na węźle w okresie, które czekały na wynik aż do przekroczenia limitu czasu. Oceniane tylko tam, gdzie było ich co najmniej dziesięć.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>Sam serwer WWW odpowiadał dłużej niż sekundę</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas odpowiedzi serwera WWW węzła na żądanie do trasy w okresie, mierzony przez serwer od nadejścia żądania do zapisania odpowiedzi. Nie wymaga modułu równoważenia obciążenia. Jeśli wywołujący przekraczają limit czasu, a ta wartość pozostaje niska, czas jest tracony, zanim żądanie dotrze do węzła, lub po opuszczeniu go przez odpowiedź. Trasy utrzymujące otwarty strumień są pomijane.</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>Serwer WWW jest średnio wolny</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>Średni czas odpowiedzi serwera WWW węzła na żądanie do trasy w okresie, mierzony przez serwer. Oceniane tylko tam, gdzie było co najmniej dwadzieścia żądań. Trasy utrzymujące otwarty strumień są pomijane.</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>Trasa odpowiada błędami serwera</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>Udział żądań do trasy na węźle w okresie, na które serwer WWW odpowiedział stanem 5xx. Oceniane tylko tam, gdzie było ich co najmniej pięćdziesiąt.</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>Połączenia czekają w kolejce serwera WWW</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba połączeń przyjętych przez serwer WWW węzła, których obsługa jeszcze się nie rozpoczęła, w próbce w okresie. Połączenia kolejkują się tutaj, gdy pula wątków nie ma wolnego wątku, aby je rozpocząć, co wywołujący widzą jako wolną odpowiedź, której nie pokazują pomiary czasu samego serwera.</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>Żądania czekają w kolejce serwera WWW</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba żądań odebranych przez serwer WWW węzła na otwartych połączeniach, których obsługa jeszcze się nie rozpoczęła, w próbce w okresie.</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>Wiele żądań było obsługiwanych jednocześnie</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba żądań obsługiwanych jednocześnie przez serwer WWW węzła, w próbce w okresie.</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie liczników HTTP zostało przerwane</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką liczników HTTP a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli liczników HTTP</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole liczników HTTP zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>Sesje bazy danych czekają na blokady</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba sesji bazy danych oczekujących na blokadę w próbce w okresie.</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>Zapytanie do bazy danych trwało długo</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas wykonywania zapytania w próbce w okresie.</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>Baza danych wykryła zakleszczenia</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>Liczba zakleszczeń wykrytych przez bazę danych w okresie.</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>Replika jest opóźniona względem serwera głównego</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>Największe opóźnienie repliki względem serwera głównego w próbce w okresie.</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>Baza danych odczytuje z dysku</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>Najniższy udział odczytów bloków obsłużonych przez bazę danych z pamięci w próbce w okresie.</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>Wiele transakcji bazy danych zostało wycofanych</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>Udział transakcji w okresie, które zostały wycofane. Oceniane tylko tam, gdzie było ich co najmniej sto.</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>Serwer zapasowy wolno odtwarza dane</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>Największe opóźnienie serwera zapasowego w odtwarzaniu tego, co otrzymał, w próbce w okresie.</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>Baza danych zarejestrowała błędy</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>Liczba wierszy zapisanych przez bazę danych w dzienniku na poziomie błędu lub wyższym w okresie.</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie metryk Postgres zostało przerwane</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką metryk Postgres a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli metryk Postgres</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole metryk Postgres zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>Węzeł nie jest połączony z pamięcią podręczną</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1, gdy węzeł był połączony z pamięcią podręczną w swojej ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>Narastają zaległe polecenia pamięci podręcznej</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba poleceń pamięci podręcznej, które węzeł wysłał lub umieścił w kolejce i na które nie otrzymał jeszcze odpowiedzi, w próbce w okresie.</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>Połączenia z pamięcią podręczną nie powiodły się</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>Liczba nieudanych połączeń węzła z pamięcią podręczną w okresie.</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>Klient pamięci podręcznej zgłosił błędy wewnętrzne</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>Liczba błędów wewnętrznych zgłoszonych przez klienta pamięci podręcznej węzła w okresie.</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>Pamięć podręczna zbliża się do limitu pamięci</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>Największe użycie pamięci przez pamięć podręczną w próbce w okresie jako udział w jej limicie, jeśli go ma.</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>Pamięć podręczna usunęła klucze</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>Liczba kluczy usuniętych przez pamięć podręczną z powodu braku pamięci w okresie. Usunięty stan jest obliczany ponownie lub tracony.</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>Klienci pamięci podręcznej są zablokowani</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>Największa liczba klientów zablokowanych w oczekiwaniu na pamięć podręczną w próbce w okresie.</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>Pamięć podręczna zarejestrowała wolne polecenia</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>Liczba poleceń zarejestrowanych przez pamięć podręczną jako wolne w okresie.</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>Połączenia z pamięcią podręczną zostały zerwane lub przywrócone</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>Liczba awarii i przywróceń połączeń z pamięcią podręczną zarejestrowanych przez węzeł w okresie.</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>Żadna instancja nie ma włączonej wysokiej dostępności RESP</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1, gdy dowolna instancja miała włączony orkiestrator RESP dla magazynu, którym mogła zarządzać, w próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>Brak lidera orkiestratora RESP</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1, gdy instancja widziała lidera w swojej ostatniej próbce w okresie, w przeciwnym razie 0. Bez lidera nic nie tworzy ani nie naprawia magazynu.</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>Brak kworum etcd orkiestratora RESP</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1, gdy instancja miała kworum etcd w swojej ostatniej próbce w okresie, w przeciwnym razie 0. Bez niego przełączenie awaryjne nie jest możliwe.</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>Brak kworum obserwatorów orkiestratora RESP</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1, gdy w ostatniej próbce instancji w okresie działało wystarczająco wielu obserwatorów, aby uznać serwer główny za niedziałający, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>Pamięć podręczna nie ma nadmiarowości</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1, gdy instancja w swojej ostatniej próbce w okresie nie widziała repliki zdolnej do przejęcia roli ani serwera głównego, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>Replika pamięci podręcznej jest opóźniona</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>Największa liczba bajtów, o którą replika była opóźniona względem serwera głównego w próbce instancji w okresie.</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>Nastąpiło przełączenie awaryjne pamięci podręcznej</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>Liczba przełączeń awaryjnych rozpoczętych przez orkiestrator RESP w okresie.</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>Przełączenie awaryjne pamięci podręcznej spowodowało utratę zapisów</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>Szacowana liczba bajtów zapisów utraconych przez przełączenia awaryjne zakończone w okresie.</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>Wstrzymano przełączenie awaryjne pamięci podręcznej</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>Liczba przypadków, w których orkiestrator RESP wstrzymał się od przełączenia awaryjnego w okresie.</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie metryk pamięci podręcznej RESP zostało przerwane</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką metryk pamięci podręcznej RESP a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli metryk pamięci podręcznej RESP</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole metryk pamięci podręcznej RESP zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>Członek etcd jest w złej kondycji</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1, gdy członek etcd zgłosił dobrą kondycję w swojej ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>Członek etcd nie widzi lidera</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1, gdy członek etcd widział lidera w swojej ostatniej próbce w okresie, w przeciwnym razie 0. Bez lidera klaster nie może zdecydować, który węzeł bazy danych jest główny.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>Zmienił się lider etcd</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>Liczba zmian lidera zaobserwowanych przez członka etcd w okresie.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd zgłosił alarm</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>Liczba alarmów zgłoszonych przez członka etcd w jego ostatniej próbce w okresie.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd nie ma miejsca i odrzuca zapisy</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1, gdy członek etcd miał zgłoszony alarm NOSPACE w swojej ostatniej próbce w okresie, w przeciwnym razie 0. Klaster bazy danych nie może utrzymać blokady lidera ani przeprowadzić przełączenia awaryjnego, dopóki alarm nie zostanie rozbrojony.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>Baza danych etcd zbliża się do przydziału</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>Największy rozmiar bazy danych członka etcd w próbce w okresie. Po osiągnięciu przydziału etcd odrzuca zapisy. Sprawdź, czy działa automatyczne kompaktowanie i czy przydział został zwiększony.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>Propozycje etcd nie powiodły się</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>Liczba propozycji, których członek etcd nie zdołał zatwierdzić w okresie.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd wolno zapisuje na dysk</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>Najwyższy średni czas opróżniania dziennika na dysk przez członka etcd w próbce w okresie. Wolny dysk sprzyja wyborom lidera.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>Węzeł bazy danych jest znacznie opóźniony</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>Największe opóźnienie węzła bazy danych względem serwera głównego w próbce w okresie.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>Węzeł bazy danych czeka na ponowne uruchomienie</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1, gdy węzeł bazy danych miał zmianę konfiguracji oczekującą na ponowne uruchomienie w swojej ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>Klaster bazy danych nie ma blokady lidera</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1, gdy węzeł bazy danych widział klaster bez blokady lidera w swojej ostatniej próbce w okresie, w przeciwnym razie 0. Dopóki tak jest, żaden węzeł nie jest główny.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>Odtwarzanie na węźle bazy danych jest wstrzymane</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1, gdy odtwarzanie na węźle bazy danych było wstrzymane w jego ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>Klaster bazy danych zmienił stan</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>Liczba zmian roli, stanu lub osi czasu zarejestrowanych przez klaster bazy danych w okresie, takich jak przełączenie awaryjne.</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>Klaster etcd zmienił stan</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>Liczba zmian lidera, kondycji lub członkostwa zarejestrowanych przez klaster etcd w okresie.</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie stanów etcd i Patroni zostało przerwane</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką stanów etcd i Patroni a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli stanów etcd i Patroni</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole stanów etcd i Patroni zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>Kontener został ponownie uruchomiony</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>Liczba ponownych uruchomień kontenera w okresie.</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>Kontener został zabity z powodu braku pamięci</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1, gdy kontener został zabity z powodu wyczerpania pamięci w swojej ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>Kontener zbliża się do limitu pamięci</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>Największe użycie pamięci przez kontener w próbce w okresie jako udział w jego limicie.</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>Kontener zbliża się do limitu procesów</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>Największa liczba procesów i wątków kontenera w próbce w okresie jako udział w jego limicie.</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>Kontener jest w złej kondycji</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1, gdy kontener zgłosił złą kondycję w swojej ostatniej próbce w okresie, w przeciwnym razie 0.</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Próbkowanie metryk kontenerów zostało przerwane</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Liczba sekund między ostatnią zapisaną próbką metryk kontenerów a końcem okresu. Próbki są zapisywane co minutę, więc tak długa przerwa oznacza, że próbkowanie zostało zatrzymane lub nie może zapisywać danych, a każda kontrola, która z nich korzysta, działa na ślepo.</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli metryk kontenerów</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole metryk kontenerów zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>Archiwizator zarejestrował wolne etapy</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>Liczba przypadków w okresie, w których etap archiwizacji transakcji modelu trwał dłużej niż jego próg ostrzegawczy.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Etap archiwizatora był bardzo wolny</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas etapu archiwizatora na węźle w okresie. Podmiotem jest węzeł i numer etapu.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>Tworzenie spraw zarejestrowało wolne etapy</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>Liczba przypadków w okresie, w których etap tworzenia sprawy na węźle trwał dłużej niż jego próg ostrzegawczy.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>Etap tworzenia sprawy był bardzo wolny</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>Najdłuższy czas etapu tworzenia sprawy na węźle w okresie. Podmiotem jest węzeł i numer etapu.</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli liczników archiwizatora i tworzenia spraw</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole liczników archiwizatora i tworzenia spraw zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>Aplikacja zarejestrowała błędy</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>Liczba wierszy zapisanych przez węzeł w dzienniku na poziomie błędu lub wyższym w okresie.</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>Kontener zapisał dużo do strumienia błędów</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>Liczba wierszy zapisanych przez kontener do strumienia błędów w okresie.</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli dzienników</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole dzienników zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>Zapora odrzuca dużo ruchu</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>Liczba żądań dopasowanych przez zaporę aplikacji internetowych (WAF) na węźle w okresie.</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>Wiele logowań nie powiodło się</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>Liczba nieudanych logowań w okresie.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>Skaner przesyłanych plików nie odpowiedział. Przesyłane pliki są odrzucane.</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>Liczba nieudanych sond skanera przesyłanych plików na węźle w okresie.</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>Przesłane pliki odrzucono, ponieważ nie można ich było przeskanować</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>Liczba przesłanych plików odrzuconych na węźle w okresie, ponieważ skaner był niedostępny, zbyt wolny, zwrócił błąd lub zawartość była dla niego zbyt duża.</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>Skanowanie antywirusowe odrzuciło przesłane pliki</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>Liczba przesłanych plików odrzuconych przez węzeł w okresie, ponieważ skaner wykrył zagrożenie lub zablokował zawartość.</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli zdarzeń bezpieczeństwa</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole zdarzeń bezpieczeństwa zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>Procesy uruchomione w okresie mają incydent</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>Liczba instancji procesu uruchomionych w okresie, które mają incydent, co oznacza, że krok zakończył się niepowodzeniem, a instancja utknęła.</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli procesów</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole procesów zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Przebiegi Ask Jooby kończą się niepowodzeniem</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>Udział przebiegów Ask Jooby rozpoczętych w okresie, które zakończyły się niepowodzeniem. Oceniane tylko tam, gdzie było ich co najmniej pięć.</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Przebiegi Ask Jooby zboczyły z kursu</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>Liczba przebiegów Ask Jooby rozpoczętych w okresie, których kondycja osiągnęła stan zboczenia z kursu.</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>Nie można odczytać kontroli przebiegów Ask Jooby</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1, gdy kontrole przebiegów Ask Jooby zakończyły się błędem lub przekroczyły limit czasu podczas odczytu danych, więc żadna z nich nie została oceniona w tym przebiegu.</value>
+    </data>
+</root>

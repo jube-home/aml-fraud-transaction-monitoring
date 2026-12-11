@@ -1,0 +1,251 @@
+{
+  "secrets": {
+    "JWTKey": "ZzTestUpgradeJwtKey0123456789abcdefghijklmnopqrstuvwxyz0123456789",
+    "PasswordHashingKey": "ZzTestUpgradePasswordHashingKey0123456789abcdefghijklmnopqrstuvwx",
+    "ApiHmacKey": "ZzTestUpgradeApiHmacKey0123456789abcdefghijklmnopqrstuvwxyz012345",
+    "ElementSymmetricEncryptionKey": "ZzTestUpgradeElementKey012345678",
+    "PreservationSalt": "ZzTestUpgradePreservationSalt0123456789"
+  },
+  "users": {
+    "Administrator": {
+      "password": "ZzUpgrade!Admin1",
+      "tenant": 1,
+      "apiKey": "24sPHdUoPJMpvICMDuiLZWmVRKvdILTNDouSVBVHPcYweSN57LiByYF7JGwj3dqkZjkkYS1U7rHP2uCtp92X5Hd3ALx6"
+    },
+    "zzclient.admin": {
+      "id": 2,
+      "initial": "s1i34C&kgtd@Z*mC",
+      "role": "Fraud Operations Lead",
+      "tenant": 2,
+      "password": "ZzUpgrade!Admin1"
+    },
+    "zzclient.analyst": {
+      "id": 3,
+      "initial": "%Dvn4u(V0&yIhT5F",
+      "role": "Fraud Analyst",
+      "tenant": 2,
+      "password": "ZzUpgrade!Analyst1"
+    },
+    "zzclient.author": {
+      "id": 4,
+      "initial": "VuQREm4nSIGcdAP2",
+      "role": "Model Author",
+      "tenant": 2,
+      "password": "ZzUpgrade!Author1"
+    },
+    "zzclient.service": {
+      "id": 5,
+      "initial": "led8yfZsNkmD9o8#",
+      "role": "Fraud Operations Lead",
+      "tenant": 2,
+      "password": "ZzUpgrade!Service1",
+      "apiKey": "1OpKMOlUbXcR2zoFc3d3Gnf1yJKK53Ryce7YYpl9MpcFF1TEn1a8sZ0g2ak6STCOlcFjcOhGjc7d1UmoDuNL7zb9HgPVigU5"
+    },
+    "zzclient.inactive": {
+      "id": 6,
+      "initial": "Q$!BP*yE$N3D5tC0",
+      "role": "Fraud Analyst",
+      "tenant": 2
+    },
+    "zzclient.deleted": {
+      "id": 7,
+      "initial": "vmIm7(0$&fxpr$R6",
+      "role": "Fraud Analyst",
+      "tenant": 2
+    }
+  },
+  "ids": {
+    "tenant": 2,
+    "roles": {
+      "Fraud Operations Lead": {
+        "id": 2,
+        "guid": "9e63544a-deb4-4530-9794-a704fd805267"
+      },
+      "Fraud Analyst": {
+        "id": 3,
+        "guid": "69bf08fe-32e4-43b1-9be1-2c1a542750fc"
+      },
+      "Model Author": {
+        "id": 4,
+        "guid": "4a3cde9c-d16e-4e24-b565-7b39be4b7600"
+      }
+    }
+  },
+  "models": {
+    "ZzClient Card Payments": {
+      "model": {
+        "id": 2,
+        "guid": "25620d70-35a7-45eb-a4cb-2eeb1c94cf62"
+      },
+      "ttlCounterGuid": "a8532c8e-cbd4-4488-98e8-2cd5d8c088e4",
+      "workflow": {
+        "id": 2,
+        "guid": "66d45700-5d72-4992-9c54-696244b16136"
+      },
+      "statuses": {
+        "Open": {
+          "id": 6,
+          "guid": "ab093311-ea26-4818-8e56-22f07618668d"
+        },
+        "Review": {
+          "id": 7,
+          "guid": "48e5e5be-2b47-4a9c-b224-fc6ab5e8bc16"
+        },
+        "Closed Fraud": {
+          "id": 8,
+          "guid": "17f8761f-9465-400a-91bb-1709301f5bd4"
+        },
+        "Closed Genuine": {
+          "id": 9,
+          "guid": "24d7b895-b283-46f5-a6f3-e393d8282ffd"
+        }
+      },
+      "rules": {
+        "IncrementAccountVelocity": {
+          "id": 6,
+          "guid": "4b13c15b-b8d6-4491-ad0b-a541132425a5"
+        },
+        "BuilderHighAmount": {
+          "id": 7,
+          "guid": "071007f0-ec3d-4dd9-b655-cbd541f84b9d"
+        },
+        "CoderVelocityFractional": {
+          "id": 8,
+          "guid": "c4e31e2c-fa4c-4a4c-8deb-77e8eb22e90e"
+        },
+        "NotifyBlockedMerchant": {
+          "id": 9,
+          "guid": "0b993a9a-1408-4a16-a5f4-5cff46a9adcd"
+        },
+        "NotifyCountryLimit": {
+          "id": 10,
+          "guid": "2111e81d-4b44-4643-a9d9-e5da846acfb2"
+        },
+        "NotifyWithoutElevation": {
+          "id": 11,
+          "guid": "401f9816-4fd8-42cd-8338-20ebeeb8f837"
+        },
+        "OpenCaseOnDevice": {
+          "id": 12,
+          "guid": "94e8eace-663c-4d8a-aa92-0aac0b51dcda"
+        },
+        "GmailListDictionary": {
+          "id": 13,
+          "guid": "70a04979-0be0-4a3d-bfcc-094d9d54cd88"
+        }
+      },
+      "dashboard": {
+        "id": 3,
+        "guid": "23e0ad22-0931-467f-b598-33ee3da670fb"
+      },
+      "embedded": {
+        "id": 4,
+        "guid": "ecaa0be0-7257-4dd2-ac86-6d5d0f4ddd52"
+      }
+    },
+    "ZzClient Wires": {
+      "model": {
+        "id": 3,
+        "guid": "04d3373a-2250-4702-ae7d-350fa5ca1ac1"
+      }
+    },
+    "ZzClient Retired": {
+      "model": {
+        "id": 4,
+        "guid": "4982a398-8207-4a79-8fde-3f4d859edcf1"
+      }
+    },
+    "ZzLandlord Model": {
+      "model": {
+        "id": 5,
+        "guid": "756da3ad-657c-4c8b-85ee-8a8104a4ced4"
+      },
+      "workflow": {
+        "id": 4,
+        "guid": "59924dae-5f86-4c46-bf97-84b3c31790cf"
+      }
+    }
+  },
+  "cases": {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "log": {
+      "grant CaseWorkflowForm 7c19759c Fraud Operations Lead": 200,
+      "grant CaseWorkflowForm 7c19759c Fraud Analyst": 200,
+      "grant CaseWorkflowMacro 0f48e5e4 Fraud Operations Lead": 200,
+      "grant CaseWorkflowMacro 0f48e5e4 Fraud Analyst": 200,
+      "grant CaseWorkflowMacro 4d13d649 Fraud Operations Lead": 200,
+      "grant CaseWorkflowMacro 4d13d649 Fraud Analyst": 200,
+      "grant CaseWorkflowAction 5469bc22 Fraud Operations Lead": 200,
+      "grant CaseWorkflowAction 5469bc22 Fraud Analyst": 200,
+      "grant CaseWorkflowAction 41afb53b Fraud Operations Lead": 200,
+      "grant CaseWorkflowAction 41afb53b Fraud Analyst": 200,
+      "grant CaseWorkflowDisplay 460c7ef0 Fraud Operations Lead": 200,
+      "grant CaseWorkflowDisplay 460c7ef0 Fraud Analyst": 200,
+      "grant CaseWorkflowXPath d647d5c6 Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath d647d5c6 Fraud Analyst": 200,
+      "grant CaseWorkflowXPath 4894c634 Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath 4894c634 Fraud Analyst": 200,
+      "grant CaseWorkflowXPath f7a6e4ae Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath f7a6e4ae Fraud Analyst": 200,
+      "grant CaseWorkflowXPath aeae11ef Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath aeae11ef Fraud Analyst": 200,
+      "grant CaseWorkflowXPath 92b337c1 Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath 92b337c1 Fraud Analyst": 200,
+      "grant CaseWorkflowXPath 951e8d5d Fraud Operations Lead": 200,
+      "grant CaseWorkflowXPath 951e8d5d Fraud Analyst": 200,
+      "grant CaseWorkflowFilter 841f31a5 Fraud Operations Lead": 200,
+      "grant CaseWorkflowFilter 841f31a5 Fraud Analyst": 200,
+      "grant CaseWorkflowFilter d049eeb6 Fraud Operations Lead": 200,
+      "grant CaseWorkflowFilter d049eeb6 Fraud Analyst": 200,
+      "grant CaseWorkflowFilter ecda9f0b Fraud Operations Lead": 200,
+      "grant CaseWorkflowFilter ecda9f0b Fraud Analyst": 200,
+      "cases": [
+        [
+          "1",
+          "DeviceId",
+          "DEV-NG-1"
+        ],
+        [
+          "2",
+          "DeviceId",
+          "DEV-NG-1"
+        ],
+        [
+          "3",
+          "AccountId",
+          "ACC-HIGH"
+        ],
+        [
+          "4",
+          "AccountId",
+          "ACC-BLOCK"
+        ],
+        [
+          "5",
+          "DeviceId",
+          "DEV-ACC-GMAIL"
+        ]
+      ],
+      "review 0": 200,
+      "review 1": 200,
+      "closed-fraud by analyst refused": "403 \"\"",
+      "close 1 genuine": 200,
+      "lock 0": 200,
+      "diary 2": 200,
+      "note 1": 200,
+      "note 2": 200,
+      "note 3": 200,
+      "note 4": 200,
+      "note 5": 200,
+      "form entry": 200,
+      "macro 2": 200,
+      "macro 3": 200
+    }
+  }
+}

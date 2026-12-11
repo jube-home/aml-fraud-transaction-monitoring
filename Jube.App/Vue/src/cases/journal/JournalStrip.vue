@@ -108,7 +108,7 @@ const unusual = computed(() => new Set(notable.value.map((row) => row.worst)))
       class="flex flex-col gap-2 rounded-box border border-base-300 p-3"
       data-testid="journal-notable"
     >
-      <h4 class="flex items-center gap-1 text-sm font-semibold">
+      <h4 class="flex items-center gap-1 text-sm heading-title">
         {{ t('journal.notable.title') }}
         <FieldHelp :label="t('journal.notable.title')" :text="t('journal.help.notable')" />
       </h4>

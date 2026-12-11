@@ -206,31 +206,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
         }
 
         [Fact]
-        public async Task ChecklistCompareReportsTheChangedFieldsAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var userName = fx.Seed.UserWithPermission;
-            var statusGuid = await CreateStatusAsync(dbContext, userName);
-            var repository = new CaseWorkflowChecklistRepository(dbContext, userName);
-            var service = await CaseWorkflowChecklistVersionHistoryService.CreateAsync(dbContext, userName,
-                TestLog.NoOp, localizers);
-
-            var checklist = await CreateChecklistAsync(dbContext, userName, statusGuid, "zzCompareOne");
-            checklist.Name = "zzCompareTwo";
-            checklist.Priority = 7;
-            await repository.UpdateAsync(checklist);
-            checklist.Name = "zzCompareThree";
-            await repository.UpdateAsync(checklist);
-
-            var versions = (await service.GetByParentIdAsync(checklist.Id)).OrderBy(v => v.Id).ToList();
-            var changes = await service.CompareAsync(versions[0].Id, versions[1].Id);
-
-            changes.Select(c => c.PropertyName).Should().Contain(["Name", "Priority"]);
-            changes.Single(c => c.PropertyName == "Priority").FromValue.Should().Be(1);
-            changes.Single(c => c.PropertyName == "Priority").ToValue.Should().Be(7);
-        }
-
-        [Fact]
         public async Task ChecklistHistoryOfAnotherTenantIsEmptyAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -253,7 +228,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
             (await other.GetByIdAsync(ownVersions[0].Id)).Should().BeNull();
             (await other.GetByDateRangeAsync(checklist.Id, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1)))
                 .Should().BeEmpty();
-            (await other.CompareAsync(ownVersions[0].Id, ownVersions[0].Id)).Should().BeEmpty();
         }
 
         [Fact]
@@ -315,13 +289,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
                 .Should().OnlyContain(v => v.ShowSql == null && v.ValidateSql == null);
             (await withoutSql.GetByIdAndDateRangeAsync(full[0].Id, DateTime.UtcNow.AddDays(-1),
                 DateTime.UtcNow.AddDays(1)))!.ValidateSql.Should().BeNull();
-
-            var sqlChanges = await withSql.CompareAsync(full[0].Id, full[1].Id);
-            sqlChanges.Select(c => c.PropertyName).Should().Contain(["ShowSql", "ValidateSql", "ValidateMessage"]);
-
-            var redactedChanges = await withoutSql.CompareAsync(full[0].Id, full[1].Id);
-            redactedChanges.Select(c => c.PropertyName).Should().NotContain(["ShowSql", "ValidateSql"]);
-            redactedChanges.Select(c => c.PropertyName).Should().Contain("ValidateMessage");
         }
 
         [Fact]
@@ -353,7 +320,6 @@ namespace Jube.Test.Service.Query.EntityVersionHistory
             (await other.GetByParentIdAsync(item.Id)).Should().BeEmpty();
             (await other.GetLatestAsync(item.Id)).Should().BeNull();
             (await other.GetByIdAsync(ownVersions[0].Id)).Should().BeNull();
-            (await other.CompareAsync(ownVersions[0].Id, ownVersions[0].Id)).Should().BeEmpty();
         }
 
         [Theory]

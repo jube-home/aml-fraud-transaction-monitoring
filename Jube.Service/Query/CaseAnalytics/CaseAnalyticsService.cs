@@ -28,8 +28,6 @@ using Jube.Service.Observability;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using SearchNotFound = Jube.Service.Exceptions.Query.CaseSearch.NotFoundException;
@@ -68,7 +66,7 @@ namespace Jube.Service.Query.CaseAnalytics
             this.search = search;
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
-                                     ?? dbContext.ConnectionString
+                                     ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
                                      ?? throw new InvalidOperationException("No report or primary connection string is available.");
         }
 
@@ -183,8 +181,8 @@ namespace Jube.Service.Query.CaseAnalytics
                 var closedInPeriod = facts.Where(f => f.ClosedDate >= from && f.ClosedDate < to).ToList();
 
                 var cycle = CycleTimeCalculator.Compute(cohort, now);
-                var sla = SlaCalculator.Compute(cohort.Concat(facts.Where(f => !f.Closed && f.CreatedDate < from))
-                    .ToList(), now);
+                var sla = SlaCalculator.Compute([.. cohort.Concat(facts.Where(f => !f.Closed && f.CreatedDate < from))],
+                    now);
 
                 var dailyGoal = (await new CaseWorkflowRepository(dbContext, tenantRegistryId)
                     .GetByGuidAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false))?.DailyGoal;
@@ -207,15 +205,14 @@ namespace Jube.Service.Query.CaseAnalytics
                     QaSample = QaSampleCalculator.Compute(facts),
                     ServiceLevels = sla,
                     Rhythm = RhythmCalculator.Compute(cohort),
-                    Workload = WorkloadCalculator.Compute(closedInPeriod.Concat(facts.Where(f => !f.Closed)).ToList(),
+                    Workload = WorkloadCalculator.Compute([.. closedInPeriod.Concat(facts.Where(f => !f.Closed))],
                         userName),
                     MyDay = MyDayCalculator.Compute(closedInPeriod, userName, now, dailyGoal),
-                    ChecklistSla = ChecklistSlaCalculator.Compute(checklistRows.Rows.Select(ToChecklistFact).ToList(),
+                    ChecklistSla = ChecklistSlaCalculator.Compute([.. checklistRows.Rows.Select(ToChecklistFact)],
                         now),
-                    Handoffs = HandoffCalculator.Compute(cohort)
+                    Handoffs = HandoffCalculator.Compute(cohort),
+                    Headline = Headline(facts, cohort, closedInPeriod, cycle, sla)
                 };
-
-                dto.Headline = Headline(facts, cohort, closedInPeriod, cycle, sla);
 
                 op.Rows(facts.Count);
 

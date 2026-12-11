@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, type Component } from 'vue'
+import { computed, ref, type Component, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -123,10 +123,24 @@ const approvalSource = computed(() =>
     submit: (version) => {
       submitting.value = version
     },
+    open: (versionId) => emit('version', versionId),
   }),
 )
 
-const editable = computed(() => isProcess.value && mayAuthor.value && latest.value !== undefined)
+const holding = ref(false)
+const editorVersion = ref<number | undefined>()
+
+watch(
+  [() => latest.value?.id, holding],
+  ([id, held]) => {
+    if (!held) editorVersion.value = id
+  },
+  { immediate: true },
+)
+
+const editable = computed(
+  () => isProcess.value && mayAuthor.value && editorVersion.value !== undefined,
+)
 
 function go(to: RouteLocationRaw): void {
   void router.push(to)
@@ -240,17 +254,15 @@ async function askDelete(): Promise<void> {
 
     <ProcessEditorPage
       v-if="editable"
-      :key="`editor-${latest!.id}`"
-      :hosted-version-id="latest!.id"
+      :key="`editor-${editorVersion}`"
+      :hosted-version-id="editorVersion"
+      @hold="(value) => (holding = value)"
       data-testid="process-properties"
       @saved="(_definitionId, versionId) => emit('saved', versionId)"
       @close="emit('back')"
     >
       <template #after>
-        <ApprovalPanel
-          :source="approvalSource"
-          @open-version="(versionId) => emit('version', versionId)"
-        />
+        <ApprovalPanel :source="approvalSource" />
         <ProcessSubmitForm
           v-if="submitting"
           :version="submitting"
@@ -288,10 +300,7 @@ async function askDelete(): Promise<void> {
       </header>
       <div class="flex flex-col gap-4 p-5">
         <GridRowSummary :stats="stats" :facts="facts" :testid="`process-facts-${definition.id}`" />
-        <ApprovalPanel
-          :source="approvalSource"
-          @open-version="(versionId) => emit('version', versionId)"
-        />
+        <ApprovalPanel :source="approvalSource" />
         <ProcessSubmitForm
           v-if="submitting"
           :version="submitting"

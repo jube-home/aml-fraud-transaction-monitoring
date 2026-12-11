@@ -35,13 +35,13 @@ namespace Jube.Test.Service.ExhaustiveCharts
         private static ColumnStatistics Statistics(params (double Bin, int Frequency)[] buckets)
         {
             return new ColumnStatistics(0, 40, 12.5, 10, 8.25,
-                [.. buckets.Select(b => new HistogramBucket(b.Bin, b.Frequency))]);
+                [.. buckets.Select(b => new HistogramBucket(b.Bin, b.Frequency))], 36, 5, 20, 0, 40, 0, []);
         }
 
-        private static StatisticsHistogramChartRequest Request(ColumnStatistics statistics, string title = "Total",
+        private static StatisticsChartRequest Request(ColumnStatistics statistics, string title = "Total",
             bool dark = false, string? color = null)
         {
-            return new StatisticsHistogramChartRequest(title, "ms", dark, color, statistics);
+            return new StatisticsChartRequest(title, "ms", dark, color, statistics, "UserLogin");
         }
 
         private static List<string> Titles(string svg)

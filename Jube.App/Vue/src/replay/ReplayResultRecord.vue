@@ -14,7 +14,7 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   ClipboardCheck,
@@ -24,8 +24,12 @@ import {
   Scale,
   TriangleAlert,
 } from 'lucide-vue-next'
+import CasePeek from '../cases/CasePeek.vue'
 import PanelCard from '../components/PanelCard.vue'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useFormat } from '../composables/useFormat'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 import { useToasts } from '../stores/toasts'
 import {
   maximumNote,
@@ -48,6 +52,17 @@ const { t } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
+const router = useRouter()
+const cards = useCollapsedCards()
+
+const peekCard = 'replayResult:case'
+const peekToggled = ref<boolean | null>(null)
+const peeking = computed(() => peekToggled.value ?? cards.isOpen(peekCard, true))
+
+function peekWasToggled(event: Event): void {
+  peekToggled.value = (event.target as HTMLDetailsElement).open
+  cards.toggled(peekCard, event, false, true)
+}
 
 const loaded = useQuery({
   queryKey: computed(() => replayResultsKey(props.guid)),
@@ -68,22 +83,37 @@ const missing = computed(() => loaded.isSuccess.value && result.value === null)
 const next = computed(() => nextToAudit(loaded.data.value?.results ?? [], props.resultId))
 
 const disposition = ref<number | null>(null)
+const saved = ref<number | null>(null)
 const note = ref('')
 
 watch(
   () => result.value?.dispositionId,
   (now) => {
     disposition.value = now ?? null
+    saved.value = null
   },
   { immediate: true },
 )
 
 const changed = computed(
-  () => disposition.value !== null && disposition.value !== (result.value?.dispositionId ?? null),
+  () =>
+    disposition.value !== null &&
+    disposition.value !== (saved.value ?? result.value?.dispositionId ?? null),
 )
 const noteReady = computed(
   () => note.value.trim().length > 0 && note.value.trim().length <= maximumNote,
 )
+
+const dirty = computed(() => changed.value || note.value.trim() !== '')
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+async function openNext(id: number): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('open', id)
+}
 
 function joined(...parts: (string | null)[]): string {
   return parts.filter((part) => part !== null && part !== '').join(' · ')
@@ -92,6 +122,7 @@ function joined(...parts: (string | null)[]): string {
 const save = useMutation({
   mutationFn: () => replayApi.setDisposition(props.resultId, disposition.value ?? 0),
   onSuccess: () => {
+    saved.value = disposition.value
     toasts.success(t('crud.saved'))
     void client.invalidateQueries({ queryKey: replayKey })
   },
@@ -166,6 +197,29 @@ const add = useMutation({
         </dl>
       </PanelCard>
 
+      <details
+        key="peek"
+        class="collapse collapse-arrow border border-base-300 bg-base-100"
+        data-testid="replay-result-peek"
+        :open="peekToggled ?? cards.isOpen(peekCard, true)"
+        @toggle="peekWasToggled($event)"
+      >
+        <summary class="collapse-title min-h-0 py-2 text-sm font-semibold">
+          {{ t('replay.result.peek') }}
+        </summary>
+        <div class="collapse-content flex min-w-0 flex-col gap-3">
+          <p class="text-sm text-base-content/70" data-testid="replay-result-peek-note">
+            {{ t('replay.result.peekNote') }}
+          </p>
+          <CasePeek
+            v-if="peeking"
+            :case-id="result.caseId"
+            read-only
+            @open="(caseId) => router.push({ name: 'caseDetail', params: { caseId } })"
+          />
+        </div>
+      </details>
+
       <PanelCard key="outcomes" :title="t('replay.result.outcomes')" :level="2">
         <template #icon>
           <Scale class="size-4" />
@@ -204,7 +258,7 @@ const add = useMutation({
         </div>
 
         <div class="flex flex-col gap-2">
-          <h3 class="text-sm font-semibold">{{ t('replay.result.reason') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('replay.result.reason') }}</h3>
           <p
             v-if="result.rationale"
             key="reason"
@@ -229,7 +283,7 @@ const add = useMutation({
         </div>
 
         <div v-if="result.evidence.length > 0" key="evidence" class="flex flex-col gap-2">
-          <h3 class="text-sm font-semibold">{{ t('replay.result.evidence') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('replay.result.evidence') }}</h3>
           <ul class="list-disc ps-5 text-sm" data-testid="replay-result-evidence">
             <li v-for="(citation, index) in result.evidence" :key="index" dir="auto">
               {{ citation }}
@@ -289,7 +343,7 @@ const add = useMutation({
             type="button"
             class="btn btn-sm"
             data-testid="replay-result-next"
-            @click="emit('open', next)"
+            @click="openNext(next)"
           >
             {{ t('replay.audit.next') }}
           </button>

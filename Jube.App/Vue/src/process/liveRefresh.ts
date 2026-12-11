@@ -26,7 +26,7 @@ export function useProcessRefresh(caseId?: () => number | null) {
   const client = useQueryClient()
   const refreshing = ref(false)
 
-  function invalidate(): Promise<unknown> {
+  function invalidate(everything: boolean): Promise<unknown> {
     const id = caseId?.() ?? null
     const options = { cancelRefetch: false }
 
@@ -38,7 +38,18 @@ export function useProcessRefresh(caseId?: () => number | null) {
         ? []
         : [
             client.invalidateQueries({ queryKey: decisionKey(id) }, options),
-            client.invalidateQueries({ queryKey: queryKeys.service('Case') }, options),
+            ...(everything
+              ? [client.invalidateQueries({ queryKey: queryKeys.service('Case') }, options)]
+              : [
+                  client.invalidateQueries(
+                    { queryKey: ['service', 'Case', 'detail', id] },
+                    options,
+                  ),
+                  client.invalidateQueries(
+                    { queryKey: ['service', 'Case', 'summary', id] },
+                    options,
+                  ),
+                ]),
           ]),
     ])
   }
@@ -49,36 +60,17 @@ export function useProcessRefresh(caseId?: () => number | null) {
     refreshing.value = true
 
     try {
-      await invalidate()
+      await invalidate(true)
     } finally {
       refreshing.value = false
     }
   }
 
-  function refreshQuietly(): void {
-    void invalidate()
-  }
-
   const stop = watch(eventStreamStatus, (next, previous) => {
-    if (next === 'open' && previous !== 'open') refreshQuietly()
+    if (next === 'open' && previous !== 'open') void invalidate(false)
   })
 
-  function onFocus(): void {
-    refreshQuietly()
-  }
-
-  function onVisible(): void {
-    if (document.visibilityState === 'visible') refreshQuietly()
-  }
-
-  window.addEventListener('focus', onFocus)
-  document.addEventListener('visibilitychange', onVisible)
-
-  onScopeDispose(() => {
-    stop()
-    window.removeEventListener('focus', onFocus)
-    document.removeEventListener('visibilitychange', onVisible)
-  })
+  onScopeDispose(stop)
 
   return { refresh, refreshing }
 }

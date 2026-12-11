@@ -59,5 +59,10 @@ namespace Jube.Dto.Hold
         [Description("Each notification or hook call made for the hold, in the order made.")]
         [Key(8)]
         public List<ResponseHoldLeg> Legs { get; set; } = [];
+
+        [Description("When the hold should be released or refused by (UTC), from the hold period of the range. " +
+                     "Null when the range sets none. Nothing happens by itself when it passes.")]
+        [Key(9)]
+        public DateTime? DueDate { get; set; }
     }
 }

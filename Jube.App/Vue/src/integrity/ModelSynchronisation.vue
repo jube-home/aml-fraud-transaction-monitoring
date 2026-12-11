@@ -12,8 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RefreshCw } from 'lucide-vue-next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { ApiError } from '../api/useApi'
 import { queryKeys } from '../api/queryKeys'
@@ -21,6 +22,8 @@ import { describeApiError } from '../api/problems'
 import { directionFor } from '../i18n'
 import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
 import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { eventStreamStatus, onServiceChange } from '../events/appEvents'
 import { integrityApi } from './api'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridBadge, GridColumn } from '../components/dataGridTypes'
@@ -41,7 +44,13 @@ const direction = computed(() => directionFor(locale.value))
 const scope = ref<'tenant' | 'model'>(props.modelId === undefined ? 'tenant' : 'model')
 const scopedId = computed(() => (scope.value === 'model' ? props.modelId : undefined))
 const picked = ref(toLocalInput(new Date()))
+const loadedWhen = ref(picked.value)
 const problems = ref<string[]>([])
+
+useDirtyGuard(
+  computed(() => props.allowed && picked.value !== loadedWhen.value),
+  () => t('crud.leave'),
+)
 
 const schedule = useQuery({
   queryKey: computed(() => queryKeys.integritySchedule(scopedId.value)),
@@ -49,16 +58,39 @@ const schedule = useQuery({
   retry: false,
 })
 
+const pollMilliseconds = 10_000
+const rowPending = ref(false)
+const syncAreas = [
+  'EntityAnalysisModelSynchronisationNodeStatusEntries',
+  'EntityAnalysisModelSynchronisationSchedule',
+]
+
 const nodes = useQuery({
   queryKey: queryKeys.integritySyncNodes(),
   queryFn: integrityApi.nodeStatus,
   retry: false,
+  refetchInterval: () =>
+    eventStreamStatus.value !== 'open' || rowPending.value ? pollMilliseconds : false,
 })
+
+const stopListening = onServiceChange((change) => {
+  if (!syncAreas.includes(change.area)) return
+
+  void queryClient.invalidateQueries({ queryKey: ['integrity', 'schedule'] })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.integritySyncNodes() })
+})
+
+onBeforeUnmount(stopListening)
 
 watch(
   () => schedule.data.value?.scheduleDate,
   (value) => {
-    if (value) picked.value = toLocalInput(value)
+    if (!value) return
+
+    const next = toLocalInput(value)
+
+    if (picked.value === loadedWhen.value) picked.value = next
+    loadedWhen.value = next
   },
 )
 
@@ -81,6 +113,7 @@ const send = useMutation({
     integrityApi.setSchedule(scheduleDate, scopedId.value),
   onSuccess: async () => {
     problems.value = []
+    loadedWhen.value = picked.value
     await queryClient.invalidateQueries({ queryKey: ['integrity'] })
   },
   onError: (error) => {
@@ -98,11 +131,6 @@ function scheduleAt(): void {
   }
 
   send.mutate(date.toISOString())
-}
-
-function refresh(): void {
-  problems.value = []
-  void queryClient.invalidateQueries({ queryKey: ['integrity'] })
 }
 
 const when = (value: unknown) => (value ? dateTime(new Date(value as string)) : '')
@@ -125,6 +153,21 @@ const rows = computed(() =>
       : 'unavailable',
   })),
 )
+
+const anyPending = computed(() => rows.value.some((row) => row.state === 'pending'))
+
+watch(anyPending, (value) => (rowPending.value = value), { immediate: true })
+
+const statusText = computed(() => {
+  if (rows.value.length === 0) return ''
+
+  const done = rows.value.filter((row) => row.state === 'synchronised').length
+
+  return t(anyPending.value ? 'integrity.sync.status.pending' : 'integrity.sync.status.synced', {
+    done,
+    total: rows.value.length,
+  })
+})
 
 const columns = computed<GridColumn[]>(() => [
   { field: 'instance', title: t('integrity.sync.col.instance'), minWidth: 180 },
@@ -154,8 +197,9 @@ const columns = computed<GridColumn[]>(() => [
 <template>
   <PanelCard
     :title="scopedId === undefined ? t('integrity.sync.tenantTitle') : t('integrity.sync.title')"
-    compact
+    :compact="modelId === undefined"
   >
+    <template #icon><RefreshCw class="size-4" aria-hidden="true" /></template>
     <div class="flex min-w-0 flex-col gap-3" data-testid="model-synchronisation">
       <p class="text-sm text-secondary">
         {{ scopedId === undefined ? t('integrity.sync.tenantHint') : t('integrity.sync.hint') }}
@@ -216,9 +260,6 @@ const columns = computed<GridColumn[]>(() => [
           >
             {{ scopedId === undefined ? t('integrity.sync.nowTenant') : t('integrity.sync.now') }}
           </button>
-          <button type="button" class="btn btn-sm" data-testid="sync-refresh" @click="refresh">
-            {{ t('integrity.sync.refresh') }}
-          </button>
         </div>
       </form>
 
@@ -229,6 +270,10 @@ const columns = computed<GridColumn[]>(() => [
         data-testid="sync-problems"
       />
 
+      <p role="status" aria-live="polite" class="text-xs text-secondary" data-testid="sync-status">
+        {{ statusText }}
+      </p>
+
       <DataGrid
         :columns="columns"
         :rows="rows"
@@ -236,7 +281,6 @@ const columns = computed<GridColumn[]>(() => [
         :empty-text="t('integrity.sync.empty')"
         :label="t('integrity.sync.title')"
         row-key="instance"
-        auto-height
       />
     </div>
   </PanelCard>

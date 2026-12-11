@@ -21,8 +21,7 @@ using Jube.Engine.CaseEscalation;
     using Data.Context;
     using Data.Poco;
     using Data.Repository;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using EntityAnalysisModelInvoke.Models.CaseManagement;
 
     public class CaseAutomationStarter(Context context)
@@ -35,6 +34,8 @@ using Jube.Engine.CaseEscalation;
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CasesAutomationTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     if (context.Services.Log.IsInfoEnabled)
@@ -116,7 +117,7 @@ using Jube.Engine.CaseEscalation;
                         }
 
                         await Task.Delay(
-                            Int32.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
+                            int.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
                             context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                     catch (OperationCanceledException)
@@ -149,7 +150,7 @@ using Jube.Engine.CaseEscalation;
                         context.Services.Log.Error($"Case Automation: Has created an error inside the loop {ex}");
 
                         await Task.Delay(
-                            Int32.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
+                            int.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
                             context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                 }

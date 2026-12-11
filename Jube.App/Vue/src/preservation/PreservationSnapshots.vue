@@ -12,10 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridActionEvent } from '../components/dataGridTypes'
 import { useFormat, intlTag } from '../composables/useFormat'
@@ -41,7 +42,6 @@ const pagerLabels = computed(() => ({
   navigation: `${basePagerLabels.value.navigation}: ${t('preservation.snapshots.title')}`,
 }))
 
-const dialog = ref<HTMLDialogElement>()
 const removing = ref<number | null>(null)
 
 const direction = computed(() => (locale.value === 'ar' ? 'rtl' : 'ltr'))
@@ -119,11 +119,6 @@ function act(event: GridActionEvent): void {
   else if (event.id === 'download') void download(id)
   else if (event.id === 'remove') removing.value = id
 }
-
-watch(removing, (id) => {
-  if (id !== null) dialog.value?.showModal()
-  else dialog.value?.close()
-})
 </script>
 
 <template>
@@ -136,39 +131,20 @@ watch(removing, (id) => {
       :label="t('preservation.snapshots.title')"
       :page-size="10"
       :pager-labels="pagerLabels"
-      auto-height
       @action="act"
     />
 
-    <dialog ref="dialog" class="modal" data-testid="snapshot-confirm" @close="removing = null">
-      <div class="modal-box">
-        <h3 class="text-lg font-bold">{{ t('preservation.snapshots.confirmTitle') }}</h3>
-        <p class="py-4">
-          {{ t('preservation.snapshots.confirmBody') }}
-          <span class="badge badge-sm font-mono">{{ removingName }}</span>
-        </p>
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-testid="snapshot-confirm-no"
-            @click="removing = null"
-          >
-            {{ t('preservation.snapshots.keep') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-error"
-            data-testid="snapshot-confirm-yes"
-            @click="confirmRemove"
-          >
-            {{ t('preservation.snapshots.remove') }}
-          </button>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button type="submit" tabindex="-1">{{ t('preservation.snapshots.keep') }}</button>
-      </form>
-    </dialog>
+    <ConfirmDialog
+      id="snapshot-remove"
+      :open="removing !== null"
+      :title="t('preservation.snapshots.confirmTitle')"
+      :body="t('preservation.snapshots.confirmBody')"
+      :confirm-label="t('preservation.snapshots.remove')"
+      :cancel-label="t('preservation.snapshots.keep')"
+      @confirm="confirmRemove"
+      @cancel="removing = null"
+    >
+      <span class="badge badge-sm font-mono">{{ removingName }}</span>
+    </ConfirmDialog>
   </div>
 </template>

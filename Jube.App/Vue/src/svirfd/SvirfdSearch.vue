@@ -126,14 +126,6 @@ const reasons = computed(() => {
         :reasons="reasons"
         data-testid="svirfd-error"
       />
-      <p
-        v-else-if="!lookup.data.value && !running"
-        key="prompt"
-        class="text-sm text-secondary"
-        data-testid="svirfd-prompt"
-      >
-        {{ t('svirfd.prompt') }}
-      </p>
       <SvirfdRecord
         v-else-if="lookup.data.value"
         key="record"

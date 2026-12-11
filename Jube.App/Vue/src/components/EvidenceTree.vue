@@ -50,7 +50,7 @@ const columns = computed<GridColumn[]>(() => [
 <template>
   <section class="flex flex-col gap-2" data-testid="evidence-tree">
     <div class="flex flex-wrap items-center gap-2">
-      <h3 class="text-sm font-semibold">{{ label ?? t('evidence.title') }}</h3>
+      <h3 class="text-sm heading-title">{{ label ?? t('evidence.title') }}</h3>
       <span class="badge badge-ghost badge-sm font-mono" data-testid="evidence-count">
         {{ t('evidence.values', leaves) }}
       </span>

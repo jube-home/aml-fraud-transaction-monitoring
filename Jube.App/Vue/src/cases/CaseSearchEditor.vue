@@ -12,16 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery } from '@tanstack/vue-query'
-import { X } from 'lucide-vue-next'
+import { Funnel } from 'lucide-vue-next'
 import { ApiError } from '../api/useApi'
 import { roleAllocationApi } from '../roleAllocation/api'
 import { useToasts } from '../stores/toasts'
 import CaseFilterBuilder from '../components/CaseFilterBuilder.vue'
 import type { CaseFilterValue } from '../components/caseFilterValue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import DecideDialog from './detail/DecideDialog.vue'
 import { isolate } from './isolate'
 import { searchApi, type CaseSavedSearch } from './searchApi'
 import { queryKeys } from '../api/queryKeys'
@@ -33,7 +34,6 @@ const emit = defineEmits<{ close: []; saved: [guid: string]; deleted: [] }>()
 const { t } = useI18n()
 const toasts = useToasts()
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const builder = useTemplateRef<{ getValue: () => CaseFilterValue }>('builder')
 
 const name = ref('')
@@ -41,6 +41,32 @@ const sharedRole = ref('')
 const value = ref<CaseFilterValue>()
 const confirming = ref(false)
 const seeded = ref<CaseSavedSearch>()
+const loadedFilter = shallowRef<CaseFilterValue>()
+const stored = ref(false)
+
+function settle(next: CaseFilterValue): void {
+  loadedFilter.value ??= next
+  value.value = next
+}
+
+function differs(next: CaseFilterValue | undefined): boolean {
+  const loaded = loadedFilter.value
+
+  return (
+    loaded !== undefined &&
+    next !== undefined &&
+    (next.filterJson !== loaded.filterJson || next.selectJson !== loaded.selectJson)
+  )
+}
+
+const dirty = computed(
+  () =>
+    props.open &&
+    !stored.value &&
+    (name.value !== (seeded.value?.name ?? '') ||
+      sharedRole.value !== (seeded.value?.sharedRoleRegistryGuid ?? '') ||
+      differs(value.value)),
+)
 
 const existing = useQuery({
   queryKey: computed(() => ['service', 'Case', 'search', props.searchGuid] as const),
@@ -71,10 +97,10 @@ watch(
       sharedRole.value = ''
       value.value = undefined
       seeded.value = undefined
-      dialog.value?.showModal()
-    } else dialog.value?.close?.()
+      loadedFilter.value = undefined
+      stored.value = false
+    }
   },
-  { flush: 'post' },
 )
 
 watch(
@@ -107,6 +133,7 @@ const save = useMutation({
       : searchApi.create(body)
   },
   onSuccess: (saved) => {
+    stored.value = true
     toasts.success(t('cases.editor.saved'))
     emit('saved', saved.guid)
   },
@@ -118,6 +145,7 @@ const remove = useMutation({
   mutationFn: () => searchApi.remove(props.searchGuid!),
   onSuccess: () => {
     confirming.value = false
+    stored.value = true
     toasts.success(t('cases.editor.deleted'))
     emit('deleted')
   },
@@ -140,155 +168,121 @@ const initial = computed(() =>
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="modal modal-end"
-    data-testid="cases-editor-dialog"
-    @cancel.prevent="emit('close')"
+  <DecideDialog
+    :open="open"
+    size="lg"
+    :title="searchGuid === null ? t('cases.editor.new') : t('cases.editor.edit')"
+    :icon="Funnel"
+    testid="cases-editor-dialog"
+    :dirty="dirty"
+    autofocus="#cases-editor-name"
+    @close="emit('close')"
   >
-    <div class="modal-box flex h-full max-h-full w-full max-w-4xl flex-col gap-4 rounded-none">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-lg font-bold">
-          {{ searchGuid === null ? t('cases.editor.new') : t('cases.editor.edit') }}
-        </h2>
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm btn-square"
-          :aria-label="t('cases.editor.close')"
-          data-testid="cases-editor-close"
-          @click="emit('close')"
-        >
-          <X class="size-4" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div v-if="open" key="body" class="flex min-h-0 grow flex-col gap-4 overflow-y-auto">
-        <div
-          v-if="searchGuid !== null && existing.isError.value"
-          key="failed"
-          role="alert"
-          class="alert alert-error"
-        >
-          <span>{{ t('cases.editor.loadFailed') }}</span>
-        </div>
-
-        <div
-          v-else-if="!ready"
-          key="loading"
-          class="flex flex-col gap-2"
-          role="status"
-          data-testid="cases-editor-loading"
-        >
-          <span class="sr-only">{{ t('cases.editor.loading') }}</span>
-          <div class="skeleton h-10 w-full"></div>
-          <div class="skeleton h-40 w-full"></div>
-        </div>
-
-        <template v-else>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <fieldset class="fieldset">
-              <label class="label" for="cases-editor-name">{{ t('cases.editor.name') }}</label>
-              <input
-                id="cases-editor-name"
-                v-model="name"
-                type="text"
-                class="input input-sm w-full"
-                maxlength="200"
-                data-testid="cases-editor-name"
-              />
-            </fieldset>
-            <fieldset class="fieldset">
-              <label class="label" for="cases-editor-share">{{ t('cases.editor.share') }}</label>
-              <select
-                id="cases-editor-share"
-                v-model="sharedRole"
-                class="select select-sm w-full"
-                :disabled="roles.isError.value"
-                data-testid="cases-editor-share"
-              >
-                <option value="">{{ t('cases.editor.private') }}</option>
-                <option
-                  v-if="roles.isError.value && sharedRole !== ''"
-                  key="kept"
-                  :value="sharedRole"
-                >
-                  {{ t('cases.editor.sharedKept') }}
-                </option>
-                <option v-for="role in roles.data.value ?? []" :key="role.guid" :value="role.guid">
-                  {{ role.name }}
-                </option>
-              </select>
-              <p
-                v-if="roles.isError.value"
-                key="roles-refused"
-                class="text-xs text-base-content/70"
-                data-testid="cases-editor-share-refused"
-              >
-                {{ t('cases.editor.shareRefused') }}
-              </p>
-            </fieldset>
-          </div>
-
-          <CaseFilterBuilder
-            ref="builder"
-            :case-workflow="{ kind: 'guid', value: workflow }"
-            :initial-value="initial"
-            @change="value = $event"
-          />
-        </template>
-      </div>
-
-      <div class="modal-action mt-0 justify-between">
-        <button
-          v-if="searchGuid !== null"
-          key="delete"
-          type="button"
-          class="btn btn-error btn-sm"
-          data-testid="cases-editor-delete"
-          @click="confirming = true"
-        >
-          {{ t('cases.editor.delete') }}
-        </button>
-        <span v-else key="spacer"></span>
-        <div class="flex gap-2">
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-testid="cases-editor-cancel"
-            @click="emit('close')"
-          >
-            {{ t('cases.editor.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary btn-sm"
-            :disabled="!canSave"
-            data-testid="cases-editor-save"
-            @click="save.mutate()"
-          >
-            {{ t('cases.editor.save') }}
-          </button>
-        </div>
-      </div>
+    <div
+      v-if="searchGuid !== null && existing.isError.value"
+      key="failed"
+      role="alert"
+      class="alert alert-error"
+    >
+      <span>{{ t('cases.editor.loadFailed') }}</span>
     </div>
-    <div class="modal-backdrop">
+
+    <div
+      v-else-if="!ready"
+      key="loading"
+      class="flex flex-col gap-2"
+      role="status"
+      data-testid="cases-editor-loading"
+    >
+      <span class="sr-only">{{ t('cases.editor.loading') }}</span>
+      <div class="skeleton h-10 w-full"></div>
+      <div class="skeleton h-40 w-full"></div>
+    </div>
+
+    <template v-else>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <fieldset class="fieldset">
+          <label class="label" for="cases-editor-name">{{ t('cases.editor.name') }}</label>
+          <input
+            id="cases-editor-name"
+            v-model="name"
+            type="text"
+            class="input input-sm w-full"
+            maxlength="200"
+            data-testid="cases-editor-name"
+          />
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label" for="cases-editor-share">{{ t('cases.editor.share') }}</label>
+          <select
+            id="cases-editor-share"
+            v-model="sharedRole"
+            class="select select-sm w-full"
+            :disabled="roles.isError.value"
+            data-testid="cases-editor-share"
+          >
+            <option value="">{{ t('cases.editor.private') }}</option>
+            <option v-if="roles.isError.value && sharedRole !== ''" key="kept" :value="sharedRole">
+              {{ t('cases.editor.sharedKept') }}
+            </option>
+            <option v-for="role in roles.data.value ?? []" :key="role.guid" :value="role.guid">
+              {{ role.name }}
+            </option>
+          </select>
+          <p
+            v-if="roles.isError.value"
+            key="roles-refused"
+            class="text-xs text-base-content/70"
+            data-testid="cases-editor-share-refused"
+          >
+            {{ t('cases.editor.shareRefused') }}
+          </p>
+        </fieldset>
+      </div>
+
+      <CaseFilterBuilder
+        ref="builder"
+        :case-workflow="{ kind: 'guid', value: workflow }"
+        :initial-value="initial"
+        @change="value = $event"
+        @settle="settle($event)"
+      />
+    </template>
+
+    <template #footer="{ dismiss }">
+      <button
+        v-if="searchGuid !== null"
+        key="delete"
+        type="button"
+        class="btn btn-error btn-sm"
+        data-testid="cases-editor-delete"
+        @click="confirming = true"
+      >
+        {{ t('cases.editor.delete') }}
+      </button>
+      <button type="button" class="btn btn-sm" data-testid="cases-editor-cancel" @click="dismiss">
+        {{ t('cases.editor.cancel') }}
+      </button>
       <button
         type="button"
-        tabindex="-1"
-        :aria-label="t('cases.editor.close')"
-        @click="emit('close')"
-      ></button>
-    </div>
+        class="btn btn-primary btn-sm"
+        :disabled="!canSave"
+        data-testid="cases-editor-save"
+        @click="save.mutate()"
+      >
+        {{ t('cases.editor.save') }}
+      </button>
+    </template>
+  </DecideDialog>
 
-    <ConfirmDialog
-      id="cases-editor-delete"
-      :open="confirming"
-      :title="t('cases.editor.deleteTitle')"
-      :body="t('cases.editor.deleteBody', { name: isolate(seeded?.name ?? name) })"
-      :confirm-label="t('cases.editor.delete')"
-      :cancel-label="t('cases.editor.cancel')"
-      @confirm="remove.mutate()"
-      @cancel="confirming = false"
-    />
-  </dialog>
+  <ConfirmDialog
+    id="cases-editor-delete"
+    :open="confirming"
+    :title="t('cases.editor.deleteTitle')"
+    :body="t('cases.editor.deleteBody', { name: isolate(seeded?.name ?? name) })"
+    :confirm-label="t('cases.editor.delete')"
+    :cancel-label="t('cases.editor.cancel')"
+    @confirm="remove.mutate()"
+    @cancel="confirming = false"
+  />
 </template>

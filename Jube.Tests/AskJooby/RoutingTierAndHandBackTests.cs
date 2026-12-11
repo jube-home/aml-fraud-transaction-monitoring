@@ -48,8 +48,8 @@ namespace Jube.Test.AskJooby
 
         private static readonly string[] freeFormSql =
         [
-            "ListQueryableTables", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery",
-            "InspectTableStatistics", "AnalyseQueryHistory"
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery", "ValidateSqlQuery",
+            "ExplainSqlQuery", "InspectTableStatistics", "AnalyseQueryHistory"
         ];
 
         private static IReadOnlyList<string> ToolNames(string agentType, IHandBackSignal? handBack = null,
@@ -317,6 +317,21 @@ namespace Jube.Test.AskJooby
             public IReadOnlyList<string> ListQueryableTables()
             {
                 return [];
+            }
+
+            public string DescribeSchemaTable(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaRelations(string name)
+            {
+                return string.Empty;
+            }
+
+            public string DescribeSchemaJoinPath(string from, string to)
+            {
+                return string.Empty;
             }
 
             public Task<IReadOnlyDictionary<string, string>> TableCommentsAsync(IReadOnlyList<string> tables,

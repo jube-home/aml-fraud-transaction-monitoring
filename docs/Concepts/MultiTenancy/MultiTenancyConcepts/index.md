@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Multi Tenancy Concepts
-nav_order: 1
-parent: Multi Tenancy
+nav_order: 4
+parent: Security and Governance
 grand_parent: Concepts
 ---
 

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -39,10 +40,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisPotentialMultiPartStringNames");
 
             group.MapGet("{entityAnalysisModelId:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisPotentialMultiPartStringNamesService.RequiredPermissions)
                 .Produces<List<string>>()
                 .WithName("EntityAnalysisPotentialMultiPartStringNamesGetById");
 
             group.MapGet("{entityAnalysisModelGuid:guid}", GetByGuidAsync)
+                .RequirePermission(EntityAnalysisPotentialMultiPartStringNamesService.RequiredPermissions)
                 .Produces<List<string>>()
                 .WithName("EntityAnalysisPotentialMultiPartStringNamesGetByGuid");
         }
@@ -52,8 +55,8 @@ namespace Jube.App.Endpoints.Query
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync($"GET {Base}/{entityAnalysisModelId}", httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token,
-                (service, t) => service.GetByIdAsync(entityAnalysisModelId, t));
+                stringLocalizerFactory, serviceChangeBus,
+                (service, t) => service.GetByIdAsync(entityAnalysisModelId, t), token);
         }
 
         private static Task<IResult> GetByGuidAsync(Guid entityAnalysisModelGuid, HttpContext httpContext, ILog log,
@@ -61,14 +64,15 @@ namespace Jube.App.Endpoints.Query
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return ExecuteAsync($"GET {Base}/{entityAnalysisModelGuid}", httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token,
-                (service, t) => service.GetByGuidAsync(entityAnalysisModelGuid, t));
+                stringLocalizerFactory, serviceChangeBus,
+                (service, t) => service.GetByGuidAsync(entityAnalysisModelGuid, t), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token,
-            Func<EntityAnalysisPotentialMultiPartStringNamesService, CancellationToken, Task<List<string>>> call)
+            IServiceChangeBus serviceChangeBus,
+            Func<EntityAnalysisPotentialMultiPartStringNamesService, CancellationToken, Task<List<string>>> call,
+            CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

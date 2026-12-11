@@ -24,6 +24,7 @@ using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Delegation;
 using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Prompts.Models;
+using Jube.AskJooby.Reasoning.Models;
 using Jube.AskJooby.Resume.Models;
 using Jube.AskJooby.Security.Interfaces;
 using Jube.AskJooby.Security.Models;
@@ -62,6 +63,7 @@ namespace Jube.AskJooby.Agents.Models
         IRepeatedToolLedger? RepeatedTools = null,
         IAgentGuidanceExchange? GuidanceExchange = null,
         bool DisableThinkingExplicitly = true,
+        ThinkingDialect ThinkingDialect = ThinkingDialect.DeepSeek,
         int? MaxOutputTokens = null,
         bool RecordPromptPrefixHash = false,
         IIsolatedRunScopeFactory? IsolatedRunScopeFactory = null,

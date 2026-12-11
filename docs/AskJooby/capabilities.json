@@ -1,6 +1,6 @@
 {
  "format": "askjooby-capabilities/1",
- "source": "docs/AgentHierarchy/tool-inventory.md plus native tools",
+ "source": "docs/AskJooby/AgentHierarchy/tool-inventory.md plus native tools",
  "areas": [
   {
    "id": "cases",
@@ -57,6 +57,10 @@
   {
    "id": "ask-jooby",
    "title": "Ask Jooby itself"
+  },
+  {
+   "id": "calculation",
+   "title": "Exact calculation"
   }
  ],
  "rows": [
@@ -1481,7 +1485,7 @@
   {
    "id": "ask-jooby.review-turn",
    "area": "ask-jooby",
-   "task": "Review how a turn went: grade, effort and stop reason",
+   "task": "Review how a run went: grade, effort and stop reason",
    "status": "can",
    "needs": "read",
    "tools": [
@@ -1509,7 +1513,7 @@
   {
    "id": "ask-jooby.tune-wandering-turn",
    "area": "ask-jooby",
-   "task": "Explain how to tune a turn that wanders",
+   "task": "Explain how to tune a run that wanders",
    "status": "can",
    "needs": "read",
    "tools": [
@@ -1579,7 +1583,7 @@
      "access": "Ask Jooby access"
     }
    ],
-   "limits": "the corpus is stale until it is rebuilt, so the answer may lag the product",
+   "limits": "chunks that have no vector yet are found by their text only, until the corpus is embedded at build time and committed",
    "gap": "G-08",
    "via": "native"
   },
@@ -2102,7 +2106,8 @@
    "needs": "write",
    "tools": [
     "AskJoobyAnalyticsInstanceGet",
-    "AskJoobyAnalyticsInstanceSetActive"
+    "AskJoobyAnalyticsInstanceAllocateToModel",
+    "AskJoobyAnalyticsInstanceDeallocate"
    ],
    "toolDetail": [
     {
@@ -2112,7 +2117,13 @@
      "access": "48"
     },
     {
-     "name": "AskJoobyAnalyticsInstanceSetActive",
+     "name": "AskJoobyAnalyticsInstanceAllocateToModel",
+     "kind": "Write",
+     "agent": "advanced-analytics-instance-author",
+     "access": "47"
+    },
+    {
+     "name": "AskJoobyAnalyticsInstanceDeallocate",
      "kind": "Write",
      "agent": "advanced-analytics-instance-author",
      "access": "47"
@@ -2255,7 +2266,7 @@
     {
      "name": "ProcessBacktestRun",
      "kind": "Read",
-     "agent": "process-configuration",
+     "agent": "process-observer",
      "access": "81"
     },
     {
@@ -2634,7 +2645,7 @@
     "CaseWorkflowFormListVersions",
     "CaseWorkflowListVersions",
     "CaseWorkflowMacroListVersions",
-    "CaseWorkflowReleaseHookListVersions",
+    "EntityAnalysisModelReleaseHookListVersions",
     "CaseWorkflowStatusListVersions",
     "CaseWorkflowXPathListVersions",
     "ProcessDefinitionListVersions"
@@ -2689,9 +2700,9 @@
      "access": "24"
     },
     {
-     "name": "CaseWorkflowReleaseHookListVersions",
+     "name": "EntityAnalysisModelReleaseHookListVersions",
      "kind": "Read",
-     "agent": "case-workflow-release-hook-author",
+     "agent": "entity-analysis-model-release-hook-author",
      "access": "69"
     },
     {
@@ -2914,7 +2925,7 @@
      "access": "26, 73, 74"
     }
    ],
-   "limits": "starting a reprocessing needs the reprocessing permission and a confirmation, and is done on the Reprocessing page",
+   "limits": "starting a reprocessing needs the Trigger Reprocessing Run permission and a confirmation; on the page it is the Reprocess button of the filter",
    "gap": null,
    "via": "catalogue"
   },
@@ -3013,6 +3024,307 @@
    "limits": "",
    "gap": null,
    "via": "catalogue"
+  },
+  {
+   "id": "calculation.below-threshold",
+   "area": "calculation",
+   "task": "Say how far deposits sit below a threshold",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "IsJustBelowThreshold",
+    "PercentBelowThreshold"
+   ],
+   "toolDetail": [
+    {
+     "name": "IsJustBelowThreshold",
+     "kind": "Read",
+     "agent": "calc-thresholds-and-limits",
+     "access": "65"
+    },
+    {
+     "name": "PercentBelowThreshold",
+     "kind": "Read",
+     "agent": "calc-thresholds-and-limits",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "calculation.travel-speed",
+   "area": "calculation",
+   "task": "Work out the speed implied by two uses of one card",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ImpliedTravelSpeed",
+    "DistanceBetweenPoints"
+   ],
+   "toolDetail": [
+    {
+     "name": "ImpliedTravelSpeed",
+     "kind": "Read",
+     "agent": "calc-geospatial",
+     "access": "65"
+    },
+    {
+     "name": "DistanceBetweenPoints",
+     "kind": "Read",
+     "agent": "calc-geospatial",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "calculation.payment-identifiers",
+   "area": "calculation",
+   "task": "Check the identifiers on a payment instruction",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ValidateIban",
+    "ValidateBic"
+   ],
+   "toolDetail": [
+    {
+     "name": "ValidateIban",
+     "kind": "Read",
+     "agent": "calc-financial-identifiers",
+     "access": "65"
+    },
+    {
+     "name": "ValidateBic",
+     "kind": "Read",
+     "agent": "calc-financial-identifiers",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "calculation.name-similarity",
+   "area": "calculation",
+   "task": "Score how alike two spellings of a name are",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CompareNames"
+   ],
+   "toolDetail": [
+    {
+     "name": "CompareNames",
+     "kind": "Read",
+     "agent": "calc-name-similarity",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "calculation.filing-deadline",
+   "area": "calculation",
+   "task": "Count a filing deadline from a detection date",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "CurrentUtcTime",
+    "AddToDate",
+    "AddBusinessDays"
+   ],
+   "toolDetail": [
+    {
+     "name": "CurrentUtcTime",
+     "kind": "Read",
+     "agent": "calc-clock-and-identifiers",
+     "access": "65"
+    },
+    {
+     "name": "AddToDate",
+     "kind": "Read",
+     "agent": "calc-date-arithmetic",
+     "access": "65"
+    },
+    {
+     "name": "AddBusinessDays",
+     "kind": "Read",
+     "agent": "calc-date-arithmetic",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "calculation.local-hours",
+   "area": "calculation",
+   "task": "Say whether a UTC time fell in a customer's business hours",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ConvertUtcToTimeZone",
+    "IsWithinBusinessHours"
+   ],
+   "toolDetail": [
+    {
+     "name": "ConvertUtcToTimeZone",
+     "kind": "Read",
+     "agent": "calc-time-zones-and-formats",
+     "access": "65"
+    },
+    {
+     "name": "IsWithinBusinessHours",
+     "kind": "Read",
+     "agent": "calc-calendar-facts",
+     "access": "65"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "models.rule-examples",
+   "area": "models",
+   "task": "Show a worked example of a rule from the demonstration model",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "EntityAnalysisModelActivationRuleFilter",
+    "EntityAnalysisModelGatewayRuleFilter",
+    "EntityAnalysisModelAbstractionRuleFilter"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelActivationRuleFilter",
+     "kind": "Read",
+     "agent": "entity-analysis-model-activation-rule-inspector",
+     "access": "17"
+    },
+    {
+     "name": "EntityAnalysisModelGatewayRuleFilter",
+     "kind": "Read",
+     "agent": "entity-analysis-model-gateway-rule-inspector",
+     "access": "10"
+    },
+    {
+     "name": "EntityAnalysisModelAbstractionRuleFilter",
+     "kind": "Read",
+     "agent": "entity-analysis-model-abstraction-rule-inspector",
+     "access": "13"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "sql+catalogue"
+  },
+  {
+   "id": "ask-jooby.model-compatibility",
+   "area": "ask-jooby",
+   "task": "Check whether a candidate model can run Ask Jooby and what to change if it cannot",
+   "status": "partly",
+   "needs": "write",
+   "tools": [
+    "AskJoobyModelProfileList",
+    "AskJoobyModelProfileGetByGuid",
+    "AskJoobyBenchmarkInstanceStart",
+    "AskJoobyBenchmarkInstanceGet",
+    "AskJoobyBenchmarkInstanceListProbeResults",
+    "AskJoobyBenchmarkInstanceSummary"
+   ],
+   "toolDetail": [
+    {
+     "name": "AskJoobyModelProfileList",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyModelProfileGetByGuid",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceStart",
+     "kind": "Write",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceGet",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceListProbeResults",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceSummary",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    }
+   ],
+   "limits": "landlord only; the prompts of a check leave the platform for the endpoint of the profile and spend tokens, so starting one needs confirmation; the key of a profile is set on the page and is never seen by an agent",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "ask-jooby.model-benchmark-results",
+   "area": "ask-jooby",
+   "task": "Read the results of a model benchmark and compare models by role and memory tier",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "AskJoobyBenchmarkInstanceList",
+    "AskJoobyBenchmarkInstanceSummary",
+    "AskJoobyBenchmarkInstanceCompare",
+    "AskJoobyBenchmarkInstanceListAskResults"
+   ],
+   "toolDetail": [
+    {
+     "name": "AskJoobyBenchmarkInstanceList",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceSummary",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceCompare",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    },
+    {
+     "name": "AskJoobyBenchmarkInstanceListAskResults",
+     "kind": "Read",
+     "agent": "ask-jooby-model-benchmark",
+     "access": "landlord"
+    }
+   ],
+   "limits": "landlord only; asks lost to provider errors are reported apart and are not counted as failures",
+   "gap": null,
+   "via": "catalogue"
   }
  ],
  "gaps": [
@@ -3039,10 +3351,10 @@
   },
   {
    "id": "G-08",
-   "title": "Documentation answers may be stale",
-   "why": "The RAG corpus is not up to date, so how-do-I answers can lag",
+   "title": "Part of the documentation corpus has no vector yet",
+   "why": "The corpus is rebuilt by every build, but its chunks have no vector until the embedding run has been made and committed, so how-do-I answers rely on text search for those chunks",
    "value": 4,
-   "fix": "Rebuild the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."
+   "fix": "Run the first embedding from Rider as the RAG Corpus pages describe and commit the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."
   },
   {
    "id": "G-09",

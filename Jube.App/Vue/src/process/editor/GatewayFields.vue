@@ -15,6 +15,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { conditionFor, decodeChoice, encodeChoice, standardOutcomes, verdicts } from './conditions'
+import { conditionProblem } from './conditionGrammar'
 import {
   kindOf,
   outgoingFlows,
@@ -124,6 +125,12 @@ function chooseDefault(row: FlowRow | null): void {
   writeDefaultFlow(props.services, props.element, row === null ? null : row.flow)
 }
 
+function problemOf(row: FlowRow): string {
+  const code = row.condition.trim() === '' ? null : conditionProblem(row.condition)
+
+  return code === null ? '' : t(`editor.lint.Field${code}`)
+}
+
 const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
 </script>
 
@@ -178,9 +185,17 @@ const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
               :value="row.condition"
               type="text"
               class="input input-xs w-full font-mono"
+              :aria-invalid="problemOf(row) !== ''"
               :data-testid="`editor-condition-${index}`"
               @change="commitCondition(row, $event)"
             />
+            <span
+              v-if="problemOf(row) !== ''"
+              role="alert"
+              class="text-error text-xs"
+              :data-testid="`editor-condition-problem-${index}`"
+              >{{ problemOf(row) }}</span
+            >
           </label>
           <label v-if="!row.isDefault" class="flex flex-col gap-1 text-xs">
             <span>{{ t('editor.insertCondition') }}</span>

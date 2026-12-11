@@ -69,11 +69,11 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelReprocessingRuleService.EditPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleUpdate", OperationKind.Write, false, false,
-                    "Supersedes a Reprocessing Rule in the caller's tenant by id, assigning it a new id.",
+                    "Supersedes a Reprocessing Rule in the caller's tenant by id, assigning it a new id, and cancels its unfinished runs.",
                     EntityAnalysisModelReprocessingRuleService.EditPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelReprocessingRuleDelete", OperationKind.Delete, true, true,
-                    "Soft-deletes a Reprocessing Rule in the caller's tenant by id.",
+                    "Soft-deletes a Reprocessing Rule in the caller's tenant by id and cancels its unfinished runs.",
                     EntityAnalysisModelReprocessingRuleService.EditPermissions)
             ]);
         }

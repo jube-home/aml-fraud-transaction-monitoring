@@ -39,18 +39,18 @@ namespace Jube.Test.Preservation
                 "Case data. Entered by investigators against live cases, not part of the tenant's definition.",
             ["CaseWorkflowFormEntryValue"] =
                 "Case data. Entered by investigators against live cases, not part of the tenant's definition.",
+            ["EntityAnalysisModelHoldDecision"] =
+                "A request to release or refuse a held payment of one environment; runtime data, not definition.",
+            ["EntityAnalysisModelHoldDecisionVersion"] =
+                "Audit history of runtime data.",
             ["EntityAnalysisModelActivationRuleCounterHistory"] =
                 "Runtime counter history, rebuilt by the engine as transactions flow.",
             ["EntityAnalysisModelGatewayRuleCounterHistory"] =
                 "Runtime counter history, rebuilt by the engine as transactions flow.",
             ["EntityAnalysisModelActivationRuleOverride"] =
                 "Operational override raised against live traffic, with its own expiry; not definition.",
-            ["EntityAnalysisModelActivationRuleSuppression"] =
-                "Superseded operational suppression retained for audit; not definition.",
             ["EntityAnalysisModelOverride"] =
                 "Operational override raised against live traffic, with its own expiry; not definition.",
-            ["EntityAnalysisModelSuppression"] =
-                "Superseded operational suppression retained for audit; not definition.",
             ["EntityAnalysisModelAsynchronousQueueBalance"] =
                 "Runtime queue telemetry.",
             ["EntityAnalysisModelProcessingCounter"] =
@@ -97,11 +97,13 @@ namespace Jube.Test.Preservation
 
         private static List<Type> TreePocos()
         {
-            return typeof(EntityAnalysisModel).Assembly.GetTypes()
-                .Where(w => w.Namespace == "Jube.Data.Poco"
-                            && treePrefixes.Any(p => w.Name.StartsWith(p, StringComparison.Ordinal)))
-                .OrderBy(o => o.Name)
-                .ToList();
+            return
+            [
+                .. typeof(EntityAnalysisModel).Assembly.GetTypes()
+                    .Where(w => w.Namespace == "Jube.Data.Poco"
+                                && treePrefixes.Any(p => w.Name.StartsWith(p, StringComparison.Ordinal)))
+                    .OrderBy(o => o.Name, StringComparer.Ordinal)
+            ];
         }
 
         private static HashSet<Type> CarriedByThePayload()
@@ -194,6 +196,14 @@ namespace Jube.Test.Preservation
                 {
                     excluded.Should().ContainKey(kind.ToString(),
                         "Force override approvals are operational like the overrides themselves, so neither travels");
+
+                    continue;
+                }
+
+                if (kind == EntityApprovalKind.EntityAnalysisModelHoldDecision)
+                {
+                    excluded.Should().ContainKey(kind.ToString(),
+                        "a held payment request is runtime data of one environment, so neither it nor its approval travels");
 
                     continue;
                 }

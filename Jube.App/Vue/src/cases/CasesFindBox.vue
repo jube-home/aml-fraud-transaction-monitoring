@@ -12,15 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FieldHelp from '../components/FieldHelp.vue'
+import SearchCard from '../components/SearchCard.vue'
 import { useHotkey } from '../hotkeys/useHotkey'
 import { complete, suggest, tokenAt } from './findText'
 import { useFindFields } from './useFindFields'
 
 const props = defineProps<{ workflow: string }>()
 const model = defineModel<string>({ required: true })
+const emit = defineEmits<{ search: [] }>()
 
 const { t } = useI18n()
 const listId = useId()
@@ -57,7 +59,7 @@ function accept(name: string): void {
   open.value = false
   active.value = -1
 
-  requestAnimationFrame(() => {
+  void nextTick(() => {
     input.value?.focus()
     input.value?.setSelectionRange(next.caret, next.caret)
   })
@@ -80,6 +82,7 @@ function keydown(event: KeyboardEvent): void {
       accept(chosen)
     }
   } else if (event.key === 'Escape') {
+    event.preventDefault()
     event.stopPropagation()
     open.value = false
   }
@@ -87,55 +90,66 @@ function keydown(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <div class="relative flex w-full items-center gap-1 sm:max-w-md" data-testid="case-find-box">
-    <label class="input input-sm flex w-full items-center gap-2">
-      <span class="sr-only">{{ t('cases.find.label') }}</span>
-      <input
-        ref="input"
-        v-model="model"
-        type="search"
-        maxlength="600"
-        autocomplete="off"
-        role="combobox"
-        aria-autocomplete="list"
-        :aria-expanded="options.length > 0"
-        :aria-controls="listId"
-        :aria-activedescendant="active >= 0 ? `${listId}-${active}` : undefined"
-        :placeholder="t('cases.find.placeholder')"
-        data-testid="case-find"
-        @input="track"
-        @click="track"
-        @keyup.left="track"
-        @keyup.right="track"
-        @keydown="keydown"
-        @blur="open = false"
-      />
-    </label>
-    <FieldHelp :label="t('cases.find.label')" :text="t('cases.find.help')" />
-    <ul
-      v-show="options.length > 0"
-      :id="listId"
-      role="listbox"
-      class="menu menu-sm bg-base-100 rounded-box border-base-300 absolute start-0 top-full z-20 mt-1 w-full border shadow-md"
-      data-testid="case-find-options"
+  <SearchCard
+    :title="t('cases.find.label')"
+    :submit-label="t('cases.find.submit')"
+    submit-testid="case-find-submit"
+    form-testid="case-find-form"
+    @search="emit('search')"
+  >
+    <div
+      class="relative col-span-full flex w-full min-w-0 items-center gap-1"
+      data-testid="case-find-box"
     >
-      <li
-        v-for="(name, index) in options"
-        :id="`${listId}-${index}`"
-        :key="name"
-        role="option"
-        :aria-selected="index === active"
+      <label class="input input-sm flex w-full items-center gap-2">
+        <span class="sr-only">{{ t('cases.find.label') }}</span>
+        <input
+          ref="input"
+          v-model="model"
+          type="search"
+          maxlength="600"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          :aria-expanded="options.length > 0"
+          :aria-controls="listId"
+          :aria-activedescendant="active >= 0 ? `${listId}-${active}` : undefined"
+          :placeholder="t('cases.find.placeholder')"
+          data-testid="case-find"
+          @input="track"
+          @click="track"
+          @keyup.left="track"
+          @keyup.right="track"
+          @keydown="keydown"
+          @blur="open = false"
+        />
+      </label>
+      <FieldHelp :label="t('cases.find.label')" :text="t('cases.find.help')" />
+      <ul
+        v-show="options.length > 0"
+        :id="listId"
+        role="listbox"
+        class="menu menu-sm bg-base-100 rounded-box border-base-300 absolute start-0 top-full z-20 mt-1 w-full border shadow-md"
+        data-testid="case-find-options"
       >
-        <button
-          type="button"
-          tabindex="-1"
-          :class="{ 'menu-active': index === active }"
-          :data-testid="`case-find-option-${name}`"
-          @mousedown.prevent="accept(name)"
+        <li
+          v-for="(name, index) in options"
+          :id="`${listId}-${index}`"
+          :key="name"
+          role="option"
+          :aria-selected="index === active"
         >
-          <span class="font-mono">{{ name }}:</span>
-        </button>
-      </li>
-    </ul>
-  </div>
+          <button
+            type="button"
+            tabindex="-1"
+            :class="{ 'menu-active': index === active }"
+            :data-testid="`case-find-option-${name}`"
+            @mousedown.prevent="accept(name)"
+          >
+            <span class="font-mono">{{ name }}:</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </SearchCard>
 </template>

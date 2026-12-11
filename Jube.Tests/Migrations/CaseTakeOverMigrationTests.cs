@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Migrations.Branches.CaseTakeOver;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -30,7 +30,7 @@ namespace Jube.Test.Migrations
     [Collection("Database")]
     public sealed class CaseTakeOverMigrationTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private const int Permission = GrantCaseSupervisionToAdministrators.PermissionSpecificationId;
+        private const int Permission = 18;
         private readonly List<int> roles = [];
 
         public Task InitializeAsync()
@@ -98,7 +98,7 @@ namespace Jube.Test.Migrations
         {
             var role = await RoleAsync("Administrator");
 
-            await RunAsync(GrantCaseSupervisionToAdministrators.Sql);
+            await RunAsync(PermissionData.GrantCaseSupervisionToAdministratorsSql);
 
             var granted = (await GrantsAsync(role)).Should().ContainSingle().Which;
             granted.Active.Should().Be(1);
@@ -106,7 +106,7 @@ namespace Jube.Test.Migrations
             granted.Guid.Should().NotBe(Guid.Empty);
             granted.Version.Should().Be(1);
 
-            await RunAsync(GrantCaseSupervisionToAdministrators.Sql);
+            await RunAsync(PermissionData.GrantCaseSupervisionToAdministratorsSql);
 
             (await GrantsAsync(role)).Should().ContainSingle().Which.Id.Should().Be(granted.Id);
         }
@@ -119,7 +119,7 @@ namespace Jube.Test.Migrations
             var deleted = await RoleAsync("Administrator");
             await GrantAsync(deleted, 1);
 
-            await RunAsync(GrantCaseSupervisionToAdministrators.Sql);
+            await RunAsync(PermissionData.GrantCaseSupervisionToAdministratorsSql);
 
             (await GrantsAsync(active)).Should().ContainSingle().Which.Deleted.Should().Be(0);
             (await GrantsAsync(deleted)).Should().ContainSingle().Which.Deleted.Should().Be(1);
@@ -131,30 +131,10 @@ namespace Jube.Test.Migrations
             var deletedAdministrator = await RoleAsync("Administrator", 1);
             var analyst = await RoleAsync($"{DatabaseFixture.Prefix}Analyst");
 
-            await RunAsync(GrantCaseSupervisionToAdministrators.Sql);
+            await RunAsync(PermissionData.GrantCaseSupervisionToAdministratorsSql);
 
             (await GrantsAsync(deletedAdministrator)).Should().BeEmpty();
             (await GrantsAsync(analyst)).Should().BeEmpty();
-        }
-
-        [Fact]
-        public async Task TheTelemetryPermissionsAreRenamedFromRetiredToDeletedAndARepeatOrACustomNameIsLeftAloneAsync()
-        {
-            await using var db = fx.GetDbContext();
-            await db.GetTable<PermissionSpecification>().Where(w => w.Id == 42)
-                .Set(s => s.Name, "Retired - no effect (OpenTelemetry Log Counter is landlord only)").UpdateAsync();
-            await db.GetTable<PermissionSpecification>().Where(w => w.Id == 43)
-                .Set(s => s.Name, "A name an administrator chose").UpdateAsync();
-
-            await RunAsync(NameDeletedPermissionsAsDeleted.Sql);
-            await RunAsync(NameDeletedPermissionsAsDeleted.Sql);
-
-            (await db.GetTable<PermissionSpecification>().FirstAsync(w => w.Id == 42)).Name.Should()
-                .Be("Deleted - no effect (OpenTelemetry Log Counter is landlord only)");
-            (await db.GetTable<PermissionSpecification>().FirstAsync(w => w.Id == 43)).Name.Should()
-                .Be("A name an administrator chose");
-            (await db.GetTable<PermissionSpecification>().Where(w => w.Name.StartsWith("Retired")).CountAsync())
-                .Should().Be(0);
         }
     }
 }

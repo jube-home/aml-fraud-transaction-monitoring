@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Jube.Data.Repository.Exceptions;
     using LinqToDB;
     using LinqToDB.Async;
     using LinqToDB.Data;
@@ -31,23 +32,57 @@ namespace Jube.Data.Repository
 
     public class ArchiveRepository(DbContext dbContext)
     {
+        public static readonly string[] ReplayVolatileMembers =
+        [
+            "entityAnalysisModelReprocessingRuleInstanceId", "archiveEnqueueDate", "invokeTaskPerformance",
+            "responseTimePipeline", "logs", "isSampled"
+        ];
+
+        private const string PreservedKeys = "ARRAY['hold','responseElevationOutcomeId','tag']";
+
+        private const string PreservedJsonSql =
+            "((v.json::jsonb - COALESCE((SELECT array_agg(k) FROM unnest(" + PreservedKeys + ") AS k WHERE jsonb_exists(a.\"Json\", k)), ARRAY[]::text[])) " +
+            "|| COALESCE((SELECT jsonb_object_agg(k, a.\"Json\" -> k) FROM unnest(" + PreservedKeys + ") AS k WHERE jsonb_exists(a.\"Json\", k)), '{}'::jsonb))";
+
         public async Task<Archive> UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(
             Guid entityAnalysisModelInstanceEntryGuid,
-            string[] tags,
+            string[] tags, int tenantRegistryId,
             CancellationToken token = default)
         {
-            var archive = await dbContext.Archive.FirstOrDefaultAsync(w =>
-                              w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid, token)
-                          ?? throw new InvalidOperationException(
-                              $"No archive record found for {entityAnalysisModelInstanceEntryGuid}.");
+            await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
 
-            var jObject = JObject.Parse(archive.Json);
-            jObject["tag"] = new JArray([.. tags]);
-            archive.Json = jObject.ToString(Formatting.None);
+            try
+            {
+                await dbContext.ExecuteAsync(
+                    "SELECT pg_advisory_xact_lock(hashtext(@guid))", token,
+                    new DataParameter("guid", entityAnalysisModelInstanceEntryGuid.ToString())).ConfigureAwait(false);
 
-            await dbContext.UpdateAsync(archive, token: token);
+                var archive = await dbContext.Archive.FirstOrDefaultAsync(w =>
+                                  w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid
+                                  && dbContext.EntityAnalysisModel.Any(m =>
+                                      m.Id == w.EntityAnalysisModelId && m.TenantRegistryId == tenantRegistryId), token)
+                                  .ConfigureAwait(false)
+                              ?? throw new ArchiveRecordNotFoundException(entityAnalysisModelInstanceEntryGuid);
 
-            return archive;
+                var jObject = JObject.Parse(archive.Json);
+                jObject["tag"] = new JArray([.. tags]);
+                archive.Json = jObject.ToString(Formatting.None);
+
+                await dbContext.Archive
+                    .Where(w => w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid)
+                    .Set(s => s.Json, archive.Json)
+                    .UpdateAsync(token).ConfigureAwait(false);
+
+                await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+
+                return archive;
+            }
+            catch
+            {
+                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+
+                throw;
+            }
         }
 
         private Task VersionAsync(Guid guid, CancellationToken token)
@@ -68,7 +103,10 @@ namespace Jube.Data.Repository
                     ReferenceDate = existing.ReferenceDate,
                     Version = existing.Version,
                     EntityAnalysisModelsReprocessingRuleInstanceId =
-                        existing.EntityAnalysisModelsReprocessingRuleInstanceId
+                        existing.EntityAnalysisModelsReprocessingRuleInstanceId,
+                    LastRewrittenDate = existing.LastRewrittenDate,
+                    ResponseElevationOutcomeId = existing.ResponseElevationOutcomeId,
+                    BatchedDate = existing.BatchedDate
                 }, token);
         }
 
@@ -79,7 +117,7 @@ namespace Jube.Data.Repository
 
             try
             {
-                await DataContextExtensions.ExecuteAsync(dbContext,
+                await dbContext.ExecuteAsync(
                     "SELECT pg_advisory_xact_lock(hashtext(@guid))", token,
                     new DataParameter("guid", entityAnalysisModelInstanceEntryGuid.ToString())).ConfigureAwait(false);
 
@@ -104,6 +142,14 @@ namespace Jube.Data.Repository
                 }
 
                 var changed = await change(hold).ConfigureAwait(false);
+
+                if (changed == null)
+                {
+                    await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
+
+                    return new HoldUpdate(archive, hold);
+                }
+
                 var json = ResponseHoldJson.Write(archive.Json, changed);
 
                 await VersionAsync(entityAnalysisModelInstanceEntryGuid, token).ConfigureAwait(false);
@@ -151,7 +197,7 @@ namespace Jube.Data.Repository
                 .Set(s => s.EntityAnalysisModelsReprocessingRuleInstanceId,
                     model.EntityAnalysisModelsReprocessingRuleInstanceId)
                 .Set(s => s.Version, s => (s.Version ?? 0) + 1)
-                .Set(s => s.CreatedDate, DateTime.UtcNow)
+                .Set(s => s.LastRewrittenDate, DateTime.UtcNow)
                 .UpdateAsync(token).ConfigureAwait(false);
 
             if (updated == 0)
@@ -174,21 +220,19 @@ namespace Jube.Data.Repository
                 "INSERT INTO \"ArchiveVersion\" (\"ArchiveId\", \"Json\", \"EntityAnalysisModelInstanceEntryGuid\", " +
                 "\"EntryKeyValue\", \"ResponseElevation\", \"EntityAnalysisModelActivationRuleId\", " +
                 "\"EntityAnalysisModelId\", \"ActivationRuleCount\", \"CreatedDate\", \"ReferenceDate\", \"Version\", " +
-                "\"EntityAnalysisModelsReprocessingRuleInstanceId\") " +
+                "\"EntityAnalysisModelsReprocessingRuleInstanceId\", \"LastRewrittenDate\", \"ResponseElevationOutcomeId\", \"BatchedDate\") " +
                 "SELECT \"Id\", \"Json\", \"EntityAnalysisModelInstanceEntryGuid\", \"EntryKeyValue\", " +
                 "\"ResponseElevation\", \"EntityAnalysisModelActivationRuleId\", \"EntityAnalysisModelId\", " +
                 "\"ActivationRuleCount\", \"CreatedDate\", \"ReferenceDate\", \"Version\", " +
-                "\"EntityAnalysisModelsReprocessingRuleInstanceId\" FROM \"Archive\" " +
+                "\"EntityAnalysisModelsReprocessingRuleInstanceId\", \"LastRewrittenDate\", \"ResponseElevationOutcomeId\", \"BatchedDate\" FROM \"Archive\" " +
                 "WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
                 token, new DataParameter("guids", guids)).ConfigureAwait(false);
 
             return await dbContext.QueryToListAsync<Guid>(
-                "UPDATE \"Archive\" a SET \"Json\" = CASE WHEN jsonb_exists(a.\"Json\", 'hold') " +
-                "THEN (v.json::jsonb - 'hold') || jsonb_build_object('hold', a.\"Json\" -> 'hold') " +
-                "ELSE v.json::jsonb END, \"ResponseElevation\" = v.elevation, " +
+                "UPDATE \"Archive\" a SET \"Json\" = " + PreservedJsonSql + ", \"ResponseElevation\" = v.elevation, " +
                 "\"EntityAnalysisModelActivationRuleId\" = v.rule, \"ActivationRuleCount\" = v.rules, " +
                 "\"EntryKeyValue\" = v.entry, \"EntityAnalysisModelsReprocessingRuleInstanceId\" = v.instance, " +
-                "\"Version\" = COALESCE(a.\"Version\", 0) + 1, \"CreatedDate\" = @now " +
+                "\"Version\" = COALESCE(a.\"Version\", 0) + 1, \"LastRewrittenDate\" = @now " +
                 "FROM unnest(@guids, @jsons, @elevations, @rules, @counts, @entries, @instances) " +
                 "AS v(guid, json, elevation, rule, rules, entry, instance) " +
                 "WHERE a.\"EntityAnalysisModelInstanceEntryGuid\" = v.guid " +
@@ -205,6 +249,35 @@ namespace Jube.Data.Repository
                 new DataParameter("now", DateTime.UtcNow, DataType.DateTime2)).ConfigureAwait(false);
         }
 
+        public async Task<IReadOnlyList<Guid>> GetUnchangedBatchAsync(IReadOnlyList<Archive> models,
+            CancellationToken token = default)
+        {
+            if (models.Count == 0)
+            {
+                return [];
+            }
+
+            return await dbContext.QueryToListAsync<Guid>(
+                "SELECT a.\"EntityAnalysisModelInstanceEntryGuid\" " +
+                "FROM \"Archive\" a, " +
+                "unnest(@guids, @jsons, @elevations, @rules, @counts, @entries) " +
+                "AS v(guid, json, elevation, rule, rules, entry) " +
+                "WHERE a.\"EntityAnalysisModelInstanceEntryGuid\" = v.guid " +
+                "AND a.\"ResponseElevation\" IS NOT DISTINCT FROM v.elevation " +
+                "AND a.\"EntityAnalysisModelActivationRuleId\" IS NOT DISTINCT FROM v.rule " +
+                "AND a.\"ActivationRuleCount\" IS NOT DISTINCT FROM v.rules " +
+                "AND a.\"EntryKeyValue\" IS NOT DISTINCT FROM v.entry " +
+                "AND (a.\"Json\" - @volatile) = (" + PreservedJsonSql + " - @volatile)",
+                token,
+                new DataParameter("guids", models.Select(m => m.EntityAnalysisModelInstanceEntryGuid).ToArray()),
+                new DataParameter("jsons", models.Select(m => m.Json).ToArray()),
+                new DataParameter("elevations", models.Select(m => m.ResponseElevation).ToArray()),
+                new DataParameter("rules", models.Select(m => m.EntityAnalysisModelActivationRuleId).ToArray()),
+                new DataParameter("counts", models.Select(m => m.ActivationRuleCount).ToArray()),
+                new DataParameter("entries", models.Select(m => m.EntryKeyValue).ToArray()),
+                new DataParameter("volatile", ReplayVolatileMembers)).ConfigureAwait(false);
+        }
+
         public async Task<IEnumerable<string>> GetJsonByEntityAnalysisModelIdRandomLimitAsync(int entityAnalysisModelId,
             int limit, CancellationToken token = default)
         {
@@ -217,6 +290,15 @@ namespace Jube.Data.Repository
         public Task BulkCopyAsync(List<Archive> models, CancellationToken token = default)
         {
             return dbContext.BulkCopyAsync(models, token);
+        }
+
+        public Task<List<Guid>> GetExistingEntityAnalysisModelInstanceEntryGuidsAsync(Guid[] entryGuids,
+            CancellationToken token = default)
+        {
+            return dbContext.QueryToListAsync<Guid>(
+                "SELECT \"EntityAnalysisModelInstanceEntryGuid\" FROM \"Archive\" " +
+                "WHERE \"EntityAnalysisModelInstanceEntryGuid\" = ANY(@guids)",
+                token, new DataParameter("guids", entryGuids));
         }
 
         public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidByEntityAnalysisModelIdAsync(

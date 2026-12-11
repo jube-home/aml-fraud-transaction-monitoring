@@ -21,7 +21,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.DynamicEnvironment.Logging;
 using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -37,25 +37,26 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("ApplicationLogEntryTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
                     {
-                        await FlushAsync(context.Services.TaskCoordinator.CancellationToken, run).ConfigureAwait(false);
-
-                        run.Dispose();
-
-                        await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
-                            .ConfigureAwait(false);
+                        await FlushAsync(run, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         run.Failed(ex);
-                        run.Dispose();
 
                         context.Services.Log.Error(
                             $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
                     }
+
+                    run.Dispose();
+
+                    await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
@@ -73,16 +74,22 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        internal static readonly TimeSpan FinalFlushTimeout = TimeSpan.FromSeconds(10);
+        internal static readonly TimeSpan finalFlushTimeout = TimeSpan.FromSeconds(10);
 
         private async Task FinalFlushAsync(BackgroundJob job)
         {
+            if (PlatformHoldShutdown.SkipsStoreWork("ApplicationLogEntryTask", context.Services.Log.Info))
+            {
+                return;
+            }
+
             try
             {
                 using var finalRun = job.Start();
-                using var bound = new CancellationTokenSource(FinalFlushTimeout);
+                using var bound = new CancellationTokenSource(finalFlushTimeout);
 
-                await FlushAsync(bound.Token, finalRun).WaitAsync(FinalFlushTimeout).ConfigureAwait(false);
+                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, CancellationToken.None)
+                    .ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -90,7 +97,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
-        private async Task FlushAsync(CancellationToken token, BackgroundJobRun run)
+        internal static string Fit(string value, int limit)
+        {
+            if (value == null || value.Length <= limit)
+            {
+                return value;
+            }
+
+            return value[..(char.IsHighSurrogate(value[limit - 1]) ? limit - 1 : limit)];
+        }
+
+        private async Task FlushAsync(BackgroundJobRun run, CancellationToken token)
         {
             var drained = ApplicationLogCapture.DrainAll();
 
@@ -113,17 +130,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 OccurredDate = record.OccurredDate,
                 Level = record.Level,
-                LoggerName = record.LoggerName,
-                ThreadContext = record.ThreadContext,
-                Message = record.Message,
+                LoggerName = Fit(record.LoggerName, ApplicationLogEntryRepository.LoggerNameLimit),
+                ThreadContext = Fit(record.ThreadContext, ApplicationLogEntryRepository.ThreadContextLimit),
+                Message = Fit(record.Message, ApplicationLogEntryRepository.MessageLimit),
                 Exception = record.Exception,
                 CreatedDate = createdDate,
                 Instance = instance
             }).ToList();
 
-            foreach (var model in models)
+            foreach (var record in drained)
             {
-                context.Services.LogCounterRuleCache?.CheckAndIncrement(model.Message);
+                context.Services.LogCounterRuleCache?.CheckAndIncrement(record.Message);
             }
 
             var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(

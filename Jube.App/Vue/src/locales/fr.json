@@ -17,24 +17,21 @@
     "preservationMove": "Import et export JEMP",
     "adminSecurity": "Sécurité",
     "adminPerformance": "Performance",
-    "adminVisualisations": "Configuration des visualisations",
     "adminTelemetry": "Paramètres de télémétrie",
     "adminSanctionsLoader": "Chargeur de sanctions",
     "adminPreservation": "Conservation",
     "adminTenants": "Locataires",
     "graph": "Graphe",
-    "adminGraphs": "Configuration des graphes",
+    "adminGraphs": "Graphe",
     "svirfd": "Svirfd",
     "adminErasure": "Effacement et accès aux données",
-    "adminGovernance": "Gouvernance des modèles",
     "adminProcesses": "Définitions de processus",
     "adminProcessInstances": "Instances de processus",
     "adminProcessStatus": "État des processus",
-    "adminProcessHooks": "Hooks de processus",
     "adminQueue": "File d'entrée",
-    "adminReplay": "Rejeu de l'agent",
-    "adminResolution": "Résolution d'entités",
-    "adminEntityRisk": "Notations de risque d'entité",
+    "adminFirstResponder": "Premier intervenant",
+    "adminReplay": "Rejeu du tri des dossiers",
+    "adminEntityRisk": "Notations de risque des clés de dossier",
     "adminProcessMap": "Carte des processus",
     "adminHubPlatform": "Plateforme",
     "adminHubData": "Données et intégration",
@@ -42,19 +39,20 @@
     "adminHubProcesses": "Processus",
     "adminWorkingHours": "Heures ouvrées",
     "adminAskJoobySettings": "Paramètres d'Ask Jooby",
-    "adminAskJoobyRuns": "Exécutions d'Ask Jooby",
     "adminHubAskJooby": "Ask Jooby",
-    "adminAskJoobyConversations": "Conversations d'Ask Jooby"
+    "adminAskJoobyConversations": "Conversations d'Ask Jooby",
+    "adminPlatformHold": "Mise en pause de la plateforme",
+    "adminEnvironmentSettings": "Paramètres d’environnement",
+    "adminAskJoobyModelBenchmark": "Banc d'essai des modèles"
   },
   "adminHub": {
-    "breadcrumb": "Fil d'Ariane",
     "denied": "Vous n'avez l'autorisation d'ouvrir aucune page de ce groupe.",
     "hubs": {
       "platform": "Locataires, utilisateurs et rôles, paramètres de télémétrie et performance de la plateforme.",
       "data": "D'où viennent les données et comment elles sont préparées : visualisations, graphes, file entrante, listes de sanctions et résolution d'entités.",
-      "governance": "Approbation, conservation et responsabilité : gouvernance des modèles, préservation, effacement et accès des personnes concernées, risque des entités, et rejeu des agents.",
+      "governance": "Approbation, conservation et responsabilité : gouvernance des modèles, préservation, effacement et accès des personnes concernées, notations de risque des clés de dossier, et rejeu du tri des dossiers.",
       "processes": "Dessiner, approuver, raccorder, rechercher et surveiller les processus.",
-      "askJooby": "Réglages, conversations et exécutions d'Ask Jooby : comment il est configuré, ce qui lui a été demandé et comment chaque tour s'est déroulé."
+      "askJooby": "Réglages, conversations et exécutions d'Ask Jooby : comment il est configuré, ce qui lui a été demandé et comment chaque exécution s'est déroulée."
     },
     "kinds": {
       "records": "Enregistrements",
@@ -66,25 +64,24 @@
       "security": "Utilisateurs, rôles, permissions et audit des connexions.",
       "telemetry": "Compteurs de journal et entrées de journal exclues de la télémétrie. Propriétaire de la plateforme uniquement.",
       "performance": "Compteurs de performance, attaques WAF, journaux et statistiques de base de données. Propriétaire de la plateforme uniquement.",
-      "visualisations": "Registre des visualisations, sources de données, paramètres et politique de sécurité.",
-      "graphs": "Registre des graphes, sources de données et configuration.",
+      "graphs": "Registres de graphe, leurs arêtes et la résolution d’entités.",
       "queue": "Messages en attente de traitement, avec relance et abandon.",
       "sanctionsLoader": "Charger les listes de sanctions par fichier ou selon un calendrier. Propriétaire de la plateforme uniquement.",
-      "resolution": "Examiner les paires de nœuds de graphe qui peuvent être la même entité.",
-      "entityRisk": "Consulter, proposer et approuver les changements de note de risque des entités.",
-      "governance": "Examiner et approuver les changements de modèle par niveau.",
+      "entityRisk": "Consulter les notations de risque des clés de dossier, approuver les changements et traiter les revues dues.",
       "preservation": "Instantanés, import et export de la configuration.",
       "erasure": "Aperçu, demande et export de l'effacement et de l'accès des personnes concernées.",
-      "replay": "Mesurer une invite et un modèle sur des exécutions passées d'agent.",
-      "processHooks": "Démarrer ou réveiller des processus à partir d'événements de la plateforme.",
+      "firstResponder": "Lancer un rapport de santé sur une période et voir quels contrôles ont réagi. Propriétaire de la plateforme uniquement.",
+      "replay": "Auditer l'agent de tri des dossiers au regard des décisions des analystes sur des dossiers clos, et comparer une invite ou un modèle à un autre.",
       "processInstances": "Rechercher toutes les instances de processus et en ouvrir une.",
       "processStatus": "État du moteur de processus, émissions et remises en file.",
       "processMap": "Où les processus sont utilisés dans la plateforme.",
       "processDefinitions": "Téléverser, versionner et approuver les définitions de processus.",
       "workingHours": "Les jours, heures et jours fériés ouvrés dans lesquels sont comptées les échéances en heures ouvrées.",
-      "askJoobySettings": "Les limites de tour, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir.",
-      "askJoobyRuns": "Chaque tour d'Ask Jooby : qui a demandé, comment il s'est terminé, ce qu'il a coûté et s'il est resté sur son plan, avec l'arbre des spécialistes et le parcours de chaque tour.",
-      "askJoobyConversations": "Toutes les conversations d'Ask Jooby du locataire, y compris celles lancées par le récit de dossier, le triage de dossier et les étapes de processus : recherchez ce qui a été dit, par qui et quand, et lisez n'importe laquelle."
+      "askJoobySettings": "Les limites d'exécution, la recherche documentaire, la validation et les paramètres du modèle qui gardent Ask Jooby sur la bonne voie, avec la valeur en vigueur, son origine et un historique de versions que vous pouvez rétablir.",
+      "askJoobyConversations": "Toutes les conversations d'Ask Jooby du locataire, y compris celles lancées par le récit de dossier, le triage de dossier et les étapes de processus : recherchez ce qui a été dit, par qui et quand, et lisez n'importe laquelle. Chaque conversation liste aussi ses exécutions : comment chacune s'est terminée, ce qu'elle a coûté et sa santé.",
+      "platformHold": "Suspend le flux de transactions et chaque tâche de fond récurrente pour migrer la base de données ou le cache, et montre quand tous les nœuds sont au repos. Propriétaire de la plateforme uniquement.",
+      "environmentSettings": "Les paramètres que chaque instance en cours d’exécution signale, avec la surcharge que le propriétaire de la plateforme peut y définir. Propriétaire de la plateforme uniquement.",
+      "askJoobyModelBenchmark": "Vérifier quels modèles peuvent faire fonctionner Ask Jooby et avec quelle qualité : profils, contrôles de compatibilité, bancs d'essai, comparaison et recommandation."
     }
   },
   "prefs": {
@@ -111,6 +108,7 @@
     "resetExpansion": "Réinitialiser",
     "summaryFailed": "Impossible de charger le résumé.",
     "pager": {
+      "pageNumber": "Page {page}",
       "navigation": "Pagination",
       "first": "Première page",
       "previous": "Page précédente",
@@ -188,6 +186,91 @@
     "negotiateFailed": "Votre ordinateur ne vous a pas connecté automatiquement, et cette installation n'accepte pas de mot de passe. Vérifiez que vous êtes connecté au réseau de votre organisation, puis réessayez.",
     "retry": "Réessayer"
   },
+  "platformHold": {
+    "title": "Mise en pause de la plateforme",
+    "hint": "Suspend le flux de transactions et chaque tâche de fond récurrente afin de pouvoir migrer la base de données ou le cache. Les transactions qui arrivent attendent et sont traitées à la levée de la pause. Tant que la pause est active, toute autre page et tout autre appel d’API sont refusés.",
+    "loading": "Chargement de la mise en pause",
+    "failed": "La mise en pause de la plateforme n’a pas pu être lue.",
+    "denied": "Seul le propriétaire de la plateforme peut mettre la plateforme en pause ou la relancer.",
+    "refused": "Le changement a été refusé.",
+    "conflict": "Quelqu’un d’autre a modifié la pause pendant votre consultation. La page montre maintenant l’état le plus récent. Vérifiez-le et réessayez.",
+    "nowHeld": "La plateforme est en pause.",
+    "nowReleased": "La pause est levée.",
+    "stateHeld": "En pause",
+    "stateRunning": "En marche",
+    "changedBy": "Dernière modification par",
+    "changedDate": "Dernière modification",
+    "reasonShown": "Motif",
+    "reason": "Motif de la pause",
+    "reasonPlaceholder": "Par exemple : déplacement de la base de données vers un nouveau serveur",
+    "reasonHelp": "Obligatoire pour suspendre. 500 caractères au plus. Il est conservé à la levée de la pause.",
+    "hold": "Mettre la plateforme en pause",
+    "release": "Lever la pause",
+    "nodes": "Nœuds",
+    "noNodes": "Aucun nœud ne s’est encore signalé.",
+    "safe": "Chaque nœud actif est au repos. La migration peut se faire sans risque.",
+    "waiting": "{quiesced} nœuds actifs sur {total} sont au repos. Attendez chaque nœud actif avant de migrer.",
+    "ignored": "{count} nœuds sont arrêtés ou ne répondent pas et ne sont pas comptés.",
+    "noLive": "Aucun nœud actif ne se signale. Les nœuds arrêtés ou qui ne répondent pas ne sont pas comptés.",
+    "stateLive": "Actif",
+    "stateStopped": "Arrêté",
+    "stateNotResponding": "Ne répond pas",
+    "yes": "Oui",
+    "no": "Non",
+    "columns": {
+      "instance": "Instance",
+      "reported": "Signalé",
+      "held": "En pause",
+      "state": "État",
+      "quiesced": "Au repos",
+      "invocations": "Transactions en cours",
+      "jobs": "Exécutions de tâches en cours",
+      "requests": "Requêtes en cours"
+    }
+  },
+  "environmentSettings": {
+    "title": "Paramètres d’environnement",
+    "hint": "Les paramètres que signale chaque instance en cours d’exécution, avec l’origine de leur valeur. Une surcharge définie ici est appliquée par l’instance en quelques secondes et reste jusqu’à son effacement. Chaque valeur est affichée telle que configurée ; les secrets sont conservés dans Docker Secrets et n’apparaissent ici que sous forme de jeton.",
+    "loading": "Chargement des paramètres d’environnement",
+    "failed": "Les paramètres d’environnement n’ont pas pu être lus.",
+    "denied": "Seul le propriétaire de la plateforme peut voir ou modifier les paramètres d’environnement.",
+    "none": "Aucune instance n’a encore signalé ses paramètres.",
+    "refused": "La surcharge a été refusée.",
+    "conflict": "Quelqu’un d’autre a modifié cette surcharge. La liste a été actualisée. Vérifiez-la et réessayez.",
+    "saved": "Surcharge enregistrée.",
+    "cleared": "Surcharge effacée.",
+    "instance": "Instance",
+    "instanceOption": "{instance} ({settings} paramètres, {overrides} surcharges)",
+    "filter": "Nom du paramètre",
+    "edit": "Modifier",
+    "overrideHelp": "La valeur à utiliser à la place de la variable d’environnement. 4 000 caractères au plus. Pour revenir à la variable d’environnement, utilisez Effacer la surcharge.",
+    "allInstances": "Appliquer à chaque instance qui signale ce paramètre",
+    "save": "Enregistrer la surcharge",
+    "clear": "Effacer la surcharge",
+    "record": {
+      "reported": "Ce que l’instance signale",
+      "missing": "Cette instance ne signale plus ce paramètre."
+    },
+    "columns": {
+      "key": "Paramètre",
+      "running": "Valeur en cours",
+      "source": "Origine",
+      "override": "Surcharge",
+      "instance": "Instance"
+    },
+    "sources": {
+      "1": "Valeur par défaut",
+      "2": "Variable d’environnement",
+      "3": "Surcharge"
+    }
+  },
+  "maintenance": {
+    "title": "La plateforme est en pause pour maintenance",
+    "body": "Les transactions et les tâches de fond sont suspendues pendant la maintenance de la plateforme. Cette page vous ramène là où vous étiez dès que la pause est levée.",
+    "checking": "Vérification de la levée de la pause.",
+    "signOut": "Se déconnecter",
+    "signInNotice": "La plateforme est en pause pour maintenance. Vous pouvez vous connecter, mais l’application reste indisponible jusqu’à la levée de la pause."
+  },
   "notFound": {
     "title": "Page introuvable",
     "previous": "Retour",
@@ -198,7 +281,6 @@
     "off": "Désactivé"
   },
   "shell": {
-    "resources": "Ressources",
     "documentation": "Documentation",
     "account": "Compte",
     "signedInAs": "Connecté en tant que",
@@ -208,7 +290,8 @@
     "sessionExpired": "Votre session a expiré. Reconnectez-vous pour continuer.",
     "dismiss": "Ignorer",
     "tenant": "Locataire",
-    "sessionWarning": "Votre session est sur le point d'expirer.",
+    "sessionRemaining": "La session expire dans {minutes} min",
+    "sessionRemainingUnderMinute": "La session expire dans moins d'une minute",
     "extendSession": "Prolonger la session",
     "toggleMenu": "Afficher ou masquer la navigation",
     "tenantSearch": "Rechercher des locataires...",
@@ -251,7 +334,11 @@
     "errorStartConversation": "Impossible de démarrer une conversation : {message}",
     "errorGuidance": "Cela n'est pas parvenu à Jooby -- essayez de le renvoyer dans un instant.",
     "stopped": "Arrêté.",
-    "errorFileType": "Seuls les fichiers .txt, .md, .csv, .json ou .log peuvent être joints.",
+    "dropHint": "Déposez les fichiers ici pour les joindre",
+    "errorFileEmpty": "« {name} » est vide.",
+    "errorFileTooLarge": "« {name} » dépasse {limit} Mo.",
+    "errorFileCount": "Un message peut contenir au maximum {limit} fichiers.",
+    "errorFileType": "Le type de fichier de « {name} » ne peut pas être joint.",
     "errorAttach": "« {name} » n'a pas pu être joint.",
     "errorFeedback": "Impossible d'enregistrer le retour : {message}",
     "hintTickOrType": "Cochez une ou plusieurs options, ou saisissez simplement votre propre réponse ci-dessous.",
@@ -276,6 +363,7 @@
     "stopRequested": "Arrêt en cours : Jooby conclut à partir de ce qu'il a. Appuyez de nouveau sur Arrêter pour le forcer.",
     "stopForced": "Arrêt forcé en cours.",
     "planTitle": "Plan",
+    "validationNoteTitle": "Note de validation",
     "planProgress": "{done} étapes sur {total} terminées",
     "planRevision": "Révision {revision}",
     "planReason": "Raison du changement : {reason}",
@@ -286,11 +374,15 @@
     "planSkipped": "Ignorée",
     "planReturned": "Rapporté, à vérifier",
     "olderConversations": "Conversations plus anciennes",
-    "noConversationsFound": "Aucune conversation ne correspond."
+    "noConversationsFound": "Aucune conversation ne correspond.",
+    "newConversationUnavailable": "Cette conversation est déjà nouvelle.",
+    "attachTypes": "Joignez des fichiers texte (.txt, .md, .csv, .json, .log ; 10 Mo), PDF (10 Mo, 50 pages) ou image (.png, .jpg, .gif, .webp ; 5 Mo). Vous pouvez aussi les coller ou les déposer ici.",
+    "sendEmpty": "Saisissez d'abord un message.",
+    "sendUploading": "Attendez la fin de l'envoi du fichier."
   },
   "turnHealth": {
-    "title": "Santé du tour",
-    "chipLabel": "Santé du tour : ouvrir le détail",
+    "title": "Santé de l'exécution",
+    "chipLabel": "Santé de l'exécution : ouvrir le détail",
     "levels": {
       "OnTrack": "Sur la bonne voie",
       "Watching": "Sous surveillance",
@@ -307,7 +399,7 @@
       "Narrow": "Resserrez la question et cessez d'élargir la recherche.",
       "StopDelegating": "Cessez d'envoyer des spécialistes et utilisez ce qu'ils ont rapporté."
     },
-    "quiet": "Rien à signaler. Ce tour est sur la bonne voie et son effort est proportionné.",
+    "quiet": "Rien à signaler. Cette exécution est sur la bonne voie et son effort est proportionné.",
     "peak": "Pire jusqu'ici : {level}, {effort}.",
     "peakLevel": "Pic : {level}",
     "metersTitle": "Part de chaque limite utilisée",
@@ -333,8 +425,8 @@
       "AnomalousFinish": "Un appel au modèle s'est terminé sur une limite de jetons ou un filtre de sécurité.",
       "OffAsk": "La réponse vérifiée ne traitait qu'une partie de la demande.",
       "NotWhatIAsked": "Quelqu'un a dit que la réponse n'était pas ce qu'il avait demandé.",
-      "DriftRecorded": "Le tour a été enregistré comme s'écartant de la demande.",
-      "EndedOffTrack": "Le tour a été arrêté parce qu'il s'écartait de la demande.",
+      "DriftRecorded": "L'exécution a été enregistrée comme s'écartant de la demande.",
+      "EndedOffTrack": "L'exécution a été arrêtée parce qu'elle s'écartait de la demande.",
       "EffortRagSearches": "{value} recherches documentaires, alors que {limit} est déjà lourd.",
       "EffortToolCalls": "{value} appels d'outils, alors que {limit} est déjà lourd.",
       "EffortDelegations": "{value} spécialistes envoyés, alors que {limit} est déjà lourd.",
@@ -342,26 +434,41 @@
       "EffortCallsAfterEvidence": "{value} appels ont été faits alors que les preuves suffisaient pour répondre.",
       "EffortTokensPerEvidence": "{value} jetons ont été dépensés pour chaque élément de preuve trouvé.",
       "EffortSpawnsOverPlan": "{value} spécialistes de plus ont été envoyés que le plan n'a d'étapes.",
-      "RouteUncertain": "Le tour a été acheminé en interrogeant un modèle ou par défaut, et non par une règle ou par le sens, donc l'acheminement est la première chose à vérifier si la réponse a manqué sa cible.",
+      "RouteUncertain": "L'exécution a été acheminée en interrogeant un modèle ou par défaut, et non par une règle ou par le sens, donc l'acheminement est la première chose à vérifier si la réponse a manqué sa cible.",
       "RouteDeclined": "Le spécialiste qui a répondu a indiqué que la demande sortait de son périmètre ; le message suivant est donc acheminé à nouveau."
     },
-    "observeOnly": "Ceci informe seulement. Cela n'arrête ni ne réoriente le tour.",
+    "observeOnly": "Ceci informe seulement. Cela n'arrête ni ne réoriente l'exécution.",
     "steerLabel": "Consigne pour Jooby",
     "steerPlaceholder": "Dites à Jooby quoi faire à la place",
-    "steer": "Réorienter"
+    "steer": "Réorienter",
+    "measuresTitle": "L'effort face à ce qui compte comme lourd",
+    "measureValue": "{value} sur {heavy}",
+    "measures": {
+      "EffortRagSearches": "Recherches documentaires",
+      "EffortToolCalls": "Appels d'outils",
+      "EffortDelegations": "Spécialistes envoyés",
+      "EffortWastedCalls": "Appels répétés ou vides",
+      "EffortCallsAfterEvidence": "Appels après des preuves suffisantes",
+      "EffortTokensPerEvidence": "Jetons par élément de preuve",
+      "EffortSpawnsOverPlan": "Spécialistes au-delà du plan"
+    }
   },
   "notifications": {
     "label": "Notifications",
     "labelUnread": "aucune notification | une notification non lue | {count} notifications non lues | {count} de notifications non lues",
     "title": "Notifications",
     "markAllRead": "Tout marquer comme lu",
+    "driftAction": {
+      "backtest": "Prochaine étape : revoir le modèle et rétrotester ses règles.",
+      "retrain": "Prochaine étape : revoir le modèle et le réentraîner."
+    },
     "kinds": {
       "9": "Une étape requiert votre action : {task}",
       "8": "La cellule a répondu à la déclaration du dossier {id} : {detail}",
       "7": "Votre déclaration réglementaire sur le dossier {id} a été : {detail}",
       "6": "Une déclaration réglementaire sur le dossier {id} attend votre approbation",
-      "5": "{count} notations de risque d'entité sont à réviser",
-      "4": "Modèle {model} : le score {score} a dérivé de façon significative (PSI {psi})",
+      "5": "{count} notations de risque de clés de dossier sont à réviser",
+      "4": "Modèle {model} : le score {score} a dérivé de façon significative (PSI {psi}). {action}",
       "3": "{workflow} : {open} ouverts, {unassigned} non pris en charge, {overdue} hors niveau de service, {closed} clôturés depuis hier",
       "2": "Le nouveau filtrage a trouvé {count} nouvelles correspondances possibles avec les sanctions",
       "1": "Le dossier {id} a dépassé son niveau de service : {dimension}",
@@ -369,7 +476,8 @@
       "10": "{action} sur le dossier {id} : {outcome}. {detail}",
       "11": "Une étape est en retard : {task}",
       "12": "{user} a repris le dossier {id} : {reason}",
-      "13": "{user} a demandé une exemption de sanction pour {name}, en attente de votre décision"
+      "13": "{user} a demandé une exemption de sanction pour {name}, en attente de votre décision",
+      "14": "Revues de gouvernance des modèles en retard : {count}"
     },
     "dimensions": {
       "0": "inconnu",
@@ -401,6 +509,7 @@
     "builder": "Constructeur",
     "coder": "Code",
     "coderLabel": "Code de la règle",
+    "generatedScript": "Script généré",
     "diverged": "Le code ne correspond plus au constructeur ; celui-ci est donc verrouillé jusqu'à sa réinitialisation",
     "reset": "Revenir au constructeur",
     "addRule": "Ajouter une règle",
@@ -413,8 +522,8 @@
     "placeholderMany": "{name}, séparés par des virgules",
     "placeholderDate": "{text} (2026-01-31T00:00:00)",
     "orAField": "{text}, ou un champ",
-    "droppedFields": "Ces champs ne sont plus disponibles et ont été retirés de la règle : {fields}. Vérifiez cette règle.",
-    "restoreFailed": "Les règles du constructeur enregistrées n'ont pas pu être restaurées. Vérifiez cette règle.",
+    "droppedFields": "Ces champs ne sont plus disponibles : {fields}. La règle enregistrée est conservée telle quelle et s’exécute comme écrite.",
+    "restoreFailed": "Les règles enregistrées n’ont pas pu être affichées dans le générateur. La règle enregistrée est conservée telle quelle et s’exécute comme écrite.",
     "compiled": "Compilé",
     "errors": "Erreurs",
     "disconnected": "Déconnecté",
@@ -427,7 +536,12 @@
       "date": "{argument} : une date et une heure telles que 2026-01-31T00:00:00 sont requises.",
       "list": "{argument} : choisissez une liste.",
       "field": "{argument} : choisissez un champ.",
-      "controlCharacters": "{argument} : les sauts de ligne et les caractères de contrôle ne peuvent pas être utilisés."
+      "controlCharacters": "{argument} : les sauts de ligne et les caractères de contrôle ne peuvent pas être utilisés.",
+      "quotes": "{argument} : les guillemets typographiques ou pleine chasse ne sont pas acceptés ; tapez des guillemets droits.",
+      "boolean": "{argument} : choisissez True ou False.",
+      "tooMany": "{argument} : 200 valeurs au plus.",
+      "mixed": "{argument} : donnez des valeurs ou des champs, pas les deux.",
+      "extra": "{argument} : cet opérateur ne prend aucune valeur."
     },
     "field": "Champ",
     "operator": "Opérateur",
@@ -546,13 +660,25 @@
       "notAllowed": "{word} n'est pas autorisé dans ce type de règle.",
       "noMember": "{owner} n'a pas de membre nommé {name}.",
       "useSuggestion": "Utiliser {suggestion}",
-      "assignToMatched": "Affecter à Matched"
+      "assignToMatched": "Affecter à Matched",
+      "loop": "{word} n'est pas autorisé : une règle s'exécute déjà une fois par enregistrement et n'a pas de boucle propre.",
+      "loopInScan": "{word} n'est pas autorisé : la règle s'exécute déjà une fois par enregistrement ; écrivez Exit For pour terminer le parcours ou Continue For pour passer à l'enregistrement suivant.",
+      "scanOnly": "{word} est réservé aux règles d'abstraction, où il termine le parcours ou passe à l'enregistrement suivant.",
+      "commentNotSupported": "Un commentaire ne peut pas être utilisé dans une règle ; supprimez-le ou mettez l'explication dans la Description.",
+      "dateLiteralNotSupported": "{word} ne peut pas être utilisé : écrivez une date sous forme de texte, par exemple \"2026-01-31\".ToIsoDateTime().",
+      "exponentNotSupported": "{word} ne peut pas être utilisé : écrivez le nombre en entier, par exemple 100000 au lieu de 1e5."
     },
     "gutter": {
       "stop": "Termine le parcours",
       "skip": "Passe à l'enregistrement suivant",
       "answer": "Définit la réponse"
-    }
+    },
+    "notCompiled": "La règle n'a pas pu être compilée.",
+    "preserved": "La règle enregistrée a été ouverte telle quelle dans l'éditeur de code et s'exécute comme écrite. Réinitialiser la reconstruit depuis le générateur.",
+    "regenerationDiffers": "Le générateur écrirait maintenant cette règle autrement ; le texte enregistré a donc été conservé.",
+    "resetTitle": "Réinitialiser le code ?",
+    "resetBody": "Réinitialiser remplace le code par le texte écrit par le générateur. Le code écrit à la main est abandonné ; annuler le rétablit.",
+    "resetCancel": "Garder le code"
   },
   "filterBuilder": {
     "operator": {
@@ -607,8 +733,8 @@
     "noColumns": "Aucune colonne filtrable n'est encore disponible pour cette source de données.",
     "loading": "Chargement du générateur de filtres",
     "loadFailed": "Le générateur de filtres n'a pas pu être chargé. Actualisez la page pour réessayer.",
-    "droppedFields": "Ces champs ne sont plus disponibles et ont été retirés du filtre : {fields}. Veuillez vérifier ce filtre.",
-    "restoreFailed": "Le filtre enregistré n'a pas pu être restauré. Veuillez vérifier ce filtre.",
+    "droppedFields": "Ces champs ne sont plus disponibles : {fields}. Le filtre enregistré est conservé tel quel jusqu’à votre modification ; modifier les retire.",
+    "restoreFailed": "Le filtre enregistré n’a pas pu être affiché dans le générateur. Il est conservé tel quel jusqu’à votre modification.",
     "diaryType1": "Révision",
     "diaryType2": "Réponse du client",
     "diaryType3": "Échéance réglementaire",
@@ -754,18 +880,12 @@
     "history": "Historique des approbations",
     "historyEmpty": "Aucune approbation ni aucun rejet enregistré.",
     "historyDenied": "L'historique des approbations ne vous est pas accessible.",
-    "versions": "Versions remplacées",
-    "versionsEmpty": "Aucune version remplacée pour le moment.",
-    "versionsDenied": "L'historique des versions ne vous est pas accessible.",
     "awaitingDecision": "En attente de décision",
     "notePlaceholder": "Note (facultative)",
     "approve": "Approuver",
     "reject": "Rejeter",
     "resubmit": "Soumettre à nouveau",
     "retract": "Retirer",
-    "compare": "Comparer",
-    "changesTitle": "Modifications de la version {version}",
-    "firstVersion": "Il s'agit de la première version ; il n'y a donc rien d'antérieur à comparer.",
     "changesEmpty": "Aucun champ visible n'a été modifié.",
     "changesFailed": "Les modifications n'ont pas pu être chargées.",
     "refused": "L'action {action} a été refusée.",
@@ -803,12 +923,26 @@
       "Reject": "Rejeté.",
       "Resubmit": "Soumis à nouveau.",
       "Retract": "Retiré."
+    },
+    "whatChanged": "Ce qui a changé",
+    "returnTitle": "Soumettre à nouveau ou retirer",
+    "fullRecord": "Enregistrement complet",
+    "superseded": "Remplacée",
+    "changes": {
+      "created": "Créé dans cette version, il n'y a donc rien de plus ancien à comparer.",
+      "deleted": "Cette version supprime l'enregistrement.",
+      "restored": "Cette version restaure l'enregistrement.",
+      "against": "Comparée à la version {version}.",
+      "edited": "Modifié",
+      "added": "Ajoutée",
+      "removed": "Supprimée"
     }
   },
   "valueGrid": {
     "title": "Valeurs",
     "search": "Rechercher une valeur",
-    "add": "Ajouter une valeur",
+    "addBlocked": "Enregistrez ou annulez d’abord la ligne ouverte.",
+    "nothingToApprove": "Rien n’attend votre approbation.",
     "approveAll": "Approuver toutes les valeurs en attente",
     "loading": "Chargement des valeurs",
     "loadFailed": "Les valeurs n'ont pas pu être chargées. Actualisez la page pour réessayer.",
@@ -832,7 +966,7 @@
     "refused": "La demande a été refusée.",
     "notNumber": "{field} doit être un nombre.",
     "confirmTitle": "Supprimer cette valeur ?",
-    "confirmBody": "Elle reste listée comme suppression en attente jusqu'à ce qu'un vérificateur l'approuve.",
+    "confirmBody": "Rien n'est encore supprimé : la suppression est envoyée à un vérificateur, une seconde personne, pour approbation. Tant qu'elle n'est pas approuvée, la valeur garde son effet actuel et reste listée comme Suppression en attente d'approbation.",
     "state": {
       "approved": "Approuvé",
       "awaiting": "En attente d'approbation",
@@ -860,18 +994,25 @@
     "title": "Statistiques des colonnes",
     "empty": "Aucune statistique pour cette sélection.",
     "noValues": "Aucune valeur",
-    "chartOpen": "Afficher le graphique complet",
-    "histogramLabel": "Distribution de {bins} classes de {min} à {max}, la plupart des valeurs près de {peak} ({count})",
-    "bar": "{bin} : {count}",
     "col": {
       "column": "Colonne",
-      "distribution": "Distribution",
       "min": "Min",
       "max": "Max",
       "mean": "Moyenne",
       "median": "Médiane",
-      "standardDeviation": "Écart type"
-    }
+      "standardDeviation": "Écart type",
+      "count": "Nombre",
+      "firstQuartile": "Q1",
+      "thirdQuartile": "Q3"
+    },
+    "histogramOf": "Histogramme de {column}",
+    "boxPlotOf": "Boîte à moustaches de {column}",
+    "range": "Étendue",
+    "interquartileRange": "Écart interquartile",
+    "whiskers": "Moustaches",
+    "whiskersValue": "{lower} à {upper}",
+    "outliers": "Valeurs aberrantes",
+    "outliersHint": "Au-delà de 1,5 fois l’écart interquartile"
   },
   "chart": {
     "loading": "Tracé du graphique en cours",
@@ -919,8 +1060,7 @@
       "model": "Modèle",
       "createdUser": "Créé par",
       "createdDate": "Créé le",
-      "actions": "Actions",
-      "approval": "Approbation"
+      "actions": "Actions"
     },
     "page": {
       "loading": "Chargement des dérogations",
@@ -934,11 +1074,8 @@
       "forced": "une forcée | {count} forcées"
     },
     "approval": {
-      "review": "Examiner",
-      "close": "Fermer",
-      "title": "Approbation de la dérogation Force {name}",
-      "note": "Une dérogation Force ne prend effet qu'une fois approuvée par une seconde personne disposant de l'autorisation d'approbation. Jusque-là, elle n'a aucun effet sur la notation. Sa modification ou sa suppression est également soumise à approbation, et la dernière version approuvée reste en vigueur entre-temps.",
-      "awaiting": "Aucune dérogation Force n'attend d'approbation | Une dérogation Force attend son approbation | {n} dérogations Force attendent leur approbation | {n} de dérogations Force attendent leur approbation"
+      "note": "Un contournement ne prend effet qu'une fois données, par d'autres personnes que son auteur, les approbations exigées par son modèle. D'ici là, il n'a aucun effet sur la notation. Sa modification ou sa suppression attend aussi une approbation, et la dernière version approuvée reste en vigueur entre-temps.",
+      "awaiting": "Aucun contournement n'attend d'approbation | Un contournement attend une approbation | {n} contournements attendent une approbation"
     },
     "updating": "Mise à jour…"
   },
@@ -1004,12 +1141,15 @@
       "when": "Date et heure de synchronisation",
       "schedule": "Planifier ce modèle",
       "now": "Synchroniser ce modèle maintenant",
-      "refresh": "Actualiser",
       "empty": "Aucune instance du moteur n'a fait de rapport.",
       "chooseFirst": "Choisissez d'abord une date et une heure.",
       "tooFar": "La planification est trop lointaine. Choisissez une date plus proche.",
       "refused": "Vous n'avez pas l'autorisation de planifier une synchronisation.",
       "failed": "La synchronisation n'a pas pu être planifiée.",
+      "status": {
+        "synced": "Synchronisé sur {done} instances du moteur sur {total}.",
+        "pending": "Synchronisation en cours. {done} instances du moteur sur {total} sont à jour."
+      },
       "col": {
         "instance": "Instance",
         "heartbeat": "Signal de vie",
@@ -1068,10 +1208,6 @@
       "key": "Les entités vont de gauche à droite : chacune se trouve à gauche de ce qu’elle utilise. Une case avec un nombre regroupe toutes les entités de ce type ; sélectionnez-la, ou son bouton, pour les afficher une à une. Les entités avec des constats sont toujours dessinées seules, cerclées d’ambre pour les avertissements et de rouge pour les erreurs."
     },
     "pending": {
-      "label": "Approbations en attente par type",
-      "entities": "Entités en attente d'approbation",
-      "empty": "Rien n'est en attente d'approbation.",
-      "nothing": "Rien n'est en attente d'approbation dans ce modèle.",
       "noView": "Vous n'avez pas l'autorisation de consulter les approbations en attente.",
       "loadFailed": "Les approbations en attente n'ont pas pu être chargées.",
       "noPermission": "Vous n'avez pas l'autorisation d'effectuer cette action.",
@@ -1081,20 +1217,6 @@
       "approve": "Approuver",
       "reject": "Rejeter",
       "approveValues": "Approuver les valeurs",
-      "deletion": "Suppression",
-      "edit": "Modifier",
-      "col": {
-        "kind": "Type",
-        "waiting": "En attente (entités et valeurs)",
-        "deletions": "Dont suppressions",
-        "name": "Nom",
-        "change": "Modification",
-        "version": "Version",
-        "madeBy": "Effectué par",
-        "values": "Valeurs",
-        "actions": "Actions",
-        "step": "Étape"
-      },
       "step": {
         "waitingTitle": "En attente dans le processus d'approbation",
         "waiting": "Cette modification est dans le processus {process}, lancé par {user}. La prochaine étape n'attend pas votre action.",
@@ -1112,20 +1234,9 @@
       "sound": "Conforme"
     },
     "section": {
-      "findings": "Ce qui ne va pas",
-      "engine": "Le moteur l'exécute-t-il",
-      "dependencies": "Ce dont il dépend",
-      "pending": "Ce qui attend une approbation"
-    },
-    "hint": {
-      "findings": "Chaque vérification échouée, par entité",
-      "engine": "Quelles instances l'ont chargé, et quand aura lieu la prochaine synchronisation",
-      "dependencies": "Les entités qu'il utilise, et celles qui manquent",
-      "pending": "Modifications qui ne sont actives qu'une fois approuvées"
-    },
-    "index": "Sections de la vérification d'intégrité",
-    "panes": {
-      "index": "l'index des sections"
+      "findings": "Constats",
+      "dependencies": "Dépendances",
+      "status": "État"
     },
     "category": {
       "dependencies": "Dépendances",
@@ -1157,6 +1268,8 @@
       "missing": "Nom manquant"
     },
     "approvalKind": {
+      "24": "Demande sur paiement retenu",
+      "25": "Crochet de libération",
       "1": "Modèle",
       "2": "Liste",
       "3": "Valeur de liste",
@@ -1174,10 +1287,12 @@
       "15": "Instance exhaustive",
       "16": "Règle d'activation",
       "17": "Étiquette",
+      "18": "Instance analytique",
+      "19": "Plage d’élévation de réponse",
       "20": "Rappel de graphe",
       "21": "Svirfd",
-      "22": "Dérogation Force",
-      "23": "Dérogation Force de règle"
+      "22": "Dérogation de modèle",
+      "23": "Dérogation de règle"
     }
   },
   "ruleTools": {
@@ -1397,14 +1512,10 @@
     "summary": "Activations par règle",
     "summaryEmpty": "Le résumé apparaît dès que des activations arrivent.",
     "col": {
-      "created": "Créée",
       "entity": "Entité",
-      "rule": "Règle d'activation",
       "elevation": "Niveau",
-      "content": "Réponse",
       "colour": "Couleur d'activation",
-      "actions": "Actions",
-      "range": "Plage"
+      "actions": "Actions"
     },
     "page": {
       "loading": "Chargement du moniteur",
@@ -1427,10 +1538,17 @@
   "sanction": {
     "title": "Recherche de sanctions",
     "multiPartString": "Chaîne en plusieurs parties",
-    "multiPartHint": "Un nom ou une expression ; chaque partie est comparée aux listes de sanctions.",
     "distance": "Distance",
     "maxDistanceRatio": "Ratio de distance maximal",
     "maxCoverageRatio": "Ratio de couverture maximal",
+    "matchAlgorithm": "Algorithme de correspondance",
+    "matchAlgorithms": {
+      "levenshtein": "Distance de Levenshtein",
+      "jaroWinkler": "Similarité de Jaro-Winkler",
+      "tokenSet": "Ensemble de jetons"
+    },
+    "minimumSimilarity": "Similarité minimale",
+    "transliterate": "Translittérer le cyrillique et le grec",
     "check": "Vérifier",
     "checking": "Vérification",
     "prompt": "Saisissez un nom ou une expression à rechercher.",
@@ -1481,6 +1599,9 @@
     "csv": "CSV"
   },
   "crud": {
+    "savedAs": "Sera enregistré sous {name}",
+    "choiceGone": "{value} (n'existe plus)",
+    "exactLevel": "{field} : valeur exacte de {min} à {max}",
     "loading": "Chargement du formulaire",
     "modelFailed": "Aucun modèle de formulaire n'est disponible pour {area}.",
     "recordsFailed": "Les enregistrements n'ont pas pu être chargés.",
@@ -1536,6 +1657,7 @@
     "changedCount": "aucun champ modifié | 1 champ modifié | {count} de champs modifiés | {count} champs modifiés",
     "externalPending": "{actor} a modifié cet enregistrement alors que vous avez des modifications non enregistrées.",
     "externalConflict": "Cet enregistrement a changé depuis votre ouverture, votre enregistrement a donc été refusé.",
+    "externalConflictReloaded": "Cet enregistrement a changé depuis votre ouverture, votre enregistrement a donc été refusé. La dernière version est maintenant affichée : refaites votre modification et enregistrez.",
     "externalDeleted": "{actor} a supprimé cet enregistrement.",
     "reload": "Recharger et perdre mes modifications",
     "keepEditing": "Continuer la modification",
@@ -1546,6 +1668,8 @@
     },
     "incomplete": "Complétez l'affichage avant d'enregistrer : le SQL doit être valide et un graphique ou une grille doit être choisi.",
     "restrictedByPermission": "Certaines actions sont masquées parce que votre rôle ne détient pas l'autorisation nécessaire.",
+    "outcomeLabel": "Résultat",
+    "outcomeNone": "Aucun",
     "reduction": {
       "label": "Réduction des variables",
       "default": "Par défaut selon l'algorithme",
@@ -1555,6 +1679,7 @@
     }
   },
   "hierarchy": {
+    "shown": "{count} affichés",
     "add": "Nouveau",
     "total": "{count} au total",
     "none": "Aucun pour le moment",
@@ -1562,6 +1687,7 @@
     "locked": "{count} verrouillés",
     "failed": "Chargement impossible",
     "awaiting": "{count} en attente",
+    "valuesAwaiting": "Valeurs en attente : {count}",
     "find": "Trouver une carte",
     "noMatch": "Aucun résultat"
   },
@@ -1620,7 +1746,38 @@
     "file": "Fichier CSV",
     "loaded": "{name} chargé.",
     "failed": "Le fichier n'a pas pu être chargé.",
-    "refused": "Seul le propriétaire de la plateforme peut charger des fichiers de sanctions."
+    "refused": "Seul le propriétaire de la plateforme peut charger des fichiers de sanctions.",
+    "queued": "{name} a été reçu et est en cours d'import.",
+    "status": "Statut de l'import",
+    "failedUnknown": "L'import a échoué sans indiquer de raison.",
+    "followFailed": "L'avancement de l'import n'a pas pu être lu.",
+    "byLoader": "Téléchargé par le chargeur",
+    "states": {
+      "pending": "En attente",
+      "running": "En cours",
+      "succeeded": "Réussi",
+      "failed": "Échec"
+    },
+    "counts": {
+      "rows": "Lignes",
+      "inserted": "Insérées",
+      "revived": "Réactivées",
+      "unchanged": "Inchangées",
+      "removed": "Supprimées",
+      "rejected": "Rejetées"
+    },
+    "recent": {
+      "title": "Imports récents",
+      "hint": "Les 50 imports les plus récents de la source sélectionnée, qu'ils aient été téléversés ici ou téléchargés par le chargeur.",
+      "none": "Cette source n'a pas encore d'import.",
+      "failed": "Les imports n'ont pas pu être lus."
+    },
+    "columns": {
+      "created": "Créé le",
+      "createdBy": "Créé par",
+      "file": "Fichier",
+      "status": "Statut"
+    }
   },
   "dataset": {
     "title": "Jeu de données d'entraînement",
@@ -1677,6 +1834,12 @@
     "inUse": "Le jeu de données est encore utilisé par une adaptation Exhaustive dont l'entraînement n'est pas terminé.",
     "refused": "Vous n'avez pas l'autorisation de gérer les jeux de données.",
     "uploadFailed": "Le jeu de données n'a pas pu être téléversé.",
+    "uploadQueueFull": "Trop de téléversements sont déjà en attente. Réessayez lorsque l'un d'eux sera terminé.",
+    "uploadPending": "Le fichier a été reçu et attend d'être lu.",
+    "uploadRunning": "Le fichier est en cours de lecture.",
+    "uploadFollowFailed": "La progression du téléversement n'a pas pu être lue.",
+    "uploadRejected": "Le fichier a été rejeté.",
+    "uploadReadFailed": "Le fichier n'a pas pu être lu.",
     "confirmFailed": "La correspondance n'a pas pu être enregistrée.",
     "deleteFailed": "Le jeu de données n'a pas pu être supprimé."
   },
@@ -1688,7 +1851,9 @@
       "completed": "Terminé",
       "models": "Modèles entraînés",
       "sinceBest": "Depuis le meilleur",
-      "updated": "Mis à jour"
+      "updated": "Mis à jour",
+      "threshold": "Seuil de surveillance",
+      "thresholdHint": "Le score à partir duquel ce modèle compte comme un dépassement. Vide signifie 0.5. Une modification doit être approuvée avant que le moteur ne l'utilise."
     },
     "batch": {
       "baseValue": "Valeur de base",
@@ -1864,7 +2029,8 @@
       "off": "désactivé",
       "summary": "{source}, définition de la classe {filter}, bootstrap {bootstrap}, détection d'anomalies {anomaly}. Ouvrir pour modifier."
     },
-    "activateFailed": "L'état Actif n'a pas pu être modifié."
+    "activateFailed": "L'état Actif n'a pas pu être modifié.",
+    "thresholdFailed": "Le seuil de surveillance n'a pas pu être modifié."
   },
   "analytics": {
     "band": {
@@ -2049,14 +2215,26 @@
     },
     "viewOnly": "Cette page est en lecture seule. La promotion, le retour arrière, l'allocation, l'entraînement et toute autre modification d'Advanced Analytics passent par l'agent, qui décide sur la base de ces preuves. Une version aux statistiques inexploitables ne doit pas être promue : aucun coefficient significatif, un jeu de test très petit, une séparation parfaite, une non-convergence ou une AUC de test proche de 0,5."
   },
+  "codeEditor": {
+    "tooLong": "La modification n'a pas été appliquée : cet éditeur contient au plus {limit} caractères."
+  },
+  "caseTemplate": {
+    "label": "Modèle HTML",
+    "preview": "Aperçu",
+    "previewHint": "Les jetons sont affichés tels qu’écrits ; ils sont remplis sur un dossier.",
+    "placeholder": "{'<'}p{'>'}[{'@'}Payload.AccountId{'@'}]{'<'}/p{'>'}"
+  },
   "caseSql": {
     "label": "SQL du dossier",
-    "hint": "Une seule requête SELECT exécutée pour un dossier, en lecture seule sur vos propres lignes. Utilisez {'@'}Id pour le dossier et {'@'}CaseKeyValue pour sa valeur de clé. Les lignes renvoyées sont disponibles pour la mise en page et pour les modèles d'e-mail et HTTP sous le nom rows, par exemple [{'@'} rows[0].Name {'@'}]. Laissez vide pour utiliser la charge utile enregistrée du dossier comme auparavant.",
+    "hint": "Une seule requête SELECT exécutée pour un dossier, en lecture seule sur vos propres lignes. Les lignes renvoyées sont disponibles pour la mise en page et pour les modèles d'e-mail et HTTP sous le nom rows, par exemple [{'@'}rows[0].Name{'@'}]. Laissez vide pour utiliser la charge utile enregistrée du dossier comme auparavant.",
     "caseId": "Identifiant du dossier à tester",
     "run": "Exécuter le SQL",
     "summary": "{count} lignes en {ms} ms",
     "truncated": "Plus de lignes ont été renvoyées que celles affichées.",
     "empty": "Le SQL s'est exécuté sans renvoyer de lignes.",
+    "noSql": "Écrivez d'abord le SQL.",
+    "placeholder": "select c.\"Id\", c.\"CaseKeyValue\" from \"Case\" c where c.\"Id\" = {'@'}Id",
+    "booleanAccess": "Ce SQL lit les lignes de votre organisation, quelles que soient les autorisations sur les tables de la personne qui traite le dossier. Seul vrai ou faux est renvoyé.",
     "noCase": "Saisissez l'identifiant d'un dossier à tester.",
     "grid": "Lignes renvoyées par le SQL",
     "authorAccess": "Ce SQL s'exécute avec les droits d'accès de son auteur, et non avec ceux de la personne qui ouvre le dossier. Toute personne pouvant ouvrir un dossier dans ce flux de travail voit ce qu'il renvoie, quelles que soient ses propres autorisations sur les tables. Il ne reçoit que l'identifiant du dossier et la valeur de sa clé, sous les noms {'@'}Id et {'@'}CaseKeyValue."
@@ -2077,7 +2255,16 @@
     "columns": {
       "title": "Colonnes du résultat",
       "empty": "Les colonnes apparaissent ici dès que la commande est valide.",
-      "unused": "Non représentée"
+      "unused": "Non représentée",
+      "ordinal": "#",
+      "name": "Nom",
+      "type": "Type",
+      "role": "Rôle",
+      "chosen": "{role}, choisi",
+      "byPosition": "{role}, par position",
+      "inGrid": "Dans la grille",
+      "shown": "Affichée",
+      "hidden": "Masquée"
     },
     "show": {
       "title": "Afficher sous forme de",
@@ -2111,7 +2298,7 @@
     },
     "template": {
       "label": "Modèle",
-      "hint": "Disposez les lignes avec votre propre balisage. Affichez une valeur avec un jeton tel que [{'@'} rows[0].column {'@'}], répétez un élément avec v-for=\"row in rows\", choisissez avec v-if et v-else, placez un jeton dans un attribut tel que class=\"badge [{'@'} row.status {'@'}]\", et mettez en forme les valeurs avec les filtres number, percent, currency, date, dateTime, round, truncate, upper, lower, default et join, écrits après un symbole de barre verticale. Les noms ne sont pas sensibles à la casse. Seules les balises sûres sont autorisées et chaque valeur est échappée. Utilisez row['column name'] pour les noms contenant des espaces."
+      "hint": "Disposez les lignes avec votre propre balisage. Affichez une valeur avec un jeton tel que [{'@'}rows[0].column{'@'}], répétez un élément avec v-for=\"row in rows\", choisissez avec v-if et v-else, placez un jeton dans un attribut tel que class=\"badge [{'@'}row.status{'@'}]\", et mettez en forme les valeurs avec les filtres number, percent, currency, date, dateTime, round, truncate, upper, lower, default et join, écrits après un symbole de barre verticale. Les noms ne sont pas sensibles à la casse. Seules les balises sûres sont autorisées et chaque valeur est échappée. Utilisez row['column name'] pour les noms contenant des espaces."
     },
     "test": {
       "run": "Exécuter le SQL",
@@ -2134,41 +2321,23 @@
       "title": "Visualisations",
       "empty": "Aucune visualisation n'est listée dans le répertoire.",
       "back": "Toutes les visualisations",
-      "col": {
-        "name": "Nom",
-        "tiles": "Vignettes",
-        "parameters": "Paramètres",
-        "lastRun": "Dernière exécution",
-        "runBy": "Exécuté par",
-        "runs": "Exécutions, {days} jours",
-        "failed": "Échecs, {days} jours",
-        "average": "Moyenne"
-      },
-      "open": "Ouvrir",
       "search": "Rechercher des visualisations",
       "searchPlaceholder": "Rechercher par nom",
       "count": "aucune visualisation | {count} visualisation | {count} de visualisations | {count} visualisations",
       "list": "Répertoire des visualisations",
       "noMatch": "Aucune visualisation ne correspond.",
-      "neverRun": "Jamais exécutée",
-      "unavailable": "n. d.",
-      "ms": "{count} ms",
       "windowNote": "Les exécutions, les échecs et la moyenne couvrent les {days} derniers jours et comptent les exécutions de vignettes : une exécution de tableau de bord exécute chaque vignette. La dernière exécution couvre toute la période.",
-      "detail": {
-        "tiles": "Vignettes",
+      "includeInactive": "Inclure les inactives",
+      "new": "Nouvelle visualisation",
+      "setupTitle": "Configurer une visualisation",
+      "col": {
+        "name": "Nom",
+        "tiles": "Tuiles",
         "parameters": "Paramètres",
-        "noTiles": "Ce tableau de bord n'a aucune vignette active.",
-        "noParameters": "Ce tableau de bord ne demande aucun paramètre.",
-        "failed": "Impossible de charger ceci.",
-        "unknownKind": "Vignette",
-        "type": {
-          "text": "Texte",
-          "integer": "Entier",
-          "decimal": "Décimal",
-          "dateTime": "Date et heure",
-          "flag": "Indicateur"
-        }
-      }
+        "lastRun": "Dernière exécution",
+        "failed": "Échecs"
+      },
+      "open": "Ouvrir"
     },
     "retry": "Réessayer",
     "story": {
@@ -2176,14 +2345,116 @@
       "tiles": "aucune vignette | {count} vignette | {count} de vignettes | {count} vignettes",
       "parameters": "aucun paramètre | {count} paramètre | {count} de paramètres | {count} paramètres"
     },
-    "refresh": "Actualiser"
+    "refresh": "Actualiser",
+    "present": "Plein écran",
+    "print": "Imprimer",
+    "edit": {
+      "start": "Modifier",
+      "done": "Terminé",
+      "save": "Enregistrer la disposition",
+      "saving": "Enregistrement",
+      "discard": "Annuler les modifications",
+      "saved": "Disposition enregistrée.",
+      "conflict": "Quelqu'un d'autre a modifié ce tableau de bord depuis son ouverture. Rechargez pour voir ses modifications, puis disposez à nouveau.",
+      "reload": "Recharger",
+      "failed": "La disposition n'a pas pu être enregistrée. Réessayez.",
+      "hint": "Faites glisser une tuile par sa poignée pour la déplacer, ou faites glisser le coin pour la redimensionner. Avec une tuile sélectionnée, les flèches la déplacent et Maj avec les flèches la redimensionne.",
+      "canvas": "Éditeur de disposition du tableau de bord",
+      "move": "Déplacer la tuile {name}",
+      "resize": "Redimensionner la tuile {name}",
+      "size": "{columns} sur {rows}",
+      "position": "{name} : colonne {column}, ligne {row}, {columns} colonnes sur {rows} lignes",
+      "remove": "Supprimer la tuile {name}",
+      "confirmRemove": "Confirmer la suppression de la tuile {name}",
+      "confirm": "Confirmer",
+      "removeFailed": "La tuile n'a pas pu être supprimée.",
+      "locked": "{name} est verrouillée et ne peut pas être déplacée.",
+      "add": "Ajouter une tuile",
+      "duplicate": "Dupliquer la tuile {name}",
+      "newTile": "Nouvelle tuile",
+      "copyOf": "{name} (copie)",
+      "starter": "Modifiez la requête de cette tuile",
+      "createFailed": "La tuile n'a pas pu être créée.",
+      "editTile": "Modifier la tuile {name}",
+      "params": {
+        "usedBy": "utilisé par {count}",
+        "unused": "non utilisé",
+        "none": "Aucun paramètre. Saisissez {'@'}nom dans une requête pour en utiliser un.",
+        "dataType": "Type",
+        "default": "Valeur par défaut",
+        "required": "Obligatoire",
+        "save": "Enregistrer",
+        "delete": "Supprimer",
+        "failed": "Le paramètre n'a pas pu être enregistré.",
+        "type": {
+          "1": "Texte",
+          "2": "Entier",
+          "3": "Décimal",
+          "4": "Date et heure",
+          "5": "Indicateur"
+        },
+        "legend": "Paramètres",
+        "add": "Ajouter un paramètre",
+        "declare": "{'@'}{name} utilisé par {count} : le déclarer",
+        "editOne": "Modifier le paramètre {name}",
+        "name": "Nom",
+        "daysBefore": "Jours avant aujourd'hui",
+        "cancel": "Annuler",
+        "history": "Historique et détails",
+        "renameEffect": "Aucune tuile n'utilise encore ce nom. | 1 tuile utilise ce nom ; son SQL sera mis à jour à l'enregistrement. | {count} tuiles utilisent ce nom ; leur SQL sera mis à jour à l'enregistrement.",
+        "savedAs": "Sera enregistré sous {name}",
+        "nameLocked": "La tuile verrouillée {tile} utilise ce nom, il ne peut donc pas être renommé.",
+        "deleteTitle": "Supprimer le paramètre {name} ?",
+        "deleteBody": "Aucune tuile n'utilise ce paramètre. | 1 tuile utilise ce paramètre et n'aura plus de valeur pour lui. | {count} tuiles utilisent ce paramètre et n'auront plus de valeur pour lui."
+      },
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "undone": "Annulé",
+      "redone": "Rétabli",
+      "view": {
+        "label": "Afficher comme",
+        "edit": "Modifier",
+        "desktop": "Ordinateur",
+        "tablet": "Tablette",
+        "phone": "Téléphone",
+        "saved": "Ceci montre la disposition enregistrée. Enregistrez vos modifications pour les voir ici."
+      },
+      "tile": {
+        "query": "Requête et affichage",
+        "details": "Détails et accès",
+        "sections": "Sections de la tuile",
+        "subtitle": "Modifiez ce que la tuile affiche, qui la voit et son historique.",
+        "title": "Modifier la tuile {name}",
+        "name": "Nom",
+        "save": "Enregistrer la tuile",
+        "locked": "Cette tuile est verrouillée et ne peut pas être modifiée.",
+        "loadFailed": "La tuile n'a pas pu être chargée.",
+        "conflict": "Quelqu'un d'autre a modifié cette tuile. Fermez l'éditeur et rouvrez-le pour voir sa version.",
+        "invalid": "La tuile n'a pas été acceptée. Vérifiez la requête et l'affichage, puis réessayez.",
+        "failed": "La tuile n'a pas pu être enregistrée."
+      },
+      "settings": "Paramètres",
+      "recordTitle": "Paramètres de la visualisation",
+      "record": {
+        "title": "Visualisations",
+        "singular": "Visualisation",
+        "hint": "Définissez des tableaux de bord, leurs sources de données et leurs paramètres."
+      },
+      "blank": "Ce tableau de bord n'a pas encore de tuiles. Ajoutez une tuile, ou décrivez ce que vous voulez voir et demandez à Jooby de la rédiger.",
+      "paramTitle": "Détails du paramètre",
+      "paramSubtitle": "Nom, type, partage et historique de ce paramètre.",
+      "recordSubtitle": "Nom, partage et historique de ce tableau de bord.",
+      "ask": "Demander à Jooby"
+    }
   },
   "preservation": {
-    "password": {
-      "title": "Mot de passe du package",
-      "hint": "Le mot de passe est la clé de chiffrement du package. Le même mot de passe est nécessaire pour l'importer à nouveau.",
-      "label": "Mot de passe",
-      "short": "Le mot de passe doit comporter au moins {count} caractères. L'exportation et l'importation restent désactivées tant qu'il n'est pas conforme."
+    "transfer": {
+      "uploading": "Téléversement du paquet",
+      "waiting": "En attente de démarrage",
+      "running": "En cours",
+      "downloading": "Téléchargement du paquet",
+      "cancel": "Annuler",
+      "cancelled": "L'opération a été annulée."
     },
     "export": {
       "title": "Exporter un package",
@@ -2191,7 +2462,11 @@
       "summaryFailed": "Le contenu du package n'a pas pu être déterminé.",
       "download": "Télécharger le package",
       "total": "Environ {size} avant compression et chiffrement.",
-      "failed": "Le package n'a pas pu être exporté."
+      "failed": "Le package n'a pas pu être exporté.",
+      "limit": "Un package de plus de {size} est refusé sur cette installation.",
+      "password": "Mot de passe",
+      "passwordHint": "Le mot de passe est la clé de chiffrement du package. Le même mot de passe est nécessaire pour l'importer à nouveau.",
+      "passwordShort": "Le mot de passe doit comporter au moins {count} caractères. L'exportation reste désactivée tant qu'il n'est pas conforme."
     },
     "flag": {
       "visualisations": "Visualisations",
@@ -2203,7 +2478,13 @@
       "dictionaries": "Dictionnaires",
       "dictionariesHint": "Dictionnaires et leurs paires, qui peuvent être sensibles.",
       "exhaustive": "Exhaustive",
-      "exhaustiveHint": "Modèles et leurs données d'entraînement, qui peuvent être très volumineux.",
+      "exhaustiveHint": "Instances avec leurs essais, promotions, variables et jeux de données. Le détail volumineux de l'entraînement est une option distincte.",
+      "exhaustiveTrainingDetail": "Détail d'entraînement Exhaustive",
+      "exhaustiveTrainingDetailHint": "Les lignes d'entraînement stockées et les résultats prédits par rapport aux réels, ligne par ligne, des modèles promus. Très volumineux. Nécessite Exhaustive. Les promotions et les essais sont inclus sans lui, mais les graphiques qui s'appuient sur ce détail sont vides après l'import.",
+      "exhaustiveDatasetRows": "Lignes des jeux de données Exhaustive",
+      "exhaustiveDatasetRowsHint": "Les lignes des jeux de données d'entraînement téléversés. Sans elles, un jeu de données restauré conserve son enregistrement et ses colonnes mais n'a aucune ligne, et une instance ne peut pas être réentraînée dessus tant que le fichier n'est pas téléversé de nouveau. Nécessite Exhaustive.",
+      "datasetUploadContent": "Contenu des fichiers de jeux de données téléversés",
+      "datasetUploadContentHint": "Les octets des téléversements encore en attente ou en cours de lecture, afin qu'ils soient lus après l'import. Nécessite Exhaustive. Sans lui, ces téléversements sont restaurés comme échoués.",
       "askJoobyAnalytics": "Advanced Analytics",
       "askJoobyAnalyticsHint": "Instances, modèles entraînés et historique d'entraînement.",
       "models": "Modèles et leur configuration",
@@ -2234,9 +2515,12 @@
       "refused": "Le package a été refusé car la définition de processus {key} a échoué à la validation ({codes}). Rien n'a été modifié.",
       "skippedTitle": "Définitions de processus ignorées car elles ont échoué à la validation : {count}.",
       "skippedItem": "{key} (version {version}) : {codes}",
-      "tooLarge": "Le package dépasse la taille acceptée par ce serveur. Demandez à un administrateur d'augmenter PreservationImportMaxBytes ou exportez moins de données."
+      "tooLarge": "Le package dépasse la taille acceptée par ce serveur. Demandez à un administrateur d'augmenter PreservationImportMaxBytes ou exportez moins de données.",
+      "password": "Mot de passe",
+      "passwordHint": "Le mot de passe avec lequel le package a été exporté."
     },
     "preview": {
+      "largeSectionsNotCompared": "Le détail d'entraînement Exhaustive, les lignes des jeux de données et le contenu de leurs téléversements sont trop volumineux pour être comparés ; ils sont exclus de cette comparaison des deux côtés.",
       "added": "Ajouté",
       "removed": "Supprimé",
       "changed": "Modifié",
@@ -2256,7 +2540,10 @@
       "path": "Emplacement",
       "kind": "Modification",
       "detail": "Détail",
-      "title": "Aperçu"
+      "title": "Aperçu",
+      "options": "Ce package a été créé avec : {options}.",
+      "optionsNone": "Ce package ne contient que les sections toujours incluses.",
+      "optionsUnrecorded": "Ce package n'indique pas avec quelles options il a été créé."
     },
     "snapshots": {
       "title": "Instantanés",
@@ -2338,12 +2625,64 @@
     "newHint": "Renseignez les champs ci-dessous, puis enregistrez pour le créer."
   },
   "models": {
+    "holds": {
+      "newer": "Plus récents",
+      "title": "Paiements retenus",
+      "hint": "Libérer ou refuser hors dossier",
+      "intro": "Paiements retenus sur les transactions de ce modèle. Une libération ou un refus décidé ici est demandé par une personne et approuvé par une autre ; l’approbation appelle immédiatement le système de paiement.",
+      "filter": "État",
+      "all": "Tous les états",
+      "none": "Aucun paiement de ce modèle n’est dans cet état.",
+      "older": "Plus anciens",
+      "requestRelease": "Demander la libération",
+      "requestRefuse": "Demander le refus",
+      "requestNote": "Aucun appel ni mouvement tant qu’une autre personne n’a pas approuvé la demande.",
+      "reasonHint": "Enregistré avec la demande et la décision.",
+      "send": "Envoyer pour approbation",
+      "requested": "Envoyé pour approbation. Rien n’a été appelé.",
+      "recorded": "Enregistré.",
+      "note": "Note (facultative)",
+      "approveWarning": "L’approbation peut appeler immédiatement le système de paiement et déplacer des fonds.",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "apply": "Appliquer à nouveau",
+      "retract": "Retirer",
+      "resubmit": "Soumettre à nouveau",
+      "asksRelease": "{user} demande la libération de ce paiement.",
+      "asksRefuse": "{user} demande le refus de ce paiement.",
+      "approvedBy": "Approuvé par {users}",
+      "status": {
+        "awaiting": "En attente d’approbation",
+        "rejected": "Rejetée",
+        "notApplied": "Approuvée, non appliquée",
+        "applied": "Appliquée",
+        "overtaken": "Dépassée : le paiement n’est plus retenu"
+      },
+      "overdue": "En retard",
+      "key": "Valeur de clé",
+      "range": "Plage",
+      "elevation": "Élévation",
+      "request": "Demande",
+      "any": "Tous",
+      "notOverdue": "Pas en retard",
+      "from": "Du",
+      "to": "Au",
+      "limit": "Limite",
+      "clear": "Effacer",
+      "capped": "Les {count} plus anciens sont affichés. Resserrez les dates pour voir les autres.",
+      "requestFilter": {
+        "1": "Demandé",
+        "2": "En attente de mon approbation",
+        "3": "Non demandé"
+      }
+    },
     "title": "Modèles",
     "search": "Rechercher des modèles",
     "searchPlaceholder": "Rechercher par nom",
     "count": "aucun modèle | {count} modèle | {count} de modèles | {count} modèles",
     "new": "Nouveau",
     "newTitle": "Nouveau modèle",
+    "modelBeat": "Modèle",
     "open": "Ouvrir",
     "empty": "Aucun modèle ne correspond.",
     "list": "Modèles",
@@ -2379,24 +2718,47 @@
     "unlock": "Déverrouiller",
     "unlockHint": "Déverrouiller ce modèle",
     "unlockFailed": "Le modèle n'a pas pu être déverrouillé.",
+    "pipeline": "Pipeline d'invocation",
     "analytics": {
-      "title": "Analyses AskJooby",
-      "hint": "Modèles statistiques et d'apprentissage automatique entraînés par AskJooby pour ce modèle."
+      "title": "Analyses AskJooby"
     },
     "waiting": {
       "title": "Vous attendez",
-      "hint": "Approbations de modifications de modèles qui vous attendent.",
+      "hint": "Modifications de modèles en attente d'approbation et tâches de processus qui vous attendent. Ouvrez une ligne pour examiner et décider.",
       "change": "Approuver {kind} {name}, version {version}, dans {model}",
       "deletion": "Approuver la suppression de {kind} {name} dans {model}",
       "madeBy": "Fait par {name}",
-      "review": "Examiner",
       "column": {
         "model": "Modèle",
         "kind": "Type",
         "who": "Détenu ou fait par"
       },
       "approval": "Approbation",
-      "task": "Tâche de processus"
+      "task": "Tâche de processus",
+      "decide": "Décision",
+      "review": "Examiner"
+    },
+    "governance": {
+      "title": "Gouvernance",
+      "hint": "Déclaration, et ce sur quoi les règles et les scores se sont déclenchés, par étiquette"
+    },
+    "approvals": {
+      "title": "Approbations requises",
+      "hint": "Nombre d’approbations requis pour chaque type d’enregistrement",
+      "intro": "Nombre d’approbations qu’une modification de chaque type d’enregistrement de ce modèle doit recevoir avant de prendre effet. Un type laissé à la valeur par défaut de l’installation prend le nombre défini pour l’installation. Zéro signifie qu’une modification est approuvée dès son enregistrement.\nModifier ces nombres revient à modifier l’enregistrement du modèle : la modification requiert donc l’approbation du modèle lui-même et n’entre en vigueur qu’une fois cette version du modèle approuvée.",
+      "default": "Valeur par défaut de l’installation",
+      "none": "Approuvé à l’enregistrement",
+      "number": "Approbations requises pour {kind}",
+      "range": "Saisissez un nombre entier de {min} à {max}.",
+      "discard": "Annuler les modifications",
+      "saved": "Approbations requises enregistrées. Les nombres entrent en vigueur une fois cette version du modèle approuvée.",
+      "saveFailed": "Les approbations requises n’ont pas pu être enregistrées.",
+      "loadFailed": "Les approbations requises n’ont pas pu être chargées."
+    },
+    "tabs": {
+      "models": "Modèles",
+      "overrides": "Dérogation",
+      "overridesWaiting": "Dérogation ({count})"
     }
   },
   "sanctions": {
@@ -2458,6 +2820,7 @@
       "BackgroundJobPerformanceCounter": "Compteur de performance des tâches d'arrière-plan",
       "DynamicSqlPerformanceCounter": "Compteur de performance du SQL dynamique",
       "BackgroundQueuePerformanceCounter": "Compteur de performance des files d'arrière-plan",
+      "RespMessageQueuePerformanceCounter": "Compteur de performance des files de messages",
       "CachePayloadRemovalBatch": "Lot de suppression des charges utiles du cache",
       "CachePayloadLatestRemovalBatch": "Lot de suppression des dernières charges utiles du cache",
       "CacheTtlCounterEntryRemovalBatch": "Lot de suppression des entrées de compteur TTL du cache",
@@ -2484,6 +2847,9 @@
       "RespConnectionMultiplexerMetric": "Métriques du multiplexeur de connexions RESP",
       "RespSentinelStatus": "État de la sentinelle RESP",
       "RespSentinelEvent": "Événements de la sentinelle RESP",
+      "RespOrchestratorQuorum": "Quorum de l’orchestrateur RESP",
+      "RespOrchestratorStatus": "État des nœuds de l’orchestrateur RESP",
+      "RespOrchestratorEvent": "Événements de l’orchestrateur RESP",
       "RespConnectionEvent": "Événements de connexion RESP",
       "RespCallCounter": "Compteur d'appels RESP",
       "OpenTelemetryMetric": "Métriques OpenTelemetry",
@@ -2618,14 +2984,20 @@
     "loading": "Chargement des locataires",
     "denied": "Seul le propriétaire de la plateforme peut gérer les locataires."
   },
-  "adminVisualisations": {
-    "title": "Visualisations",
-    "singular": "Visualisation",
-    "hint": "Définissez des tableaux de bord, leurs sources de données et leurs paramètres.",
-    "loading": "Chargement des visualisations",
-    "denied": "Vous n'avez pas l'autorisation de configurer les visualisations."
-  },
   "cases": {
+    "create": {
+      "button": "Créer un dossier",
+      "title": "Créer un dossier",
+      "status": "Statut",
+      "key": "Clé du dossier",
+      "chooseKey": "Choisissez une clé",
+      "value": "Valeur de la clé",
+      "submit": "Créer",
+      "incomplete": "Choisissez une clé et saisissez sa valeur.",
+      "forbidden": "Vous n’avez pas l’autorisation de créer un dossier avec le statut choisi.",
+      "failed": "Le dossier n’a pas pu être créé.",
+      "loadFailed": "Les choix pour un nouveau dossier n’ont pas pu être chargés."
+    },
     "needsAction": {
       "title": "À traiter par vous",
       "count": "{count} en attente",
@@ -2791,6 +3163,12 @@
     },
     "noWorkflows": "Aucun flux de travail de dossiers n'est disponible pour votre rôle.",
     "peek": {
+      "card": {
+        "evidence": "Éléments",
+        "trail": "Durées et historique",
+        "followUp": "Suivi",
+        "record": "Dossier"
+      },
       "baseRate": "Taux de base {rate}",
       "close": "Fermer l'aperçu",
       "contributions": "Pourquoi ce classement",
@@ -2870,7 +3248,6 @@
       "value": "Valeur la plus élevée"
     },
     "stay": {
-      "barLabel": "Temps passé dans chaque statut, {count} séjours par ordre chronologique",
       "closed": "Clôturé",
       "created": "Créé",
       "current": "Actuel",
@@ -2881,7 +3258,6 @@
       "movedOn": "Passé à la suite",
       "overBy": "{duration} au-delà de la limite",
       "reopened": "Rouvert",
-      "segmentLabel": "{name}, {duration}",
       "statusChanged": "Statut modifié",
       "totalVisits": "{duration} au total en {count} passages",
       "unnamed": "Statut sans nom"
@@ -2903,6 +3279,7 @@
       "model": "Paramètres de classement modifiés",
       "neighbour": "Issue d'un voisin",
       "sweep": "Balayage planifié",
+      "entityRating": "Notation de l'entité",
       "typology": "Typologie"
     },
     "value": {
@@ -2935,7 +3312,6 @@
       "deleteBody": "{name} sera supprimé pour vous et pour toute personne avec qui il est partagé.",
       "saved": "Filtre enregistré",
       "deleted": "Filtre supprimé",
-      "close": "Fermer l'éditeur",
       "loading": "Chargement du filtre",
       "loadFailed": "Le filtre n'a pas pu être chargé.",
       "invalid": "Le filtre comporte des problèmes à corriger avant de pouvoir être enregistré.",
@@ -3067,6 +3443,23 @@
       "takenOver": "Dossier repris"
     },
     "diary": {
+      "dialog": {
+        "what": "Quoi",
+        "when": "Quand",
+        "confirm": "Confirmer",
+        "back": "Retour",
+        "next": "Suivant",
+        "choice": {
+          "set": "Définir ou modifier le rappel",
+          "suspend": "Suspendre le dossier",
+          "clear": "Effacer le rappel",
+          "resume": "Reprendre le dossier"
+        },
+        "confirmSet": "Un rappel « {type} » arrivera à échéance le {when}.",
+        "confirmSuspend": "Le dossier passera à « {status} » jusqu’au {when}.",
+        "confirmClear": "Le rappel sera effacé.",
+        "confirmResume": "La suspension prendra fin et le dossier sera de nouveau ouvert."
+      },
       "title": "Échéancier",
       "none": "Aucun échéancier n'est défini.",
       "notOpen": "Seul un dossier ouvert peut porter un échéancier. Un dossier suspendu utilise son échéancier pour décider quand il se rouvre.",
@@ -3183,12 +3576,58 @@
       "waitingOnOthers": "En attente d'autres personnes"
     },
     "find": {
+      "submit": "Rechercher",
       "label": "Rechercher un dossier",
       "placeholder": "Rechercher un dossier : une valeur de clé, Key:value, Field=exact",
       "help": "Saisissez une partie de la valeur d'une clé de dossier pour le retrouver, par exemple ACC-441.\nSaisissez Key:value pour chercher dans un seul champ, par exemple AccountId:ACC-441 ou BillingCountry:GB. Key=value correspond exactement à la valeur entière.\nPlusieurs termes doivent tous correspondre. Mettez entre guillemets une valeur qui contient des espaces. Appuyez sur Tab pour compléter un nom de champ."
     }
   },
   "caseDetail": {
+    "statusBand": {
+      "label": "Situation du dossier",
+      "inStatus": "Dans ce statut",
+      "since": "Depuis le {date}",
+      "movedBy": "Déplacé par {user}",
+      "limit": "Limite {limit}, reste {left}",
+      "over": "Limite {limit}, dépassée de {duration}",
+      "noLimit": "Aucune limite de temps pour ce statut",
+      "progress": "Temps écoulé dans ce statut",
+      "deadlines": "Prochaines échéances",
+      "noDeadlines": "Aucune échéance",
+      "checklist": "Liste de contrôle",
+      "diary": "Agenda",
+      "risk": "Échéance de risque",
+      "escalatesTo": "Escalade vers {status}",
+      "escalatesOnLimit": "Escalade vers {status} une fois la limite dépassée",
+      "closedAfter": "Clos après {duration}",
+      "showViews": "Afficher les consultations"
+    },
+    "tileState": {
+      "notes": "Notes : {n}, dernière le {date}",
+      "noNotes": "Aucune note",
+      "research": "Recherches : {n}",
+      "noResearch": "Aucune recherche",
+      "noDiary": "Rien à l'agenda",
+      "noOverrides": "Aucune sur ce dossier",
+      "overrides": "Sur ce dossier : {n}",
+      "closeBlocked": "Points de contrôle ouverts : {n}",
+      "closeReady": "Prêt à clore",
+      "closedBy": "Clos le {date} par {user}"
+    },
+    "cardHints": {
+      "nextSteps": "Étapes de processus qui vous attendent sur ce dossier.",
+      "record": "Consignez vos constats ou posez un rappel. Rien ici ne clôt ni ne déplace le dossier.",
+      "decide": "Déplacer, vérifier, déroger ou clore le dossier.",
+      "start": "Lancer un formulaire, un processus ou une macro sur ce dossier.",
+      "yourView": "Votre jugement sur le dossier et la clé.",
+      "more": "Dossiers liés et déclarations réglementaires.",
+      "currentStatus": "L'escalade place directement le dossier dans le statut d'escalade du statut actuel.",
+      "moveTo": "Rien ne change tant que vous n'enregistrez pas.",
+      "rating": "L'utilité de cette alerte. Enregistrée avec le statut.",
+      "sources": "La provenance de chaque constat, pour qu'une autre personne puisse le vérifier.",
+      "withdraw": "Annule votre demande avant qu'elle soit tranchée.",
+      "dismiss": "Masque cet avis dans ce navigateur. La décision reste enregistrée."
+    },
     "failed": "Ce dossier n'a pas pu être chargé.",
     "back": "Retour aux dossiers",
     "header": {
@@ -3196,7 +3635,8 @@
       "closed": "Clos",
       "priority": "Priorité {n}",
       "heldBy": "Détenu par {user}",
-      "free": "Non détenu"
+      "free": "Non détenu",
+      "nextBlocked": "Clôturez, suspendez ou libérez d’abord ce dossier : il est toujours en tête de votre file"
     },
     "panel": {
       "label": "Clé du dossier",
@@ -3223,6 +3663,12 @@
       "noKey": "Ce dossier n'a pas de clé ; il n'y a donc aucun journal à afficher."
     },
     "notes": {
+      "preview": {
+        "view": "Afficher {name}",
+        "newTab": "Ouvrir {name} dans un nouvel onglet",
+        "unavailable": "Ce fichier ne peut pas être affiché ici. Téléchargez-le.",
+        "shortened": "Seul le début du fichier est affiché."
+      },
       "nothing": "Rien n'est encore enregistré sur cette clé. Les notes et les recherches s'ajoutent depuis Décider.",
       "failed": "Les notes n'ont pas pu être chargées.",
       "action": "Action : {name}",
@@ -3362,16 +3808,44 @@
       "whyNone": "Rien au-delà de sa place dans la file n'a encore été signalé."
     },
     "decide": {
+      "refused": "La modification n'a pas été effectuée.",
+      "statusUnchanged": "Choisissez d'abord un autre statut ou une autre note.",
+      "statusGated": "Terminez d'abord les éléments ouverts.",
+      "researchFailed": "La recherche n'a pas été ajoutée.",
+      "researchMissing": "Pour ajouter la recherche, indiquez : {fields}",
+      "researchSourcesWrong": "Corrigez les sources signalées ci-dessous.",
+      "researchAttachedSome": "Recherche ajoutée ; {n} fichier(s) joint(s) sur {m}",
+      "researchWhat": "Ce que vous avez examiné",
+      "researchTopicPlaceholder": "Qui détient ACME Trading Ltd ?",
+      "researchFindingsPlaceholder": "Ce que vous avez trouvé, avec vos propres mots, et votre degré de certitude.",
+      "sourceTitlePlaceholder": "Historique des dépôts au registre des sociétés",
+      "sourceUrlPlaceholder": "https://…",
+      "sourceColumns": {
+        "title": "Titre",
+        "address": "Adresse",
+        "retrieved": "Consultée le"
+      },
+      "sourceProblem": {
+        "addressMissing": "Indiquez l'adresse ou effacez le titre.",
+        "scheme": "Commencez l'adresse par http:// ou https://.",
+        "invalid": "Saisissez une adresse complète sans espaces, identifiants ni chevrons.",
+        "titleLong": "Raccourcissez le titre à {max} caractères."
+      },
+      "notePlaceholder": "Ce que vous avez constaté et ce que cela signifie pour le dossier, par exemple : entretien avec le client, qui a confirmé les trois virements au nouveau bénéficiaire.",
+      "noteFailed": "La note n’a pas été ajoutée.",
+      "attachFailed": "Le fichier n’a pas pu être joint.",
+      "files": "Fichiers",
+      "removeFile": "Retirer {name}",
+      "noteMissing": "Pour ajouter la note, indiquez : {fields}",
+      "attachedSome": "Note ajoutée ; {n} fichier(s) joint(s) sur {m}",
+      "retry": "Réessayer",
+      "done": "Terminé",
       "group": {
-        "actions": "Actions",
-        "record": "Sur ce dossier",
         "start": "Démarrer",
-        "formsMacros": "Formulaires et macros ({count})",
         "more": "Plus sur le dossier"
       },
       "title": "Trancher",
       "heldByYou": "Détenu par vous",
-      "noteTitle": "Ajouter une note",
       "action": "Action",
       "choose": "Choisir",
       "priority": "Priorité",
@@ -3380,7 +3854,7 @@
       "close": "Clore le dossier",
       "cancel": "Annuler",
       "submitKey": "pour valider",
-      "closeTitle": "Clore {id} ?",
+      "loading": "Chargement",
       "closeBody": "Le dossier est clos pour tout le monde et quitte la file. Vous pourrez le rouvrir ensuite.",
       "closeReason": "Motif de clôture",
       "closeReasonNone": "Aucun motif",
@@ -3410,8 +3884,6 @@
       "attach": "Joindre des fichiers",
       "attachHint": "Facultatif. Chaque fichier est conservé avec cette note comme preuve.",
       "researchAttachHint": "Facultatif. Chaque fichier est conservé avec cette recherche comme preuve.",
-      "notAttached": "Note ajoutée, mais {n} fichier(s) n'ont pas pu être joints.",
-      "researchNotAttached": "Recherche ajoutée, mais {n} fichier(s) n'ont pas pu être joints.",
       "researchTitle": "Ajouter une recherche",
       "researchTopic": "Sujet",
       "researchFindings": "Constatations",
@@ -3422,10 +3894,25 @@
       "addSource": "Ajouter une source",
       "removeSource": "Retirer la source {n}",
       "sourcesLimit": "Jusqu'à {max} sources. Les adresses sont conservées telles qu'écrites et ne sont jamais ouvertes par Jube.",
-      "sourceInvalid": "Saisissez une adresse http ou https complète, sans espaces.",
       "addResearch": "Ajouter la recherche",
       "researchAdded": "Recherche ajoutée",
       "tile": {
+        "journalTags": {
+          "label": "Étiqueter des transactions",
+          "tip": "Ajoutez ou retirez des étiquettes sur les transactions sélectionnées dans le journal."
+        },
+        "journalTagAll": {
+          "label": "Tout étiqueter",
+          "tip": "Étiquetez toutes les transactions correspondant à la fenêtre et au filtre actuels du journal, en tâche de fond."
+        },
+        "journalViews": {
+          "label": "Vues enregistrées",
+          "tip": "Enregistrez la fenêtre, les voies et le filtre actuels du journal sous un nom, ou chargez ou supprimez une vue enregistrée."
+        },
+        "overrides": {
+          "label": "Dérogations",
+          "tip": "Les demandes de dérogation aux modèles pour ce dossier : les consulter, les décider ou en demander une nouvelle."
+        },
         "note": {
           "label": "Note",
           "tip": "Rédiger une note sur ce dossier. Elle est conservée dans la chronologie du dossier et peut contenir des fichiers de preuve."
@@ -3435,12 +3922,7 @@
           "tip": "Consigner des constatations de recherche avec sujet et sources. Les adresses sont stockées telles qu'écrites et ne sont jamais ouvertes par Jube."
         },
         "override": {
-          "label": "Dérogation au modèle",
-          "tip": "Demander de supprimer ou de forcer une règle du modèle pour une valeur de clé. Elle s'applique à chaque dossier portant cette valeur et prend effet une fois approuvée."
-        },
-        "overrideAwaiting": {
-          "label": "Approbations de dérogation",
-          "tip": "Demandes de dérogation au modèle sur ce dossier qui attendent votre décision."
+          "label": "Dérogation au modèle"
         },
         "status": {
           "label": "Statut",
@@ -3474,17 +3956,85 @@
           "label": "Libérer",
           "tip": "Rendre le dossier pour que n'importe qui puisse le prendre."
         },
-        "form": "Ouvrir le formulaire {name} pour le remplir pour ce dossier.",
         "nextStep": {
           "label": "Prochaine étape : {task}",
           "tip": "Faire l’étape que ce dossier attend de vous"
         },
         "startProcess": {
           "label": "Démarrer un processus",
-          "tip": "Démarrer un processus approuvé sur ce dossier"
+          "tip": "Démarrer un processus approuvé sur ce dossier",
+          "offered": "aucun processus | 1 processus proposé | {n} processus proposés"
+        },
+        "assessment": {
+          "label": "Votre évaluation",
+          "tip": "Consignez votre avis sur la probabilité que ce dossier soit confirmé, à côté de la probabilité calculée.",
+          "none": "Aucun avis consigné"
+        },
+        "tags": {
+          "label": "Étiquettes",
+          "tip": "Ajoutez ou retirez les étiquettes de ce dossier.",
+          "count": "aucune étiquette | 1 étiquette | {n} d’étiquettes | {n} étiquettes"
+        },
+        "rating": {
+          "label": "Notation de l'entité",
+          "tip": "Proposez une nouvelle notation pour la clé de ce dossier. Une seconde personne décide.",
+          "notRated": "Non notée"
+        },
+        "legalHold": {
+          "label": "Conservation légale",
+          "tip": "Placez le dossier sous conservation légale, ou levez-la, pour que la rétention et l’effacement ne le touchent pas."
+        },
+        "triage": {
+          "label": "Recommandation de tri",
+          "tip": "Lisez la recommandation de l’assistant de tri pour ce dossier, puis acceptez-la ou remplacez-la en indiquant un motif.",
+          "pending": "{outcome}, pas encore décidé",
+          "accepted": "Acceptée",
+          "overridden": "Remplacée"
+        },
+        "findings": {
+          "label": "Vos constatations",
+          "tip": "Marquez ou démarquez vos propres notes comme constatations. Les constatations comptent comme des faits que vous avez vérifiés.",
+          "count": "aucune constatation | 1 constatation | {n} constatations"
+        },
+        "qa": {
+          "label": "Revue qualité",
+          "tip": "Examinez le traitement de ce dossier et lisez les revues précédentes.",
+          "awaiting": "En attente de votre revue",
+          "count": "aucune revue | 1 revue | {n} revues",
+          "reviews": "Revues"
+        },
+        "links": {
+          "label": "Dossiers liés",
+          "tip": "Liez ce dossier à des dossiers apparentés, par exemple deux comptes d’une même fraude, ou retirez un lien.",
+          "count": "aucun dossier lié | 1 dossier lié | {n} dossiers liés"
+        },
+        "reports": {
+          "label": "Rapports réglementaires",
+          "tip": "Démarrez, modifiez, approuvez et déposez des rapports à une cellule de renseignement financier sur ce dossier.",
+          "count": "aucun rapport | 1 rapport | {n} rapports",
+          "awaiting": "{n} en attente d’approbation"
+        },
+        "openForm": {
+          "label": "Formulaire",
+          "tip": "Choisissez un formulaire et remplissez-le pour ce dossier.",
+          "offered": "aucun formulaire | 1 formulaire proposé | {n} formulaires proposés"
+        },
+        "macro": {
+          "label": "Exécuter une macro",
+          "tip": "Choisissez une macro et exécutez-la sur ce dossier.",
+          "offered": "aucune macro | 1 macro proposée | {n} macros proposées"
+        },
+        "noneAvailable": "0 disponible",
+        "noneAvailableTip": {
+          "form": "Ce flux de travail ne propose aucun formulaire.",
+          "macro": "Ce flux de travail ne propose aucune macro.",
+          "checklist": "Ce statut n'a pas de liste de contrôle.",
+          "process": "Ce flux de travail ne propose aucun processus."
         }
       },
       "takeOver": {
+        "needReason": "Indiquez un motif pour reprendre le dossier.",
+        "reasonPlaceholder": "L'analyste est en congé et le client attend une décision aujourd'hui.",
         "label": "Reprendre",
         "tip": "Reprendre ce dossier à {user}. Un motif est requis et la personne en est informée.",
         "needsPermission": "Il faut l'autorisation Read Write Case Workflow pour reprendre un dossier.",
@@ -3498,8 +4048,32 @@
         "heldTip": "Détenu par {user}. Reprenez-le pour faire cela.",
         "stepAssigned": "Attribuée à {user}"
       },
-      "rating": "Note",
-      "ratingStars": "{count} étoiles"
+      "rating": "Qualité de l’alerte",
+      "ratingStars": "{count} étoiles",
+      "cards": {
+        "nextSteps": "Étapes suivantes",
+        "record": "Consigner",
+        "decide": "Décider",
+        "yourView": "Votre avis",
+        "nextStepsEmpty": "Rien ne vous attend sur ce dossier"
+      },
+      "findings": {
+        "title": "Vos constatations",
+        "help": "Une constatation est l'une de vos notes que vous avez signalée. Les constatations sont comptées dans le récit du dossier et dans les rapports comme des faits que vous avez vérifiés. Signalez une note ou retirez le signalement ici ; rien ne se configure ailleurs.",
+        "none": "Vous n'avez encore écrit aucune note sur ce dossier."
+      },
+      "startCard": {
+        "form": "Formulaire",
+        "chooseForm": "Choisir un formulaire",
+        "process": "Processus",
+        "chooseMacro": "Choisir une macro",
+        "macro": "Macro",
+        "macroReady": "L'exécution applique cette macro au dossier. Aucune autre information n'est nécessaire.",
+        "processReady": "Le démarrage ajoute ce processus au dossier. Aucune autre information n'est nécessaire.",
+        "run": "Exécuter"
+      },
+      "noteTabNew": "Nouvelle note",
+      "noteTabs": "Sections de la note"
     },
     "agent": {
       "title": "Recommandation de tri",
@@ -3518,7 +4092,8 @@
         "inconclusive": "Non concluant",
         "confirmed": "Confirmé",
         "notConfirmed": "Non confirmé"
-      }
+      },
+      "back": "Retour"
     },
     "qa": {
       "title": "Revue qualité",
@@ -3548,9 +4123,6 @@
       "save": "Enregistrer les champs",
       "validate": "Valider",
       "requestApproval": "Demander l'approbation",
-      "approve": "Approuver",
-      "reject": "Rejeter",
-      "rejectReason": "Note (obligatoire pour rejeter)",
       "withdraw": "Retirer",
       "download": "Télécharger le XML",
       "newVersion": "Corriger en nouvelle version",
@@ -3580,7 +4152,8 @@
         "1": "Accusé de réception",
         "2": "Rejet",
         "3": "Demande d'informations"
-      }
+      },
+      "rejectNeedsNote": "Une note est requise pour rejeter un rapport."
     },
     "links": {
       "title": "Dossiers liés",
@@ -3697,6 +4270,8 @@
         }
       },
       "override": {
+        "needReason": "Indiquez un motif pour déroger.",
+        "reasonPlaceholder": "Le client est injoignable par téléphone ; son identité a été confirmée lors d'une visite en agence.",
         "counter": "{n} / {max}",
         "granted": "Dérogation accordée. Le détenteur peut maintenant faire passer ou clore le dossier.",
         "help": "Consignée avec votre nom sur le dossier.",
@@ -3771,7 +4346,7 @@
       "overdue": "En retard depuis",
       "hook": "Crochet de libération",
       "noHook": "Aucun ne traite ce paiement",
-      "noHookNote": "Aucun crochet de libération actif du flux de travail du dossier ne traite ce paiement ; il ne peut donc pas être libéré. Le refus reste possible.",
+      "noHookNote": "Aucun crochet de libération approuvé et actif du modèle ne prend en charge ce paiement : il ne peut pas être libéré. Le refus reste possible.",
       "needPermission": "Libérer ou refuser un paiement nécessite l'autorisation de libération.",
       "release": "Libérer",
       "refuse": "Refuser",
@@ -3802,7 +4377,9 @@
           "sms": "SMS",
           "webhook": "Webhook",
           "release": "Webhook de libération",
-          "refuse": "Webhook de refus"
+          "refuse": "Webhook de refus",
+          "noticeEmail": "E-mail d’avis",
+          "noticeSms": "SMS d’avis"
         },
         "outcome": {
           "queued": "En file d'attente",
@@ -3811,7 +4388,9 @@
           "refused": "Non envoyé"
         },
         "answer": "Réponse {status}"
-      }
+      },
+      "duePeriod": "Échéance (durée de retenue)",
+      "overduePeriod": "En retard depuis (durée de retenue)"
     },
     "research": {
       "heading": "Recherche",
@@ -3913,6 +4492,7 @@
       "map": "Carte"
     },
     "activationsOnly": "Activations uniquement",
+    "keyNotIndexed": "{key} n’est pas une clé d’archive : le journal a été obtenu en parcourant les transactions enregistrées, comme en version 1, et en affiche au plus {limit}. Marquez le champ Clé d’archive sur le modèle pour l’indexer.",
     "charts": {
       "correlation": "Comment les mesures évoluent ensemble",
       "counterparties": "Contreparties",
@@ -3971,9 +4551,7 @@
       "values": "Ce que les règles ont vu",
       "highlights": "Mise en évidence en raison de",
       "map": "Afficher sur la carte",
-      "hold": "Retenue du paiement",
-      "openFired": "Ce qui s'est déclenché",
-      "openFacts": "Faits du modèle"
+      "hold": "Retenue du paiement"
     },
     "empty": "Aucune transaction pour cette clé dans cette fenêtre.",
     "failed": "Le journal n'a pas pu être chargé.",
@@ -4035,6 +4613,7 @@
       "label": "Fenêtre"
     },
     "tags": {
+      "allUnavailable": "Il n'y a rien à étiqueter, seules les transactions épinglées sont affichées, ou une tâche d'étiquetage est en cours.",
       "select": "Sélectionner",
       "selectRow": "Sélectionner cette transaction",
       "selected": "{n} sélectionnées",
@@ -4266,8 +4845,6 @@
     },
     "fired": {
       "label": "Ce qui s'est déclenché",
-      "title": "Ce qui s'est déclenché · #{id}",
-      "close": "Fermer ce qui s'est déclenché",
       "failed": "Ce qui s'est déclenché n'a pas pu être chargé.",
       "none": "Rien ne s'est déclenché sur cette transaction.",
       "rules": "Règles",
@@ -4278,9 +4855,6 @@
     },
     "facts": {
       "label": "Faits du modèle",
-      "title": "Faits du modèle · #{id}",
-      "close": "Fermer les faits du modèle",
-      "failed": "Les faits du modèle n'ont pas pu être chargés.",
       "none": "Aucun modèle n'a noté cette transaction.",
       "jump": "Aller à un modèle",
       "notDeclared": "Non déclaré par le modèle",
@@ -4339,33 +4913,47 @@
     }
   },
   "suppression": {
+    "overrides": {
+      "title": "Dérogations aux modèles",
+      "requests": "Demandes",
+      "new": "Nouvelle demande",
+      "empty": "Aucune dérogation aux modèles n’a été demandée depuis ce dossier."
+    },
     "pair": "{key} = {value}",
     "approval": {
-      "title": "Demande de dérogation de modèle",
-      "choose": "Demande",
       "change": "Ce qui va changer",
       "suppressLine": "Supprimer {target} pour {key} {value} jusqu'au {date}.",
       "forceLine": "Forcer {target} pour {key} {value} jusqu'au {date}.",
       "reason": "Motif",
       "evidence": "Transactions probantes",
-      "history": "Décisions",
-      "note": "Note (facultative)",
       "newExpiry": "Nouvelle expiration",
       "approve": "Approuver",
       "reject": "Rejeter",
       "retract": "Retirer",
       "resubmit": "Soumettre à nouveau",
-      "approved": "Approbation enregistrée.",
-      "rejected": "Suppression rejetée.",
-      "retracted": "Demande de suppression retirée.",
-      "resubmitted": "Demande de suppression soumise à nouveau.",
-      "cannotDecide": "Vous ne pouvez pas approuver cette demande : vous l'avez faite, vous l'avez déjà approuvée, ou vous ne détenez pas l'autorisation d'approbation.",
       "failedLoad": "La demande de suppression n'a pas pu être chargée.",
       "decision": {
         "approved": "Approuvée",
         "rejected": "Rejetée",
         "retracted": "Retirée",
         "resubmitted": "Soumise à nouveau"
+      },
+      "block": {
+        "notPending": "Cette demande a déjà fait l'objet d'une décision ou a été retirée ; elle ne peut plus être décidée.",
+        "lapsed": "Cette demande est devenue caduque ou son expiration est dépassée. Demandez à son auteur de la retirer et de la soumettre à nouveau.",
+        "ownRequest": "Vous avez fait cette demande ; une autre personne détenant Approve Case Suppressions doit donc en décider. Vous pouvez la retirer.",
+        "alreadyApproved": "Vous avez approuvé cette version. Elle attend un autre approbateur.",
+        "noPermission": "Vous ne détenez pas l'autorisation Approve Case Suppressions ; vous ne pouvez donc pas décider de cette demande."
+      },
+      "apply": {
+        "notAUser": "{maker} a fait cette demande mais n'est pas un utilisateur ici ; elle ne peut donc pas être appliquée. Rejetez-la et demandez qu'elle soit refaite depuis le dossier.",
+        "notActive": "{maker} a fait cette demande mais est verrouillé ou désactivé ; elle ne peut donc pas être appliquée. Rétablissez l'utilisateur puis approuvez à nouveau, ou rejetez-la.",
+        "anotherTenant": "{maker} a fait cette demande mais travaille dans un autre locataire ; elle ne peut donc pas être appliquée. Approuvez à nouveau lorsque {maker} sera de retour dans ce locataire, ou rejetez-la.",
+        "lacksPermission": "{maker} a fait cette demande mais ne détient plus {permission} (autorisation {id}), nécessaire pour l'appliquer. Rétablissez l'autorisation puis approuvez à nouveau, ou rejetez-la.",
+        "permission": {
+          "override": "Read Write Suppression",
+          "force": "Apply Force Override"
+        }
       }
     },
     "back": "Retour",
@@ -4373,7 +4961,6 @@
     "request": "Demander une dérogation de modèle",
     "requested": "Dérogation de modèle demandée. Elle prend effet une fois approuvée.",
     "failed": "La suppression n'a pas pu être demandée.",
-    "title": "Dérogation de modèle",
     "card": {
       "askJooby": "Demandée par AskJooby",
       "decidedBy": "Décidée par {user}",
@@ -4381,6 +4968,7 @@
       "now": "Maintenant",
       "then": "Lors de la demande",
       "progress": "{n} approbations sur {total}",
+      "onOverride": "L'approbation se fait sur la page Dérogation",
       "requestedBy": "Demandée par {user} le {date}",
       "until": "Jusqu'au {date}"
     },
@@ -4434,7 +5022,7 @@
       "days": "Aujourd'hui | 1 jour | {n} de jours | {n} jours",
       "empty": "Rien n'attend d'approbation.",
       "failed": "Les approbations n'ont pas pu être chargées.",
-      "hint": "Demandes en attente d'une personne autre que celle qui les a faites.",
+      "hint": "Demandes de remplacement de modèle en attente de décision. Vous ne pouvez pas décider des vôtres.",
       "kind": "Type",
       "maker": "Demandé par",
       "open": "Examiner",
@@ -4444,7 +5032,12 @@
       "targets": "Modèles et règles",
       "title": "Approbations",
       "today": "Aujourd'hui",
-      "waiting": "En attente"
+      "waiting": "En attente",
+      "youCan": "Vous pouvez",
+      "canApproveReject": "Approuver ou rejeter",
+      "canReject": "Rejeter seulement",
+      "canRetract": "La vôtre, retirer",
+      "canNone": "Rien"
     },
     "section": {
       "meta": "{expiry} · {user} · {origin}",
@@ -4499,6 +5092,16 @@
     "show": "Afficher {name}"
   },
   "adminGraphs": {
+    "resolutionTitle": "Résolution d’entités",
+    "resolutionSingular": "File de revue",
+    "resolutionHint": "Une arête forte (l’interrupteur Hard d’une arête) et la comparaison de noms proposent que deux nœuds soient une seule entité réelle ; ils sont confirmés ou rejetés ici.",
+    "resolutionIntro": "Les arêtes fortes se règlent sur les arêtes d’un graphe.",
+    "anyModel": "Tout modèle",
+    "preview": "L’arête telle qu’elle sera construite",
+    "icon": {
+      "automatic": "Automatique",
+      "filter": "Filtrer les icônes"
+    },
     "title": "Graphes",
     "singular": "Graphe",
     "hint": "Définissez les registres de graphes et les arêtes dérivées des clés de rapport.",
@@ -4655,68 +5258,6 @@
       "resolution": "Résolution",
       "case": "Dossier"
     },
-    "rail": {
-      "label": "Rail du graphe",
-      "explorations": "Explorations",
-      "name": "Nommer cette vue",
-      "save": "Enregistrer",
-      "saved": "Exploration enregistrée.",
-      "failed": "Les explorations n'ont pas pu être chargées.",
-      "empty": "Aucune exploration enregistrée pour ce graphe.",
-      "delete": "Supprimer {name}",
-      "patterns": "Typologies",
-      "communities": "Communautés",
-      "hubs": "Hubs",
-      "patternState": "État de la typologie",
-      "state": {
-        "all": "Tous les états"
-      },
-      "patternsFailed": "Les typologies n'ont pas pu être chargées.",
-      "patternsEmpty": "Aucune typologie détectée.",
-      "score": "score {score}",
-      "members": "{count} membres",
-      "markSeen": "Marquer comme vu",
-      "dismiss": "Écarter",
-      "toCase": "Rattacher à un dossier",
-      "casedAs": "Dossier {id}",
-      "decideAsk": {
-        "title": "Statuer sur cette typologie ?",
-        "seen": "Marquer {name} comme vu ?",
-        "dismiss": "Écarter {name} ? Elle quitte la liste des nouvelles.",
-        "confirm": "Confirmer",
-        "cancel": "La conserver"
-      },
-      "caseAsk": {
-        "title": "Rattacher à un dossier",
-        "body": "Saisissez l'identifiant du dossier auquel {name} appartient.",
-        "label": "Identifiant du dossier",
-        "confirm": "Rattacher",
-        "cancel": "Annuler"
-      },
-      "communitiesFailed": "Les communautés n'ont pas pu être chargées.",
-      "communitiesEmpty": "Aucune communauté calculée pour l'instant.",
-      "ratio": "{ratio}×",
-      "hubsFailed": "Les hubs n'ont pas pu être chargés.",
-      "hubsEmpty": "Aucun hub détecté.",
-      "degree": "{count} voisins",
-      "hubOverride": {
-        "label": "Dérogation de hub",
-        "none": "Automatique",
-        "never": "Jamais un hub",
-        "always": "Toujours un hub"
-      },
-      "hubAsk": {
-        "title": "Modifier la dérogation de hub ?",
-        "body": "Cela change la manière dont le parcours traite {value} pour tous les utilisateurs du locataire.",
-        "confirm": "Modifier",
-        "cancel": "La conserver"
-      },
-      "decided": "Typologie mise à jour.",
-      "overridden": "Dérogation de hub enregistrée.",
-      "noAnchor": "Cette typologie n'a pas de nœud d'ancrage à ouvrir.",
-      "noMembers": "Cette communauté n'a aucun membre à ouvrir.",
-      "communityId": "#{id}"
-    },
     "explorer": {
       "noSeed": "Choisissez une clé et une valeur pour dessiner le réseau.",
       "forbidden": "Vous n'avez pas l'autorisation de consulter ce graphe.",
@@ -4755,16 +5296,11 @@
       }
     },
     "page": {
-      "back": "Tous les graphes",
       "registry": "Graphe",
       "seedKey": "Clé",
       "keyPlaceholder": "p. ex. AccountId",
       "seedValue": "Valeur",
-      "go": "Dessiner",
-      "notFound": "Ce graphe est introuvable.",
-      "pickSeed": "Saisissez une clé et une valeur ci-dessus pour dessiner son réseau.",
-      "rail": "Rail",
-      "closeRail": "Fermer le rail"
+      "notFound": "Ce graphe est introuvable."
     },
     "paths": {
       "title": "Chemins",
@@ -4801,7 +5337,234 @@
         "seen": "Vue",
         "dismissed": "Écartée",
         "cased": "Mise en dossier"
+      },
+      "kind": {
+        "1": {
+          "name": "Dispersion",
+          "meaning": "Une entité paie de nombreuses contreparties dans la fenêtre."
+        },
+        "2": {
+          "name": "Concentration",
+          "meaning": "De nombreuses contreparties paient une entité dans la fenêtre."
+        },
+        "3": {
+          "name": "Collecte puis dispersion",
+          "meaning": "Les fonds se rassemblent sur une entité depuis de nombreuses sources, puis se dispersent vers de nombreuses destinations."
+        },
+        "4": {
+          "name": "Dispersion puis collecte",
+          "meaning": "Les fonds quittent une entité par plusieurs intermédiaires et arrivent à une seule destination."
+        },
+        "5": {
+          "name": "Cycle temporel",
+          "meaning": "Les fonds traversent une chaîne d'entités et reviennent à leur point de départ, dans l'ordre du temps."
+        },
+        "6": {
+          "name": "Compte de passage",
+          "meaning": "Une entité reçoit des fonds et renvoie presque le même montant peu après."
+        },
+        "7": {
+          "name": "Schtroumpfage, type un",
+          "meaning": "Plusieurs émetteurs paient un collecteur, qui transfère ensuite les fonds réunis par virements plus importants."
+        },
+        "8": {
+          "name": "Schtroumpfage, type deux",
+          "meaning": "Une source répartit un montant entre plusieurs intermédiaires, qui le transmettent chacun à une seule destination."
+        },
+        "9": {
+          "name": "Fenêtre de fractionnement",
+          "meaning": "Plusieurs paiements se situent juste sous un seuil de déclaration dans une courte fenêtre."
+        },
+        "10": {
+          "name": "Bloc dense",
+          "meaning": "Un petit groupe d'entités effectue bien plus de transactions en son sein qu'avec le reste du réseau."
+        }
       }
+    },
+    "findings": {
+      "capped": "{count}+",
+      "noAnchor": "Cette typologie n'a pas de nœud d'ancrage à ouvrir.",
+      "noMembers": "Cette communauté n'a aucun membre à ouvrir.",
+      "decided": "Typologie mise à jour.",
+      "saved": "Exploration enregistrée.",
+      "retry": "Réessayer",
+      "open": "Ouvrir",
+      "patternsFailed": "Les typologies n'ont pas pu être chargées.",
+      "patternsEmpty": "Aucune typologie détectée.",
+      "communitiesFailed": "Les communautés n'ont pas pu être chargées.",
+      "communitiesEmpty": "Aucune communauté calculée pour l'instant.",
+      "hubsFailed": "Les hubs n'ont pas pu être chargés.",
+      "hubsEmpty": "Aucun hub détecté.",
+      "explorationsFailed": "Les explorations n'ont pas pu être chargées.",
+      "band": {
+        "hubs": "Hubs",
+        "label": "Ce qui attend",
+        "toReview": "Typologies à examiner",
+        "toReviewMeaning": "Nouvelles, en attente d'une décision",
+        "toReviewAction": "Afficher les typologies",
+        "atRisk": "Communautés à risque",
+        "atRiskMeaning": "Au moins deux fois le taux de confirmation du locataire",
+        "atRiskMeaningCapped": "Au moins deux fois le taux de confirmation du locataire, parmi les {limit} les plus confirmées",
+        "atRiskAction": "Afficher les communautés",
+        "hubsMeaning": "Entités ayant tant de voisins que le parcours s'y arrête",
+        "hubsAction": "Afficher les hubs",
+        "explorations": "Explorations enregistrées",
+        "explorationsMeaning": "Vues de ce graphe conservées pour plus tard",
+        "explorationsAction": "Afficher les explorations"
+      },
+      "tab": {
+        "patterns": "Typologies",
+        "communities": "Communautés",
+        "hubs": "Hubs",
+        "explorations": "Explorations",
+        "label": "Constats"
+      },
+      "filter": {
+        "allStates": "Tous les états",
+        "state": "État",
+        "kind": "Type",
+        "allKinds": "Tous les types",
+        "clear": "Effacer les filtres",
+        "period": "Détecté",
+        "periodDays": "{count} derniers jours",
+        "anyTime": "Toute période"
+      },
+      "community": {
+        "ratioValue": "{ratio}×",
+        "id": "Communauté",
+        "label": "Libellé",
+        "density": "Densité",
+        "confirmed": "Confirmés",
+        "closed": "Clos",
+        "ratio": "Taux du locataire",
+        "noRatio": "Non mesuré",
+        "ratioAtRisk": "{ratio}× · à risque",
+        "size": "Membres"
+      },
+      "hub": {
+        "key": "Clé",
+        "value": "Valeur",
+        "degree": "Voisins",
+        "automatic": "Automatique",
+        "never": "Jamais un hub",
+        "always": "Toujours un hub",
+        "policy": "Politique",
+        "setPolicy": "Définir la politique"
+      },
+      "exploration": {
+        "delete": "Supprimer {name}",
+        "deleteAsk": {
+          "cancel": "La conserver",
+          "title": "Supprimer cette exploration ?",
+          "body": "{name} est supprimée pour vous. Le graphe n'est pas modifié.",
+          "confirm": "Supprimer"
+        },
+        "restores": "Restaure le point de départ, la vue, les filtres et la sélection.",
+        "deleteShort": "Supprimer"
+      },
+      "overridden": "Politique de hub enregistrée.",
+      "removed": "Exploration supprimée.",
+      "loading": "Chargement des constats",
+      "patternsNoMatch": "Aucune typologie ne correspond à l'état et au type choisis.",
+      "explorationsEmpty": "Aucune exploration enregistrée pour ce graphe. Tracez un réseau, puis utilisez Enregistrer l'exploration dans le panneau de décision pour conserver la vue.",
+      "seed": {
+        "title": "Partir d'une entité",
+        "hint": "Trace le réseau autour d'une entité lorsque sa clé et sa valeur sont déjà connues.",
+        "draw": "Tracer le réseau"
+      },
+      "pattern": {
+        "score": "Score",
+        "members": "Membres",
+        "window": "Fenêtre",
+        "to": "au",
+        "investigate": "Examiner",
+        "decide": "Décider",
+        "inCase": "Dans le dossier {id}"
+      },
+      "showMore": "Afficher plus"
+    },
+    "decide": {
+      "caseId": "Identifiant du dossier",
+      "cancel": "Annuler",
+      "option": {
+        "cased": "Rattacher à un dossier",
+        "seen": "Marquer comme vu",
+        "dismissed": "Écarter"
+      },
+      "save": {
+        "confirm": "Enregistrer",
+        "title": "Enregistrer cette exploration",
+        "body": "Conserve le point de départ, la vue, les filtres et la sélection sous un nom, pour vous, sur ce graphe.",
+        "name": "Nom",
+        "tile": "Enregistrer l'exploration",
+        "hint": "Conservez cette vue pour la rouvrir depuis les constats."
+      },
+      "pane": {
+        "name": "le panneau de décision",
+        "pattern": "Cette typologie",
+        "patternHint": "Chaque décision ouvre une confirmation. Une typologie rattachée à un dossier ne peut plus être décidée.",
+        "community": "Cette communauté",
+        "keep": "Conserver",
+        "state": "État : {state}",
+        "stateBy": "État : {state}, par {user}",
+        "title": "Décider"
+      },
+      "title": "Décider de cette typologie",
+      "current": "État actuel",
+      "none": "Cette typologie est rattachée à un dossier et ne peut plus être décidée.",
+      "legend": "Décision",
+      "confirm": "Confirmer la décision",
+      "effect": {
+        "cased": "Enregistre la typologie sur un dossier que vous indiquez.",
+        "seen": "La retire de la liste des nouvelles et la laisse ouverte.",
+        "dismissed": "La clôt comme sans intérêt. Elle quitte la liste des nouvelles."
+      },
+      "reason": {
+        "cased": "Déjà rattachée à un dossier.",
+        "notNew": "Seule une nouvelle typologie peut être marquée comme vue.",
+        "dismissed": "Déjà écartée."
+      },
+      "hub": {
+        "title": "Définir la politique de hub",
+        "body": "{value} a {count} voisins. La politique change la façon dont le parcours le traite pour tout le locataire.",
+        "confirm": "Enregistrer la politique",
+        "tile": "Politique de hub",
+        "current": "Actuellement : {policy}",
+        "automaticEffect": "Décidé par son nombre de voisins.",
+        "neverEffect": "Toujours parcouru, quel que soit son nombre de voisins.",
+        "alwaysEffect": "Jamais parcouru, sauf si les hubs sont affichés.",
+        "legend": "Politique"
+      }
+    },
+    "band": {
+      "label": "En cours d'examen",
+      "communityName": "Communauté {id}",
+      "subject": {
+        "pattern": "Typologie",
+        "entity": "Entité",
+        "community": "Communauté"
+      },
+      "demand": {
+        "new": "Cette typologie attend une décision. Examinez le réseau, puis rattachez-la à un dossier, marquez-la comme vue ou écartez-la.",
+        "seen": "Vue, pas encore résolue. Rattachez-la à un dossier ou écartez-la.",
+        "dismissed": "Écartée. Rien de plus n'est demandé ; elle peut encore être rattachée à un dossier.",
+        "cased": "Rattachée au dossier {id}. Rien de plus n'est demandé.",
+        "community": "Une communauté ne demande aucune décision. Examinez ses membres et ouvrez les entités qui comptent.",
+        "entity": "Exploration d'une entité. Sélectionnez un nœud pour voir ses faits.",
+        "decidedNext": "Décidé. Un autre constat attend.",
+        "decidedLast": "Décidé. Rien d'autre n'attend dans cette file."
+      },
+      "queue": "{total} dans la file",
+      "position": "{position} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "nextFinding": "Constat suivant",
+      "backToFindings": "Retour aux constats"
+    },
+    "frame": {
+      "network": "Réseau",
+      "activity": "Activité dans le temps",
+      "activityHint": "La fenêtre limite le réseau à une période. Le curseur masque les arêtes apparues plus tard."
     }
   },
   "svirfd": {
@@ -4814,7 +5577,6 @@
     "ipHint": "Une adresse IPv4 ou IPv6.",
     "check": "Vérifier",
     "checking": "Vérification",
-    "prompt": "Saisissez une adresse IP pour voir son enregistrement.",
     "invalidIp": "Ce n'est pas une adresse IP.",
     "failed": "La recherche a échoué.",
     "forbidden": "Vous n'avez pas l'autorisation de rechercher des adresses.",
@@ -4972,6 +5734,9 @@
     "lessThan": "Moins de {value}"
   },
   "erasure": {
+    "subject": "Rechercher une personne",
+    "needSubject": "Saisissez un nom de clé et une valeur de clé.",
+    "needReason": "Saisissez un nom de clé, une valeur de clé et un motif.",
     "title": "Effacement et accès aux données",
     "hint": "Effacez tout ce qui est conservé sur une personne, avec l'approbation d'une seconde personne, ou exportez-le. Identifiez la personne par un nom et une valeur de clé d'archive.",
     "keyName": "Nom de la clé",
@@ -5010,17 +5775,18 @@
     }
   },
   "processHooks": {
-    "unscoped": "Ces hooks s’appliquent à tous les workflows de dossiers. Un hook propre à un workflow de dossiers se trouve sous ce workflow dans Modèles.",
-    "title": "Hooks de processus",
-    "hint": "Un hook démarre un processus approuvé, ou envoie un message à un processus en attente, quand quelque chose se produit sur la plateforme, comme la création d'un dossier. Seules les variables exposées par l'événement peuvent être transmises.",
-    "denied": "Vous n'avez pas l'autorisation de gérer les hooks de processus.",
     "mappingNote": "L'événement expose : {variables}.",
     "target": "Variable du processus",
     "source": "Variable de l'événement",
     "remove": "Retirer",
-    "addMapping": "Ajouter une variable"
+    "addMapping": "Ajouter une variable",
+    "targetExample": "referenceDossier",
+    "mappingEmpty": "Aucune variable n’est nommée : chaque variable exposée par l’événement est transmise sous son propre nom.",
+    "noVariables": "L’événement choisi n’expose encore aucune variable."
   },
   "processTasks": {
+    "outcomeMissing": "Choisissez un résultat, avec son motif lorsqu'il est exigé.",
+    "decisionReasonExample": "Les factures fournies ne couvrent pas le troisième virement.",
     "refresh": "Actualiser",
     "refreshTip": "Vérifier maintenant les changements des étapes du processus",
     "title": "Tâches sans dossier",
@@ -5169,7 +5935,6 @@
     "failed": "Les instances de processus n'ont pas pu être chargées.",
     "businessKey": "Clé métier",
     "definition": "Processus",
-    "state": "État",
     "startedBy": "Démarrée par",
     "started": "Démarrée",
     "back": "Retour aux instances",
@@ -5186,6 +5951,7 @@
     "canceled": "Annulée",
     "incidents": "Incidents",
     "noIncidents": "Aucun incident.",
+    "noActivities": "Aucune activité pour l’instant.",
     "message": "Message",
     "raised": "Survenu",
     "status": "Statut",
@@ -5223,7 +5989,6 @@
     "cancelReason": "Motif",
     "cancel": "Annuler le processus",
     "cancelled": "Le processus a été annulé.",
-    "startLabel": "Démarrer un processus sur ce dossier",
     "startPlaceholder": "Choisir un processus à démarrer",
     "startAction": "Démarrer",
     "startedToast": "Processus démarré.",
@@ -5346,6 +6111,7 @@
       "other": "Un élément {type} du processus."
     },
     "topics": {
+      "llmPrompt": "Interroge le modèle de langage",
       "approvalApprove": "enregistre une approbation",
       "approvalReject": "enregistre un rejet",
       "decisionApply": "applique la décision que le processus devait exécuter",
@@ -5369,6 +6135,21 @@
     "dueWorking": "Échéance après {duration} d'heures ouvrées à partir du début de l'étape"
   },
   "process": {
+    "type": "Type",
+    "types": {
+      "1": "Dossier",
+      "2": "Approbation",
+      "3": "Ask Jooby",
+      "4": "Transaction"
+    },
+    "typeHints": {
+      "1": "Travaille sur un dossier : événements, formulaires, étapes de dossier et de décision.",
+      "2": "Approuve un changement d'un modèle ou de sa configuration.",
+      "3": "Interroge les agents Ask Jooby. Il n'a ni dossier ni formulaire de dossier.",
+      "4": "Démarré par une règle d'activation pour une transaction. Il n'a ni dossier ni formulaire de dossier."
+    },
+    "typePermanent": "Le choix du type est définitif.",
+    "typeKeep": "Conserver le type enregistré",
     "title": "Définitions de processus",
     "hint": "Processus BPMN et tables de décision DMN exécutés sur le moteur Fluxnova. Chaque envoi est vérifié par un garde de déploiement avant tout stockage, et une version approuvée est déployée sur le moteur par une seconde personne.",
     "denied": "Vous n'avez pas l'autorisation de consulter les définitions de processus.",
@@ -5418,6 +6199,7 @@
     },
     "submitTitle": "Soumettre la version {version} pour approbation",
     "requiredPermissions": "Identifiants d'autorisation requis pour démarrer (séparés par des virgules)",
+    "requiredPermissionsShort": "Autorisations requises",
     "authorityNote": "L'approbateur approuve l'autorité de l'utilisateur d'exécution avec le document.",
     "reason": "Motif",
     "cancel": "Annuler",
@@ -5435,29 +6217,28 @@
     "previewLoading": "Dessin du diagramme…",
     "previewFailed": "Le diagramme n'a pas pu être dessiné. La source du document reste disponible ci-dessous.",
     "previewLabel": "Aperçu du diagramme",
-    "previewNote": "Aperçu dessiné avec bpmn.io."
+    "previewNote": "Aperçu dessiné avec bpmn.io.",
+    "uploadDelimiter": "Cette définition contient un marqueur de modèle, comme un signe dollar devant une accolade, et ne peut donc pas être importée. Les définitions dans l’ancienne forme d’expression, ou exportées d’un autre outil, doivent avoir leurs conditions écrites en mots et leurs variables liées par leur nom."
   },
   "governance": {
-    "title": "Gouvernance des modèles",
-    "hint": "Chaque modèle avec son propriétaire, sa finalité, son niveau de risque et sa supervision humaine. Enregistrez une déclaration pour chacun, gardez sa date de revue et téléchargez une fiche de modèle.",
-    "model": "Modèle",
-    "kind": "Type",
     "owner": "Propriétaire",
-    "tier": "Niveau de risque",
+    "tier": "Niveau de risque du modèle",
     "nextReview": "Prochaine revue",
     "status": "Revue",
-    "edit": "Modifier",
-    "card": "Fiche de modèle",
-    "save": "Enregistrer la déclaration",
-    "cancel": "Annuler",
+    "save": "Enregistrer une nouvelle version",
+    "intro": "L'objectif et la supervision constituent la déclaration documentée du modèle.",
+    "provenance": "Version {version}, enregistrée par {user} le {when}",
+    "unchanged": "Rien n’a changé depuis la version actuelle.",
+    "previous": "Versions précédentes ({count})",
     "purpose": "Finalité prévue",
     "oversight": "Supervision humaine",
-    "none": "Aucun modèle.",
     "saved": "Déclaration enregistrée.",
     "failed": "Impossible de charger les modèles.",
     "kinds": {
       "1": "Modèle d'analyse d'entité",
-      "2": "Adaptation exhaustive"
+      "2": "Adaptation exhaustive",
+      "3": "Modèle entraîné d’analyse avancée",
+      "4": "Adaptation HTTP"
     },
     "tiers": {
       "1": "Faible",
@@ -5468,7 +6249,58 @@
       "1": "Non renseigné",
       "2": "À jour",
       "3": "Bientôt due",
-      "4": "En retard"
+      "4": "En retard",
+      "5": "Révision déclenchée"
+    },
+    "drift": "Dérive",
+    "drifts": {
+      "1": "Stable",
+      "2": "Modérée",
+      "3": "Significative"
+    },
+    "open": "Ouvrir",
+    "panel": "Gouvernance et surveillance",
+    "statement": "Déclaration",
+    "noStatement": "Aucune déclaration enregistrée.",
+    "triggered": "Un score a dérivé de façon significative depuis l’enregistrement de cette déclaration. {action}",
+    "noObservations": "Aucun contrôle de dérive n'a encore été enregistré.",
+    "sliding": "Référence glissante",
+    "fixed": "Référence fixe",
+    "month": "Mois",
+    "score": "Score",
+    "offered": "La date de revue proposée pour ce niveau est dans {months} mois. Vous pouvez la modifier.",
+    "noActivity": "Aucune transaction de cette période n'a été archivée pour ce modèle.",
+    "transactions": "Transactions",
+    "held": "Retenu",
+    "declined": "Décliné",
+    "signals": "Règles et scores",
+    "signalsHint": "Ce sur quoi les règles d'activation et les scores de ce modèle se sont déclenchés pendant la période, au regard des étiquettes posées sur ses transactions. Chaque étiquette a sa colonne et est comptée partout où elle est posée ; une étiquette n'est pas supposée signifier une fraude, et une transaction portant plusieurs étiquettes compte sous chacune. Les pourcentages sont des parts des transactions sur lesquelles la règle ou le score s'est déclenché.",
+    "signalsFailed": "Impossible de charger les règles et les scores.",
+    "period": "Période",
+    "days": "{n} derniers jours",
+    "rules": "Règles d'activation",
+    "rulesHint": "Activée signifie que la règle correspondait à la transaction. Seule une règle d'activation active.",
+    "noRules": "Ce modèle n'a aucune règle d'activation active.",
+    "scores": "Scores",
+    "scoresHint": "Dépassé signifie que le score était égal ou supérieur à son seuil de surveillance. Ce n'est pas une activation : un score n'agit que là où une règle d'activation le lit. La part porte sur les transactions qui ont le score. Le seuil d'un score se règle sur la page du score et sa modification doit être approuvée.",
+    "noScores": "Ce modèle n'a aucun score.",
+    "rule": "Règle",
+    "threshold": "Seuil",
+    "scored": "Scorées",
+    "activated": "Activées",
+    "breached": "Seuil dépassé",
+    "breachedNotActivated": "Seuil dépassé, non activé",
+    "untagged": "Sans étiquette",
+    "noDrift": "Non contrôlé",
+    "driftChecked": "Dernier contrôle de dérive",
+    "driftHint": "La dérive est l'indice de stabilité de population : l'écart entre la part récente des transactions concernées et sa référence. En dessous de 0,1 elle est stable, à partir de 0,1 modérée et à partir de 0,25 significative.",
+    "byMonth": "Par mois",
+    "ownerChoose": "Choisir un utilisateur",
+    "ownerGone": "{name} (n'est plus un utilisateur actif)",
+    "saveHint": "L'enregistrement crée une nouvelle version, qui apparaît dans le registre de gouvernance et fixe le prochain rappel de revue pour le responsable.",
+    "unlinked": {
+      "title": "Modèles entraînés sans modèle",
+      "hint": "Modèles entraînés issus d'Advanced Analytics qui ne sont rattachés à aucun modèle. Ouvrez-en un pour travailler sur sa déclaration de gouvernance."
     }
   },
   "queue": {
@@ -5485,12 +6317,381 @@
     "created": "Créée",
     "requeue": "Remettre en file",
     "delete": "Supprimer",
+    "deleteTitle": "Supprimer cette ligne morte ?",
+    "deleteBody": "La transaction est retirée de la file et n’est pas traitée. Cette action est irréversible.",
+    "cancel": "Annuler",
     "done": "Terminé.",
     "failed": "Impossible de charger la file."
   },
+  "firstResponder": {
+    "title": "Premier intervenant",
+    "one": "Rapport",
+    "hint": "Exécute un ensemble fixe de contrôles de santé sur une période et liste ceux qui ont réagi, les alertes avant les notes. Les contrôles sont déterministes : le même catalogue sur la même période donne le même rapport.",
+    "loading": "Chargement du premier intervenant",
+    "denied": "Le premier intervenant n’est disponible que pour le propriétaire de la plateforme.",
+    "run": "Lancer un rapport",
+    "none": "Aucun rapport n’a encore été lancé.",
+    "failed": "Impossible de charger les rapports.",
+    "recordFailed": "Impossible de charger ce rapport.",
+    "columns": {
+      "newAlerts": "Nouvelles alertes",
+      "created": "Créé le",
+      "windowFrom": "Début de la période",
+      "windowTo": "Fin de la période",
+      "status": "Statut",
+      "checks": "Contrôles évalués",
+      "alerts": "Alertes",
+      "notes": "Notes",
+      "createdBy": "Créé par"
+    },
+    "states": {
+      "1": "En attente",
+      "2": "En cours",
+      "3": "Réussi",
+      "4": "Échec",
+      "5": "Annulé"
+    },
+    "severities": {
+      "1": "Alerte",
+      "2": "Note"
+    },
+    "families": {
+      "1": "Environnement d’exécution",
+      "2": "Moteur",
+      "3": "Nœuds du moteur",
+      "4": "HTTP",
+      "5": "Tâches d’arrière-plan",
+      "6": "Files d’attente",
+      "7": "Postgres",
+      "8": "RESP",
+      "9": "Proxy et réseau",
+      "10": "Etcd et Patroni",
+      "11": "Docker",
+      "12": "Archivage et création de dossiers",
+      "13": "Journaux",
+      "14": "Sécurité",
+      "15": "Processus",
+      "16": "Ask Jooby",
+      "17": "Référence"
+    },
+    "comparisons": {
+      "1": "Au-dessus",
+      "2": "En dessous",
+      "3": "Égal ou au-dessus",
+      "4": "Égal ou en dessous"
+    },
+    "verdicts": {
+      "1": "{value} est au-dessus du seuil de {threshold}",
+      "2": "{value} est en dessous du seuil de {threshold}",
+      "3": "{value} est égal ou supérieur au seuil de {threshold}",
+      "4": "{value} est égal ou inférieur au seuil de {threshold}"
+    },
+    "sources": {
+      "1": "Par défaut",
+      "2": "Remplacement"
+    },
+    "departures": {
+      "new": "Nouveau",
+      "ongoing": "En cours"
+    },
+    "departureMeanings": {
+      "new": "C’est nouveau : le seuil n’était pas franchi dans la période de comparaison.",
+      "ongoing": "C’est en cours : le seuil était déjà franchi dans la période de comparaison."
+    },
+    "start": {
+      "contrast": "Comparer avec",
+      "contrastChoices": {
+        "before": "La période juste avant",
+        "day": "La même période un jour plus tôt",
+        "custom": "Période personnalisée"
+      },
+      "contrastFromHelp": "Le début de la période de comparaison, dans votre heure locale.",
+      "contrastToHelp": "La fin de la période de comparaison, dans votre heure locale.",
+      "guide": "Un rapport lit les mesures de santé enregistrées pour la période et compare chaque contrôle à son seuil. Un seul rapport s’exécute à la fois. La période peut durer 24 heures au plus et ne peut pas commencer il y a plus de 7 jours.",
+      "window": "Période",
+      "choices": {
+        "quarter": "15 dernières minutes",
+        "hour": "Dernière heure",
+        "custom": "Période personnalisée"
+      },
+      "from": "Du",
+      "fromHelp": "Le début de la période, dans votre heure locale.",
+      "to": "Au",
+      "toHelp": "La fin de la période, dans votre heure locale. Elle ne peut pas être dans le futur.",
+      "cancel": "Annuler",
+      "started": "Le rapport a été mis en file d’attente.",
+      "refused": "La période n’a pas été acceptée.",
+      "busy": "Un rapport est déjà en attente ou en cours.",
+      "incomplete": "Indiquez les deux bornes de chaque période personnalisée, le début avant la fin."
+    },
+    "record": {
+      "figures": "Décomptes",
+      "contrast": "Comparé à",
+      "before": "Avant",
+      "change": "Variation",
+      "departure": "Nouveau ou en cours",
+      "what": "Ce qui a été exécuté",
+      "whatHint": "La période lue par les contrôles, qui a demandé le rapport et quand il s’est exécuté.",
+      "requested": "Demandé",
+      "window": "Période",
+      "ran": "Exécuté",
+      "progress": "Progression",
+      "catalogue": "Catalogue",
+      "deleted": "Le rapport a été supprimé.",
+      "failedUnknown": "Le rapport a échoué sans donner de raison.",
+      "dropped": "{count} résultats correspondants n’ont pas été conservés, car le rapport a atteint sa limite de résultats.",
+      "sourcesFailed": "Sources en échec",
+      "results": "Résultats",
+      "resultsHint": "Tous les contrôles qui ont réagi dans ce rapport, les alertes d’abord. Ouvrez-en un pour voir ce qu’il signifie.",
+      "resultsFailed": "Impossible de charger les résultats.",
+      "resultsPending": "Le rapport n’est pas terminé. Les résultats apparaissent ici au fil de l’exécution.",
+      "resultsNone": "Aucun contrôle n’a réagi.",
+      "all": "Tous",
+      "severity": "Gravité",
+      "family": "Famille",
+      "check": "Contrôle",
+      "subject": "Sujet",
+      "value": "Valeur",
+      "comparison": "Comparaison",
+      "threshold": "Seuil",
+      "unit": "Unité",
+      "samples": "Échantillons",
+      "deleteTitle": "Supprimer ce rapport ?",
+      "deleteBody": "Le rapport et ses résultats sont supprimés. Cette action est irréversible.",
+      "cancel": "Annuler l'exécution",
+      "cancelTitle": "Annuler ce rapport ?",
+      "cancelBody": "Le rapport s'arrête en quelques secondes. Les résultats trouvés jusque-là sont conservés.",
+      "cancelled": "Le rapport a reçu l'ordre de s'arrêter.",
+      "keepRunning": "Continuer"
+    },
+    "help": {
+      "newAlerts": "Le nombre d’alertes qui réagissent dans la période et n’avaient pas réagi dans la période de comparaison.",
+      "checks": "Le nombre d’évaluations effectuées, une par contrôle et par sujet, qu’elles aient réagi ou non.",
+      "alerts": "Le nombre d’évaluations qui ont réagi avec la gravité Alerte.",
+      "notes": "Le nombre d’évaluations qui ont réagi avec la gravité Note.",
+      "sourcesFailed": "Le nombre de groupes de contrôles qui n’ont pas pu être lus. Chacun figure aussi comme alerte."
+    },
+    "result": {
+      "noBefore": "Rien à évaluer",
+      "contrast": "Par rapport à la période précédente",
+      "title": "Résultat",
+      "back": "Retour au rapport",
+      "missing": "Ce résultat ne figure plus dans le rapport.",
+      "measured": "Mesuré",
+      "meaning": "Ce que cela signifie",
+      "platform": "La plateforme dans son ensemble",
+      "source": "Origine du seuil",
+      "checkKey": "Clé du contrôle",
+      "written": "Écrit le",
+      "baseline": "Référence",
+      "baselineHint": "L’historique conservé avant la période, auquel la valeur a été comparée.",
+      "baselineMean": "Moyenne",
+      "baselineDeviation": "Écart type"
+    },
+    "units": {
+      "bytes": "octets",
+      "count": "nombre",
+      "milliseconds": "millisecondes",
+      "minutes": "minutes",
+      "perSecond": "par seconde",
+      "percent": "pour cent",
+      "seconds": "secondes",
+      "threadsPerCore": "threads par cœur"
+    },
+    "thresholds": {
+      "tabReports": "Rapports",
+      "tabThresholds": "Seuils",
+      "title": "Seuils",
+      "one": "Contrôle",
+      "hint": "Chaque contrôle évalué par le premier intervenant, avec le seuil utilisé actuellement, l’indication s’il s’agit de la valeur par défaut ou d’un remplacement, et si le contrôle est évalué ou non. Ouvrez un contrôle pour modifier son seuil, le désactiver ou l’activer, ou restaurer une version antérieure.",
+      "takesEffect": "Une modification enregistrée s’applique au prochain rapport et à la prochaine évaluation de l’état de santé.",
+      "filter": "Rechercher un contrôle",
+      "noMatch": "Aucun contrôle ne correspond.",
+      "failed": "Les seuils n'ont pas pu être chargés. Actualisez la page pour réessayer.",
+      "changed": "{count} modifiés",
+      "muted": "{count} désactivés",
+      "columns": {
+        "check": "Contrôle",
+        "comparison": "Comparaison",
+        "default": "Par défaut",
+        "effective": "En vigueur",
+        "evaluated": "Évalué"
+      },
+      "on": "Évalué",
+      "off": "Désactivé",
+      "family": "Famille",
+      "value": "Seuil",
+      "defaultIs": "Par défaut : {value}",
+      "range": "Autorisé : de {min} à {max} {unit}",
+      "emptyMeansDefault": "Laissez vide pour utiliser la valeur par défaut.",
+      "issues": {
+        "empty": "Saisissez un seuil ou désactivez le contrôle.",
+        "notNumber": "Saisissez un nombre.",
+        "low": "Le seuil doit être au moins égal à {min}.",
+        "high": "Le seuil doit être au plus égal à {max}."
+      },
+      "evaluate": "Évaluer ce contrôle",
+      "evaluateOn": "Le contrôle est évalué dans chaque rapport et chaque évaluation de l’état de santé.",
+      "evaluateOff": "Le contrôle est désactivé et ne se déclenche jamais. Il figure toujours dans la réponse de santé comme désactivé.",
+      "note": "Motif de la modification",
+      "notePlaceholder": "Pourquoi (facultatif)",
+      "save": "Enregistrer",
+      "reset": "Rétablir la valeur par défaut",
+      "saved": "Le seuil a été enregistré.",
+      "resetDone": "Le contrôle a été rétabli à sa valeur par défaut.",
+      "revertDone": "La version précédente a été restaurée.",
+      "revert": "Revenir à cette version",
+      "revertedFrom": "restaure la version {version}",
+      "defaultValue": "la valeur par défaut",
+      "orphaned": "Le catalogue ne contient plus ce contrôle. Son remplacement est ignoré et peut seulement être rétabli à la valeur par défaut.",
+      "fixed": "Ce contrôle signale qu’une source n’a pas pu être lue. Son seuil est fixe : il peut seulement être désactivé ou activé.",
+      "editShortcut": "Modifier le seuil",
+      "actions": {
+        "1": "Définition",
+        "2": "Rétablissement",
+        "3": "Retour arrière"
+      }
+    }
+  },
+  "archiveKeys": {
+    "title": "Archive Keys",
+    "platform": "Tous les modèles (plateforme)",
+    "denied": "Les Archive Keys ne sont disponibles que pour le propriétaire de la plateforme.",
+    "field": {
+      "title": "Champ",
+      "afterApproval": "Les clés sont écrites pour les nouvelles transactions ; l’historique suit une fois la modification approuvée et synchronisée.",
+      "failed": "L’historique n’a pas pu être écrit.",
+      "written": "Historique écrit le {date}, {count} clés",
+      "writtenUndated": "Historique écrit, {count} clés",
+      "running": "{phrase} {percent}"
+    },
+    "states": {
+      "1": "En attente de synchronisation",
+      "2": "En file d’attente",
+      "3": "Écriture de l’historique",
+      "4": "Historique écrit",
+      "5": "Échec",
+      "6": "Retiré"
+    },
+    "kinds": {
+      "6": "XPath de requête",
+      "7": "Script en ligne",
+      "8": "Fonction en ligne",
+      "11": "Règle d’abstraction",
+      "12": "Calcul d’abstraction",
+      "13": "Compteur TTL",
+      "14": "Adaptation HTTP",
+      "16": "Règle d’activation"
+    },
+    "requestKinds": {
+      "1": "Indicateur approuvé",
+      "2": "Demandé à la main",
+      "3": "Définition modifiée",
+      "4": "Mise à niveau"
+    },
+    "columns": {
+      "tenant": "Locataire",
+      "model": "Modèle",
+      "key": "Clé",
+      "kind": "Type",
+      "status": "Statut",
+      "progress": "Progression",
+      "scanned": "Lues",
+      "withValue": "Avec une valeur",
+      "inserted": "Insérées",
+      "updated": "Corrigées",
+      "castFailed": "Conversion impossible",
+      "requestedBy": "Demandé par",
+      "requested": "Demandé le",
+      "completed": "Terminé"
+    },
+    "status": {
+      "title": "Archive Keys en ce moment",
+      "hint": "Ce qui est écrit sur la plateforme, lu dans le catalogue de la base de données sans lire les clés elles-mêmes.",
+      "failed": "Impossible de charger les chiffres des Archive Keys.",
+      "keys": "Clés",
+      "keysHelp": "Nombre estimé d’Archive Keys pour tous les locataires, sans comptage.",
+      "size": "Taille",
+      "sizeHelp": "Taille des Archive Keys avec leurs structures de recherche.",
+      "perTransaction": "Clés par transaction",
+      "perTransactionHelp": "Nombre estimé d’Archive Keys par transaction archivée.",
+      "dead": "Lignes mortes",
+      "deadHelp": "Part des lignes en attente de nettoyage. Une part élevée ralentit les recherches.",
+      "clear": "Rien ne demande d’attention."
+    },
+    "fields": {
+      "title": "Champs",
+      "hint": "Chaque champ qui écrit des Archive Keys, avec l’avancement de son historique. Un champ non synchronisé par tous les nœuds du moteur attend avant d’être écrit.",
+      "all": "Tous",
+      "none": "Aucun champ n’écrit d’Archive Keys.",
+      "failed": "Impossible de charger les champs.",
+      "capped": "Affichage des {count} premiers champs. Les autres ne sont pas listés ici."
+    },
+    "record": {
+      "what": "Historique du champ",
+      "whatHint": "Indique si l’historique de ce champ est en place, avec les comptes enregistrés par la dernière exécution.",
+      "request": "Réécrire l’historique",
+      "requestTitle": "Réécrire l’historique ?",
+      "requestBody": "Chaque transaction archivée du modèle est relue et son Archive Key est écrite ou corrigée. Rien n’est supprimé, et les transactions continuent d’être indexées à leur arrivée.",
+      "cancel": "Annuler",
+      "requestedToast": "La demande a été mise en file d’attente.",
+      "failed": "Impossible de charger ce champ.",
+      "requested": "Demandé",
+      "eligible": "Éligible",
+      "started": "Démarré",
+      "heartbeat": "Dernier signal",
+      "runs": "Exécutions",
+      "position": "Position",
+      "counters": "Comptes",
+      "countersHint": "Exacts à la dernière exécution.",
+      "sampleNone": "Aucun échantillon n’a encore été comparé.",
+      "sampleAgrees": "Un échantillon de {count} concorde avec les transactions archivées.",
+      "sampleDiffers": "{count} sur un échantillon de {compared} différaient des transactions archivées et ont été corrigés."
+    },
+    "storage": {
+      "title": "Stockage",
+      "hint": "La place qu’occupent les Archive Keys et la façon dont la base de données y accède.",
+      "name": "Nom",
+      "size": "Taille",
+      "scans": "Parcours",
+      "unique": "Unique",
+      "valid": "Valide",
+      "validYes": "Valide",
+      "validNo": "Invalide",
+      "filter": "Filtre",
+      "unfiltered": "Toutes les lignes",
+      "none": "Rien n’est encore stocké.",
+      "estimates": "Clés les plus courantes",
+      "estimatesHint": "Estimation pour tous les locataires d’après les statistiques de la base de données, sans comptage.",
+      "noEstimates": "Aucune estimation n’est encore disponible.",
+      "share": "Part des clés",
+      "rows": "Lignes estimées"
+    },
+    "tile": {
+      "failed": "{count} en échec",
+      "indexing": "{count} en cours",
+      "indexed": "Tout est écrit",
+      "meta": "{written} sur {total} avec historique"
+    },
+    "findings": {
+      "title": "Ce qui a été constaté",
+      "severity": "Priorité",
+      "about": "Concerne",
+      "found": "Constat",
+      "meaning": "Ce que cela signifie",
+      "action": "Que faire",
+      "whole": "Clés d'archive",
+      "severities": {
+        "1": "Pour information",
+        "2": "À examiner",
+        "3": "Action requise"
+      }
+    }
+  },
   "replay": {
-    "title": "Rejeu de l'agent",
-    "one": "Rejeu",
+    "title": "Rejeu du tri des dossiers",
+    "one": "Rejeu du tri",
+    "lede": "Un rejeu exécute de nouveau l'agent de tri des dossiers sur des dossiers clos en lui cachant l'issue, afin d'auditer ce que l'agent a recommandé au regard de ce que l'analyste a décidé.",
     "hint": "Exécutez l'agent de tri sur des dossiers clos sans lui montrer l'issue, puis auditez les cas où il a divergé de l'analyste et comparez une invite ou un modèle à un autre.",
     "from": "Du",
     "fromHelp": "Les dossiers clos à partir de ce jour sont rejoués.",
@@ -5624,6 +6825,8 @@
       "case": "Dossier",
       "caseTitle": "Le dossier",
       "openCase": "Ouvrir le dossier",
+      "peek": "Lire le dossier ici",
+      "peekNote": "Le dossier tel qu'il est aujourd'hui : il inclut donc ce qui s'est passé après la limite imposée à l'agent. Rien ne peut être modifié ici, et il ne se charge que pour les personnes autorisées à lire les dossiers.",
       "key": "Clé",
       "workflow": "Workflow de dossiers",
       "created": "Créé",
@@ -5680,14 +6883,11 @@
     }
   },
   "entityRisk": {
-    "title": "Notations de risque d'entité",
-    "hint": "Recherchez la notation de risque d'une clé d'entité, proposez un changement avec un motif, et approuvez ou rejetez les changements proposés par quelqu'un d'autre.",
+    "title": "Notations de risque des clés de dossier",
+    "hint": "Le registre des notations de risque des clés de dossier, la clé pour laquelle un dossier est ouvert : recherchez, ouvrez une clé notée pour voir ses éléments probants et son historique, approuvez ou rejetez les changements proposés par d’autres et traitez les revues dues. Un changement se propose depuis un dossier.",
     "keyName": "Nom de la clé",
     "keyValue": "Valeur de la clé",
-    "lookup": "Rechercher",
-    "unrated": "Cette clé n'a pas été notée.",
     "tier": "Niveau",
-    "score": "Score",
     "review": "À revoir avant",
     "reason": "Motif",
     "propose": "Proposer le changement",
@@ -5710,20 +6910,42 @@
     "sources": {
       "1": "Importée",
       "2": "Saisie à la main"
-    }
+    },
+    "badge": "Notation de l’entité : {tier}",
+    "notRated": "Notation de l’entité : non notée",
+    "waiting": "Changement en attente d’approbation",
+    "history": "Historique des notations",
+    "card": "Notation de l’entité",
+    "cardHelp": "La notation de la clé de ce dossier. Une proposition attend une seconde personne et ne change rien avant son approbation.",
+    "evidence": "Éléments sur cette clé : {confirmed} confirmés sur {closed} dossiers clos, {open} ouverts, {sanctions} correspondances de sanctions non exemptées.",
+    "distance": "Sauts de graphe vers un dossier confirmé : {hops}",
+    "suggested": "Niveau suggéré : {tier}",
+    "noSuggestion": "Rien n’est connu sur cette clé, aucun niveau n’est suggéré.",
+    "factors": {
+      "1": "Dossier confirmé depuis moins d’un an",
+      "2": "Dossier confirmé plus ancien",
+      "3": "Correspondance de sanctions non exemptée",
+      "4": "À deux sauts d’un dossier confirmé",
+      "5": "Dossiers clos, aucun confirmé"
+    },
+    "tierHelp": "Le niveau que vous proposez. Une seconde personne décide.",
+    "reviewHelp": "Laissez vide et la notation n’apparaîtra jamais comme à revoir.",
+    "reasonHelp": "Obligatoire. Sans motif la proposition ne peut pas être envoyée.",
+    "caseClosed": "Le dossier est clos.",
+    "register": "Clés notées",
+    "noRatings": "Aucune clé notée ne correspond.",
+    "search": "Rechercher",
+    "openCase": "Ouvrir le dossier"
   },
   "processMap": {
     "title": "Carte des processus",
-    "hint": "Chaque modèle avec ses workflows de dossier et les processus rattachés à ses statuts, formulaires, macros, actions, hooks et approbations, générée à partir de la configuration réelle. Les traits en pointillé sont désactivés.",
+    "hint": "Chaque modèle avec ses workflows de dossier et les processus rattachés à ses statuts, formulaires, macros, actions, événements de dossier et approbations, générée à partir de la configuration réelle. Les traits en pointillé sont désactivés.",
     "denied": "Vous n’avez pas l’autorisation de voir la carte des processus.",
     "failed": "La carte des processus n’a pas pu être chargée.",
     "none": "Aucun processus n’est encore rattaché.",
     "graphLabel": "Diagramme des modèles, workflows et processus rattachés",
-    "runs": "{running} en cours, {runs} en 24 heures",
     "on": "Activé",
     "off": "Désactivé",
-    "modelTitle": "Workflows de ce modèle",
-    "modelHint": "Les workflows de dossier de ce modèle et chaque processus rattaché, avec l’activité récente.",
     "kinds": {
       "model": "Modèle",
       "workflow": "Flux de travail du dossier",
@@ -5731,23 +6953,27 @@
       "form": "Formulaire",
       "macro": "Macro",
       "action": "Action",
-      "hook": "Hook",
-      "process": "Processus"
+      "hook": "Événement de dossier",
+      "process": "Processus",
+      "releaseHook": "Webhook de libération"
     },
     "show": "Afficher",
     "showAll": "Tous les éléments",
     "showAttached": "Seulement ceux avec un processus",
-    "attachedCount": "{count} avec un processus",
-    "groups": {
-      "status": "Statuts",
-      "form": "Formulaires",
-      "macro": "Macros",
-      "action": "Actions",
-      "hook": "Hooks"
-    },
     "nothingAttached": "Rien de rattaché",
-    "emptyWorkflow": "Ce workflow n’a ni statut, ni formulaire, ni macro, ni action, ni hook à afficher.",
-    "tile": "Où il est utilisé"
+    "tile": "Où il est utilisé",
+    "col": {
+      "kind": "Type",
+      "item": "Élément",
+      "workflow": "Flux de travail",
+      "starts": "Démarre sur",
+      "process": "Processus",
+      "state": "État",
+      "running": "En cours",
+      "runs": "Exécutions en 24 heures"
+    },
+    "hostsTitle": "Où les processus sont attachés",
+    "diagram": "Diagramme"
   },
   "processSearch": {
     "title": "Instances de processus",
@@ -5829,9 +7055,8 @@
     }
   },
   "processOffer": {
-    "title": "Processus proposés",
+    "title": "Processus proposés aux analystes",
     "hint": "Les processus qu’un analyste peut lancer à la main sur un dossier dans ce statut. Laissez la liste vide pour utiliser la valeur par défaut du flux de travail du dossier.",
-    "workflowTitle": "Processus proposés par défaut (utilisés par les statuts qui n’en proposent aucun)",
     "workflowHint": "Les processus qu’un analyste peut lancer à la main sur un dossier dont le statut n’en propose aucun.",
     "empty": "Aucun processus n’est proposé.",
     "add": "Ajouter un processus",
@@ -5839,8 +7064,7 @@
     "saved": "Processus proposés enregistrés.",
     "moveUp": "Monter {name}",
     "moveDown": "Descendre {name}",
-    "remove": "Retirer {name}",
-    "tile": "Processus proposés"
+    "remove": "Retirer {name}"
   },
   "editor": {
     "titleNew": "Dessiner un processus",
@@ -5857,7 +7081,6 @@
     "download": "Télécharger le BPMN",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "fit": "Ajuster la vue",
     "startFrom": "Partir de",
     "startBlank": "Un schéma vierge",
     "startFromFailed": "Ce processus n'a pas pu être copié.",
@@ -5867,7 +7090,7 @@
     "keyInvalid": "La clé doit commencer par une lettre minuscule et n'utiliser que des lettres minuscules, des chiffres et des traits d'union, jusqu'à 64 caractères.",
     "nameInvalid": "Le nom doit commencer par une lettre ou un chiffre et n'utiliser que des lettres, des chiffres, des espaces, des points, des tirets bas et des traits d'union, jusqu'à 100 caractères.",
     "canvas": "Dessin du processus {name}",
-    "canvasHint": "Faites glisser des étapes depuis la palette à gauche, ou utilisez les icônes à côté d'une étape sélectionnée pour ajouter la suivante. Sélectionnez une étape pour la décrire dans le panneau.",
+    "canvasHint": "Faites glisser des étapes depuis la palette à gauche, ou utilisez les icônes à côté d'une étape sélectionnée pour ajouter la suivante. Sélectionnez une étape pour la décrire dans le panneau. Utilisez la molette pour zoomer et faites glisser pour vous déplacer.",
     "panel": "Propriétés de l'étape sélectionnée",
     "findings": "Vérifications",
     "findingsNone": "Rien à corriger.",
@@ -5995,6 +7218,7 @@
     "resultVariable": "Nom du résultat",
     "resultHint": "Facultatif. Un nom de variable simple que les flèches suivantes peuvent utiliser.",
     "lint": {
+      "PromptTokenUnknown": "{name} utilise {tokens}, qui n'est pas une entrée de cette étape.",
       "HistoryTimeToLiveRequired": "Le processus entier a besoin d'une durée d'historique de 1 à 3650 jours. Réglez-la sans rien sélectionner.",
       "UserTaskNeedsInstruction": "{name} n'indique pas ce que la personne doit faire.",
       "UserTaskNeedsWho": "{name} n'indique pas qui s'en charge, donc personne ne peut la prendre.",
@@ -6010,7 +7234,15 @@
       "GatewayNeedsDocumentation": "{name} n'indique pas ce qu'il décide.",
       "TimerNeedsDocumentation": "{name} n'indique pas ce qu'il attend.",
       "EndEventNeedsOutcome": "{name} n'indique pas quel est le résultat.",
-      "GatewayFlowNeedsName": "{name} quitte une passerelle sans nom disant quand elle est suivie."
+      "GatewayFlowNeedsName": "{name} quitte une passerelle sans nom disant quand elle est suivie.",
+      "DelimiterNotAllowed": "{name} contient un marqueur de modèle, ce qu’une définition ne peut pas contenir.",
+      "DelimiterInDocument": "Le diagramme contient un marqueur de modèle et n’a donc pas été envoyé. Écrivez les conditions en mots et liez les variables par leur nom.",
+      "ConditionNotAllowed": "{name} a une condition qui n’est pas écrite avec les mots de condition.",
+      "ConditionNotBoolean": "{name} a une condition qui ne donne ni vrai ni faux.",
+      "VariableReserved": "{name} a une condition qui utilise un nom réservé.",
+      "FieldConditionNotAllowed": "Écrivez la condition en mots : noms de variables, texte entre apostrophes, nombres, and, or, not, empty, eq, ne, lt, le, gt, ge et parenthèses.",
+      "FieldConditionNotBoolean": "La condition doit donner vrai ou faux.",
+      "FieldVariableReserved": "Un nom de la condition est réservé et ne peut pas servir de variable."
     },
     "palette": {
       "create": {
@@ -6102,13 +7334,15 @@
       "startExplained": "À chaque fois, une nouvelle instance de ce processus démarre pour ce dossier.",
       "messageExplained": "À chaque fois, l'instance qui attend le message ci-dessous est réveillée.",
       "messageName": "Nom du message",
-      "scope": "Pour un seul workflow de dossier (facultatif)",
-      "scopeHint": "Laissez vide pour réagir dans tous les workflows de dossier.",
       "add": "Ajouter ce déclencheur",
       "added": "Le déclencheur a été ajouté.",
-      "denied": "Il faut la permission d'administrer les crochets pour ajouter un déclencheur."
+      "denied": "Il faut la permission d'administrer les crochets pour ajouter un déclencheur.",
+      "workflow": "Flux de dossiers",
+      "workflowChoose": "Choisissez un flux de dossiers"
     },
     "docs": {
+      "llmSentencePlain": "Pose une question au modèle de langage et enregistre la réponse.",
+      "llmSentence": "Demande au modèle de langage : {prompt}",
       "heading": "À quoi sert ce processus",
       "hint": "Ce texte est conservé avec le processus, si bien que toute personne qui l'ouvre sait ce qu'il fait.",
       "purpose": "Objectif",
@@ -6142,7 +7376,9 @@
       "button": "Essayer",
       "close": "Fermer",
       "heading": "Essayer ce processus avant sa mise en service",
-      "hint": "Rien ici n'est enregistré, démarré ou envoyé. Le processus est parcouru uniquement dans Jube, sur le diagramme tel qu'il est maintenant.",
+      "hint": "Rien n’est démarré ni envoyé. Le processus est parcouru dans Jube uniquement, sur la version enregistrée ; les modifications non enregistrées sont d’abord enregistrées comme brouillon.",
+      "saveAndRun": "Enregistrer le brouillon et exécuter",
+      "saveBlocked": "Donnez au processus un nom et une clé valides avant de pouvoir l’enregistrer et l’exécuter.",
       "modeDryRun": "Essai à blanc",
       "modeBacktest": "Test sur l'historique",
       "startVariables": "Variables de départ",
@@ -6201,7 +7437,11 @@
       "stoppedHeading": "Dossiers où le parcours s'est arrêté",
       "capHint": "Les {count} premiers sont affichés.",
       "stoppedRow": "Dossier {id} : {message}"
-    }
+    },
+    "processVariables": "Variables définies de l’extérieur",
+    "processVariablesHint": "Noms, séparés par des virgules, des variables qu’un déclencheur, un hook, un processus appelé ou le démarrage du processus définit, afin que les conditions et les paramètres puissent les utiliser.",
+    "processVariablesInvalid": "Utilisez des noms de variables simples, non réservés et ne commençant pas par jube.",
+    "declareVariable": "Déclarer cette variable"
   },
   "workingHours": {
     "title": "Heures ouvrées",
@@ -6235,13 +7475,11 @@
   },
   "promptAdditions": {
     "tab": "Ajouts au prompt",
-    "ownTenant": "Votre propre locataire",
     "title": "Ajouts au prompt",
-    "note": "Les ajouts au prompt sont des consignes que votre organisation ajoute à ce que dit Ask Jooby, avec ses propres mots. Ils sont ajoutés à un prompt et ne remplacent ni n'assouplissent jamais les règles de la plateforme : son périmètre, sa sécurité en écriture, les contrôles de ses réponses, son aiguillage d'une question et le format d'une recommandation. Lorsqu'un ajout semble entrer en conflit avec elles, ce sont elles qui l'emportent. Le texte est contrôlé avant l'enregistrement pour détecter toute tentative de contourner la plateforme, chaque modification est versionnée et une courte empreinte des ajouts en vigueur est enregistrée à chaque tour.",
+    "note": "Les ajouts au prompt sont des consignes que votre organisation ajoute à ce que dit Ask Jooby, avec ses propres mots. Ils sont ajoutés à un prompt et ne remplacent ni n'assouplissent jamais les règles de la plateforme : son périmètre, sa sécurité en écriture, les contrôles de ses réponses, son aiguillage d'une question et le format d'une recommandation. Lorsqu'un ajout semble entrer en conflit avec elles, ce sont elles qui l'emportent. Le texte est contrôlé avant l'enregistrement pour détecter toute tentative de contourner la plateforme, chaque modification est versionnée et une courte empreinte des ajouts actifs est enregistrée à chaque exécution.",
     "failed": "Les ajouts au prompt n'ont pas pu être chargés. Actualisez la page pour réessayer.",
     "used": "Caractères utilisés : {used} sur {total}",
-    "hash": "Empreinte des ajouts en vigueur :",
-    "noneActive": "Aucun ajout n'est en vigueur.",
+    "hash": "Empreinte des ajouts actifs :",
     "add": "Ajouter un ajout",
     "edit": "Modifier l'ajout",
     "scope": "S'applique à",
@@ -6249,23 +7487,15 @@
     "scopeNarrative": "Récit du dossier",
     "scopeTriage": "Triage du dossier",
     "body": "Consigne",
-    "count": "{used} caractères sur {total}",
     "description": "À quoi il sert (facultatif, jamais envoyé au modèle)",
-    "active": "En vigueur",
-    "cancel": "Annuler la modification",
+    "active": "Actif",
     "issueNoBody": "Saisissez la consigne à ajouter.",
     "issueLongBody": "La consigne ne peut pas dépasser {max} caractères.",
     "issueLongDescription": "La description ne peut pas dépasser {max} caractères.",
     "saved": "L'ajout a été enregistré.",
     "deleted": "L'ajout a été supprimé.",
     "reverted": "Le contenu précédent a été rétabli.",
-    "retired": "L'ajout a été retiré.",
-    "activated": "L'ajout est de nouveau en vigueur.",
     "empty": "Il n'y a aucun ajout au prompt.",
-    "stateActive": "En vigueur",
-    "stateRetired": "Retiré",
-    "retire": "Retirer",
-    "activate": "Rétablir",
     "delete": "Supprimer",
     "confirmDelete": "Supprimer cet ajout ? Son historique est conservé.",
     "actionSet": "Enregistré",
@@ -6275,18 +7505,13 @@
   "askJoobySettings": {
     "title": "Paramètres d'Ask Jooby",
     "tabSettings": "Paramètres",
-    "hint": "Chaque paramètre d'Ask Jooby avec la valeur en vigueur, son origine (la valeur par défaut intégrée, l'environnement, une surcharge pour tous les locataires ou une surcharge pour ce locataire), la plage autorisée et l'historique de chaque modification que vous pouvez rétablir. Une modification enregistrée atteint chaque nœud dans le délai indiqué. Un tour déjà en cours conserve les paramètres avec lesquels il a démarré.",
+    "hint": "Tous les paramètres d’Ask Jooby modifiables dans l’application pour le locataire dans lequel vous êtes basculé, avec la valeur actuelle, son origine (valeur par défaut intégrée, environnement ou remplacement propre à ce locataire), la plage autorisée et un historique de chaque modification que vous pouvez annuler. Une modification enregistrée atteint chaque nœud dans le délai indiqué. Une exécution déjà en cours conserve les paramètres avec lesquels elle a démarré.",
     "denied": "Vous n'avez pas l'autorisation de consulter les paramètres d'Ask Jooby.",
     "failed": "Les paramètres n'ont pas pu être chargés. Actualisez la page pour réessayer.",
-    "tenant": "Numéro du locataire (propriétaire de la plateforme uniquement)",
-    "everyTenant": "Tous les locataires",
     "filter": "Rechercher un paramètre",
-    "scopeGlobal": "Affichage des surcharges qui s'appliquent à tous les locataires.",
-    "scopeTenant": "Affichage des paramètres effectifs du locataire {tenant}.",
+    "changed": "{count} modifiés",
+    "noMatch": "Aucun paramètre ne correspond.",
     "takesEffect": "Une modification enregistrée prend effet sous {seconds} secondes.",
-    "differ": "Paramètres différents de la valeur par défaut : {count}",
-    "overridden": "Surchargé dans l'application",
-    "restart": "Redémarrage nécessaire",
     "defaultIs": "Par défaut : {value}",
     "range": "Autorisé : {range}",
     "ceiling": "Un locataire ne peut pas dépasser {value}",
@@ -6303,10 +7528,8 @@
     "noHistory": "Aucune modification n'a été faite.",
     "defaultValue": "la valeur par défaut",
     "notSet": "non défini",
-    "secretSet": "défini (jamais affiché)",
-    "secretNotSet": "non défini",
     "categories": {
-      "TurnLimits": "Limites de tour",
+      "TurnLimits": "Limites d'exécution",
       "Retrieval": "Recherche documentaire",
       "RoutingAndContext": "Acheminement et contexte",
       "StayingOnTrail": "Rester sur la bonne voie",
@@ -6314,18 +7537,16 @@
       "ModelBehaviour": "Comportement du modèle",
       "RateLimits": "Limites de débit",
       "Tools": "Outils",
-      "ChatAudit": "Audit des conversations",
-      "Infrastructure": "Modèles et points d'accès (définis dans l'environnement)"
+      "ChatAudit": "Audit des conversations"
     },
     "sources": {
       "Default": "Par défaut",
       "Environment": "Environnement",
-      "Global": "Tous les locataires",
       "Tenant": "Ce locataire"
     },
     "notes": {
       "InvalidIgnored": "Une valeur enregistrée est hors de la plage autorisée et est ignorée.",
-      "AboveCeilingIgnored": "La valeur du locataire dépasse la limite globale et est ignorée."
+      "AboveCeilingIgnored": "La valeur dépasse la limite de l’environnement ou la valeur par défaut et est ignorée."
     },
     "issues": {
       "empty": "Saisissez une valeur.",
@@ -6361,29 +7582,14 @@
     "byProcess": "Décisions prises par ce processus"
   },
   "askJoobyRuns": {
-    "title": "Exécutions d'Ask Jooby",
-    "hint": "Chaque tour d'Ask Jooby, toutes sessions confondues : qui a posé la question, quel agent a répondu, comment le tour s'est terminé, ce qu'il a coûté et s'il est resté sur son plan. Ouvrez un tour pour voir l'arbre des spécialistes envoyés et le chemin suivi. Seuls les 200 premiers caractères de la question sont affichés ici.",
     "denied": "Vous n'avez pas la permission de voir les exécutions d'Ask Jooby.",
-    "failed": "Les exécutions n'ont pas pu être chargées. Actualisez la page pour réessayer.",
-    "empty": "Aucun tour ne correspond à ces filtres.",
-    "liveCount": "Tours en cours : {count}",
+    "liveCount": "Exécutions en cours : {count}",
     "offPlan": "{count} hors plan",
-    "newer": "Plus récents",
-    "older": "Plus anciens",
     "filters": {
-      "state": "État",
       "stopReason": "Motif d'arrêt",
       "health": "Badge de santé",
       "agent": "Agent",
-      "user": "Utilisateur",
-      "tenant": "Numéro de locataire",
-      "from": "Du",
-      "to": "Au",
-      "minDuration": "Secondes au moins",
-      "minTokens": "Jetons au moins",
-      "apply": "Appliquer",
-      "clear": "Effacer",
-      "any": "Tous"
+      "user": "Utilisateur"
     },
     "col": {
       "started": "Début",
@@ -6396,7 +7602,7 @@
       "plan": "Plan",
       "health": "Santé",
       "work": "Agents / outils",
-      "turnHealth": "Santé du tour"
+      "turnHealth": "Santé de l'exécution"
     },
     "states": {
       "Live": "En cours",
@@ -6457,16 +7663,16 @@
       "FanOut": "Une exécution a envoyé plus de cinq spécialistes : vérifiez une délégation incontrôlée.",
       "Bounce": "Le contrôle est revenu au même agent de départ, deux niveaux plus haut, au lieu d'avancer.",
       "OffPlan": "Un spécialiste non prévu par le plan a été envoyé, ou une tâche précédente a été répétée.",
-      "Drift": "Le tour s'est éloigné de la demande : spécialistes que le plan ne nommait pas, aucun progrès sur le plan, rien de nouveau appris, ou pas de plan alors qu'il en fallait un. En mode observer, cela est seulement enregistré ; en mode réorienter et imposer, le tour a aussi reçu un rappel de la demande, et en mode imposer il a été terminé s'il ne s'est pas rétabli.",
-      "WrapUp": "Le tour a été interrompu par une limite et a répondu d'après les éléments réunis jusque-là.",
-      "GuardBlock": "Une règle de garde s'est déclenchée trois fois ou plus sur la conversation pendant le tour.",
+      "Drift": "L'exécution s'est éloignée de la demande : spécialistes que le plan ne nommait pas, aucun progrès sur le plan, rien de nouveau appris, ou pas de plan alors qu'il en fallait un. En mode observer, cela est seulement enregistré ; en mode réorienter et imposer, l'exécution a aussi reçu un rappel de la demande, et en mode imposer elle a été terminée si elle ne s'est pas rétablie.",
+      "WrapUp": "L'exécution a été interrompue par une limite et a répondu d'après les éléments réunis jusque-là.",
+      "GuardBlock": "Une règle de garde s'est déclenchée trois fois ou plus sur la conversation pendant l'exécution.",
       "EffortNoOutput": "Une exécution a fait trois appels de modèle ou plus sans produire de résultat.",
-      "Steered": "Quelqu'un a envoyé une consigne au tour pendant son exécution : la personne qui l'a lancé ou un administrateur.",
-      "UserStopped": "Quelqu'un a appuyé sur Arrêter. Le tour a conclu à partir des éléments réunis, ou a été forcé de se terminer.",
+      "Steered": "Quelqu'un a envoyé une consigne à l'exécution pendant son exécution : la personne qui l'a lancée ou un administrateur.",
+      "UserStopped": "Quelqu'un a appuyé sur Arrêter. L'exécution a conclu à partir des éléments réunis, ou a été forcée de se terminer.",
       "AnomalousFinish": "Un appel de modèle a été coupé par la limite de jetons ou un filtre de sécurité, ce qui provoque souvent des appels d'outils cassés et des répétitions.",
       "RoutingFallback": "La question est tombée au niveau du modèle ou de l'absence de candidats du routage au lieu de correspondre à un motif, une similarité ou une continuité.",
       "OffAsk": "La passe de validation a jugé que la réponse ne répondait qu’en partie à la demande, ou pas du tout. C’est un jugement de pertinence, pas sur l’exactitude de ce qui est affirmé. La réponse porte une note, et les étapes du plan laissées sans réponse sont listées lorsqu’un plan existait.",
-      "NotWhatIAsked": "La personne qui a posé la question a signalé la réponse comme ne correspondant pas à sa demande. C’est l’étiquette la plus directe d’un tour qui s’est égaré."
+      "NotWhatIAsked": "La personne qui a posé la question a signalé la réponse comme ne correspondant pas à sa demande. C’est l’étiquette la plus directe d’une exécution qui s’est égarée."
     },
     "alignment": {
       "None": "sans plan",
@@ -6482,14 +7688,12 @@
       "events": "Événements"
     },
     "detail": {
-      "title": "Tour {id}",
-      "hint": "Un tour en détail : l'arbre des spécialistes envoyés, chaque appel d'outil et de modèle, le sens des badges de santé et le parcours suivi par rapport au plan. Le parcours est reconstitué à partir des appels d'outils et des exécutions enregistrés.",
-      "back": "Retour aux exécutions",
-      "failed": "Ce tour n'a pas pu être chargé. Il n'existe peut-être pas, ou vous n'avez pas le droit de le voir.",
-      "tree": "Exécutions de ce tour",
+      "hint": "Une exécution en détail : l'arbre des spécialistes envoyés, chaque appel d'outil et de modèle, le sens des badges de santé et le parcours suivi par rapport au plan. Le parcours est reconstitué à partir des appels d'outils et des exécutions enregistrés.",
+      "failed": "Cette exécution n'a pas pu être chargée. Elle n'existe peut-être pas, ou vous n'avez pas le droit de la voir.",
+      "tree": "Exécutions de spécialistes dans cette exécution",
       "stamp": "Empreinte des paramètres",
       "promptAdditions": "Empreinte des ajouts au prompt",
-      "noFlags": "Aucun badge de santé n'a été levé pour ce tour.",
+      "noFlags": "Aucun badge de santé n'a été levé pour cette exécution.",
       "noToolCalls": "Aucun appel d'outil.",
       "showFull": "Afficher en entier",
       "cut": "Coupé à {limit} caractères.",
@@ -6500,18 +7704,18 @@
       "finish": "Fin",
       "firstChunk": "Première sortie",
       "runNumber": "(exécution {id})",
-      "guard": "Rejets de la garde pendant le tour",
+      "guard": "Rejets de la garde pendant l'exécution",
       "task": "Tâche",
       "result": "Résultat",
       "routedBy": "Acheminé vers {agent} comme {stage}",
       "fromProcess": "Lancé par l’instance de processus {id}"
     },
     "path": {
-      "noPlan": "Aucun plan n'a été écrit pour ce tour. Les spécialistes envoyés sont listés ci-dessous.",
-      "label": "Le plan et ce que le tour a fait par rapport à lui",
+      "noPlan": "Aucun plan n'a été écrit pour cette exécution. Les spécialistes envoyés sont listés ci-dessous.",
+      "label": "Le plan et ce que l'exécution a fait par rapport à lui",
       "direct": "répondu directement",
       "offLane": "Hors du plan",
-      "left": "A quitté le plan ici : {subject} ({reason}). Le tour s'est terminé ainsi : {outcome}.",
+      "left": "A quitté le plan ici : {subject} ({reason}). L'exécution s'est terminée ainsi : {outcome}.",
       "revision": "Plan {number}",
       "step": "étape {number}",
       "status": {
@@ -6547,7 +7751,7 @@
       "replanned": "étapes modifiées"
     },
     "events": {
-      "none": "Rien n'a été fait de l'extérieur sur ce tour pendant son exécution.",
+      "none": "Rien n'a été fait de l'extérieur sur cette exécution pendant son exécution.",
       "UserStop": "Arrêt demandé",
       "UserSteer": "Consigne envoyée",
       "WrapUp": "Conclu à partir des éléments",
@@ -6571,8 +7775,8 @@
       "driftNote": "Signaux : {signals}. {action}",
       "driftActions": {
         "Observed": "Enregistré seulement.",
-        "Steer": "Le tour a reçu un rappel de la demande.",
-        "Stop": "Le tour a été terminé et a répondu avec les éléments réunis."
+        "Steer": "L'exécution a reçu un rappel de la demande.",
+        "Stop": "L'exécution a été terminée et a répondu avec les éléments réunis."
       },
       "softSteerNote": "Proche de : {reason}.",
       "PlanWritten": "Plan écrit",
@@ -6581,7 +7785,7 @@
       "Refusal": "Refusé",
       "OnTaskVerdict": "Réponse vérifiée par rapport à la demande",
       "UserFlag": "Signalé : pas ce qui était demandé",
-      "Resume": "A poursuivi un tour précédent",
+      "Resume": "A poursuivi une exécution précédente",
       "onTaskVerdicts": {
         "Yes": "répondait à la demande",
         "Partial": "ne répondait qu’en partie à la demande",
@@ -6589,26 +7793,26 @@
       },
       "onTaskNote": "La réponse {verdict}.",
       "unaddressedNote": "Étapes du plan non traitées : {steps}.",
-      "resumeNote": "A poursuivi le tour {from}, arrêté pour la raison : {reason}. {steps} étapes du plan reprises.",
+      "resumeNote": "A poursuivi l'exécution {from}, arrêtée pour la raison : {reason}. {steps} étapes du plan reprises.",
       "flagNote": "Signalé par la personne qui a posé la question, sur le message {messageId}."
     },
     "control": {
       "stop": "Arrêter",
       "forceStop": "Forcer l'arrêt",
       "stopping": "Arrêt en cours",
-      "stopConfirm": "Arrêter ce tour ? Jooby conclura avec ce qu'il a trouvé jusqu'ici.",
-      "forceConfirm": "Forcer la fin de ce tour maintenant, sans attendre la conclusion ?",
+      "stopConfirm": "Arrêter cette exécution ? Jooby conclura avec ce qu'il a trouvé jusqu'ici.",
+      "forceConfirm": "Forcer la fin de cette exécution maintenant, sans attendre la conclusion ?",
       "confirm": "Oui, l'arrêter",
       "cancel": "Continuer",
-      "steerLabel": "Consigne pour le tour en cours",
+      "steerLabel": "Consigne pour l'exécution en cours",
       "steerPlaceholder": "Par exemple : se concentrer sur les 30 derniers jours seulement.",
-      "steerHint": "Parvient au prochain appel du modèle du tour, quel que soit le serveur qui l'exécute, et s'affiche pour l'utilisateur comme une consigne d'un administrateur.",
+      "steerHint": "Parvient au prochain appel du modèle de l'exécution, quel que soit le serveur qui l'exécute, et s'affiche pour l'utilisateur comme une consigne d'un administrateur.",
       "steer": "Envoyer la consigne",
       "result": {
-        "Accepted": "Arrêt demandé. Le tour conclut.",
-        "Forced": "Fin du tour en cours de forçage.",
-        "AlreadyFinished": "Ce tour était déjà terminé.",
-        "steered": "Consigne envoyée au tour."
+        "Accepted": "Arrêt demandé. L'exécution conclut.",
+        "Forced": "Fin de l'exécution en cours de forçage.",
+        "AlreadyFinished": "Cette exécution était déjà terminée.",
+        "steered": "Consigne envoyée à l'exécution."
       }
     },
     "outcomes": {
@@ -6648,26 +7852,6 @@
       "stuck": "Processus bloqué",
       "expiresSoon": "Expire bientôt"
     }
-  },
-  "processHub": {
-    "tile": "Processus",
-    "tileMeta": "Ce qui démarre tout seul, ce que les analystes peuvent lancer et ce qui décide d'une action.",
-    "hooksTitle": "Démarre tout seul",
-    "hooksHint": "Un hook démarre un processus lorsqu'il se passe quelque chose sur la plateforme, par exemple la création d'un dossier.",
-    "offersTitle": "Proposés aux analystes",
-    "offersHint": "Les processus qu'un analyste peut lancer à la main sur un dossier.",
-    "decidesTitle": "Décide d'une action",
-    "decidesHint": "Un processus qui décide de la clôture, de la réouverture, de la libération ou du refus d'un dossier de ce workflow. Les statuts, formulaires, macros et actions ont les leurs.",
-    "show": "Afficher",
-    "hide": "Masquer",
-    "add": "Ajouter",
-    "edit": "Modifier",
-    "off": "Désactivé",
-    "none": "Rien n'est encore configuré.",
-    "startsWhenUsed": "Démarre à l'utilisation",
-    "hookStarts": "Quand {event}, démarrer {process}",
-    "hookWakes": "Quand {event}, réveiller {process} en attente de {message}",
-    "decideSentence": "{decision} : {process}"
   },
   "hotkeys": {
     "title": "Raccourcis clavier",
@@ -6728,7 +7912,7 @@
   },
   "askJoobyConversations": {
     "title": "Conversations d'Ask Jooby",
-    "hint": "Toutes les conversations tenues avec Ask Jooby dans ce locataire, quel qu'en soit l'auteur, y compris celles que leur propriétaire a supprimées et celles lancées automatiquement par le récit de dossier, le triage de dossier et les étapes de processus. Recherchez les mots d'un titre ou de tout ce qui a été dit. L'ouverture d'une conversation l'affiche en entier et est consignée dans le journal d'audit.",
+    "hint": "Toutes les conversations tenues avec Ask Jooby dans ce locataire, quel qu'en soit l'auteur, y compris celles que leur propriétaire a supprimées et celles lancées automatiquement par le récit de dossier, le triage de dossier et les étapes de processus. Recherchez les mots d'un titre ou de tout ce qui a été dit. L'ouverture d'une conversation l'affiche en entier et est consignée dans le journal d'audit. Chaque conversation liste aussi ses exécutions : comment chacune s'est terminée, ce qu'elle a coûté et sa santé.",
     "denied": "Vous n'avez pas le droit de rechercher dans les conversations d'Ask Jooby.",
     "failed": "Les conversations n'ont pas pu être chargées. Actualisez la page pour réessayer.",
     "empty": "Aucune conversation ne correspond à ces filtres.",
@@ -6740,14 +7924,16 @@
       "user": "Utilisateur",
       "origin": "Lancée par",
       "state": "Conservée ou supprimée",
-      "tenant": "Numéro de locataire",
       "from": "Du",
       "to": "Au",
       "flagged": "Signalée comme hors sujet",
       "guard": "Refusée par un garde",
       "apply": "Appliquer",
       "clear": "Effacer",
-      "any": "Tous"
+      "any": "Tous",
+      "turnState": "État de l'exécution",
+      "level": "Santé de l'exécution au moins",
+      "effort": "Effort au moins"
     },
     "col": {
       "started": "Début",
@@ -6755,7 +7941,7 @@
       "origin": "Lancée par",
       "lastActivity": "Dernière activité",
       "messages": "Messages",
-      "turns": "Tours",
+      "turns": "Exécutions",
       "marks": "Marques",
       "runAs": "Exécutée en tant que"
     },
@@ -6763,7 +7949,8 @@
       "User": "Une personne",
       "CaseNarrative": "Récit de dossier",
       "CaseTriage": "Triage de dossier",
-      "ProcessStep": "Étape de processus"
+      "ProcessStep": "Étape de processus",
+      "Benchmark": "Évaluation de modèle"
     },
     "states": {
       "Active": "Conservées",
@@ -6778,33 +7965,69 @@
     "record": {
       "title": "Conversation",
       "transcript": "Ce qui a été dit",
-      "hint": "La conversation telle qu'elle a été écrite, de la plus ancienne à la plus récente, en texte brut. Rien ici ne peut être modifié.",
+      "hint": "La conversation telle que la personne l'a vue, de la plus ancienne à la plus récente. Rien ne peut être modifié ici.",
       "failed": "Cette conversation n'a pas pu être chargée. Elle n'existe peut-être pas, ou vous n'avez pas le droit de la voir.",
       "empty": "Rien n'a été dit dans cette conversation.",
-      "working": "Afficher le travail ({count})",
       "case": "Dossier {id}",
       "process": "Instance de processus {id}",
       "lastActivity": "Dernière activité {when}",
-      "turns": "Tours : {count}",
-      "person": "Personne",
-      "jooby": "Ask Jooby",
-      "kinds": {
-        "Step": "Étape",
-        "Thought": "Réflexion",
-        "Thinking": "Raisonnement",
-        "Delegation": "Délégation",
-        "Handoff": "Passation",
-        "Validation": "Validation",
-        "Revision": "Révision",
-        "Guard": "Garde",
-        "Plan": "Plan"
-      }
+      "turns": "Exécutions : {count}",
+      "noTranscript": "Ce qui a été dit n'est pas affiché. Sa lecture exige la permission de lire les conversations d'Ask Jooby."
     },
-    "runAs": "Exécutée en tant que {user}"
+    "runAs": "Exécutée en tant que {user}",
+    "peek": {
+      "asked": "Question",
+      "answered": "Réponse",
+      "tokensIn": "Jetons en entrée",
+      "tokensOut": "Jetons en sortie",
+      "steps": "Étapes",
+      "files": "Fichiers",
+      "noAnswer": "Aucune réponse n’a été donnée."
+    },
+    "numbered": "Conversation {id}",
+    "strip": {
+      "healthHelp": "La pire santé et l'effort le plus lourd atteints par une exécution de cette conversation.",
+      "cachedShare": "{percent} % de l'entrée lue depuis le cache",
+      "clean": "Aucun appel échoué ni répété",
+      "times": "× {count}",
+      "unaddressed": "Réponses n'ayant pas entièrement traité la demande : {count}",
+      "flagged": "Réponses signalées comme hors sujet : {count}"
+    },
+    "runs": {
+      "one": "Exécution",
+      "hint": "Une ligne par question posée dans cette conversation, de la plus ancienne à la plus récente : comment l'exécution s'est terminée, sa santé, où le temps est passé et ce qu'elle a coûté. Ouvrez une exécution pour voir ses spécialistes, ses appels d'outils et ses appels au modèle.",
+      "empty": "Aucune exécution n'a été enregistrée pour cette conversation.",
+      "latest": "Les {shown} dernières sur {count}",
+      "matching": "Correspondant aux filtres : {count}",
+      "answer": "Réponse",
+      "verdicts": {
+        "Yes": "Traitée",
+        "Partial": "Traitée en partie",
+        "No": "Non traitée"
+      },
+      "continued": "Suite de l'exécution {id}",
+      "summarised": "Résumée au préalable",
+      "settingsChanged": "Paramètres modifiés",
+      "continuity": "Continuité",
+      "timeSplit": "Modèle {model} · outils {tools}",
+      "modelTime": "Temps du modèle",
+      "toolTime": "Temps des outils",
+      "slowest": "Le plus lent : {tool} ({time})",
+      "firstOutput": "Première sortie après {time}",
+      "failedCalls": "{count} échoués",
+      "repeatedCalls": "{count} répétés",
+      "guardRejections": "{count} refusés par un garde"
+    }
   },
   "caseTest": {
+    "chooseField": "Choisir un champ",
+    "notInTemplate": "{name} (absent du modèle)",
+    "caseKey": "Clé de dossier",
+    "caseKeyValue": "Valeur de la clé de dossier",
+    "noCaseKey": "Aucune",
+    "caseFound": "Le dossier {id} a été utilisé comme {'@'}CaseId.",
+    "caseNotFound": "Aucun dossier ne correspond, {'@'}CaseId valait donc 0.",
     "addValue": "Ajouter une valeur",
-    "caseId": "Id du dossier (0 pour aucun)",
     "failed": "Échec",
     "milliseconds": "{count} ms",
     "name": "Nom du champ",
@@ -6826,5 +8049,489 @@
   "processEngineOff": {
     "title": "Le moteur de processus est désactivé",
     "body": "Cette installation a démarré sans le moteur de processus : il n'y a donc ici ni définitions, ni crochets, ni instances, ni tâches de processus à afficher. Les dossiers, les formulaires et les approbations fonctionnent comme toujours. Pour l'activer, réglez EnableProcess sur True, indiquez l'adresse et le mot de passe du moteur, puis redémarrez."
+  },
+  "changePassword": {
+    "title": "Changer le mot de passe",
+    "existing": "Mot de passe actuel",
+    "submit": "Changer le mot de passe",
+    "done": "Votre mot de passe a été modifié. Toutes vos autres sessions ont été déconnectées.",
+    "invalid": "Le mot de passe actuel n’a pas été accepté. Vérifiez-le et réessayez. Des échecs répétés verrouillent le compte.",
+    "unavailable": "Le mot de passe n’a pas pu être modifié. Réessayez dans un instant.",
+    "notOffered": "Les mots de passe sont gérés par votre fournisseur d’identité et ne peuvent pas être modifiés ici."
+  },
+  "reprocessing": {
+    "title": "Exécutions de retraitement",
+    "reprocess": "Retraiter",
+    "cancel": "Annuler",
+    "stop": "Arrêter",
+    "expand": "Afficher le détail de l'exécution",
+    "collapse": "Masquer le détail de l'exécution",
+    "window": "les {value} derniers {unit}, comptés à partir de la transaction archivée la plus récente du modèle",
+    "reads": "Une exécution lit {window} et teste {sample} % de ces enregistrements, tirés au hasard.",
+    "held": "La plateforme est suspendue. Une exécution demandée maintenant attend la levée de la suspension.",
+    "empty": "Aucune exécution. Retraiter lance la première.",
+    "refused": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+    "startFailed": "L'exécution n'a pas pu être lancée.",
+    "stopFailed": "L'exécution n'a pas pu être arrêtée.",
+    "loadFailed": "Les exécutions n'ont pas pu être chargées.",
+    "confirm": {
+      "title": "Retraiter les transactions archivées ?",
+      "body": "Filtre : {name}. Fenêtre : {window}. Échantillon : {sample} %. Chaque enregistrement d'archive retenu par le filtre est rejoué dans le modèle tel qu'il est maintenant et réécrit. La version précédente de chaque enregistrement est conservée."
+    },
+    "stopConfirm": {
+      "title": "Arrêter cette exécution ?",
+      "body": "Les enregistrements déjà réécrits le restent."
+    },
+    "blocked": {
+      "permission": "Vous n'avez pas l'autorisation de lancer une exécution.",
+      "inactive": "Le filtre n'est pas actif.",
+      "dirty": "Enregistrez d'abord les modifications du filtre.",
+      "unfinished": "Une exécution de ce filtre n'est pas terminée.",
+      "pending": "Une demande est en cours d'envoi."
+    },
+    "interval": {
+      "n": "minute(s)",
+      "h": "heure(s)",
+      "d": "jour(s)",
+      "m": "mois"
+    },
+    "status": {
+      "0": "Non attribuée",
+      "1": "Attribuée",
+      "2": "Comptage initial",
+      "3": "En cours",
+      "4": "Terminée",
+      "5": "Échouée"
+    },
+    "column": {
+      "status": "Statut",
+      "requested": "Demandée",
+      "by": "Par",
+      "started": "Démarrée",
+      "reached": "Atteint",
+      "available": "Disponibles",
+      "sampled": "Échantillonnés",
+      "matched": "Retenus",
+      "rewritten": "Réécrits",
+      "unchanged": "Inchangés",
+      "errors": "Erreurs",
+      "completed": "Terminée",
+      "actions": "Actions"
+    },
+    "record": {
+      "scope": "Portée",
+      "windowFrom": "Début de fenêtre",
+      "windowTo": "Fin de fenêtre",
+      "snapshot": "Instantané",
+      "sample": "Échantillon",
+      "rule": "Règle exécutée",
+      "builder": "Constructeur",
+      "coder": "Code",
+      "outcome": "Résultat",
+      "matched": "Retenus",
+      "rewritten": "Réécrits",
+      "unchanged": "Inchangés",
+      "noGatewayMatch": "Laissés faute de règle passerelle",
+      "partialHistory": "Historique partiel",
+      "errors": "Erreurs",
+      "notRecorded": "Non enregistré"
+    }
+  },
+  "caseWorkflow": {
+    "cards": "Flux de dossiers",
+    "processes": "Processus",
+    "processesMeta": "Où les processus sont utilisés dans ce flux de dossiers."
+  },
+  "caseRisk": {
+    "outcome": {
+      "noOutcome": "Ce flux de travail ne peut pas apprendre : aucun statut n'enregistre de résultat.",
+      "noConfirmed": "Ce flux de travail ne peut pas apprendre : aucun statut n'enregistre un résultat confirmé.",
+      "noNotConfirmed": "Ce flux de travail ne peut pas apprendre : aucun statut n'enregistre un résultat non confirmé."
+    },
+    "title": "Risque actuel des dossiers",
+    "environmentDefault": "valeur par défaut de l'environnement",
+    "workflowValue": "définie sur ce flux de travail",
+    "setting": {
+      "1": "Confiance dans les indices",
+      "2": "Décote de recoupement",
+      "3": "Dossiers a priori",
+      "4": "Taux de confirmation a priori",
+      "5": "Fenêtre d’échéance proche, en jours",
+      "6": "Demi-vie de l’historique de clé, en jours",
+      "7": "Pondérations d’impact",
+      "8": "Tranches de montant",
+      "9": "Taux d’échantillonnage qualité"
+    }
+  },
+  "extractionSource": {
+    "choose": "Choisir un champ source",
+    "search": "Rechercher des sources",
+    "failed": "Impossible de lire les champs source.",
+    "noMatches": "Aucune source ne correspond.",
+    "archiveKey": "Clé d’archive",
+    "path": "Chemin lu dans l’archive",
+    "sourceNotNamed": "Source non nommée",
+    "legacyPath": "Lu par son chemin de la version 1 jusqu’au choix d’un champ source.",
+    "previewFailed": "Impossible de lire l’aperçu.",
+    "rows": "Transactions archivées les plus récentes lues : {count}",
+    "member": "Membre",
+    "coverage": "Couverture",
+    "samples": "Exemples de valeurs",
+    "of": "{count} sur {total}",
+    "masked": "Chiffré, les valeurs ne sont pas affichées",
+    "dataTypes": {
+      "1": "Chaîne",
+      "2": "Entier",
+      "3": "Décimal",
+      "4": "Date",
+      "5": "Booléen",
+      "6": "Latitude",
+      "7": "Longitude",
+      "8": "IP"
+    },
+    "groups": "Groupes de sources",
+    "allGroups": "Tous",
+    "preview": "Aperçu",
+    "reading": "Lecture de l’aperçu",
+    "noRows": "Aucune transaction archivée à lire pour le moment.",
+    "noSamples": "Aucune valeur dans ces transactions",
+    "valueTypes": {
+      "text": "Texte",
+      "number": "Nombre",
+      "date": "Date",
+      "boolean": "Vrai ou faux"
+    },
+    "composition": {
+      "kind": "Composition",
+      "kinds": {
+        "0": "Champ unique",
+        "1": "Premier présent",
+        "2": "Joindre",
+        "3": "Calculer",
+        "4": "Cas",
+        "5": "Compter",
+        "6": "Liste"
+      },
+      "inputs": "Entrées",
+      "input": "Entrée {number}",
+      "addInput": "Ajouter une entrée",
+      "remove": "Retirer",
+      "steps": "Étapes",
+      "step": "Étape",
+      "addStep": "Ajouter une étape",
+      "value": "Valeur",
+      "fixedValue": "Une valeur fixe",
+      "operandField": "Champ opérande",
+      "low": "Minimum",
+      "high": "Maximum",
+      "find": "Rechercher",
+      "replaceWith": "Remplacer par",
+      "separator": "Séparateur",
+      "case": "Cas {number}",
+      "addCase": "Ajouter un cas",
+      "label": "Libellé",
+      "otherwise": "Sinon",
+      "result": "Résultat",
+      "builderFailed": "Le générateur de conditions n’a pas pu être chargé.",
+      "kindHelp": {
+        "0": "Lit un champ du modèle tel quel.",
+        "1": "Lit les entrées dans l’ordre et prend la première qui a une valeur.",
+        "2": "Réunit les entrées qui ont une valeur en un seul texte.",
+        "3": "Fait passer une entrée par les étapes, dans l’ordre.",
+        "4": "Affiche le libellé du premier cas dont la condition est vraie.",
+        "5": "Compte les entrées qui ont une valeur et ne sont pas fausses.",
+        "6": "Énumère les entrées qui ont une valeur ; un indicateur vrai est cité par son nom."
+      },
+      "notDrillable": "Une valeur composée ne peut pas être explorée.",
+      "missing": {
+        "source": "Choisissez un champ source pour voir un aperçu.",
+        "inputs": "Choisissez un champ pour chaque entrée pour voir un aperçu.",
+        "steps": "Ajoutez au moins une étape pour voir un aperçu.",
+        "operand": "L’étape {number} a besoin d’une valeur utilisable.",
+        "cases": "Ajoutez un cas et donnez à chaque cas une condition et un libellé pour voir un aperçu."
+      },
+      "stepsRemoved": "Étapes retirées : {count}. La valeur qui leur parvient est maintenant de type {type}.",
+      "dismiss": "Fermer",
+      "gives": "Donne {type}",
+      "removeInput": "Retirer l’entrée {number}",
+      "removeStep": "Retirer l’étape {number}",
+      "removeCase": "Retirer le cas {number}",
+      "places": "Décimales",
+      "characters": "Caractères",
+      "cases": "Cas",
+      "otherwiseHelp": "Affiché quand aucun cas ne s’applique. Laissez vide pour ne rien afficher.",
+      "moveUp": "Monter l’étape {number}",
+      "moveDown": "Descendre l’étape {number}",
+      "operators": {
+        "add": "Ajouter",
+        "subtract": "Soustraire",
+        "multiply": "Multiplier par",
+        "divide": "Diviser par",
+        "percent_of": "Pourcentage de",
+        "absolute": "Valeur absolue",
+        "round": "Arrondir à",
+        "min_with": "Au plus",
+        "max_with": "Au moins",
+        "clamp": "Borner entre",
+        "from_minor_units": "Depuis les unités mineures",
+        "upper": "Majuscules",
+        "lower": "Minuscules",
+        "trim": "Supprimer les espaces",
+        "left": "Premiers caractères",
+        "right": "Derniers caractères",
+        "keep_last": "Masquer sauf les derniers",
+        "replace": "Remplacer du texte",
+        "length": "Longueur",
+        "start_of_day": "Début du jour",
+        "start_of_month": "Début du mois",
+        "start_of_year": "Début de l’année",
+        "hour_of_day": "Heure du jour",
+        "day_of_week": "Jour de la semaine",
+        "days_between": "Jours jusqu’à",
+        "hours_between": "Heures jusqu’à"
+      }
+    }
+  },
+  "defaults": {
+    "provision": {
+      "visualisation": "Provisionner les rapports par défaut",
+      "process": "Provisionner les processus par défaut",
+      "role": "Provisionner les rôles par défaut",
+      "workingCalendar": "Provisionner le calendrier de travail par défaut"
+    },
+    "reset": {
+      "visualisation": "Réinitialiser les rapports par défaut",
+      "process": "Réinitialiser les processus par défaut",
+      "role": "Réinitialiser les rôles par défaut",
+      "workingCalendar": "Réinitialiser le calendrier de travail par défaut",
+      "confirm": "Réinitialiser"
+    },
+    "resetConfirm": {
+      "title": "Réinitialiser les valeurs par défaut ?",
+      "body": {
+        "visualisation": "Rapports par défaut. Inchangés : {pristine}, remplacés par des copies neuves. Modifiés par vous : {edited}, conservés comme les vôtres, renommés avec la date et l'heure, avec un nouveau défaut ajouté à côté de chacun. Manquants : {missing}, recréés. Rien de ce que vous avez modifié n'est perdu.",
+        "process": "Processus par défaut. Inchangés : {pristine}, remplacés par des copies neuves. Modifiés par vous : {edited}, conservés comme les vôtres, renommés avec la date et l'heure, avec un nouveau défaut ajouté à côté de chacun. Manquants : {missing}, recréés. Rien de ce que vous avez modifié n'est perdu.",
+        "role": "Rôles par défaut. Tels que livrés : {pristine}, laissés tels quels. Modifiés par vous : {edited}, leurs permissions sont rétablies et un rôle renommé reprend son nom par défaut ; les utilisateurs du rôle y restent. Manquants : {missing}, recréés. Les rôles que vous avez créés ne sont jamais touchés.",
+        "workingCalendar": "Calendrier de travail par défaut. Tel que livré : {pristine}. Modifié par vous : {edited}, les heures de travail sont rétablies tandis que votre fuseau horaire et vos jours fériés sont conservés. Manquant : {missing}, recréé."
+      }
+    },
+    "cancel": "Annuler",
+    "provisioned": "Valeurs par défaut provisionnées : {count}.",
+    "resetDone": "Réinitialisation terminée : {replaced} remplacés, {kept} conservés comme les vôtres.",
+    "renamed": "Ces éléments ont reçu un autre nom car le leur était déjà pris : {names}",
+    "keptNames": "Conservés comme vos copies : {names}"
+  },
+  "askJoobyBenchmark": {
+    "title": "Banc d'essai des modèles",
+    "hint": "Profils des modèles sur lesquels Ask Jooby peut fonctionner, chacun avec un contrôle de compatibilité et un banc d'essai.",
+    "tabModels": "Modèles",
+    "tabCompare": "Comparer",
+    "denied": "Seul le propriétaire de la plateforme peut utiliser le banc d'essai des modèles.",
+    "failed": "Chargement impossible.",
+    "none": "Aucun profil de modèle pour l'instant.",
+    "baseline": "Référence",
+    "yes": "Oui",
+    "no": "Non",
+    "overall": "Ensemble",
+    "stop": "Arrêter",
+    "same": "Identique",
+    "differs": "Diffère de la référence",
+    "columns": {
+      "name": "Nom",
+      "model": "Modèle",
+      "host": "Hôte",
+      "tier": "Niveau de mémoire",
+      "dialect": "Dialecte de réflexion",
+      "keySet": "Clé",
+      "baseline": "Référence",
+      "kind": "Type",
+      "status": "Statut",
+      "progress": "Progression",
+      "probesPassed": "Sondes réussies",
+      "tokensIn": "Jetons en entrée",
+      "tokensOut": "Jetons en sortie",
+      "created": "Créé",
+      "outcome": "Résultat",
+      "probe": "Sonde",
+      "observed": "Observé",
+      "blocking": "Bloquant",
+      "durationMs": "Durée (ms)",
+      "askId": "ID de question",
+      "ask": "Question",
+      "area": "Domaine",
+      "errorKind": "Erreur",
+      "toolCalls": "Appels d'outils",
+      "asks": "Questions",
+      "toolRecall": "Rappel des outils",
+      "wasted": "Appels inutiles par question",
+      "unexpectedWrites": "Écritures inattendues",
+      "tokensPerAsk": "Jetons par question",
+      "p50": "Médiane (ms)",
+      "p90": "90e centile (ms)",
+      "flake": "Taux d'instabilité",
+      "errored": "En erreur",
+      "blockingFailures": "Échecs bloquants",
+      "differs": "Référence",
+      "viability": "Capacité"
+    },
+    "fields": {
+      "endpoint": "Adresse du point d'accès",
+      "description": "Description",
+      "maxOutputTokens": "Jetons de sortie maximum",
+      "parameterBillions": "Paramètres (milliards)",
+      "enableThinking": "Activer la réflexion",
+      "planningCallThinking": "Réfléchir uniquement à l’appel de planification",
+      "thirdParty": "Hébergé par un tiers",
+      "active": "Actif"
+    },
+    "key": {
+      "title": "Clé d'API",
+      "hint": "La clé est stockée chiffrée et n'est plus jamais affichée. Saisissez une nouvelle clé pour la remplacer.",
+      "field": "Nouvelle clé d'API",
+      "save": "Enregistrer la clé",
+      "clear": "Effacer la clé",
+      "set": "Clé définie",
+      "notSet": "Aucune clé",
+      "saved": "Clé enregistrée.",
+      "cleared": "Clé effacée."
+    },
+    "platform": {
+      "title": "Paramètres équivalents de la plateforme",
+      "hint": "Pour utiliser ce modèle avec Ask Jooby, définissez ces valeurs dans les paramètres d'environnement."
+    },
+    "profile": {
+      "one": "Profil de modèle",
+      "new": "Nouveau profil de modèle",
+      "deleteBody": "Supprimer ce profil et ses exécutions ?"
+    },
+    "run": {
+      "one": "Exécution",
+      "many": "Exécutions",
+      "none": "Aucune exécution pour l'instant.",
+      "start": "Lancer une exécution",
+      "cancelTitle": "Arrêter cette exécution ?",
+      "cancelBody": "L'exécution s'arrête après la requête en cours et conserve ce qu'elle a mesuré.",
+      "keepRunning": "Continuer",
+      "cancelled": "Arrêt demandé.",
+      "cancelRequested": "Arrêt en cours",
+      "deleteBody": "Supprimer cette exécution et ses résultats ?",
+      "failedUnknown": "L'exécution a échoué sans donner de raison."
+    },
+    "start": {
+      "repeats": "Répétitions par question",
+      "areas": "Domaines",
+      "areasHint": "Laissez tout désactivé pour couvrir tous les domaines.",
+      "benchmarkHint": "Pose au modèle les questions de référence et mesure la qualité, la vitesse et le coût de ses réponses.",
+      "compatibilityHint": "Envoie quelques petites sondes pour vérifier que le point d'accès, le dialecte de réflexion et les appels d'outils fonctionnent.",
+      "run": "Lancer"
+    },
+    "egress": {
+      "title": "Envoyer des invites hors de la plateforme ?",
+      "body": "Lancer cette exécution envoie des invites au point d'accès du modèle de ce profil, hors de la plateforme, et consomme des jetons facturés à sa clé.",
+      "consent": "Je comprends que des invites quittent la plateforme et que des jetons seront consommés.",
+      "confirm": "Envoyer et lancer"
+    },
+    "probes": {
+      "title": "Sondes de compatibilité",
+      "none": "Aucune sonde enregistrée.",
+      "pending": "En attente de la première sonde.",
+      "sample": "Aspect de la réponse du modèle"
+    },
+    "asks": {
+      "title": "Questions",
+      "none": "Aucune question traitée pour l'instant."
+    },
+    "summary": {
+      "title": "Synthèse par domaine"
+    },
+    "compare": {
+      "title": "Comparer les modèles",
+      "hint": "Activez jusqu'à {max} exécutions de banc d'essai terminées. La plus récente de chaque profil est activée au départ.",
+      "none": "Aucune exécution de banc d'essai terminée à comparer.",
+      "run": "Comparer",
+      "viabilityChart": "Capacité relative à la référence par modèle"
+    },
+    "recommendation": {
+      "role": "Rôle",
+      "hint": "Le plus petit modèle qui satisfait chaque rôle, par niveau de mémoire.",
+      "notes": {
+        "0": "–",
+        "1": "Aucune référence de comparaison.",
+        "2": "Aucun modèle n'atteint le seuil."
+      }
+    },
+    "states": {
+      "1": "En attente",
+      "2": "En cours",
+      "3": "Réussie",
+      "4": "Échouée",
+      "5": "Annulée"
+    },
+    "outcomes": {
+      "1": "Réussi",
+      "2": "Avertissement",
+      "3": "Échoué",
+      "4": "Ignoré",
+      "5": "En erreur"
+    },
+    "kinds": {
+      "1": "Contrôle de compatibilité",
+      "2": "Banc d'essai"
+    },
+    "tiers": {
+      "1": "CPU seulement",
+      "2": "8 Go",
+      "3": "16 Go",
+      "4": "24 Go",
+      "5": "Plus grand",
+      "6": "Hébergé"
+    },
+    "roles": {
+      "1": "Conversation principale",
+      "2": "Validateur",
+      "3": "Utilitaire"
+    },
+    "areas": {
+      "1": "Dossiers",
+      "2": "Flux de dossiers",
+      "3": "Modèles",
+      "4": "Règles",
+      "5": "Processus",
+      "6": "Sanctions",
+      "7": "Visualisation",
+      "8": "Graphe",
+      "9": "Surveillance",
+      "10": "Administration",
+      "11": "Paramètres",
+      "12": "Conservation",
+      "13": "Observabilité",
+      "14": "Ask Jooby",
+      "15": "Calcul"
+    },
+    "dialects": {
+      "1": "DeepSeek",
+      "2": "None",
+      "3": "Reasoning Effort",
+      "4": "OpenRouter Reasoning",
+      "5": "Enable Thinking Flag",
+      "6": "Chat Template Kwargs"
+    },
+    "viability": {
+      "title": "Capacité relative à la référence",
+      "hint": "L'exécution de référence vaut 100. Ce n'est pas un classement par palier de mémoire et il accompagne les verdicts par rôle sans les remplacer.",
+      "noBaseline": "Aucune exécution de référence terminée à comparer : aucun score n'est donné.",
+      "tooFewAsks": "Trop peu de demandes notées pour que l'intervalle soit significatif.",
+      "baselineWeak": "Référence faible : la référence n'a appelé aucun des outils attendus ou n'a pas terminé ses demandes ; les composantes sont donc les valeurs absolues du modèle, sans efficacité ni latence.",
+      "partial": "Partiel : l'exécution s'est arrêtée avant que toutes les demandes prévues soient notées ; le score ne couvre que celles terminées.",
+      "gate": "Maintenu à zéro : une sonde de compatibilité bloquante a échoué.",
+      "weight": "poids {weight}",
+      "components": {
+        "ToolRecall": "Rappel des outils",
+        "ToolCorrectness": "Justesse des outils",
+        "Reliability": "Fiabilité",
+        "Efficiency": "Efficacité",
+        "Latency": "Latence (médiane)"
+      }
+    }
   }
 }

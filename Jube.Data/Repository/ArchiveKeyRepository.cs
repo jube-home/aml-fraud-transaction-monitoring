@@ -19,6 +19,7 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
     using LinqToDB.Data;
@@ -26,28 +27,18 @@ namespace Jube.Data.Repository
 
     public class ArchiveKeyRepository(DbContext dbContext)
     {
-        public const byte RequestXPathProcessingTypeId = 1;
-        public const string RequestKeyIndexName = "IX_ArchiveKey_Entry_Request";
-        private static readonly TimeSpan requestKeyIndexProbeInterval = TimeSpan.FromMinutes(5);
-        private static volatile bool requestKeyIndexReady;
-        private static long requestKeyIndexProbedTicks;
+        public const byte RequestXPathProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload;
 
-        private const string RequestKeyIndexSql = """
-            select coalesce(bool_or(i.indisvalid), false)
-            from pg_index i
-            join pg_class c on c.oid = i.indexrelid
-            where c.relname = 'IX_ArchiveKey_Entry_Request' and c.relnamespace = 'public'::regnamespace
-            """;
-
-        private const string UpsertRequestKeysSql = """
+        private const string UpsertKeysSql = """
             insert into "ArchiveKey" ("ProcessingTypeId", "Key", "KeyValueString", "KeyValueInteger", "KeyValueFloat",
                                       "KeyValueBoolean", "KeyValueDate", "KeyValueLong",
                                       "EntityAnalysisModelInstanceEntryGuid", "Version",
                                       "EntityAnalysisModelsReprocessingRuleInstanceId")
-            select 1, u."Key", u."S", u."I", u."F", u."B", u."D", u."L", u."Guid", 1, @rule
-            from unnest(@keys::text[], @strings::text[], @integers::int[], @floats::float8[], @booleans::smallint[],
-                        @dates::timestamp[], @longs::bigint[], @guids::uuid[]) as u("Key", "S", "I", "F", "B", "D", "L", "Guid")
-            on conflict ("EntityAnalysisModelInstanceEntryGuid", "Key") where "ProcessingTypeId" = 1 do update set
+            select u."Type", u."Key", u."S", u."I", u."F", u."B", u."D", u."L", u."Guid", 1, @rule
+            from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
+                        @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
+                 as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
+            on conflict ("EntityAnalysisModelInstanceEntryGuid", "ProcessingTypeId", "Key") where "Deleted" = 0 do update set
                 "KeyValueString" = excluded."KeyValueString",
                 "KeyValueInteger" = excluded."KeyValueInteger",
                 "KeyValueFloat" = excluded."KeyValueFloat",
@@ -55,17 +46,37 @@ namespace Jube.Data.Repository
                 "KeyValueDate" = excluded."KeyValueDate",
                 "KeyValueLong" = excluded."KeyValueLong",
                 "Version" = coalesce("ArchiveKey"."Version", 1) + 1,
-                "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId",
-                "Deleted" = 0,
-                "DeletedDate" = null,
-                "DeletedUser" = null
-            where "ArchiveKey"."Deleted" = 1
-               or "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
+                "EntityAnalysisModelsReprocessingRuleInstanceId" = excluded."EntityAnalysisModelsReprocessingRuleInstanceId"
+            where "ArchiveKey"."KeyValueString" is distinct from excluded."KeyValueString"
                or "ArchiveKey"."KeyValueInteger" is distinct from excluded."KeyValueInteger"
                or "ArchiveKey"."KeyValueFloat" is distinct from excluded."KeyValueFloat"
                or "ArchiveKey"."KeyValueBoolean" is distinct from excluded."KeyValueBoolean"
                or "ArchiveKey"."KeyValueDate" is distinct from excluded."KeyValueDate"
                or "ArchiveKey"."KeyValueLong" is distinct from excluded."KeyValueLong"
+            """;
+
+        private const string ReviveKeysSql = """
+            update "ArchiveKey" k set
+                "Deleted" = 0,
+                "DeletedDate" = null,
+                "DeletedUser" = null,
+                "KeyValueString" = u."S",
+                "KeyValueInteger" = u."I",
+                "KeyValueFloat" = u."F",
+                "KeyValueBoolean" = u."B",
+                "KeyValueDate" = u."D",
+                "KeyValueLong" = u."L",
+                "Version" = coalesce(k."Version", 1) + 1,
+                "EntityAnalysisModelsReprocessingRuleInstanceId" = @rule
+            from unnest(@types::smallint[], @keys::text[], @strings::text[], @integers::int[], @floats::float8[],
+                        @booleans::smallint[], @dates::timestamp[], @longs::bigint[], @guids::uuid[])
+                 as u("Type", "Key", "S", "I", "F", "B", "D", "L", "Guid")
+            where k."Id" = (select max(d."Id") from "ArchiveKey" d
+                            where d."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
+                              and d."ProcessingTypeId" = u."Type" and d."Key" = u."Key" and d."Deleted" = 1)
+              and not exists (select 1 from "ArchiveKey" l
+                              where l."EntityAnalysisModelInstanceEntryGuid" = u."Guid"
+                                and l."ProcessingTypeId" = u."Type" and l."Key" = u."Key" and l."Deleted" = 0)
             """;
 
         public Task ReplaceAsync(Guid entityAnalysisModelInstanceEntryGuid, IReadOnlyList<ArchiveKey> archiveKeys,
@@ -171,56 +182,57 @@ namespace Jube.Data.Repository
                 .ConfigureAwait(false) ?? 0;
         }
 
-        public async Task<bool> RequestKeyIndexReadyAsync(CancellationToken token = default)
+        public static List<ArchiveKey> KeepLast(IEnumerable<ArchiveKey> archiveKeys)
         {
-            if (requestKeyIndexReady)
+            return
+            [
+                .. archiveKeys
+                    .GroupBy(k => (k.EntityAnalysisModelInstanceEntryGuid, k.ProcessingTypeId, k.Key))
+                    .Select(g => g.Last())
+            ];
+        }
+
+        public async Task UpsertAsync(IEnumerable<ArchiveKey> archiveKeys,
+            int? entityAnalysisModelsReprocessingRuleInstanceId = null, CancellationToken token = default)
+        {
+            var keys = KeepLast(archiveKeys);
+
+            if (keys.Count == 0)
             {
-                return true;
+                return;
             }
 
-            var now = DateTime.UtcNow.Ticks;
-
-            if (now - Interlocked.Read(ref requestKeyIndexProbedTicks) < requestKeyIndexProbeInterval.Ticks)
-            {
-                return false;
-            }
-
-            Interlocked.Exchange(ref requestKeyIndexProbedTicks, now);
-
-            requestKeyIndexReady = await dbContext.ExecuteAsync<bool>(RequestKeyIndexSql, token).ConfigureAwait(false);
-
-            return requestKeyIndexReady;
+            await dbContext.ExecuteAsync(UpsertKeysSql, token, Parameters(keys,
+                entityAnalysisModelsReprocessingRuleInstanceId)).ConfigureAwait(false);
         }
 
         private async Task InsertAsync(List<ArchiveKey> inserts, int? entityAnalysisModelsReprocessingRuleInstanceId,
             CancellationToken token)
         {
-            var requestKeys = inserts.Where(k => k.ProcessingTypeId == RequestXPathProcessingTypeId).ToList();
-            var otherKeys = inserts.Where(k => k.ProcessingTypeId != RequestXPathProcessingTypeId).ToList();
+            var keys = KeepLast(inserts);
 
-            if (requestKeys.Count > 0 && await RequestKeyIndexReadyAsync(token).ConfigureAwait(false))
-            {
-                await dbContext.ExecuteAsync(UpsertRequestKeysSql, token,
-                    new DataParameter("rule", entityAnalysisModelsReprocessingRuleInstanceId, DataType.Int32),
-                    new DataParameter("keys", requestKeys.Select(k => k.Key).ToArray()),
-                    new DataParameter("strings", requestKeys.Select(k => k.KeyValueString).ToArray()),
-                    new DataParameter("integers", requestKeys.Select(k => k.KeyValueInteger).ToArray()),
-                    new DataParameter("floats", requestKeys.Select(k => k.KeyValueFloat).ToArray()),
-                    new DataParameter("booleans", requestKeys.Select(k => (short?)k.KeyValueBoolean).ToArray()),
-                    new DataParameter("dates", requestKeys.Select(k => k.KeyValueDate).ToArray()),
-                    new DataParameter("longs", requestKeys.Select(k => k.KeyValueLong).ToArray()),
-                    new DataParameter("guids", requestKeys.Select(k => k.EntityAnalysisModelInstanceEntryGuid).ToArray()))
-                    .ConfigureAwait(false);
-            }
-            else
-            {
-                otherKeys = inserts;
-            }
+            await dbContext.ExecuteAsync(ReviveKeysSql, token, Parameters(keys,
+                entityAnalysisModelsReprocessingRuleInstanceId)).ConfigureAwait(false);
 
-            if (otherKeys.Count > 0)
-            {
-                await dbContext.BulkCopyAsync(otherKeys, token).ConfigureAwait(false);
-            }
+            await dbContext.ExecuteAsync(UpsertKeysSql, token, Parameters(keys,
+                entityAnalysisModelsReprocessingRuleInstanceId)).ConfigureAwait(false);
+        }
+
+        private static DataParameter[] Parameters(List<ArchiveKey> keys, int? entityAnalysisModelsReprocessingRuleInstanceId)
+        {
+            return
+            [
+                new DataParameter("rule", entityAnalysisModelsReprocessingRuleInstanceId, DataType.Int32),
+                new DataParameter("types", keys.Select(k => (short?)k.ProcessingTypeId).ToArray()),
+                new DataParameter("keys", keys.Select(k => k.Key).ToArray()),
+                new DataParameter("strings", keys.Select(k => k.KeyValueString).ToArray()),
+                new DataParameter("integers", keys.Select(k => k.KeyValueInteger).ToArray()),
+                new DataParameter("floats", keys.Select(k => k.KeyValueFloat).ToArray()),
+                new DataParameter("booleans", keys.Select(k => (short?)k.KeyValueBoolean).ToArray()),
+                new DataParameter("dates", keys.Select(k => k.KeyValueDate).ToArray()),
+                new DataParameter("longs", keys.Select(k => k.KeyValueLong).ToArray()),
+                new DataParameter("guids", keys.Select(k => k.EntityAnalysisModelInstanceEntryGuid).ToArray())
+            ];
         }
 
         private static bool SameValue(ArchiveKey current, ArchiveKey replacement)

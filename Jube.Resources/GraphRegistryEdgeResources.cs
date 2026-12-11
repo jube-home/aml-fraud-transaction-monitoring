@@ -34,5 +34,10 @@ namespace Jube.Resources
         public const string HubThresholdOutOfRange = nameof(HubThresholdOutOfRange);
         public const string MinimumAmountNegative = nameof(MinimumAmountNegative);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string ModelRequired = nameof(ModelRequired);
+        public const string ModelNotFound = nameof(ModelNotFound);
+        public const string FieldNotOnModel = nameof(FieldNotOnModel);
+        public const string DurationIntervalInvalid = nameof(DurationIntervalInvalid);
+        public const string DurationValueOutOfRange = nameof(DurationValueOutOfRange);
     }
 }

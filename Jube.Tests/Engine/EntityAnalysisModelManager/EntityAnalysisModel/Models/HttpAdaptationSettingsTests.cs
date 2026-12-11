@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -36,7 +35,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         [Fact]
         public void WithNoTenantUrlTheGlobalSettingsApplyAndAreTrusted()
         {
-            var settings = Resolve(new TenantRegistry { Id = 1 });
+            var settings = Resolve(new TenantRegistry { Id = 1 }, ("HttpAdaptationUrl", null!));
 
             settings.IsTenantUrl.Should().BeFalse();
             settings.BaseUrl.Should().Be("http://localhost:5001");

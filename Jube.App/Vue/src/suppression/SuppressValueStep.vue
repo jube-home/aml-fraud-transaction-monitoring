@@ -127,7 +127,6 @@ function act(event: GridActionEvent): void {
       :empty-text="t('suppression.value.empty')"
       :label="t('suppression.value.label')"
       row-key="value"
-      auto-height
       @action="act"
     />
   </div>

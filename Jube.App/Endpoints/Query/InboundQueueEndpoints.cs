@@ -12,6 +12,7 @@
  */
 
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -40,16 +41,19 @@ namespace Jube.App.Endpoints.Query
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("InboundQueue");
 
             group.MapGet("Depth", DepthAsync)
+                .RequirePermission(InboundQueueAdminService.RequiredPermissions)
                 .Produces<InboundQueueDepthDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("InboundQueueDepth");
 
             group.MapGet("Dead", DeadAsync)
+                .RequirePermission(InboundQueueAdminService.RequiredPermissions)
                 .Produces<List<InboundQueueDeadDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("InboundQueueDead");
 
             group.MapPost("Dead/{id:long}/Requeue", RequeueAsync)
+                .RequirePermission(InboundQueueAdminService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -57,6 +61,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("InboundQueueRequeue");
 
             group.MapDelete("Dead/{id:long}", DeleteAsync)
+                .RequirePermission(InboundQueueAdminService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)

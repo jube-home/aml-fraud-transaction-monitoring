@@ -1,0 +1,1542 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Executive.BoardComplianceOverview.Name" xml:space="preserve">
+        <value>Zarząd: Przegląd zgodności dla zarządu</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.Description" xml:space="preserve">
+        <value>Jedna strona dla zarządu: kondycja wykrywania i obsługi spraw, lejek od transakcji do potwierdzonych spraw, trendy miesięczne oraz reguły, które zmieniły się najbardziej.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AnalystHourlyCost.Description" xml:space="preserve">
+        <value>Koszt jednej godziny pracy analityka, służący do wyceny czasu poświęconego na sprawy.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.MinutesPerCase.Description" xml:space="preserve">
+        <value>Średnia liczba minut, jaką analityk poświęca na sprawę, służąca do oszacowania nakładu pracy analityków.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Name" xml:space="preserve">
+        <value>Pasek kondycji</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Description" xml:space="preserve">
+        <value>Najważniejsze miary wykrywania i obsługi spraw w okresie, każda ze zmianą względem poprzedniego okresu oraz oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Name" xml:space="preserve">
+        <value>Lejek wykrywania</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Description" xml:space="preserve">
+        <value>Ile transakcji stało się alertami, sprawami i potwierdzonymi sprawami w okresie.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
+        <value>Alerty, sprawy i odsetek wyników fałszywie pozytywnych według miesięcy</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+        <value>Wygenerowane alerty, otwarte sprawy i udział zamkniętych spraw, które były wynikami fałszywie pozytywnymi, według miesięcy.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
+        <value>Zaległości według miesięcy</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Description" xml:space="preserve">
+        <value>Sprawy otwarte i zamknięte w każdym miesiącu oraz liczba spraw wciąż otwartych na koniec miesiąca.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Name" xml:space="preserve">
+        <value>Struktura rozstrzygnięć według miesięcy</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Description" xml:space="preserve">
+        <value>Jak rozstrzygnięto sprawy zamknięte w każdym miesiącu.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Name" xml:space="preserve">
+        <value>Karta efektywności</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Description" xml:space="preserve">
+        <value>Miary nakładu pracy i efektywności analityków, wycenione na podstawie podanego kosztu godzinowego i liczby minut na sprawę.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Name" xml:space="preserve">
+        <value>Największe zmiany według reguł</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Description" xml:space="preserve">
+        <value>Reguły, których liczba alertów zmieniła się najbardziej względem poprzedniego okresu.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Name" xml:space="preserve">
+        <value>Zarząd: SLA i wąskie gardła</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Description" xml:space="preserve">
+        <value>Gdzie sprawy czekają: wiek według statusu, czasy reakcji względem celów, niedotrzymane cele, czas w każdym statusie, kolejki według osoby przypisanej oraz zbliżające się terminy.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Name" xml:space="preserve">
+        <value>Lista obserwacyjna</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Description" xml:space="preserve">
+        <value>Miary poziomu usług, które teraz najbardziej wymagają uwagi, każda z oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Name" xml:space="preserve">
+        <value>Otwarte sprawy według wieku i statusu</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Description" xml:space="preserve">
+        <value>Otwarte sprawy pogrupowane według czasu, przez jaki są otwarte, oraz statusu, w którym się znajdują.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Name" xml:space="preserve">
+        <value>Czasy reakcji względem celów</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Description" xml:space="preserve">
+        <value>Typowy czas podjęcia działania w sprawie w porównaniu z celem dla każdej miary.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Name" xml:space="preserve">
+        <value>Niedotrzymane cele według miesięcy</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Description" xml:space="preserve">
+        <value>Sprawy, które w danym miesiącu nie dotrzymały celu poziomu usług.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Name" xml:space="preserve">
+        <value>Czas w każdym statusie</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Description" xml:space="preserve">
+        <value>Rozkład czasu, jaki sprawy spędzają w każdym statusie: minimum, kwartyle i maksimum.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Name" xml:space="preserve">
+        <value>Kolejka według osoby przypisanej</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Description" xml:space="preserve">
+        <value>Otwarte sprawy według osoby przypisanej, ile z nich przekroczyło cel i jak długo czeka najstarsza.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>Zamknięcia według analityka i tygodnia</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>Sprawy zamknięte przez każdego analityka w każdym tygodniu.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Name" xml:space="preserve">
+        <value>Eskalacje automatyczne według miesięcy</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Description" xml:space="preserve">
+        <value>Sprawy, które przepływ pracy eskalował automatycznie w każdym miesiącu.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Name" xml:space="preserve">
+        <value>Bramki list kontrolnych i naruszenia SLA według miesięcy</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Description" xml:space="preserve">
+        <value>Bramki list kontrolnych, które zablokowały sprawy, oraz naruszenia poziomu usług, według miesięcy.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Name" xml:space="preserve">
+        <value>Zbliżające się terminy</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Description" xml:space="preserve">
+        <value>Otwarte sprawy z najbliższymi terminami wraz z liczbą pozostałych godzin.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Name" xml:space="preserve">
+        <value>Zarząd: Skuteczność wykrywania i geografia</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Description" xml:space="preserve">
+        <value>Jak dobrze działa wykrywanie: wskaźniki trafień i potwierdzeń według reguł, liczba alertów, potwierdzona wartość według typologii, podwyższenie odpowiedzi oraz przegląd każdej reguły.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Name" xml:space="preserve">
+        <value>Podsumowanie wykrywania</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
+        <value>Najważniejsze miary wykrywania w okresie, każda z oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+        <value>Wskaźnik trafień a wskaźnik potwierdzeń według reguł</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+        <value>Dla każdej reguły, jak często się uruchamia, w porównaniu z tym, jak często jej alerty są potwierdzane.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
+        <value>Liczba alertów według reguł i miesięcy</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+        <value>Alerty wygenerowane przez każdą regułę w każdym miesiącu.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+        <value>Potwierdzona wartość według typologii i miesięcy</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+        <value>Wartość potwierdzonych spraw według typologii i miesięcy.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
+        <value>Podwyższenie odpowiedzi alertów</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+        <value>Rozkład podwyższenia odpowiedzi wśród alertów, w postaci histogramu.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>Reguły cieniowe a reguły produkcyjne</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>W jakim stopniu reguły cieniowe pokrywają się z regułami produkcyjnymi i co by dodały.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
+        <value>Przegląd reguł</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
+        <value>Każda reguła z jej alertami, sprawami i potwierdzeniami oraz ustaleniem, czy wymaga przeglądu.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+        <value>Odsetek wyników fałszywie pozytywnych według reguł w ciągu 30, 90 i 365 dni</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+        <value>Odsetek wyników fałszywie pozytywnych każdej reguły w trzech oknach czasowych, aby pokazać, czy się poprawia.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
+        <value>Zarząd: Nadzór nad regułami i modelami</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Description" xml:space="preserve">
+        <value>Czy reguły i modele są pod kontrolą: stabilność wyników, integralność maker-checker, zatwierdzenia i terminy przeglądów, wskaźniki trafień reguł, nadzór nad triażem AI oraz backtesty.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ReviewIntervalDays.Description" xml:space="preserve">
+        <value>Liczba dni, po których reguła lub model wymaga przeglądu.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Name" xml:space="preserve">
+        <value>Stabilność wyników</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Description" xml:space="preserve">
+        <value>Najważniejsze miary stabilności wyników modeli, z oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Name" xml:space="preserve">
+        <value>Integralność maker-checker</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Description" xml:space="preserve">
+        <value>Kontrole potwierdzające, że każda nadzorowana zmiana została zatwierdzona przez inną osobę niż jej autor.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Name" xml:space="preserve">
+        <value>Macierz nadzoru</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Description" xml:space="preserve">
+        <value>Każda reguła i model z jego stanem, wersją, ostatnim zatwierdzeniem, terminem przeglądu i wszystkim, co oczekuje na zatwierdzenie.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Name" xml:space="preserve">
+        <value>Zmiany według miesięcy i rodzaju</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Description" xml:space="preserve">
+        <value>Zmiany konfiguracji w każdym miesiącu według rodzaju encji.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Name" xml:space="preserve">
+        <value>Stabilność wyników według tygodni</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Description" xml:space="preserve">
+        <value>Wskaźnik stabilności populacji wyniku w każdym tygodniu.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Name" xml:space="preserve">
+        <value>Wskaźnik trafień reguł według tygodni</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Description" xml:space="preserve">
+        <value>Jak często każda reguła się uruchamiała w stosunku do liczby ocenionych transakcji, według tygodni.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Name" xml:space="preserve">
+        <value>Nadzór nad triażem AI</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Description" xml:space="preserve">
+        <value>Rekomendacje triażu AI według miesięcy oraz liczba rekomendacji przyjętych lub zmienionych przez analityków.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Name" xml:space="preserve">
+        <value>Modele uczenia maszynowego</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Description" xml:space="preserve">
+        <value>Modele uczenia maszynowego z ich statusem, wynikiem i liczebnościami macierzy pomyłek.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Name" xml:space="preserve">
+        <value>Backtesty</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Description" xml:space="preserve">
+        <value>Przebiegi backtestów reguł z liczbą przeskanowanych transakcji, trafieniami, precyzją i czułością.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Name" xml:space="preserve">
+        <value>Zarząd: Przegląd weryfikacji sankcyjnej</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Description" xml:space="preserve">
+        <value>Stan weryfikacji względem list sankcyjnych i obserwacyjnych: przechowywane listy, aktualność każdego źródła, wyniki importów, trafienia według odległości dopasowania oraz sprawy otwarte przez weryfikację.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Name" xml:space="preserve">
+        <value>Podsumowanie weryfikacji</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Description" xml:space="preserve">
+        <value>Najważniejsze miary weryfikacji sankcyjnej w okresie, z oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>Wpisy na listach według źródła</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>Ile wpisów zawiera każde źródło list sankcyjnych lub obserwacyjnych.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Name" xml:space="preserve">
+        <value>Aktualność źródeł</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Description" xml:space="preserve">
+        <value>Kiedy każde źródło zostało ostatnio pomyślnie zaimportowane i ile importów ostatnio się nie powiodło.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Name" xml:space="preserve">
+        <value>Wyniki importów według miesięcy</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Description" xml:space="preserve">
+        <value>Wiersze odczytane podczas importów list sankcyjnych w każdym miesiącu, według wyniku.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>Odrzucone wiersze według przyczyny</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>Dlaczego wiersze zostały odrzucone podczas importów list.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>Trafienia według odległości dopasowania</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>Trafienia weryfikacji pogrupowane według tego, jak bliskie było dopasowanie.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Name" xml:space="preserve">
+        <value>Zweryfikowane transakcje i trafienia według miesięcy</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Description" xml:space="preserve">
+        <value>Zweryfikowane transakcje i trafienia, które wygenerowały, według miesięcy.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Name" xml:space="preserve">
+        <value>Rozstrzygnięcia spraw weryfikacji według miesięcy</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Description" xml:space="preserve">
+        <value>Jak rozstrzygnięto sprawy otwarte przez weryfikację, według miesięcy.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>Konfiguracja weryfikacji</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>Jak skonfigurowano każdą weryfikację: weryfikowane pole, algorytm i progi.</value>
+    </data>
+    <data name="Executive.AuditReadiness.Name" xml:space="preserve">
+        <value>Zarząd: Gotowość do audytu</value>
+    </data>
+    <data name="Executive.AuditReadiness.Description" xml:space="preserve">
+        <value>O co zapytałby audytor: kontrole gotowości, alerty bez spraw, reguły oczekujące na zatwierdzenie, obowiązujące nadpisania, dziennik zmian konfiguracji, tłumienia i blokady prawne.</value>
+    </data>
+    <data name="Executive.AuditReadiness.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Executive.AuditReadiness.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Name" xml:space="preserve">
+        <value>Kontrole gotowości</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Description" xml:space="preserve">
+        <value>Kontrole, które przeprowadziłby audytor, każda z oceną czerwoną, bursztynową lub zieloną.</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Name" xml:space="preserve">
+        <value>Alerty i sprawy otwarte na ich podstawie</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Description" xml:space="preserve">
+        <value>Dla każdej reguły alerty, które doprowadziły i które nie doprowadziły do sprawy, wraz z ustaleniem.</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Name" xml:space="preserve">
+        <value>Reguły oczekujące na zatwierdzenie</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Description" xml:space="preserve">
+        <value>Reguły, których najnowsza wersja nie została zatwierdzona, oraz jak długo.</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Name" xml:space="preserve">
+        <value>Obowiązujące nadpisania</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Description" xml:space="preserve">
+        <value>Aktywne nadpisania zmieniające działanie reguły dla klucza, z informacją, kto o nie poprosił i kto je zatwierdził.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Name" xml:space="preserve">
+        <value>Dziennik zmian konfiguracji</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Description" xml:space="preserve">
+        <value>Każda decyzja o zatwierdzeniu zmiany konfiguracji.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Name" xml:space="preserve">
+        <value>Wnioski o tłumienie spraw</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Description" xml:space="preserve">
+        <value>Wnioski o tłumienie alertów dla sprawy, z ich stanem i informacją, kto zdecydował.</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Name" xml:space="preserve">
+        <value>Nałożone i zniesione blokady prawne</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Description" xml:space="preserve">
+        <value>Blokady prawne nałożone na sprawy oraz sprawy, z których je zniesiono.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Name" xml:space="preserve">
+        <value>Sprawy wybrane do przeglądu jakości według miesięcy</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Description" xml:space="preserve">
+        <value>Zamknięte sprawy i liczba spraw wybranych do przeglądu, według miesięcy.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Name" xml:space="preserve">
+        <value>Reguły: Skuteczność reguł aktywacji</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Description" xml:space="preserve">
+        <value>Jak zachowuje się każda reguła aktywacji: aktywacje i wskaźniki trafień w czasie, alerty według reguły, dnia tygodnia i godziny, podmioty z największą liczbą alertów, reguły milczące oraz tabela rankingowa.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleName.Description" xml:space="preserve">
+        <value>Reguła aktywacji do wyświetlenia lub % dla wszystkich reguł. Nazwa może zawierać % jako symbol wieloznaczny.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Name" xml:space="preserve">
+        <value>Aktywacje i wskaźnik trafień według dni</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Description" xml:space="preserve">
+        <value>Aktywacje i udział ocen, które zakończyły się aktywacją, według dni.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Name" xml:space="preserve">
+        <value>Wskaźnik trafień według reguł</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Description" xml:space="preserve">
+        <value>Oceny, aktywacje i wskaźnik trafień dla każdej reguły.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Name" xml:space="preserve">
+        <value>Wskaźnik trafień według reguł i tygodni</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Description" xml:space="preserve">
+        <value>Wskaźnik trafień każdej reguły w każdym tygodniu.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Name" xml:space="preserve">
+        <value>Alerty według reguł i dni</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Description" xml:space="preserve">
+        <value>Alerty wygenerowane przez każdą regułę w każdym dniu.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Name" xml:space="preserve">
+        <value>Reguła przeważająca a wszystkie uruchomienia</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Description" xml:space="preserve">
+        <value>Jak często każda reguła była regułą przeważającą w alercie, w porównaniu z tym, jak często się uruchamiała.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Name" xml:space="preserve">
+        <value>Podwyższenie odpowiedzi według reguł</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Description" xml:space="preserve">
+        <value>Średnie i najwyższe podwyższenie odpowiedzi alertów każdej reguły.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>Alerty według dnia tygodnia i godziny</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>Mapa cieplna alertów według dnia tygodnia i godziny.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>Podmioty z największą liczbą alertów</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>Podmioty, które wywołały najwięcej alertów, z regułą i ostatnim alertem.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Name" xml:space="preserve">
+        <value>Reguły, które się nie uruchomiły</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Description" xml:space="preserve">
+        <value>Aktywne reguły, które w okresie nie wygenerowały żadnego alertu.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Name" xml:space="preserve">
+        <value>Tabela rankingowa reguł</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Description" xml:space="preserve">
+        <value>Wszystkie reguły uszeregowane według alertów, z wskaźnikiem trafień, sprawami i precyzją.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Name" xml:space="preserve">
+        <value>Reguły: Rozstrzygnięcia i precyzja</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Description" xml:space="preserve">
+        <value>Co stało się z alertami wygenerowanymi przez każdą regułę: precyzja, powody zamknięcia, czas do zamknięcia, godziny analityków stracone na wyniki fałszywie pozytywne, potwierdzona wartość i zyski skumulowane.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.RuleName.Description" xml:space="preserve">
+        <value>Reguła aktywacji do wyświetlenia lub % dla wszystkich reguł. Nazwa może zawierać % jako symbol wieloznaczny.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MinutesPerCase.Description" xml:space="preserve">
+        <value>Średnia liczba minut, jaką analityk poświęca na sprawę, służąca do oszacowania nakładu pracy analityków.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Name" xml:space="preserve">
+        <value>Precyzja według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Description" xml:space="preserve">
+        <value>Udział zamkniętych spraw każdej reguły, które zostały potwierdzone.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Name" xml:space="preserve">
+        <value>Powody zamknięcia według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Description" xml:space="preserve">
+        <value>Dlaczego zamknięto sprawy każdej reguły.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Name" xml:space="preserve">
+        <value>Sprawy otwarte i zamknięte według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Description" xml:space="preserve">
+        <value>Sprawy otwarte i zamknięte dla każdej reguły.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Name" xml:space="preserve">
+        <value>Mediana dni do zamknięcia według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Description" xml:space="preserve">
+        <value>Mediana liczby dni, jakie zajęło zamknięcie spraw każdej reguły.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Name" xml:space="preserve">
+        <value>Godziny analityków poświęcone na wyniki fałszywie pozytywne według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Description" xml:space="preserve">
+        <value>Szacowane godziny analityków stracone na wyniki fałszywie pozytywne dla każdej reguły.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Name" xml:space="preserve">
+        <value>Potwierdzona wartość według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Description" xml:space="preserve">
+        <value>Wartość potwierdzona jako podejrzana dla każdej reguły.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Name" xml:space="preserve">
+        <value>Precyzja według miesięcy dla jednej reguły</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Description" xml:space="preserve">
+        <value>Precyzja wybranej reguły w każdym miesiącu.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Name" xml:space="preserve">
+        <value>Zyski skumulowane według podwyższenia odpowiedzi</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Description" xml:space="preserve">
+        <value>Jaka część potwierdzonej aktywności zostaje uchwycona przy rozpatrywaniu alertów w kolejności podwyższenia odpowiedzi.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Name" xml:space="preserve">
+        <value>Rozstrzygnięcia według reguł</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Description" xml:space="preserve">
+        <value>Rozstrzygnięcia zamkniętych spraw każdej reguły z pierwszym i ostatnim zamknięciem.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Name" xml:space="preserve">
+        <value>Reguły: Nakładanie się i nadmiarowość</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Description" xml:space="preserve">
+        <value>Które reguły generują te same alerty: reguły uruchamiane razem, alerty wygenerowane tylko przez jedną regułę oraz pary reguł uszeregowane według nakładania się, aby wskazać reguły nadmiarowe.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Name" xml:space="preserve">
+        <value>Reguły uruchamiane razem</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Description" xml:space="preserve">
+        <value>Jak często pary reguł uruchamiają się przy tym samym alercie.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Name" xml:space="preserve">
+        <value>Alerty wygenerowane tylko przez tę regułę</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Description" xml:space="preserve">
+        <value>Alerty wygenerowane tylko przez jedną regułę, jako liczba i udział.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
+        <value>Udział alertów każdej reguły wychwyconych także przez inną regułę</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+        <value>Dla każdej reguły udział jej alertów, które wygenerowała także inna reguła.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">
+        <value>Pary reguł uszeregowane według nakładania się</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Description" xml:space="preserve">
+        <value>Pary reguł uszeregowane według tego, jak bardzo nakładają się ich alerty, wraz z ustaleniem.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Name" xml:space="preserve">
+        <value>Alerty według liczby uruchomionych reguł</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Description" xml:space="preserve">
+        <value>Ile alertów wygenerowała jedna, dwie lub więcej reguł.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Name" xml:space="preserve">
+        <value>Reguły: Dowody dla reguł cieniowych i strojenia</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Description" xml:space="preserve">
+        <value>Dowody do strojenia reguły przed jej uruchomieniem produkcyjnym: dopasowania reguł cieniowych, ich nakładanie się na reguły produkcyjne, wyniki backtestów i rozstrzygnięcia alertów według reguł.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.RuleName.Description" xml:space="preserve">
+        <value>Reguła aktywacji do wyświetlenia lub % dla wszystkich reguł. Nazwa może zawierać % jako symbol wieloznaczny.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Name" xml:space="preserve">
+        <value>Dopasowania reguł cieniowych według dni</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Description" xml:space="preserve">
+        <value>Dopasowania każdej reguły cieniowej według dni.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>Reguły cieniowe a reguły produkcyjne</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>W jakim stopniu reguły cieniowe pokrywają się z regułami produkcyjnymi i co by dodały.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Name" xml:space="preserve">
+        <value>Dopasowania reguł cieniowych dla podmiotów później potwierdzonych</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Description" xml:space="preserve">
+        <value>Dopasowania reguł cieniowych dla podmiotów, które później miały potwierdzoną sprawę.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Name" xml:space="preserve">
+        <value>Rejestr backtestów</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Description" xml:space="preserve">
+        <value>Każdy przebieg backtestu z liczbą przeskanowanych wierszy, trafieniami, precyzją i czułością.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Name" xml:space="preserve">
+        <value>Precyzja i czułość backtestu dla jednej reguły</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Description" xml:space="preserve">
+        <value>Precyzja i czułość wybranej reguły w jej przebiegach backtestu.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Name" xml:space="preserve">
+        <value>Powyżej linii: rozstrzygnięcia alertów według reguł</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Description" xml:space="preserve">
+        <value>Rozstrzygnięcia alertów każdej reguły, aby ocenić, gdzie ustawić linię.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Name" xml:space="preserve">
+        <value>Reguły: Bramka i próbkowanie</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Description" xml:space="preserve">
+        <value>Reguły bramkowe decydujące, które transakcje są oceniane, jak często pasują, oraz wykonane przebiegi próbkowania.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Name" xml:space="preserve">
+        <value>Inwentarz reguł bramkowych</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Description" xml:space="preserve">
+        <value>Reguły bramkowe z rozmiarem próbki, wersją i aktywacjami.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Name" xml:space="preserve">
+        <value>Oceny i dopasowania bramki według dni</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Description" xml:space="preserve">
+        <value>Dopasowania bramki i wskaźnik dopasowań według dni.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Name" xml:space="preserve">
+        <value>Przebiegi próbkowania</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Description" xml:space="preserve">
+        <value>Przebiegi próbkowania z okresem, zwróconymi wierszami, czasem odpowiedzi i wynikiem.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Name" xml:space="preserve">
+        <value>Monitoring: Wolumeny transakcji</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Description" xml:space="preserve">
+        <value>Ile transakcji widzi platforma i jak rozkładają się według dnia, dnia tygodnia i godziny, z najwyższymi podwyższeniami odpowiedzi i zastosowanymi tagami.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Name" xml:space="preserve">
+        <value>Transakcje według dni</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Description" xml:space="preserve">
+        <value>Transakcje odebrane każdego dnia.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>Transakcje według dnia tygodnia i godziny</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>Mapa cieplna transakcji według dnia tygodnia i godziny.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Name" xml:space="preserve">
+        <value>Podwyższenie odpowiedzi według dni</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Description" xml:space="preserve">
+        <value>Transakcje każdego dnia według przedziału podwyższenia odpowiedzi.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Name" xml:space="preserve">
+        <value>Najwyższe podwyższenia odpowiedzi</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Description" xml:space="preserve">
+        <value>Transakcje z najwyższym podwyższeniem odpowiedzi.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Name" xml:space="preserve">
+        <value>Tagi zastosowane według dni</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Description" xml:space="preserve">
+        <value>Tagi zastosowane do transakcji każdego dnia.</value>
+    </data>
+    <data name="Monitoring.Entities.Name" xml:space="preserve">
+        <value>Monitoring: Podmioty</value>
+    </data>
+    <data name="Monitoring.Entities.Description" xml:space="preserve">
+        <value>Które podmioty przyciągają najwięcej uwagi: najwięcej alertów, najwięcej spraw i sprawy powtarzające się, transakcje i historia alertów jednego podmiotu oraz kanał i mapa obserwatora aktywacji.</value>
+    </data>
+    <data name="Monitoring.Entities.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Monitoring.Entities.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Monitoring.Entities.KeyValue.Description" xml:space="preserve">
+        <value>Klucz podmiotu do wyszukania, na przykład identyfikator rachunku lub klienta.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>Podmioty z największą liczbą alertów</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>Podmioty z największą liczbą alertów i liczba zaangażowanych różnych reguł.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Name" xml:space="preserve">
+        <value>Podmioty z największą liczbą spraw</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Description" xml:space="preserve">
+        <value>Podmioty z największą liczbą spraw i liczba spraw otwartych lub potwierdzonych.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Name" xml:space="preserve">
+        <value>Podmioty ze sprawami powtarzającymi się</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Description" xml:space="preserve">
+        <value>Podmioty, które miały więcej niż jedną sprawę, i liczba dni między nimi.</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Name" xml:space="preserve">
+        <value>Transakcje jednego podmiotu</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Description" xml:space="preserve">
+        <value>Transakcje wprowadzonego podmiotu wraz z uruchomionymi regułami.</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Name" xml:space="preserve">
+        <value>Alerty jednego podmiotu według miesięcy</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Description" xml:space="preserve">
+        <value>Alerty wprowadzonego podmiotu według miesięcy.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Name" xml:space="preserve">
+        <value>Podmioty po raz pierwszy widziane według dni</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Description" xml:space="preserve">
+        <value>Nowe podmioty widziane po raz pierwszy każdego dnia.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Name" xml:space="preserve">
+        <value>Kanał obserwatora aktywacji</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Description" xml:space="preserve">
+        <value>Najnowsze aktywacje zaobserwowane przez obserwatora aktywacji.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Name" xml:space="preserve">
+        <value>Mapa obserwatora aktywacji</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Description" xml:space="preserve">
+        <value>Aktywacje zaobserwowane przez obserwatora aktywacji naniesione na mapę.</value>
+    </data>
+    <data name="Cases.Registers.Name" xml:space="preserve">
+        <value>Sprawy: Rejestry</value>
+    </data>
+    <data name="Cases.Registers.Description" xml:space="preserve">
+        <value>Robocze rejestry zarządzania sprawami: otwarte sprawy według statusu, ścieżki i oceny, sprawy otwarte i zamknięte, rejestry spraw otwartych i zamkniętych, wpisy dziennika, wstrzymania płatności, blokady prawne i próbki jakości.</value>
+    </data>
+    <data name="Cases.Registers.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Cases.Registers.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Name" xml:space="preserve">
+        <value>Otwarte sprawy według statusu</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Description" xml:space="preserve">
+        <value>Otwarte sprawy według statusu przepływu pracy.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Name" xml:space="preserve">
+        <value>Otwarte sprawy według ścieżki ryzyka</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Description" xml:space="preserve">
+        <value>Otwarte sprawy według ścieżki ryzyka.</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Name" xml:space="preserve">
+        <value>Ocena otwartych spraw</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Description" xml:space="preserve">
+        <value>Otwarte sprawy według oceny analityka.</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Name" xml:space="preserve">
+        <value>Sprawy otwarte i zamknięte według dni</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Description" xml:space="preserve">
+        <value>Sprawy otwarte i zamknięte każdego dnia.</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Name" xml:space="preserve">
+        <value>Sprawy według reguły źródłowej</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Description" xml:space="preserve">
+        <value>Sprawy według reguły, która je otworzyła.</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Name" xml:space="preserve">
+        <value>Rejestr spraw otwartych</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Description" xml:space="preserve">
+        <value>Każda otwarta sprawa ze statusem, wiekiem, osobą przypisaną, ścieżką, terminem i blokadą prawną.</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Name" xml:space="preserve">
+        <value>Rejestr spraw zamkniętych</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Description" xml:space="preserve">
+        <value>Sprawy zamknięte z regułą, osobą zamykającą, czasem otwarcia i powodem.</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Name" xml:space="preserve">
+        <value>Wymagalne wpisy dziennika</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Description" xml:space="preserve">
+        <value>Wpisy dziennika ustawione w sprawach, których termin nadszedł.</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Name" xml:space="preserve">
+        <value>Obowiązujące wstrzymania płatności</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Description" xml:space="preserve">
+        <value>Płatności wstrzymane na czas przeglądu sprawy, z terminem przeglądu.</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Name" xml:space="preserve">
+        <value>Rejestr blokad prawnych</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Description" xml:space="preserve">
+        <value>Sprawy objęte blokadą prawną, kto ją nałożył i dlaczego.</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Name" xml:space="preserve">
+        <value>Rejestr próbek jakości</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Description" xml:space="preserve">
+        <value>Sprawy zamknięte wybrane do przeglądu jakości.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Name" xml:space="preserve">
+        <value>Sprawy: Aktywność analityków</value>
+    </data>
+    <data name="Cases.AnalystActivity.Description" xml:space="preserve">
+        <value>Co robią analitycy: aktywność według typu i dnia, podglądy a pełne otwarcia, działania, zamknięcia i notatki według analityka, cele dzienne, bieżące blokady, przydziały oraz dziennik aktywności jednej sprawy.</value>
+    </data>
+    <data name="Cases.AnalystActivity.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Cases.AnalystActivity.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseId.Description" xml:space="preserve">
+        <value>Identyfikator sprawy, której dziennik aktywności jest wyświetlany. 0 nie wyświetla żadnej.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Name" xml:space="preserve">
+        <value>Aktywność w sprawach według typu i dnia</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Description" xml:space="preserve">
+        <value>Zdarzenia w sprawach według typu każdego dnia.</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Name" xml:space="preserve">
+        <value>Podglądy a pełne otwarcia</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Description" xml:space="preserve">
+        <value>Jak często sprawy były tylko podglądane, a jak często otwierane w całości, według dni.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Name" xml:space="preserve">
+        <value>Działania według analityka</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Description" xml:space="preserve">
+        <value>Działania podjęte przez każdego analityka według typu.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>Zamknięcia według analityka i tygodnia</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>Sprawy zamknięte przez każdego analityka w każdym tygodniu.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Name" xml:space="preserve">
+        <value>Notatki według analityka i rodzaju</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Description" xml:space="preserve">
+        <value>Notatki napisane przez każdego analityka według rodzaju.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Name" xml:space="preserve">
+        <value>Notatki według działania</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Description" xml:space="preserve">
+        <value>Notatki według działania, które zarejestrowały.</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Name" xml:space="preserve">
+        <value>Dzienne zamknięcia a cel dzienny</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Description" xml:space="preserve">
+        <value>Średnia liczba zamknięć na dzień każdego analityka w porównaniu z celem dziennym.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Name" xml:space="preserve">
+        <value>Bieżące blokady</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Description" xml:space="preserve">
+        <value>Sprawy zablokowane obecnie przez analityka i na jak długo.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Name" xml:space="preserve">
+        <value>Przydziały</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Description" xml:space="preserve">
+        <value>Sprawy przydzielone od jednej osoby do drugiej.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Name" xml:space="preserve">
+        <value>Dziennik aktywności jednej sprawy</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Description" xml:space="preserve">
+        <value>Każde zdarzenie w sprawie, której identyfikator wprowadzisz.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Name" xml:space="preserve">
+        <value>Sprawy: Przepływ i przekazania</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Description" xml:space="preserve">
+        <value>Jak sprawy przechodzą przez przepływ pracy: przejścia między statusami, czas w każdym statusie, eskalacje automatyczne, czas życia sprawy, zawieszenia, ponowne otwarcia i zmiany przepływu pracy.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Name" xml:space="preserve">
+        <value>Przejścia między statusami</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Description" xml:space="preserve">
+        <value>Ile spraw przeszło z każdego statusu do każdego innego statusu.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Name" xml:space="preserve">
+        <value>Sprawy, które odwiedziły każdy status</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Description" xml:space="preserve">
+        <value>Ile spraw przeszło przez każdy status.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Name" xml:space="preserve">
+        <value>Czas w każdym statusie</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Description" xml:space="preserve">
+        <value>Rozkład czasu, jaki sprawy spędziły w każdym statusie.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Name" xml:space="preserve">
+        <value>Eskalacje automatyczne według statusu</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Description" xml:space="preserve">
+        <value>Eskalacje automatyczne z każdego statusu.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Name" xml:space="preserve">
+        <value>Czas życia sprawy</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Description" xml:space="preserve">
+        <value>Histogram liczby dni, przez jakie sprawy pozostają otwarte.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Name" xml:space="preserve">
+        <value>Sprawy zawieszone i ponownie otwarte według miesięcy</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Description" xml:space="preserve">
+        <value>Sprawy zawieszone i ponownie otwarte w każdym miesiącu.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Name" xml:space="preserve">
+        <value>Zmiany przepływu pracy</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Description" xml:space="preserve">
+        <value>Każde przeniesienie sprawy między statusami i kto go dokonał.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Name" xml:space="preserve">
+        <value>Sprawy: Tłumienia i nadpisania</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Description" xml:space="preserve">
+        <value>Nadzorowane wyjątki od wykrywania: wnioski o tłumienie według stanu i miesiąca, czas decyzji, tłumienia bliskie wygaśnięcia, ich szerszy wpływ oraz obowiązujące nadpisania.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Name" xml:space="preserve">
+        <value>Wnioski o tłumienie według stanu</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Description" xml:space="preserve">
+        <value>Wnioski o tłumienie według ich stanu.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Name" xml:space="preserve">
+        <value>Wnioski o tłumienie według miesięcy</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Description" xml:space="preserve">
+        <value>Wnioski o tłumienie w każdym miesiącu według stanu.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Name" xml:space="preserve">
+        <value>Godziny do decyzji o tłumieniu</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Description" xml:space="preserve">
+        <value>Histogram godzin potrzebnych na rozstrzygnięcie wniosków o tłumienie.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Name" xml:space="preserve">
+        <value>Tłumienia wygasające w ciągu 30 dni</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Description" xml:space="preserve">
+        <value>Zatwierdzone tłumienia, które kończą się w ciągu trzydziestu dni.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Name" xml:space="preserve">
+        <value>Szerszy wpływ tłumień</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Description" xml:space="preserve">
+        <value>Ile innych transakcji i kluczy obejmuje także każde tłumienie.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Name" xml:space="preserve">
+        <value>Obowiązujące nadpisania według reguły i skutku</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Description" xml:space="preserve">
+        <value>Obowiązujące nadpisania według reguły i skutku, z najbliższym terminem wygaśnięcia.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Name" xml:space="preserve">
+        <value>Nadpisania utworzone według miesięcy</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Description" xml:space="preserve">
+        <value>Nadpisania utworzone w każdym miesiącu.</value>
+    </data>
+    <data name="Screening.SanctionsLists.Name" xml:space="preserve">
+        <value>Weryfikacja: Listy sankcyjne</value>
+    </data>
+    <data name="Screening.SanctionsLists.Description" xml:space="preserve">
+        <value>Listy sankcyjne szczegółowo: wpisy według źródła, przebiegi importu i odrzucone wiersze, słowa stop, trafienia według odległości dopasowania i miesiąca oraz konfiguracja weryfikacji.</value>
+    </data>
+    <data name="Screening.SanctionsLists.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Screening.SanctionsLists.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>Wpisy na listach według źródła</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>Ile wpisów zawiera każde źródło.</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Name" xml:space="preserve">
+        <value>Wpisy dodane i usunięte przez import</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Description" xml:space="preserve">
+        <value>Wpisy wstawione, usunięte i odrzucone przez każdy import.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Name" xml:space="preserve">
+        <value>Przebiegi importu</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Description" xml:space="preserve">
+        <value>Każdy import listy sankcyjnej z liczebnościami, czasem trwania i wynikiem.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>Odrzucone wiersze według przyczyny</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>Dlaczego wiersze importu listy zostały odrzucone.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Name" xml:space="preserve">
+        <value>Odrzucone wiersze</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Description" xml:space="preserve">
+        <value>Pojedyncze wiersze odrzucone przez importy wraz z przyczyną.</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Name" xml:space="preserve">
+        <value>Słowa stop</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Description" xml:space="preserve">
+        <value>Słowa pomijane podczas weryfikacji nazw, według kategorii.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>Trafienia według odległości dopasowania</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>Trafienia weryfikacji według tego, jak bliskie było dopasowanie.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Name" xml:space="preserve">
+        <value>Trafienia według miesięcy</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Description" xml:space="preserve">
+        <value>Trafienia weryfikacji w każdym miesiącu.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>Konfiguracja weryfikacji</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>Jak skonfigurowano każdą weryfikację: weryfikowane pole, algorytm i progi.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Name" xml:space="preserve">
+        <value>Konfiguracja: Inwentarz i audyt zmian</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Description" xml:space="preserve">
+        <value>Co jest skonfigurowane i kto to zmienił: konfiguracja według modelu i rodzaju, zmiany według użytkownika, rejestr zatwierdzeń, elementy oczekujące na zatwierdzenie, zablokowana konfiguracja, liczniki i listy.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Name" xml:space="preserve">
+        <value>Konfiguracja według modelu i rodzaju</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Description" xml:space="preserve">
+        <value>Ile elementów konfiguracji każdego rodzaju zawiera każdy model.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Name" xml:space="preserve">
+        <value>Zmiany według użytkownika i miesiąca</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Description" xml:space="preserve">
+        <value>Zmiany konfiguracji wykonane przez każdego użytkownika w każdym miesiącu.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Name" xml:space="preserve">
+        <value>Dziennik zmian</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Description" xml:space="preserve">
+        <value>Ostatnie zmiany konfiguracji wraz z informacją, kto ich dokonał.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Name" xml:space="preserve">
+        <value>Rejestr zatwierdzeń</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Description" xml:space="preserve">
+        <value>Decyzje o zatwierdzeniu zmian konfiguracji wraz z notatką.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Name" xml:space="preserve">
+        <value>Oczekujące na zatwierdzenie według rodzaju</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Description" xml:space="preserve">
+        <value>Zmiany oczekujące na zatwierdzenie i jak długo.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Name" xml:space="preserve">
+        <value>Zmiany odrzucone i zwrócone</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Description" xml:space="preserve">
+        <value>Zmiany, które odrzucono lub zwrócono ich autorowi.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Name" xml:space="preserve">
+        <value>Czas zatwierdzania reguł według miesięcy</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Description" xml:space="preserve">
+        <value>Rozkład czasu, jaki zajęło zatwierdzenie reguł, według miesięcy.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Name" xml:space="preserve">
+        <value>Zmiany zatwierdzone przez ich autora</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Description" xml:space="preserve">
+        <value>Zmiany, w których autor sam też zatwierdził, czemu nadzór powinien zapobiegać.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Name" xml:space="preserve">
+        <value>Konfiguracja nieaktywna i zablokowana</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Description" xml:space="preserve">
+        <value>Konfiguracja, która jest nieaktywna lub zablokowana.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Name" xml:space="preserve">
+        <value>Pola żądania i raportowanie</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Description" xml:space="preserve">
+        <value>Pola ładunku żądania i informacja, czy są dostępne dla raportów i wyszukiwania.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Name" xml:space="preserve">
+        <value>Inwentarz liczników TTL</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Description" xml:space="preserve">
+        <value>Każdy licznik czasu życia z jego oknem i stanem.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Name" xml:space="preserve">
+        <value>Listy i wartości wygasające</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Description" xml:space="preserve">
+        <value>Listy z wartościami, które wygasają w ciągu najbliższych trzydziestu dni.</value>
+    </data>
+    <data name="Models.MachineLearning.Name" xml:space="preserve">
+        <value>Modele: Uczenie maszynowe</value>
+    </data>
+    <data name="Models.MachineLearning.Description" xml:space="preserve">
+        <value>Modele uczenia maszynowego: modele wyszukiwania Exhaustive oraz macierz pomyłek, krzywa ROC i korelacja zmiennych ich modelu wypromowanego, a także przebiegi treningu i metryki analityki zaawansowanej.</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Name" xml:space="preserve">
+        <value>Modele Exhaustive</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Description" xml:space="preserve">
+        <value>Modele wyszukiwania Exhaustive ze statusem, wynikiem i liczbą dni od treningu.</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Name" xml:space="preserve">
+        <value>Macierz pomyłek modelu wypromowanego</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Description" xml:space="preserve">
+        <value>Wartości przewidywane a rzeczywiste dla modelu wypromowanego.</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Name" xml:space="preserve">
+        <value>Krzywa ROC modelu wypromowanego</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Description" xml:space="preserve">
+        <value>Krzywa ROC modelu wypromowanego.</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Name" xml:space="preserve">
+        <value>Korelacja zmiennych z wynikiem</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Description" xml:space="preserve">
+        <value>Jak silnie każda zmienna koreluje z wynikiem.</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Name" xml:space="preserve">
+        <value>Wynik każdej próby w trakcie wyszukiwania</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Description" xml:space="preserve">
+        <value>Wynik każdej próby w trakcie wyszukiwania.</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Name" xml:space="preserve">
+        <value>Przewidywane a rzeczywiste</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Description" xml:space="preserve">
+        <value>Wartość przewidywana a rzeczywista modelu wypromowanego.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Name" xml:space="preserve">
+        <value>Przebiegi treningu analityki zaawansowanej</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Description" xml:space="preserve">
+        <value>Każdy przebieg treningu analityki zaawansowanej ze statusem i postępem.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Name" xml:space="preserve">
+        <value>Metryki analityki zaawansowanej według przebiegu</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Description" xml:space="preserve">
+        <value>Metryki wybranego przebiegu treningu.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Name" xml:space="preserve">
+        <value>Ważność zmiennych analityki zaawansowanej</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Description" xml:space="preserve">
+        <value>Ważność każdej zmiennej w wybranym przebiegu treningu.</value>
+    </data>
+    <data name="Network.Graph.Name" xml:space="preserve">
+        <value>Sieć: Graf</value>
+    </data>
+    <data name="Network.Graph.Description" xml:space="preserve">
+        <value>Analiza sieci powiązanych podmiotów: społeczności, wykryte wzorce, najlepiej połączone węzły według PageRank, węzły w pobliżu potwierdzonych spraw, krawędzie i rozmiary składowych.</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Name" xml:space="preserve">
+        <value>Społeczności według rozmiaru i wskaźnika potwierdzeń</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Description" xml:space="preserve">
+        <value>Społeczności według rozmiaru w porównaniu z tym, jak często ich sprawy były potwierdzane.</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Name" xml:space="preserve">
+        <value>Tabela rankingowa społeczności</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Description" xml:space="preserve">
+        <value>Społeczności uszeregowane z gęstością i wskaźnikiem potwierdzeń.</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Name" xml:space="preserve">
+        <value>Wzorce według rodzaju i stanu</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Description" xml:space="preserve">
+        <value>Wykryte wzorce według rodzaju i stanu.</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Name" xml:space="preserve">
+        <value>Wzorce wykryte według tygodni</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Description" xml:space="preserve">
+        <value>Wzorce wykryte w każdym tygodniu.</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Name" xml:space="preserve">
+        <value>Rejestr wzorców</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Description" xml:space="preserve">
+        <value>Każdy wykryty wzorzec z jego oceną, członkami i sprawą.</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Name" xml:space="preserve">
+        <value>Najlepiej połączone węzły według PageRank</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Description" xml:space="preserve">
+        <value>Najlepiej połączone węzły uszeregowane według PageRank, z pobliskimi potwierdzonymi sprawami.</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Name" xml:space="preserve">
+        <value>Węzły w pobliżu potwierdzonych spraw</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Description" xml:space="preserve">
+        <value>Węzły według odległości od potwierdzonej sprawy.</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Name" xml:space="preserve">
+        <value>Krawędzie według rodzaju</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Description" xml:space="preserve">
+        <value>Krawędzie według rodzaju wraz z ich łączną kwotą.</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Name" xml:space="preserve">
+        <value>Rozmiary składowych</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Description" xml:space="preserve">
+        <value>Histogram rozmiarów spójnych składowych.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Name" xml:space="preserve">
+        <value>Platforma: Kondycja i wydajność</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Description" xml:space="preserve">
+        <value>Jak działa platforma: wywołania, czas odpowiedzi, czas i pamięć według etapu, salda kolejek, czasy i ostrzeżenia archiwizatora, węzły i synchronizacja oraz przebiegi ponownego przetwarzania.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Name" xml:space="preserve">
+        <value>Wywołania według godzin</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Description" xml:space="preserve">
+        <value>Wywołania i alerty w każdej godzinie.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Name" xml:space="preserve">
+        <value>Czas odpowiedzi</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Description" xml:space="preserve">
+        <value>Średni i najwolniejszy czas odpowiedzi każdego dnia.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Name" xml:space="preserve">
+        <value>Czas spędzony według etapu</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Description" xml:space="preserve">
+        <value>Czas spędzony w każdym etapie przetwarzania według dni.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Name" xml:space="preserve">
+        <value>Przydzielona pamięć według etapu</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Description" xml:space="preserve">
+        <value>Pamięć przydzielona przez każdy etap przetwarzania.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Name" xml:space="preserve">
+        <value>Salda kolejek</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Description" xml:space="preserve">
+        <value>Salda kolejek archiwizatora i obserwatora aktywacji w każdej godzinie.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Name" xml:space="preserve">
+        <value>Niejawne przekroczenia czasu przejścia w tryb asynchroniczny</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Description" xml:space="preserve">
+        <value>Wywołania, które przekroczyły czas i przeszły w tryb asynchroniczny.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Name" xml:space="preserve">
+        <value>Czasy etapów archiwizatora</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Description" xml:space="preserve">
+        <value>Czas spędzony w każdym etapie archiwizatora według dni.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Name" xml:space="preserve">
+        <value>Ostrzeżenia archiwizatora i tworzenia spraw</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Description" xml:space="preserve">
+        <value>Ostrzeżenia z archiwizatora i tworzenia spraw.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Name" xml:space="preserve">
+        <value>Węzły i synchronizacja</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Description" xml:space="preserve">
+        <value>Każdy węzeł z ostatnim sygnałem aktywności i ostatnią synchronizacją.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Name" xml:space="preserve">
+        <value>Harmonogram synchronizacji</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Description" xml:space="preserve">
+        <value>Zażądane synchronizacje i kiedy są zaplanowane.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Name" xml:space="preserve">
+        <value>Przebiegi ponownego przetwarzania</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Description" xml:space="preserve">
+        <value>Przebiegi ponownego przetwarzania z liczbą wierszy próbkowanych, dopasowanych i przetworzonych.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Name" xml:space="preserve">
+        <value>Eksporty, importy, migawki i porównania</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Description" xml:space="preserve">
+        <value>Wykonane eksporty, importy, migawki i porównania.</value>
+    </data>
+    <data name="Platform.ReportingUsage.Name" xml:space="preserve">
+        <value>Platforma: Wykorzystanie raportowania</value>
+    </data>
+    <data name="Platform.ReportingUsage.Description" xml:space="preserve">
+        <value>Jak wykorzystywane są same pulpity: raporty uruchomione według dnia i użytkownika, źródła danych, które zawodzą, najwolniejsze źródła danych oraz te, które nigdy nie były uruchomione.</value>
+    </data>
+    <data name="Platform.ReportingUsage.From.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym zaczyna się okres.</value>
+    </data>
+    <data name="Platform.ReportingUsage.To.Description" xml:space="preserve">
+        <value>Ile dni przed dniem dzisiejszym kończy się okres. 0 oznacza dzień dzisiejszy.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Name" xml:space="preserve">
+        <value>Raporty uruchomione według dni</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Description" xml:space="preserve">
+        <value>Uruchomienia raportów każdego dnia.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Name" xml:space="preserve">
+        <value>Raporty uruchomione według użytkowników</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Description" xml:space="preserve">
+        <value>Uruchomienia raportów przez każdego użytkownika.</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Name" xml:space="preserve">
+        <value>Awarie według źródeł danych</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Description" xml:space="preserve">
+        <value>Źródła danych, które zawiodły, i jak często.</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Name" xml:space="preserve">
+        <value>Najwolniejsze źródła danych</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Description" xml:space="preserve">
+        <value>Źródła danych uszeregowane według czasu ich wykonywania.</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Name" xml:space="preserve">
+        <value>Źródła danych nigdy nieuruchomione w oknie czasowym</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Description" xml:space="preserve">
+        <value>Źródła danych, które nie zostały uruchomione w okresie.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Name" xml:space="preserve">
+        <value>Sprawa: Pulpit przepływu pracy</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Description" xml:space="preserve">
+        <value>Pulpit wyświetlany w pojedynczej sprawie: sprawa w skrócie, jej poziomy usług, miejsce w przepływie pracy, co ją otworzyło, co się z nią działo, notatki, historia jej klucza, inne sprawy i sygnały sieciowe.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Name" xml:space="preserve">
+        <value>Sprawa w skrócie</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Description" xml:space="preserve">
+        <value>Sprawa ze statusem, przepływem pracy, wiekiem, ścieżką, priorytetem, osobą przypisaną i terminem.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Name" xml:space="preserve">
+        <value>Poziomy usług przepływu pracy</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Description" xml:space="preserve">
+        <value>Każdy poziom usług przepływu pracy z upłyniętym czasem względem celu.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Name" xml:space="preserve">
+        <value>Gdzie sprawa znajduje się w przepływie pracy</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Description" xml:space="preserve">
+        <value>Statusy przepływu pracy z zaznaczonym bieżącym.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Name" xml:space="preserve">
+        <value>Czas w statusie i co go eskaluje</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Description" xml:space="preserve">
+        <value>Jak długo sprawa jest w swoim statusie i co ją wyeskaluje.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Name" xml:space="preserve">
+        <value>Pozycja w kolejce</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Description" xml:space="preserve">
+        <value>Miejsce sprawy w kolejce jej statusu.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Name" xml:space="preserve">
+        <value>Reguła, która otworzyła sprawę</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Description" xml:space="preserve">
+        <value>Reguła, która otworzyła sprawę, i jej zatwierdzenie.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Name" xml:space="preserve">
+        <value>Transakcja, która otworzyła sprawę</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Description" xml:space="preserve">
+        <value>Transakcja, która otworzyła sprawę, z jej regułami, tagami i dopasowaniami.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Name" xml:space="preserve">
+        <value>Co działo się ze sprawą</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Description" xml:space="preserve">
+        <value>Każde zdarzenie w sprawie.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Name" xml:space="preserve">
+        <value>Notatki</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Description" xml:space="preserve">
+        <value>Notatki napisane w sprawie.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Name" xml:space="preserve">
+        <value>Historia tego klucza</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Description" xml:space="preserve">
+        <value>Transakcje i alerty klucza sprawy według miesięcy.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Name" xml:space="preserve">
+        <value>Inne sprawy dla tego klucza</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Description" xml:space="preserve">
+        <value>Inne sprawy dla tego samego klucza.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Name" xml:space="preserve">
+        <value>Sygnały sieciowe dla tego klucza</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Description" xml:space="preserve">
+        <value>Sygnały grafu dla klucza sprawy.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Name" xml:space="preserve">
+        <value>Tłumienia w tej sprawie</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Description" xml:space="preserve">
+        <value>Wnioski o tłumienie w sprawie.</value>
+    </data>
+</root>

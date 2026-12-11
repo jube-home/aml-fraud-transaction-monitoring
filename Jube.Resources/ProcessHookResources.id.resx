@@ -43,10 +43,10 @@
     <value>Anda tidak memiliki izin untuk melakukan ini.</value>
   </data>
     <data name="ManagedByBindingChange" xml:space="preserve">
-    <value>Hook ini dikelola oleh pengikatan proses pada formulir, makro, atau status. Ubah pengikatannya.</value>
+    <value>Peristiwa kasus ini dikelola oleh pengikatan pada formulir, makro, atau status. Ubah pengikatannya.</value>
   </data>
     <data name="ManagedByBindingRemove" xml:space="preserve">
-    <value>Hook ini dikelola oleh pengikatan proses pada formulir, makro, atau status. Hapus pengikatannya.</value>
+    <value>Peristiwa kasus ini dikelola oleh pengikatan pada formulir, makro, atau status. Hapus pengikatannya.</value>
   </data>
     <data name="NameLength" xml:space="preserve">
     <value>Name harus 1 hingga {0} karakter.</value>
@@ -61,7 +61,7 @@
     <value>Mode harus 1 untuk memulai atau 2 untuk mengorelasikan pesan.</value>
   </data>
     <data name="MessageNameRequired" xml:space="preserve">
-    <value>Hook korelasi memerlukan MessageName hingga {0} karakter.</value>
+    <value>Peristiwa kasus yang mengorelasikan memerlukan MessageName hingga {0} karakter.</value>
   </data>
     <data name="MaxStartsPerMinuteRange" xml:space="preserve">
     <value>MaxStartsPerMinute harus dari 1 hingga {0}.</value>
@@ -73,7 +73,7 @@
     <value>CompletionPolicy harus 0 (tidak ada) atau 1 (kasus tidak boleh ditutup selama berjalan).</value>
   </data>
     <data name="CompletionPolicyStartOnly" xml:space="preserve">
-    <value>Hanya hook yang memulai proses yang dapat menahan kasus sampai selesai.</value>
+    <value>Hanya peristiwa kasus yang memulai proses yang dapat menahan kasus sampai selesai.</value>
   </data>
     <data name="VariableNameNotAllowed" xml:space="preserve">
     <value>Nama variabel yang dipetakan '{0}' tidak diizinkan.</value>
@@ -85,9 +85,30 @@
     <value>Tidak ada proses dengan kunci '{0}'.</value>
   </data>
     <data name="DefinitionNotApproved" xml:space="preserve">
-    <value>Proses '{0}' tidak memiliki versi yang disetujui, sehingga hook tidak dapat menyebutnya.</value>
+    <value>Proses '{0}' tidak memiliki versi yang disetujui, sehingga peristiwa kasus tidak dapat menyebutnya.</value>
   </data>
     <data name="HookNotFound" xml:space="preserve">
-    <value>Tidak ada hook proses {0}.</value>
+    <value>Tidak ada peristiwa kasus {0}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Proses {0} bertipe yang tidak dapat digunakan di sini.</value>
+  </data>
+  <data name="CaseWorkflowRequired" xml:space="preserve">
+    <value>Peristiwa kasus milik alur kerja kasus: buatlah pada alur kerja kasus.</value>
+  </data>
+  <data name="CaseWorkflowNotFound" xml:space="preserve">
+    <value>Alur kerja kasus tidak ada.</value>
+  </data>
+  <data name="EventSetOnActivationRule" xml:space="preserve">
+    <value>Aturan aktivasi cocok diatur pada aturan, bukan sebagai peristiwa kasus.</value>
+  </data>
+  <data name="EventKindFixed" xml:space="preserve">
+    <value>Peristiwanya tidak dapat diubah. Buat peristiwa kasus baru.</value>
+  </data>
+  <data name="AppliesToEveryCaseWorkflow" xml:space="preserve">
+    <value>Semua alur kerja kasus</value>
+  </data>
+  <data name="AppliesToThisCaseWorkflow" xml:space="preserve">
+    <value>Alur kerja kasus ini</value>
   </data>
 </root>

@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>Tambahan diubah oleh orang lain. Muat ulang dan coba lagi.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Tenant tersebut tidak ada.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>Tambahan wajib diisi.</value>
   </data>

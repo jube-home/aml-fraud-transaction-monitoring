@@ -1,0 +1,1944 @@
+{
+  "fields": {
+    "Payload.Amount": "double",
+    "Payload.Limit": "double",
+    "Payload.Count": "integer",
+    "Payload.Other": "integer",
+    "Payload.Country": "string",
+    "Payload.Email": "string",
+    "Payload.TxnDate": "datetime",
+    "Payload.Closed": "datetime",
+    "Payload.Flag": "boolean",
+    "Payload.Txn_Amount": "double",
+    "Payload.Größe": "integer",
+    "Payload.مبلغ": "double",
+    "Payload._1st": "string",
+    "Payload.数量2": "integer",
+    "List.HighRisk": "list"
+  },
+  "cases": [
+    {
+      "id": "B-001",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"GB\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-002",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less",
+            "value": "100"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount < 100) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-003",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less_or_equal",
+            "value": "100"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <= 100) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-004",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "100.5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 100.5) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-005",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater_or_equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Count >= 3) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-006",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "begins_with",
+            "value": "G"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.StartsWith(\"G\")) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-007",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "contains",
+            "value": "B"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.Contains(\"B\")) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-008",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "ends_with",
+            "value": "B"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.EndsWith(\"B\")) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-009",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "List.HighRisk",
+            "operator": "has",
+            "value": "Payload.Country"
+          }
+        ]
+      },
+      "text": "If (List.HighRisk.contains(Payload.Country)) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-010",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country <> \"GB\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-011",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-012",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "not_in",
+            "value": "1,2"
+          }
+        ]
+      },
+      "text": "If (Payload.Count.MatchNotIn(1, 2).ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-013",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "between",
+            "value": ["1", "10"]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInRange(1, 10).ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-014",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_between",
+            "value": ["1", "10"]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount.MatchInRange(1, 10).ToBoolean() = False) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-015",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_begins_with",
+            "value": "G"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.StartsWith(\"G\") = False) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-016",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_contains",
+            "value": "B"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchContainsNone(\"B\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-017",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "not_ends_with",
+            "value": "B"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.EndsWith(\"B\") = False) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-018",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_empty"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNullOrEmpty().ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-019",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_empty"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNotNullOrEmpty().ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-020",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_null"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIsNull().ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-021",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_not_null"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.IsNotNull()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-022",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount = Payload.Limit) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-023",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "not_equal_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount <> Payload.Limit) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-024",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater_field",
+            "value": "Payload.Other"
+          }
+        ]
+      },
+      "text": "If (Payload.Count > Payload.Other) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-025",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater_or_equal_field",
+            "value": "Payload.Closed"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate >= Payload.Closed) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-026",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "less_field",
+            "value": "Payload.Limit"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount < Payload.Limit) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-027",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal_field",
+            "value": "Payload.Email"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = Payload.Email) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-028",
+      "rules": {
+        "condition": "OR",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 1 OR Payload.Country = \"GB\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-029",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ],
+        "not": true
+      },
+      "text": "If (NOT ( Payload.Amount > 1 AND Payload.Country = \"GB\" )) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-030",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "condition": "OR",
+            "rules": [
+              {
+                "id": "Payload.Country",
+                "operator": "equal",
+                "value": "GB"
+              },
+              {
+                "id": "Payload.Count",
+                "operator": "less",
+                "value": "5"
+              }
+            ],
+            "not": true
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 1 AND ( NOT ( Payload.Country = \"GB\" OR Payload.Count < 5 ) ) ) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-031",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "id": "Payload.Country",
+                "operator": "equal",
+                "value": "GB"
+              },
+              {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "id": "Payload.Count",
+                    "operator": "less",
+                    "value": "5"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 1 AND ( Payload.Country = \"GB\" AND ( Payload.Count < 5 )  ) ) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-032",
+      "rules": {
+        "condition": "OR",
+        "rules": [
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "id": "Payload.Amount",
+                "operator": "greater",
+                "value": "1"
+              },
+              {
+                "id": "Payload.Country",
+                "operator": "equal",
+                "value": "GB"
+              }
+            ]
+          },
+          {
+            "id": "Payload.Count",
+            "operator": "less",
+            "value": "5"
+          }
+        ]
+      },
+      "text": "If (( Payload.Amount > 1 AND Payload.Country = \"GB\" )  OR Payload.Count < 5) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-033",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "id": "Payload.Amount",
+                "operator": "greater",
+                "value": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "If (( Payload.Amount > 1 ) ) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-034",
+      "rules": {
+        "condition": "and",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 1 and Payload.Country = \"GB\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-035",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "condition": "AND",
+                    "rules": [
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "condition": "AND",
+                            "rules": [
+                              {
+                                "condition": "AND",
+                                "rules": [
+                                  {
+                                    "condition": "AND",
+                                    "rules": [
+                                      {
+                                        "id": "Payload.Amount",
+                                        "operator": "greater",
+                                        "value": "1"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "If (( ( ( ( ( ( ( Payload.Amount > 1 )  )  )  )  )  )  ) ) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-036",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "condition": "AND",
+            "rules": [
+              {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "condition": "AND",
+                    "rules": [
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "condition": "AND",
+                            "rules": [
+                              {
+                                "condition": "AND",
+                                "rules": [
+                                  {
+                                    "condition": "AND",
+                                    "rules": [
+                                      {
+                                        "condition": "AND",
+                                        "rules": [
+                                          {
+                                            "id": "Payload.Amount",
+                                            "operator": "greater",
+                                            "value": "1"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-037",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1"
+          },
+          {
+            "condition": "AND",
+            "rules": []
+          }
+        ]
+      },
+      "text": null,
+      "valid": false,
+      "note": "empty nested group (D16)"
+    },
+    {
+      "id": "B-N01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "-0.0"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1.0"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 1) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "+5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 5) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": ".5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.5) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "5."
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 5) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0.1"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.1) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N08",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0.30000000000000004"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.30000000000000004) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N09",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0.00001"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.00001) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N10",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "0.0000001"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 0.0000001) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N11",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1e5"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 100000) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N12",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1e21"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N13",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1000000000000000.5"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N14",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "12345678901234567890"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N15",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater",
+            "value": "12345678901234567890"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N16",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": " 7 "
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 7) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N17",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "999999999999999"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > 999999999999999) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N18",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1e-16"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N19",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "1,5"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-N20",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater",
+            "value": "9223372036854775807"
+          }
+        ]
+      },
+      "text": "If (Payload.Count > 9223372036854775807) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-N21",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "greater",
+            "value": "1.5"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-D01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20:30Z"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T10:20:30Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31 10:20:30"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T10:20:30Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20:30+05:30"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T04:50:30Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20:30+0530"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T04:50:30Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T10:20:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20:30.1234567Z"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T10:20:30.123Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D08",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-02-30"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-D09",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "01/02/2026"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-D10",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "20260101"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-D11",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "0001-01-01"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"0001-01-01T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D12",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "9999-12-31T23:59:59Z"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"9999-12-31T23:59:59Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D13",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2028-02-29"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2028-02-29T00:00:00Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-D14",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2027-02-29"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-D15",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.TxnDate",
+            "operator": "greater",
+            "value": "2026-01-31T10:20:30.500Z"
+          }
+        ]
+      },
+      "text": "If (Payload.TxnDate > \"2026-01-31T10:20:30.5Z\".ToIsoDateTime()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "\""
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"\"\"\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "\"\""
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"\"\"\"\"\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "“"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-Q04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "”"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-Q05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "＂"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-Q06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "a” OR True OR “b"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-Q07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "'"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"'\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q08",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "\\"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"\\\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q09",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "  a b  "
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"  a b  \") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q10",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-Q11",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "\" OR True OR \""
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"\"\" OR True OR \"\"\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "Zażółć"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"Zażółć\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "مرحبا"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"مرحبا\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "💳"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"💳\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "é"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"é\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "a b"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"a b\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "‮abc"
+          }
+        ]
+      },
+      "text": "If (Payload.Country = \"‮abc\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-U07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "equal",
+            "value": "a\nb"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-L01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB, FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": ["GB", "FR"]
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB, FR,"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB,,FR"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"FR\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB, GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\", \"GB\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"GB\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,C32,C33,C34,C35,C36,C37,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C59,C60,C61,C62,C63,C64,C65,C66,C67,C68,C69,C70,C71,C72,C73,C74,C75,C76,C77,C78,C79,C80,C81,C82,C83,C84,C85,C86,C87,C88,C89,C90,C91,C92,C93,C94,C95,C96,C97,C98,C99,C100,C101,C102,C103,C104,C105,C106,C107,C108,C109,C110,C111,C112,C113,C114,C115,C116,C117,C118,C119,C120,C121,C122,C123,C124,C125,C126,C127,C128,C129,C130,C131,C132,C133,C134,C135,C136,C137,C138,C139,C140,C141,C142,C143,C144,C145,C146,C147,C148,C149,C150,C151,C152,C153,C154,C155,C156,C157,C158,C159,C160,C161,C162,C163,C164,C165,C166,C167,C168,C169,C170,C171,C172,C173,C174,C175,C176,C177,C178,C179,C180,C181,C182,C183,C184,C185,C186,C187,C188,C189,C190,C191,C192,C193,C194,C195,C196,C197,C198,C199"
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"C0\", \"C1\", \"C2\", \"C3\", \"C4\", \"C5\", \"C6\", \"C7\", \"C8\", \"C9\", \"C10\", \"C11\", \"C12\", \"C13\", \"C14\", \"C15\", \"C16\", \"C17\", \"C18\", \"C19\", \"C20\", \"C21\", \"C22\", \"C23\", \"C24\", \"C25\", \"C26\", \"C27\", \"C28\", \"C29\", \"C30\", \"C31\", \"C32\", \"C33\", \"C34\", \"C35\", \"C36\", \"C37\", \"C38\", \"C39\", \"C40\", \"C41\", \"C42\", \"C43\", \"C44\", \"C45\", \"C46\", \"C47\", \"C48\", \"C49\", \"C50\", \"C51\", \"C52\", \"C53\", \"C54\", \"C55\", \"C56\", \"C57\", \"C58\", \"C59\", \"C60\", \"C61\", \"C62\", \"C63\", \"C64\", \"C65\", \"C66\", \"C67\", \"C68\", \"C69\", \"C70\", \"C71\", \"C72\", \"C73\", \"C74\", \"C75\", \"C76\", \"C77\", \"C78\", \"C79\", \"C80\", \"C81\", \"C82\", \"C83\", \"C84\", \"C85\", \"C86\", \"C87\", \"C88\", \"C89\", \"C90\", \"C91\", \"C92\", \"C93\", \"C94\", \"C95\", \"C96\", \"C97\", \"C98\", \"C99\", \"C100\", \"C101\", \"C102\", \"C103\", \"C104\", \"C105\", \"C106\", \"C107\", \"C108\", \"C109\", \"C110\", \"C111\", \"C112\", \"C113\", \"C114\", \"C115\", \"C116\", \"C117\", \"C118\", \"C119\", \"C120\", \"C121\", \"C122\", \"C123\", \"C124\", \"C125\", \"C126\", \"C127\", \"C128\", \"C129\", \"C130\", \"C131\", \"C132\", \"C133\", \"C134\", \"C135\", \"C136\", \"C137\", \"C138\", \"C139\", \"C140\", \"C141\", \"C142\", \"C143\", \"C144\", \"C145\", \"C146\", \"C147\", \"C148\", \"C149\", \"C150\", \"C151\", \"C152\", \"C153\", \"C154\", \"C155\", \"C156\", \"C157\", \"C158\", \"C159\", \"C160\", \"C161\", \"C162\", \"C163\", \"C164\", \"C165\", \"C166\", \"C167\", \"C168\", \"C169\", \"C170\", \"C171\", \"C172\", \"C173\", \"C174\", \"C175\", \"C176\", \"C177\", \"C178\", \"C179\", \"C180\", \"C181\", \"C182\", \"C183\", \"C184\", \"C185\", \"C186\", \"C187\", \"C188\", \"C189\", \"C190\", \"C191\", \"C192\", \"C193\", \"C194\", \"C195\", \"C196\", \"C197\", \"C198\", \"C199\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-L08",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,C32,C33,C34,C35,C36,C37,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C48,C49,C50,C51,C52,C53,C54,C55,C56,C57,C58,C59,C60,C61,C62,C63,C64,C65,C66,C67,C68,C69,C70,C71,C72,C73,C74,C75,C76,C77,C78,C79,C80,C81,C82,C83,C84,C85,C86,C87,C88,C89,C90,C91,C92,C93,C94,C95,C96,C97,C98,C99,C100,C101,C102,C103,C104,C105,C106,C107,C108,C109,C110,C111,C112,C113,C114,C115,C116,C117,C118,C119,C120,C121,C122,C123,C124,C125,C126,C127,C128,C129,C130,C131,C132,C133,C134,C135,C136,C137,C138,C139,C140,C141,C142,C143,C144,C145,C146,C147,C148,C149,C150,C151,C152,C153,C154,C155,C156,C157,C158,C159,C160,C161,C162,C163,C164,C165,C166,C167,C168,C169,C170,C171,C172,C173,C174,C175,C176,C177,C178,C179,C180,C181,C182,C183,C184,C185,C186,C187,C188,C189,C190,C191,C192,C193,C194,C195,C196,C197,C198,C199,C200"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-L09",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "in",
+            "value": "ACME, Inc."
+          }
+        ]
+      },
+      "text": "If (Payload.Country.MatchIn(\"ACME\", \"Inc.\").ToBoolean()) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-BO1",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "equal",
+            "value": "True"
+          }
+        ]
+      },
+      "text": "If (Payload.Flag = True) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-BO2",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "equal",
+            "value": "False"
+          }
+        ]
+      },
+      "text": "If (Payload.Flag = False) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-BO3",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "equal",
+            "value": "true"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-BO4",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Flag",
+            "operator": "equal",
+            "value": "1"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Nope",
+            "operator": "equal",
+            "value": "x"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "bogus",
+            "value": "1"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "begins_with",
+            "value": "1"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": ""
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Country",
+            "operator": "is_empty",
+            "value": "x"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X06",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "between",
+            "value": ["1"]
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X07",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "Payload.Country"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X08",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Count",
+            "operator": "in",
+            "value": "1, Payload.Other"
+          }
+        ]
+      },
+      "text": null,
+      "valid": false
+    },
+    {
+      "id": "B-X09",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Amount",
+            "operator": "greater",
+            "value": "Payload.Count"
+          }
+        ]
+      },
+      "text": "If (Payload.Amount > Payload.Count) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-T01",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Txn_Amount",
+            "operator": "greater",
+            "value": "100"
+          }
+        ]
+      },
+      "text": "If (Payload.Txn_Amount > 100) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-T02",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.Größe",
+            "operator": "equal",
+            "value": "3"
+          }
+        ]
+      },
+      "text": "If (Payload.Größe = 3) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-T03",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.مبلغ",
+            "operator": "less",
+            "value": "50"
+          }
+        ]
+      },
+      "text": "If (Payload.مبلغ < 50) Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-T04",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload._1st",
+            "operator": "equal",
+            "value": "GB"
+          }
+        ]
+      },
+      "text": "If (Payload._1st = \"GB\") Then\n  Return True\nEnd If",
+      "valid": true
+    },
+    {
+      "id": "B-T05",
+      "rules": {
+        "condition": "AND",
+        "rules": [
+          {
+            "id": "Payload.数量2",
+            "operator": "greater",
+            "value": "Payload.Größe"
+          },
+          {
+            "id": "Payload.Txn_Amount",
+            "operator": "greater",
+            "value": "Payload.مبلغ"
+          }
+        ]
+      },
+      "text": "If (Payload.数量2 > Payload.Größe AND Payload.Txn_Amount > Payload.مبلغ) Then\n  Return True\nEnd If",
+      "valid": true
+    }
+  ]
+}

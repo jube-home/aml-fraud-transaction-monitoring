@@ -25,7 +25,13 @@ bootstrap:
     # The primary keeps accepting writes even if the synchronous standby is temporarily unreachable, rather
     # than the whole cluster refusing writes because one designated standby is briefly down.
     synchronous_mode_strict: false
+    # Keeps the primary writable when etcd is unreachable or read-only (quota exceeded) rather than
+    # demoting it, as long as the members can still reach one another over the Patroni REST API.
+    failsafe_mode: true
     postgresql:
+      # Time pg_ctl waits for start, stop or restart. A member far behind replays gigabytes of archived WAL
+      # from pgBackRest before it accepts connections, which the default of 60 seconds cuts short.
+      pg_ctl_timeout: 3600
       # Lets a demoted former primary rejoin the cluster as a standby by rewinding just the diverged WAL,
       # rather than requiring a full new basebackup - faster recovery after a failover.
       use_pg_rewind: true

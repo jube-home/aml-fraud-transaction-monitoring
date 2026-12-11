@@ -99,7 +99,10 @@ export interface PendingRow {
   version: number
   deleted: boolean
   makerUser: string | null
+  modelId?: number
   parentId: number | null
+  scopeKey?: string | null
+  scopeValue?: string | null
 }
 
 export interface SyncNodeStatus {

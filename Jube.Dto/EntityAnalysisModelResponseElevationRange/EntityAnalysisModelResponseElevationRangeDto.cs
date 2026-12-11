@@ -28,13 +28,14 @@ namespace Jube.Dto.EntityAnalysisModelResponseElevationRange
     [FormApproval]
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
+    [OutcomeEditor(Decline = nameof(Decline), Hold = nameof(Hold))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Range", Order = 20)]
     [FormGroup("Outcome", Order = 30)]
     [FormGroup("Response", Order = 40)]
-    [FormGroup("HttpEndpoint", Order = 50, Collapsed = true)]
-    [FormGroup("Notification", Order = 60, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("HttpEndpoint", Order = 50)]
+    [FormGroup("Notification", Order = 60)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelResponseElevationRangeDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -107,6 +108,24 @@ namespace Jube.Dto.EntityAnalysisModelResponseElevationRange
         [ListColumn(Order = 50, Title = "Hold")]
         [Key(8)]
         public bool Hold { get; set; }
+
+        [Description("Unit of the hold period: h hours, d days. Only for a range that holds. Send it with " +
+                     "HoldPeriodValue.")]
+        [FormField(Group = "Outcome", Order = 30, Label = "Release or refuse within", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Hour, IntervalUnit.Day)]
+        [NewDefault("h")]
+        [VisibleWhen(nameof(Hold), true)]
+        [Key(33)]
+        public string? HoldPeriodInterval { get; set; }
+
+        [Description("How many HoldPeriodInterval units after the hold the payment should be released or refused, " +
+                     "up to 365 days. The held payment shows the due time and is listed first once it passes; " +
+                     "nothing is released or refused by itself. Leave empty for no due time.")]
+        [FormField(Group = "Outcome", Order = 31, Label = "Hold period value", Widget = "number",
+            Placeholder = "empty for no due time")]
+        [VisibleWhen(nameof(Hold), true)]
+        [Key(34)]
+        public int? HoldPeriodValue { get; set; }
 
         [Description("Free text served in the response when this range is reached -- for example, the message to " +
                      "be shown to the customer.")]

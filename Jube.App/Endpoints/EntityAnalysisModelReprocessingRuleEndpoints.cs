@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -43,29 +44,35 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelReprocessingRule");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelReprocessingRuleDto>>()
                 .WithName("EntityAnalysisModelReprocessingRuleGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelReprocessingRuleDto>>()
                 .WithName("EntityAnalysisModelReprocessingRuleGetByEntityAnalysisModelId");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.RequiredPermissions)
                 .Produces<EntityAnalysisModelReprocessingRuleDto>()
                 .WithName("EntityAnalysisModelReprocessingRuleGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.EditPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelReprocessingRuleCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.EditPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelReprocessingRuleUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleService.EditPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelReprocessingRuleDelete");

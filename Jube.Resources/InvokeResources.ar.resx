@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>يجب أن تكون نسبة التغطية القصوى رقمًا بين 0 و100.</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>يجب أن تكون خوارزمية المطابقة 1 (ليفنشتاين) أو 2 (جارو-وينكلر) أو 3 (مجموعة الأجزاء).</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>يجب أن يكون الحد الأدنى للتشابه رقمًا بين 0 و1.</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>يجب أن تكون قيمة النقل الحرفي true أو false.</value>
+  </data>
 </root>

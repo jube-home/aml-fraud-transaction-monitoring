@@ -13,24 +13,11 @@
 
 import { reactive } from 'vue'
 import { ApiError } from '../api/useApi'
+import { kindOf, refusalOf } from './attachmentRules'
 import { pickOfflineWelcome, pickUnpermittedWelcome } from './offlineWelcome'
 import { formatTimestamp, joinWithAnd } from './format'
-import {
-  activityHtml,
-  activityRoles,
-  attachmentsHtml,
-  defaultFeedbackLabels,
-  defaultPlanLabels,
-  extractSvgBlocks,
-  metaHtml,
-  neutraliseMarkdownImages,
-  planHtml,
-  svgDiagramHtml,
-  thinkingLabel,
-  unwrapMarkdownBlocks,
-  withoutSvgBlocks,
-} from './render'
-import type { PlanLabels } from './render'
+import { activityHtml, metaHtml, thinkingLabel } from './render'
+import { createTranscriptWriter } from './transcriptWriter'
 import type { JoobyApi } from './api'
 import type { TurnHealth } from './turnHealth'
 import type {
@@ -121,7 +108,17 @@ function restartReply(context: ReplyContext): void {
   context.rejoined = true
 }
 
-const allowedExtensions = ['.txt', '.md', '.csv', '.json', '.log']
+function refusalMessage(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined
+
+  const body = error.body as { errors?: { errorMessage?: string }[] } | undefined
+
+  return body?.errors?.[0]?.errorMessage
+}
+
+function releasePreview(attachment: PendingAttachment): void {
+  if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl)
+}
 
 function messageOf(error: unknown): string {
   if (error instanceof ApiError) {
@@ -157,34 +154,45 @@ export function createJoobyController(options: JoobyOptions) {
   const busyConversations = new Set<number>()
   let surface: ChatSurface | undefined
   let creating: Promise<number> | undefined
-  let lastAgent: string | null = null
   let pendingKey = 0
-  let planIndex: number | null = null
 
   const now = (): Date => options.now?.() ?? new Date()
-  const feedbackLabels = (): { good: string; bad: string; flag: string } => ({
-    good: say('feedbackGood', defaultFeedbackLabels.good),
-    bad: say('feedbackBad', defaultFeedbackLabels.bad),
-    flag: say('feedbackFlag', defaultFeedbackLabels.flag ?? ''),
-  })
   const say = (key: string, fallback: string, params?: Record<string, unknown>): string => {
     const translated = options.t?.(`askJooby.${key}`, params)
 
     return translated && translated !== `askJooby.${key}` ? translated : fallback
   }
   const current = (id: number): boolean => state.conversationId === id
+  const writer = createTranscriptWriter({
+    surface: () => surface,
+    say,
+    now,
+    fileUrl: options.api.fileUrl,
+    fileText: options.api.fileText,
+    interactive: true,
+    onShown: () => {
+      state.updatedAt = now().toISOString()
+    },
+    onMessage: (role) => {
+      state.empty = false
+
+      if (role === 'User') state.hasExchange = true
+    },
+  })
+  const {
+    show,
+    addActivity,
+    showPlan,
+    addMessage,
+    addAttachments,
+    showSvgBlocks,
+    showValidationNotes,
+    prose,
+    feedbackLabels,
+  } = writer
 
   function attach(next: ChatSurface | undefined): void {
     surface = next
-  }
-
-  function show(message: SurfaceMessage): number {
-    const index = surface?.add(message) ?? -1
-
-    state.updatedAt = now().toISOString()
-    surface?.scrollToBottom()
-
-    return index
   }
 
   function setBusy(id: number, busy: boolean, allowStop = true): void {
@@ -197,175 +205,19 @@ export function createJoobyController(options: JoobyOptions) {
     }
   }
 
-  function addActivity(
-    kind: ActivityKind,
-    text: string,
-    detail?: string | null,
-    iconId?: number | null,
-    timestamp?: string | Date | null,
-  ): void {
-    const agent = /^\[([A-Za-z0-9 .#_-]{1,48})]\s/.exec(text)?.[1] ?? null
-
-    lastAgent = agent
-
-    if (kind === 'Thought' || kind === 'Thinking') {
-      show({ role: activityRoles[kind], text })
-      return
-    }
-
-    show({
-      role: activityRoles[kind],
-      html: activityHtml(kind, text, detail, iconId, timestamp ?? now()),
-    })
-  }
-
-  function planLabels(): PlanLabels {
-    return {
-      title: say('planTitle', defaultPlanLabels.title),
-      progress: (done, total) =>
-        say('planProgress', defaultPlanLabels.progress(done, total), { done, total }),
-      revision: (revision) =>
-        say('planRevision', defaultPlanLabels.revision(revision), { revision }),
-      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), { reason }),
-      status: {
-        pending: say('planPending', defaultPlanLabels.status.pending),
-        in_progress: say('planInProgress', defaultPlanLabels.status.in_progress),
-        done: say('planDone', defaultPlanLabels.status.done),
-        blocked: say('planBlocked', defaultPlanLabels.status.blocked),
-        skipped: say('planSkipped', defaultPlanLabels.status.skipped),
-        returned: say('planReturned', defaultPlanLabels.status.returned),
-      },
-    }
-  }
-
-  function showPlan(text: string, detail: string | null | undefined): void {
-    const html = planHtml(detail, planLabels())
-
-    if (!html) {
-      addActivity('Step', text)
-      return
-    }
-
-    if (planIndex !== null) {
-      surface?.update(planIndex, { html })
-      surface?.scrollToBottom()
-      return
-    }
-
-    planIndex = show({ role: activityRoles.Plan, html })
-  }
-
-  function addMessage(
-    role: 'User' | 'Assistant',
-    text: string,
-    extras: {
-      id?: number | null
-      timestamp?: string | Date | null
-      stats?: Parameters<typeof metaHtml>[0]['stats']
-      attachments?: { id: number; name: string }[] | null
-      greeting?: boolean
-    } = {},
-  ): number {
-    state.empty = false
-
-    if (role === 'User') state.hasExchange = true
-
-    const index = show({
-      role: role === 'User' ? 'user' : 'ai',
-      text: role === 'User' ? text : prose(text),
-    })
-
-    if (role === 'Assistant') showSvgBlocks(text)
-
-    if (extras.attachments?.length) {
-      void addAttachments(extras.attachments)
-    }
-
-    if (role === 'Assistant') {
-      show({
-        role: 'meta',
-        html: metaHtml({
-          labels: feedbackLabels(),
-          timestamp: extras.timestamp,
-          stats: extras.stats,
-          messageId: extras.greeting ? null : (extras.id ?? null),
-        }),
-      })
-    } else if (extras.timestamp) {
-      show({ role: 'meta', html: metaHtml({ timestamp: extras.timestamp }) })
-    }
-
-    return index
-  }
-
-  function prose(text: string): string {
-    return neutraliseMarkdownImages(unwrapMarkdownBlocks(withoutSvgBlocks(text)))
-  }
-
-  function showSvgBlocks(text: string): void {
-    extractSvgBlocks(text).forEach((source, index) => {
-      const html = svgDiagramHtml(`diagram-${index + 1}`, source)
-
-      if (html) show({ role: 'files', html })
-    })
-  }
-
-  async function addAttachments(attachments: { id: number; name: string }[]): Promise<void> {
-    const images = attachments.filter((attachment) => /\.svg$/i.test(attachment.name))
-    const files = attachments.filter((attachment) => !/\.svg$/i.test(attachment.name))
-
-    if (files.length > 0) {
-      show({ role: 'files', html: attachmentsHtml(files, options.api.fileUrl) })
-    }
-
-    for (const image of images) {
-      try {
-        const html = svgDiagramHtml(image.name, await options.api.fileText(image.id))
-
-        if (html) show({ role: 'files', html })
-      } catch {
-        continue
-      }
-    }
-  }
-
   function renderTranscript(entries: TranscriptEntry[]): void {
-    surface?.clear()
-    lastAgent = null
     state.hasExchange = false
     state.options = []
     state.selected = []
     state.approvals = []
     state.resume = null
     state.health = null
-    state.startedAt = entries[0]?.createdDate ?? null
-    state.updatedAt = entries.at(-1)?.createdDate ?? null
-    planIndex = null
 
-    let first = true
+    const times = writer.renderTranscript(entries)
 
-    for (const entry of entries) {
-      if (entry.kind === 'Message') {
-        if (entry.role === 'User') planIndex = null
+    state.startedAt = times.startedAt
 
-        const greeting = first
-
-        first = false
-        addMessage(entry.role, entry.text, {
-          id: entry.role === 'Assistant' ? entry.id : null,
-          timestamp: entry.createdDate,
-          stats: entry,
-          attachments: entry.attachments,
-          greeting,
-        })
-      } else if (entry.kind === 'Plan') {
-        showPlan(entry.text, entry.detail)
-      } else {
-        addActivity(entry.kind, entry.text, entry.detail, entry.iconId, entry.createdDate)
-      }
-    }
-
-    surface?.scrollToBottom(true)
+    if (times.updatedAt === null) state.updatedAt = null
   }
 
   function showSelection(choices: string[] | undefined, hint: string): void {
@@ -442,6 +294,7 @@ export function createJoobyController(options: JoobyOptions) {
 
         if (item.messageId) {
           context.messageId = context.isGreeting ? null : item.messageId
+          showValidationNotes(context.assistantText)
           showMeta(context)
 
           showSvgBlocks(context.assistantText)
@@ -557,7 +410,7 @@ export function createJoobyController(options: JoobyOptions) {
   ): Promise<void> {
     const abort = new AbortController()
 
-    planIndex = null
+    writer.resetPlan()
 
     if (current(conversationId)) state.health = null
 
@@ -640,9 +493,14 @@ export function createJoobyController(options: JoobyOptions) {
     }
   }
 
+  function keepUploading(): void {
+    state.pending.filter((attachment) => !attachment.uploading).forEach(releasePreview)
+    state.pending = state.pending.filter((attachment) => attachment.uploading)
+  }
+
   async function openConversation(id: number, allowGreeting = true): Promise<void> {
     state.conversationId = id
-    state.pending = state.pending.filter((attachment) => attachment.uploading)
+    keepUploading()
     state.busy = busyConversations.has(id)
     state.thinking = false
 
@@ -721,7 +579,7 @@ export function createJoobyController(options: JoobyOptions) {
       state.thinking = false
       state.hasExchange = false
       state.empty = false
-      surface?.clear()
+      writer.clear()
     }
   }
 
@@ -750,15 +608,13 @@ export function createJoobyController(options: JoobyOptions) {
     state.hint = ''
     state.empty = false
     state.resume = null
-    state.pending = state.pending.filter((attachment) => attachment.uploading)
+    keepUploading()
 
     if (!displayed) addMessage('User', text, { timestamp: now() })
     else state.hasExchange = true
 
     if (ready.length > 0) {
-      await addAttachments(
-        ready.map((attachment) => ({ id: attachment.id!, name: attachment.name })),
-      )
+      await addAttachments(ready.map(({ id, name, kind }) => ({ id: id!, name, kind })))
     }
 
     let conversationId: number
@@ -898,19 +754,26 @@ export function createJoobyController(options: JoobyOptions) {
   }
 
   async function attachFile(file: File): Promise<void> {
-    const extension = `.${file.name.split('.').pop()?.toLowerCase() ?? ''}`
+    const refusal = refusalOf(file, state.pending.length)
 
-    if (!allowedExtensions.includes(extension)) {
+    if (refusal) {
       addActivity(
         'Error',
-        say('errorFileType', 'Only .txt, .md, .csv, .json or .log files can be attached.'),
+        say(refusal.key.slice('askJooby.'.length), refusal.fallback, refusal.params),
       )
       return
     }
 
     const key = `pending-${(pendingKey += 1)}`
+    const kind = kindOf(file)
 
-    state.pending.push({ key, name: file.name, uploading: true })
+    state.pending.push({
+      key,
+      name: file.name,
+      uploading: true,
+      kind,
+      previewUrl: kind === 'Image' ? URL.createObjectURL?.(file) : undefined,
+    })
 
     try {
       const conversationId = await ensureConversation()
@@ -922,11 +785,13 @@ export function createJoobyController(options: JoobyOptions) {
         entry.name = uploaded.name ?? file.name
         entry.uploading = false
       }
-    } catch {
+    } catch (error) {
+      state.pending.filter((attachment) => attachment.key === key).forEach(releasePreview)
       state.pending = state.pending.filter((attachment) => attachment.key !== key)
       addActivity(
         'Error',
-        say('errorAttach', `"${file.name}" could not be attached.`, { name: file.name }),
+        refusalMessage(error) ??
+          say('errorAttach', `"${file.name}" could not be attached.`, { name: file.name }),
       )
     }
   }
@@ -935,6 +800,8 @@ export function createJoobyController(options: JoobyOptions) {
     const entry = state.pending.find((attachment) => attachment.key === key)
 
     state.pending = state.pending.filter((attachment) => attachment.key !== key)
+
+    if (entry) releasePreview(entry)
 
     if (entry?.id !== undefined) void options.api.removeFile(entry.id).catch(() => undefined)
   }

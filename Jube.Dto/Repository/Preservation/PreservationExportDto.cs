@@ -25,6 +25,7 @@ namespace Jube.Dto.Repository.Preservation
     {
         public Guid Guid { get; set; }
         public byte[] EncryptedBytes { get; set; } = [];
+        public List<PreservationImportWarningDto> Warnings { get; set; } = [];
         public string FileName => $"{Guid}.jemp";
     }
 }

@@ -26,5 +26,6 @@ namespace Jube.Service.Query.CaseKeyJournal.Models
         List<GetCaseKeyJournalRowsQueryDto>? Pinned = null,
         Dictionary<string, string>? Reference = null,
         JournalLocation? Location = null,
-        int? Total = null);
+        int? Total = null,
+        bool KeyNotIndexed = false);
 }

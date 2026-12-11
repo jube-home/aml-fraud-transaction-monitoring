@@ -12,27 +12,27 @@ Think of a Visualisation Registry as a report. The Visualisation Registry can ha
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Data and integration, then Visualisation setup, which presents the table of Visualisations. Clicking Open on a Visualisation presents a hub card for its Parameters and a hub card for its Datasources, with the Properties form of the Visualisation Registry beneath. Creating, changing and deleting a Visualisation Registry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the Visualisation Registry in the place of the Model as the parent, and [Visualisation Parameters](../Parameters/index.html) and [Datasources](../EmbedSQLGenerateGridInDatasource/index.html) as its children.
+Navigate through the menu to Visualisation, which presents the directory of Visualisations. New visualisation adds a step to the story of the page that opens the Visualisation Registry form directly, with an address of its own, so that Back in the browser returns to the directory. Open on a Visualisation shows its dashboard, where Edit and then Settings presents the Properties form of the Visualisation Registry, its roles and its version history. Its Datasources are created and edited on the canvas, through Add tile and a tile's Edit, each opening a further step of the same story with its own address that can be bookmarked or shared, and its Parameters are added and changed inline in the Parameters strip at the top of the dashboard, as described in [Visualisation Parameters](../Parameters/index.html). Creating, changing and deleting a Visualisation Registry follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the Visualisation Registry in the place of the Model as the parent, and [Visualisation Parameters](../Parameters/index.html) and [Datasources](../EmbedSQLGenerateGridInDatasource/index.html) as its children.
 
 Visualisation entities are not subject to approval, and it follows that a change takes effect upon being saved. A copy of the record as it stood beforehand is nevertheless written to the version table on each update, for the purposes of audit.
 
-{% comment %}SHOT id=visualisations-registry-hub-cards
-     route=/administration/visualisations
+{% comment %}SHOT id=visualisations-registry-form
+     route=/visualisation
      steps=open-row:ExampleVisualisation
      frame=page
-     state=the seeded ExampleVisualisation opened in Visualisation setup, showing the collapsed Visualisations step, the Parameters and Datasources hub cards with their counts, and the Identity and Layout groups of the Properties form
-     conveys=a Visualisation Registry is the parent of its Parameters and Datasources, and holds the layout of the canvas
-     alt=A Visualisation Registry opened in Visualisation setup, with hub cards for Parameters and Datasources above a form giving its name, where it is shown, and the columns, column width and row height of its canvas{% endcomment %}
+     state=the demonstration ExampleVisualisation opened for editing on the Visualisation page, showing the Identity and Layout groups of the Properties form
+     conveys=a Visualisation Registry holds the layout of the canvas
+     alt=A Visualisation Registry opened for editing on the Visualisation page, with a form giving its name, where it is shown, and the columns, column width and row height of its canvas{% endcomment %}
 
-![A Visualisation Registry opened in Visualisation setup, with hub cards for Parameters and Datasources above a form giving its name, where it is shown, and the columns, column width and row height of its canvas](visualisations-registry-hub-cards.png)
+![A Visualisation Registry opened for editing on the Visualisation page, with a form giving its name, where it is shown, and the columns, column width and row height of its canvas](visualisations-registry-form.png)
 
 ## Fields
 
-The Properties form is arranged in the groups Identity, Layout and Audit, the latter being collapsed:
+The Properties form is arranged in the groups Identity, Layout and Audit:
 
 | Value        | Description                                                                                                                                                                                                             | Example   |
 |--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| Name         | The display name of the Visualisation Registry, as listed in Visualisation setup and, where it is shown in the Directory, in the Visualisation directory.                                                               | Sales     |
+| Name         | The display name of the Visualisation Registry, as listed and, where it is shown in the Directory, in the Visualisation directory.                                                               | Sales     |
 | Active       | Whether the Visualisation Registry is available for recall. Active is off for a new Visualisation Registry and must be switched on.                                                                                     | True      |
 | Locked       | Whether the Visualisation Registry is protected from change.                                                                                                                                                            | False     |
 | Shown in     | Directory, in which case the Visualisation is listed in the Visualisation page for the roles it is allocated to, or Case, in which case it is embedded as the dashboard of a case and receives the id of the case as the SQL parameter `@Id`. | Directory |
@@ -61,16 +61,16 @@ Upon a new Visualisation Registry having been created, it is not yet available f
 
 * Shown in is set to Directory.
 * Active is switched on.
-* The Visualisation Registry is allocated to the role of the user in the Roles section of the record, as described in [Visualisations Security Policy](../SecurityPolicy/index.html).
+* The Visualisation Registry is allocated to the role of the user in the Roles section of the record, as described in [Visualisations Security Policy](../SecurityPolicy/index.html). The roles allocated to the Visualisation Registry are the only allocation: its Datasources and Parameters carry no roles of their own and are shown to whoever can see it.
 
 Opening such an entry from the directory will present a page stating This visualisation has no active datasources, in the absence of Parameters and Datasources having been created for the Visualisation Registry.
 
 ## Permissions and security
 
-The Visualisation setup menu item is presented to a user holding any of permission 31, Read Write Visualisation Administration, permission 32, Read Write Visualisation Parameter Administration, or permission 33, Read Write Visualisation Datasource. Listing the Visualisation Registry entries is permitted to those same permissions and to permission 18, Read Write Case Workflow, the latter such that a Visualisation can be selected for a Case Workflow.
+Edit is presented to a user holding permission 33, Read Write Visualisation Datasource, New visualisation to a user holding permission 31, Read Write Visualisation Administration, and the adding and editing of Parameters in the Parameters strip to a user holding permission 32, Read Write Visualisation Parameter Administration. Listing the Visualisation Registry entries is permitted to those same permissions and to permission 18, Read Write Case Workflow, the latter such that a Visualisation can be selected for a Case Workflow.
 
-Creating, changing and deleting a Visualisation Registry, and allocating roles to it, requires permission 31. A user without it receives 403, and an unauthenticated request receives 401. A user holding none of permissions 31, 32 and 33 who opens the address of Visualisation setup directly is told You do not have permission to set up visualisations.
+Creating, changing and deleting a Visualisation Registry, and allocating roles to it, requires permission 31. A user without it receives 403, and an unauthenticated request receives 401. The former address of Visualisation setup under Administration now leads to the Visualisation page.
 
-The directory itself is not subject to a permission in the server. It is instead governed by role allocation, returning only the active Visualisation Registry entries allocated to the role of the user, notwithstanding that the Visualisation menu item is presented only to a user holding permission 28, View Visualisation Directory. Reading a single Visualisation Registry for recall requires permission 31, 28 or permission 1, Read Write Case.
+The directory itself is not subject to a permission in the server. It is instead governed by role allocation, returning only the active Visualisation Registry entries allocated to the role of the user, and to a user of the landlord tenant also those with no live allocation, so that they can be found and allocated, notwithstanding that the Visualisation menu item is presented only to a user holding permission 28, View Visualisation Directory. Reading a single Visualisation Registry for recall requires permission 31, 28 or permission 1, Read Write Case.
 
 A Visualisation Registry is scoped to the tenant of the user, and a Visualisation Registry of another tenant behaves as one that does not exist.

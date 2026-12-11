@@ -23,7 +23,7 @@ A: Yes, two ways. Appending `/Async` validates and extracts the payload, queues 
 
 **Q: Is idempotency enforced on the transaction key?**
 
-A: Not at ingestion: duplicate posts of the same transaction ID are processed twice. At activation level it is there to be switched on, as with `ActivationRuleIdempotency` set to True (it is False by default) TTL counter updates, case creation and notifications each fire only once per transaction.
+A: Not on the transaction key, but on the request body of a request that sends the standard `Idempotency-Key` header. With `InvokeIdempotency` set to True, which is the default, such a request whose body is byte for byte the same as one already received by the model is not processed again: within five minutes it is answered with the original response, and after that with 409, for as long as the transaction is held in the cache. A request that carries the same transaction ID in a different body is a different request and is processed. A request without the header is processed every time, as in version 1. The same key with a different body is refused with 422, and every response that should be retried carries `Retry-After`. At activation level, with `ActivationRuleIdempotency` set to True (it is False by default) TTL counter updates, case creation and notifications each fire only once per transaction, which now includes a retry of a request that failed part way. Reprocessing is not covered by this setting and does not need it: a replayed transaction never increments a counter, creates a case or sends a notification. See [Invoke Idempotency](../Concepts/API/InvokeIdempotency/index.html).
 
 ## Messaging
 
@@ -39,7 +39,7 @@ A: Typically 1.5 to 5 ms per transaction, and about 1,400 to 2,000 transactions 
 
 **Q: Can I do batch or back-processing?**
 
-A: Possible but not recommended in production. [Reprocessing](../Configuration/Reprocessing/index.html) replays archive records through the pipeline. Only rules with "enable reprocessing" set take part, results update the archive with old versions preserved in ArchiveVersion, and a transaction being reprocessed does not increment TTL counters a second time. Tread lightly in production.
+A: Possible but not recommended in production. [Reprocessing](../Configuration/Reprocessing/index.html) replays archive records through the pipeline. It rewrites the archive record of each transaction it matches, with the old version preserved in ArchiveVersion, and does not create cases, send notifications or webhooks, or increment TTL counters. It calls no HTTP Adaptation endpoint and publishes nothing to AMQP, which means the rewritten record loses its HTTP Adaptation value for the time being. It also clears the tags held inside the archived transaction, and replaces the recorded elevation and the TTL Counter and Abstraction Rule values with ones worked out today. There is no undo action. Tread lightly in production, and read [what a replay changes and what it does not](../Configuration/Reprocessing/index.html) and the [checklist to work through before starting](../Configuration/Reprocessing/index.html#before-you-start) first.
 
 ## API surface
 

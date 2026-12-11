@@ -51,4 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>माध्यिका</value>
     </data>
+  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <value>चतुर्थक, व्हिस्कर और बाहरी मान</value>
+  </data>
 </root>

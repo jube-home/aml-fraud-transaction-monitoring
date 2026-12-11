@@ -36,7 +36,7 @@ namespace Jube.Test.AskJooby
             "SearchRag", "SearchWeb", "AskClarifyingQuestion", "FindGraphWorkflow", "GetGraphWorkflow",
             "GetWorkflowProgress",
             "RecordWorkflowStep", "HandBack", "Remember", "Recall", "SearchHistory", "SearchCompactedHistory",
-            "ListQueryableTables", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery", "InspectTableStatistics",
+            "ListQueryableTables", "SchemaTable", "SchemaRelations", "SchemaJoinPath", "RunSqlQuery", "ValidateSqlQuery", "ExplainSqlQuery", "InspectTableStatistics",
             "AnalyseQueryHistory", "InspectDataSchema", "PreviewDataRows", "QueryCachedData", "ExportCachedTableToCsv",
             "GetDemoDataset", "RenderChart", "SpawnAgent", "SpawnAgents", "WritePlan", "CheckTurnHealth"
         ];

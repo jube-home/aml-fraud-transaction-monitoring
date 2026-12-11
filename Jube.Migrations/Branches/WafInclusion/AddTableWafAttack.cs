@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.WafInclusion
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260924100300)]
-    public class AddTableWafAttack : Migration
+    public class AddTableWafAttack : AnnouncedMigration
     {
         public override void Up()
         {

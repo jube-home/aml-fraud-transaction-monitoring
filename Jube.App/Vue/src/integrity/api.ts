@@ -38,6 +38,8 @@ export const integrityApi = {
   graph: (modelId: number) =>
     useApi<ModelGraph>(`/api/EntityAnalysisModelDependencyGraph/${modelId}`),
   graphSvgPath: (modelId: number) => `/api/EntityAnalysisModelDependencyGraph/${modelId}/Svg`,
+  pendingByKind: (kind: number) =>
+    useApi<PendingRow[]>('/api/EntityApproval/PendingByKind', { query: { kind } }),
   pending: (modelId: number) =>
     useApi<PendingRow[]>('/api/EntityApproval/Pending', { query: { modelId } }),
   decide: (action: 'Approve' | 'Reject', body: ApprovalDecision) =>
@@ -46,6 +48,11 @@ export const integrityApi = {
     useApi<ApproveValuesResult>('/api/EntityApproval/ApproveValues', {
       method: 'POST',
       body: { kind, entityId },
+    }),
+  approveOverrides: (overrideKey: string, overrideKeyValue?: string) =>
+    useApi<ApproveValuesResult>('/api/EntityApproval/ApproveOverrides', {
+      method: 'POST',
+      body: { overrideKey, ...(overrideKeyValue ? { overrideKeyValue } : {}) },
     }),
   schedule: (modelId?: number) =>
     useApi<SyncSchedule>('/api/EntityAnalysisModelSynchronisationSchedule/ByCurrent', {

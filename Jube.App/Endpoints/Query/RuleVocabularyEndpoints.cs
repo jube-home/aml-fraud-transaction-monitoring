@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,10 +39,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("RuleVocabulary");
 
             group.MapGet("", GetAllAsync)
+                .RequirePermission(RuleVocabularyService.RequiredPermissions)
                 .Produces<System.Collections.Generic.List<RuleWordDto>>()
                 .WithName("RuleVocabularyGetAll");
 
             group.MapGet("ByRuleParseTypeId/{ruleParseTypeId:int}", GetByRuleParseTypeIdAsync)
+                .RequirePermission(RuleVocabularyService.RequiredPermissions)
                 .Produces<System.Collections.Generic.List<RuleWordDto>>()
                 .WithName("RuleVocabularyGetByRuleParseTypeId");
         }

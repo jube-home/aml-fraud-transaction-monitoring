@@ -15,6 +15,7 @@ using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using FluentValidation;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelAbstractionRule;
 using Jube.Dto.Filter;
@@ -207,7 +208,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
                 EnsurePermitted(readPermissions, "EntityAnalysisModelAbstractionRule.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelAbstractionRuleMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -482,7 +483,9 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
                      "EntityAnalysisModelAbstractionRuleFilterFields), ordered by id and capped " +
                      "at 'take' rows (max 200). If 'more' is true, call again with 'afterId' " +
                      "set to the last returned Id to continue. Invalid JSON is not an error: " +
-                     "Valid is false and Errors gives each problem with its JSON path.")]
+                     "Valid is false and Errors gives each problem with its JSON path. " +
+                     "Rules whose name starts with Example on the demonstration model are worked " +
+                     "examples of the rule language; filter Description for the construct wanted.")]
         [ServiceOperation("EntityAnalysisModelAbstractionRuleFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelAbstractionRuleDto>> FilterAsync(
             [Description(
@@ -607,6 +610,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionRule.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -691,6 +695,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionRule.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -894,6 +899,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelAbstractionRule.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -1240,6 +1246,16 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelAbstractionRuleDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+
+            if (model.SearchKey != null)
+            {
+                model.SearchKey = TokenName.Escape(model.SearchKey);
+            }
         }
 
         private void EnsurePermitted(int[] specs, string op)

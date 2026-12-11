@@ -3,6 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
+        <InformationalVersion>0.0.3</InformationalVersion>
     </PropertyGroup>
 
     <ItemGroup>
@@ -14,7 +15,14 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Svirfd" Version="[0.0.3]"/>
+        <PackageReference Include="MessagePack" Version="3.1.12"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Library\DataCentres.csv" LogicalName="Svirfd.DataCentres.csv"/>
+        <EmbeddedResource Include="Library\TimeZones.csv" LogicalName="Svirfd.TimeZones.csv"/>
+        <EmbeddedResource Include="Library\DataCentreAsns.csv" LogicalName="Svirfd.DataCentreAsns.csv"/>
     </ItemGroup>
 
     <ItemGroup>

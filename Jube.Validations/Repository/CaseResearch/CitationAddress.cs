@@ -17,7 +17,7 @@ namespace Jube.Validations.Repository.CaseResearch
     {
         public const int MaxLength = 2000;
         public const int MaxTitleLength = 300;
-        public const int MaxPerResearch = 10;
+        public const int MaxPerResearch = 50;
 
         public static bool IsWeb(string? value)
         {

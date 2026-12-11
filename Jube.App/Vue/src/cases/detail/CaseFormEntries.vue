@@ -56,7 +56,7 @@ const list = computed(() => entries.data.value ?? [])
         :data-testid="`case-form-entry-${entry.id}`"
       >
         <header class="flex flex-wrap items-baseline justify-between gap-2">
-          <h4 class="text-sm font-semibold">{{ entry.formName }}</h4>
+          <h4 class="text-sm heading-title">{{ entry.formName }}</h4>
           <span class="font-mono text-xs text-base-content/70">
             {{
               t('caseDetail.forms.submittedBy', {

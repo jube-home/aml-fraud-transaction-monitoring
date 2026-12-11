@@ -117,6 +117,13 @@ export function expiryCell(
   return input
 }
 
+const approvalBadgeClasses = {
+  success: 'badge badge-sm badge-success',
+  warning: 'badge badge-sm badge-warning',
+  error: 'badge badge-sm badge-error',
+  neutral: 'badge badge-sm badge-neutral',
+} as const
+
 export function approvalBadgeCell(
   label: string | undefined,
   tone: 'success' | 'warning' | 'error' | 'neutral',
@@ -126,7 +133,7 @@ export function approvalBadgeCell(
 
   if (!label) return badge
 
-  badge.className = `badge badge-sm badge-${tone}`
+  badge.className = approvalBadgeClasses[tone]
   badge.textContent = label
   badge.setAttribute('title', title)
 

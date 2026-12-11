@@ -18,6 +18,8 @@ import BpmnPreview from '../BpmnPreview.vue'
 type Handler = (event: unknown) => void
 
 const handlers = new Map<string, Handler>()
+const zoomScroll = vi.hoisted(() => ({ zoom: () => undefined, stepZoom: vi.fn() }))
+const fitted = vi.hoisted(() => vi.fn())
 
 const user = {
   id: 'Review',
@@ -49,7 +51,9 @@ vi.mock('bpmn-js/lib/NavigatedViewer', () => ({
         }
       }
 
-      return { zoom: () => undefined, addMarker: () => undefined, removeMarker: () => undefined }
+      if (name === 'zoomScroll') return zoomScroll
+
+      return { zoom: fitted, addMarker: () => undefined, removeMarker: () => undefined }
     }
   },
 }))
@@ -65,6 +69,19 @@ afterEach(() => {
 const gfx = { getBoundingClientRect: () => new DOMRect(10, 10, 20, 20) }
 
 describe('BpmnPreview', () => {
+  it('zooms and fits the diagram from its buttons', async () => {
+    harness = await mountWith(BpmnPreview, { xml: '<x/>' })
+    await harness.settle()
+    fitted.mockClear()
+
+    harness.byTestId('preview-zoom-in')!.click()
+    harness.byTestId('preview-zoom-out')!.click()
+    harness.byTestId('preview-zoom-fit')!.click()
+
+    expect(zoomScroll.stepZoom.mock.calls).toEqual([[1], [-1]])
+    expect(fitted).toHaveBeenCalledWith('fit-viewport')
+  })
+
   it('explains a step on hover using only the diagram, and hides the tooltip on leaving', async () => {
     harness = await mountWith(BpmnPreview, { xml: '<x/>' })
 

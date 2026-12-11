@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -46,7 +47,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var recordsList = await repositoryList.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var listIdName = new Dictionary<int, string>();
@@ -80,7 +80,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 continue;
                             }
 
-                            var name = recordList.Name.Replace(" ", "_");
+                            var name = TokenName.Escape(recordList.Name);
                             listIdName.Add(recordList.Id, recordList.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
@@ -124,8 +124,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         }
 
                         var recordsListValues = await repositoryListValues
-                            .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(i, context.ApprovalsRequired,
-                                context.Services.CancellationToken).ConfigureAwait(false);
+                            .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(i, context.Services.CancellationToken).ConfigureAwait(false);
 
                         if (context.Services.Log.IsDebugEnabled)
                         {

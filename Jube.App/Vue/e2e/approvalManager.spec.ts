@@ -75,8 +75,14 @@ const rejectedHistory = [
 ]
 
 const versions = [
-  { Id: 10, Version: 1, CreatedUser: 'maker', CreatedDate: '2026-10-19T08:00:00Z' },
-  { Id: 20, Version: 2, CreatedUser: 'maker', CreatedDate: '2026-10-20T08:00:00Z' },
+  { Id: 10, Version: 1, Name: 'before', CreatedUser: 'maker', CreatedDate: '2026-10-19T08:00:00Z' },
+  {
+    Id: 20,
+    Version: 2,
+    Name: 'counter',
+    CreatedUser: 'maker',
+    CreatedDate: '2026-10-20T08:00:00Z',
+  },
 ]
 
 async function stub(page: Page, scenario: Scenario, posts: string[] = []) {
@@ -110,11 +116,24 @@ async function stub(page: Page, scenario: Scenario, posts: string[] = []) {
   await page.route('**/api/EntityApproval/History**', (route) =>
     route.fulfill({ json: scenario.history }),
   )
+  await page.route('**/api/EntityApproval/Changes**', (route) => {
+    const version = Number(new URL(route.request().url()).searchParams.get('version'))
+
+    return route.fulfill({
+      json:
+        version === 1
+          ? { outcome: 'Created', against: null, changes: [] }
+          : {
+              outcome: 'Changed',
+              against: 1,
+              changes: [
+                { field: 'Name', before: 'before', after: 'counter', status: 'Changed', lines: [] },
+              ],
+            },
+    })
+  })
   await page.route('**/api/OpenTelemetryLogCounterVersionHistory/ByParent/**', (route) =>
     route.fulfill({ json: versions }),
-  )
-  await page.route('**/api/OpenTelemetryLogCounterVersionHistory/Compare**', (route) =>
-    route.fulfill({ json: [{ propertyName: 'Name', fromValue: 'Old', toValue: 'New' }] }),
   )
   await page.route('**/api/EntityApproval/Approve', (route) => {
     posts.push(`${route.request().method()} Approve ${route.request().postData() ?? ''}`)
@@ -148,6 +167,20 @@ async function open(page: Page) {
   await expect(page.getByTestId('approval-panel')).toBeVisible()
 }
 
+async function expandVersion(page: Page, version: number) {
+  const row = page
+    .getByTestId('approval-panel')
+    .locator('.tabulator-row')
+    .filter({
+      has: page.locator('.tabulator-cell[tabulator-field="version"]', {
+        hasText: new RegExp(`^${version}$`),
+      }),
+    })
+
+  await row.getByTestId('grid-expand').click()
+  await expect(page.getByTestId(`approval-changes-${version}`)).toBeVisible()
+}
+
 test.describe('ApprovalManager', () => {
   test.use({ viewport: { width: 1440, height: 1100 } })
 
@@ -159,10 +192,14 @@ test.describe('ApprovalManager', () => {
     await expect(page.getByTestId('approval-facts')).toContainText(
       '1 of 1'.replace('1 of 1', '0 of 1'),
     )
-    await expect(page.getByTestId('approval-panel').locator('.tabulator-row')).toHaveCount(4)
-    await expect(page.getByTestId('grid-action-approve')).toBeVisible()
-    await expect(page.getByTestId('grid-action-reject')).toBeVisible()
+    await expect(page.getByTestId('approval-panel').locator('.tabulator-row')).toHaveCount(2)
+    await expect(page.getByLabel('Superseded versions')).toHaveCount(0)
     await expect(page.getByText('Looks fine')).toBeVisible()
+
+    await expandVersion(page, 2)
+
+    await expect(page.getByTestId('approval-approve-2')).toBeVisible()
+    await expect(page.getByTestId('approval-reject-2')).toBeVisible()
   })
 
   test('approves with the typed note against the current version', async ({ page }) => {
@@ -171,8 +208,9 @@ test.describe('ApprovalManager', () => {
     await stub(page, { status: pendingStatus, history }, posts)
     await open(page)
 
-    await page.getByTestId('grid-input-note').fill('Ship it')
-    await page.getByTestId('grid-action-approve').click()
+    await expandVersion(page, 2)
+    await page.getByTestId('approval-note-2').fill('Ship it')
+    await page.getByTestId('approval-approve-2').click()
 
     await expect.poll(() => posts.length).toBe(1)
     expect(posts[0]).toContain('"version":2')
@@ -190,8 +228,9 @@ test.describe('ApprovalManager', () => {
       },
     })
     await open(page)
+    await expandVersion(page, 2)
 
-    await page.getByTestId('grid-action-approve').click()
+    await page.getByTestId('approval-approve-2').click()
 
     await expect(page.getByTestId('approval-reasons')).toContainText('You made this change.')
     await expect(page.getByTestId('approval-reasons')).toContainText('Second reason.')
@@ -204,10 +243,11 @@ test.describe('ApprovalManager', () => {
     await open(page)
 
     await expect(page.getByTestId('approval-state')).toHaveText('Rejected')
-    await expect(page.getByTestId('grid-action-approve')).toHaveCount(0)
+    await expect(page.getByTestId('approval-approve-2')).toHaveCount(0)
 
-    await page.getByTestId('grid-input-returnNote').fill('Fixed')
-    await page.getByTestId('grid-action-resubmit').click()
+    await expandVersion(page, 2)
+    await page.getByTestId('approval-return-note').fill('Fixed')
+    await page.getByTestId('approval-resubmit').click()
 
     await expect
       .poll(() =>
@@ -215,24 +255,24 @@ test.describe('ApprovalManager', () => {
       )
       .toBe(true)
     expect(posts.join()).toContain('"note":"Fixed"')
-    await expect(page.getByTestId('grid-action-retract')).toBeVisible()
+    await expect(page.getByTestId('approval-retract')).toBeVisible()
   })
 
-  test('compares a version with the one before it, and says so for the first', async ({ page }) => {
+  test('explains what changed in the expansion of each version, and says Created for the first', async ({
+    page,
+  }) => {
     await stub(page, { status: pendingStatus, history })
     await open(page)
 
-    const versionsGrid = page.getByLabel('Superseded versions')
+    await expandVersion(page, 2)
 
-    await versionsGrid.getByTestId('grid-action-compare').nth(1).click()
+    await expect(page.getByTestId('approval-changes-2')).toContainText('Compared with version 1.')
+    await expect(page.getByTestId('approval-change-name')).toContainText('before')
+    await expect(page.getByTestId('approval-change-name')).toContainText('counter')
 
-    await expect(page.getByTestId('approval-changes')).toContainText('Changes in version 2')
-    await expect(page.getByTestId('approval-changes')).toContainText('Old')
-    await expect(page.getByTestId('approval-changes')).toContainText('New')
+    await expandVersion(page, 1)
 
-    await versionsGrid.getByTestId('grid-action-compare').first().click()
-
-    await expect(page.getByTestId('approval-first')).toBeVisible()
+    await expect(page.getByTestId('approval-created')).toBeVisible()
   })
 
   test('hides itself when the status is not available', async ({ page }) => {
@@ -248,7 +288,7 @@ test.describe('ApprovalManager', () => {
   test('has no accessibility violations', async ({ page }) => {
     await stub(page, { status: pendingStatus, history })
     await open(page)
-    await expect(page.getByTestId('approval-panel').locator('.tabulator-row')).toHaveCount(4)
+    await expandVersion(page, 2)
     await settleAnimations(page)
 
     const results = await new AxeBuilder({ page }).analyze()

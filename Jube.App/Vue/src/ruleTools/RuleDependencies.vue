@@ -87,25 +87,23 @@ const usedByColumns = computed<GridColumn[]>(() => [
     />
     <template v-else>
       <section class="flex flex-col gap-1">
-        <h3 class="text-sm font-semibold">{{ t('ruleTools.deps.uses') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('ruleTools.deps.uses') }}</h3>
         <DataGrid
           :columns="useColumns"
           :rows="useGrid"
           :direction="direction"
           :empty-text="t('ruleTools.deps.nothing')"
           :label="t('ruleTools.deps.uses')"
-          auto-height
         />
       </section>
       <section class="flex flex-col gap-1">
-        <h3 class="text-sm font-semibold">{{ t('ruleTools.deps.usedBy') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('ruleTools.deps.usedBy') }}</h3>
         <DataGrid
           :columns="usedByColumns"
           :rows="usedByGrid"
           :direction="direction"
           :empty-text="t('ruleTools.deps.nothingUses')"
           :label="t('ruleTools.deps.usedBy')"
-          auto-height
         />
       </section>
     </template>

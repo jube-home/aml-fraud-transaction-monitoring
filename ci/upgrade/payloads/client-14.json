@@ -1,0 +1,18 @@
+{
+ "AccountId": "ACC-SUPPRESSED",
+ "TxnId": "ZZT0014",
+ "TxnDateTime": "2026-12-01T10:14:00",
+ "Amount": "9000",
+ "card": {
+  "bin": "400014"
+ },
+ "Email": "person@example.com",
+ "MerchantId": "M-100",
+ "Country": "NG",
+ "Latitude": "51.5",
+ "Longitude": "-0.12",
+ "IP": "10.0.0.14",
+ "DeviceId": "DEV-ACC-SUPPRESSED",
+ "FirstName": "Alex",
+ "LastName": "Client14"
+}

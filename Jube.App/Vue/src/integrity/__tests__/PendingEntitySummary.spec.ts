@@ -16,21 +16,6 @@ import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests_
 import type { PendingEntity } from '../model'
 import PendingEntitySummary from '../PendingEntitySummary.vue'
 
-vi.mock('../../models/PendingApprovalStep.vue', () => ({
-  default: defineComponent({
-    props: ['entity', 'bound'],
-    emits: ['changed'],
-    setup:
-      (props, { emit }) =>
-      () =>
-        h('button', {
-          'data-testid': 'approval-step',
-          'data-bound': String(props.bound),
-          onClick: () => emit('changed'),
-        }),
-  }),
-}))
-
 vi.mock('../../components/RecordSummary.vue', () => ({
   default: defineComponent({
     props: ['model', 'row', 'hidden'],
@@ -96,27 +81,24 @@ function server(record: object | null = { id: 5, name: 'Velocity' }) {
 }
 
 describe('PendingEntitySummary', () => {
-  it('shows the approval step above the summary of the record whose area carries that approval kind', async () => {
+  it('shows the summary of the record whose area carries that approval kind', async () => {
     api = server()
-    harness = await mountWith(PendingEntitySummary, { entity, bound: true })
+    harness = await mountWith(PendingEntitySummary, { entity })
     await harness.settle()
     await harness.settle()
 
-    expect(harness.byTestId('approval-step')!.dataset.bound).toBe('true')
     expect(harness.byTestId('record-summary')!.dataset.area).toBe('Rule')
     expect(harness.byTestId('record-summary')!.dataset.name).toBe('Velocity')
   })
 
-  it('passes a change on the approval step and an open on the summary up to its parent', async () => {
+  it('passes an open on the summary up to its parent', async () => {
     api = server()
-    harness = await mountWith(PendingEntitySummary, { entity }, ['changed', 'open'])
+    harness = await mountWith(PendingEntitySummary, { entity }, ['open'])
     await harness.settle()
     await harness.settle()
 
-    harness.byTestId('approval-step')!.click()
     harness.byTestId('record-summary')!.click()
 
-    expect(harness.mounted.emitted.changed).toHaveLength(1)
     expect(harness.mounted.emitted.open).toEqual([[['step']]])
   })
 

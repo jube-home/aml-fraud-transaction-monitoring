@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Query.GetCaseTriageCandidatesQuery;
 using System.Text.Json;
 using Jube.AskJooby.Prompts;
@@ -23,6 +24,8 @@ using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Service.Query.CaseTriage.Models;
 using Jube.Service.Repository.AskJoobyPromptAddition;
+using Jube.Service.Query.AskJoobyAutomatedBudget;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseNarrative.Interfaces;
@@ -32,11 +35,12 @@ using log4net;
 namespace Jube.Service.Query.CaseTriage
 {
     public sealed class CaseTriageJob(
-        string connectionString,
+        ConnectionStringSource connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
         ILog log,
-        AttemptBackoff? backoff = null)
+        AttemptBackoff? backoff = null,
+        IAskJoobySettings? settings = null)
     {
         private readonly AttemptBackoff failures = backoff ?? new AttemptBackoff();
 
@@ -65,6 +69,7 @@ namespace Jube.Service.Query.CaseTriage
             foreach (var user in users)
             {
                 token.ThrowIfCancellationRequested();
+                await PlatformHoldGate.WaitWithinRunAsync("CaseTriageJob:User", token).ConfigureAwait(false);
 
                 try
                 {
@@ -77,6 +82,17 @@ namespace Jube.Service.Query.CaseTriage
             }
 
             return written;
+        }
+
+        public async Task<bool> StartedWithinAsync(TimeSpan interval, CancellationToken token = default)
+        {
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                connectionString, log);
+
+            return await new AskJoobyAutomatedBudgetService(dbContext)
+                .StartedWithinAsync(Split(dynamicEnvironment.AppSettings("CaseTriageUsers")),
+                    AskJoobyConversationOrigin.CaseTriage, interval, token)
+                .ConfigureAwait(false);
         }
 
         private async Task<int> TriageForUserAsync(string user, List<Guid> workflows, int maximum,
@@ -104,13 +120,35 @@ namespace Jube.Service.Query.CaseTriage
             var written = 0;
             var attempts = 0;
 
+            var budgetSettings = await AskJoobyAutomatedBudgetService
+                .SnapshotAsync(settings, dynamicEnvironment, tenant.Value, token).ConfigureAwait(false);
+
+            var budget = new AskJoobyAutomatedBudgetService(dbContext);
+            var budgetIsDue = true;
+
             foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
+                await PlatformHoldGate.WaitWithinRunAsync("CaseTriageJob:Candidate", token).ConfigureAwait(false);
 
                 if (attempts >= maximum)
                 {
                     break;
+                }
+
+                if (budgetIsDue)
+                {
+                    var state = await budget.CheckAsync(tenant.Value, AskJoobyConversationOrigin.CaseTriage,
+                        budgetSettings, token).ConfigureAwait(false);
+
+                    if (state.Spent)
+                    {
+                        log.Warn($"CaseTriageJob: the daily budget for case triage is spent for tenant {tenant.Value} ({state.Describe()}); no further recommendation is started this cycle.");
+
+                        break;
+                    }
+
+                    budgetIsDue = false;
                 }
 
                 if (!CaseNarrativePrompt.IsSafe(candidate.CaseKey, candidate.CaseKeyValue))
@@ -141,6 +179,7 @@ namespace Jube.Service.Query.CaseTriage
                     log.Warn($"CaseTriageJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
 
                     attempts++;
+                    budgetIsDue = true;
 
                     continue;
                 }
@@ -148,6 +187,7 @@ namespace Jube.Service.Query.CaseTriage
                 if (result != TriageOutcome.Skipped)
                 {
                     attempts++;
+                    budgetIsDue = true;
                 }
 
                 if (result == TriageOutcome.Recommended)
@@ -164,7 +204,7 @@ namespace Jube.Service.Query.CaseTriage
         {
             var caseKey = await new ArchiveKeyFieldResolver(dbContext,
                     ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment))
-                .ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey, candidate.CaseKeyValue, token)
+                .ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey, candidate.CaseKeyValue, token: token)
                 .ConfigureAwait(false);
 
             var facts = await new GetCaseNarrativeFactsQuery(dbContext)

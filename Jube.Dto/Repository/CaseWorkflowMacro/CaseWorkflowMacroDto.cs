@@ -32,11 +32,11 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
     [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Script", Order = 20)]
-    [FormGroup("HttpEndpoint", Order = 30, Collapsed = true)]
-    [FormGroup("Notification", Order = 40, Collapsed = true)]
-    [FormGroup("Sql", Order = 5, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("HttpEndpoint", Order = 30)]
+    [FormGroup("Notification", Order = 40)]
+    [FormGroup("Message", Order = 50, Label = "Messages on the case page")]
+    [FormGroup("Sql", Order = 15, Label = "SQL for the case")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowMacroDto : IUpdated, IActivatable, ILockable
     {
@@ -67,13 +67,8 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(4)]
         public bool Locked { get; set; }
 
-        [Description("JavaScript kept with the Macro. Optional. The Case page runs the Macro in the server and does not evaluate it.")]
-        [FormField(Group = "Script", Order = 10, Widget = "code")]
-        [Key(5)]
-        public string? Javascript { get; set; }
-
         [Description("Image location kept with the Macro. Optional. The Case page does not show it on the Macro's button.")]
-        [FormField(Group = "Script", Order = 20)]
+        [FormField(Group = "Identity", Order = 40)]
         [Key(6)]
         public string? ImageLocation { get; set; }
 
@@ -131,9 +126,21 @@ namespace Jube.Dto.Repository.CaseWorkflowMacro
         [Key(14)]
         public string? NotificationBody { get; set; }
 
+        [Description("Optional message shown to the analyst as a notice on the Case page when the Macro has run. " +
+                     "Plain text, up to 300 characters. When empty the Case page shows its standard notice.")]
+        [FormField(Group = "Message", Order = 10, Placeholder = "e.g. The relationship manager has been told")]
+        [Key(25)]
+        public string? SuccessMessage { get; set; }
+
+        [Description("Optional message shown to the analyst as a notice on the Case page when the Macro could not " +
+                     "be run. Plain text, up to 300 characters. When empty the Case page shows its standard notice.")]
+        [FormField(Group = "Message", Order = 20, Placeholder = "e.g. The relationship manager could not be told; call the branch")]
+        [Key(26)]
+        public string? FailureMessage { get; set; }
+
         [Description("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows " +
                      "the layout and the notification and HTTP templates are drawn from, as rows, with tokens such " +
-                     "as [@ rows[0].Name @]. It may use the bound parameters @Id, the id of the case, and " +
+                     "as [@rows[0].Name@]. It may use the bound parameters @Id, the id of the case, and " +
                      "@CaseKeyValue. When empty, the earlier behaviour of drawing from the case's stored payload " +
                      "applies. Authoring SQL needs its own permission.")]
         [FormField(Group = "Sql", Order = 10, Widget = "code")]

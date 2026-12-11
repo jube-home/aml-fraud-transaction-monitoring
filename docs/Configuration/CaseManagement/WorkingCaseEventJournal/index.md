@@ -14,7 +14,7 @@ The elective Case Note approach to an audit trail is risky for the purposes of m
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Events Journal tab of earlier versions is now the grid titled Events on this key, in the section of the case page titled Events, which is described there as Everything that happened to this case and key. It is presented beneath Cases on this key, described in [Working Case Journal](../WorkingCaseJournal/index.html).
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Events Journal is the grid titled Events on this key, in the section of the case page titled Events, which is described there as Everything that happened to this case and key. It is presented beneath Cases on this key, described in [Working Case Journal](../WorkingCaseJournal/index.html).
 
 {% comment %}SHOT id=case-management-working-case-event-journal-events
      route=/cases
@@ -41,11 +41,15 @@ Case events are displayed in a grid form, from newest to oldest, at 25 to a page
 
 The Before and After values are presented in a readable form rather than as stored. A status is shown by its name (or as Status no longer available where the status has since been removed), a date is shown in the local time of the user, and a diary type, a closed status, a triage outcome and an analyst assessment are each shown by their label.
 
-In earlier versions the Case Id was a link which would load that case into the case page. The Case Id is not a link in the grid at present, as described in [Working Case Journal](../WorkingCaseJournal/index.html).
+The Case Id is not a link in the grid, as described in [Working Case Journal](../WorkingCaseJournal/index.html).
 
 While the events are being read a placeholder is drawn, where they cannot be read the section states The history could not be loaded, and where the key has no events visible to the user the grid states No events on this key. The grid is read only, and an event cannot be changed or removed from the page. An event of a kind the page has no label for is shown by the name under which it was stored.
 
 By way of illustration, an analyst who takes the demonstration case on ACC-441 with Take next, moves it from First Line Review to Supervisor Review and closes it, leaves among the rows at the head of the grid, read from the bottom upwards, the following: Skimmed, in the name of the analyst; Status changed, with First Line Review under Before and Supervisor Review under After; and Closed, with the date and time of closing under After. Nothing was asked of the analyst for any of them to be recorded.
+
+## Views
+
+Opened in full and Peeked record that a user looked at a case. Each deliberate opening records one, a repeat by the same user within five seconds being treated as the same look. Where the page reads a case again only to bring it up to date after a change, no further view is recorded and what Since you looked compares against stays as it was, provided the user already has a view of that case.
 
 ## Events
 
@@ -54,9 +58,9 @@ The events recorded are as follows:
 | Event                                 | Description                                                                                                         |
 |---------------------------------------|---------------------------------------------------------------------------------------------------------------------|
 | Unlocked automatically                | The case has been unlocked by an automated background process.                                                      |
-| Skimmed                               | The case was taken with Take next or Next case, formerly Skim.                                                      |
+| Skimmed                               | The case was taken with Take next or Next case.                                                      |
 | Locked automatically                  | The case was locked automatically as part of the automated Skim functionality.                                      |
-| Opened in full                        | The case was opened in the case page, formerly a fetch.                                                             |
+| Opened in full                        | The case was opened in the case page.                                                             |
 | Closed                                | The case was closed. After holds the date and time of closing.                                                      |
 | Locked                                | The case was manually locked, with Take.                                                                            |
 | Diary entry                           | The case was given a diary. Before and After hold the type of diary.                                                |
@@ -106,3 +110,7 @@ Beneath the two grids, the Events section presents further history that is recor
 ## Permissions and security
 
 The Events section requires permission 1, Read Write Case. An event is listed only where the role of the user is granted both the Case Workflow and the Cases Workflow Status of the case to which it belongs.
+
+## Reading the events on the case page
+
+The Events section of the case page leaves out Opened in full and Peeked until Show views is turned on. Consecutive events of the same type by the same user on the same case, carrying no before or after value, are drawn as one row followed by the number of them.

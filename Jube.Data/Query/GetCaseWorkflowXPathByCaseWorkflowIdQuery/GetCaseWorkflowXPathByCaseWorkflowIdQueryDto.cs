@@ -19,6 +19,9 @@
 namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
 {
     using System;
+    using Extraction;
+    using Helpers;
+    using Newtonsoft.Json.Linq;
 
     public class GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
     {
@@ -29,6 +32,7 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
         public byte ProcessingTypeId { get; set; }
         public int SourceKindId { get; set; }
         public Guid SourceGuid { get; set; }
+        public int SourceMemberId { get; set; }
         public bool ConditionalRegularExpressionFormatting { get; set; }
         public string ConditionalFormatForeColor { get; set; }
         public string ConditionalFormatBackColor { get; set; }
@@ -41,5 +45,12 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
         public bool Drill { get; set; }
         public int RoleId { get; set; }
         public bool Segment { get; set; }
+        public bool SourceNotNamed { get; set; }
+        public ExtractionExpression Expression { get; set; }
+
+        public JToken Select(JObject json)
+        {
+            return Expression is null ? BoundedJsonPath.Select(json, XPath) : Expression.Evaluate(json);
+        }
     }
 }

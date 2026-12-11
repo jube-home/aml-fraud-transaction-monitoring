@@ -14,6 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient } from '@tanstack/vue-query'
 import {
+  familiesOf,
   eventStreamStatus,
   onServiceChange,
   operationOf,
@@ -96,7 +97,36 @@ describe('the application event stream', () => {
     expect(FakeEventSource.instances[0]!.url).toBe('/api/ServiceChange/Stream')
   })
 
-  it('invalidates the queries for the area that changed and nothing else', () => {
+  it('marks every pending list as stale on a change another user made', () => {
+    const { source, invalidate } = start()
+
+    source.emit('serviceChange', { Area: 'Dictionary', Kind: 'Updated' })
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['integrity', 'pending'] })
+  })
+
+  it('refreshes the case when a supervision action changed who holds it', () => {
+    const { source, invalidate } = start()
+
+    source.emit('serviceChange', { Area: 'CaseSupervision', Kind: 'Updated', EntityId: 7 })
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['service', 'CaseSupervision'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['service', 'Case'] })
+  })
+
+  it('refreshes only the changed case when the change names it', () => {
+    const { source, invalidate } = start()
+
+    source.emit('serviceChange', { Area: 'CaseNote', Kind: 'Created', EntityId: 3, SubjectId: 7 })
+
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ['service', 'CaseNote'] })
+
+    const filters = invalidate.mock.calls.map(([filter]) => filter)
+
+    expect(filters.some((filter) => typeof filter === 'object' && 'predicate' in filter)).toBe(true)
+  })
+
+  it('invalidates the queries for the area that changed', () => {
     const { source, invalidate } = start()
 
     source.emit('serviceChange', { Area: 'Dictionary', Kind: 'Updated' })
@@ -174,5 +204,15 @@ describe('the application event stream', () => {
     expect(eventStreamStatus.value).toBe('connecting')
 
     vi.useRealTimers()
+  })
+})
+
+describe('familiesOf', () => {
+  it('maps an area to the query family that holds its pages', () => {
+    expect(familiesOf('VisualisationRegistryDatasource')).toEqual(['visualisation'])
+    expect(familiesOf('GraphRegistryEdge')).toEqual(['graph'])
+    expect(familiesOf('ExhaustiveSearchInstance')).toEqual(['exhaustive'])
+    expect(familiesOf('RoleRegistryPermission')).toEqual(['permissions'])
+    expect(familiesOf('Case')).toEqual([])
   })
 })

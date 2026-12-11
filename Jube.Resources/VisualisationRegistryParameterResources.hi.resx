@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>इस नाम का उपयोग SQL में पैरामीटर के रूप में नहीं किया जा सकता।</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>नाम नहीं बदला जा सकता क्योंकि लॉक की गई टाइल "{0}" इसका उपयोग करती है।</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>टाइल "{0}" पहले से ही @{1} का उपयोग बिना घोषित किए करती है, इसलिए इस नाम में बदलने से वह टाइल जो पढ़ती है वह बदल जाएगा।</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>टाइल "{0}" का SQL नए नाम के लिए अपडेट नहीं किया जा सका।</value>
+  </data>
 </root>

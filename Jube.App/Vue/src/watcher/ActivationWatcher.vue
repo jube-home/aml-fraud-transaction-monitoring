@@ -305,26 +305,37 @@ function swatch(row: object): Element {
   return dot
 }
 
+function summarise(row: object): Element {
+  const activation = row as Activation
+  const cell = document.createElement('div')
+  const detail = [
+    `${t('watcher.col.elevation')} ${activation.responseElevation}`,
+    activation.responseElevationName,
+    activation.responseElevationContent,
+  ]
+
+  cell.className = 'flex min-w-0 flex-col py-1 leading-tight'
+
+  for (const [text, style] of [
+    [activation.entity, 'font-semibold'],
+    [activation.ruleSummary || '-', ''],
+    [detail.filter(Boolean).join(' · '), 'text-xs'],
+    [dateTime(new Date(activation.createdAt)), 'font-mono text-xs tabular-nums'],
+  ] as const) {
+    const line = document.createElement('span')
+
+    line.className = `truncate ${style}`
+    line.textContent = text
+    line.title = text
+    cell.append(line)
+  }
+
+  return cell
+}
+
 const columns = computed<GridColumn[]>(() => [
   { field: 'backColor', title: '', hiddenTitle: t('watcher.col.colour'), width: 44, draw: swatch },
-  {
-    field: 'createdDate',
-    title: t('watcher.col.created'),
-    mono: true,
-    width: 170,
-    format: (value) => (value ? dateTime(new Date(value as string)) : ''),
-  },
-  { field: 'entity', title: t('watcher.col.entity'), minWidth: 140 },
-  { field: 'ruleSummary', title: t('watcher.col.rule'), minWidth: 160 },
-  {
-    field: 'responseElevation',
-    title: t('watcher.col.elevation'),
-    align: 'end',
-    mono: true,
-    width: 100,
-  },
-  { field: 'responseElevationName', title: t('watcher.col.range'), minWidth: 120 },
-  { field: 'responseElevationContent', title: t('watcher.col.content'), minWidth: 140 },
+  { field: 'entity', title: t('watcher.col.entity'), minWidth: 140, draw: summarise },
   {
     field: 'locate',
     title: '',
@@ -384,6 +395,8 @@ defineExpose({ fit: () => map.value?.fit() })
       role="group"
       :aria-label="t('watcher.controls')"
     >
+      <slot name="filter"></slot>
+
       <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div class="flex flex-col gap-1">
           <span class="label text-xs">{{ t('watcher.live') }}</span>

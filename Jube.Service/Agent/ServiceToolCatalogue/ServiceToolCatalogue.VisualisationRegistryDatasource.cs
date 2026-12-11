@@ -54,7 +54,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceGetByVisualisationRegistryIdActiveOnly", OperationKind.Read,
                     true, false,
-                    "Lists active, role-visible Datasources belonging to a given Visualisation Registry for the caller.",
+                    "Lists the active Datasources belonging to a given Visualisation Registry when the caller holds a role granted on that Visualisation Registry.",
                     VisualisationRegistryDatasourceService.ReadByParentPermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceCreate", OperationKind.Write, false, false,
@@ -83,6 +83,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceUpdate", OperationKind.Write, true, false,
                     "Updates a Datasource in the caller's tenant by id, re-validating its SQL Command.",
+                    VisualisationRegistryDatasourceService.WritePermissions),
+                new ServiceToolDescriptor(
+                    "VisualisationRegistryDatasourceUpdateLayout", OperationKind.Write, true, false,
+                    "Arranges the tiles of a dashboard in one step, setting the grid position, size and order of each Datasource without touching its query or chart.",
                     VisualisationRegistryDatasourceService.WritePermissions),
                 new ServiceToolDescriptor(
                     "VisualisationRegistryDatasourceDelete", OperationKind.Delete, true, true,

@@ -61,7 +61,7 @@ namespace Jube.Test.Process
                     + "</bpmn:extensionElements></bpmn:serviceTask>", "ExtensionElementNotAllowed")]
         [InlineData("<bpmn:exclusiveGateway id=\"g\"/><bpmn:sequenceFlow id=\"f\" sourceRef=\"g\" targetRef=\"g\">"
                     + "<bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${execution.getProcessEngine()}"
-                    + "</bpmn:conditionExpression></bpmn:sequenceFlow>", "ExpressionNotAllowed")]
+                    + "</bpmn:conditionExpression></bpmn:sequenceFlow>", "DelimiterNotAllowed")]
         [InlineData("<bpmn:serviceTask id=\"t\" implementation=\"##WebService\"/>", "AttributeNotAllowed")]
         [InlineData("<bpmn:sendTask id=\"b\"/>", "ElementNotAllowed")]
         [InlineData("<evil:thing xmlns:evil=\"http://evil.example/ns\"/>", "UnknownNamespace")]
@@ -74,7 +74,7 @@ namespace Jube.Test.Process
         [InlineData("<bpmn:serviceTask id=\"t\" camunda:type=\"external\" camunda:topic=\"jube.nothing.x\"/>",
             "ServiceTaskNotAllowed")]
         [InlineData("<bpmn:userTask id=\"u\" camunda:formKey=\"embedded:app:forms/x.html\"/>", "FormKeyNotAllowed")]
-        [InlineData("<bpmn:userTask id=\"u\" camunda:candidateGroups=\"${groups}\"/>", "ExpressionNotAllowed")]
+        [InlineData("<bpmn:userTask id=\"u\" camunda:candidateGroups=\"${groups}\"/>", "DelimiterNotAllowed")]
         [InlineData("<bpmn:userTask id=\"u\" camunda:assignee=\"kermit\"/>", "AttributeNotAllowed")]
         public void EveryHostileOrUnlistedConstructIsRejectedWithItsOwnFinding(string content, string expectedCode)
         {
@@ -100,7 +100,7 @@ namespace Jube.Test.Process
         [Fact]
         public void AnExpansionBombIsRefusedWithoutBeingExpanded()
         {
-            var xml = "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY a \"aaaaaaaaaa\">"
+            const string xml = "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY a \"aaaaaaaaaa\">"
                       + "<!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><lolz>&b;&b;&b;&b;</lolz>";
 
             var result = guard.Inspect(ProcessDocuments.Bpmn(xml));
@@ -166,14 +166,14 @@ namespace Jube.Test.Process
         [Fact]
         public void ExactlyOneProcessIsRequired()
         {
-            var two = ProcessDocuments.BpmnHeader
+            const string two = ProcessDocuments.BpmnHeader
                       + "<bpmn:process id=\"a\" camunda:historyTimeToLive=\"7\"/>"
                       + "<bpmn:process id=\"b\" camunda:historyTimeToLive=\"7\"/>" + ProcessDocuments.BpmnFooter;
 
             guard.Inspect(ProcessDocuments.Bpmn(two)).Findings.Select(f => f.Code)
                 .Should().Contain("OneProcessPerDefinition");
 
-            var none = ProcessDocuments.BpmnHeader + ProcessDocuments.BpmnFooter;
+            const string none = ProcessDocuments.BpmnHeader + ProcessDocuments.BpmnFooter;
 
             guard.Inspect(ProcessDocuments.Bpmn(none)).Findings.Select(f => f.Code)
                 .Should().Contain("OneProcessPerDefinition");
@@ -230,7 +230,7 @@ namespace Jube.Test.Process
             var scripted = ProcessDocuments.Dmn.Replace("<text>score</text>", "<text>${score}</text>");
 
             guard.Inspect(ProcessDocuments.DmnSubmission(scripted)).Findings.Select(f => f.Code)
-                .Should().Contain("ExpressionNotAllowed");
+                .Should().Contain("DelimiterNotAllowed");
         }
 
         [Fact]

@@ -69,7 +69,7 @@ namespace Jube.Service.Charts
 
         private static GraphDiagramBuilder Build(ModelDependencyDrawing drawing, bool dark, IStringLocalizer? strings)
         {
-            var builder = Diagram.Graph()
+            var builder = Diagram.Graph().ExternalStyles()
                 .Title(ChartText.Of(strings, ModelDependencyChartResources.Title, "Model dependencies"))
                 .Subtitle(ChartText.Of(strings, ModelDependencyChartResources.Subtitle, "Each entity points to the entities it uses. Dashed lines are settings, dashed boxes are inactive and red boxes are names that do not exist."))
                 .Theme(dark ? ThemeMode.Dark : ThemeMode.Light)

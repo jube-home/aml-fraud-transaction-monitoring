@@ -44,7 +44,7 @@ function directionText(comparison: PeerComparison): string {
     :aria-label="t('journal.peers.title')"
     data-testid="journal-peers"
   >
-    <h4 class="flex items-center gap-1 text-sm font-semibold">
+    <h4 class="flex items-center gap-1 text-sm heading-title">
       {{ t('journal.peers.title') }}
       <FieldHelp :label="t('journal.peers.title')" :text="t('journal.help.peers')" />
     </h4>

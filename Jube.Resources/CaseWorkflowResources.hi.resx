@@ -112,6 +112,24 @@
     <value>ग्राफ़ रजिस्ट्री नहीं मिली।</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>सेवा स्तर का लक्ष्य 1 और 525600 मिनट के बीच होना चाहिए, या लक्ष्य न होने पर खाली छोड़ें।</value>
+    <value>सेवा स्तर का लक्ष्य 1 मिनट से 365 दिन तक होना चाहिए, या लक्ष्य न होने पर खाली छोड़ें।</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>मान फ़ील्ड {0} वर्णों या उससे कम का होना चाहिए।</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>मान फ़ील्ड में मॉडल के किसी सक्रिय Integer या Float अनुरोध फ़ील्ड का नाम होना चाहिए।</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>टाइपोलॉजी की गंभीरता 1 से 5 तक का मान होनी चाहिए।</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>समाधान लक्ष्य पहली बार देखने या स्वामित्व लेने के लक्ष्य से छोटा नहीं होना चाहिए।</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>दी गई इकाइयों में से एक चुनें।</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
   </data>
 </root>

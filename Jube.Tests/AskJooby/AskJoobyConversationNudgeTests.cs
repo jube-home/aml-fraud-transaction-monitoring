@@ -117,7 +117,7 @@ namespace Jube.Test.AskJooby
             var items = new List<string>();
 
             await foreach (var item in service.SendMessageAsync(
-                               conversationId, "also check the other account", null, null, CancellationToken.None))
+                               conversationId, "also check the other account", token: CancellationToken.None))
             {
                 items.Add(item.Kind);
             }
@@ -152,7 +152,7 @@ namespace Jube.Test.AskJooby
                 turnTracker: turnTracker);
 
             await foreach (var _ in service.SendMessageAsync(
-                               conversationId, "what is a Bite?", null, null, CancellationToken.None))
+                               conversationId, "what is a Bite?", token: CancellationToken.None))
             {
             }
 
@@ -202,7 +202,7 @@ namespace Jube.Test.AskJooby
                 guidanceExchange: exchange);
 
             await foreach (var _ in service.SendMessageAsync(
-                               conversationId, "look at suspicious accounts", null, null, CancellationToken.None))
+                               conversationId, "look at suspicious accounts", token: CancellationToken.None))
             {
             }
 

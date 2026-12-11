@@ -37,6 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public string AbstractionRuleScript { get; set; }
         public byte RuleScriptTypeId { get; set; }
         public string Name { get; set; }
+        public Guid Guid { get; set; }
         public string SearchKey { get; set; }
         public string SearchFunctionKey { get; set; }
         public int AbstractionRuleAggregationFunctionType { get; set; }

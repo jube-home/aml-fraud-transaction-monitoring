@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>Memegang semua izin, yang ada sekarang maupun yang ditambahkan platform nanti, termasuk menyediakan konten bawaan. Berikan dengan hemat.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>Peninjau Proses</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>Meninjau tugas proses dan kasus di baliknya. Memegang semua izin kecuali menyediakan konten bawaan. Tugas proses diarahkan kepadanya berdasarkan namanya.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>Supervisor Proses</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>Mengawasi tugas proses dan eskalasi. Memegang semua izin kecuali menyusun definisi proses, mengelola hook proses, pemantauan proses, administrasi Ask Jooby, dan penyediaan konten bawaan. Tugas proses diarahkan kepadanya berdasarkan namanya.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>Analis Proses</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>Lini pertama sebuah proses: menangani kasus dan tag, melepas pembayaran yang ditahan, melihat laporan kasus, dan menyelesaikan tugas proses. Tugas proses diarahkan kepadanya berdasarkan namanya.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>Analis Kasus</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>Penyelidik lini pertama: menangani kasus, meminta penekanan, memberi tag dan mengajukan laporan kasus, melihat dasbor, sanksi, dan grafik, memulai serta menyelesaikan proses, dan memakai Ask Jooby. Tidak dapat menyetujui atau mengelola.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>Supervisor Kasus</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>Mengawasi analis kasus: menyetujui penekanan, laporan kasus, dan peringkat risiko entitas, melepas pembayaran yang ditahan, melewati gerbang daftar periksa, menerapkan penimpaan paksa, memutuskan penahanan pembayaran, dan menyetujui dengan pembuat dan pemeriksa.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>Petugas Kepatuhan</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>Petugas pelaporan pencucian uang: menangani kasus, mengajukan dan menyetujui laporan kasus, menyetujui penekanan, peringkat risiko, dan penghapusan, meminta ekspor data subjek, menyelesaikan entitas grafik, dan menyetujui dengan pembuat dan pemeriksa.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>Analis Penipuan</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>Penyelidik penipuan transaksi: menangani kasus, meminta penekanan, memantau aktivasi, melihat grafik dan intelijen IP, melepas pembayaran yang ditahan, memutuskan penahanan pembayaran, dan menyelesaikan tugas proses.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>Petugas Sanksi</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>Spesialis penyaringan: memelihara entri dan sumber sanksi, melihat sanksi, menangani kasus yang dihasilkan, mengajukan laporan kasus, dan menyelesaikan tugas proses.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>Perancang Model</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>Merancang model deteksi: model, definisi permintaan dan inline, adaptasi HTTP, pencarian menyeluruh, analitik lanjutan, pemrosesan ulang, daftar, kamus, penghitung, dan tag. Menyinkronkan mesin.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>Manajer Aturan dan Strategi</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>Memegang strategi deteksi: aturan gerbang, abstraksi, dan aktivasi, perhitungan, daftar, kamus, penghitung dan tag, uji balik, dan pemrosesan ulang. Menyinkronkan mesin.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>Auditor Hanya Baca</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>Hanya melihat dan tidak pernah mengubah: melihat dasbor, sanksi, pemantau, penghitung, persetujuan tertunda, grafik, integritas model, laporan kasus, dan pemantauan proses. Tidak memegang izin baca dan tulis.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>Pemirsa Dasbor</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>Melihat dasbor yang diberikan kepada peran ini dan tidak lebih.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>Operator Platform</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>Menjaga platform tetap berjalan: menyinkronkan mesin, melihat pemantau, penghitung, Svirfd, dan integritas model, mengelola insiden dan pemantauan proses, serta mengimpor dan mengekspor melalui preservasi.</value>
+  </data>
+</root>

@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Jube.Data.Repository;
-using LinqToDB;
 using LinqToDB.Async;
 using Jube.Engine.Svirfd;
 
@@ -37,8 +36,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                     var records = await new EntityAnalysisModelSvirfdRepository(context.Services.DbContext,
                             value.Instance.TenantRegistryId)
-                        .GetApprovedByEntityAnalysisModelIdAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
                     var tenantRegistryId = value.Instance.TenantRegistryId;

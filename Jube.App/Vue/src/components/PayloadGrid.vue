@@ -30,8 +30,10 @@ import GridExportButtons from './GridExportButtons.vue'
 import GridStatistics from '../statistics/GridStatistics.vue'
 import PanelCard from './PanelCard.vue'
 import PayloadFilterSelect from './PayloadFilterSelect.vue'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 
 const props = defineProps<{ area: string }>()
+const cards = useCollapsedCards()
 
 const { t, locale } = useI18n()
 const { dateTime, fixed, number } = useFormat()
@@ -296,14 +298,20 @@ function exportExcel(): void {
             result.data.value?.statistics?.columns &&
             Object.keys(result.data.value.statistics.columns).length > 0
           "
-          class="collapse collapse-arrow border border-base-300 bg-base-200"
+          class="collapse collapse-arrow border border-base-300 bg-base-100"
           data-testid="payload-statistics"
+          :open="cards.isOpen('payloadGrid:statistics')"
+          @toggle="cards.toggled('payloadGrid:statistics', $event)"
         >
-          <summary class="collapse-title text-sm font-semibold text-primary">
+          <summary class="collapse-title heading-title text-sm">
             {{ t('payloadGrid.statistics') }}
           </summary>
           <div class="collapse-content">
-            <GridStatistics :statistics="result.data.value?.statistics" :labels="labels" />
+            <GridStatistics
+              :area="area"
+              :statistics="result.data.value?.statistics"
+              :labels="labels"
+            />
           </div>
         </details>
 

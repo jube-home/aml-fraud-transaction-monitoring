@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessDryRunService.RequiredPermissions)
                 .WithTags("ProcessDryRun");
 
             group.MapPost("", RunAsync)
@@ -51,11 +53,38 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDryRunRun");
+
+            group.MapPost("Version/{versionId:int}", RunVersionAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<ProcessDryRunResultDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Conflict)
+                .WithName("ProcessDryRunRunVersion");
         }
 
-        private static async Task<IResult> RunAsync([FromBody] ProcessDryRunRequestDto request, HttpContext httpContext,
+        private static Task<IResult> RunAsync([FromBody] ProcessDryRunRequestDto request, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync(Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus,
+                service => service.RunAsync(request, token), token);
+        }
+
+        private static Task<IResult> RunVersionAsync(int versionId, [FromBody] ProcessDryRunVersionRequestDto request,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync($"{Base}/Version/{versionId}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus,
+                service => service.RunVersionAsync(versionId, request, token), token);
+        }
+
+        private static async Task<IResult> ExecuteAsync(string path, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, Func<ProcessDryRunService, Task<ProcessDryRunResultDto>> action,
+            CancellationToken token)
         {
             var guard = httpContext.RequestServices.GetService<IProcessDefinitionGuard>();
 
@@ -74,7 +103,7 @@ namespace Jube.App.Endpoints.Repository
                 var service = await ProcessDryRunService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, guard, null, token);
 
-                return TypedResults.Ok(await service.RunAsync(request, token));
+                return TypedResults.Ok(await action(service));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -84,14 +113,18 @@ namespace Jube.App.Endpoints.Repository
                     case ForbiddenException:
                         if (log.IsWarnEnabled)
                         {
-                            log.Warn($"POST {Base}: 403 user={user}");
+                            log.Warn($"POST {path}: 403 user={user}");
                         }
 
                         return TypedResults.Forbid();
                     case DtoValidationException v:
                         return TypedResults.BadRequest(v.Result);
+                    case NotFoundException:
+                        return TypedResults.NotFound();
+                    case ConflictException conflict:
+                        return TypedResults.Conflict(conflict.Message);
                     default:
-                        log.Error($"POST {Base}: 500 user={user}", e);
+                        log.Error($"POST {path}: 500 user={user}", e);
 
                         return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
                 }

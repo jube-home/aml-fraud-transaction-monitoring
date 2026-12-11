@@ -2,7 +2,7 @@
 layout: default
 title: HTTP API Performance Trace
 nav_order: 4
-parent: API
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

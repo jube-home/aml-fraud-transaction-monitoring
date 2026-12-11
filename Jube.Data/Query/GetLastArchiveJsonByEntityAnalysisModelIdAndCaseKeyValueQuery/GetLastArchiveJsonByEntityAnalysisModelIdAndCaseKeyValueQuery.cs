@@ -36,10 +36,10 @@ namespace Jube.Data.Query.GetLastArchiveJsonByEntityAnalysisModelIdAndCaseKeyVal
 
                           return $"@p{parameters.Count - 1}";
                       }) +
-                      "and a.\"EntityAnalysisModelId\" = @model order by a.\"Id\" desc limit 1";
+                      "and a.\"EntityAnalysisModelId\" = @model order by a.\"CreatedDate\" desc, a.\"Id\" desc limit 1";
 
             var rows = await dbContext.QueryToListAsync<GetLastArchiveJsonByEntityAnalysisModelIdAndCaseKeyValueQueryDto>(
-                sql, token, parameters.ToArray()).ConfigureAwait(false);
+                sql, token, [..parameters]).ConfigureAwait(false);
 
             return rows.Count == 0 ? null : (rows[0].Json, rows[0].EntityAnalysisModelInstanceEntryGuid);
         }

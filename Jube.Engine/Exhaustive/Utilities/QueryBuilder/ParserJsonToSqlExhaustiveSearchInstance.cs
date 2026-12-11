@@ -19,13 +19,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Engine.Exhaustive.Utilities.QueryBuilder.Models;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 
 namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
 {
-    public sealed record CompletionSqlField(string Name, string ValueSqlPath);
-
     public class ParserJsonToSqlEntityAnalysisModel
     {
         private readonly IReadOnlyList<CompletionSqlField> fields;
@@ -36,6 +35,8 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
         {
             this.fields = fields;
         }
+
+        public IReadOnlyList<object> Tokens => tokens;
 
         public static async Task<ParserJsonToSqlEntityAnalysisModel> CreateAsync(Rule rule, DbContext dbContext,
             int tenantRegistryId, int entityAnalysisModelId, CancellationToken token = default)
@@ -76,6 +77,11 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
 
         private void ExtractRule(Rule ruleChild)
         {
+            if (ruleChild?.Not == true)
+            {
+                throw new InvalidOperationException("An inverted rule or group is not supported.");
+            }
+
             ProcessChildrenRules(ruleChild);
 
             if (ValidateRuleNotNull(ruleChild))
@@ -84,7 +90,7 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
             }
 
             var startCount = tokens.Count;
-            var added = AddToken(ruleChild);
+            var added = AddToken(ruleChild, MatchField(ruleChild.Id));
             ConcatenateSql(ruleChild, startCount, added);
         }
 
@@ -95,6 +101,8 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
                 return;
             }
 
+            var condition = ReturnCondition(ruleChild.Condition);
+
             Sql += "(";
 
             for (var j = 0; j < ruleChild.Rules.Count; j++)
@@ -103,11 +111,23 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
 
                 if (j < ruleChild.Rules.Count - 1)
                 {
-                    Sql = Sql + " " + ruleChild.Condition + " ";
+                    Sql = Sql + " " + condition + " ";
                 }
             }
 
             Sql += ")";
+        }
+
+        private static string ReturnCondition(string condition)
+        {
+            if (string.Equals(condition, "AND", StringComparison.OrdinalIgnoreCase))
+            {
+                return "AND";
+            }
+
+            return string.Equals(condition, "OR", StringComparison.OrdinalIgnoreCase)
+                ? "OR"
+                : throw new InvalidOperationException("A rule group condition must be AND or OR.");
         }
 
         private void ConcatenateSql(Rule ruleChild, int startCount, int added)
@@ -117,7 +137,7 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
                 return;
             }
 
-            var field = ReturnField(ruleChild.Id);
+            var field = MatchField(ruleChild.Id).ValueSqlPath;
 
             if (ruleChild.Operator is "in" or "not_in")
             {
@@ -138,7 +158,7 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
                 "less_or_equal" => $"{field} <= (@{tokens.Count})",
                 "greater" => $"{field} > (@{tokens.Count})",
                 "greater_or_equal" => $"{field} >= (@{tokens.Count})",
-                "like" => $"{field} like (@{tokens.Count})",
+                "like" or "begins_with" or "contains" or "ends_with" => $"{field} like (@{tokens.Count})",
                 "not_like" => $"not {field} like (@{tokens.Count})",
                 "order" => ruleChild.Operator,
                 _ => throw new InvalidOperationException($"Invalid SQL operator {ruleChild.Operator}.")
@@ -155,38 +175,73 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
             return ruleChild is not { Value: not null, Operator: not null, Field: not null };
         }
 
-        private int AddToken(Rule ruleChild)
+        private int AddToken(Rule ruleChild, CompletionSqlField field)
         {
-            if (ruleChild.Operator is "in" or "not_in")
+            var type = field.DataType ?? ruleChild.Type;
+
+            switch (ruleChild.Operator)
             {
-                var raw = ruleChild.Value is JArray array
-                    ? array.Select(v => v.ToString()).ToList()
-                    : new List<string> { ruleChild.Value?.ToString() };
-
-                if (raw.Count == 0)
+                case "in" or "not_in":
                 {
-                    throw new InvalidOperationException("An in/not_in rule needs at least one value.");
+                    var raw = ruleChild.Value is JArray array
+                        ? array.Select(ValueText).ToList()
+                        : new List<string> { ValueText(ruleChild.Value) };
+
+                    if (raw.Count == 0)
+                    {
+                        throw new InvalidOperationException("An in/not_in rule needs at least one value.");
+                    }
+
+                    foreach (var value in raw)
+                    {
+                        tokens.Add(ConvertValue(type, value));
+                    }
+
+                    return raw.Count;
                 }
 
-                foreach (var value in raw)
+                case "begins_with" or "contains" or "ends_with":
                 {
-                    tokens.Add(ConvertValue(ruleChild.Type, value));
-                }
+                    if (type is not null and not "string")
+                    {
+                        throw new InvalidOperationException(
+                            $"Operator {ruleChild.Operator} applies to text fields only.");
+                    }
 
-                return raw.Count;
+                    tokens.Add(Pattern(ruleChild.Operator, ValueText(ruleChild.Value)));
+
+                    return 1;
+                }
             }
 
-            tokens.Add(ConvertValue(ruleChild.Type, ruleChild.Value?.ToString()));
+            tokens.Add(ConvertValue(type, ValueText(ruleChild.Value)));
 
             return 1;
+        }
+
+        private static string Pattern(string operatorName, string value)
+        {
+            return operatorName switch
+            {
+                "begins_with" => value + "%",
+                "ends_with" => "%" + value,
+                _ => "%" + value + "%"
+            };
+        }
+
+        private static string ValueText(JToken token)
+        {
+            return token is JValue scalar
+                ? Convert.ToString(scalar.Value, CultureInfo.InvariantCulture)
+                : token?.ToString(Formatting.None);
         }
 
         private static object ConvertValue(string type, string value)
         {
             return type switch
             {
-                "integer" => int.Parse(value ?? "0"),
-                "double" => double.Parse(value ?? "0"),
+                "integer" => int.Parse(value ?? "0", CultureInfo.InvariantCulture),
+                "double" => double.Parse(value ?? "0", CultureInfo.InvariantCulture),
                 "string" => value,
                 "datetime" => DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal,
                     out var dto)
@@ -197,13 +252,10 @@ namespace Jube.Engine.Exhaustive.Utilities.QueryBuilder
             };
         }
 
-        private string ReturnField(string id)
+        private CompletionSqlField MatchField(string id)
         {
-            var matched = fields.FirstOrDefault(f => f.Name == id);
-
-            return matched != null
-                ? matched.ValueSqlPath
-                : throw new InvalidOperationException($"Not found {id} in completions list.");
+            return fields.FirstOrDefault(f => f.Name == id)
+                   ?? throw new InvalidOperationException($"Not found {id} in completions list.");
         }
     }
 }

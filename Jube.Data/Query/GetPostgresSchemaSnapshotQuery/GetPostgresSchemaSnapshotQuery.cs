@@ -25,13 +25,14 @@ namespace Jube.Data.Query.GetPostgresSchemaSnapshotQuery
 
         private const string ColumnsSql =
             """
-            SELECT n.nspname, c.relname, a.attname, t.typname, t.typcategory::text
+            SELECT CASE WHEN n.nspname = current_schema() THEN 'public' ELSE n.nspname::text END,
+                   c.relname, a.attname, t.typname, t.typcategory::text
             FROM pg_catalog.pg_class c
             JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
             JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
             JOIN pg_catalog.pg_type t ON t.oid = a.atttypid
             WHERE c.relkind IN ('r', 'v', 'm', 'p', 'f')
-              AND (n.nspname = 'public' OR (n.nspname = 'pg_catalog' AND c.relname LIKE 'pg\_%'))
+              AND (n.nspname IN (current_schema(), 'public') OR (n.nspname = 'pg_catalog' AND c.relname LIKE 'pg\_%'))
             ORDER BY n.nspname, c.relname, a.attnum
             """;
 
@@ -42,7 +43,7 @@ namespace Jube.Data.Query.GetPostgresSchemaSnapshotQuery
             JOIN pg_catalog.pg_class c ON c.oid = i.indrelid
             JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
             JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY (i.indkey)
-            WHERE i.indisprimary AND n.nspname = 'public'
+            WHERE i.indisprimary AND n.nspname = current_schema()
             """;
 
         private const string FunctionsSql =
@@ -50,7 +51,7 @@ namespace Jube.Data.Query.GetPostgresSchemaSnapshotQuery
             SELECT p.proname, p.pronargs::int, p.pronargdefaults::int, p.provariadic <> 0, p.prokind::text
             FROM pg_catalog.pg_proc p
             JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-            WHERE n.nspname IN ('pg_catalog', 'public')
+            WHERE n.nspname IN ('pg_catalog', 'public', current_schema())
             """;
 
         private const string TypesSql =
@@ -58,7 +59,7 @@ namespace Jube.Data.Query.GetPostgresSchemaSnapshotQuery
             SELECT t.typname
             FROM pg_catalog.pg_type t
             JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
-            WHERE n.nspname IN ('pg_catalog', 'public')
+            WHERE n.nspname IN ('pg_catalog', 'public', current_schema())
             """;
 
         public async Task<PostgresSchemaSnapshotRows> ExecuteAsync(CancellationToken token = default)

@@ -16,6 +16,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { History } from 'lucide-vue-next'
 import { useFormat } from '../composables/useFormat'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 import { fieldState } from '../formModel/conditions'
 import { groupTree } from '../formModel/groups'
 import type { FormModel, RecordValues } from '../formModel/types'
@@ -38,6 +39,12 @@ const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
 const { t } = useI18n()
 const { dateTime } = useFormat()
+const cards = useCollapsedCards()
+
+const cardOf = (node: GroupNode): string => `form:${props.model.area}:${node.path}`
+
+const inError = (node: GroupNode): boolean =>
+  node.fields.some((field) => props.errors[field.name]?.length) || node.children.some(inError)
 
 const hasVisible = (node: GroupNode): boolean =>
   node.fields.some((field) => fieldState(field, props.values).visible) ||
@@ -58,6 +65,10 @@ function stamp(user: string, date: string): { user: string; date: string } | und
   return typeof who === 'string' && who !== '' && typeof when === 'string' && when !== ''
     ? { user: who, date: dateTime(when) }
     : undefined
+}
+
+function isAudit(node: GroupNode): boolean {
+  return node.fields.some((field) => field.name === 'createdUser' || field.name === 'updatedUser')
 }
 
 function auditLine(node: GroupNode): string {
@@ -113,20 +124,24 @@ function auditLine(node: GroupNode): string {
       </PanelCard>
 
       <details
-        v-else-if="node.collapsed"
+        v-else-if="node.label"
         key="details"
-        class="collapse collapse-arrow border border-base-300 bg-base-200"
-        :open="node.fields.some((field) => errors[field.name]?.length) || undefined"
+        class="group collapse collapse-arrow border border-base-300 bg-base-100"
+        :open="inError(node) || cards.isOpen(cardOf(node))"
         :data-testid="`group-${node.path}`"
+        @toggle="cards.toggled(cardOf(node), $event, inError(node))"
       >
-        <summary class="collapse-title flex flex-wrap items-center gap-3 font-semibold">
+        <summary
+          class="collapse-title flex min-h-0 flex-wrap items-center gap-3 rounded-box border-t-2 border-t-accent bg-base-200 py-3 ps-5 pe-12 font-semibold group-open:rounded-b-none group-open:border-b group-open:border-b-base-300"
+        >
           <span
             aria-hidden="true"
-            class="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-content"
+            class="grid size-6 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs font-normal text-primary-content"
           >
-            <History class="size-3.5" />
+            <History v-if="isAudit(node)" key="audit" class="size-3.5" />
+            <template v-else>{{ index + 1 }}</template>
           </span>
-          <span class="text-primary">{{ node.label }}</span>
+          <h3 class="heading-title">{{ node.label }}</h3>
           <span
             v-if="auditLine(node)"
             class="font-mono text-xs font-normal text-secondary"
@@ -134,7 +149,7 @@ function auditLine(node: GroupNode): string {
             >{{ auditLine(node) }}</span
           >
         </summary>
-        <div class="collapse-content">
+        <div class="collapse-content flex flex-col gap-4 p-5">
           <SchemaGroupBody
             :body="bodyOf(node)"
             :model="model"
@@ -150,7 +165,7 @@ function auditLine(node: GroupNode): string {
 
       <PanelCard
         v-else
-        key="plain"
+        key="ungrouped"
         :title="node.label"
         :step="index + 1"
         :data-testid="`group-${node.path}`"

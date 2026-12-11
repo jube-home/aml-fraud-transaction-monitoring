@@ -21,6 +21,7 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ConversationList from '../ConversationList.vue'
+import { useConfirmStore } from '../../stores/confirm'
 import { conversationsKey, firstPageOnly } from '../useJooby'
 
 let harness: Harness | undefined
@@ -83,7 +84,7 @@ describe('ConversationList', () => {
         '|abc': { rows: [conversation(1)], hasMore: false, nextCursor: null },
       }),
     )
-    harness = await mountWith(ConversationList, { selectedId: null, canCreate: true })
+    harness = await mountWith(ConversationList, { selectedId: null })
     await harness.settle()
 
     expect(titles()).toEqual(['Conversation 3', 'Conversation 2'])
@@ -110,7 +111,7 @@ describe('ConversationList', () => {
         },
       }),
     )
-    harness = await mountWith(ConversationList, { selectedId: null, canCreate: true })
+    harness = await mountWith(ConversationList, { selectedId: null })
     await harness.settle()
 
     const input = harness.root.querySelector('input[type="search"]') as HTMLInputElement
@@ -138,12 +139,36 @@ describe('ConversationList', () => {
     api = stubApi(pages({}))
     harness = await mountWith(ConversationList, {
       selectedId: null,
-      canCreate: false,
       disabled: true,
     })
     await harness.settle()
 
     expect(lists()).toEqual([])
+  })
+
+  it('has no create button and deletes only once the confirmation is answered', async () => {
+    api = stubApi(pages({ '|': { rows: [conversation(3)], hasMore: false, nextCursor: null } }))
+    harness = await mountWith(ConversationList, { selectedId: null }, ['remove'])
+    await harness.settle()
+    const confirm = useConfirmStore(harness.pinia)
+    const trash = (): HTMLButtonElement =>
+      harness!.root.querySelector('button[aria-label="Delete conversation"]')!
+
+    expect(harness.byTestId('new-conversation')).toBeNull()
+    expect(harness.root.querySelector('dialog')).toBeNull()
+
+    trash().click()
+    confirm.answer(false)
+    await harness.settle()
+
+    expect(harness.mounted.emitted.remove).toBeUndefined()
+
+    trash().click()
+    expect(confirm.request?.title).toBeTruthy()
+    confirm.answer(true)
+    await harness.settle()
+
+    expect(harness.mounted.emitted.remove).toEqual([[3]])
   })
 
   it('keeps only the first page when the conversations change', () => {

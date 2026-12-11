@@ -65,7 +65,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("PreviewLanguage");
 
-            var card = await InAsync("pl", () => service.PreviewAsync(new DatasourcePreviewRequestDto
+            var card = await InAsync("pl", () => service.PreviewAsync(new VisualisationRegistryDatasourcePreviewRequestDto
             {
                 VisualisationRegistryId = registryId,
                 Command = "SELECT 1 AS \"A\" WHERE false",
@@ -82,7 +82,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("UndrawableLanguage");
 
-            var card = await InAsync("pl", () => service.PreviewAsync(new DatasourcePreviewRequestDto
+            var card = await InAsync("pl", () => service.PreviewAsync(new VisualisationRegistryDatasourcePreviewRequestDto
             {
                 VisualisationRegistryId = registryId,
                 Command = "SELECT 'a' AS \"T\"",
@@ -123,7 +123,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 Command = "SELECT 'a' AS \"Day\", 1 AS \"Alpha\"",
                 IncludeGrid = true,
                 DisplayKindId = (int)DatasourceDisplayKind.Column,
-                Mapping = [new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Gamma"] }]
+                Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Gamma"] }]
             };
 
             var act = () => InAsync("pl", () => service.InsertAsync(dto));

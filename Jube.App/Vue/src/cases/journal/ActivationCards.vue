@@ -89,7 +89,7 @@ function sortText(name: string): string {
     data-testid="journal-activations"
   >
     <div class="flex flex-wrap items-center gap-2">
-      <h3 id="journal-activations" class="flex items-center gap-1 text-sm font-semibold">
+      <h3 id="journal-activations" class="flex items-center gap-1 text-sm heading-title">
         {{ t('journal.activations.title') }}
         <FieldHelp :label="t('journal.activations.title')" :text="t('journal.activations.help')" />
       </h3>

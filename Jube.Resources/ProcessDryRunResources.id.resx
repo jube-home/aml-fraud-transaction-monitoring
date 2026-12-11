@@ -69,4 +69,13 @@
     <data name="FailingStepsInvalid" xml:space="preserve">
     <value>Terlalu banyak langkah gagal, atau nama langkah terlalu panjang.</value>
   </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Versi tidak ditemukan.</value>
+  </data>
+    <data name="NotAProcess" xml:space="preserve">
+    <value>Hanya proses yang dapat dijalankan, bukan tabel keputusan.</value>
+  </data>
+    <data name="ContentChanged" xml:space="preserve">
+    <value>Dokumen yang disimpan tidak cocok dengan hash yang dicatat saat disimpan, sehingga tidak dijalankan.</value>
+  </data>
 </root>

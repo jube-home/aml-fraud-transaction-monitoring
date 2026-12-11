@@ -222,7 +222,7 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             });
             createdIds.Add(created.Id);
 
-            created.Name.Should().EndWith(" shadow 2500.5");
+            created.Name.Should().EndWith("_shadow_2500_5");
 
             var saved = (await service.GetByIdAsync(created.Id))!;
             saved.Shadow.Should().BeTrue();
@@ -245,9 +245,6 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             var baseRule = await service.InsertAsync(NewDto(modelId, UniqueName("Base")));
             createdIds.Add(baseRule.Id);
 
-            ShadowVariantRequestDto Request(string text = "Return {{t}}", string value = "5", int id = 0) =>
-                new() { BaseRuleId = id == 0 ? baseRule.Id : id, Placeholder = "{{t}}", Value = value, RuleText = text };
-
             await FluentActions.Awaiting(() => service.SaveShadowVariantAsync(Request("Return 1")))
                 .Should().ThrowAsync<ArgumentException>();
             await FluentActions.Awaiting(() => service.SaveShadowVariantAsync(Request(value: "five")))
@@ -258,6 +255,10 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
             var without = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
             await FluentActions.Awaiting(() => without.SaveShadowVariantAsync(Request()))
                 .Should().ThrowAsync<ForbiddenException>();
+            return;
+
+            ShadowVariantRequestDto Request(string text = "Return {{t}}", string value = "5", int id = 0) =>
+                new() { BaseRuleId = id == 0 ? baseRule.Id : id, Placeholder = "{{t}}", Value = value, RuleText = text };
         }
 
         [Fact]
@@ -1666,6 +1667,67 @@ namespace Jube.Test.Service.EntityAnalysisModelActivationRule
                 && w.EntityId == saved.Id && w.EntityVersion == 3
                 && w.StateId == (int)EntityApprovalState.Approved && w.CarriedForwardFromVersion == 1);
             carried.Should().BeGreaterThan(0, "the approval of the restored baseline is carried onto the new version");
+        }
+
+        [Fact]
+        public async Task ATypedNameIsStoredAndReturnedAsItsTokenAndAnotherSpellingOfItIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var stem = UniqueName("Tok");
+
+            var saved = await service.InsertAsync(NewDto(parent, $" {stem} a-b "));
+            createdIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_a_b");
+            (await service.GetByIdAsync(saved.Id))!.Name.Should().Be($"{stem}_a_b");
+
+            var again = NewDto(parent, saved.Name!);
+            again.Id = saved.Id;
+
+            (await service.UpdateAsync(again)).Name.Should().Be($"{stem}_a_b");
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(parent, $"{stem}.a.b")));
+
+            ex.Result.Errors.Should().Contain(e => e.ErrorCode == "NameDuplicate");
+            (await service.ValidateAsync(NewDto(parent, $"{stem} a b"))).Errors.Should()
+                .Contain(e => e.ErrorCode == "NameDuplicate");
+        }
+
+        [Fact]
+        public async Task TheOverrideCaseAndResponseElevationKeysAreStoredAsThePayloadFieldTokenAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var parent = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var keyed = NewDto(parent, UniqueName("Keys"));
+            keyed.OverrideKey = " Account Id ";
+            keyed.CaseKey = "Account-Id";
+            keyed.ResponseElevationKey = "1st Account";
+
+            var saved = await service.InsertAsync(keyed);
+            createdIds.Add(saved.Id);
+
+            saved.OverrideKey.Should().Be("Account_Id");
+            saved.CaseKey.Should().Be("Account_Id");
+            saved.ResponseElevationKey.Should().Be("_1st_Account");
+
+            var row = await dbContext.EntityAnalysisModelActivationRule.Where(w => w.Id == saved.Id)
+                .Select(s => new { s.OverrideKey, s.CaseKey, s.ResponseElevationKey }).FirstAsync();
+
+            row.OverrideKey.Should().Be("Account_Id");
+            row.CaseKey.Should().Be("Account_Id");
+            row.ResponseElevationKey.Should().Be("_1st_Account");
+
+            var unkeyed = await service.InsertAsync(NewDto(parent, UniqueName("NoKeys")));
+            createdIds.Add(unkeyed.Id);
+
+            unkeyed.OverrideKey.Should().BeNull();
+            unkeyed.CaseKey.Should().BeNull();
+            unkeyed.ResponseElevationKey.Should().BeNull();
         }
     }
 }

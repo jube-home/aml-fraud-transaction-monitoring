@@ -23,7 +23,7 @@ The checklists are configured against a Cases Workflow Status as described in [C
 
 ## Where it lives
 
-Navigate to a case record from the Cases page. The checklist is the tile titled Checklist under Actions in the Decide pane, which opens a lightbox over the page. The tile is presented only where the case has at least one item showing, hence a case in a status having no checklist, or none of whose items apply, has no tile.
+Navigate to a case record from the Cases page. The checklist is the tile titled Checklist in the Decide card of the Decide pane, which opens a lightbox over the page. The tile is presented only where the case has at least one item showing, hence a case in a status having no checklist, or none of whose items apply, has no tile.
 
 The tile carries a hint of the progress, for example 1 of 2 done. Where an open item has passed its service level the tile is coloured red and the hint states as much, for example 1 of 2 done, 1 overdue.
 
@@ -107,7 +107,7 @@ An open item passing its time is recorded as a breach, once, against the case, a
 
 A case cannot be moved to another status, escalated, or closed while it has an open item. The gate is presented in the two places from which such a move is made.
 
-In the lightbox of the Status tile, and in the confirmation presented by Close, a banner states the number of items outstanding, as 1 checklist item still open or, for example, 3 checklist items still open, followed by the names of up to five of them and, where there are more, a count of the remainder in the form +2 more. The banner carries Open checklist, which moves directly to the Checklist lightbox. For as long as the banner is presented, the controls that would move the case, being Escalate and the saving of a changed status in the Status lightbox and the confirming button of the Close confirmation, are disabled.
+In the lightbox of the Status tile, and in the Close case lightbox, a banner states the number of items outstanding, as 1 checklist item still open or, for example, 3 checklist items still open, followed by the names of up to five of them and, where there are more, a count of the remainder in the form +2 more. The banner carries Open checklist, which moves directly to the Checklist lightbox. For as long as the banner is presented, the controls that would move the case, being Escalate and the saving of a changed status in the Status lightbox and the Close case button of the Close case lightbox, are disabled.
 
 {% comment %}SHOT id=case-management-working-case-checklists-gate
      route=/cases

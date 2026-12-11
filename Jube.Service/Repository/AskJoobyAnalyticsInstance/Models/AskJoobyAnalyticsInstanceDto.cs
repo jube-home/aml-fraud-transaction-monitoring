@@ -28,7 +28,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance.Models
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Allocation", Order = 20)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class AskJoobyAnalyticsInstanceDto : IUpdated, IActivatable, IGuidIdentified
     {
@@ -118,5 +118,10 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance.Models
         [FormField(Group = "Audit", Order = 80, ReadOnly = true, Widget = "date")]
         [Key(13)]
         public DateTimeOffset? DeletedDate { get; set; }
+
+        [Description("The score at or above which this instance's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved. Applies to every trained model of the instance.")]
+        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold", Placeholder = "0.5")]
+        [Key(15)]
+        public double? MonitoringThreshold { get; set; }
     }
 }

@@ -216,7 +216,6 @@ const columns = computed<GridColumn[]>(() => [
       :empty-text="t('analytics.versions.empty')"
       :label="t('analytics.versions.title')"
       row-key="id"
-      auto-height
     />
 
     <AnalyticsComparison

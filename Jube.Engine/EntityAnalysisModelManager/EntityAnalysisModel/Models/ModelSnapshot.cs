@@ -55,7 +55,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
         public List<EntityAnalysisModelInlineFunction> EntityAnalysisModelInlineFunctions { get; init; } = [];
         public List<EntityAnalysisModelInlineScript> EntityAnalysisModelInlineScripts { get; init; } = [];
+        public Dictionary<int, Guid> InlineScriptRegistrationGuids { get; init; } = new();
         public List<EntityAnalysisModelTag> EntityAnalysisModelTags { get; init; } = [];
+        public IReadOnlyList<MonitoringThreshold> MonitoringThresholds { get; init; } = [];
         public List<EntityAnalysisModelResponseElevationRange> EntityAnalysisModelResponseElevationRanges { get; init; } = [];
         public Dictionary<string, DistinctSearchKey> DistinctSearchKeys { get; init; } = new();
         public Dictionary<int, string> ParseIndexCache { get; init; } = new();

@@ -13,6 +13,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Engine.Svirfd.Models;
 
@@ -42,7 +43,7 @@ namespace Jube.Engine.Svirfd
                 .OrderBy(r => r.Id)
                 .GroupBy(r => r.Name.Trim(), StringComparer.OrdinalIgnoreCase)
                 .Select(g => g.First())
-                .Select(r => new SvirfdEntity(r.Id, r.Name.Trim(), r.RequestXPathName.Trim().Replace(" ", "_"),
+                .Select(r => new SvirfdEntity(r.Id, r.Name.Trim(), TokenName.Escape(r.RequestXPathName),
                     r.ResponsePayload == 1, (r.ReportTable ?? 1) == 1, (r.Narrative ?? 1) == 1))
                 .ToList();
 

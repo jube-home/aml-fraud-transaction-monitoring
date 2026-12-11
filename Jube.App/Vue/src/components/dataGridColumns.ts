@@ -212,7 +212,11 @@ export function toTabulatorColumns(
           : textElement(format ? format(cell.getValue()) : String(cell.getValue() ?? ''))
       }
     } else if (badge) {
-      definition.formatter = (cell) => badgeElement(badge(cell.getValue()))
+      definition.formatter = (cell) => {
+        const spec = badge(cell.getValue())
+
+        return spec.label === '' ? textElement('') : badgeElement(spec)
+      }
     } else if (format) {
       definition.formatter = (cell) => textElement(format(cell.getValue()))
     }

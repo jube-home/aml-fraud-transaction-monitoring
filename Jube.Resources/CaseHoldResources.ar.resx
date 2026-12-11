@@ -64,7 +64,7 @@
     <value>القضية مقفلة من قبل مستخدم آخر.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>لا يوجد خطّاف إفراج نشط في سير عمل القضية يعالج هذه الدفعة، لذا لا يمكن الإفراج عنها.</value>
+    <value>لا يوجد خطاف إفراج معتمد ونشط في النموذج يعالج هذه الدفعة، لذا لا يمكن الإفراج عنها.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>لم يتم استدعاء خطّاف الإفراج لأن عنوانه رُفض: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>أجاب خطّاف الإفراج بالحالة {0} بدلًا من 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>الإشعارات معطلة على هذه المنصة، لذا لم يرسل شيء.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>لم تحدد الوجهة عنوانا أو رقما، لذا لم يرسل شيء.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>تعذر إرسال الرسالة. يبقى القرار ساريا.</value>
   </data>
 </root>

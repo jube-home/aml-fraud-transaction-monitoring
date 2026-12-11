@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { elementIdFromMessage, lintElements, mapFindings, orderFindings } from '../findings'
-import { writeDocumentation, writeProperties, writeStep } from '../moddleAccess'
+import { writeDocumentation, writeInputs, writeProperties, writeStep } from '../moddleAccess'
 import { load } from './support'
 
 describe('findings', () => {
@@ -187,5 +187,29 @@ describe('findings', () => {
     end.businessObject.set!('name', undefined)
 
     expect(lintElements([end]).map((finding) => finding.code)).toEqual(['EndEventNeedsOutcome'])
+  })
+
+  it('names the prompt tokens of a language model step that are not inputs', async () => {
+    const loaded = await load()
+    const close = loaded.element('close')
+
+    writeStep(loaded.services, close, 'jube.tool.LlmPrompt')
+    writeDocumentation(loaded.services, close, 'Asks.')
+    writeInputs(loaded.services, close, [
+      { name: 'prompt', value: 'Case [@caseKeyValue@] is [@status@]' },
+      { name: 'caseKeyValue', value: '', variable: 'caseKeyValue' },
+    ])
+
+    const found = lintElements([close]).find((finding) => finding.code === 'PromptTokenUnknown')
+
+    expect(found?.isWarning).toBe(false)
+    expect(found?.params.tokens).toBe('[@status@]')
+
+    writeInputs(loaded.services, close, [
+      { name: 'prompt', value: 'Case [@caseKeyValue@]' },
+      { name: 'caseKeyValue', value: '', variable: 'caseKeyValue' },
+    ])
+
+    expect(lintElements([close]).map((finding) => finding.code)).not.toContain('PromptTokenUnknown')
   })
 })

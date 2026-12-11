@@ -19,16 +19,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
     using System.Threading;
     using System.Threading.Tasks;
     using DynamicEnvironment;
+    using Jube.Engine.Helpers.Exceptions;
+    using Jube.Engine.Helpers.Models;
     using log4net;
 
     public static class SendMail
     {
-        public static async Task<bool> SendAsync(
-            string toEmail,
+        public static async Task<bool> SendAsync(string toEmail,
             string subject,
             string body,
             ILog log,
             DynamicEnvironment jubeEnvironment,
+            Action<Exception> onFailed = null,
             CancellationToken token = default)
         {
             try
@@ -45,6 +47,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
                     jubeEnvironment.AppSettings("SMTPPassword") == null)
                 {
                     log.Info("SMTP Client: No SMTP credentials specified.");
+                    onFailed?.Invoke(NotConfigured("No SMTP credentials are specified."));
 
                     return false;
                 }
@@ -59,11 +62,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
                 if (jubeEnvironment.AppSettings("SMTPPort") == null || jubeEnvironment.AppSettings("SMTPHost") == null)
                 {
                     log.Info("SMTP Client: No SMTP host and port specified.");
+                    onFailed?.Invoke(NotConfigured("No SMTP host and port are specified."));
 
                     return false;
                 }
 
-                smtpServer.Port = Int32.Parse(jubeEnvironment.AppSettings("SMTPPort"));
+                smtpServer.Port = int.Parse(jubeEnvironment.AppSettings("SMTPPort"));
                 smtpServer.Host = jubeEnvironment.AppSettings("SMTPHost");
 
                 smtpServer.EnableSsl = jubeEnvironment.AppSettings("SMTPEnableSsl")
@@ -122,10 +126,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                onFailed?.Invoke(ex);
+
                 log.Error($"SMTP Client: Failed to send message. Exception: {ex}");
 
                 return false;
             }
+        }
+
+        private static RespMessageQueuePermanentException NotConfigured(string message)
+        {
+            return new RespMessageQueuePermanentException(RespMessageQueueDeadLetterReason.DestinationRejected,
+                message);
         }
     }
 }

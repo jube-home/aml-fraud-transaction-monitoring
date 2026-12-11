@@ -17,6 +17,7 @@ using Jube.Data.Poco;
 using Jube.Data.Query.GetEntityAnalysisModelApiUsersQuery;
 using Jube.Data.Repository;
 using Jube.Engine.EntityAnalysisModelInvoke.Exceptions;
+using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers;
 using log4net;
 
 namespace Jube.Service.Invoke
@@ -51,34 +52,11 @@ namespace Jube.Service.Invoke
                 return InvokeResult.Empty(404);
             }
 
-            MemoryStream body;
-
-            try
-            {
-                body = await readBodyAsync(int.Parse(dynamicEnvironment.AppSettings("MaxInvokeControllerRequestBytes")))
-                    .ConfigureAwait(false);
-            }
-            catch (ExceededBytesException)
-            {
-                return InvokeResult.Json(400, "Exceeded the maximum allowed bytes in POST body.");
-            }
-            catch (ZeroBytesException)
-            {
-                return InvokeResult.Json(400, "Empty POST body.");
-            }
-
-            var bytes = body.ToArray();
-
-            if (!IsJson(bytes))
-            {
-                return InvokeResult.Json(400, "The body is not valid JSON.");
-            }
-
             try
             {
                 await using var dbContext = dbContextFactory();
 
-                var model = await new EntityAnalysisModelRepository(dbContext, userName).GetByGuidAsync(guid, token)
+                var model = await new EntityAnalysisModelRepository(dbContext).GetByGuidAsync(guid, token)
                     .ConfigureAwait(false);
 
                 if (model is null || model.Active != 1)
@@ -93,6 +71,30 @@ namespace Jube.Service.Invoke
                 if (!allowed)
                 {
                     return InvokeResult.Forbidden();
+                }
+
+                MemoryStream body;
+
+                try
+                {
+                    body = await readBodyAsync(
+                            int.Parse(dynamicEnvironment.AppSettings("MaxInvokeControllerRequestBytes")))
+                        .ConfigureAwait(false);
+                }
+                catch (ExceededBytesException)
+                {
+                    return InvokeResult.Json(400, "Exceeded the maximum allowed bytes in POST body.");
+                }
+                catch (ZeroBytesException)
+                {
+                    return InvokeResult.Json(400, "Empty POST body.");
+                }
+
+                var bytes = body.ToArray();
+
+                if (!IsJson(bytes))
+                {
+                    return InvokeResult.Json(400, "The body is not valid JSON.");
                 }
 
                 var repository = new TransactionInboundQueueRepository(dbContext);
@@ -145,6 +147,11 @@ namespace Jube.Service.Invoke
 
         public static bool IsJson(byte[] bytes)
         {
+            if (JsonNulCharacter.IsPresent(bytes))
+            {
+                return false;
+            }
+
             try
             {
                 var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 64 });

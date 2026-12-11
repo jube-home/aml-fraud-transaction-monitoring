@@ -17,7 +17,6 @@ namespace Jube.Data.Query
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
     using Repository;
     using Models;
@@ -37,10 +36,10 @@ namespace Jube.Data.Query
             }
 
             var xPaths = (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false)).ToList();
+                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false)).ToList();
 
             foreach (var a in await new EntityAnalysisModelAbstractionRuleRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                          .ConfigureAwait(false))
             {
                 dto.CompileStatuses.Add(new ModelIntegrityCompileStatus("AbstractionRule", a.Id, a.Name, a.Active == 1,
@@ -63,7 +62,7 @@ namespace Jube.Data.Query
 
             foreach (var c in await new EntityAnalysisModelAbstractionCalculationRepository(dbContext,
                              tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                         .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                          .ConfigureAwait(false))
             {
                 dto.CompileStatuses.Add(new ModelIntegrityCompileStatus("AbstractionCalculation", c.Id, c.Name,

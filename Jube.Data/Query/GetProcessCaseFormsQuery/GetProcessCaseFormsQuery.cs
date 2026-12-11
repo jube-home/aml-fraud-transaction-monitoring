@@ -40,7 +40,8 @@ namespace Jube.Data.Query.GetProcessCaseFormsQuery
                         Name = f.Name,
                         WorkflowName = w.Name,
                         Html = f.Html,
-                        Sql = f.Sql
+                        Sql = f.Sql,
+                        TemplateDialectId = f.TemplateDialectId
                     })
                 .Take(limit).ToListAsync(token);
         }

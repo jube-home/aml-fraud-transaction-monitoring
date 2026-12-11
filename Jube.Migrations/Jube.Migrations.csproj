@@ -32,17 +32,10 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Rag\"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <EmbeddedResource Include="**\Rag\**\*.msgpack"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <EmbeddedResource Include="..\Jube.Sandbox\Examples\**\*.cs"
                           Link="InlineScriptEventExamples\%(RecursiveDir)%(Filename)%(Extension)"
                           LogicalName="InlineScriptEventExamples/%(RecursiveDir)%(Filename)%(Extension)"/>
+        <EmbeddedResource Include="Branches\VueVapor\Seeds\*.sql"/>
     </ItemGroup>
 
     <ItemGroup>

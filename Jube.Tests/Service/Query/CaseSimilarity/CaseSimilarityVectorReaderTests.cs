@@ -14,7 +14,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.CaseRisk.Similarity;
 using Jube.CaseRisk.Similarity.Models;
 using Jube.Data.Query.ArchiveKeyLookup;
 using Jube.Dto.Options;
@@ -40,8 +39,8 @@ namespace Jube.Test.Service.Query.CaseSimilarity
         };
 
         private static ArchiveKeyField Field(string name, int dataTypeId, bool archiveKey) =>
-            new(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, System.Guid.NewGuid(), name, dataTypeId,
-                ArchiveKeyPredicate.ColumnOf(dataTypeId), 1, "payload", archiveKey, null);
+            ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, System.Guid.NewGuid(), name,
+                dataTypeId, archiveKey, null);
 
         private static string Plain(string field, string value) => field + "|" + value;
 

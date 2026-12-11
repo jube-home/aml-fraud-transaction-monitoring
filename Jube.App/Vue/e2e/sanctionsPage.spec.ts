@@ -86,7 +86,7 @@ test.describe('Sanctions page', () => {
 
     await expect(page).toHaveURL(/\/sanctions$/)
     await expect(page.getByTestId('sanctions-page')).toBeVisible()
-    await expect(page.getByTestId('sanction-prompt')).toBeVisible()
+    await expect(page.getByTitle('Enter a name or phrase to search for.')).toBeVisible()
     await expect(page.getByTestId('sanction-check')).toBeDisabled()
     expect(requests).toHaveLength(0)
   })
@@ -138,7 +138,7 @@ test.describe('Sanctions page', () => {
 
     await page.goBack()
     await expect(page.getByTestId('sanction-text')).toHaveValue('')
-    await expect(page.getByTestId('sanction-prompt')).toBeVisible()
+    await expect(page.getByTitle('Enter a name or phrase to search for.')).toBeVisible()
 
     await page.goForward()
     await expect(page.getByTestId('sanction-text')).toHaveValue('Ivan')

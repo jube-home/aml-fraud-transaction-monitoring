@@ -27,6 +27,8 @@ namespace Jube.Process.Abstractions
         public const string ApprovalPrefix = "jube.approval.";
         public const string ApprovalApprove = ApprovalPrefix + "approve";
         public const string ApprovalReject = ApprovalPrefix + "reject";
+        public const string LlmPrefix = "jube.llm.";
+        public const string LlmPrompt = LlmPrefix + "prompt";
 
         public static readonly IReadOnlyList<(string Key, string Name)> CaseOperations =
         [

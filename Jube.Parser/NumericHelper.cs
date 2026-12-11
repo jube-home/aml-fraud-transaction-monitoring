@@ -18,6 +18,8 @@ namespace Jube.Parser
 
     public static class NumericHelper
     {
+        private const NumberStyles Number = NumberStyles.Float | NumberStyles.AllowThousands;
+
         public static bool IsNumeric(object expression)
         {
             switch (expression)
@@ -28,14 +30,14 @@ namespace Jube.Parser
                 {
                     var provider = Provider(s);
 
-                    if (Double.TryParse(s, NumberStyles.Any, provider, out _))
+                    if (double.TryParse(s, NumberStyles.Any, provider, out _))
                     {
                         return true;
                     }
 
                     if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (Int64.TryParse(s.AsSpan("0x".Length), NumberStyles.AllowHexSpecifier,
+                        if (long.TryParse(s.AsSpan("0x".Length), NumberStyles.AllowHexSpecifier,
                                 provider, out _))
                         {
                             return true;
@@ -43,7 +45,7 @@ namespace Jube.Parser
                     }
                     else if (s.StartsWith("&H", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (Int64.TryParse(s.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier,
+                        if (long.TryParse(s.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier,
                                 provider, out _))
                         {
                             return true;
@@ -54,7 +56,7 @@ namespace Jube.Parser
                 }
                 default:
                 {
-                    if (Double.TryParse(expression.ToString(), out _))
+                    if (double.TryParse(Invariant(expression), Number, CultureInfo.InvariantCulture, out _))
                     {
                         return true;
                     }
@@ -63,7 +65,7 @@ namespace Jube.Parser
                 }
             }
 
-            return Boolean.TryParse(expression.ToString(), out _);
+            return bool.TryParse(expression.ToString(), out _);
         }
 
         public static double Val(string expression)
@@ -77,7 +79,7 @@ namespace Jube.Parser
             {
                 var provider = Provider(expression);
 
-                if (Int64.TryParse(expression.AsSpan("0x".Length), NumberStyles.AllowHexSpecifier, provider,
+                if (long.TryParse(expression.AsSpan("0x".Length), NumberStyles.AllowHexSpecifier, provider,
                         out var testLong))
                 {
                     return testLong;
@@ -87,7 +89,7 @@ namespace Jube.Parser
             {
                 var provider = Provider(expression);
 
-                if (Int64.TryParse(expression.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier, provider,
+                if (long.TryParse(expression.AsSpan("&H".Length), NumberStyles.AllowHexSpecifier, provider,
                         out var testLong))
                 {
                     return testLong;
@@ -97,7 +99,8 @@ namespace Jube.Parser
 
             for (var size = expression.Length; size > 0; size--)
             {
-                if (Double.TryParse(expression.AsSpan(0, size), out var testDouble))
+                if (double.TryParse(expression.AsSpan(0, size), Number, CultureInfo.InvariantCulture,
+                        out var testDouble))
                 {
                     return testDouble;
                 }
@@ -113,27 +116,35 @@ namespace Jube.Parser
                 return 0;
             }
 
-            if (Double.TryParse(expression.ToString(), out var testDouble))
+            if (double.TryParse(Invariant(expression), Number, CultureInfo.InvariantCulture, out var testDouble))
             {
                 return testDouble;
             }
 
-            if (Boolean.TryParse(expression.ToString(), out var testBool))
+            if (bool.TryParse(expression.ToString(), out var testBool))
             {
                 return testBool ? -1 : 0;
             }
 
-            return DateTime.TryParse(expression.ToString(), out var testDate) ? testDate.Day : 0;
+            return DateTime.TryParse(Invariant(expression), CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out var testDate)
+                ? testDate.Day
+                : 0;
         }
 
         public static int Val(char expression)
         {
-            return Int32.TryParse(expression.ToString(), out var testInt) ? testInt : 0;
+            return int.TryParse(expression.ToString(), out var testInt) ? testInt : 0;
+        }
+
+        private static string Invariant(object expression)
+        {
+            return Convert.ToString(expression, CultureInfo.InvariantCulture);
         }
 
         private static CultureInfo Provider(string subject)
         {
-            return subject.StartsWith("$") ? new CultureInfo("en-US") : CultureInfo.InvariantCulture;
+            return subject.StartsWith('$') ? new CultureInfo("en-US") : CultureInfo.InvariantCulture;
         }
     }
 }

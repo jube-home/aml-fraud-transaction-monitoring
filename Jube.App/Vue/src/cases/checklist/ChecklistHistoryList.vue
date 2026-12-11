@@ -14,6 +14,7 @@
 <script setup vapor lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CaseActionLauncher from '../detail/CaseActionLauncher.vue'
 import DataGrid from '../../components/DataGrid.vue'
 import type { GridColumn } from '../../components/dataGridTypes'
 import { useFormat } from '../../composables/useFormat'
@@ -61,7 +62,12 @@ const columns = computed<GridColumn[]>(() => [
 
 <template>
   <div class="flex min-w-0 flex-col gap-2" data-testid="checklist-history">
-    <h3 class="text-sm font-semibold">{{ t('caseDetail.checklist.history.title') }}</h3>
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <h3 class="text-sm heading-title">{{ t('caseDetail.checklist.history.title') }}</h3>
+      <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
+        <CaseActionLauncher action="checklist" density="button" place="history" />
+      </div>
+    </div>
     <div v-if="loading" key="loading" class="skeleton h-24 w-full" role="status">
       <span class="sr-only">{{ t('cases.loading') }}</span>
     </div>

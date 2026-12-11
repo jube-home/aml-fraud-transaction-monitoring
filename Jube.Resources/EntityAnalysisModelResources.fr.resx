@@ -141,4 +141,16 @@
   <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>Le format de la charge utile ne peut pas être modifié tant que {0} chemin(s) de requête actif(s) ne sont pas valides pour le nouveau format : {1}. Désactivez-les ou réécrivez-les d'abord.</value>
   </data>
+  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <value>Le type d'enregistrement {0} ne fait pas l'objet d'approbations.</value>
+  </data>
+  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <value>Le nombre d'approbations doit être compris entre {0} et {1}.</value>
+  </data>
+  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <value>Chaque type d'enregistrement ne peut recevoir un nombre d'approbations qu'une seule fois.</value>
+  </data>
+  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <value>Le nombre d'approbations pour {0} ne peut pas être abaissé tant que {1} modification(s) de ce type sont en attente d'approbation sur ce modèle. Approuvez-les ou rejetez-les d'abord.</value>
+  </data>
 </root>

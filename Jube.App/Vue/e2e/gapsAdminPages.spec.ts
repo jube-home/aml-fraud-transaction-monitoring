@@ -55,15 +55,6 @@ interface Surface {
 
 const surfaces: Surface[] = [
   {
-    name: 'Model governance',
-    path: '/administration/governance',
-    page: 'adminGovernance-page',
-    permissions: [6],
-    failing: { '**/api/ModelGovernance': 0 },
-    empty: { '**/api/ModelGovernance': [] },
-    emptyTestIds: ['governance-empty'],
-  },
-  {
     name: 'Inbound queue',
     path: '/administration/queue',
     page: 'adminQueue-page',
@@ -76,7 +67,7 @@ const surfaces: Surface[] = [
     emptyTestIds: ['queue-empty'],
   },
   {
-    name: 'Agent replay',
+    name: 'Case triage replay',
     path: '/administration/replay',
     page: 'adminReplay-page',
     permissions: [18],
@@ -99,7 +90,11 @@ const surfaces: Surface[] = [
     page: 'adminEntityRisk-page',
     permissions: [18, 80],
     failing: { '**/api/EntityRiskRating/Requests': 0 },
-    empty: { '**/api/EntityRiskRating/Requests': [], '**/api/EntityRiskRating/Due': [] },
+    empty: {
+      '**/api/EntityRiskRating/Requests': [],
+      '**/api/EntityRiskRating/Due': [],
+      '**/api/EntityRiskRating/Search': [],
+    },
     emptyTestIds: ['entity-risk-empty', 'entity-risk-due-empty'],
   },
   {
@@ -151,6 +146,294 @@ for (const surface of surfaces) {
     }
   })
 }
+
+test.describe('First responder page states', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  const guid = 'f0000000-0000-4000-8000-000000000001'
+  const instance = {
+    guid,
+    statusId: 3,
+    windowFromDate: '2026-11-26T09:45:00Z',
+    windowToDate: '2026-11-26T10:00:00Z',
+    checksEvaluated: 120,
+    alertCount: 1,
+    noteCount: 1,
+    sourcesFailed: 0,
+    resultsDropped: 2,
+    catalogueHash: 'abcdef0123456789',
+    progress: 1,
+    error: null,
+    createdUser: 'Administrator',
+    createdDate: '2026-11-26T10:00:01Z',
+    startedDate: '2026-11-26T10:00:02Z',
+    completedDate: '2026-11-26T10:00:09Z',
+    contrastFromDate: '2026-11-26T09:30:00Z',
+    contrastToDate: '2026-11-26T09:45:00Z',
+    newAlertCount: 1,
+  }
+  const results = [
+    {
+      id: 1,
+      checkKey: 'postgres.connections',
+      title: 'Connections are near the limit',
+      meaning: 'The highest share of connections in use over the window.',
+      familyId: 7,
+      severityId: 1,
+      subject: 'pg-1',
+      value: 0.93,
+      threshold: 0.9,
+      comparisonId: 3,
+      thresholdSourceId: 1,
+      unit: 'ratio',
+      sampleCount: 30,
+      baselineMean: null,
+      baselineStandardDeviation: null,
+      createdDate: '2026-11-26T10:00:05Z',
+      contrastValue: 0.5,
+      contrastMatched: false,
+    },
+    {
+      id: 2,
+      checkKey: 'baseline.http.requests',
+      title: 'Requests are below their usual level',
+      meaning: 'The request rate compared with the retained history.',
+      familyId: 17,
+      severityId: 2,
+      subject: null,
+      value: 12,
+      threshold: 40,
+      comparisonId: 2,
+      thresholdSourceId: 2,
+      unit: 'per second',
+      sampleCount: 30,
+      baselineMean: 80,
+      baselineStandardDeviation: 20,
+      createdDate: '2026-11-26T10:00:05Z',
+      contrastValue: 10,
+      contrastMatched: true,
+    },
+  ]
+
+  async function open(
+    page: Page,
+    landlord: boolean,
+    behave: (page: Page) => Promise<void>,
+    path = '/administration/first-responder',
+  ) {
+    await stub(page, [])
+    await page.route('**/api/Me', (route) =>
+      route.fulfill({ json: { ...base, landlord, permissions: [] } }),
+    )
+    await behave(page)
+    await page.goto(path)
+    await expect(page.getByTestId('adminFirstResponder-page')).toBeVisible()
+  }
+
+  test('is denied to someone who is not the landlord and asks the server for nothing', async ({
+    page,
+  }) => {
+    let asked = 0
+
+    await open(page, false, async (p) => {
+      await p.route('**/api/FirstResponderInstance', (route) => {
+        asked += 1
+
+        return route.fulfill({ json: [] })
+      })
+    })
+
+    await expect(page.getByTestId('first-responder-denied')).toBeVisible()
+    await expect(page.getByTestId('first-responder-new')).toHaveCount(0)
+    expect(asked).toBe(0)
+  })
+
+  test('shows its empty state to the landlord', async ({ page }) => {
+    await open(page, true, async (p) => {
+      await p.route('**/api/FirstResponderInstance', (route) => route.fulfill({ json: [] }))
+    })
+
+    await expect(page.getByTestId('first-responder-empty')).toBeVisible()
+    await expect(page.getByTestId('adminFirstResponder-page').getByRole('alert')).toHaveCount(0)
+  })
+
+  for (const status of [500, 403]) {
+    test(`says it could not load on a ${status} and shows no empty state`, async ({ page }) => {
+      await open(page, true, async (p) => {
+        await p.route('**/api/FirstResponderInstance', fail(status))
+      })
+
+      await expect(page.getByTestId('first-responder-failed')).toBeVisible()
+      await expect(page.getByTestId('first-responder-empty')).toHaveCount(0)
+    })
+  }
+
+  test('lists the reports and tells the user when one is already running', async ({ page }) => {
+    const bodies: unknown[] = []
+
+    await open(page, true, async (p) => {
+      await p.route('**/api/FirstResponderInstance', (route) => {
+        if (route.request().method() !== 'POST') return route.fulfill({ json: [instance] })
+
+        bodies.push(route.request().postDataJSON())
+
+        return route.fulfill({ status: 409, json: 'A report is already running' })
+      })
+    })
+
+    await expect(page.getByTestId('first-responder-table')).toContainText('Administrator')
+
+    await page.getByTestId('first-responder-new').click()
+    await expect(page.getByTestId('first-responder-choice-quarter')).toBeChecked()
+    await page.getByTestId('first-responder-start').click()
+
+    await expect(page.getByTestId('first-responder-start-reasons')).toContainText(
+      'A report is already running',
+    )
+    expect(bodies).toEqual([{ windowFromDate: null, windowToDate: null }])
+
+    await page.getByTestId('first-responder-choice-custom').check()
+    await expect(page.getByTestId('first-responder-start')).toBeDisabled()
+    await page.getByTestId('first-responder-from').fill('2026-11-25T08:00')
+    await page.getByTestId('first-responder-to').fill('2026-11-25T09:00')
+    await expect(page.getByTestId('first-responder-start')).toBeEnabled()
+  })
+
+  test('shows the server validation messages for a refused window', async ({ page }) => {
+    await open(page, true, async (p) => {
+      await p.route('**/api/FirstResponderInstance', (route) =>
+        route.request().method() === 'POST'
+          ? route.fulfill({
+              status: 400,
+              json: {
+                isValid: false,
+                errors: [{ propertyName: 'WindowToDate', errorMessage: 'The window is too long.' }],
+              },
+            })
+          : route.fulfill({ json: [] }),
+      )
+    })
+
+    await page.getByTestId('first-responder-new').click()
+    await page.getByTestId('first-responder-choice-hour').check()
+    await expect(page.getByTestId('first-responder-contrast-before')).toBeChecked()
+    await page.getByTestId('first-responder-contrast-day').check()
+
+    const posted = page.waitForRequest(
+      (request) =>
+        request.method() === 'POST' && request.url().endsWith('/api/FirstResponderInstance'),
+    )
+
+    await page.getByTestId('first-responder-start').click()
+
+    const body = (await posted).postDataJSON() as Record<string, string | null>
+
+    expect(body.windowToDate).toBeNull()
+    expect(Date.parse(body.windowFromDate!) - Date.parse(body.contrastFromDate!)).toBe(86_400_000)
+    expect(Date.parse(body.contrastToDate!) - Date.parse(body.contrastFromDate!)).toBe(3_600_000)
+
+    await expect(page.getByTestId('first-responder-start-reasons')).toContainText(
+      'The window is too long.',
+    )
+  })
+
+  test('opens a report with its figures, its dropped notice and its results, alerts first', async ({
+    page,
+  }) => {
+    await open(
+      page,
+      true,
+      async (p) => {
+        await p.route('**/api/FirstResponderInstance', (route) =>
+          route.fulfill({ json: [instance] }),
+        )
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}`, (route) =>
+          route.fulfill({ json: instance }),
+        )
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}/Results`, (route) =>
+          route.fulfill({ json: results }),
+        )
+      },
+      `/administration/first-responder?path=instance:${guid}`,
+    )
+
+    await expect(page.getByTestId('first-responder-record-state')).toHaveText('Succeeded')
+    await expect(page.getByTestId('first-responder-figure-checks')).toHaveText('120')
+    await expect(page.getByTestId('first-responder-figure-alerts')).toHaveText('1')
+    await expect(page.getByTestId('first-responder-record-dropped')).toBeVisible()
+    await expect(page.getByTestId('first-responder-results-count')).toHaveText('2')
+    await expect(page.getByTestId('first-responder-results-table')).toContainText(
+      'Connections are near the limit',
+    )
+
+    await expect(page.getByTestId('first-responder-figure-new-alerts')).toHaveText('1')
+
+    await page.getByTestId('first-responder-results-departure').selectOption('new')
+    await expect(page.getByTestId('first-responder-results-count')).toHaveText('1')
+    await expect(page.getByTestId('first-responder-result-change-1')).toHaveText('+0.43')
+    await page.getByTestId('first-responder-results-departure').selectOption('all')
+
+    await page.getByTestId('first-responder-results-severity').selectOption('2')
+    await expect(page.getByTestId('first-responder-results-count')).toHaveText('1')
+    await expect(page.getByTestId('first-responder-results-table')).toContainText(
+      'Requests are below their usual level',
+    )
+  })
+
+  test('opens one result with its meaning and its baseline', async ({ page }) => {
+    await open(
+      page,
+      true,
+      async (p) => {
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}`, (route) =>
+          route.fulfill({ json: instance }),
+        )
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}/Results`, (route) =>
+          route.fulfill({ json: results }),
+        )
+      },
+      `/administration/first-responder?path=instance:${guid}/result:2`,
+    )
+
+    await expect(page.getByTestId('first-responder-result-severity')).toHaveText('Note')
+    await expect(page.getByTestId('first-responder-result-meaning')).toHaveText(
+      'The request rate compared with the retained history.',
+    )
+    await expect(page.getByTestId('first-responder-result-verdict')).toContainText('12')
+    await expect(page.getByTestId('first-responder-result-baseline')).toContainText('80')
+    await expect(page.getByTestId('first-responder-result-departure')).toHaveText('Ongoing')
+    await expect(page.getByTestId('first-responder-result-contrast')).toContainText('+2')
+  })
+
+  test('deletes a finished report after confirmation and returns to the list', async ({ page }) => {
+    const deletes: string[] = []
+
+    await open(
+      page,
+      true,
+      async (p) => {
+        await p.route('**/api/FirstResponderInstance', (route) => route.fulfill({ json: [] }))
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}`, (route) => {
+          if (route.request().method() !== 'DELETE') return route.fulfill({ json: instance })
+
+          deletes.push(route.request().url())
+
+          return route.fulfill({ status: 204 })
+        })
+        await p.route(`**/api/FirstResponderInstance/ByGuid/${guid}/Results`, (route) =>
+          route.fulfill({ json: [] }),
+        )
+      },
+      `/administration/first-responder?path=instance:${guid}`,
+    )
+
+    await page.getByTestId('first-responder-delete').click()
+    await page.getByTestId('first-responder-delete-confirm').click()
+
+    await expect(page.getByTestId('first-responder-empty')).toBeVisible()
+    expect(deletes).toHaveLength(1)
+  })
+})
 
 test.describe('Decisions the server refuses', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
@@ -225,10 +508,10 @@ test.describe('Administration hub holds back what a user may not open', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   for (const [permissions, shown, hidden] of [
-    [[6], ['queue', 'governance'], ['replay', 'erasure', 'resolution', 'entityRisk']],
-    [[18], ['replay', 'entityRisk'], ['queue', 'erasure', 'resolution']],
-    [[51], ['resolution'], ['queue', 'replay', 'erasure']],
-    [[80], ['entityRisk'], ['queue', 'replay', 'erasure', 'resolution']],
+    [[6], ['queue'], ['replay', 'erasure', 'graphs', 'entityRisk', 'preservation']],
+    [[18], ['replay', 'entityRisk'], ['queue', 'erasure', 'graphs']],
+    [[51], ['graphs'], ['queue', 'replay', 'erasure']],
+    [[80], ['entityRisk'], ['queue', 'replay', 'erasure', 'graphs']],
   ] as const) {
     test(`with permissions ${permissions.join(',')} the hubs offer only ${shown.join(', ')}`, async ({
       page,

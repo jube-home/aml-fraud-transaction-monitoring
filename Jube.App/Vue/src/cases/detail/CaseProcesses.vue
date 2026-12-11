@@ -34,6 +34,7 @@ import {
 import { completePermission, heldByOther, taskApi, taskListKey } from '../../process/taskApi'
 import RefreshButton from '../../components/RefreshButton.vue'
 import { safetyNetMilliseconds, useProcessRefresh } from '../../process/liveRefresh'
+import CaseActionLauncher from './CaseActionLauncher.vue'
 import CaseProcessCard from './CaseProcessCard.vue'
 import { decisionApi, decisionKey } from './decisionApi'
 import { definitionLabel } from '../../process/definitionName'
@@ -221,7 +222,7 @@ const { refresh, refreshing } = useProcessRefresh(() => props.caseId)
     data-testid="case-processes"
   >
     <div class="flex items-center gap-2">
-      <h3 class="flex items-center gap-2 text-sm font-semibold">
+      <h3 class="flex items-center gap-2 text-sm heading-title">
         <GitBranch class="size-4" aria-hidden="true" />
         {{ t('processInstances.caseCard') }}
       </h3>
@@ -234,7 +235,17 @@ const { refresh, refreshing } = useProcessRefresh(() => props.caseId)
       class="flex min-w-0 flex-col gap-2 rounded-box border border-primary bg-base-200 p-3"
       data-testid="case-process-next"
     >
-      <h4 class="text-xs font-semibold uppercase">{{ t('processInstances.nextStepTitle') }}</h4>
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <h4 class="text-xs font-semibold uppercase">{{ t('processInstances.nextStepTitle') }}</h4>
+        <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
+          <CaseActionLauncher
+            action="step"
+            density="button"
+            place="step"
+            :args="{ taskId: first.taskId }"
+          />
+        </div>
+      </div>
       <p
         class="flex flex-wrap items-center gap-2 font-semibold"
         data-testid="case-process-next-name"

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogram");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService.RequiredPermissions)
                 .Produces<List<ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramDto>>()
                 .WithName("ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramGet");
         }

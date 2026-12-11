@@ -14,17 +14,18 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.CaseFile;
 using Jube.Service.Repository.CaseFile;
 using Jube.Service.Exceptions.Repository.CaseFile;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.UploadScan.Interfaces;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -32,7 +33,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-using Jube.Service.Repository.CaseFile.Interfaces;
 using Jube.Service.Repository.CaseFile.Models;
 
 namespace Jube.App.Endpoints.Repository
@@ -51,6 +51,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseFileService.RequiredPermissions)
                 .WithTags("CaseFile");
 
             group.MapPost("Upload", UploadAsync)
@@ -96,7 +97,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await CaseFileService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<ICaseFileScanner>(),
+                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<IUploadScanGate>(),
                     token);
 
                 var uploaded = model.Content is { Length: > 0 }
@@ -183,7 +184,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await CaseFileService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<ICaseFileScanner>(),
+                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<IUploadScanGate>(),
                     token);
 
                 await service.RemoveAsync(id, token);
@@ -261,13 +262,13 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await CaseFileService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<ICaseFileScanner>(),
+                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<IUploadScanGate>(),
                     token);
 
                 var content = await service.GenerateAsync(id, token);
                 var mediaType = (content.ContentType ?? string.Empty).Split(';')[0].Trim().ToLowerInvariant();
-                httpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
-                httpContext.Response.Headers["Content-Security-Policy"] = "sandbox; default-src 'none'";
+                httpContext.Response.Headers.XContentTypeOptions = "nosniff";
+                httpContext.Response.Headers.ContentSecurityPolicy = "sandbox; default-src 'none'";
 
                 return inlineSafeMediaTypes.Contains(mediaType)
                     ? TypedResults.File(content.Content, mediaType)
@@ -336,7 +337,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await CaseFileService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<ICaseFileScanner>(),
+                    serviceChangeBus, dynamicEnvironment, httpContext.RequestServices.GetService<IUploadScanGate>(),
                     token);
 
                 var result = await service.GetByCaseKeyValueAsync(key, value, token);

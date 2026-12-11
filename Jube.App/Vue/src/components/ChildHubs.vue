@@ -17,6 +17,7 @@ import { parentValueOf, type OpenedRecord } from '../formModel/hierarchy'
 import type { FormChild, FormModel } from '../formModel/types'
 import ChildHubCard from './ChildHubCard.vue'
 import HubDeck from './HubDeck.vue'
+import PanelCard from './PanelCard.vue'
 
 const props = defineProps<{
   model: FormModel | undefined
@@ -24,6 +25,9 @@ const props = defineProps<{
   models: FormModel[]
   awaiting?: Map<number, number>
   hidden?: string[]
+  operate?: string[]
+  references?: string[]
+  pipelineTitle?: string
 }>()
 
 const emit = defineEmits<{ open: [child: FormChild]; add: [child: FormChild] }>()
@@ -36,6 +40,20 @@ const children = computed(() =>
   [...(props.model?.children ?? [])]
     .filter((child) => !props.hidden?.includes(child.area))
     .sort((a, b) => a.order - b.order),
+)
+
+const pipelineChildren = computed(() =>
+  children.value.filter(
+    (child) => !props.operate?.includes(child.area) && !props.references?.includes(child.area),
+  ),
+)
+
+const referenceChildren = computed(() =>
+  children.value.filter((child) => props.references?.includes(child.area)),
+)
+
+const operateChildren = computed(() =>
+  children.value.filter((child) => props.operate?.includes(child.area)),
 )
 
 function childModel(child: FormChild): FormModel | undefined {
@@ -51,20 +69,81 @@ function awaitingFor(child: FormChild): number | undefined {
 
 <template>
   <HubDeck v-if="children.length > 0 || slots.extra || slots.operate" data-testid="child-hubs">
-    <template v-if="slots.operate">
+    <template v-if="slots.operate || operateChildren.length > 0">
       <div
         class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
         data-testid="operate-hubs"
       >
         <slot name="operate" />
+        <ChildHubCard
+          v-for="child in operateChildren"
+          :key="child.area"
+          :child="child"
+          :child-model="childModel(child)"
+          :parent-value="model ? parentValueOf(child, model, record) : undefined"
+          :awaiting="awaitingFor(child)"
+          @open="emit('open', child)"
+          @add="emit('add', child)"
+        />
       </div>
     </template>
+    <PanelCard
+      v-if="referenceChildren.length > 0"
+      key="references"
+      compact
+      flush
+      :title="referenceChildren[0]!.hub"
+      data-testid="references-card"
+    >
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+        data-testid="reference-hubs"
+      >
+        <ChildHubCard
+          v-for="child in referenceChildren"
+          :key="child.area"
+          :child="child"
+          :child-model="childModel(child)"
+          :parent-value="model ? parentValueOf(child, model, record) : undefined"
+          :awaiting="awaitingFor(child)"
+          @open="emit('open', child)"
+          @add="emit('add', child)"
+        />
+      </div>
+    </PanelCard>
+    <PanelCard
+      v-if="pipelineTitle"
+      key="titled"
+      compact
+      flush
+      :title="pipelineTitle"
+      data-testid="pipeline-card"
+    >
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
+        data-testid="pipeline-hubs"
+      >
+        <ChildHubCard
+          v-for="child in pipelineChildren"
+          :key="child.area"
+          :child="child"
+          :child-model="childModel(child)"
+          :parent-value="model ? parentValueOf(child, model, record) : undefined"
+          :awaiting="awaitingFor(child)"
+          @open="emit('open', child)"
+          @add="emit('add', child)"
+        />
+        <slot name="extra" />
+      </div>
+    </PanelCard>
     <div
+      v-else
+      key="plain"
       class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
       data-testid="pipeline-hubs"
     >
       <ChildHubCard
-        v-for="child in children"
+        v-for="child in pipelineChildren"
         :key="child.area"
         :child="child"
         :child-model="childModel(child)"

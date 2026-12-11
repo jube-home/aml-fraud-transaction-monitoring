@@ -37,7 +37,9 @@ namespace Jube.Data.Repository
                 ReportTable = source.ReportTable,
                 FunctionScript = source.FunctionScript,
                 Guid = source.Guid,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -60,7 +62,9 @@ namespace Jube.Data.Repository
                 ReportTable = version.ReportTable,
                 FunctionScript = version.FunctionScript,
                 Guid = version.Guid,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

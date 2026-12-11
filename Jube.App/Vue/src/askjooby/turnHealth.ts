@@ -33,6 +33,13 @@ export interface TurnHealthMeter {
   percent: number
 }
 
+export interface TurnHealthMeasure {
+  code: string
+  value: number
+  heavy: number
+  grade: EffortGrade
+}
+
 export interface TurnHealth {
   level: HealthLevel
   effort: EffortGrade
@@ -42,6 +49,7 @@ export interface TurnHealth {
   meters: TurnHealthMeter[]
   peakLevel: HealthLevel
   peakEffort: EffortGrade
+  measures?: TurnHealthMeasure[]
 }
 
 type Translate = (key: string, params?: Record<string, unknown>) => string
@@ -57,15 +65,39 @@ export function levelClass(level: HealthLevel): string {
 }
 
 export function effortClass(effort: EffortGrade): string {
-  if (effort === 'Extreme') return 'badge-error badge-outline'
+  if (effort === 'Extreme') return 'badge-error badge-outline border-error text-base-content'
 
-  return effort === 'Heavy' ? 'badge-warning badge-outline' : 'badge-ghost'
+  return effort === 'Heavy'
+    ? 'badge-warning badge-outline border-warning text-base-content'
+    : 'badge-ghost'
 }
 
 export function meterClass(percent: number, offTrackPercent = 90, watchPercent = 60): string {
   if (percent >= offTrackPercent) return 'progress-error'
 
   return percent >= watchPercent ? 'progress-warning' : 'progress-success'
+}
+
+export const healthLevels: HealthLevel[] = ['OnTrack', 'Watching', 'OffTrack']
+
+export const effortGrades: EffortGrade[] = ['Proportionate', 'Heavy', 'Extreme']
+
+export function levelRank(level: HealthLevel): number {
+  return healthLevels.indexOf(level) + 1
+}
+
+export function effortRank(effort: EffortGrade): number {
+  return effortGrades.indexOf(effort) + 1
+}
+
+export function measurePercent(measure: TurnHealthMeasure): number {
+  return measure.heavy > 0 ? Math.min(100, Math.round((measure.value * 100) / measure.heavy)) : 0
+}
+
+export function measureClass(grade: EffortGrade): string {
+  if (grade === 'Extreme') return 'progress-error'
+
+  return grade === 'Heavy' ? 'progress-warning' : 'progress-success'
 }
 
 export function visibleMeters(health: Pick<TurnHealth, 'meters'>): TurnHealthMeter[] {

@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -109,11 +110,11 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
 
         private static Task<EntityAnalysisModelDictionaryKvpService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
-            IServiceChangeBus? serviceChangeBus = null, int approvalsRequired = 1)
+            IServiceChangeBus? serviceChangeBus = null)
         {
             return EntityAnalysisModelDictionaryKvpService.CreateAsync(
                 dbContext, userName, log ?? TestLog.NoOp, localizers, serviceChangeBus ?? new NullServiceChangeBus(),
-                approvalsRequired, auditLog ?? TestLog.NoOp);
+                auditLog ?? TestLog.NoOp);
         }
 
         private async Task<int> CreateParentDictionaryAsync(DbContext dbContext, string createdUser)
@@ -316,7 +317,7 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
 
             var ex = await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
                 EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, userName, log, localizers,
-                    new NullServiceChangeBus(), 1, TestLog.NoOp));
+                    new NullServiceChangeBus(), TestLog.NoOp));
 
             ex.Code.Should().Be("NotAuthenticated");
             log.Entries.Should().Contain(e => e.Level == "WARN");
@@ -564,8 +565,9 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
             updated.Version.Should().Be(2);
         }
 
-        private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
-            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, 1);
+        private static Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext, string checkerUserName) =>
+            EntityApprovalService.CreateAsync(dbContext, checkerUserName, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new NullServiceChangeBus());
 
         [Fact]
         public async Task ReAddingTheSameKeyAfterItsDeletionIsApprovedIsAllowedAsync()

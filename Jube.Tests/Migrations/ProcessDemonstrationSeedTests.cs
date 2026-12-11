@@ -87,21 +87,23 @@ namespace Jube.Test.Migrations
                     """, new DataParameter("user", user))).Should().Be(1, user);
             }
 
-            async Task<List<int>> PermissionsAsync(string role)
-            {
-                return [.. (await Db.QueryToListAsync<int>("""
-                    select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
-                    where r."Name" = @role order by 1
-                    """, new DataParameter("role", role)))];
-            }
-
             var supervisor = await PermissionsAsync("Process Supervisor");
 
             supervisor.Should().Contain([1, 82, 83, 84]);
             supervisor.Should().NotContain([81, 85, 86]);
             (await PermissionsAsync("Process Analyst")).Should().Equal(1, 37, 68, 77, 83);
-            (await PermissionsAsync("Process Reviewer")).Distinct().Should().Equal((await PermissionsAsync("Administrator")).Distinct(),
-                "Reviewer holds the permissions of Administrator, in a role of its own");
+            (await PermissionsAsync("Process Reviewer")).Distinct().Should().Equal(
+                (await PermissionsAsync("Administrator")).Distinct().Except([27, 41, 42, 43, 93, 94, 95, 96]),
+                "Reviewer holds the live permissions of Administrator but the retired ones and the provisioning ones, in a role of its own");
+
+            async Task<List<int>> PermissionsAsync(string role)
+            {
+                return [.. await Db.QueryToListAsync<int>("""
+                    select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
+                    join "TenantRegistry" t on t."Id" = r."TenantRegistryId"
+                    where r."Name" = @role and t."Name" not like 'ZzTest%' and coalesce(p."Deleted", 0) = 0 order by 1
+                    """, new DataParameter("role", role))];
+            }
         }
 
         [Fact]

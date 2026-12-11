@@ -64,7 +64,7 @@
     <value>يجب أن تكون الأولوية صفرًا أو أكثر.</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>يجب أن يكون اتفاق مستوى الخدمة عددًا صحيحًا من الدقائق أكبر من صفر، أو فارغًا.</value>
+    <value>يجب أن يكون اتفاق مستوى الخدمة عددًا صحيحًا أكبر من صفر، أو فارغًا.</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>يجب ألا تزيد رسالة التحقق على 500 حرف.</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>اختر إحدى الوحدات المعروضة.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>أدخل عددًا صحيحًا من {0} إلى {1}.</value>
   </data>
 </root>

@@ -58,19 +58,19 @@
     <value>يجب أن يكون RequiredApprovers من 1 إلى 10.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>الموافقة لا تنتهي صلاحيتها: يجب أن يكون ExpireAfterHours فارغًا.</value>
+    <value>الموافقة لا تنتهي صلاحيتها: اترك قيمة انتهاء الصلاحية فارغة.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>لا يمكن رفض زرّي الموافقة والرفض العاديين إلا عند الموافقة على تغييرات نموذج.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>يجب أن يكون ExpireAfterHours من 1 إلى 8760 (سنة واحدة)، أو فارغًا.</value>
+    <value>يجب أن تكون مدة انتهاء الصلاحية من ساعة واحدة إلى 365 يومًا، أو فارغة.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>لا تحتاج إلى موافقين إلا العملية التي تقرر: يجب أن يكون RequiredApprovers 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>لا تنتهي صلاحية إلا العملية التي تقرر: يجب أن يكون ExpireAfterHours فارغًا.</value>
+    <value>لا تنتهي صلاحية إلا العملية التي تقرر: اترك قيمة انتهاء الصلاحية فارغة.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>يجب أن يكون CompletionPolicy 0 (لا شيء) أو 1 (لا يجوز إغلاق القضية أثناء تشغيل العملية)؛ ويجوز لربط الحالة أن يستخدم 2 أيضًا (لا يجوز أن تغادر القضية الحالة).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>الوضع 1 هو الوضع الوحيد لعملية تبدأ عند استخدام الكيان.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>اختر إحدى الوحدات المعروضة.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>أدخل عددًا صحيحًا من {0} إلى {1}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>العملية {0} من نوع لا يمكن استخدامه هنا.</value>
   </data>
 </root>

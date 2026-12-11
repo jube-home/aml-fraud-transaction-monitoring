@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Dictionary;
@@ -64,25 +65,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                         AddPayload(inputs.Data, key, value.Value);
                         break;
                     case "Dictionary":
-                        inputs.Kvp[key] = Convert.ToDouble(value.Value);
+                        inputs.Kvp[key] = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "TTLCounter":
-                        inputs.TtlCounter[key] = Convert.ToDouble(value.Value);
+                        inputs.TtlCounter[key] = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "Abstraction":
-                        inputs.Abstraction[key] = Convert.ToDouble(value.Value);
+                        inputs.Abstraction[key] = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "AbstractionCalculation":
-                        inputs.AbstractionCalculation[key] = Convert.ToDouble(value.Value);
+                        inputs.AbstractionCalculation[key] =
+                            Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "Sanction":
-                        inputs.Sanction[key] = Convert.ToDouble(value.Value);
+                        inputs.Sanction[key] = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "ExhaustiveAdaptation":
-                        inputs.ExhaustiveAdaptation[key] = Convert.ToDouble(value.Value);
+                        inputs.ExhaustiveAdaptation[key] = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "AdvancedAnalyticsAdaptation":
-                        inputs.AdvancedAnalyticsAdaptation[key] = Convert.ToDouble(value.Value);
+                        inputs.AdvancedAnalyticsAdaptation[key] =
+                            Convert.ToDouble(value.Value, CultureInfo.InvariantCulture);
                         break;
                     case "Graph":
                         GraphEntityMembers.TryWrite(inputs.Graph, key, value.Value);
@@ -90,12 +93,22 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                     case "Svirfd":
                         break;
                     case "HTTPAdaptation":
-                        inputs.HttpAdaptation[key] = new Adaptation { Value = Convert.ToDouble(value.Value) };
+                        inputs.HttpAdaptation[key] = new Adaptation
+                        {
+                            Value = Convert.ToDouble(value.Value, CultureInfo.InvariantCulture)
+                        };
                         break;
                     case "Activation":
                         if (value.Value is true)
                         {
                             inputs.Activation.Add(key);
+                        }
+
+                        break;
+                    case "ThresholdBreach":
+                        if (value.Value is true)
+                        {
+                            inputs.ThresholdBreach.Add(key);
                         }
 
                         break;
@@ -140,7 +153,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                             .ConfigureAwait(false),
                         m => m(inputs.Data, inputs.TtlCounter, inputs.Abstraction, inputs.HttpAdaptation,
                             inputs.ExhaustiveAdaptation, inputs.AdvancedAnalyticsAdaptation, inputs.Graph, inputs.Lists,
-                            inputs.AbstractionCalculation, inputs.Sanction, inputs.Kvp, inputs.Activation, inputs.Svirfd, log)),
+                            inputs.AbstractionCalculation, inputs.Sanction, inputs.Kvp, inputs.Activation,
+                            inputs.ThresholdBreach, inputs.Svirfd, log)),
 
                 RuleParse.InlineFunction =>
                     Bind(await Sandbox.GetDelegateAsync<EntityAnalysisModelInlineFunction.Match>(parsed, token)

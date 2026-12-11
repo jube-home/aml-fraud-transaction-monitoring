@@ -39,6 +39,8 @@ namespace Jube.Test.RuleParser
             ("Payload.Shadow", "boolean"), ("List.HighRiskTerms", "list")
         ]);
 
+        internal static IReadOnlyDictionary<string, BuilderField> Fields => fields;
+
         private static readonly Dictionary<BuilderFieldType, (string Field, string Other)> subjects = new()
         {
             [BuilderFieldType.String] = ("Payload.Country", "Payload.Email"),
@@ -141,7 +143,7 @@ namespace Jube.Test.RuleParser
             return new JValue(one + ", " + two);
         }
 
-        private static string Json(BuilderOperator definition, BuilderFieldType type)
+        internal static string Json(BuilderOperator definition, BuilderFieldType type)
         {
             JToken value = definition.Inputs switch
             {

@@ -102,7 +102,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
             }
 
             var cacheService = TestCacheService.Create(out var resp, TestLog.NoOp, ConnectionString);
-            var tenant = 4321;
+            const int tenant = 4321;
             modelGuid = Guid.NewGuid();
 
             var referenceDate = new DateTime(2024, 6, 15, 0, 0, 0, DateTimeKind.Utc);
@@ -121,8 +121,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
             await resp.SortedSetAddAsync(payloadReferenceDateKey, survivingInstanceGuid.ToString("N"),
                 survivingTimestamp.ToUnixTimeMilliSeconds());
 
-            await resp.HashSetAsync(payloadHashKey, expiredInstanceGuid.ToString("N"), new byte[] { 1, 2, 3 });
-            await resp.HashSetAsync(payloadHashKey, survivingInstanceGuid.ToString("N"), new byte[] { 4, 5, 6 });
+            await resp.KeyFieldSetAsync(payloadHashKey, expiredInstanceGuid.ToString("N"), new byte[] { 1, 2, 3 });
+            await resp.KeyFieldSetAsync(payloadHashKey, survivingInstanceGuid.ToString("N"), new byte[] { 4, 5, 6 });
 
             const string searchKeyName = "AccountId";
             const string expiredSearchKeyValue = "expired-account";
@@ -182,9 +182,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
                 .NotContain(expiredInstanceGuid.ToString("N"))
                 .And.Contain(survivingInstanceGuid.ToString("N"));
 
-            (await resp.HashGetAsync(payloadHashKey, expiredInstanceGuid.ToString("N"))).HasValue.Should()
+            (await resp.KeyFieldGetAsync(payloadHashKey, expiredInstanceGuid.ToString("N"))).HasValue.Should()
                 .BeFalse("the expired payload entry must be deleted from the hash too, not just the index");
-            (await resp.HashGetAsync(payloadHashKey, survivingInstanceGuid.ToString("N"))).HasValue.Should()
+            (await resp.KeyFieldGetAsync(payloadHashKey, survivingInstanceGuid.ToString("N"))).HasValue.Should()
                 .BeTrue("the surviving payload entry must not be touched");
 
             var remainingLatest = await resp.SortedSetRangeByScoreWithScoresAsync(latestReferenceDateSortedSetKey);

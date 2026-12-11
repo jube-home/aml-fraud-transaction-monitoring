@@ -204,6 +204,45 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             }
         }
 
+        [Description("Lists the validators of one Case Workflow Form, visible to the caller's tenant.")]
+        [ServiceOperation("CaseWorkflowFormValidatorListByCaseWorkflowFormGuid", OperationKind.Read,
+            Idempotent = true)]
+        public async Task<List<CaseWorkflowFormValidatorDto>> GetByCaseWorkflowFormGuidAsync(
+            [Description("Guid of the Case Workflow Form to list validators for.")]
+            Guid caseWorkflowFormGuid,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start(Area, "ListByCaseWorkflowFormGuid", userName, tenantRegistryId,
+                auditLog, log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted($"{Area}.ListByCaseWorkflowFormGuid", permissions);
+
+                var dtos = CaseWorkflowFormValidatorMapper.ToDto(await repository
+                    .GetByCaseWorkflowFormGuidAsync(caseWorkflowFormGuid, token).ConfigureAwait(false));
+                op.Rows(dtos.Count);
+
+                return dtos;
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"{Area}.ListByCaseWorkflowFormGuid: unexpected failure user={userName}", ex);
+                throw;
+            }
+        }
+
         [Description("Returns a single Case Workflow Form validator by Id, or null if it doesn't exist or isn't " +
                      "visible to the caller's tenant.")]
         [ServiceOperation("CaseWorkflowFormValidatorGet", OperationKind.Read, Idempotent = true)]
@@ -282,6 +321,17 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             catch (DtoValidationException)
             {
                 op.Outcome("invalid");
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                op.Outcome("not_found");
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"{Area}.Insert: not found or not visible user={userName}");
+                }
+
                 throw;
             }
             catch (OperationCanceledException)
@@ -483,7 +533,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                      "permission for a SQL validator.")]
         [ServiceOperation("CaseWorkflowFormValidatorTest", OperationKind.Read, Idempotent = true)]
         public async Task<CaseWorkflowFormValidatorTestResultDto> TestAsync(
-            [Description("The validator, an optional case and the values to try.")]
+            [Description("The validator, an optional case key and value, and the values to try.")]
             CaseWorkflowFormValidatorTestDto? model,
             CancellationToken token = default)
         {
@@ -516,14 +566,17 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                     throw new KeyNotFoundException();
                 }
 
-                var schema = DatasourceTemplate.CompileForm(form.Html);
-                var caseKeyValue = string.Empty;
+                var schema = DatasourceTemplate.CompileForm(
+                    VersionOneTemplateReader.Effective(form.Html, form.TemplateDialectId));
+                var caseKeyValue = model.CaseKeyValue ?? string.Empty;
+                var caseId = 0;
 
-                if (model.CaseId > 0)
+                if (!string.IsNullOrWhiteSpace(model.CaseKey) && caseKeyValue.Length > 0)
                 {
-                    var found = await caseRepository.GetByIdActiveOnlyAsync(model.CaseId, token).ConfigureAwait(false);
+                    var found = await caseRepository.GetLatestByCaseWorkflowIdCaseKeyCaseKeyValueAsync(
+                        form.CaseWorkflowId.GetValueOrDefault(), model.CaseKey, caseKeyValue, token).ConfigureAwait(false);
 
-                    caseKeyValue = found?.CaseKeyValue ?? string.Empty;
+                    caseId = found?.Id ?? 0;
                 }
 
                 var rule = new FormValidatorRule(existing.Id, existing.FieldName, (CaseWorkflowFormValidatorKind)
@@ -534,7 +587,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                     .Where(v => v.Value != null)
                     .ToDictionary(v => v.Key, v => v.Value!, StringComparer.OrdinalIgnoreCase);
 
-                var outcome = await FormValidatorEngine.TestAsync(schema, rule, values, caseKeyValue, model.CaseId,
+                var outcome = await FormValidatorEngine.TestAsync(schema, rule, values, caseKeyValue, caseId,
                     FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.Value, dynamicEnvironment),
                     FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "FormValidatorAuthoring"), token).ConfigureAwait(false);
 
@@ -545,7 +598,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                     Message = outcome.Passed
                         ? null
                         : FormValidatorMessages.For(outcome.Code ?? string.Empty, existing.Message, entryStrings),
-                    Milliseconds = outcome.Milliseconds
+                    Milliseconds = outcome.Milliseconds,
+                    CaseId = caseId
                 };
             }
             catch (ForbiddenException)
@@ -607,7 +661,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             var lookups = FormValidatorRuntime.Lookups(dbContext, tenantRegistryId, modelGuid.GetValueOrDefault(),
                 dynamicEnvironment);
 
-            var (_, failures) = await authoring.CheckAsync(model, form?.Html, lookups, tables, token)
+            var (_, failures) = await authoring.CheckAsync(model,
+                    VersionOneTemplateReader.Effective(form?.Html, form?.TemplateDialectId), lookups, tables, token)
                 .ConfigureAwait(false);
 
             return new ValidationResult(failures);

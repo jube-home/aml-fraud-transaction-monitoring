@@ -36,7 +36,9 @@ namespace Jube.Data.Repository
                 DataName = source.DataName,
                 ResponsePayload = source.ResponsePayload,
                 Guid = source.Guid,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -58,7 +60,9 @@ namespace Jube.Data.Repository
                 DataName = version.DataName,
                 ResponsePayload = version.ResponsePayload,
                 Guid = version.Guid,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

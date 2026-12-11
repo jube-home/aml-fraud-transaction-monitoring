@@ -51,6 +51,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>Le fichier n'a pas pu être lu jusqu'au bout ; l'importation a donc été enregistrée comme échouée et aucune entrée n'a été supprimée.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>Un import de fichier est déjà en attente ou en cours pour cette source. Attendez qu'il se termine.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>L'import est introuvable.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>Le fichier dépasse la taille maximale autorisée de {0} Mio.</value>
   </data>

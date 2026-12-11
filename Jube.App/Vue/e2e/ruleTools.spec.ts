@@ -88,7 +88,7 @@ const model = {
   ],
   children: [],
   lockFields: ['locked'],
-  groups: [{ path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' }],
+  groups: [{ path: 'Identity', label: 'Identity', order: 10, widget: 'default' }],
   fields: [
     field({ name: 'name', label: 'Name', required: true }),
     claimed('coderRuleScript'),
@@ -286,18 +286,17 @@ async function openRule(page: Page) {
 }
 
 async function expand(page: Page, name: string) {
-  await page.getByTestId(`rule-tools-${name}`).locator('summary').click()
+  await expect(page.getByTestId(`rule-tools-${name}`)).toHaveAttribute('open', '')
 }
 
 test.describe('Rule tools on an activation rule', () => {
   test.use({ viewport: { width: 1500, height: 1400 } })
 
-  test('offers the permitted tools on a saved rule, each loading when opened', async ({ page }) => {
+  test('offers the permitted tools on a saved rule, each open', async ({ page }) => {
     await stub(page)
     await openRule(page)
 
     await expect(page.getByTestId('crud-rule-tools')).toBeVisible()
-    await expect(page.getByTestId('backtest-panel')).toHaveCount(0)
 
     await expand(page, 'dependencies')
     await expect(page.getByTestId('rule-dependencies')).toContainText('Nothing uses this rule.')
@@ -424,8 +423,8 @@ test.describe('Rule tools on an activation rule', () => {
     await expect(page.getByTestId('rule-tools-dependencies')).toHaveCount(0)
   })
 
-  test('is denied entirely without any of the permissions', async ({ page }) => {
-    await stub(page, { permissions: [] })
+  test('is denied entirely to a model user without any of the permissions', async ({ page }) => {
+    await stub(page, { permissions: [6] })
     await openRule(page)
 
     await expect(page.getByTestId('rule-tools-denied')).toBeVisible()
@@ -452,9 +451,9 @@ test.describe('Rule tools on an activation rule', () => {
 
     await summary.focus()
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('rule-dependencies')).toBeVisible()
-    await page.keyboard.press('Enter')
     await expect(page.getByTestId('rule-dependencies')).toBeHidden()
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('rule-dependencies')).toBeVisible()
   })
 
   for (const theme of ['light', 'dark'] as const) {

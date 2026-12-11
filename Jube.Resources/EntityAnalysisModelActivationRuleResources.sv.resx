@@ -153,4 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>Processen måste vara en BPMN-process med en godkänd version i denna hyresgäst.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Välj en transaktionsprocess: den här processen har en annan typ.</value>
+  </data>
 </root>

@@ -33,6 +33,8 @@ import {
   type ApiKeyProblem,
 } from './model'
 import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { directionFor } from '../i18n'
 import { useToasts } from '../stores/toasts'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
@@ -43,7 +45,7 @@ import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 
 const props = defineProps<{ userRegistryId: number }>()
 
-const emit = defineEmits<{ changed: [] }>()
+const emit = defineEmits<{ changed: []; dirty: [dirty: boolean] }>()
 
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
@@ -69,6 +71,15 @@ const nameInput = useTemplateRef<HTMLInputElement>('nameInput')
 const keyInput = useTemplateRef<HTMLInputElement>('keyInput')
 
 const rows = computed(() => newestFirst(keys.data.value ?? []))
+
+const dirty = computed(
+  () => creating.value && (draft.value.name.trim() !== '' || draft.value.description.trim() !== ''),
+)
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+watch(dirty, (value) => emit('dirty', value))
 
 const problemText = computed<Record<ApiKeyProblem, string>>(() => ({
   nameRequired: t('security.apiKeys.nameRequired'),
@@ -170,7 +181,9 @@ async function startCreate(): Promise<void> {
   nameInput.value?.focus()
 }
 
-function cancelCreate(): void {
+async function cancelCreate(): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
   creating.value = false
   reasons.value = []
   draft.value = emptyDraft()
@@ -325,7 +338,7 @@ function confirmRevoke(): void {
       <div class="flex items-start gap-3">
         <KeyRound class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <div>
-          <h3 class="font-semibold">
+          <h3 class="heading-title">
             {{ t('security.apiKeys.revealTitle', { name: revealed.name }) }}
           </h3>
           <p class="text-sm">{{ t('security.apiKeys.revealBody') }}</p>
@@ -383,7 +396,6 @@ function confirmRevoke(): void {
       :direction="direction"
       :empty-text="t('security.apiKeys.empty')"
       :label="t('security.apiKeys.title')"
-      auto-height
       @action="onAction"
     />
 

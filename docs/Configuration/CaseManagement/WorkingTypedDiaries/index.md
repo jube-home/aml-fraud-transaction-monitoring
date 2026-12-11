@@ -17,7 +17,7 @@ The diary of an open case is not to be confused with the diary of a suspended ca
 The diary of a case is presented, set, changed and cleared in two places, both showing the same Diary section:
 
 * On the Cases page, in the Results tab, Peek on a case presents the summary of the case, of which the Diary section is a part.
-* On the case page, the Diary tile in the Decide pane, under Actions, opens a lightbox titled Diary.
+* On the case page, the Diary tile in the Record card of the Decide pane opens a lightbox titled Diary.
 
 {% comment %}SHOT id=case-typed-diary-lightbox
      route=/cases
@@ -34,9 +34,9 @@ The diary of a case is presented, set, changed and cleared in two places, both s
 | What it is for  | The type of the diary, being one of Review, Customer response, Regulatory deadline or Payment hold.             | Regulatory deadline |
 | Falls due (UTC) | The date and time at which the diary falls due. The date is entered and shown in UTC, and not in the local time of the browser. | 2026-12-01 17:00    |
 
-Set diary commits a new diary, Update diary commits a change to the diary in place, and Clear diary removes it. Where a diary is set, the section states its type, its date and the time remaining, and where none is set it states No diary is set.
+On the case page the Diary lightbox asks three things in turn: what to do (Set or change the diary, Suspend the case, Clear the diary or Resume the case), when (for a diary, what it is for and when it falls due) and a confirmation sentence with the one button that does it. Where a diary is set its type, date and time remaining are stated, and where none is set it states No diary is set.
 
-Where no diary is set, What it is for begins at Review and Falls due (UTC) is empty, and Set diary remains disabled until a date and time have been entered. Where a diary is set, the two fields carry its type and date, the button reads Update diary, and Clear diary is offered beside it. Clear diary acts at once without asking for confirmation. A diary saved is confirmed by the message Diary saved, and one cleared by Diary cleared, upon which the Due column and the lane of the case on the Cases page follow at the next ranking.
+Where no diary is set, What it is for begins at Review and Falls due (UTC) is empty, and the lightbox cannot move on until a date and time have been entered. Clearing and resuming skip the second step. A diary saved is confirmed by the message Diary saved, and one cleared by Diary cleared, upon which the lightbox closes and the Due column and the lane of the case on the Cases page follow at the next ranking. In the Peek on the Cases page the same fields stand in one panel, with Set diary or Update diary and Clear diary.
 
 The line describing a diary reads, for example, "Regulatory deadline · 1 Dec 2026 17:00 (in 14.2 d)", and once the date has passed, "(2.5 h overdue)", the time being given in minutes below an hour, in hours below a day and in days thereafter.
 
@@ -100,7 +100,7 @@ It is not necessary to hold the case to set its diary, only that nobody else hol
 
 ## A worked example
 
-Suppose the demonstration case on AccountId ACC-441, in First Line Review, concerns a customer who has been asked to explain a payment, and that the customer has until Friday at 17:00 to answer. The analyst opens the Diary tile, chooses Customer response, enters the date and selects Set diary. The case keeps its lane for the present, and as Friday comes within the deadline window it moves to the Deadline near lane, with the Due column reading Customer response beside the countdown. Were the matter instead a filing that must be made by Friday, the analyst would choose Regulatory deadline, upon which the case moves to the Mandatory lane at once, however many days remain, and stays there, marked as breached, should Friday pass without the diary being cleared. Upon the customer answering, Clear diary removes the diary and the case returns to the lane its evidence gives it.
+Suppose the demonstration case on AccountId ACC-441, in First Line Review, concerns a customer who has been asked to explain a payment, and that the customer has until Friday at 17:00 to answer. The analyst opens the Diary tile, chooses Set or change the diary, then Customer response and the date, and confirms. The case keeps its lane for the present, and as Friday comes within the deadline window it moves to the Deadline near lane, with the Due column reading Customer response beside the countdown. Were the matter instead a filing that must be made by Friday, the analyst would choose Regulatory deadline, upon which the case moves to the Mandatory lane at once, however many days remain, and stays there, marked as breached, should Friday pass without the diary being cleared. Upon the customer answering, Clear the diary removes it and the case returns to the lane its evidence gives it.
 
 ## Ranking
 

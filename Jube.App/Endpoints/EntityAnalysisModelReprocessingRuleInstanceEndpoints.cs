@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation.Results;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.EntityAnalysisModelReprocessingRuleInstance;
 using Jube.Service.EntityAnalysisModelReprocessingRuleInstance;
@@ -44,41 +44,44 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelReprocessingRuleInstance");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelReprocessingRuleInstanceDto>>()
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceGetAll");
 
             group.MapGet("ByEntityAnalysisModelReprocessingId", GetByEntityAnalysisModelReprocessingIdAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelReprocessingRuleInstanceDto>>()
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId");
 
             group.MapGet("ByEntityAnalysisModelReprocessingId/{entityAnalysisModelReprocessingId:int}",
                     GetByEntityAnalysisModelReprocessingIdAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelReprocessingRuleInstanceDto>>()
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingIdPath");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions)
                 .Produces<EntityAnalysisModelReprocessingRuleInstanceDto>()
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceGetById");
 
             group.MapPost("ByExistingUpdateUncompleted", CreateByExistingUpdateUncompletedAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Conflict)
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceCreateByExistingUpdateUncompleted");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Conflict)
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceCreate");
 
-            group.MapPut("", UpdateAsync)
-                .Produces((int)HttpStatusCode.OK)
-                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
-                .Produces((int)HttpStatusCode.NoContent)
-                .WithName("EntityAnalysisModelReprocessingRuleInstanceUpdate");
-
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelReprocessingRuleInstanceService.StopPermissions)
                 .Produces((int)HttpStatusCode.OK)
-                .Produces((int)HttpStatusCode.NoContent)
+                .Produces((int)HttpStatusCode.NotFound)
                 .WithName("EntityAnalysisModelReprocessingRuleInstanceDelete");
         }
 
@@ -223,7 +226,7 @@ namespace Jube.App.Endpoints
                 var service = await EntityAnalysisModelReprocessingRuleInstanceService.CreateAsync(dbContext, user,
                     log, stringLocalizerFactory, serviceChangeBus, token);
 
-                var result = await service.GetByIdAsync(id, token);
+                var result = await service.GetByIdAsync(id, token: token);
 
                 return TypedResults.Ok(result);
             }
@@ -304,14 +307,14 @@ namespace Jube.App.Endpoints
 
                 return TypedResults.Forbid();
             }
-            catch (ConflictException)
+            catch (ConflictException ex)
             {
                 if (log.IsWarnEnabled)
                 {
                     log.Warn($"POST {Base}/ByExistingUpdateUncompleted: 409 user={user}");
                 }
 
-                return TypedResults.Conflict();
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
             }
             catch (DtoValidationException ex)
             {
@@ -382,14 +385,14 @@ namespace Jube.App.Endpoints
 
                 return TypedResults.Forbid();
             }
-            catch (ConflictException)
+            catch (ConflictException ex)
             {
                 if (log.IsWarnEnabled)
                 {
                     log.Warn($"POST {Base}: 409 user={user}");
                 }
 
-                return TypedResults.Conflict();
+                return TypedResults.Conflict(new { code = ex.Code, message = ex.Message });
             }
             catch (DtoValidationException ex)
             {
@@ -412,98 +415,6 @@ namespace Jube.App.Endpoints
             catch (Exception e)
             {
                 log.Error($"POST {Base}: 500 user={user}", e);
-
-                return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
-            }
-        }
-
-        private static async Task<IResult> UpdateAsync(
-            [FromBody] EntityAnalysisModelReprocessingRuleInstanceDto model, HttpContext httpContext, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token)
-        {
-            var user = httpContext.User.Identity?.Name;
-
-            if (log.IsDebugEnabled)
-            {
-                log.Debug($"PUT {Base}: entry user={user}");
-            }
-
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-            try
-            {
-                var service = await EntityAnalysisModelReprocessingRuleInstanceService.CreateAsync(dbContext, user,
-                    log, stringLocalizerFactory, serviceChangeBus, token);
-
-                var result = await service.UpdateAsync(model, token);
-
-                return TypedResults.Ok(result);
-            }
-            catch (NotAuthenticatedException)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PUT {Base}: 403 (not authenticated) user={user}");
-                }
-
-                return TypedResults.Forbid();
-            }
-            catch (ForbiddenException)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PUT {Base}: 403 user={user}");
-                }
-
-                return TypedResults.Forbid();
-            }
-            catch (DtoValidationException ex)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PUT {Base}: 400 user={user} errors={ex.Result.Errors.Count}");
-                }
-
-                return TypedResults.BadRequest(ex.Result);
-            }
-            catch (NotFoundException)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PUT {Base}: 204 (not found) user={user}");
-                }
-
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
-            }
-            catch (VersionConflictException ex)
-            {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"PUT {Base}: 409 user={user} supplied={ex.SuppliedVersion} current={ex.CurrentVersion}");
-                }
-
-                return TypedResults.Conflict(new
-                {
-                    code = "VersionConflict",
-                    message = ex.Message,
-                    suppliedVersion = ex.SuppliedVersion,
-                    currentVersion = ex.CurrentVersion
-                });
-            }
-            catch (OperationCanceledException)
-            {
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug($"PUT {Base}: client cancelled user={user}");
-                }
-
-                throw;
-            }
-            catch (Exception e)
-            {
-                log.Error($"PUT {Base}: 500 user={user}", e);
 
                 return TypedResults.StatusCode((int)HttpStatusCode.InternalServerError);
             }
@@ -555,10 +466,10 @@ namespace Jube.App.Endpoints
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"DELETE {Base}/{id}: 204 (not found) user={user}");
+                    log.Warn($"DELETE {Base}/{id}: 404 (not found) user={user}");
                 }
 
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {

@@ -102,4 +102,31 @@
     <data name="VersionNotFound" xml:space="preserve">
     <value>La version n'existe pas.</value>
   </data>
+  <data name="ProcessTypeRequired" xml:space="preserve">
+    <value>Un nouveau processus doit avoir un type.</value>
+  </data>
+  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <value>Ce type de processus n'existe pas.</value>
+  </data>
+  <data name="ProcessTypeFixed" xml:space="preserve">
+    <value>Le type d'un processus ne peut pas être modifié. Créez un nouveau processus pour un autre type.</value>
+  </data>
+  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <value>L'étape {0} ne peut pas être utilisée dans un processus de type {1}.</value>
+  </data>
+  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <value>Un processus de type {0} ne peut pas recueillir de formulaire de dossier.</value>
+  </data>
+  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <value>Approbation</value>
+  </data>
+  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <value>Ask Jooby</value>
+  </data>
+  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <value>Transaction</value>
+  </data>
 </root>

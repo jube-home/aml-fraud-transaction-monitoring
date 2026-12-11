@@ -25,7 +25,8 @@ const { open } = storeToRefs(store)
   <button
     id="jooby-launcher"
     type="button"
-    class="relative size-8 shrink-0 overflow-hidden rounded-full p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="relative size-8 shrink-0 rounded-full p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    :class="open ? 'ring-2 ring-primary ring-offset-2 ring-offset-base-100' : ''"
     :aria-expanded="open"
     aria-controls="jooby-widget-panel"
     :aria-label="open ? t('askJooby.closeChat') : t('askJooby.openChat')"
@@ -37,16 +38,13 @@ const { open } = storeToRefs(store)
       alt=""
       width="32"
       height="32"
-      class="absolute inset-0 size-full rounded-full object-cover transition duration-200 motion-reduce:transition-none"
-      :class="open ? 'scale-90 rotate-90 opacity-0' : 'opacity-100'"
+      class="size-full rounded-full object-cover"
     />
-    <img
-      src="/images/askjooby-launcher-open.png"
-      alt=""
-      width="32"
-      height="32"
-      class="absolute inset-0 size-full rounded-full object-cover transition duration-200 motion-reduce:transition-none"
-      :class="open ? 'opacity-100' : 'scale-90 -rotate-90 opacity-0'"
-    />
+    <span
+      v-if="open"
+      aria-hidden="true"
+      class="status status-success status-lg absolute -end-0.5 -bottom-0.5 ring-2 ring-base-100"
+      data-testid="widget-launcher-active"
+    ></span>
   </button>
 </template>

@@ -152,6 +152,13 @@ const statistics = {
         { bin: 5000, frequency: 1 },
         { bin: 120000, frequency: 1 },
       ],
+      count: 2,
+      firstQuartile: 33750,
+      thirdQuartile: 91250,
+      lowerWhisker: 5000,
+      upperWhisker: 120000,
+      outlierCount: 0,
+      outliers: [],
     },
   },
 }
@@ -259,7 +266,11 @@ test.describe('Performance grid', () => {
     await stub(page, requests)
     await open(page)
 
-    await page.locator('.tabulator-col-title', { hasText: 'Count' }).click()
+    await page
+      .locator('[aria-label="Archiver stage performance"] .tabulator-col-title', {
+        hasText: 'Count',
+      })
+      .click()
 
     await expect.poll(() => requests.at(-1)?.get('sortField')).toBe('invokeCount')
   })
@@ -272,17 +283,15 @@ test.describe('Performance grid', () => {
 
     await expect(page.getByTestId('payload-count')).toContainText('2 of 5,000 rows shown')
 
-    await page.getByTestId('payload-statistics').locator('summary').click()
-
     await expect(page.getByTestId('payload-statistics')).toContainText('Total (µs)')
   })
 
-  test('hovering a distribution explodes it into the full server-drawn chart and leaving puts it away', async ({
+  test('expanding a statistics row draws the server charts and collapsing puts them away', async ({
     page,
   }) => {
     const bodies: unknown[] = []
 
-    await page.route('**/api/Chart/PayloadStatistics/Histogram', (route) => {
+    await page.route('**/api/Chart/PayloadStatistics/*', (route) => {
       bodies.push(route.request().postDataJSON())
 
       return route.fulfill({
@@ -292,56 +301,55 @@ test.describe('Performance grid', () => {
     })
     await stub(page, [], 5000)
     await open(page)
-    await page.getByTestId('payload-statistics').locator('summary').click()
 
-    const sparkline = page.getByTestId('payload-statistics').locator('svg[role=img]').first()
-    const popover = page.getByTestId('statistics-popover')
+    const expand = page.getByTestId('payload-statistics').getByTestId('grid-expand').first()
+    const detail = page.getByTestId('statistics-detail')
 
-    await expect(popover).toBeHidden()
+    await expect(detail).toHaveCount(0)
 
-    await sparkline.hover()
+    await expand.click()
 
-    await expect(popover).toBeVisible()
-    await expect(popover.getByTestId('jube-chart').locator('svg')).toHaveCount(1)
-    await expect(popover.locator('script')).toHaveCount(0)
+    await expect(detail.getByTestId('jube-chart').locator('svg')).toHaveCount(2)
+    await expect(detail.locator('script')).toHaveCount(0)
     expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBe(
       undefined,
     )
-    expect(bodies).toHaveLength(1)
+    expect(bodies).toHaveLength(2)
     expect(bodies[0]).toMatchObject({
       colour: expect.stringMatching(/^#[0-9a-f]{6}$/),
-      statistics: { mean: 62500, median: 62500 },
+      statistics: { mean: 62500, median: 62500, firstQuartile: 33750 },
     })
 
-    await page.mouse.move(5, 5)
+    await expand.click()
 
-    await expect(popover).toBeHidden()
+    await expect(detail).toHaveCount(0)
   })
 
   test('a chart that fails says so and draws on retry', async ({ page }) => {
     let calls = 0
+    const body =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
 
     await page.route('**/api/Chart/PayloadStatistics/Histogram', (route) => {
       calls += 1
 
       return calls === 1
         ? route.fulfill({ status: 500, body: '' })
-        : route.fulfill({
-            contentType: 'image/svg+xml',
-            body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
-          })
+        : route.fulfill({ contentType: 'image/svg+xml', body })
     })
+    await page.route('**/api/Chart/PayloadStatistics/BoxPlot', (route) =>
+      route.fulfill({ contentType: 'image/svg+xml', body }),
+    )
     await stub(page, [], 5000)
     await open(page)
-    await page.getByTestId('payload-statistics').locator('summary').click()
-    await page.getByTestId('payload-statistics').locator('svg[role=img]').first().hover()
+    await page.getByTestId('payload-statistics').getByTestId('grid-expand').first().click()
 
-    const popover = page.getByTestId('statistics-popover')
+    const detail = page.getByTestId('statistics-detail')
 
-    await expect(popover).toContainText('could not be drawn')
-    await popover.getByRole('button', { name: 'Try again' }).click()
+    await expect(detail).toContainText('could not be drawn')
+    await detail.getByRole('button', { name: 'Try again' }).click()
 
-    await expect(popover.getByTestId('jube-chart').locator('svg')).toHaveCount(1)
+    await expect(detail.getByTestId('jube-chart').locator('svg')).toHaveCount(2)
     expect(calls).toBe(2)
   })
 

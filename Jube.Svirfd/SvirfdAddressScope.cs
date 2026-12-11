@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Net;
 using System.Net.Sockets;
 
@@ -33,7 +34,7 @@ namespace Jube.Svirfd
             {
                 var bytes = address.GetAddressBytes();
 
-                return !address.IsIPv6LinkLocal && !address.IsIPv6SiteLocal && !address.IsIPv6Multicast &&
+                return address is { IsIPv6LinkLocal: false, IsIPv6SiteLocal: false, IsIPv6Multicast: false } &&
                        (bytes[0] & 0xFE) != 0xFC;
             }
 

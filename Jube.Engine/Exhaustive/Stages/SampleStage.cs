@@ -50,42 +50,64 @@ namespace Jube.Engine.Exhaustive.Stages
             DatasetTrainingPlan datasetPlan = null;
             var dataSource = (ExhaustiveDataSource)exhaustiveSearchInstance.DataSourceId;
 
-            if (dataSource == ExhaustiveDataSource.DemoDataset)
+            switch (dataSource)
             {
-                await new MockDataLoader(log, jsonSerializationHelper).LoadMockDataAsync(dbContext,
-                        exhaustiveSearchInstance.EntityAnalysisModelId, token)
-                    .ConfigureAwait(false);
-
-                mockData = true;
-
-                if (log.IsInfoEnabled)
+                case ExhaustiveDataSource.DemoDataset:
                 {
-                    log.Info(
-                        $"Exhaustive Training: Found Exhaustive Search Instance ID {exhaustiveSearchInstance.Id}.  Will use the demonstration dataset for this training.");
-                }
-            }
-            else if (dataSource == ExhaustiveDataSource.UploadedDataset)
-            {
-                datasetPlan = await DatasetTrainingPlan.LoadAsync(dbContext,
-                    exhaustiveSearchInstance.TenantRegistryId, exhaustiveSearchInstance.ExhaustiveInstanceCsvId,
-                    exhaustiveSearchInstance.ExhaustiveInstanceJsonId, exhaustiveSearchInstance.FilterSql,
-                    exhaustiveSearchInstance.FilterTokens, token).ConfigureAwait(false);
-
-                if (datasetPlan == null)
-                {
-                    log.Error(
-                        $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} selects an uploaded dataset that is missing, not confirmed or not in the tenant; setting status 17.");
-
-                    await repositoryExhaustiveSearchInstance.UpdateStatusAsync(exhaustiveSearchInstance.Id, 17, token)
+                    await new MockDataLoader(log, jsonSerializationHelper).LoadMockDataAsync(dbContext,
+                            exhaustiveSearchInstance.EntityAnalysisModelId, token)
                         .ConfigureAwait(false);
 
-                    return false;
-                }
+                    mockData = true;
 
-                if (log.IsInfoEnabled)
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            $"Exhaustive Training: Found Exhaustive Search Instance ID {exhaustiveSearchInstance.Id}.  Will use the demonstration dataset for this training.");
+                    }
+
+                    break;
+                }
+                case ExhaustiveDataSource.UploadedDataset:
                 {
-                    log.Info(
-                        $"Exhaustive Training: Found Exhaustive Search Instance ID {exhaustiveSearchInstance.Id}.  Will use uploaded dataset (CSV {exhaustiveSearchInstance.ExhaustiveInstanceCsvId}, JSON {exhaustiveSearchInstance.ExhaustiveInstanceJsonId}) for this training.");
+                    datasetPlan = await DatasetTrainingPlan.LoadAsync(dbContext,
+                        exhaustiveSearchInstance.TenantRegistryId, exhaustiveSearchInstance.ExhaustiveInstanceCsvId,
+                        exhaustiveSearchInstance.ExhaustiveInstanceJsonId, exhaustiveSearchInstance.FilterSql,
+                        exhaustiveSearchInstance.FilterTokens, token).ConfigureAwait(false);
+
+                    if (datasetPlan == null)
+                    {
+                        log.Error(
+                            $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} selects an uploaded dataset that is missing, not confirmed or not in the tenant; setting status 17.");
+
+                        await repositoryExhaustiveSearchInstance
+                            .UpdateStatusAsync(exhaustiveSearchInstance.Id, 17, token)
+                            .ConfigureAwait(false);
+
+                        return false;
+                    }
+
+                    if (await DatasetTrainingPlan.RowsNotCarriedAsync(dbContext,
+                            exhaustiveSearchInstance.TenantRegistryId, exhaustiveSearchInstance.ExhaustiveInstanceCsvId,
+                            exhaustiveSearchInstance.ExhaustiveInstanceJsonId, token).ConfigureAwait(false))
+                    {
+                        log.Error(
+                            $"Exhaustive Training: Exhaustive Search Instance ID {exhaustiveSearchInstance.Id} selects an uploaded dataset whose rows were not carried when it was restored from a package; upload the dataset again before training. Setting status 17.");
+
+                        await repositoryExhaustiveSearchInstance
+                            .UpdateStatusAsync(exhaustiveSearchInstance.Id, 17, token)
+                            .ConfigureAwait(false);
+
+                        return false;
+                    }
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            $"Exhaustive Training: Found Exhaustive Search Instance ID {exhaustiveSearchInstance.Id}.  Will use uploaded dataset (CSV {exhaustiveSearchInstance.ExhaustiveInstanceCsvId}, JSON {exhaustiveSearchInstance.ExhaustiveInstanceJsonId}) for this training.");
+                    }
+
+                    break;
                 }
             }
 
@@ -119,7 +141,7 @@ namespace Jube.Engine.Exhaustive.Stages
                 (variables, data) = await Extraction.GetSampleDataAsync(dbContext,
                     exhaustiveSearchInstance.TenantRegistryId,
                     exhaustiveSearchInstance.EntityAnalysisModelId,
-                    mockData, token, categoricalOptions, plan => run.CategoricalPlan = plan).ConfigureAwait(false);
+                    mockData, categoricalOptions, plan => run.CategoricalPlan = plan, token: token).ConfigureAwait(false);
             }
             else
             {
@@ -141,8 +163,8 @@ namespace Jube.Engine.Exhaustive.Stages
                     exhaustiveSearchInstance.FilterJson,
                     exhaustiveSearchInstance.FilterTokens,
                     mockData, log,
-                    environment.AppSettings("ReportConnectionString"), token, categoricalOptions,
-                    plan => run.CategoricalPlan = plan, categoricalFitJson).ConfigureAwait(false);
+                    environment.AppSettings("ReportConnectionString"), categoricalOptions,
+                    plan => run.CategoricalPlan = plan, categoricalFitJson, token).ConfigureAwait(false);
 
                 variables = getSampleDataResponse.Item1;
                 data = getSampleDataResponse.Item2;

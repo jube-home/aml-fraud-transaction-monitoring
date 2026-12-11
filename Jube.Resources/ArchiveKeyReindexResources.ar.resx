@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>أنت غير مصادق عليك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>ليس لديك إذن بقراءة Archive Keys الخاصة بهذا النموذج.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>لا يستطيع القيام بذلك مع Archive Keys إلا مالك المنصة.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>لم يتم العثور على سجل Archive Keys.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>لم يتم العثور على النموذج.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>لا يمكن إعادة بناء Archive Keys إلا بعد فهرستها أو بعد فشلها.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>غير موسوم كـ Archive Key، أو لم يره المحرك بعد.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>يسري بعد الموافقة والمزامنة على كل عقدة محرك.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>في قائمة الانتظار: سيتم بناء Archive Keys قريبًا.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>جارٍ بناء Archive Keys: {0}%.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>يستمر بناء Archive Keys من حيث توقف: {0}%.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>تم بناء Archive Keys، واكتمل في {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>فشل بناء Archive Keys. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>لم يعد موسومًا كـ Archive Key. المفاتيح المبنية سابقًا محفوظة.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>استغرقت خطوة وقتًا أطول مما تسمح به قاعدة البيانات. اطلب البناء مرة أخرى لمتابعته.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>تم العثور على المفتاح نفسه مرتين لمعاملة واحدة.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>نفدت موارد قاعدة البيانات مثل مساحة القرص أو الذاكرة أو الاتصالات.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>توقف البناء بسبب حالة غير متوقعة في قاعدة البيانات.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>نوع الحقل ليس من الأنواع التي لها Archive Keys.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>معرّف guid للحقل مطلوب.</value>
+  </data>
+</root>

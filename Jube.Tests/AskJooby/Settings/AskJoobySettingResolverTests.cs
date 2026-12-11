@@ -33,12 +33,7 @@ namespace Jube.Test.AskJooby.Settings
 
         private static AskJoobySettingOverride Tenant(string value, string key = Key, int version = 1)
         {
-            return new AskJoobySettingOverride(7, key, value, version);
-        }
-
-        private static AskJoobySettingOverride Global(string value, string key = Key, int version = 1)
-        {
-            return new AskJoobySettingOverride(null, key, value, version);
+            return new AskJoobySettingOverride(key, value, version);
         }
 
         [Fact]
@@ -60,34 +55,23 @@ namespace Jube.Test.AskJooby.Settings
         }
 
         [Fact]
-        public void AGlobalOverrideBeatsTheEnvironment()
+        public void ATenantOverrideBeatsTheEnvironment()
         {
-            var resolved = Resolve([Global("200", version: 4)], "300").Get(Key);
-
-            resolved.Value.Should().Be("200");
-            resolved.Source.Should().Be(AskJoobySettingSource.Global);
-            resolved.Version.Should().Be(4);
-        }
-
-        [Fact]
-        public void ATenantOverrideBeatsTheGlobalOverride()
-        {
-            var resolved = Resolve([Global("200"), Tenant("100", version: 9)], "300").Get(Key);
+            var resolved = Resolve([Tenant("100", version: 9)], "300").Get(Key);
 
             resolved.Value.Should().Be("100");
             resolved.Source.Should().Be(AskJoobySettingSource.Tenant);
             resolved.Version.Should().Be(9);
-            resolved.GlobalValue.Should().Be("200");
             resolved.EnvironmentValue.Should().Be("300");
         }
 
         [Fact]
-        public void ATenantValueAboveTheEffectiveGlobalValueIsIgnoredAndFlagged()
+        public void ATenantValueAboveTheEnvironmentCeilingIsIgnoredAndFlagged()
         {
-            var resolved = Resolve([Global("200"), Tenant("400")]).Get(Key);
+            var resolved = Resolve([Tenant("400")], "200").Get(Key);
 
             resolved.Value.Should().Be("200");
-            resolved.Source.Should().Be(AskJoobySettingSource.Global);
+            resolved.Source.Should().Be(AskJoobySettingSource.Environment);
             resolved.Note.Should().Be(AskJoobySettingNote.AboveCeilingIgnored);
         }
 
@@ -109,7 +93,7 @@ namespace Jube.Test.AskJooby.Settings
         [InlineData("1.5")]
         public void AStoredValueOutsideTheRangeOrNotANumberIsIgnoredAndFlagged(string stored)
         {
-            var resolved = Resolve([Global(stored)]).Get(Key);
+            var resolved = Resolve([Tenant(stored)]).Get(Key);
 
             resolved.Value.Should().Be("600");
             resolved.Source.Should().Be(AskJoobySettingSource.Default);
@@ -117,19 +101,19 @@ namespace Jube.Test.AskJooby.Settings
         }
 
         [Fact]
-        public void ATenantRowOnALandlordOnlySettingIsIgnored()
+        public void ATenantRowOnALandlordOnlySettingApplies()
         {
             var resolved = Resolve([Tenant("True", "AskJoobyEnableThinking")], key: "AskJoobyEnableThinking")
                 .Get("AskJoobyEnableThinking");
 
-            resolved.Value.Should().Be("False");
-            resolved.Source.Should().Be(AskJoobySettingSource.Default);
+            resolved.Value.Should().Be("True");
+            resolved.Source.Should().Be(AskJoobySettingSource.Tenant);
         }
 
         [Fact]
-        public void AGlobalRowOnAnEnvironmentOnlySettingIsIgnored()
+        public void ARowOnAnEnvironmentOnlySettingIsIgnored()
         {
-            var resolved = Resolve([Global("False", "AskJoobyRequireWriteApproval")]).Get("AskJoobyRequireWriteApproval");
+            var resolved = Resolve([Tenant("False", "AskJoobyRequireWriteApproval")]).Get("AskJoobyRequireWriteApproval");
 
             resolved.Value.Should().Be("True");
             resolved.Source.Should().Be(AskJoobySettingSource.Default);
@@ -167,8 +151,8 @@ namespace Jube.Test.AskJooby.Settings
 
             plain.Stamp.Should().HaveLength(16);
             Resolve().Stamp.Should().Be(plain.Stamp);
-            Resolve([Global("200")]).Stamp.Should().NotBe(plain.Stamp);
-            Resolve([Global("200", version: 2)]).Stamp.Should().NotBe(Resolve([Global("200")]).Stamp);
+            Resolve([Tenant("200")]).Stamp.Should().NotBe(plain.Stamp);
+            Resolve([Tenant("200", version: 2)]).Stamp.Should().NotBe(Resolve([Tenant("200")]).Stamp);
         }
 
         [Fact]

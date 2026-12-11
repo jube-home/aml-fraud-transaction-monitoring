@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>Nilai ini sudah ada dalam daftar.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>Nilai tidak boleh berisi koma, karena koma memisahkan nilai-nilai dalam daftar.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>Daftar yang valid diperlukan.</value>
   </data>

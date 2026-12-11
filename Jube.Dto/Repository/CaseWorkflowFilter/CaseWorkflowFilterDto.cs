@@ -30,7 +30,7 @@ namespace Jube.Dto.Repository.CaseWorkflowFilter
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Filter", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowFilterDto : IUpdated, IActivatable, ILockable
     {
@@ -73,7 +73,6 @@ namespace Jube.Dto.Repository.CaseWorkflowFilter
         public string? FilterJson { get; set; }
 
         [Description("The query-builder's parameter/token values, as JSON.")]
-        [FormField(Group = "Filter", Order = 30, ReadOnly = true)]
         [Key(7)]
         public string? FilterTokens { get; set; }
 

@@ -46,7 +46,7 @@
     <value>Le modèle est introuvable.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>Le type de modèle doit être un modèle d'analyse d'entité ou une adaptation exhaustive.</value>
+    <value>Le type de modèle doit être un modèle d'analyse d'entité, une adaptation exhaustive, un modèle entraîné d'analyse avancée ou une adaptation HTTP.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>Le responsable est requis.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>La déclaration a été modifiée par quelqu'un d'autre. Vérifiez-la et réessayez.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>Rien ne s'est déclenché sur cette période.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>Activées</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>Seuil dépassé</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>Toutes les transactions par mois</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} par mois</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>Transactions concernées et nombre de celles qui portent chaque étiquette</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>Mois</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>Le responsable doit être un utilisateur actif disposant de Read Write Model.</value>
   </data>
 </root>

@@ -1,0 +1,152 @@
+x-runner: &runner
+  image: mcr.microsoft.com/dotnet/aspnet:10.0
+  command: ["dotnet", "/app/Jube.CLI.dll", "-resporchestrator"]
+  restart: "no"
+  volumes:
+    - ${CLI_DIR:?}:/app:ro,z
+  environment:
+    RespConnectionString: ${RESP_CONNECTION:-node1:6379,node2:6379,node3:6379,password=chaos-resp,abortConnect=false,syncTimeout=8000,connectTimeout=10000,keepAlive=60}
+    EtcdEndpoints: etcd:2379
+    RespOrchestratorEtcdUsername: jube-resp-orchestrator
+    RespOrchestratorEtcdPassword: chaos-orchestrator
+    WriteBeforeFormation: ${WRITE_BEFORE_FORMATION:-False}
+
+x-node: &node
+  image: redis:7
+  restart: "no"
+  command: ["redis-server", "--requirepass", "chaos-resp", "--masterauth", "chaos-resp", "--appendonly", "yes"]
+
+services:
+  etcd:
+    build:
+      context: ../../etcd
+    image: jube-wp9-etcd:local
+    container_name: jube-wp9-etcd
+    hostname: etcd
+    restart: "no"
+    environment:
+      ETCDCTL_API: "3"
+    command:
+      - etcd
+      - --name=etcd
+      - --data-dir=/etcd-data
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-client-urls=http://0.0.0.0:2379
+    secrets:
+      - ETCD_ROOT_PASSWORD
+      - PATRONI_ETCD3_PASSWORD
+      - RESP_ORCHESTRATOR_ETCD_PASSWORD
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.20
+
+  node1:
+    <<: *node
+    container_name: jube-wp9-node1
+    hostname: node1
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.11
+
+  node2:
+    <<: *node
+    container_name: jube-wp9-node2
+    hostname: node2
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.12
+
+  node3:
+    <<: *node
+    container_name: jube-wp9-node3
+    hostname: node3
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.13
+
+  sentinel:
+    image: redis:7
+    container_name: jube-wp9-sentinel
+    hostname: sentinel
+    profiles: ["sentinel"]
+    restart: "no"
+    environment:
+      SENTINEL_PRIMARY: ${SENTINEL_PRIMARY:-node1}
+    command:
+      - sh
+      - -c
+      - >-
+        printf '%s\n' 'port 26379' 'sentinel resolve-hostnames yes'
+        "sentinel monitor mymaster $${SENTINEL_PRIMARY} 6379 2" 'sentinel auth-pass mymaster chaos-resp'
+        > /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.50
+
+  probe:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: jube-wp9-probe
+    profiles: ["probe"]
+    command: ["dotnet", "/app/Jube.CLI.dll", "-resporchestratorprobe"]
+    restart: "no"
+    volumes:
+      - ${CLI_DIR:?}:/app:ro,z
+    environment:
+      RespConnectionString: 172.29.77.11:6379,172.29.77.12:6379,172.29.77.13:6379,password=chaos-resp
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.40
+
+  tool:
+    image: redis:7-alpine
+    profiles: ["tool"]
+    entrypoint: ["redis-cli", "-a", "chaos-resp", "--no-auth-warning"]
+    networks:
+      - chaos
+
+  runner1:
+    <<: *runner
+    container_name: jube-wp9-runner1
+    hostname: runner1
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.31
+
+  runner2:
+    <<: *runner
+    container_name: jube-wp9-runner2
+    hostname: runner2
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.32
+
+  runner3:
+    <<: *runner
+    container_name: jube-wp9-runner3
+    hostname: runner3
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.33
+
+  runner4:
+    <<: *runner
+    container_name: jube-wp9-runner4
+    hostname: runner4
+    networks:
+      chaos:
+        ipv4_address: 172.29.77.34
+
+networks:
+  chaos:
+    name: jube-wp9-net
+    ipam:
+      config:
+        - subnet: 172.29.77.0/24
+
+secrets:
+  ETCD_ROOT_PASSWORD:
+    environment: CHAOS_ETCD_ROOT_PASSWORD
+  PATRONI_ETCD3_PASSWORD:
+    environment: CHAOS_PATRONI_ETCD_PASSWORD
+  RESP_ORCHESTRATOR_ETCD_PASSWORD:
+    environment: CHAOS_ORCHESTRATOR_ETCD_PASSWORD

@@ -42,9 +42,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "standardised predictors, with no meaning as a probability and no upper or lower bound, so this training " +
             "run always attempts to fit a logistic (Platt) curve from that raw distance to a probability on a held-out " +
             "validation split, since an uncalibrated distance is close to useless for any decision that compares " +
-            "cases against a probability threshold. To follow the run, call GetAdvancedAnalyticsTrainingRunStatus " +
-            "with the returned run id until it reports Succeeded, Failed or Cancelled, then call " +
-            "GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version live.")]
+            "cases against a probability threshold. To get the outcome, call GetAdvancedAnalyticsTrainingRunResult " +
+            "with the returned run id: it waits for the run to finish and returns the result in one call, so there is " +
+            "no need to poll GetAdvancedAnalyticsTrainingRunStatus. Training never makes the resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitLinearSupportVectorClassifierTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,

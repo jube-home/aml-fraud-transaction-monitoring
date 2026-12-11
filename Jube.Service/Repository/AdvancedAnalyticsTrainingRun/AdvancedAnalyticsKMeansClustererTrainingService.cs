@@ -14,7 +14,9 @@
 using System.ComponentModel;
 using FluentValidation.Results;
 using Jube.Analytics;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Clustering;
@@ -55,8 +57,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
         internal Func<double[][], string[], KMeansClustererOptions, CancellationToken,
                 Jube.Engine.AdvancedAnalytics.Clustering.Models.KMeansClustererResult>
-            Trainer { get; set; } = (inputs, names, options, token) =>
-            KMeansClustererTrainer.Train(inputs, names, options, token);
+            Trainer { get; set; } = KMeansClustererTrainer.Train;
 
         internal AdvancedAnalyticsTrainingSettings Settings { get; set; } = AdvancedAnalyticsTrainingSettings.Current;
 
@@ -93,6 +94,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return runner.RunAsync("SubmitTraining", async op =>
             {
                 ArgumentNullException.ThrowIfNull(request);
+                request.ModelName = TokenName.Escape(request.ModelName);
 
                 runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.trainingOnly,
                     "SubmitTraining", AdvancedAnalyticsTrainingResources.PermissionDenied);
@@ -120,6 +122,8 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     Arguments = ArgumentsOf(request).ToJson()
                 }, token).ConfigureAwait(false);
 
+                JobWakeSignal.Signal(JobWakeNames.AdvancedAnalyticsTraining);
+
                 op.Entity(run.Id);
                 op.Created();
 
@@ -131,8 +135,9 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                     RunId = run.Id,
                     RunGuid = run.Guid,
                     Status = AdvancedAnalyticsStatus.Pending,
-                    HowToPoll = "Read the run status with this run id until Status is Succeeded, Failed or " +
-                                "Cancelled, then read the run result. Nothing has been trained yet."
+                    HowToPoll = "Read the run result with this run id: that call waits for the run to finish. If it " +
+                                "comes back unfinished the run is still training, so read the run status or the " +
+                                "run result again. Nothing has been trained yet."
                 };
             });
         }
@@ -200,6 +205,14 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
         [Description("Reads the result of a clustering training run: its status and, once it Succeeded, the " +
                      "version it produced and the complete evidence needed to decide on promotion. Needs the " +
                      "Advanced Analytics permission.")]
+        public Task WaitForRunAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            runner.EnsurePermitted(AdvancedAnalyticsPermissionSpecifications.analyticsOnly, "WaitForRun",
+                AdvancedAnalyticsTrainingResources.PermissionDenied);
+
+            return AdvancedAnalyticsTrainingRunWait.UntilTerminalAsync(runs, runId, waitSeconds, token);
+        }
+
         public Task<AdvancedAnalyticsKMeansClustererTrainingRunResultDto> GetRunResultAsync(
             [Description("Numeric identifier of the training run.")]
             int runId,
@@ -289,11 +302,11 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             if (includeDetail)
             {
                 parameters = ParametersOf(run.Arguments);
+            }
 
-                if (run.StatusId == AdvancedAnalyticsStatus.Succeeded)
-                {
-                    versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
-                }
+            if (includeDetail && run.StatusId == AdvancedAnalyticsStatus.Succeeded)
+            {
+                versionId = (await versions.GetByRunIdAsync(run.Id, token).ConfigureAwait(false))?.Id;
             }
 
             return new AdvancedAnalyticsTrainingRunStatusDto

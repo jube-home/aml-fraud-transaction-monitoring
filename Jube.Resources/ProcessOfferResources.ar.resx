@@ -66,4 +66,7 @@
     <data name="CaseWorkflowNotFound" xml:space="preserve">
     <value>لا يوجد سير عمل قضايا كهذا.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>العملية {0} من نوع لا يمكن استخدامه هنا.</value>
+  </data>
 </root>

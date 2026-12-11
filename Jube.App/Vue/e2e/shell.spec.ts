@@ -156,13 +156,29 @@ test.describe('signed-in shell', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
   })
 
-  test('hides Change password when the server does not allow it', async ({ page }) => {
-    await signedIn(page, { canChangePassword: false })
+  test('offers Change password when the server allows it and opens its page', async ({ page }) => {
+    await signedIn(page)
+    await page.route('**/api/Authentication/WirePasswordHash', (route) =>
+      route.fulfill({ json: { wirePasswordHash: true } }),
+    )
     await page.goto('/sanctions')
     await page.getByTestId('account-button').click()
+    await page.getByRole('link', { name: 'Change password' }).click()
 
-    await expect(page.getByRole('link', { name: 'Change password' })).toHaveCount(0)
+    await expect(page).toHaveURL(/\/account\/password$/)
+    await expect(page.getByTestId('change-password-submit')).toBeDisabled()
+  })
+
+  test('hides Change password when the server does not allow it', async ({ page }) => {
+    await signedIn(page, { canChangePassword: false })
+    await page.goto('/account/password')
+
+    await expect(page.getByTestId('change-password-unavailable')).toBeVisible()
+    await expect(page.getByTestId('change-password-submit')).toHaveCount(0)
+    await page.getByTestId('account-button').click()
+
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Change password' })).toHaveCount(0)
   })
 
   for (const theme of ['light', 'dark'] as const) {
@@ -324,10 +340,33 @@ test.describe('signed-in shell', () => {
     })
     await page.goto('/sanctions')
 
-    await expect(page.getByTestId('session-warning')).toContainText('about to expire')
+    await expect(page.getByTestId('session-countdown')).toContainText('Session expires in')
+    await expect(page.getByTestId('session-remaining')).toHaveAttribute('role', 'alert')
     await page.getByRole('button', { name: 'Extend session' }).click()
-    await expect(page.getByTestId('session-warning')).toBeHidden()
+    await expect(page.getByTestId('session-extend')).toBeHidden()
+    await expect(page.getByTestId('session-remaining')).not.toHaveAttribute('role', 'alert')
     expect(extended).toBeGreaterThanOrEqual(1)
+  })
+
+  test('shows the session countdown and the copyright in a footer that never covers the page', async ({
+    page,
+  }) => {
+    await signedIn(page, { sessionExpiry: new Date(Date.now() + 30 * 60_000).toISOString() })
+    await page.goto('/sanctions')
+
+    const footer = page.getByTestId('shell-footer')
+
+    await expect(footer).toBeInViewport({ ratio: 1 })
+    await expect(footer.getByTestId('legal-holder')).toHaveText(
+      '© Jube Holdings Limited 2022 to present',
+    )
+    await expect(footer.getByTestId('session-countdown')).toContainText('Session expires in')
+    await expect(footer.getByTestId('session-extend')).toHaveCount(0)
+
+    const footerTop = (await footer.boundingBox())!.y
+    const mainBottom = await page.locator('#main').evaluate((e) => e.getBoundingClientRect().bottom)
+
+    expect(mainBottom).toBeLessThanOrEqual(footerTop + 0.5)
   })
 
   test('an event stream revocation returns the user to sign-in', async ({ page }) => {

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,33 +45,55 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("GraphRegistryEdge");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(GraphRegistryEdgeService.ListPermissions)
                 .Produces<List<GraphRegistryEdgeDto>>()
                 .WithName("GraphRegistryEdgeList");
 
             group.MapGet("ByGraphRegistryId/{graphRegistryId:int}", GetByGraphRegistryIdAsync)
+                .RequirePermission(GraphRegistryEdgeService.ListPermissions)
                 .Produces<List<GraphRegistryEdgeDto>>()
                 .WithName("GraphRegistryEdgeListByGraphRegistryId");
 
             group.MapGet("Keys", KeysAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
                 .Produces<List<GraphRegistryEdgeKeyDto>>()
                 .WithName("GraphRegistryEdgeKeys");
 
+            group.MapGet("Models", ModelsAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
+                .Produces<List<GraphRegistryEdgeModelDto>>()
+                .WithName("GraphRegistryEdgeModels");
+
+            group.MapGet("Fields/{modelGuid:guid}", FieldsAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
+                .Produces<List<GraphRegistryEdgeFieldDto>>()
+                .WithName("GraphRegistryEdgeFields");
+
+            group.MapGet("Nodes/{graphRegistryId:int}", NodesAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
+                .Produces<List<GraphRegistryEdgeNodeDto>>()
+                .WithName("GraphRegistryEdgeNodes");
+
             group.MapGet("Icons", IconsAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
                 .Produces<List<GraphIconDto>>()
                 .WithName("GraphRegistryEdgeIcons");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(GraphRegistryEdgeService.ReadPermissions)
                 .Produces<GraphRegistryEdgeDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("GraphRegistryEdgeGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphRegistryEdgeDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("GraphRegistryEdgeCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphRegistryEdgeDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -79,6 +102,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("GraphRegistryEdgeUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(GraphRegistryEdgeService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -115,6 +139,30 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync("GET", $"{Base}/Keys", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.KeysAsync(token)), token);
+        }
+
+        private static Task<IResult> ModelsAsync(HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Models", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, async service => TypedResults.Ok(await service.ModelsAsync(token)), token);
+        }
+
+        private static Task<IResult> FieldsAsync(Guid modelGuid, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Fields/{modelGuid}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, async service => TypedResults.Ok(await service.FieldsAsync(modelGuid, token)), token);
+        }
+
+        private static Task<IResult> NodesAsync(int graphRegistryId, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Nodes/{graphRegistryId}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus, async service => TypedResults.Ok(await service.NodesAsync(graphRegistryId, token)), token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,

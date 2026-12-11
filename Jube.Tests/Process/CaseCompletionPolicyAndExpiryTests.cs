@@ -34,9 +34,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
@@ -66,16 +63,6 @@ namespace Jube.Test.Process
             var hooks = await ProcessHookService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
                 TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-            ProcessHookDto Hook(int policy, int mode = 1) => new()
-            {
-                Name = "hold",
-                EventKind = (int)ProcessEventKind.CaseCreated,
-                Mode = mode,
-                DefinitionKey = ProcessKey,
-                MessageName = mode == 2 ? "go" : null,
-                CompletionPolicy = policy
-            };
-
             (await hooks.SaveAsync(Hook(1))).CompletionPolicy.Should().Be(1);
             (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(2)))).Should().BeOfType<DtoValidationException>();
             (await Record.ExceptionAsync(() => hooks.SaveAsync(Hook(1, 2)))).Should().BeOfType<DtoValidationException>(
@@ -83,19 +70,8 @@ namespace Jube.Test.Process
 
             var bindings = await BindingServiceAsync(world.Administrator);
 
-            ProcessBindingDto Binding(int kind, Guid guid, int decision, int policy = 0, int? hours = null) => new()
-            {
-                EntityKind = kind,
-                EntityGuid = guid,
-                DefinitionKey = ProcessKey,
-                DecisionKindId = decision,
-                Mode = decision == 0 ? 1 : 2,
-                CompletionPolicyId = policy,
-                ExpireAfterHours = hours
-            };
-
-            var status = (int)ProcessBindingEntityKind.Status;
-            var workflow = (int)ProcessBindingEntityKind.Workflow;
+            const int status = (int)ProcessBindingEntityKind.Status;
+            const int workflow = (int)ProcessBindingEntityKind.Workflow;
 
             (await bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 2))).CompletionPolicyId.Should().Be(2);
             (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(status, world.StatusGuid, 0, 3))))
@@ -116,7 +92,29 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.ProcessHook.Where(w => w.BindingId != null && w.TenantRegistryId == world.Tenant)
-                .Select(s => s.CompletionPolicyId).ToListAsync()).Should().Equal((short)2);
+                .Select(s => s.CompletionPolicyId).ToListAsync()).Should().Equal(2);
+
+            ProcessHookDto Hook(int policy, int mode = 1) => new()
+            {
+                Name = "hold",
+                EventKind = (int)ProcessEventKind.CaseCreated,
+                ScopeId = world.WorkflowId,
+                Mode = mode,
+                DefinitionKey = ProcessKey,
+                MessageName = mode == 2 ? "go" : null,
+                CompletionPolicy = policy
+            };
+
+            ProcessBindingDto Binding(int kind, Guid guid, int decision, int policy = 0, int? hours = null) => new()
+            {
+                EntityKind = kind,
+                EntityGuid = guid,
+                DefinitionKey = ProcessKey,
+                DecisionKindId = decision,
+                Mode = decision == 0 ? 1 : 2,
+                CompletionPolicyId = policy,
+                ExpireAfterHours = hours
+            };
         }
 
         [Fact]
@@ -243,9 +241,6 @@ namespace Jube.Test.Process
             var instance = await RunningInstanceAsync(world, policy: 1);
             var tenantMapper = new ProcessTenantMapper();
 
-            async Task<ProcessInstanceService> ServiceAsync(string user) => await ProcessInstanceService.CreateAsync(
-                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, tenantMapper);
-
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).CancelAsync(instance, "x")))
                 .Should().BeOfType<ForbiddenException>("it needs permission 84");
 
@@ -271,6 +266,9 @@ namespace Jube.Test.Process
             await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world));
 
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
+
+            async Task<ProcessInstanceService> ServiceAsync(string user) => await ProcessInstanceService.CreateAsync(
+                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, tenantMapper);
         }
 
         [Fact]
@@ -288,7 +286,7 @@ namespace Jube.Test.Process
                 ExpireAfterHours = 2
             });
 
-            await Record.ExceptionAsync(async () =>
+            _ = await Record.ExceptionAsync(async () =>
                 await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world)));
 
             var request = (await RequestsAsync(world)).Single();
@@ -451,7 +449,7 @@ namespace Jube.Test.Process
 
             if (bindingStatus is not null)
             {
-                bindingId = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.ProcessBinding
+                bindingId = await dbContext.InsertWithInt32IdentityAsync(new ProcessBinding
                 {
                     Guid = Guid.NewGuid(),
                     TenantRegistryId = world.Tenant,
@@ -466,7 +464,7 @@ namespace Jube.Test.Process
                 });
             }
 
-            var hookId = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.ProcessHook
+            var hookId = await dbContext.InsertWithInt32IdentityAsync(new ProcessHook
             {
                 Guid = Guid.NewGuid(),
                 TenantRegistryId = world.Tenant,

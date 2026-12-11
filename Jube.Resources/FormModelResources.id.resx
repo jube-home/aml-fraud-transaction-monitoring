@@ -107,8 +107,8 @@
         <value>SMS</value>
     </data>
     <data name="EntityAnalysisModelTag.name.description" xml:space="preserve">
-        <value>Nama tampilan tag ini. Unik dalam model (tidak peka huruf besar-kecil). Digabungkan ke bagian tag muatan arsip untuk EntityAnalysisModelEntityInstanceGuid yang sesuai.</value>
-        <comment>a46002d2</comment>
+        <value>Nama tag ini. Disimpan sebagai token, karena mesin menggunakannya sebagai kunci dan kode aturan dapat merujuknya: setiap karakter selain huruf, angka, atau _ menjadi _, sehingga Reviewed by compliance disimpan sebagai Reviewed_by_compliance. Unik dalam model (tidak peka huruf besar-kecil). Digabungkan ke bagian tag muatan arsip untuk EntityAnalysisModelEntityInstanceGuid yang sesuai.</value>
+        <comment>6fcf0519</comment>
     </data>
     <data name="EntityAnalysisModelTag.active.description" xml:space="preserve">
         <value>Jika benar, tag dapat diterapkan pada muatan arsip.</value>
@@ -151,15 +151,15 @@
         <comment>68166826</comment>
     </data>
     <data name="EntityAnalysisModelTag.name.placeholder" xml:space="preserve">
-        <value>mis. Ditinjau oleh kepatuhan</value>
-        <comment>2ebb83c4</comment>
+        <value>mis. Reviewed_by_compliance</value>
+        <comment>630e88d3</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name" xml:space="preserve">
         <value>Nama</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.description" xml:space="preserve">
-        <value>Nama yang digunakan aturan untuk membaca entitas sebagai Graph.{Nama}, misalnya AccountId atau Payee. Hanya huruf dan angka, diawali huruf; unik dalam model.</value>
-        <comment>4a7fc4f0</comment>
+        <value>Nama yang digunakan aturan untuk membaca entitas sebagai Graph.{Nama}, misalnya AccountId atau Payee. Disimpan sebagai token, karena merupakan kunci muatan respons dan arsip serta kata dalam kode aturan: setiap karakter selain huruf, angka, atau _ menjadi _, sehingga Payee Account disimpan sebagai Payee_Account. Unik dalam model.</value>
+        <comment>ea08f5ca</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.name.placeholder" xml:space="preserve">
         <value>mis. Payee</value>
@@ -189,35 +189,28 @@
         <value>Bidang</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.requestXPathName.description" xml:space="preserve">
-        <value>Bidang permintaan model ini, ditandai sebagai Kunci arsip, yang nilainya mengidentifikasi entitas dalam graf, misalnya AccountId atau ToAccountId.</value>
-        <comment>af382e5f</comment>
+        <value>Bidang permintaan model ini, ditandai Kunci Arsip, yang nilainya mengidentifikasi entitas dalam graf, seperti AccountId atau ToAccountId. Daftar menyebutkan simpul tempat nilai disimpan bila sisi graf menyimpannya dengan nama lain.</value>
+        <comment>e7f6f811</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.requestXPathName" xml:space="preserve">
         <value>Bidang</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey" xml:space="preserve">
-        <value>Kunci simpul</value>
-    </data>
-    <data name="EntityAnalysisModelGraphRecall.nodeKey.description" xml:space="preserve">
-        <value>Kunci simpul graf tempat nilai disimpan bila berbeda dari nama bidang, seperti To Node Key pada definisi sisi: nilai ToAccountId disimpan sebagai simpul AccountId. Kosongkan untuk memakai nama bidang.</value>
-        <comment>49a08603</comment>
-    </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName" xml:space="preserve">
-        <value>Pihak lawan</value>
+        <value>Dipasangkan dengan</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.counterpartName.description" xml:space="preserve">
-        <value>Nama entitas lain pada model ini yang dipasangkan dengan entitas ini untuk fakta sisi (jumlah, nilai, kemunculan pertama) dan deteksi jembatan, misalnya entitas Payer dengan Payee-nya. Pemasangan bersifat eksplisit dan tidak pernah ditebak; kosongkan jika tidak ada.</value>
-        <comment>60120df2</comment>
+        <value>Ujung lain dari sisi yang faktanya (jumlah kejadian, nilai, pertama terlihat) dan jembatannya diinginkan: nama entitas lain pada model ini, seperti Payer yang dipasangkan dengan Payee. Kosongkan bila tidak ada.</value>
+        <comment>102a96f7</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.column.counterpartName" xml:space="preserve">
-        <value>Pihak lawan</value>
+        <value>Dipasangkan dengan</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid" xml:space="preserve">
-        <value>Registri graf</value>
+        <value>Graf</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.graphRegistryGuid.description" xml:space="preserve">
-        <value>Registri graf yang definisi sisinya membatasi fakta sisi terhadap pihak lawan. Kosongkan untuk memakai setiap definisi aktif milik penyewa.</value>
-        <comment>d48d9af2</comment>
+        <value>Graf yang sisinya menamai simpul dan memberikan fakta terhadap entitas pasangannya. Kosongkan untuk memakai semua sisi aktif milik tenant.</value>
+        <comment>a3a53da6</comment>
     </data>
     <data name="EntityAnalysisModelGraphRecall.responsePayload" xml:space="preserve">
         <value>Muatan respons</value>
@@ -271,14 +264,23 @@
     <data name="EntityAnalysisModelGraphRecall.group.Identity" xml:space="preserve">
         <value>Identitas</value>
     </data>
-    <data name="EntityAnalysisModelGraphRecall.group.Entity" xml:space="preserve">
-        <value>Entitas</value>
+    <data name="EntityAnalysisModelGraphRecall.group.Node" xml:space="preserve">
+        <value>Simpul</value>
+    </data>
+    <data name="EntityAnalysisModelGraphRecall.group.Pair" xml:space="preserve">
+        <value>Pasangan</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Output" xml:space="preserve">
         <value>Keluaran</value>
     </data>
     <data name="EntityAnalysisModelGraphRecall.group.Audit" xml:space="preserve">
         <value>Audit</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.References" xml:space="preserve">
+        <value>Referensi</value>
+    </data>
+    <data name="EntityAnalysisModel.hub.Reprocessing" xml:space="preserve">
+        <value>Pemrosesan ulang</value>
     </data>
     <data name="EntityAnalysisModel.hub.Network" xml:space="preserve">
         <value>Jaringan</value>
@@ -293,12 +295,19 @@
         <value>Bidang model yang dibaca ekstraksi, dipilih dari XPath permintaan, fungsi bawaan, aturan abstraksi, kalkulasi abstraksi, penghitung TTL, adaptasi HTTP, dan aturan aktivasi model alur kerja (model itu sendiri mewakili kunci masukannya). Jalur JSON, kunci arsip, dan tipe data diturunkan darinya, dan ekstraksi dapat dirinci tepat ketika bidang ditandai sebagai Kunci arsip.</value>
         <comment>9af5ba6a</comment>
     </data>
+    <data name="CaseWorkflowXPath.sourceMemberId" xml:space="preserve">
+        <value>Anggota sumber</value>
+    </data>
+    <data name="CaseWorkflowXPath.sourceMemberId.description" xml:space="preserve">
+        <value>Nilai sumber yang dibaca: 0 nilai itu sendiri; untuk aturan aktivasi 1 terlihat, 2 dipaksakan, 3 bayangan; untuk adaptasi HTTP 4 galat, 5 label; untuk model, 10 ke atas menunjuk fakta model. Gunakan pasangan Guid dan anggota yang dikembalikan oleh CaseWorkflowXPathFields.</value>
+        <comment>2f2b16db</comment>
+    </data>
     <data name="EntityAnalysisModelSvirfd.name" xml:space="preserve">
         <value>Nama</value>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.description" xml:space="preserve">
-        <value>Nama entri yang digunakan aturan untuk membaca rekaman intelijen IP sebagai Svirfd.{Nama}.{Komponen}, misalnya Svirfd.Customer.Privacy.Vpn. Hanya huruf dan angka, diawali huruf; unik dalam model.</value>
-        <comment>26ee861d</comment>
+        <value>Nama entri yang digunakan aturan untuk membaca rekaman intelijen IP sebagai Svirfd.{Nama}.{Komponen}, misalnya Svirfd.Customer.Privacy.Vpn. Disimpan sebagai token, karena merupakan kunci muatan respons dan arsip serta kata dalam kode aturan: setiap karakter selain huruf, angka, atau _ menjadi _, sehingga Customer Device disimpan sebagai Customer_Device. Unik dalam model.</value>
+        <comment>68cce695</comment>
     </data>
     <data name="EntityAnalysisModelSvirfd.name.placeholder" xml:space="preserve">
         <value>mis. Customer</value>
@@ -733,9 +742,6 @@
     <data name="ProcessHook.eventKind" xml:space="preserve">
         <value>Peristiwa</value>
     </data>
-    <data name="ProcessHook.scopeId" xml:space="preserve">
-        <value>Hanya untuk id alur kerja ini (kosong untuk semua)</value>
-    </data>
     <data name="ProcessHook.mode" xml:space="preserve">
         <value>Melakukan</value>
     </data>
@@ -755,7 +761,7 @@
         <value>Aktif</value>
     </data>
     <data name="ProcessHook.dedupePerBusinessKey" xml:space="preserve">
-        <value>Satu instans per kunci bisnis</value>
+        <value>Satu instans per kasus</value>
     </data>
     <data name="ProcessHook.maxStartsPerMinute" xml:space="preserve">
         <value>Mulai per menit</value>
@@ -798,9 +804,6 @@
     </data>
     <data name="ProcessHook.column.managedByBinding" xml:space="preserve">
         <value>Dikelola oleh pengikatan</value>
-    </data>
-    <data name="ProcessHook.column.scopeId" xml:space="preserve">
-        <value>Alur kerja</value>
     </data>
     <data name="option.ProcessHookModeChoice.Start" xml:space="preserve">
         <value>Memulai proses</value>
@@ -951,7 +954,7 @@
         <comment>2b5f270e</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.queue.description" xml:space="preserve">
-        <value>Nama tetap antrean, buffer, backlog atau pengukur, mis. CaseNarrativeRefreshQueue, GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses atau ConnectionPool:Busy. Satu baris ditulis setiap menit meskipun antrean kosong.</value>
+        <value>Nama tetap antrean, buffer, backlog atau pengukur, mis. CaseNarrativeRefreshQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses atau ConnectionPool:Busy. Satu baris ditulis setiap menit meskipun antrean kosong.</value>
         <comment>472c40ca</comment>
     </data>
     <data name="BackgroundQueuePerformanceCounter.instance.description" xml:space="preserve">
@@ -1425,4 +1428,355 @@
     <data name="option.ReprocessingInstanceStatus.Failed" xml:space="preserve">
         <value>Gagal</value>
     </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid" xml:space="preserve">
+        <value>Model</value>
+    </data>
+    <data name="GraphRegistryEdge.fromKey" xml:space="preserve">
+        <value>Dari</value>
+    </data>
+    <data name="GraphRegistryEdge.toKey" xml:space="preserve">
+        <value>Ke</value>
+    </data>
+    <data name="GraphRegistryEdge.amountKey" xml:space="preserve">
+        <value>Jumlah</value>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom" xml:space="preserve">
+        <value>Ke adalah jenis hal yang sama dengan Dari</value>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes" xml:space="preserve">
+        <value>Gabungkan ke simpul yang bernama lain</value>
+    </data>
+    <data name="GraphRegistryEdge.fromNodeKey" xml:space="preserve">
+        <value>Dari sama dengan</value>
+    </data>
+    <data name="GraphRegistryEdge.toNodeKey" xml:space="preserve">
+        <value>Ke sama dengan</value>
+    </data>
+    <data name="GraphRegistryEdge.group.Connects" xml:space="preserve">
+        <value>Menghubungkan</value>
+    </data>
+    <data name="GraphRegistryEdge.column.entityAnalysisModelName" xml:space="preserve">
+        <value>Model</value>
+    </data>
+    <data name="GraphRegistryEdge.column.fromKey" xml:space="preserve">
+        <value>Dari</value>
+    </data>
+    <data name="GraphRegistryEdge.column.toKey" xml:space="preserve">
+        <value>Ke</value>
+    </data>
+    <data name="GraphRegistryEdge.entityAnalysisModelGuid.description" xml:space="preserve">
+        <value>Model yang transaksinya membentuk sisi ini. Dari, Ke, dan Jumlah adalah bidang model ini. Dua model mengisi simpul yang sama bila sisinya menamai simpul yang sama.</value>
+        <comment>4e6e32a0</comment>
+    </data>
+    <data name="GraphRegistryEdge.toSameAsFrom.description" xml:space="preserve">
+        <value>Bila benar, nilai Ke disimpan di bawah simpul yang sama dengan Dari, misalnya rekening yang membayar rekening, sehingga rantai tersambung. Pemanggil yang tidak mengirim isian ini maupun Gabungkan ke simpul yang bernama lain akan mendapati From Node Key dan To Node Key disimpan sebagaimana dikirim.</value>
+        <comment>6be330a5</comment>
+    </data>
+    <data name="GraphRegistryEdge.joinNodes.description" xml:space="preserve">
+        <value>Bila benar, Dari atau Ke dapat disimpan di bawah simpul yang sudah dimiliki graf ini dengan nama lain, untuk dua model yang menamai hal yang sama secara berbeda.</value>
+        <comment>d657481e</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowFromDate.description" xml:space="preserve">
+        <value>Awal jendela tanggal referensi arsip yang dibaca oleh proses. Null bila tidak dicatat. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>d4fc4da3</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.windowToDate.description" xml:space="preserve">
+        <value>Akhir jendela tanggal referensi arsip yang dibaca oleh proses. Null bila tidak dicatat. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>153264b7</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.snapshotDate.description" xml:space="preserve">
+        <value>Stempel waktu (UTC) pada atau sebelum mana rekaman Archive harus sudah dibuat agar dibaca oleh proses. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>33be8035</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScriptTypeId.description" xml:space="preserve">
+        <value>Bentuk aturan yang digunakan proses: 1 = Builder, 2 = Coder. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>68feffae</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.ruleScript.description" xml:space="preserve">
+        <value>Teks aturan yang dipakai proses untuk menguji setiap rekaman. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>6ff9d1ee</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.reprocessingSample.description" xml:space="preserve">
+        <value>Persentase (0-100) rekaman dalam jendela yang ditarik sebelum aturan diuji. Ditetapkan oleh server; salinan yang diambil saat mesin mengambil alih proses.</value>
+        <comment>d05f4cde</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.rewrittenCount.description" xml:space="preserve">
+        <value>Jumlah rekaman Archive yang cocok yang hasil putar ulangnya berbeda dan ditulis ulang. Ditetapkan oleh server.</value>
+        <comment>8df12d81</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.unchangedCount.description" xml:space="preserve">
+        <value>Jumlah rekaman Archive yang cocok yang hasil putar ulangnya sama dengan rekaman arsip. Ditetapkan oleh server.</value>
+        <comment>d3cf45ac</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.noGatewayMatchCount.description" xml:space="preserve">
+        <value>Jumlah rekaman Archive yang cocok yang dibiarkan apa adanya karena putar ulang tidak cocok dengan Gateway Rule mana pun. Ditetapkan oleh server.</value>
+        <comment>fab82eeb</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.partialHistoryCount.description" xml:space="preserve">
+        <value>Jumlah rekaman Archive yang cocok di mana suatu abstraksi mempertahankan nilai arsipnya atau dihitung atas riwayat sebagian. Ditetapkan oleh server.</value>
+        <comment>c7aa6435</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureCategoryId.description" xml:space="preserve">
+        <value>Mengapa proses gagal: 1 = Kesalahan tak terduga, 2 = Aturan tidak dimuat, 3 = Aturan kosong atau tidak terurai, 4 = Aturan tidak terkompilasi, 5 = Tidak ada fungsi Match, 6 = Interval tidak valid. Null kecuali proses gagal. Ditetapkan oleh server.</value>
+        <comment>f756b754</comment>
+    </data>
+    <data name="EntityAnalysisModelReprocessingRuleInstance.failureReason.description" xml:space="preserve">
+        <value>Kalimat untuk FailureCategoryId dalam bahasa pemanggil. Null kecuali proses gagal. Ditetapkan oleh server.</value>
+        <comment>0ecd6ab2</comment>
+    </data>
+    <data name="CaseWorkflow.child.ProcessHook" xml:space="preserve">
+        <value>Peristiwa kasus</value>
+    </data>
+    <data name="ProcessHook.column.appliesTo" xml:space="preserve">
+        <value>Berlaku untuk</value>
+    </data>
+    <data name="CaseWorkflow.child.ProcessBinding" xml:space="preserve">
+        <value>Keputusan proses</value>
+    </data>
+    <data name="EntityAnalysisModel.child.ModelApprovalProcess" xml:space="preserve">
+        <value>Proses persetujuan</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey" xml:space="preserve">
+        <value>Proses</value>
+    </data>
+    <data name="ModelApprovalProcess.column.definitionKey" xml:space="preserve">
+        <value>Proses</value>
+    </data>
+    <data name="ModelApprovalProcess.enabled" xml:space="preserve">
+        <value>Aktif</value>
+    </data>
+    <data name="ModelApprovalProcess.column.enabled" xml:space="preserve">
+        <value>Aktif</value>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers" xml:space="preserve">
+        <value>Orang yang harus menyelesaikan tugas</value>
+    </data>
+    <data name="ModelApprovalProcess.column.requiredApprovers" xml:space="preserve">
+        <value>Orang yang harus menyelesaikan tugas</value>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside" xml:space="preserve">
+        <value>Setujui dan Tolak tetap berfungsi di samping proses</value>
+    </data>
+    <data name="ModelApprovalProcess.group.Approval" xml:space="preserve">
+        <value>Persetujuan</value>
+    </data>
+    <data name="ModelApprovalProcess.definitionKey.description" xml:space="preserve">
+        <value>Proses BPMN yang menangani persetujuan perubahan model ini. Versi terbarunya harus disetujui.</value>
+        <comment>b86bb851</comment>
+    </data>
+    <data name="ModelApprovalProcess.enabled.description" xml:space="preserve">
+        <value>False mematikan proses persetujuan tanpa menghapusnya.</value>
+        <comment>8ec102ac</comment>
+    </data>
+    <data name="ModelApprovalProcess.requiredApprovers.description" xml:space="preserve">
+        <value>Berapa orang berbeda, selain pemohon, yang harus menyelesaikan tugas sebelum langkah persetujuan bertindak, 1 sampai 10. Diagram boleh meminta lebih, tidak pernah kurang.</value>
+        <comment>bb54eb28</comment>
+    </data>
+    <data name="ModelApprovalProcess.allowOutside.description" xml:space="preserve">
+        <value>Apakah tombol Setujui dan Tolak biasa tetap berfungsi di samping proses.</value>
+        <comment>64239362</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.description" xml:space="preserve">
+        <value>Nama tampilan hook rilis, ditampilkan kepada siapa pun yang merilis pembayaran yang ditahan.</value>
+        <comment>041fcf5b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.name.placeholder" xml:space="preserve">
+        <value>mis. Rilis pembayaran cepat</value>
+        <comment>dd2813d2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.description.description" xml:space="preserve">
+        <value>Deskripsi teks bebas opsional tentang kegunaan hook rilis ini, diisi oleh pengguna. Dikembalikan ke alat Ask Jooby. Maksimal 500 karakter.</value>
+        <comment>a2f02982</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.active.description" xml:space="preserve">
+        <value>Jika aktif, hook rilis digunakan untuk merilis atau menolak pembayaran yang ditahan pada kasus-kasus Model. Perubahan berlaku setelah disetujui.</value>
+        <comment>438e4ee4</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.locked.description" xml:space="preserve">
+        <value>Jika terkunci, hook rilis hanya dapat dibaca dan tidak dapat diubah atau dihapus.</value>
+        <comment>c6e95d46</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.description" xml:space="preserve">
+        <value>Nama opsional sebuah bidang pada payload transaksi yang ditahan yang menentukan apakah hook rilis ini menanganinya, misalnya sistem sumber. Biarkan kosong untuk hook yang menangani setiap transaksi yang tidak ditangani oleh hook yang lebih spesifik.</value>
+        <comment>8723f113</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceField.placeholder" xml:space="preserve">
+        <value>mis. SourceSystem</value>
+        <comment>1efa56ec</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.description" xml:space="preserve">
+        <value>Nilai yang harus sama dengan bidang payload yang disebut SourceField, tanpa membedakan huruf besar dan kecil, agar hook rilis ini menangani transaksi. Wajib jika SourceField diisi.</value>
+        <comment>de7007eb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.sourceValue.placeholder" xml:space="preserve">
+        <value>mis. FasterPayments</value>
+        <comment>176c0d1f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.description" xml:space="preserve">
+        <value>URL yang dipanggil untuk merilis pembayaran; hanya jawaban tepat 200 yang dihitung sebagai dirilis. Skema, host, dan port harus ditulis secara harfiah. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], dan [@Hold.EntryGuid@] hanya diizinkan di path dan query.</value>
+        <comment>a6d04c8b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/release/[@Payload.PaymentId@]</value>
+        <comment>168a4168</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.description" xml:space="preserve">
+        <value>URL opsional yang dipanggil untuk menolak pembayaran, dengan aturan yang sama seperti ReleaseUrl. Jika kosong, penolakan dicatat tanpa memanggil apa pun.</value>
+        <comment>b9a6ff6f</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseUrl.placeholder" xml:space="preserve">
+        <value>https://payments.example.com/refuse/[@Payload.PaymentId@]</value>
+        <comment>4b24a955</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.httpEndpointTypeId.description" xml:space="preserve">
+        <value>Metode HTTP yang digunakan untuk panggilan: 1 = POST, 2 = GET.</value>
+        <comment>3e069a85</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.description" xml:space="preserve">
+        <value>Templat isi opsional untuk POST. Token URL serta [@Decision.Action@], [@Decision.Reason@], dan [@Decision.User@] dapat digunakan dan setiap nilai di-escape untuk JSON. Jika kosong, isi JSON tetap dikirim.</value>
+        <comment>494ea8d5</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.body.placeholder" xml:space="preserve">
+        <value>{"paymentId": "[@Payload.PaymentId@]"}</value>
+        <comment>fd30b8c9</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.description" xml:space="preserve">
+        <value>Nama opsional header permintaan yang membawa kredensial, misalnya Authorization atau X-Api-Key. Diisi bersama CredentialVariable.</value>
+        <comment>7b6d19f2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.headerName.placeholder" xml:space="preserve">
+        <value>Authorization</value>
+        <comment>ca5839e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.description" xml:space="preserve">
+        <value>Nama opsional variabel lingkungan yang menyimpan kredensial. Nama harus diawali JUBE_HOOK_T diikuti nomor tenant dan garis bawah. Kredensial itu sendiri tidak pernah disimpan dalam konfigurasi.</value>
+        <comment>3fcba5ce</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.credentialVariable.placeholder" xml:space="preserve">
+        <value>JUBE_HOOK_T1_PAYMENTS</value>
+        <comment>14e21494</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdDate.description" xml:space="preserve">
+        <value>Stempel waktu pembuatan yang diberikan server. Hanya baca.</value>
+        <comment>3899358c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.createdUser.description" xml:space="preserve">
+        <value>Pengguna, ditetapkan server, yang membuat hook rilis ini. Hanya baca.</value>
+        <comment>8ccf2d8c</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedUser.description" xml:space="preserve">
+        <value>Pengguna, ditetapkan server, yang terakhir memperbarui hook rilis ini. Hanya baca.</value>
+        <comment>52efc5e2</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.updatedDate.description" xml:space="preserve">
+        <value>Stempel waktu pembaruan terakhir yang diberikan server. Hanya baca.</value>
+        <comment>1dd470bb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.version.description" xml:space="preserve">
+        <value>Nomor versi yang diberikan server, bertambah setiap pembaruan. Hanya baca.</value>
+        <comment>da32c3e6</comment>
+    </data>
+  <data name="CaseWorkflow.riskKappa" xml:space="preserve">
+    <value>Kepercayaan pada bukti</value>
+  </data>
+  <data name="CaseWorkflow.riskKappa.placeholder" xml:space="preserve">
+    <value>bawaan lingkungan</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskRho" xml:space="preserve">
+    <value>Potongan tumpang tindih</value>
+  </data>
+  <data name="CaseWorkflow.riskRho.placeholder" xml:space="preserve">
+    <value>bawaan lingkungan</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength" xml:space="preserve">
+    <value>Kasus awal</value>
+  </data>
+  <data name="CaseWorkflow.riskPriorStrength.placeholder" xml:space="preserve">
+    <value>bawaan lingkungan</value>
+    <comment>a0e80ea7</comment>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior" xml:space="preserve">
+    <value>Tingkat konfirmasi awal</value>
+  </data>
+  <data name="CaseWorkflow.riskBaseRatePrior.placeholder" xml:space="preserve">
+    <value>bawaan lingkungan</value>
+    <comment>a0e80ea7</comment>
+  </data>
+    <data name="EntityAnalysisModelReleaseHook.enableNotification.description" xml:space="preserve">
+        <value>Bila aktif, pesan dikirim setelah pembayaran yang ditangani hook ini dilepas atau ditolak. Pikirkan sebelum memberi tahu pembayar: bila pembayaran ditahan karena dugaan pencucian uang, memberi tahunya bisa melanggar hukum, jadi biarkan nonaktif atau gunakan kata-kata netral.</value>
+        <comment>654ba4e3</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationTypeId.description" xml:space="preserve">
+        <value>Saluran pesan: 1 email, 2 SMS. Wajib bila EnableNotification aktif.</value>
+        <comment>d041123a</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.description" xml:space="preserve">
+        <value>Tujuan pesan: alamat email atau nomor telepon. Token seperti [@Payload.Email@] harus menghasilkan tepat satu. Wajib bila EnableNotification aktif.</value>
+        <comment>01d21a7b</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.description" xml:space="preserve">
+        <value>Subjek email yang dikirim setelah pelepasan.</value>
+        <comment>13fd6447</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.description" xml:space="preserve">
+        <value>Isi pesan setelah pelepasan; kosongkan agar tidak mengirim apa pun. Token [@Payload.FieldName@], [@Hold.Name@], [@Hold.Elevation@], [@Hold.EntryGuid@] dan [@Decision.Action@] dapat dipakai. Alasan dan pengguna yang memutuskan tidak pernah tersedia.</value>
+        <comment>a33d1cb6</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.description" xml:space="preserve">
+        <value>Subjek email yang dikirim setelah penolakan.</value>
+        <comment>7d8438f8</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.description" xml:space="preserve">
+        <value>Isi pesan setelah penolakan; kosongkan agar tidak mengirim apa pun. Token yang sama dengan isi pelepasan dapat dipakai.</value>
+        <comment>d57f62fd</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.notificationDestination.placeholder" xml:space="preserve">
+        <value>[@Payload.Email@]</value>
+        <comment>f8a1d3cb</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Pembayaran Anda telah dikirim</value>
+        <comment>4bbc2337</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.releaseNotificationBody.placeholder" xml:space="preserve">
+        <value>Pembayaran Anda [@Payload.PaymentId@] telah dikirim.</value>
+        <comment>bdb1eb72</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationSubject.placeholder" xml:space="preserve">
+        <value>Tentang pembayaran Anda</value>
+        <comment>69d42e35</comment>
+    </data>
+    <data name="EntityAnalysisModelReleaseHook.refuseNotificationBody.placeholder" xml:space="preserve">
+        <value>Pembayaran Anda [@Payload.PaymentId@] tidak dikirim. Silakan hubungi kami.</value>
+        <comment>1a185a6a</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodInterval.description" xml:space="preserve">
+        <value>Satuan periode penahanan: h jam, d hari. Hanya untuk rentang yang menahan. Kirim bersama HoldPeriodValue.</value>
+        <comment>d52eae16</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.description" xml:space="preserve">
+        <value>Berapa satuan HoldPeriodInterval setelah penahanan pembayaran harus dilepas atau ditolak, maksimal 365 hari. Pembayaran yang ditahan menampilkan jatuh tempo dan ditampilkan pertama setelah lewat; tidak ada yang dilepas atau ditolak dengan sendirinya. Kosongkan bila tanpa jatuh tempo.</value>
+        <comment>f8b1f595</comment>
+    </data>
+    <data name="EntityAnalysisModelResponseElevationRange.holdPeriodValue.placeholder" xml:space="preserve">
+        <value>kosong bila tanpa jatuh tempo</value>
+        <comment>643b697b</comment>
+    </data>
+    <data name="roles.hint.model" xml:space="preserve">
+        <value>Peran menentukan pengguna mana yang boleh mengirim transaksi ke model ini dan kueri pelaporan siapa yang melihat datanya. Peran tidak menyembunyikan model dari konfigurasi.</value>
+    </data>
+    <data name="roles.hint.caseWorkflow" xml:space="preserve">
+        <value>Peran menentukan siapa yang melihat dan menggunakan ini saat mengerjakan kasus.</value>
+    </data>
+    <data name="roles.hint.access" xml:space="preserve">
+        <value>Peran menentukan siapa yang dapat membuka ini.</value>
+    </data>
+    <data name="EntityAnalysisModelAdaptation.monitoringThreshold" xml:space="preserve">
+    <value>Ambang pemantauan</value>
+  </data>
+    <data name="ExhaustiveSearchInstance.monitoringThreshold" xml:space="preserve">
+    <value>Ambang pemantauan</value>
+  </data>
 </root>

@@ -72,7 +72,7 @@ namespace Jube.Test.Service.UserLogout
                 auditLog ?? TestLog.NoOp);
         }
 
-        private Task<int> TenantOfAsync(DbContext dbContext, string user)
+        private static Task<int> TenantOfAsync(DbContext dbContext, string user)
         {
             return dbContext.UserInTenant.Where(u => u.User == user).Select(u => u.TenantRegistryId)
                 .FirstAsync();
@@ -364,7 +364,7 @@ namespace Jube.Test.Service.UserLogout
         }
 
         [Fact]
-        public async Task LandlordSeesTheSessionsCutInEveryTenantAsync()
+        public async Task ALandlordSeesOnlyTheSessionsCutInTheTenantSwitchedIntoAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var userA = NewUser();
@@ -375,8 +375,7 @@ namespace Jube.Test.Service.UserLogout
             var landlordService = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
             var rows = (await landlordService.ListAsync()).Rows;
 
-            rows.Should().Contain(r => r.CreatedUser == userA);
-            rows.Should().Contain(r => r.CreatedUser == userB);
+            rows.Should().NotContain(r => r.CreatedUser == userA || r.CreatedUser == userB);
         }
 
         [Fact]

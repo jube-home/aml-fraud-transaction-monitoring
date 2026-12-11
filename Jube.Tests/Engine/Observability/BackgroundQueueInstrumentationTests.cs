@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,7 +21,6 @@ using Jube.App.Code.Waf;
 using Jube.App.Code.Waf.Models;
 using Jube.DynamicEnvironment.Logging;
 using Jube.DynamicEnvironment.Logging.Models;
-using Jube.Engine.Graph;
 using Jube.BackgroundJobs;
 using Xunit;
 
@@ -77,29 +75,6 @@ namespace Jube.Test.Engine.Observability
             queue.TryEnqueue(1);
 
             jobs.Queues.SampleAll().Single(s => s.Name == "CaseNarrativeRefreshQueue").Sample.Depth.Should().Be(1);
-        }
-
-        [Fact]
-        public void TheGraphBuildQueueCountsWhatWasEnqueuedAndDrainedAndRegisters()
-        {
-            var queues = new BackgroundQueueRegistry();
-            GraphBuildQueue.RegisterBackgroundQueue(queues);
-            GraphBuildQueue.Sample();
-
-            GraphBuildQueue.Enqueue([Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()]);
-            var afterEnqueue = GraphBuildQueue.Sample();
-
-            afterEnqueue.Enqueued.Should().Be(3);
-            afterEnqueue.MaximumDepth.Should().BeGreaterThanOrEqualTo(3);
-
-            GraphBuildQueue.Enqueue([Guid.NewGuid()]);
-            GraphBuildQueue.Drain(1000);
-            var afterDrain = GraphBuildQueue.Sample();
-
-            afterDrain.Dequeued.Should().BeGreaterThanOrEqualTo(4);
-            afterDrain.Depth.Should().Be(0);
-            afterDrain.Dropped.Should().Be(0);
-            queues.Names.Should().Contain("GraphBuildQueue");
         }
 
         [Fact]

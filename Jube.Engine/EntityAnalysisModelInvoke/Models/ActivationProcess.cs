@@ -18,21 +18,35 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models
 {
+    using MessagePack;
     using System;
 
+    [MessagePackObject]
     public class ActivationProcess
     {
+        [Key(0)]
         public int TenantRegistryId { get; init; }
+        [Key(1)]
         public int EntityAnalysisModelId { get; init; }
+        [Key(2)]
         public Guid EntityAnalysisModelGuid { get; init; }
+        [Key(3)]
         public string EntityAnalysisModelName { get; init; }
+        [Key(4)]
         public int ActivationRuleId { get; init; }
+        [Key(5)]
         public Guid ActivationRuleGuid { get; init; }
+        [Key(6)]
         public string ActivationRuleName { get; init; }
+        [Key(7)]
         public string ProcessDefinitionKey { get; init; }
+        [Key(8)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(9)]
         public double ResponseElevation { get; init; }
+        [Key(10)]
         public bool Forced { get; init; }
+        [Key(11)]
         public DateTime? ReferenceDate { get; init; }
     }
 }

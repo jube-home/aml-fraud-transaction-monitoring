@@ -42,7 +42,7 @@ namespace Jube.Test.Documentation
                 directory = directory.Parent;
             }
 
-            return Path.Combine(directory.Required().FullName, "docs", "Testing");
+            return Path.Combine(directory.Required().FullName, "docs", "Developers", "Testing");
         }
 
         private static Dictionary<string, List<Section>> DocumentedSections()
@@ -114,7 +114,7 @@ namespace Jube.Test.Documentation
                 .OrderBy(name => name, StringComparer.Ordinal).ToList();
 
             missing.Should().BeEmpty(
-                "every test class needs a section in docs/Testing, with the fully qualified name on the line "
+                "every test class needs a section in docs/Developers/Testing, with the fully qualified name on the line "
                 + "under its heading, and a table row per test: " + string.Join(", ", missing));
 
             var duplicated = documented.Where(pair => pair.Value.Count > 1)
@@ -153,7 +153,7 @@ namespace Jube.Test.Documentation
             }
 
             differences.Should().BeEmpty(
-                "the tables in docs/Testing must hold exactly one row per live test: "
+                "the tables in docs/Developers/Testing must hold exactly one row per live test: "
                 + string.Join("; ", differences));
         }
 

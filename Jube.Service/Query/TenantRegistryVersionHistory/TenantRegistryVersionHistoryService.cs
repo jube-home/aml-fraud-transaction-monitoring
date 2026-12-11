@@ -13,7 +13,6 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Query.GetEntityVersionHistoryQuery;
 using Jube.Data.Repository;
 using Jube.Resources;
@@ -136,14 +135,6 @@ namespace Jube.Service.Query.TenantRegistryVersionHistory
             var version = await query.LatestAsync(parentId, token).ConfigureAwait(false);
 
             return version;
-        }
-
-        public Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
-            CancellationToken token = default)
-        {
-            EnsureLandlord("TenantRegistryVersionHistory.Compare");
-
-            return query.CompareAsync(fromId, toId, token);
         }
 
         [Description("Lists the saved versions of one Tenant, newest first and capped at the newest 200, one row "

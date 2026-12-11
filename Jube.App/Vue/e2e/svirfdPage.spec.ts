@@ -96,7 +96,7 @@ test.describe('Svirfd page', () => {
 
     await expect(page).toHaveURL(/\/svirfd$/)
     await expect(page.getByTestId('svirfd-page')).toBeVisible()
-    await expect(page.getByTestId('svirfd-prompt')).toBeVisible()
+    await expect(page.getByTestId('svirfd-record')).toHaveCount(0)
     await expect(page.getByTestId('svirfd-check')).toBeDisabled()
     expect(requests).toHaveLength(0)
   })

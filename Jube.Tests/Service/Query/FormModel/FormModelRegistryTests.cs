@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Dto.Forms;
 using Jube.Dto.Query.FormModel;
 using Jube.Process.Abstractions;
+using Jube.Process.Abstractions.Models;
 using Jube.Service.Query.FormModel;
 using Jube.Validations.EntityAnalysisModelTag;
 using Xunit;
@@ -99,13 +100,18 @@ namespace Jube.Test.Service.Query.FormModel
         }
 
         [Fact]
-        public void GroupsAreOrderedAndCarryTheirCollapsedState()
+        public void NoGroupDeclaresThatItStartsCollapsed()
+        {
+            typeof(FormGroupAttribute).GetProperty("Collapsed").Should().BeNull();
+            typeof(FormGroupDto).GetProperty("Collapsed").Should().BeNull();
+        }
+
+        [Fact]
+        public void GroupsAreOrdered()
         {
             var groups = Tag().Groups;
 
             groups.Select(group => group.Path).Should().Equal("Identity", "Audit");
-            groups.Single(group => group.Path == "Audit").Collapsed.Should().BeTrue();
-            groups.Single(group => group.Path == "Identity").Collapsed.Should().BeFalse();
         }
 
         [Fact]
@@ -252,7 +258,7 @@ namespace Jube.Test.Service.Query.FormModel
             registry.TryGet(area, out var model).Should().BeTrue();
 
             var offending = model!.Fields
-                .Where(field => !(field.ReadOnly && field.Label == "Guid"))
+                .Where(field => field is not { ReadOnly: true, Label: "Guid" })
                 .Where(field => System.Text.RegularExpressions.Regex.IsMatch(field.Label,
                     @"\bguid\b|\w\s+id$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 .Select(field => $"{field.Name}: {field.Label}")
@@ -283,7 +289,7 @@ namespace Jube.Test.Service.Query.FormModel
         {
             registry.TryGet(area, out var model).Should().BeTrue();
 
-            model!.Fields.Where(field => field.Widget == "radio" && field.Options.Count > 4)
+            model!.Fields.Where(field => field is { Widget: "radio", Options.Count: > 4 })
                 .Select(field => field.Name).Should().BeEmpty(
                     $"{area} has a radio set with more than four choices, which belongs in a select");
             model.Fields.Where(field => field.Span is < 1 or > 2).Select(field => field.Name).Should().BeEmpty();
@@ -332,18 +338,17 @@ namespace Jube.Test.Service.Query.FormModel
             model.LockFields.Should().Equal("managedByBinding");
             model.Operations.Should().Equal("list", "read", "create", "update", "delete");
             model.Groups.Select(group => group.Path).Should().Equal("Identity", "Trigger", "Process", "Limits");
-            model.Groups.Single(group => group.Path == "Limits").Collapsed.Should().BeTrue();
         }
 
         [Fact]
-        public void AProcessHookOffersEveryEventTheCatalogueDeclaresUnderTheCatalogueName()
+        public void AProcessHookOffersEveryCaseEventTheCatalogueDeclaresUnderTheCatalogueName()
         {
             var options = Hook().Fields.Single(field => field.Name == "eventKind").Options;
+            var caseKinds = ProcessEventCatalogue.Kinds
+                .Where(kind => kind != ProcessEventKind.ActivationRuleMatched).ToList();
 
-            options.Select(option => Convert.ToInt32(option.Value)).Should()
-                .Equal(ProcessEventCatalogue.Kinds.Select(kind => (int)kind));
-            options.Select(option => option.Label).Should()
-                .Equal(ProcessEventCatalogue.Kinds.Select(ProcessEventCatalogue.Name));
+            options.Select(option => Convert.ToInt32(option.Value)).Should().Equal(caseKinds.Select(kind => (int)kind));
+            options.Select(option => option.Label).Should().Equal(caseKinds.Select(ProcessEventCatalogue.Name));
         }
 
         [Fact]
@@ -399,10 +404,10 @@ namespace Jube.Test.Service.Query.FormModel
         }
 
         [Fact]
-        public void AProcessHookListShowsNameEventWorkflowDoesProcessEnabledAndWhetherABindingManagesIt()
+        public void AProcessHookListShowsNameEventAppliesToDoesProcessEnabledAndWhetherABindingManagesIt()
         {
             Hook().ListColumns.Select(column => column.Field).Should().Equal(
-                "name", "eventKind", "scopeId", "mode", "definitionKey", "enabled", "managedByBinding");
+                "name", "eventKind", "appliesTo", "mode", "definitionKey", "enabled", "managedByBinding");
         }
     }
 }

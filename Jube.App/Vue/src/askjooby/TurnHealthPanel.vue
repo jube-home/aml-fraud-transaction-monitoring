@@ -18,6 +18,8 @@ import {
   effortClass,
   isQuiet,
   levelClass,
+  measureClass,
+  measurePercent,
   meterClass,
   meterValue,
   reasonText,
@@ -30,6 +32,7 @@ const props = defineProps<{ health: TurnHealth }>()
 const { t } = useI18n()
 
 const meters = computed(() => visibleMeters(props.health))
+const measures = computed(() => props.health.measures ?? [])
 const worse = computed(
   () =>
     props.health.peakLevel !== props.health.level ||
@@ -108,5 +111,34 @@ const worse = computed(
         ></progress>
       </li>
     </ul>
+
+    <div v-if="measures.length > 0" class="flex flex-col gap-1" data-testid="turn-health-measures">
+      <h3 class="text-xs heading-title">{{ t('turnHealth.measuresTitle') }}</h3>
+      <ul class="flex flex-col gap-1" :aria-label="t('turnHealth.measuresTitle')">
+        <li v-for="measure in measures" :key="measure.code" class="flex flex-col gap-0.5">
+          <div class="flex justify-between gap-2 text-xs">
+            <span>{{ t(`turnHealth.measures.${measure.code}`) }}</span>
+            <span
+              class="font-mono tabular-nums"
+              :data-testid="`turn-health-measure-${measure.code}`"
+            >
+              {{
+                t('turnHealth.measureValue', {
+                  value: measure.value.toLocaleString('en-US'),
+                  heavy: measure.heavy.toLocaleString('en-US'),
+                })
+              }}
+            </span>
+          </div>
+          <progress
+            class="progress h-1.5 w-full"
+            :class="measureClass(measure.grade)"
+            :value="measurePercent(measure)"
+            max="100"
+            :aria-label="t(`turnHealth.measures.${measure.code}`)"
+          ></progress>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>

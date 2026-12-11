@@ -12,12 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ChevronUp } from 'lucide-vue-next'
 import { provideBeatBack } from '../story/beatBack'
+import { provideBeatActions } from '../story/beatActions'
+import { provideBeatId } from '../story/beatContext'
 import type { FactTone, StoryFact } from '../story/model'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     id: string
     title: string
@@ -34,6 +37,9 @@ const emit = defineEmits<{ reopen: [] }>()
 
 const { t } = useI18n()
 const back = provideBeatBack()
+
+provideBeatId(props.id)
+provideBeatActions(useTemplateRef<HTMLElement>('actions'))
 
 const tones: Record<FactTone, string> = {
   neutral: 'badge-neutral',
@@ -104,10 +110,15 @@ function toneOf(fact: StoryFact): string {
             <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>
-        <h2 :id="`beat-title-${id}`" tabindex="-1" class="text-lg font-semibold outline-none">
+        <h2 :id="`beat-title-${id}`" tabindex="-1" class="text-lg heading-title outline-none">
           {{ title }}
         </h2>
-        <span v-if="name" key="name" class="badge badge-soft font-mono">{{ name }}</span>
+        <span
+          v-if="name"
+          key="name"
+          class="badge badge-soft h-auto min-w-0 font-mono wrap-break-word"
+          >{{ name }}</span
+        >
         <span
           v-for="fact in facts"
           :key="fact.text"
@@ -125,6 +136,11 @@ function toneOf(fact: StoryFact): string {
           :data-testid="`unsaved-${id}`"
           >{{ t('story.unsaved') }}</span
         >
+        <div
+          ref="actions"
+          class="ms-auto flex flex-wrap items-center gap-2 print:hidden"
+          :data-testid="`beat-actions-${id}`"
+        ></div>
       </header>
       <slot />
     </section>

@@ -12,7 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  toRaw,
+  useSlots,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import {
@@ -22,7 +31,10 @@ import {
   type RowComponent,
 } from 'tabulator-tables'
 import { toTabulatorColumns, type GridLabels } from './dataGridColumns'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useExpandHosts } from '../composables/useExpandHosts'
+import GridDetailScope from './GridDetailScope.vue'
+import { holdFocus } from './gridFocus'
 import { viewStateFor } from '../story/viewState'
 import { buildWorkbook, exportableColumns, saveBuffer } from '../export/xlsx'
 import type {
@@ -41,12 +53,15 @@ const themeClasses = [
   'w-full bg-base-100 text-base-content border-base-300',
   '[&_.tabulator-header]:bg-base-200 [&_.tabulator-header]:border-base-300 [&_.tabulator-header]:text-base-content',
   '[&_.tabulator-col]:bg-base-200 [&_.tabulator-col]:border-base-300 [&_.tabulator-col]:text-base-content',
+  '[&_.tabulator-col]:font-sans!',
   '[&_.tabulator-arrow]:border-t-base-content [&_.tabulator-arrow]:border-b-base-content',
   '[&_.tabulator-table]:bg-base-100 [&_.tabulator-table]:text-base-content',
   '[&_.tabulator-row]:bg-base-100 [&_.tabulator-row]:border-base-300 [&_.tabulator-row]:text-base-content',
   '[&_.tabulator-row.tabulator-row-even]:bg-base-200',
   '[&_.tabulator-row.tabulator-selectable:hover]:bg-base-300',
   '[&_.tabulator-cell]:border-base-300',
+  '[&_.tabulator-group]:bg-base-200 [&_.tabulator-group]:text-base-content [&_.tabulator-group]:border-base-300',
+  '[&_.tabulator-group_span]:text-base-content',
   '[&_.tabulator-cell]:[unicode-bidi:plaintext]',
   '[&_.tabulator-placeholder_span]:text-base-content/70',
   '[&_.tabulator-placeholder-contents]:text-base-content/70',
@@ -54,7 +69,11 @@ const themeClasses = [
   '[&_.tabulator-placeholder-contents]:font-normal',
 ]
 
-const autoHeightClass = '[&_.tabulator-tableholder]:h-auto!'
+const portClasses = [
+  '[&>.tabulator-tableholder]:h-auto!',
+  '[&>.tabulator-tableholder]:max-h-[var(--grid-port,max(24rem,calc(100dvh-16rem)))]',
+  'in-data-detail:[&>.tabulator-tableholder]:max-h-96',
+]
 
 const markClosed = 'inline-block rtl:-scale-x-100'
 
@@ -74,7 +93,6 @@ const props = defineProps<{
   pagerLabels?: GridPagerLabels
   tree?: boolean
   expandable?: boolean
-  autoHeight?: boolean
   fill?: boolean
   expandLabels?: GridExpandLabels
   expandedKeys?: unknown[]
@@ -82,7 +100,10 @@ const props = defineProps<{
   rowKey?: string
   movable?: boolean
   rowPaint?: (row: object) => GridRowPaint | null
+  rowTestId?: (row: object) => string
   mark?: { field: string; values: readonly unknown[] }
+  groupBy?: string
+  groupEmptyText?: string
 }>()
 
 const emit = defineEmits<{
@@ -102,6 +123,14 @@ const sizes = computed(() => props.pageSizes ?? defaultPageSizes)
 const slots = useSlots()
 
 const { hosts, onExpand: trackHost } = useExpandHosts()
+
+const discard = useDiscardAsk()
+const unsavedRows = new Set<unknown>()
+
+function trackUnsaved(id: unknown, dirty: boolean): void {
+  if (dirty) unsavedRows.add(id)
+  else unsavedRows.delete(id)
+}
 
 const canExpand = computed(() => props.expandable || !!slots.summary)
 
@@ -127,9 +156,7 @@ const handlers = {
   onInput: (event: GridInputEvent) => emit('input', event),
 }
 
-const classes = computed(() =>
-  props.autoHeight ? [...themeClasses, autoHeightClass] : themeClasses,
-)
+const classes = computed(() => (props.fill ? themeClasses : [...themeClasses, ...portClasses]))
 
 const host = useTemplateRef<HTMLDivElement>('host')
 const parking = useTemplateRef<HTMLDivElement>('parking')
@@ -167,13 +194,85 @@ function hostOf(row: RowComponent): HTMLElement | undefined {
   row.getElement().append(created)
 
   if (typeof ResizeObserver !== 'undefined') {
-    const observer = new ResizeObserver(() => fit(row, true))
+    const observer = new ResizeObserver(() => {
+      if (created.isConnected) fit(row, true)
+      else release(created)
+    })
 
     observer.observe(created)
     detailObservers.set(created, observer)
   }
 
   return created
+}
+
+function release(detail: HTMLElement): void {
+  detailObservers.get(detail)?.disconnect()
+  detailObservers.delete(detail)
+}
+
+function isLifted(): boolean {
+  return !props.fill && hosts.value.size > 0
+}
+
+function scrolledAround(element: HTMLElement): () => void {
+  const places: [Element, number, number][] = []
+
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (node.scrollTop || node.scrollLeft) places.push([node, node.scrollLeft, node.scrollTop])
+  }
+
+  return () => {
+    for (const [node, left, top] of places) {
+      node.scrollLeft = left
+      node.scrollTop = top
+    }
+  }
+}
+
+function holdPlace(): () => void {
+  const element = host.value
+  const holder = element?.querySelector<HTMLElement>('.tabulator-tableholder')
+
+  if (!element || !holder) return () => {}
+
+  const restore = scrolledAround(holder)
+
+  element.style.minHeight = `${element.offsetHeight}px`
+
+  return () => {
+    restore()
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        restore()
+        element.style.minHeight = ''
+      }),
+    )
+  }
+}
+
+function redrawInPlace(): void {
+  const restore = holdPlace()
+  const refocus = holdFocus(host.value)
+
+  void table?.redraw(true)
+  restore()
+  refocus()
+}
+
+function writable(rows: readonly object[]): object[] {
+  return rows.map((row) => ({ ...toRaw(row) }))
+}
+
+function replaceRows(rows: object[]): void {
+  const restore = hosts.value.size > 0 ? holdPlace() : undefined
+  const refocus = holdFocus(host.value)
+
+  void table?.replaceData(writable(rows))?.then(() => {
+    restore?.()
+    refocus()
+    syncPager()
+  })
 }
 
 function syncView(): void {
@@ -201,8 +300,26 @@ function scheduleRegrow(): void {
 
   regrowFrame = requestAnimationFrame(() => {
     regrowFrame = 0
-    void table?.redraw()
+    if (!isLifted()) void table?.redraw()
+    restoreFocus()
   })
+}
+
+let refocusKey: unknown = undefined
+let refocusPending = false
+
+function restoreFocus(): void {
+  if (!refocusPending) return
+
+  refocusPending = false
+
+  const active = document.activeElement
+
+  if (active && active !== document.body && active.isConnected) return
+
+  const row = table?.getRows().find((candidate) => keyOf(candidate) === refocusKey)
+
+  row?.getElement().querySelector<HTMLElement>('[data-testid="grid-expand"]')?.focus()
 }
 
 function showDetail(row: RowComponent): void {
@@ -215,9 +332,13 @@ function showDetail(row: RowComponent): void {
 function hideDetail(row: RowComponent): void {
   const detail = row.getElement().querySelector<HTMLElement>(':scope > [data-detail]')
 
+  if (row.getElement().contains(document.activeElement)) {
+    refocusKey = keyOf(row)
+    refocusPending = true
+  }
+
   if (detail) {
-    detailObservers.get(detail)?.disconnect()
-    detailObservers.delete(detail)
+    release(detail)
     detail.remove()
   }
 
@@ -303,9 +424,11 @@ function expanderColumn(): ColumnDefinition {
       mark.className = open ? markOpen : markClosed
       mark.textContent = '›'
       button.append(mark)
-      button.addEventListener('click', () => {
+      button.addEventListener('click', async () => {
         const key = keyOf(row)
         const now = !expanded.has(key)
+
+        if (!now && unsavedRows.has(key) && !(await discard())) return
 
         if (now) expanded.add(key)
         else expanded.delete(key)
@@ -361,6 +484,10 @@ function repairAccessibilityTree(): void {
   holder?.querySelector('.tabulator-placeholder')?.setAttribute('role', 'row')
   holder?.querySelector('.tabulator-placeholder-contents')?.setAttribute('role', 'gridcell')
   host.value?.querySelector('.tabulator-table')?.setAttribute('role', 'presentation')
+
+  for (const group of holder?.querySelectorAll('.tabulator-group') ?? [])
+    group.setAttribute('role', 'row')
+
   host.value?.removeAttribute('aria-owns')
 }
 
@@ -389,10 +516,18 @@ function syncResetButton(): void {
   resetButton.disabled = !open
 }
 
-watch(() => hosts.value.size, syncResetButton)
+watch(
+  () => hosts.value.size,
+  () => {
+    syncResetButton()
+    scheduleRegrow()
+  },
+)
 
-function resetExpansion(): void {
+async function resetExpansion(): Promise<void> {
   if (!table || !built) return
+  if (unsavedRows.size > 0 && !(await discard())) return
+  if (!table) return
 
   const open = table.getRows().filter((row) => expanded.has(keyOf(row)))
 
@@ -407,6 +542,22 @@ function resetExpansion(): void {
 
 function downloadCsv(filename: string): void {
   table?.download('csv', filename, { bom: true })
+}
+
+function groupHeader(value: unknown, count: number): HTMLElement {
+  const header = document.createElement('span')
+
+  header.dataset.testid = 'grid-group'
+  header.setAttribute('role', 'gridcell')
+  header.textContent = `${value ? String(value) : (props.groupEmptyText ?? '')} (${count})`
+
+  return header
+}
+
+function grouping(): Partial<Options> {
+  if (!props.groupBy) return {}
+
+  return { groupBy: props.groupBy, groupHeader: groupHeader as unknown as Options['groupHeader'] }
 }
 
 function pagination(): Partial<Options> {
@@ -442,6 +593,9 @@ function setSize(next: number): void {
 
 function paintRow(row: RowComponent): void {
   const element = row.getElement()
+
+  if (props.rowTestId) element.dataset.testid = props.rowTestId(row.getData())
+
   const paint = props.rowPaint?.(row.getData()) ?? null
 
   element.style.color = paint?.fore ?? ''
@@ -495,13 +649,13 @@ function build(): void {
   seeded = props.rows
   seededColumns = props.columns
   table = new Tabulator(host.value, {
-    data: props.rows,
+    data: writable(props.rows),
     columns: withExpander(
       toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers, labels()),
     ),
     layout: 'fitColumns',
     ...(props.movable ? { movableColumns: true } : {}),
-    ...(props.fill ? { height: '100%' } : {}),
+    ...(props.fill ? { height: '100%' } : { renderVertical: 'basic' as const }),
     rowFormatter: (row) => {
       paintRow(row)
       if (canExpand.value && expanded.has(keyOf(row))) showDetail(row)
@@ -509,6 +663,7 @@ function build(): void {
     textDirection: props.direction ?? 'auto',
     placeholder: props.emptyText,
     ...pagination(),
+    ...grouping(),
     ...(props.tree
       ? {
           dataTree: true,
@@ -535,7 +690,7 @@ function build(): void {
       )
     }
 
-    if (props.rows !== seeded) void table?.replaceData(props.rows)?.then(syncPager)
+    if (props.rows !== seeded) void table?.replaceData(writable(props.rows))?.then(syncPager)
     syncPager()
 
     if (saved && restoring) {
@@ -547,6 +702,7 @@ function build(): void {
       )
     }
 
+    observeHolder()
     repairAccessibilityTree()
     emit('ready')
     emit('visibleRows', table?.getDataCount('active') ?? 0)
@@ -584,22 +740,46 @@ function build(): void {
 
 let resizer: ResizeObserver | undefined
 let lastWidth = 0
+let observedHolder: HTMLElement | undefined
+let lastHolderWidth = 0
+
+function observeHolder(): void {
+  const holder = host.value?.querySelector<HTMLElement>(':scope > .tabulator-tableholder')
+
+  if (!resizer || !holder || holder === observedHolder) return
+
+  if (observedHolder) resizer.unobserve(observedHolder)
+  observedHolder = holder
+  resizer.observe(holder)
+}
 
 onMounted(() => {
   build()
 
   if (host.value && typeof ResizeObserver !== 'undefined') {
     resizer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? 0
+      for (const entry of entries) {
+        if (entry.target !== host.value) {
+          if (entry.contentRect.width !== lastHolderWidth) {
+            lastHolderWidth = entry.contentRect.width
+            syncView()
+          }
 
-      if (width > 0 && width !== lastWidth) {
-        lastWidth = width
-        syncView()
+          continue
+        }
 
-        if (built) void table?.redraw(true)
+        const width = entry.contentRect.width
+
+        if (width > 0 && width !== lastWidth) {
+          lastWidth = width
+          syncView()
+
+          if (built) redrawInPlace()
+        }
       }
     })
     resizer.observe(host.value)
+    observeHolder()
   }
 })
 
@@ -627,7 +807,7 @@ watch(
 watch(
   () => props.rows,
   (rows) => {
-    if (built) void table?.replaceData(rows)?.then(syncPager)
+    if (built) replaceRows(rows)
   },
 )
 
@@ -678,7 +858,9 @@ defineExpose({
     <div v-if="pageSize" ref="parking" hidden></div>
     <template v-for="[id, detailHost] in hosts" :key="String(id)">
       <Teleport :to="detailHost">
-        <slot name="summary" :id="id" :row="rowOf(id)"></slot>
+        <GridDetailScope @dirty="(dirty) => trackUnsaved(id, dirty)">
+          <slot name="summary" :id="id" :row="rowOf(id)"></slot>
+        </GridDetailScope>
       </Teleport>
     </template>
     <nav

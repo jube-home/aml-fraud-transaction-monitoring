@@ -28,9 +28,10 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Entity", Order = 20)]
+    [FormGroup("Node", Order = 20)]
+    [FormGroup("Pair", Order = 25)]
     [FormGroup("Output", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelGraphRecallDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -43,9 +44,11 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
         [Key(1)]
         public Guid Guid { get; set; }
 
-        [Description("The entity name rules read it by, as Graph.{Name}, for example AccountId or Payee. Letters and " +
-                     "digits only, starting with a letter; unique within the model.")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Payee")]
+        [Description("The entity name rules read it by, as Graph.{Name}, for example AccountId or Payee. Stored as a " +
+                     "token, because it is a key of the response and archive payloads and a word of rule code: every " +
+                     "character other than a letter, a digit or _ becomes _, so Payee Account is stored as " +
+                     "Payee_Account. Unique within the model.")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Payee", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(2)]
         public string? Name { get; set; }
@@ -69,33 +72,30 @@ namespace Jube.Dto.Repository.EntityAnalysisModelGraphRecall
         public bool Locked { get; set; }
 
         [Description("The request field of this model, flagged Archive Key, whose value identifies the entity in " +
-                     "the graph, such as AccountId or ToAccountId.")]
-        [FormField(Group = "Entity", Order = 10, Widget = "select")]
+                     "the graph, such as AccountId or ToAccountId. The list says which node the value is filed under " +
+                     "when the graph's edges file it under another name.")]
+        [FormField(Group = "Node", Order = 10, Widget = "select", Token = true)]
         [ListColumn(Order = 30, Title = "Field")]
         [Lookup("/api/EntityAnalysisModelGraphRecall/Fields", TextField = "label", ValueField = "key", ParentField = nameof(EntityAnalysisModelId))]
         [Key(5)]
         public string? RequestXPathName { get; set; }
 
-        [Description("The graph node key the value is filed under when it differs from the field name, as an edge " +
-                     "definition's To Node Key does: a ToAccountId value is filed as an AccountId node. Leave empty " +
-                     "to use the field name.")]
-        [FormField(Group = "Entity", Order = 20, Widget = "select")]
-        [Lookup("/api/EntityAnalysisModelGraphRecall/Fields", TextField = "label", ValueField = "key", ParentField = nameof(EntityAnalysisModelId))]
+        [Description("The node name the value is filed under, stated outright. Leave empty and it is read from the " +
+                     "graph's edges for this model, falling back to the field name.")]
         [Key(6)]
         public string? NodeKey { get; set; }
 
-        [Description("The name of another entity of this model this one is joined to for edge facts (count, amount, " +
-                     "first seen) and bridge detection, such as a Payer entity joined to its Payee. Joins are explicit " +
-                     "and never guessed; leave empty for none.")]
-        [FormField(Group = "Entity", Order = 30, Widget = "select")]
-        [ListColumn(Order = 40, Title = "Counterpart")]
+        [Description("The other end of the edge whose facts (count, amount, first seen) and bridge are wanted: the " +
+                     "name of another entity of this model, such as a Payer paired with its Payee. Leave empty for none.")]
+        [FormField(Group = "Pair", Order = 10, Label = "Paired with", Widget = "select", Token = true)]
+        [ListColumn(Order = 40, Title = "Paired with")]
         [Lookup("/api/EntityAnalysisModelGraphRecall/ByEntityAnalysisModelId", TextField = "name", ValueField = "name", ParentField = nameof(EntityAnalysisModelId), AllowEmpty = true)]
         [Key(7)]
         public string? CounterpartName { get; set; }
 
-        [Description("The Graph Registry whose edge definitions scope the edge facts against the counterpart. Leave " +
-                     "empty to use every active definition of the tenant.")]
-        [FormField(Group = "Entity", Order = 40, Widget = "select")]
+        [Description("The graph whose edges name the node and give the facts against the paired entity. Leave empty " +
+                     "to use every active edge of the tenant.")]
+        [FormField(Group = "Node", Order = 5, Label = "Graph", Widget = "select")]
         [Lookup("/api/GraphRegistry", TextField = "name", ValueField = "guid")]
         [Key(8)]
         public Guid? GraphRegistryGuid { get; set; }

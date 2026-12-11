@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>नाम अधिकतम {0} वर्णों का हो सकता है।</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>नाम अक्षर से शुरू होना चाहिए और केवल अक्षरों व अंकों से बना होना चाहिए, क्योंकि नियम इसे Svirfd.{Name}.{Member} के रूप में पढ़ते हैं।</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>इस नाम की प्रविष्टि मॉडल में पहले से मौजूद है।</value>
   </data>

@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>L'ajout a été modifié par quelqu'un d'autre. Rechargez-le et réessayez.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Ce locataire n'existe pas.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>Un ajout est requis.</value>
   </data>

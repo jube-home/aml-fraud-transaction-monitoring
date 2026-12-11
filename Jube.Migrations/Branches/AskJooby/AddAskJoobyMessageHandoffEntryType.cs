@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20261004090000)]
-    public class AddAskJoobyMessageHandoffEntryType : Migration
+    public class AddAskJoobyMessageHandoffEntryType : AnnouncedMigration
     {
         public override void Up()
         {

@@ -43,9 +43,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "the size of the training split, which is an expected characteristic of this family rather than a " +
             "defect. Give the predictor rows and the binary outcome for each row inline, one array of numbers per " +
             "case with NaN for a missing value, or a cache pointer to a stored table whose last column is the " +
-            "label. To follow the run, call GetAdvancedAnalyticsTrainingRunStatus with " +
-            "the returned run id until it reports Succeeded, Failed or Cancelled, then call " +
-            "GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version live.")]
+            "label. To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it " +
+            "waits for the run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes the resulting version live.")]
         public Task<TrainingRunSubmissionView> SubmitKNearestNeighboursClassifierTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]
             int instanceId,

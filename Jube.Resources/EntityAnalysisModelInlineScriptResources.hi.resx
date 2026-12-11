@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>चुनी गई इनलाइन स्क्रिप्ट में एक सार्वजनिक प्रॉपर्टी है जिसका नाम सादा टोकन नहीं है: {Names}. स्क्रिप्ट में प्रॉपर्टी का नाम अक्षरों, अंकों और अंडरस्कोर से बदलें (अंक से शुरू न हो), क्योंकि उसकी आर्काइव कुंजी, केस फ़ील्ड और नियम नाम को टोकन की तरह उपयोग करते हैं।</value>
+  </data>
 </root>

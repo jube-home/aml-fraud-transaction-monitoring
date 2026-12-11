@@ -12,9 +12,12 @@
  */
 
 using FluentValidation;
+using Jube.Data.Helpers;
+using Jube.Validations.Models;
 using Jube.CaseRisk;
 using Jube.CaseRisk.Models;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflow;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
@@ -28,9 +31,44 @@ namespace Jube.Validations.Repository.CaseWorkflow
         private const int MaxRiskSettingLength = 200;
         private const int MaxDailyGoal = 1000;
         private const int MaxServiceLevelMinutes = 525_600;
+        private const int MaxValueFieldLength = 100;
 
-        public CaseWorkflowDtoValidator(CaseWorkflowRepository repository, IStringLocalizer localiser)
+        public CaseWorkflowDtoValidator(CaseWorkflowRepository repository, IStringLocalizer localiser,
+            Func<int, string, CancellationToken, Task<bool>>? numericFieldExists = null)
         {
+            numericFieldExists ??= repository.ExistsNumericRequestXPathAsync;
+
+            RuleFor(p => p.ValueField)
+                .Cascade(CascadeMode.Stop)
+                .MaximumLength(MaxValueFieldLength)
+                .WithMessage(_ => string.Format(localiser[CaseWorkflowResources.ValueFieldMaxLength],
+                    MaxValueFieldLength))
+                .WithErrorCode("ValueFieldMaximumLength")
+                .MustAsync(async (dto, valueField, cancellation) => string.IsNullOrWhiteSpace(valueField)
+                    || await numericFieldExists(dto.EntityAnalysisModelId, valueField.Trim(), cancellation))
+                .WithMessage(_ => localiser[CaseWorkflowResources.ValueFieldNotFound])
+                .WithErrorCode("ValueFieldNotFound");
+
+            RuleFor(p => p.TypologySeverityId)
+                .Must(severity => Enum.IsDefined((CaseImpactBand)severity))
+                .WithMessage(_ => localiser[CaseWorkflowResources.TypologySeverityIdInvalid])
+                .WithErrorCode("TypologySeverityIdInvalid");
+
+            RuleFor(p => p.ResolutionTargetValue)
+                .Must((dto, _) =>
+                {
+                    var resolution =
+                        IntervalDuration.Minutes(dto.ResolutionTargetInterval, dto.ResolutionTargetValue);
+
+                    return resolution is null
+                           || !(resolution < IntervalDuration.Minutes(dto.FirstViewTargetInterval,
+                                    dto.FirstViewTargetValue)
+                                || resolution < IntervalDuration.Minutes(dto.OwnershipTargetInterval,
+                                    dto.OwnershipTargetValue));
+                })
+                .WithMessage(_ => localiser[CaseWorkflowResources.ResolutionTargetBeforeEarlierTarget])
+                .WithErrorCode("ResolutionTargetBeforeEarlierTarget");
+
             RuleFor(p => p.EntityAnalysisModelId)
                 .GreaterThan(0)
                 .WithMessage(_ => localiser[CaseWorkflowResources.EntityAnalysisModelIdInvalid])
@@ -87,17 +125,36 @@ namespace Jube.Validations.Repository.CaseWorkflow
                 .WithMessage(_ => localiser[CaseWorkflowResources.RiskBaseRatePriorOutOfRange])
                 .WithErrorCode("RiskBaseRatePriorOutOfRange");
 
-            RuleFor(p => p.RiskDeadlineLaneDays)
-                .Must((dto, _) => !CaseRiskSettingsResolver.Check(CaseWorkflowRiskOverrides.From(dto))
-                    .Contains(CaseRiskSettingsProblem.DeadlineLaneDaysOutOfRange))
-                .WithMessage(_ => localiser[CaseWorkflowResources.RiskDeadlineLaneDaysOutOfRange])
-                .WithErrorCode("RiskDeadlineLaneDaysOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowDto>
+            {
+                Name = "RiskDeadlineLane",
+                Interval = p => p.RiskDeadlineLaneInterval,
+                Value = p => p.RiskDeadlineLaneValue,
+                Letters = ["d", "m", "y"],
+                Minimum = 0,
+                WithinBounds = dto => !CaseRiskSettingsResolver.Check(CaseWorkflowRiskOverrides.From(dto))
+                    .Contains(CaseRiskSettingsProblem.DeadlineLaneDaysOutOfRange),
+                BoundsCode = "RiskDeadlineLaneDaysOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowResources.RiskDeadlineLaneDaysOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowResources.DurationValueOutOfRange], from, to)
+            });
 
-            RuleFor(p => p.RiskKeyHistoryHalfLifeDays)
-                .Must((dto, _) => !CaseRiskSettingsResolver.Check(CaseWorkflowRiskOverrides.From(dto))
-                    .Contains(CaseRiskSettingsProblem.KeyHistoryHalfLifeOutOfRange))
-                .WithMessage(_ => localiser[CaseWorkflowResources.RiskKeyHistoryHalfLifeOutOfRange])
-                .WithErrorCode("RiskKeyHistoryHalfLifeOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowDto>
+            {
+                Name = "RiskKeyHistoryHalfLife",
+                Interval = p => p.RiskKeyHistoryHalfLifeInterval,
+                Value = p => p.RiskKeyHistoryHalfLifeValue,
+                Letters = ["h", "d", "m", "y"],
+                WithinBounds = dto => !CaseRiskSettingsResolver.Check(CaseWorkflowRiskOverrides.From(dto))
+                    .Contains(CaseRiskSettingsProblem.KeyHistoryHalfLifeOutOfRange),
+                BoundsCode = "RiskKeyHistoryHalfLifeOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowResources.RiskKeyHistoryHalfLifeOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowResources.DurationValueOutOfRange], from, to)
+            });
 
             RuleFor(p => p.RiskImpactWeights)
                 .MaximumLength(MaxRiskSettingLength)
@@ -129,23 +186,50 @@ namespace Jube.Validations.Repository.CaseWorkflow
                 .WithMessage(_ => localiser[CaseWorkflowResources.DailyGoalOutOfRange])
                 .WithErrorCode("DailyGoalOutOfRange");
 
-            RuleFor(p => p.FirstViewTargetMinutes)
-                .InclusiveBetween(1, MaxServiceLevelMinutes)
-                .When(p => p.FirstViewTargetMinutes.HasValue)
-                .WithMessage(_ => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange])
-                .WithErrorCode("ServiceLevelTargetOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowDto>
+            {
+                Name = "FirstViewTarget",
+                Interval = p => p.FirstViewTargetInterval,
+                Value = p => p.FirstViewTargetValue,
+                Letters = ["n", "h", "d"],
+                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.FirstViewTargetInterval, dto.FirstViewTargetValue)
+                    is >= 1 and <= MaxServiceLevelMinutes,
+                BoundsCode = "ServiceLevelTargetOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowResources.DurationValueOutOfRange], from, to)
+            });
 
-            RuleFor(p => p.OwnershipTargetMinutes)
-                .InclusiveBetween(1, MaxServiceLevelMinutes)
-                .When(p => p.OwnershipTargetMinutes.HasValue)
-                .WithMessage(_ => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange])
-                .WithErrorCode("ServiceLevelTargetOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowDto>
+            {
+                Name = "OwnershipTarget",
+                Interval = p => p.OwnershipTargetInterval,
+                Value = p => p.OwnershipTargetValue,
+                Letters = ["n", "h", "d"],
+                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.OwnershipTargetInterval, dto.OwnershipTargetValue)
+                    is >= 1 and <= MaxServiceLevelMinutes,
+                BoundsCode = "ServiceLevelTargetOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowResources.DurationValueOutOfRange], from, to)
+            });
 
-            RuleFor(p => p.ResolutionTargetMinutes)
-                .InclusiveBetween(1, MaxServiceLevelMinutes)
-                .When(p => p.ResolutionTargetMinutes.HasValue)
-                .WithMessage(_ => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange])
-                .WithErrorCode("ServiceLevelTargetOutOfRange");
+            this.RuleForDuration(new DurationRule<CaseWorkflowDto>
+            {
+                Name = "ResolutionTarget",
+                Interval = p => p.ResolutionTargetInterval,
+                Value = p => p.ResolutionTargetValue,
+                Letters = ["n", "h", "d"],
+                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.ResolutionTargetInterval, dto.ResolutionTargetValue)
+                    is >= 1 and <= MaxServiceLevelMinutes,
+                BoundsCode = "ServiceLevelTargetOutOfRange",
+                BoundsMessage = () => localiser[CaseWorkflowResources.ServiceLevelTargetOutOfRange],
+                IntervalMessage = () => localiser[CaseWorkflowResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowResources.DurationValueOutOfRange], from, to)
+            });
 
             RuleFor(p => p.VisualisationRegistryGuid)
                 .NotEmpty()

@@ -33,7 +33,7 @@ namespace Jube.Test.Migrations
             await using var command = new NpgsqlCommand("""
                 select count(*)
                 from pg_index i
-                where i.indrelid = 'public."ArchiveKey"'::regclass
+                where i.indrelid = '"ArchiveKey"'::regclass
                   and i.indisvalid
                   and i.indpred is null
                   and (i.indkey::int2[])[0] = (select a.attnum from pg_attribute a

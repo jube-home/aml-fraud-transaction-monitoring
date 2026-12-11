@@ -9,6 +9,7 @@
 .gitignore
 .github/
 docs/
+Jube.App/Rag/Corpus/
 *.png
 !Jube.App/Vue/public/**/*.png
 *.md
@@ -17,3 +18,4 @@ docs/
 **/.DS_Store
 Jube.App/wwwroot/assets/
 Jube.App/wwwroot/index.html
+.ci/

@@ -22,10 +22,21 @@ import type {
   CaseSkim,
   CaseSummary,
   CaseWorkflowChoice,
+  CreateCaseRequest,
 } from './types'
 
 export const casesApi = {
   workflows: () => useApi<CaseWorkflowChoice[]>('/api/CaseSearch/Workflows'),
+  createStatuses: (caseWorkflowGuid: string) =>
+    useApi<{ guid: string; name: string }[]>(
+      `/api/CaseWorkflowStatus/ByCasesWorkflowGuidActiveOnly/${caseWorkflowGuid}`,
+    ),
+  caseKeys: (entityAnalysisModelGuid: string) =>
+    useApi<string[]>(
+      `/api/GetEntityAnalysisPotentialMultiPartStringNames/${entityAnalysisModelGuid}`,
+    ),
+  create: (request: CreateCaseRequest) =>
+    useApi<{ id: number }>('/api/Case/CreateFromCaseKeyValue', { method: 'POST', body: request }),
   counts: (caseWorkflowGuid: string) =>
     useApi<CaseCount[]>(`/api/CaseSearch/Counts/${caseWorkflowGuid}`),
   page: (request: CaseSearchRequest) =>
@@ -34,7 +45,10 @@ export const casesApi = {
     useApi<CaseMatrix>('/api/CaseSearch/RiskMatrix', { method: 'POST', body: request }),
   skim: (request: CaseSearchRequest) =>
     useApi<CaseSkim>('/api/CaseSearch/Skim', { method: 'POST', body: request }),
-  summary: (caseId: number) => useApi<CaseSummary>(`/api/CaseSummary/${caseId}`),
+  summary: (caseId: number, refresh = false) =>
+    useApi<CaseSummary>(`/api/CaseSummary/${caseId}`, {
+      query: { refresh: refresh || undefined },
+    }),
   qaSample: (caseWorkflowGuid: string, from: string) =>
     useApi<{ qaSample: CaseQaSample }>('/api/CaseAnalytics/Summary', {
       method: 'POST',

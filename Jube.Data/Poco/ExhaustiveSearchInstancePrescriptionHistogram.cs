@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,19 +19,50 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("The distribution of one variable of a promoted Exhaustive model, binned, which is what the prescription display is drawn from.")]
+    [PrimaryKeyConstraint("PK_ExhaustiveSearchInstancePrescriptionHistogram")]
+    [ForeignKeyConstraint("FK_ESIPrescriptionHistogram_PromotedVariable", ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"], "ExhaustiveSearchInstancePromotedTrialInstanceVariable", ["Id"])]
+    [TableIndex("IX_ESIPrescriptionHistogram_PromotedVariableId", ["ExhaustiveSearchInstancePromotedTrialInstanceVariableId"])]
     public class ExhaustiveSearchInstancePrescriptionHistogram
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? ExhaustiveSearchInstancePromotedTrialInstanceVariableId { get; set; }
-        [Column] [Nullable] [Key(2)] public int? BinIndex { get; set; }
-        [Column] [Nullable] [Key(3)] public double? BinRangeStart { get; set; }
-        [Column] [Nullable] [Key(4)] public double? BinRangeEnd { get; set; }
-        [Column] [Nullable] [Key(5)] public int? Frequency { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? ExhaustiveSearchInstancePromotedTrialInstanceVariableId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? BinIndex { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(3)]
+        public double? BinRangeStart { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("double precision")]
+        [Nullable]
+        [Key(4)]
+        public double? BinRangeEnd { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? Frequency { get; set; }
 
         [Association(ThisKey = "ExhaustiveSearchInstancePromotedTrialInstanceVariableId", OtherKey = "Id",
             CanBeNull = true)]

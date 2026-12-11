@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Title" xml:space="preserve">
+        <value>کام تھریڈ پول کے تھریڈ کے لیے قطار میں ہے</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMean.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کی .NET تھریڈ پول قطار میں منتظر کام کی اشیاء کی اوسط تعداد۔ صحت مند نوڈ اسے صفر پر رکھتا ہے؛ ایک سے زیادہ اوسط کا مطلب ہے کہ درخواستیں اور ٹائمر کسی تھریڈ کے منتظر ہیں، جس سے جوابات میں تاخیر ہوتی ہے اور ٹائم آؤٹ دیر سے فعال ہوتے ہیں۔</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Title" xml:space="preserve">
+        <value>تھریڈ پول کی قطار اچانک بڑھ گئی</value>
+    </data>
+    <data name="Runtime.ThreadPoolQueueLengthMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کی .NET تھریڈ پول قطار میں منتظر دیکھی گئی کام کی اشیاء کی سب سے بڑی تعداد۔ اتنی گہری لہر کا مطلب ہے کہ کم از کم ایک نمونے کے دوران نوڈ کو تھریڈز میسر نہیں تھے۔</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Title" xml:space="preserve">
+        <value>مصروف تھریڈز کورز سے کہیں زیادہ ہیں</value>
+    </data>
+    <data name="Runtime.ThreadPoolWorkersBusyPerCore.Meaning" xml:space="preserve">
+        <value>کسی نوڈ پر بیک وقت مصروف تھریڈ پول ورکرز کی زیادہ سے زیادہ تعداد، اس کے پروسیسرز کی تعداد سے تقسیم شدہ۔ کورز کی تعداد سے کافی زیادہ ہونے کا مطلب ہے کہ تھریڈز کام کرنے کے بجائے رکے ہوئے ہیں۔</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Title" xml:space="preserve">
+        <value>کنٹینر کا CPU محدود کیا گیا</value>
+    </data>
+    <data name="Runtime.ContainerCpuThrottledPeriods.Meaning" xml:space="preserve">
+        <value>دورانیے میں شیڈولر کے ان ادوار کی تعداد جن میں کسی نوڈ کے کنٹینر نے اپنا پورا CPU کوٹہ استعمال کر لیا اور اگلے دور تک روک دیا گیا۔ کوئی بھی تحدید ہر درخواست میں ایک دور تک کے وقفے شامل کر دیتی ہے۔</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Title" xml:space="preserve">
+        <value>گاربیج کلیکشن نوڈ کو روک رہی ہے</value>
+    </data>
+    <data name="Runtime.GcPauseShare.Meaning" xml:space="preserve">
+        <value>دورانیے کا وہ حصہ جس میں کوئی نوڈ گاربیج کلیکشن کے لیے رکا رہا۔</value>
+    </data>
+    <data name="Runtime.CpuShare.Title" xml:space="preserve">
+        <value>نوڈ اپنے تقریباً پورے CPU کے قریب ہے</value>
+    </data>
+    <data name="Runtime.CpuShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کا استعمال شدہ CPU وقت، اس کے کورز یا اس کے کنٹینر کی حد کی اجازت کے تناسب سے۔</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Title" xml:space="preserve">
+        <value>کنٹینر اپنی میموری کی حد کے قریب ہے</value>
+    </data>
+    <data name="Runtime.ContainerMemoryShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کے کنٹینر کا سب سے زیادہ میموری استعمال، اس کی حد کے تناسب سے۔ حد پر پہنچنے پر کنٹینر ختم کر دیا جاتا ہے۔</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Title" xml:space="preserve">
+        <value>تھریڈز لاکس کے لیے مقابلہ کر رہے ہیں</value>
+    </data>
+    <data name="Runtime.LockContentionsPerSecond.Meaning" xml:space="preserve">
+        <value>فی سیکنڈ وہ تعداد جتنی بار کسی نوڈ پر کسی تھریڈ کو دوسرے کے پاس موجود لاک کا انتظار کرنا پڑا۔</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>.NET رن ٹائم میٹرکس کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Runtime.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>.NET رن ٹائم میٹرکس کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Runtime.Failed.Title" xml:space="preserve">
+        <value>.NET رن ٹائم کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Runtime.Failed.Meaning" xml:space="preserve">
+        <value>1 جب .NET رن ٹائم کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Title" xml:space="preserve">
+        <value>پس منظر کا ایک کام بار بار ناکام ہو رہا ہے</value>
+    </data>
+    <data name="BackgroundJobs.ConsecutiveFailures.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر پس منظر کا کوئی کام مسلسل کتنی بار ناکام ہو چکا تھا۔ تین یا اس سے زیادہ وہ حد ہے جس پر پلیٹ فارم خود اس کام کو ناکام کے طور پر لاگ کرتا ہے۔</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Title" xml:space="preserve">
+        <value>پس منظر کا ایک کام پھنسا ہوا لگتا ہے</value>
+    </data>
+    <data name="BackgroundJobs.RunningMinutes.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر پس منظر کا کوئی کام کتنی دیر سے ایک ہی چکر کے اندر تھا۔ دس منٹ پلیٹ فارم کا اپنا طے شدہ معیار ہے جس پر کسی کام کو پھنسا ہوا کہا جاتا ہے۔</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Title" xml:space="preserve">
+        <value>پس منظر کے ایک کام کے زیادہ تر رن ناکام ہوئے</value>
+    </data>
+    <data name="BackgroundJobs.FailureShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں پس منظر کے کسی کام کے رنز کا وہ حصہ جو ناکام ہوا۔</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>پس منظر کے کاموں کے کاؤنٹرز کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="BackgroundJobs.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>پس منظر کے کاموں کے کاؤنٹرز کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Title" xml:space="preserve">
+        <value>پس منظر کے کاموں کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="BackgroundJobs.Failed.Meaning" xml:space="preserve">
+        <value>1 جب پس منظر کے کاموں کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Queues.Depth.Title" xml:space="preserve">
+        <value>پس منظر کی ایک قطار گہری ہے</value>
+    </data>
+    <data name="Queues.Depth.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر پس منظر کی کسی قطار میں موجود اشیاء کی تعداد۔ دس ہزار پلیٹ فارم کا اپنا طے شدہ معیار ہے جس پر قطار کو گہرا لاگ کیا جاتا ہے؛ اس میں موجود کام معمول سے زیادہ دیر انتظار کر رہا ہے۔</value>
+    </data>
+    <data name="Queues.Dropped.Title" xml:space="preserve">
+        <value>پس منظر کی ایک قطار نے کام ضائع کیا</value>
+    </data>
+    <data name="Queues.Dropped.Meaning" xml:space="preserve">
+        <value>دورانیے میں پس منظر کی کسی قطار نے بھری ہونے کی وجہ سے جتنی اشیاء ضائع کیں ان کی تعداد۔ ضائع شدہ کام کھو جاتا ہے۔</value>
+    </data>
+    <data name="Queues.OldestMinutes.Title" xml:space="preserve">
+        <value>کام طویل عرصے سے قطار میں منتظر ہے</value>
+    </data>
+    <data name="Queues.OldestMinutes.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر پس منظر کی کسی قطار میں کسی شے کا سب سے طویل انتظار۔</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Title" xml:space="preserve">
+        <value>عمل کے آغاز آؤٹ باکس میں مردہ ہیں</value>
+    </data>
+    <data name="Queues.ProcessOutboxDead.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر عمل کے آؤٹ باکس کی ان قطاروں کی تعداد جو Dead تھیں۔ مردہ قطار ایک ایسا عمل کا آغاز ہے جو کھو گیا؛ اسے کبھی دوبارہ نہیں آزمایا جاتا۔</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Title" xml:space="preserve">
+        <value>ایک AMQP قطار میں پیغامات ہیں اور کوئی صارف نہیں</value>
+    </data>
+    <data name="Queues.AmqpBacklogWithoutConsumer.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی AMQP قطار میں موجود پیغامات کی تعداد جب اس کا کوئی صارف نہیں تھا، اس لیے اسے کوئی خالی نہیں کر رہا تھا۔</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Title" xml:space="preserve">
+        <value>ڈیٹا بیس کنکشن پول تقریباً ختم ہو چکا ہے</value>
+    </data>
+    <data name="Queues.ConnectionPoolBusyShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کے زیر استعمال ڈیٹا بیس کنکشنز کی زیادہ سے زیادہ تعداد، اس کے پول کی اجازت شدہ زیادہ سے زیادہ تعداد کے تناسب سے۔ حد پر درخواستیں کنکشن کا انتظار کرتی ہیں۔</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>پس منظر کی قطاروں کے کاؤنٹرز کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Queues.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>پس منظر کی قطاروں کے کاؤنٹرز کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Queues.Failed.Title" xml:space="preserve">
+        <value>پس منظر کی قطاروں کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Queues.Failed.Meaning" xml:space="preserve">
+        <value>1 جب پس منظر کی قطاروں کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Title" xml:space="preserve">
+        <value>ایک پیغام قطار گہری ہے</value>
+    </data>
+    <data name="RespMessageQueues.Depth.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی ٹیننٹ اور ماڈل کی قطار میں موجود پیغامات کی تعداد۔ اس میں موجود کام معمول سے زیادہ دیر انتظار کر رہا ہے۔</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Title" xml:space="preserve">
+        <value>پیغامات اپنی قطار میں واپس کیے گئے</value>
+    </data>
+    <data name="RespMessageQueues.Requeued.Meaning" xml:space="preserve">
+        <value>دورانیے میں ناکامی کے بعد نوڈز کی جانب سے قطار کے آغاز میں واپس کیے گئے پیغامات کی تعداد۔ انہیں کامیاب ہونے تک دوبارہ آزمایا جاتا ہے۔</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Title" xml:space="preserve">
+        <value>پیغامات ڈیڈ لیٹر کیے گئے</value>
+    </data>
+    <data name="RespMessageQueues.DeadLettered.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی قطار کے ڈیڈ لیٹر ٹیبل میں لکھے گئے پیغامات کی تعداد۔ جب تک کوئی آپریٹر انہیں دوبارہ نہ چلائے، ان پر کارروائی نہیں ہوتی۔</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Title" xml:space="preserve">
+        <value>ایک پیغام قطار خالی نہیں ہو رہی</value>
+    </data>
+    <data name="RespMessageQueues.Stalled.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی قطار میں موجود پیغامات کی تعداد، جبکہ پورے دورانیے میں کسی نوڈ نے اس کے کسی پیغام پر کارروائی نہیں کی۔</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Title" xml:space="preserve">
+        <value>پیغام قطار کے کاؤنٹرز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="RespMessageQueues.Failed.Meaning" xml:space="preserve">
+        <value>1 جب پیغام قطار کے کاؤنٹرز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر کا ایک سرور فعال نہیں</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerUp.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر لوڈ بیلنسر نے کسی سرور کو فعال، کھلا یا غیر جانچا ہوا بتایا، ورنہ 0۔ جو سرور فعال نہ ہو وہ کوئی ٹریفک نہیں لیتا۔</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر کی صحت کی جانچیں ناکام ہوئیں</value>
+    </data>
+    <data name="ProxyAndNetwork.CheckFailures.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی سرور کی صحت کی ان جانچوں کی تعداد جنہیں لوڈ بیلنسر نے ناکام شمار کیا۔</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Title" xml:space="preserve">
+        <value>ایک سرور غلطیوں کے ساتھ جواب دے رہا ہے</value>
+    </data>
+    <data name="ProxyAndNetwork.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی سرور کے 2xx اور 5xx جوابات کو ملا کر ان میں سے 5xx جوابات کا حصہ۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم بیس جوابات ہوں۔</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر پر درخواستیں قطار میں ہیں</value>
+    </data>
+    <data name="ProxyAndNetwork.QueueCurrentMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر لوڈ بیلنسر کی جانب سے کسی سرور کے لیے قطار میں رکھی گئی درخواستوں کی زیادہ سے زیادہ تعداد۔ کسی بھی قطار کا مطلب ہے کہ سرور کے پاس کوئی خالی جگہ نہیں تھی۔</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر کے ذریعے ایک ہدف تک رسائی نہیں ہو سکی</value>
+    </data>
+    <data name="ProxyAndNetwork.ReachabilityFailureShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں لوڈ بیلنسر کے ذریعے کسی ہدف تک بھیجی گئی جانچوں کا وہ حصہ جو ناکام ہوا۔</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر کے ذریعے کنکشن سست تھا</value>
+    </data>
+    <data name="ProxyAndNetwork.ConnectMillisecondsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں لوڈ بیلنسر کے ذریعے کسی ہدف سے جڑنے میں کسی جانچ کا سب سے طویل وقت۔ مقامی نیٹ ورک پر کنکشن میں تقریباً ایک ملی سیکنڈ لگتا ہے۔</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Title" xml:space="preserve">
+        <value>اوورلے نیٹ ورک ایک سروس کے بارے میں متضاد ہے</value>
+    </data>
+    <data name="ProxyAndNetwork.OverlayInconsistentShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں نمونوں کا وہ حصہ جن میں اوورلے نیٹ ورک کے کسی سروس کے لیے حل کردہ پتے اس کے چلتے ہوئے ٹاسکس کے پتوں سے مختلف تھے۔ ایسے پتے پر بھیجی گئی ٹریفک جس کے پیچھے کوئی ٹاسک نہ ہو، لٹک جاتی ہے۔</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر کی حالتوں کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="ProxyAndNetwork.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>لوڈ بیلنسر کی حالتوں کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Title" xml:space="preserve">
+        <value>لوڈ بیلنسر اور اوورلے نیٹ ورک کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="ProxyAndNetwork.Failed.Meaning" xml:space="preserve">
+        <value>1 جب لوڈ بیلنسر اور اوورلے نیٹ ورک کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Title" xml:space="preserve">
+        <value>روکی گئی ادائیگیاں اپنے مقررہ وقت سے آگے نکل گئیں</value>
+    </data>
+    <data name="PaymentHolds.PastDueTime.Meaning" xml:space="preserve">
+        <value>کسی ماڈل کی ان ادائیگیوں کی تعداد جو دورانیے کے اختتام تک انہیں روکنے والی رینج کی روک کی مدت گزر جانے کے باوجود اب بھی روکی ہوئی تھیں۔ کوئی چیز انہیں خود بخود جاری یا مسترد نہیں کرتی۔ موضوع ماڈل ہے۔</value>
+    </data>
+    <data name="PaymentHolds.Failed.Title" xml:space="preserve">
+        <value>روکی گئی ادائیگیوں کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="PaymentHolds.Failed.Meaning" xml:space="preserve">
+        <value>1 جب روکی گئی ادائیگیوں کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Title" xml:space="preserve">
+        <value>انووکیشنز ضمنی غیر ہم وقت ٹائم آؤٹ سے تجاوز کر رہی ہیں</value>
+    </data>
+    <data name="Engine.ImplicitAsyncTimeoutShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی ماڈل کی انووکیشنز کا وہ حصہ جو ضمنی غیر ہم وقت ٹائم آؤٹ سے تجاوز کر گیا اور جنہیں ہیڈ ریکارڈ کے ساتھ جواب دیا گیا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم بیس ہوں۔</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Title" xml:space="preserve">
+        <value>کالر کو جواب دیے جانے کے بعد انووکیشنز ناکام ہوئیں</value>
+    </data>
+    <data name="Engine.ImplicitAsyncFaultedAfterTimeout.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی ماڈل کی ان انووکیشنز کی تعداد جن کا کالر کے لیے وقت ختم ہوا اور پھر وہ پس منظر میں ناکام ہو گئیں، اس لیے ٹرانزیکشن پر کارروائی نہیں ہوئی۔</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Title" xml:space="preserve">
+        <value>ایک ماڈل انووکیشن بہت سست تھی</value>
+    </data>
+    <data name="Engine.MaximumResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی ماڈل کی ایک انووکیشن میں لگنے والا سب سے طویل وقت، انجن کے اندر ناپا گیا۔</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Title" xml:space="preserve">
+        <value>ماڈل انووکیشنز اوسطاً سست ہیں</value>
+    </data>
+    <data name="Engine.MeanResponseMilliseconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی ماڈل کی انووکیشن میں لگنے والا اوسط وقت، انجن کے اندر ناپا گیا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم بیس ہوں۔</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Title" xml:space="preserve">
+        <value>انووکیشنز نے سست مراحل لاگ کیے</value>
+    </data>
+    <data name="Engine.InvokeWarnings.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی ماڈل کی انووکیشن کے کسی مرحلے نے جتنی بار اپنی انتباہی حد سے زیادہ وقت لیا، اس کی تعداد۔</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Title" xml:space="preserve">
+        <value>غیر ہم وقت انووکیشنز جمع ہو رہی ہیں</value>
+    </data>
+    <data name="Engine.AsynchronousInvokeBacklog.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی نوڈ پر منتظر غیر ہم وقت انووکیشنز کی تعداد۔</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Title" xml:space="preserve">
+        <value>ٹائم آؤٹ شدہ کئی انووکیشنز اب بھی چل رہی تھیں</value>
+    </data>
+    <data name="Engine.ImplicitAsyncOverdueMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کی ان انووکیشنز کی زیادہ سے زیادہ تعداد جو اپنے کالر کے لیے ٹائم آؤٹ ہونے کے بعد پس منظر میں چل رہی تھیں۔ جو نوڈ رفتار برقرار نہیں رکھ پاتا وہ انہیں جمع کرتا جاتا ہے۔</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Title" xml:space="preserve">
+        <value>کیس کی تخلیق جمع ہو رہی ہے</value>
+    </data>
+    <data name="Engine.CaseCreationBacklog.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی نوڈ پر تخلیق کے منتظر کیسز کی تعداد۔</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Title" xml:space="preserve">
+        <value>اطلاعات جمع ہو رہی ہیں</value>
+    </data>
+    <data name="Engine.NotificationBacklog.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی نوڈ پر بھیجے جانے کی منتظر اطلاعات کی تعداد۔</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Title" xml:space="preserve">
+        <value>ویب ہُکس جمع ہو رہے ہیں</value>
+    </data>
+    <data name="Engine.WebhookBacklog.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی نوڈ پر بھیجے جانے کے منتظر ویب ہُکس کی تعداد۔</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Title" xml:space="preserve">
+        <value>ٹیگنگ جمع ہو رہی ہے</value>
+    </data>
+    <data name="Engine.TaggingBacklog.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی نوڈ پر لکھے جانے کے منتظر ٹیگز کی تعداد۔</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>انجن ماڈل کاؤنٹرز کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Engine.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>انجن ماڈل کاؤنٹرز کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Engine.Failed.Title" xml:space="preserve">
+        <value>انجن ماڈل کاؤنٹرز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Engine.Failed.Meaning" xml:space="preserve">
+        <value>1 جب انجن ماڈل کاؤنٹرز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Title" xml:space="preserve">
+        <value>ایک انجن نوڈ نے رپورٹ کرنا بند کر دیا ہے</value>
+    </data>
+    <data name="EngineNodes.HeartbeatAgeSeconds.Meaning" xml:space="preserve">
+        <value>کسی انجن نوڈ کے آخری بار زندہ ہونے کی اطلاع دینے کے بعد سے گزرے سیکنڈ۔ دو منٹ پلیٹ فارم کی اپنی گنجائش ہے جس کے اندر نوڈ کو زندہ کہا جاتا ہے۔ صرف اسی دورانیے کے لیے جانچا جاتا ہے جو ابھی ختم ہو، اور صرف ان نوڈز کے لیے جن سے پچھلے ایک گھنٹے میں رابطہ ہوا ہو۔</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Title" xml:space="preserve">
+        <value>ماڈل کی ہم آہنگی میں غلطیاں درج ہوئیں</value>
+    </data>
+    <data name="EngineNodes.SynchronisationErrors.Meaning" xml:space="preserve">
+        <value>دورانیے میں انجن نوڈز کے ماڈل کنفیگریشن لوڈ یا کمپائل کرتے وقت درج ہونے والی غلطیوں کی تعداد۔</value>
+    </data>
+    <data name="EngineNodes.Failed.Title" xml:space="preserve">
+        <value>انجن نوڈز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="EngineNodes.Failed.Meaning" xml:space="preserve">
+        <value>1 جب انجن نوڈز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Http.ErrorShare.Title" xml:space="preserve">
+        <value>درخواستیں غلطیوں پر ختم ہو رہی ہیں</value>
+    </data>
+    <data name="Http.ErrorShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کی نمٹائی گئی درخواستوں کا وہ حصہ جو غلطی پر ختم ہوا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم پچاس ہوں۔</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Title" xml:space="preserve">
+        <value>کال بیکس کا وقت ختم ہو رہا ہے</value>
+    </data>
+    <data name="Http.CallbackTimeoutShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کال بیک درخواستوں کا وہ حصہ جو نتیجے کا انتظار کرتے کرتے ٹائم آؤٹ ہو گیا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم دس ہوں۔</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Title" xml:space="preserve">
+        <value>ویب سرور نے خود جواب دینے میں ایک سیکنڈ سے زیادہ لیا</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کے ویب سرور کو کسی روٹ کی درخواست کا جواب دینے میں لگنے والا سب سے طویل وقت، جو سرور نے درخواست کی آمد سے جواب لکھے جانے تک ناپا۔ اس کے لیے لوڈ بیلنسر درکار نہیں۔ جہاں کالرز ٹائم آؤٹ ہوں اور یہ کم رہے، وہاں وقت درخواست کے نوڈ تک پہنچنے سے پہلے یا جواب کے اس سے نکلنے کے بعد ضائع ہو رہا ہے۔ جو روٹس اسٹریم کھلی رکھتے ہیں انہیں شامل نہیں کیا جاتا۔</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Title" xml:space="preserve">
+        <value>ویب سرور اوسطاً سست ہے</value>
+    </data>
+    <data name="Http.ServerRequestSecondsMean.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کے ویب سرور کو کسی روٹ کی درخواست کا جواب دینے میں لگنے والا اوسط وقت، جو سرور نے ناپا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم بیس درخواستیں ہوں۔ جو روٹس اسٹریم کھلی رکھتے ہیں انہیں شامل نہیں کیا جاتا۔</value>
+    </data>
+    <data name="Http.ServerErrorShare.Title" xml:space="preserve">
+        <value>ایک روٹ سرور کی غلطیوں کے ساتھ جواب دے رہا ہے</value>
+    </data>
+    <data name="Http.ServerErrorShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کسی روٹ کی درخواستوں کا وہ حصہ جن کا ویب سرور نے 5xx حالت کے ساتھ جواب دیا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم پچاس ہوں۔</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Title" xml:space="preserve">
+        <value>ویب سرور پر کنکشنز قطار میں ہیں</value>
+    </data>
+    <data name="Http.KestrelQueuedConnectionsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کے ویب سرور کے قبول کیے گئے مگر ابھی خدمت شروع نہ کیے گئے کنکشنز کی زیادہ سے زیادہ تعداد۔ کنکشنز یہاں اس وقت قطار میں لگتے ہیں جب تھریڈ پول کے پاس انہیں شروع کرنے کے لیے کوئی خالی تھریڈ نہ ہو، جسے کالرز ایک سست جواب کے طور پر دیکھتے ہیں جو سرور کی اپنی پیمائشیں ظاہر نہیں کرتیں۔</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Title" xml:space="preserve">
+        <value>ویب سرور پر درخواستیں قطار میں ہیں</value>
+    </data>
+    <data name="Http.KestrelQueuedRequestsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کے ویب سرور کی کھلے کنکشنز پر موصول ہونے والی مگر ابھی خدمت شروع نہ کی گئی درخواستوں کی زیادہ سے زیادہ تعداد۔</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Title" xml:space="preserve">
+        <value>بیک وقت کئی درخواستیں جاری تھیں</value>
+    </data>
+    <data name="Http.ServerActiveRequestsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کا ویب سرور ایک ہی لمحے میں جتنی درخواستیں نمٹا رہا تھا ان کی زیادہ سے زیادہ تعداد۔</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>HTTP کاؤنٹرز کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Http.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>HTTP کاؤنٹرز کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Http.Failed.Title" xml:space="preserve">
+        <value>HTTP کاؤنٹرز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Http.Failed.Meaning" xml:space="preserve">
+        <value>1 جب HTTP کاؤنٹرز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Title" xml:space="preserve">
+        <value>ڈیٹا بیس سیشنز لاکس کے منتظر ہیں</value>
+    </data>
+    <data name="Postgres.WaitingBackendsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر لاک کے منتظر ڈیٹا بیس سیشنز کی زیادہ سے زیادہ تعداد۔</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Title" xml:space="preserve">
+        <value>ایک ڈیٹا بیس کوئری طویل وقت تک چلی</value>
+    </data>
+    <data name="Postgres.LongestRunningQuerySeconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی کوئری کے چلنے کا سب سے طویل وقت۔</value>
+    </data>
+    <data name="Postgres.Deadlocks.Title" xml:space="preserve">
+        <value>ڈیٹا بیس نے ڈیڈلاکس کا پتہ لگایا</value>
+    </data>
+    <data name="Postgres.Deadlocks.Meaning" xml:space="preserve">
+        <value>دورانیے میں ڈیٹا بیس کے پتہ لگائے گئے ڈیڈلاکس کی تعداد۔</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Title" xml:space="preserve">
+        <value>ایک ریپلیکا پرائمری سے پیچھے ہے</value>
+    </data>
+    <data name="Postgres.ReplicationLagSeconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی ریپلیکا کا پرائمری سے سب سے زیادہ پیچھے ہونا۔</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Title" xml:space="preserve">
+        <value>ڈیٹا بیس ڈسک سے پڑھ رہا ہے</value>
+    </data>
+    <data name="Postgres.CacheHitRatioPercent.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر بلاک ریڈز کا وہ کم ترین حصہ جو ڈیٹا بیس نے میموری سے فراہم کیا۔</value>
+    </data>
+    <data name="Postgres.RollbackShare.Title" xml:space="preserve">
+        <value>ڈیٹا بیس کی کئی ٹرانزیکشنز رول بیک ہوئیں</value>
+    </data>
+    <data name="Postgres.RollbackShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں ٹرانزیکشنز کا وہ حصہ جو رول بیک ہوا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم ایک سو ہوں۔</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Title" xml:space="preserve">
+        <value>ایک اسٹینڈبائی ری پلے میں سست ہے</value>
+    </data>
+    <data name="Postgres.ReplayLagSeconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی اسٹینڈبائی کا موصول شدہ ڈیٹا کو ری پلے کرنے میں سب سے زیادہ پیچھے ہونا۔</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Title" xml:space="preserve">
+        <value>ڈیٹا بیس نے غلطیاں لاگ کیں</value>
+    </data>
+    <data name="Postgres.ErrorLogLines.Meaning" xml:space="preserve">
+        <value>دورانیے میں ڈیٹا بیس کی جانب سے error سطح یا اس سے بدتر پر لاگ کی گئی سطروں کی تعداد۔</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>Postgres میٹرکس کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Postgres.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>Postgres میٹرکس کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Postgres.Failed.Title" xml:space="preserve">
+        <value>Postgres میٹرکس کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Postgres.Failed.Meaning" xml:space="preserve">
+        <value>1 جب Postgres میٹرکس کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Resp.Connected.Title" xml:space="preserve">
+        <value>ایک نوڈ کیش سے منسلک نہیں</value>
+    </data>
+    <data name="Resp.Connected.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کوئی نوڈ کیش سے منسلک تھا، ورنہ 0۔</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Title" xml:space="preserve">
+        <value>کیش کمانڈز جمع ہو رہی ہیں</value>
+    </data>
+    <data name="Resp.OutstandingMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی نوڈ کی بھیجی گئی یا قطار میں رکھی گئی مگر ابھی جواب نہ پانے والی کیش کمانڈز کی زیادہ سے زیادہ تعداد۔</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Title" xml:space="preserve">
+        <value>کیش کنکشنز ناکام ہوئے</value>
+    </data>
+    <data name="Resp.ConnectionFailures.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ سے کیش کا کنکشن جتنی بار ناکام ہوا اس کی تعداد۔</value>
+    </data>
+    <data name="Resp.InternalErrors.Title" xml:space="preserve">
+        <value>کیش کلائنٹ نے اندرونی غلطیاں رپورٹ کیں</value>
+    </data>
+    <data name="Resp.InternalErrors.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کے کیش کلائنٹ کی رپورٹ کردہ اندرونی غلطیوں کی تعداد۔</value>
+    </data>
+    <data name="Resp.MemoryShare.Title" xml:space="preserve">
+        <value>کیش اپنی میموری کی حد کے قریب ہے</value>
+    </data>
+    <data name="Resp.MemoryShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کیش کا سب سے زیادہ میموری استعمال، اس کی حد کے تناسب سے، جہاں حد مقرر ہو۔</value>
+    </data>
+    <data name="Resp.EvictedKeys.Title" xml:space="preserve">
+        <value>کیش نے کلیدیں خارج کیں</value>
+    </data>
+    <data name="Resp.EvictedKeys.Meaning" xml:space="preserve">
+        <value>دورانیے میں میموری کی کمی کی وجہ سے کیش کی خارج کردہ کلیدوں کی تعداد۔ خارج شدہ حالت دوبارہ شمار کی جاتی ہے یا کھو جاتی ہے۔</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Title" xml:space="preserve">
+        <value>کیش کلائنٹس رکے ہوئے ہیں</value>
+    </data>
+    <data name="Resp.BlockedClientsMaximum.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کیش کے انتظار میں رکے ہوئے کلائنٹس کی زیادہ سے زیادہ تعداد۔</value>
+    </data>
+    <data name="Resp.SlowOperations.Title" xml:space="preserve">
+        <value>کیش نے سست کمانڈز لاگ کیں</value>
+    </data>
+    <data name="Resp.SlowOperations.Meaning" xml:space="preserve">
+        <value>دورانیے میں کیش کی جانب سے سست کے طور پر لاگ کی گئی کمانڈز کی تعداد۔</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Title" xml:space="preserve">
+        <value>کیش کنکشنز منقطع ہوئے یا بحال ہوئے</value>
+    </data>
+    <data name="Resp.ConnectionEvents.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کی درج کردہ کیش کنکشن کی ناکامیوں اور بحالیوں کی تعداد۔</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Title" xml:space="preserve">
+        <value>کسی انسٹینس پر RESP ہائی ایویلیبلٹی فعال نہیں</value>
+    </data>
+    <data name="Resp.OrchestratorEnabled.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں کسی نمونے پر کسی بھی انسٹینس نے کسی ایسے اسٹور کے لیے RESP آرکیسٹریٹر فعال کیا ہوا تھا جس کا وہ انتظام کر سکتا تھا، ورنہ 0۔</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Title" xml:space="preserve">
+        <value>کوئی RESP آرکیسٹریٹر لیڈر نہیں</value>
+    </data>
+    <data name="Resp.OrchestratorLeader.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی انسٹینس نے کوئی لیڈر دیکھا، ورنہ 0۔ لیڈر کے بغیر کوئی بھی اسٹور کو تشکیل یا مرمت نہیں کرتا۔</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Title" xml:space="preserve">
+        <value>RESP آرکیسٹریٹر کا etcd کورم پورا نہیں</value>
+    </data>
+    <data name="Resp.OrchestratorEtcdQuorum.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی انسٹینس کے پاس etcd کورم تھا، ورنہ 0۔ اس کے بغیر کوئی فیل اوور نہیں ہو سکتا۔</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Title" xml:space="preserve">
+        <value>RESP آرکیسٹریٹر کا مبصر کورم پورا نہیں</value>
+    </data>
+    <data name="Resp.OrchestratorObserverQuorum.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں کسی انسٹینس کے آخری نمونے پر اتنے مبصر زندہ تھے کہ کسی پرائمری کو مردہ قرار دے سکیں، ورنہ 0۔</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Title" xml:space="preserve">
+        <value>کیش کی کوئی متبادل نقل نہیں</value>
+    </data>
+    <data name="Resp.OrchestratorRedundancyNone.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی انسٹینس کو ذمہ داری سنبھالنے کے قابل کوئی ریپلیکا، یا کوئی پرائمری، نظر نہیں آیا، ورنہ 0۔</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Title" xml:space="preserve">
+        <value>ایک کیش ریپلیکا پیچھے رہ رہا ہے</value>
+    </data>
+    <data name="Resp.OrchestratorReplicaLagBytes.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی انسٹینس کے کسی نمونے پر کسی ریپلیکا کا پرائمری سے پیچھے ہونے کے بائٹس کی سب سے بڑی تعداد۔</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Title" xml:space="preserve">
+        <value>کیش کا فیل اوور ہوا</value>
+    </data>
+    <data name="Resp.OrchestratorFailovers.Meaning" xml:space="preserve">
+        <value>دورانیے میں RESP آرکیسٹریٹر کے شروع کیے گئے فیل اوورز کی تعداد۔</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Title" xml:space="preserve">
+        <value>کیش فیل اوور میں تحریریں ضائع ہوئیں</value>
+    </data>
+    <data name="Resp.OrchestratorEstimatedLossBytes.Meaning" xml:space="preserve">
+        <value>دورانیے میں مکمل ہونے والے فیل اوورز میں ضائع ہونے والی تحریروں کے بائٹس کی تخمینی تعداد۔</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Title" xml:space="preserve">
+        <value>کیش فیل اوور روک دیا گیا</value>
+    </data>
+    <data name="Resp.OrchestratorFailoverWithheld.Meaning" xml:space="preserve">
+        <value>دورانیے میں RESP آرکیسٹریٹر نے جتنی بار فیل اوور سے گریز کیا اس کی تعداد۔</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>RESP کیش میٹرکس کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Resp.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>RESP کیش میٹرکس کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Resp.Failed.Title" xml:space="preserve">
+        <value>RESP کیش میٹرکس کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Resp.Failed.Meaning" xml:space="preserve">
+        <value>1 جب RESP کیش میٹرکس کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Title" xml:space="preserve">
+        <value>ایک etcd رکن غیر صحت مند ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdMemberHealthy.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی etcd رکن نے خود کو صحت مند بتایا، ورنہ 0۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Title" xml:space="preserve">
+        <value>ایک etcd رکن کو کوئی لیڈر نظر نہیں آتا</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdHasLeader.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی etcd رکن کو کوئی لیڈر نظر آیا، ورنہ 0۔ لیڈر کے بغیر کلسٹر یہ طے نہیں کر سکتا کہ کون سا ڈیٹا بیس نوڈ پرائمری ہے۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Title" xml:space="preserve">
+        <value>etcd لیڈر تبدیل ہوا</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdLeaderChanges.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی etcd رکن نے جتنی بار لیڈر کو تبدیل ہوتے دیکھا اس کی تعداد۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Title" xml:space="preserve">
+        <value>etcd نے الارم جاری کیا ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdAlarms.Meaning" xml:space="preserve">
+        <value>دورانیے میں آخری نمونے پر کسی etcd رکن کے جاری کردہ الارمز کی تعداد۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Title" xml:space="preserve">
+        <value>etcd کی جگہ ختم ہو گئی ہے اور وہ تحریریں مسترد کر رہا ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdNoSpaceAlarm.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی etcd رکن کا NOSPACE الارم جاری تھا، ورنہ 0۔ جب تک الارم غیر فعال نہ کیا جائے، ڈیٹا بیس کلسٹر نہ لیڈر لاک رکھ سکتا ہے اور نہ فیل اوور کر سکتا ہے۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Title" xml:space="preserve">
+        <value>etcd ڈیٹا بیس اپنے کوٹے کی طرف بڑھ رہا ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdDatabaseBytes.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی etcd رکن کے ڈیٹا بیس کا سب سے بڑا سائز۔ کوٹے پر پہنچ کر etcd تحریریں مسترد کر دیتا ہے۔ تصدیق کریں کہ آٹو کمپیکشن چل رہا ہے اور کوٹہ بڑھایا جا چکا ہے۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Title" xml:space="preserve">
+        <value>etcd تجاویز ناکام ہوئیں</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdProposalsFailed.Meaning" xml:space="preserve">
+        <value>دورانیے میں ان تجاویز کی تعداد جنہیں کوئی etcd رکن کمٹ کرنے میں ناکام رہا۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Title" xml:space="preserve">
+        <value>etcd ڈسک پر لکھنے میں سست ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdWalFsyncMilliseconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی etcd رکن کو اپنا لاگ ڈسک پر فلش کرنے میں لگنے والا سب سے زیادہ اوسط وقت۔ سست ڈسک لیڈر کے انتخابات کا امکان بڑھا دیتی ہے۔</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Title" xml:space="preserve">
+        <value>ایک ڈیٹا بیس نوڈ بہت پیچھے ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniLagBytes.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی ڈیٹا بیس نوڈ کا پرائمری سے سب سے زیادہ پیچھے ہونا۔</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Title" xml:space="preserve">
+        <value>ایک ڈیٹا بیس نوڈ ری اسٹارٹ کا منتظر ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniPendingRestart.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی ڈیٹا بیس نوڈ میں کوئی کنفیگریشن تبدیلی ری اسٹارٹ کی منتظر تھی، ورنہ 0۔</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Title" xml:space="preserve">
+        <value>ڈیٹا بیس کلسٹر کے پاس کوئی لیڈر لاک نہیں</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterUnlocked.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی ڈیٹا بیس نوڈ نے کلسٹر کو لیڈر لاک کے بغیر دیکھا، ورنہ 0۔ جب تک یہ صورتحال برقرار رہے کوئی نوڈ پرائمری نہیں ہوتا۔</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Title" xml:space="preserve">
+        <value>ایک ڈیٹا بیس نوڈ پر ری پلے موقوف ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniReplayPaused.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی ڈیٹا بیس نوڈ پر ری پلے موقوف تھا، ورنہ 0۔</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Title" xml:space="preserve">
+        <value>ڈیٹا بیس کلسٹر کی حالت تبدیل ہوئی</value>
+    </data>
+    <data name="EtcdAndPatroni.PatroniClusterEvents.Meaning" xml:space="preserve">
+        <value>دورانیے میں ڈیٹا بیس کلسٹر کی درج کردہ کردار، حالت یا ٹائم لائن کی تبدیلیوں کی تعداد، جیسے کوئی فیل اوور۔</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Title" xml:space="preserve">
+        <value>etcd کلسٹر کی حالت تبدیل ہوئی</value>
+    </data>
+    <data name="EtcdAndPatroni.EtcdClusterEvents.Meaning" xml:space="preserve">
+        <value>دورانیے میں etcd کلسٹر کی درج کردہ لیڈر، صحت یا رکنیت کی تبدیلیوں کی تعداد۔</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>etcd اور Patroni کی حالتوں کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="EtcdAndPatroni.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>etcd اور Patroni کی حالتوں کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Title" xml:space="preserve">
+        <value>etcd اور Patroni کی حالتوں کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="EtcdAndPatroni.Failed.Meaning" xml:space="preserve">
+        <value>1 جب etcd اور Patroni کی حالتوں کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Title" xml:space="preserve">
+        <value>ایک کنٹینر دوبارہ شروع ہوا</value>
+    </data>
+    <data name="Docker.ContainerRestarts.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی کنٹینر کے دوبارہ شروع ہونے کی تعداد۔</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Title" xml:space="preserve">
+        <value>ایک کنٹینر میموری کی وجہ سے ختم کیا گیا</value>
+    </data>
+    <data name="Docker.ContainerOomKilled.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کوئی کنٹینر میموری ختم ہونے کی وجہ سے ختم کیا جا چکا تھا، ورنہ 0۔</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Title" xml:space="preserve">
+        <value>ایک کنٹینر اپنی میموری کی حد کے قریب ہے</value>
+    </data>
+    <data name="Docker.ContainerMemoryPercent.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی کنٹینر کا سب سے زیادہ میموری استعمال، اس کی حد کے تناسب سے۔</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Title" xml:space="preserve">
+        <value>ایک کنٹینر اپنی پروسیس کی حد کے قریب ہے</value>
+    </data>
+    <data name="Docker.ContainerPidsShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نمونے پر کسی کنٹینر کے پروسیسز اور تھریڈز کی زیادہ سے زیادہ تعداد، اس کی حد کے تناسب سے۔</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Title" xml:space="preserve">
+        <value>ایک کنٹینر غیر صحت مند ہے</value>
+    </data>
+    <data name="Docker.ContainerUnhealthy.Meaning" xml:space="preserve">
+        <value>1 جب دورانیے میں آخری نمونے پر کسی کنٹینر نے خود کو غیر صحت مند بتایا، ورنہ 0۔</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Title" xml:space="preserve">
+        <value>کنٹینر میٹرکس کے نمونے لینا بند ہو گیا ہے</value>
+    </data>
+    <data name="Docker.SecondsSinceLastSample.Meaning" xml:space="preserve">
+        <value>کنٹینر میٹرکس کے آخری محفوظ شدہ نمونے اور دورانیے کے اختتام کے درمیان سیکنڈ۔ نمونے ہر منٹ لکھے جاتے ہیں، اس لیے اتنا طویل وقفہ ظاہر کرتا ہے کہ نمونہ لینے والا رک گیا ہے یا لکھ نہیں پا رہا، اور انہیں پڑھنے والی ہر جانچ اندھی ہے۔</value>
+    </data>
+    <data name="Docker.Failed.Title" xml:space="preserve">
+        <value>کنٹینر میٹرکس کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Docker.Failed.Meaning" xml:space="preserve">
+        <value>1 جب کنٹینر میٹرکس کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Title" xml:space="preserve">
+        <value>آرکائیور نے سست مراحل لاگ کیے</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverWarnings.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی ماڈل کی ٹرانزیکشنز کو آرکائیو کرنے کے کسی مرحلے نے جتنی بار اپنی انتباہی حد سے زیادہ وقت لیا، اس کی تعداد۔</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>آرکائیور کا ایک مرحلہ بہت سست تھا</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.ArchiverStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر آرکائیور کے کسی مرحلے میں لگنے والا سب سے طویل وقت۔ موضوع نوڈ اور مرحلے کا نمبر ہے۔</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Title" xml:space="preserve">
+        <value>کیس کی تخلیق نے سست مراحل لاگ کیے</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationWarnings.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کیس بنانے کے کسی مرحلے نے جتنی بار اپنی انتباہی حد سے زیادہ وقت لیا، اس کی تعداد۔</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Title" xml:space="preserve">
+        <value>کیس کی تخلیق کا ایک مرحلہ بہت سست تھا</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.CaseCreationStageMaximumMilliseconds.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر کیس بنانے کے کسی مرحلے میں لگنے والا سب سے طویل وقت۔ موضوع نوڈ اور مرحلے کا نمبر ہے۔</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Title" xml:space="preserve">
+        <value>آرکائیور اور کیس کی تخلیق کے کاؤنٹرز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="ArchiverAndCaseCreation.Failed.Meaning" xml:space="preserve">
+        <value>1 جب آرکائیور اور کیس کی تخلیق کے کاؤنٹرز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Title" xml:space="preserve">
+        <value>ایپلیکیشن نے غلطیاں لاگ کیں</value>
+    </data>
+    <data name="Logs.ApplicationErrors.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کی جانب سے error سطح یا اس سے بدتر پر لاگ کی گئی سطروں کی تعداد۔</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Title" xml:space="preserve">
+        <value>ایک کنٹینر نے اپنی ایرر اسٹریم میں بہت کچھ لکھا</value>
+    </data>
+    <data name="Logs.ContainerErrorLines.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی کنٹینر کی جانب سے اپنی ایرر اسٹریم میں لکھی گئی سطروں کی تعداد۔</value>
+    </data>
+    <data name="Logs.Failed.Title" xml:space="preserve">
+        <value>لاگز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Logs.Failed.Meaning" xml:space="preserve">
+        <value>1 جب لاگز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Security.WafAttacks.Title" xml:space="preserve">
+        <value>فائر وال بہت سی ٹریفک مسترد کر رہی ہے</value>
+    </data>
+    <data name="Security.WafAttacks.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر ویب ایپلیکیشن فائر وال سے مطابقت رکھنے والی درخواستوں کی تعداد۔</value>
+    </data>
+    <data name="Security.FailedLogins.Title" xml:space="preserve">
+        <value>کئی سائن اِن ناکام ہوئے</value>
+    </data>
+    <data name="Security.FailedLogins.Meaning" xml:space="preserve">
+        <value>دورانیے میں ناکام ہونے والے سائن اِن کی تعداد۔</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Title" xml:space="preserve">
+        <value>اپ لوڈ اسکینر نے جواب نہیں دیا۔ اپ لوڈز مسترد کیے جا رہے ہیں۔</value>
+    </data>
+    <data name="Security.UploadScannerUnreachable.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر اپ لوڈ اسکینر کی ان جانچوں کی تعداد جو ناکام ہوئیں۔</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Title" xml:space="preserve">
+        <value>اپ لوڈز مسترد کیے گئے کیونکہ انہیں اسکین نہیں کیا جا سکا</value>
+    </data>
+    <data name="Security.UploadsRefusedUnscanned.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ پر مسترد کیے گئے اپ لوڈز کی تعداد، کیونکہ اسکینر دستیاب نہیں تھا، بہت سست تھا، غلطی میں تھا، یا مواد اس کے لیے بہت بڑا تھا۔</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Title" xml:space="preserve">
+        <value>میلویئر اسکین نے اپ لوڈز مسترد کیے</value>
+    </data>
+    <data name="Security.UploadsRefusedInfected.Meaning" xml:space="preserve">
+        <value>دورانیے میں کسی نوڈ کے مسترد کردہ اپ لوڈز کی تعداد، کیونکہ اسکینر کو کوئی خطرہ ملا یا اس نے مواد کو روک دیا۔</value>
+    </data>
+    <data name="Security.Failed.Title" xml:space="preserve">
+        <value>سیکیورٹی واقعات کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Security.Failed.Meaning" xml:space="preserve">
+        <value>1 جب سیکیورٹی واقعات کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Title" xml:space="preserve">
+        <value>دورانیے میں شروع ہونے والے عملوں میں ایک واقعہ ہے</value>
+    </data>
+    <data name="Process.InstancesWithIncident.Meaning" xml:space="preserve">
+        <value>کسی عمل کے ان انسٹینسز کی تعداد جو دورانیے میں شروع ہوئے اور جن میں کوئی واقعہ ہے، یعنی کوئی مرحلہ ناکام ہوا اور انسٹینس پھنسا ہوا ہے۔</value>
+    </data>
+    <data name="Process.Failed.Title" xml:space="preserve">
+        <value>عملوں کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="Process.Failed.Meaning" xml:space="preserve">
+        <value>1 جب عملوں کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Title" xml:space="preserve">
+        <value>Ask Jooby کے رنز ناکام ہو رہے ہیں</value>
+    </data>
+    <data name="AskJooby.FailedTurnShare.Meaning" xml:space="preserve">
+        <value>دورانیے میں شروع ہونے والے Ask Jooby رنز کا وہ حصہ جو ناکام ہوا۔ صرف وہاں جانچا جاتا ہے جہاں کم از کم پانچ ہوں۔</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Title" xml:space="preserve">
+        <value>Ask Jooby کے رنز راستے سے ہٹ گئے</value>
+    </data>
+    <data name="AskJooby.OffTrackTurns.Meaning" xml:space="preserve">
+        <value>دورانیے میں شروع ہونے والے ان Ask Jooby رنز کی تعداد جن کی صحت راستے سے ہٹ جانے کی حالت تک پہنچ گئی۔</value>
+    </data>
+    <data name="AskJooby.Failed.Title" xml:space="preserve">
+        <value>Ask Jooby رنز کی جانچیں پڑھی نہیں جا سکیں</value>
+    </data>
+    <data name="AskJooby.Failed.Meaning" xml:space="preserve">
+        <value>1 جب Ask Jooby رنز کی جانچیں اپنا ڈیٹا پڑھتے ہوئے ناکام ہو گئیں یا ان کا وقت ختم ہو گیا، اس لیے اس رن میں ان میں سے کسی کا بھی جائزہ نہیں لیا گیا۔</value>
+    </data>
+</root>

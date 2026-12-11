@@ -21,11 +21,10 @@ namespace Jube.AskJooby.Settings
             Func<string, string?> explicitEnvironment)
         {
             var tenantRows = new Dictionary<string, AskJoobySettingOverride>(StringComparer.Ordinal);
-            var globalRows = new Dictionary<string, AskJoobySettingOverride>(StringComparer.Ordinal);
 
             foreach (var row in overrides)
             {
-                (row.TenantRegistryId is null ? globalRows : tenantRows)[row.Key] = row;
+                tenantRows[row.Key] = row;
             }
 
             var resolved = new Dictionary<string, ResolvedAskJoobySetting>(StringComparer.Ordinal);
@@ -33,9 +32,8 @@ namespace Jube.AskJooby.Settings
             foreach (var definition in AskJoobySettingCatalogue.All)
             {
                 tenantRows.TryGetValue(definition.Key, out var tenantRow);
-                globalRows.TryGetValue(definition.Key, out var globalRow);
 
-                var one = ResolveOne(definition, tenantRow, globalRow, explicitEnvironment);
+                var one = ResolveOne(definition, tenantRow, explicitEnvironment);
 
                 resolved[definition.Key] = definition.Secret ? one with { Value = null } : one;
             }
@@ -44,28 +42,24 @@ namespace Jube.AskJooby.Settings
         }
 
         private static ResolvedAskJoobySetting ResolveOne(AskJoobySettingDefinition definition,
-            AskJoobySettingOverride? tenantRow, AskJoobySettingOverride? globalRow,
+            AskJoobySettingOverride? tenantRow,
             Func<string, string?> explicitEnvironment)
         {
             var environment = Environment(definition, explicitEnvironment);
             var note = AskJoobySettingNote.None;
 
-            var globalAllowed = definition.Editable ? globalRow : null;
-            var tenantAllowed = definition.Editable && definition.TenantMayOverride ? tenantRow : null;
-
-            var globalValue = Accept(definition, globalAllowed);
+            var tenantAllowed = definition.Editable ? tenantRow : null;
             var tenantValue = Accept(definition, tenantAllowed);
 
-            if ((globalAllowed is not null && globalValue is null) || (tenantAllowed is not null && tenantValue is null))
+            if (tenantAllowed is not null && tenantValue is null)
             {
                 note = AskJoobySettingNote.InvalidIgnored;
             }
 
-            var beneathTenant = globalValue ?? environment ?? definition.Default;
-
-            if (tenantValue is not null && definition.IsLimit && definition.IsNumeric
+            if (tenantValue is not null && definition is { IsLimit: true, IsNumeric: true }
                 && AskJoobySettingValues.TryNumber(tenantValue, out var tenantNumber)
-                && AskJoobySettingValues.TryNumber(beneathTenant, out var ceiling) && tenantNumber > ceiling)
+                && AskJoobySettingValues.TryNumber(environment ?? definition.Default, out var ceiling)
+                && tenantNumber > ceiling)
             {
                 tenantValue = null;
                 note = AskJoobySettingNote.AboveCeilingIgnored;
@@ -74,20 +68,14 @@ namespace Jube.AskJooby.Settings
             if (tenantValue is not null)
             {
                 return new ResolvedAskJoobySetting(definition.Key, tenantValue, AskJoobySettingSource.Tenant,
-                    tenantAllowed!.Version, tenantValue, globalValue, environment, note);
-            }
-
-            if (globalValue is not null)
-            {
-                return new ResolvedAskJoobySetting(definition.Key, globalValue, AskJoobySettingSource.Global,
-                    globalAllowed!.Version, tenantRow?.Value, globalValue, environment, note);
+                    tenantAllowed!.Version, tenantValue, environment, note);
             }
 
             return environment is not null
                 ? new ResolvedAskJoobySetting(definition.Key, environment, AskJoobySettingSource.Environment, 0,
-                    tenantRow?.Value, globalRow?.Value, environment, note)
+                    tenantRow?.Value, environment, note)
                 : new ResolvedAskJoobySetting(definition.Key, definition.Default, AskJoobySettingSource.Default, 0,
-                    tenantRow?.Value, globalRow?.Value, null, note);
+                    tenantRow?.Value, null, note);
         }
 
         private static string? Accept(AskJoobySettingDefinition definition, AskJoobySettingOverride? row)

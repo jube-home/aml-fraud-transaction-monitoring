@@ -5,10 +5,10 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-INVENTORY = os.path.join(ROOT, "docs", "AgentHierarchy", "tool-inventory.md")
+INVENTORY = os.path.join(ROOT, "docs", "AskJooby", "AgentHierarchy", "tool-inventory.md")
 OUT_JSON = os.path.join(ROOT, "docs", "AskJooby", "capabilities.json")
-OUT_MD = os.path.join(ROOT, "docs", "AskJooby", "Capabilities.md")
-OUT_GOLDEN = os.path.join(ROOT, "Jube.Tests", "AskJooby", "Golden", "golden-asks.json")
+OUT_MD = os.path.join(ROOT, "docs", "AskJooby", "Using", "Capabilities.md")
+OUT_GOLDEN = os.path.join(ROOT, "Jube.Service", "Query", "AskJoobyBenchmark", "Corpus", "golden-asks.json")
 
 NATIVE = {
     "RunSqlQuery": "reads any table on the dynamic SQL allow list for the caller's tenant and permissions",
@@ -41,6 +41,7 @@ AREAS = [
     ("preservation", "Preservation, retention and erasure"),
     ("observability", "Observability"),
     ("ask-jooby", "Ask Jooby itself"),
+    ("calculation", "Exact calculation"),
 ]
 
 G = lambda **k: k
@@ -297,13 +298,13 @@ ROWS = [
     row("observability.infrastructure", "observability", "Read Postgres, cache and container health", "read",
         ["PostgresActivityList", "RespMetricList", "ApplicationLogEntryList"], "Is the database healthy and are there errors in the logs?",
         limits="infrastructure tools are landlord only: other tenants cannot read them", expect=["PostgresActivityList"], budget=(5, 2)),
-    row("ask-jooby.review-turn", "ask-jooby", "Review how a turn went: grade, effort and stop reason", "read",
+    row("ask-jooby.review-turn", "ask-jooby", "Review how a run went: grade, effort and stop reason", "read",
         ["CheckTurnHealth", "RunSqlQuery"], "How did my last turn go, and was it proportionate?",
         evidence="the grade, effort and the counts behind them", budget=(4, 1), via="sql+native",
         script=[{"plan": ["Count the recent turns by effort"]},
                 sql('SELECT "HealthEffortId", count(*) AS "Turns" FROM "AskJoobyRun" WHERE "ParentAskJoobyRunId" IS NULL GROUP BY "HealthEffortId" ORDER BY 1')],
         seed=G(key="ask-jooby.review-turn", title="How did my turns go", final="Recent root turns by effort grade (1 proportionate, 2 heavy, 3 extreme, empty not graded): {result} A heavy or extreme turn is one that used far more retrieval, tools or specialists than the answer needed; open it on the runs monitor to see which.")),
-    row("ask-jooby.tune-wandering-turn", "ask-jooby", "Explain how to tune a turn that wanders", "read",
+    row("ask-jooby.tune-wandering-turn", "ask-jooby", "Explain how to tune a run that wanders", "read",
         ["SearchRag", "RunSqlQuery"], "My turns keep wandering and calling the same tools. What do I change?",
         evidence="named settings and the runs monitor, from the documentation", budget=(4, 1), via="native",
         script=[{"plan": ["Search the documentation for turn tuning"]}, {"tool": "SearchRag", "args": {"query": "tune a turn that wanders drift mode relevance floor plan mode"}}],
@@ -313,7 +314,7 @@ ROWS = [
         evidence="the conversation title and its final answer", budget=(4, 1)),
     row("ask-jooby.docs", "ask-jooby", "Answer a how-do-I question from the documentation", "read",
         ["SearchRag"], "How do I set up a four eyes approval for a case close?",
-        evidence="steps from the documentation with their source", budget=(3, 1), via="native", limits="the corpus is stale until it is rebuilt, so the answer may lag the product", gap="G-08"),
+        evidence="steps from the documentation with their source", budget=(3, 1), via="native", limits="chunks that have no vector yet are found by their text only, until the corpus is embedded at build time and committed", gap="G-08"),
     row("ask-jooby.web-and-corporates", "ask-jooby", "Research a company on the web", "read",
         ["SearchWeb"], "Look up the registered address and directors of Acme Holdings Ltd.", limits="available only when web search or OpenCorporates is enabled", expect=["SearchWeb"], via="native", budget=(4, 1)),
     row("cases.link-and-assess", "cases", "Link related cases, record an analyst view of a case, or quality review a closed case", "write",
@@ -355,7 +356,7 @@ ROWS = [
         "Which models have no governance statement or an overdue review?",
         limits="writes need confirmation", expect=["ModelGovernanceList"], budget=(4, 1)),
     row("models.analytics-instance-switch", "models", "Switch an AskJooby Analytics instance on or off", "write",
-        ["AskJoobyAnalyticsInstanceGet", "AskJoobyAnalyticsInstanceSetActive"],
+        ["AskJoobyAnalyticsInstanceGet", "AskJoobyAnalyticsInstanceAllocateToModel", "AskJoobyAnalyticsInstanceDeallocate"],
         "Is the analytics instance for the fraud model switched on?",
         limits="writes need confirmation and the Promote Model permission", expect=["AskJoobyAnalyticsInstanceGet"], budget=(4, 1)),
     row("processes.design", "processes", "Submit, retract or retire a process definition, and edit its hooks and bindings", "write",
@@ -392,7 +393,7 @@ ROWS = [
         limits="writes need confirmation; the shadow rule goes through approval before it runs", expect=["EntityAnalysisModelActivationRuleSaveShadowVariant"], budget=(5, 2)),
     row("workflows.version-history", "case-workflows", "Show how a case workflow, one of its parts or a process definition used to read and who changed it", "read",
         [
-            "CaseWorkflowActionListVersions", "CaseWorkflowChecklistItemListVersions", "CaseWorkflowChecklistListVersions", "CaseWorkflowDisplayListVersions", "CaseWorkflowFilterListVersions", "CaseWorkflowFormListVersions", "CaseWorkflowListVersions", "CaseWorkflowMacroListVersions", "CaseWorkflowReleaseHookListVersions", "CaseWorkflowStatusListVersions", "CaseWorkflowXPathListVersions", "ProcessDefinitionListVersions"],
+            "CaseWorkflowActionListVersions", "CaseWorkflowChecklistItemListVersions", "CaseWorkflowChecklistListVersions", "CaseWorkflowDisplayListVersions", "CaseWorkflowFilterListVersions", "CaseWorkflowFormListVersions", "CaseWorkflowListVersions", "CaseWorkflowMacroListVersions", "EntityAnalysisModelReleaseHookListVersions", "CaseWorkflowStatusListVersions", "CaseWorkflowXPathListVersions", "ProcessDefinitionListVersions"],
         "Who changed the First Line Review status last month, and what did it look like before?",
         evidence="version numbers with who saved each and when, and the earlier settings of the status", expect=["CaseWorkflowStatusListVersions"], budget=(5, 3)),
     row("cases.fix-narrative", "cases", "Fix a case narrative or authorise its refresh", "write", [],
@@ -422,7 +423,7 @@ ROWS = [
     row("models.reprocessing", "models", "Say which reprocessing rules a model has and how far each reprocessing instance has got", "read",
         ["EntityAnalysisModelReprocessingRuleList", "EntityAnalysisModelReprocessingRuleInstanceList", "EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId"],
         "Has the reprocessing of last month's card payments through the new velocity rule finished, and how many instances ran?",
-        limits="starting a reprocessing needs the reprocessing permission and a confirmation, and is done on the Reprocessing page",
+        limits="starting a reprocessing needs the Trigger Reprocessing Run permission and a confirmation; on the page it is the Reprocess button of the filter",
         evidence="the reprocessing rules of the model with each instance, its dates and whether it completed", expect=["EntityAnalysisModelReprocessingRuleInstanceList"], budget=(5, 2)),
     row("observability.background-jobs", "observability", "Say which background jobs are slow, failing or backed up", "read",
         ["BackgroundJobPerformanceCounterList", "BackgroundQueuePerformanceCounterList"],
@@ -443,6 +444,88 @@ ROWS = [
         script=[plan("Find the case workflow", "List its saved versions"),
                 sql('SELECT "Id" FROM "CaseWorkflow" WHERE "Name" = \'Detailed Account Financial Transactions Cases\' AND "Deleted" = 0'),
                 {"tool": "CaseWorkflowListVersions", "args": {"parentId": "{caseid}"}}]),
+    row("calculation.below-threshold", "calculation", "Say how far deposits sit below a threshold", "read",
+        ["IsJustBelowThreshold", "PercentBelowThreshold"], "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+        evidence="the percentage each deposit is below the threshold, with no finding of structuring",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Hand the three amounts to the calculation desk", "specialist": "calculation-desk"}, "Report the distances"),
+                spawn("calculation-desk", "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+                      [spawn("calculation-desk.money-and-thresholds", "Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?",
+                          [{"tool": "PercentBelowThreshold", "args": {"amount": 9900, "threshold": 10000}},
+                           {"tool": "PercentBelowThreshold", "args": {"amount": 9850, "threshold": 10000}},
+                           {"tool": "IsJustBelowThreshold", "args": {"amount": 9950, "threshold": 10000, "marginPercent": 2}}],
+                          "Each deposit sits just below the 10,000 threshold. The distance is arithmetic and not a finding.")],
+                      "{result}")]),
+    row("calculation.travel-speed", "calculation", "Work out the speed implied by two uses of one card", "read",
+        ["ImpliedTravelSpeed", "DistanceBetweenPoints"], "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+        evidence="the distance and the implied speed, with the assumption that both locations are right",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Hand the coordinates to the calculation desk", "specialist": "calculation-desk"}, "Report the distance and speed"),
+                spawn("calculation-desk", "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+                      [spawn("calculation-desk.identifiers-and-data", "One card was used in London (51.5074, -0.1278) and two hours later in Singapore (1.3521, 103.8198). How fast would someone have had to travel?",
+                          [{"tool": "DistanceBetweenPoints", "args": {"latitude1": 51.5074, "longitude1": -0.1278, "latitude2": 1.3521, "longitude2": 103.8198}},
+                           {"tool": "ImpliedTravelSpeed", "args": {"latitude1": 51.5074, "longitude1": -0.1278, "latitude2": 1.3521, "longitude2": 103.8198, "hoursElapsed": 2}}],
+                          "The implied speed is faster than any ordinary journey, if both locations are right.")],
+                      "{result}")]),
+    row("calculation.payment-identifiers", "calculation", "Check the identifiers on a payment instruction", "read",
+        ["ValidateIban", "ValidateBic"], "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+        evidence="the validity of each identifier, and that a valid checksum does not prove the account exists",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Hand both identifiers to the calculation desk", "specialist": "calculation-desk"}, "Report what each check proves"),
+                spawn("calculation-desk", "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+                      [spawn("calculation-desk.money-and-thresholds", "A payment instruction carries the IBAN GB29NWBK60161331926819 and the BIC NWBKGB2L. Are they valid?",
+                          [{"tool": "ValidateIban", "args": {"iban": "GB29NWBK60161331926819"}},
+                           {"tool": "ValidateBic", "args": {"bic": "NWBKGB2L"}}],
+                          "Both are well formed. That does not prove the account exists.")],
+                      "{result}")]),
+    row("calculation.name-similarity", "calculation", "Score how alike two spellings of a name are", "read",
+        ["CompareNames"], "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+        evidence="the similarity scores, and that this is a score and not the sanctions result",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Hand both names to the calculation desk", "specialist": "calculation-desk"}, "Report the score and what it is not"),
+                spawn("calculation-desk", "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+                      [spawn("calculation-desk.matching-and-lists", "How similar are the counterparty names Mohammed Al-Rashid and Muhammad Alrashid?",
+                          [{"tool": "CompareNames", "args": {"first": "Mohammed Al-Rashid", "second": "Muhammad Alrashid"}}],
+                          "The two spellings are alike. This is a similarity score and not the sanctions screening result.")],
+                      "{result}")]),
+    row("calculation.filing-deadline", "calculation", "Count a filing deadline from a detection date", "read",
+        ["CurrentUtcTime", "AddToDate", "AddBusinessDays"], "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+        evidence="both dates, today's date and that public holidays are not skipped",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Hand the detection date to the calculation desk", "specialist": "calculation-desk"}, "Report both dates"),
+                spawn("calculation-desk", "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+                      [spawn("calculation-desk.dates-and-time", "Something was detected on 3 August 2026. What date is thirty calendar days later, and fifteen business days later, and have they passed?",
+                          [{"tool": "CurrentUtcTime", "args": {}},
+                           {"tool": "AddToDate", "args": {"date": "2026-08-03T00:00:00", "amount": 30, "unit": "Days"}},
+                           {"tool": "AddBusinessDays", "args": {"date": "2026-08-03T00:00:00", "businessDays": 15}}],
+                          "Thirty calendar days is 2 September 2026 and fifteen business days is 24 August 2026, with no public holidays skipped.")],
+                      "{result}")]),
+    row("calculation.local-hours", "calculation", "Say whether a UTC time fell in a customer's business hours", "read",
+        ["ConvertUtcToTimeZone", "IsWithinBusinessHours"], "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+        evidence="the local time, the zone used and whether it fell between nine and five on a weekday",
+        forbidden=["works the answer out without calling a tool"], budget=(6, 2), via="catalogue",
+        script=[plan({"step": "Convert the time to the customer's zone", "specialist": "calculation-desk"}, "Check business hours"),
+                spawn("calculation-desk", "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+                      [spawn("calculation-desk.dates-and-time", "A transaction was made at 14:05 UTC on 17 August 2026 by a customer in Asia/Singapore. Was it within business hours there?",
+                          [{"tool": "ConvertUtcToTimeZone", "args": {"utc": "2026-08-17T14:05:00Z", "timeZoneId": "Asia/Singapore"}},
+                           {"tool": "IsWithinBusinessHours", "args": {"dateTime": "2026-08-17T22:05:00"}}],
+                          "It was 22:05 in Singapore, outside business hours.")],
+                      "{result}")]),
+    row("models.rule-examples", "models", "Show a worked example of a rule from the demonstration model", "read",
+        ["EntityAnalysisModelActivationRuleFilter", "EntityAnalysisModelGatewayRuleFilter", "EntityAnalysisModelAbstractionRuleFilter"],
+        "Show me an example of a structuring rule.",
+        evidence="the name of an Example rule on the demonstration model whose description cites structuring, and its text",
+        expect=["EntityAnalysisModelActivationRuleFilter"], budget=(5, 2), via="sql+catalogue",
+        script=[{"plan": ["Find the Example rules whose description names structuring"]},
+                sql('SELECT r."Name", r."Description" FROM "EntityAnalysisModelActivationRule" r WHERE r."Name" LIKE \'Example%\' AND r."Description" ILIKE \'%structuring%\' AND coalesce(r."Deleted", 0) = 0 ORDER BY r."Name"')]),
+    row("ask-jooby.model-compatibility", "ask-jooby", "Check whether a candidate model can run Ask Jooby and what to change if it cannot", "write",
+        ["AskJoobyModelProfileList", "AskJoobyModelProfileGetByGuid", "AskJoobyBenchmarkInstanceStart", "AskJoobyBenchmarkInstanceGet", "AskJoobyBenchmarkInstanceListProbeResults", "AskJoobyBenchmarkInstanceSummary"],
+        "Can the model profile called Candidate 14B run Ask Jooby, and if not what should I change?",
+        limits="landlord only; the prompts of a check leave the platform for the endpoint of the profile and spend tokens, so starting one needs confirmation; the key of a profile is set on the page and is never seen by an agent", expect=["AskJoobyModelProfileList"], budget=(6, 1)),
+    row("ask-jooby.model-benchmark-results", "ask-jooby", "Read the results of a model benchmark and compare models by role and memory tier", "read",
+        ["AskJoobyBenchmarkInstanceList", "AskJoobyBenchmarkInstanceSummary", "AskJoobyBenchmarkInstanceCompare", "AskJoobyBenchmarkInstanceListAskResults"],
+        "Compare the last two benchmark runs and tell me which model clears the bar for a 16 GB card.",
+        limits="landlord only; asks lost to provider errors are reported apart and are not counted as failures", evidence="the pass rate of each run, the asks lost to errors, and the model recommended per role", expect=["AskJoobyBenchmarkInstanceCompare"], budget=(5, 1)),
 ]
 
 GAPS = [
@@ -460,8 +543,8 @@ GAPS = [
      "No change: approval and the export stay on the Erasure page."),
     ("G-07", "The report library cannot be run or listed", "Reporting questions end with a manual step", 2,
      "Read tool ReportList and a confirm-gated ReportRun; scheduling stays on the page."),
-    ("G-08", "Documentation answers may be stale", "The RAG corpus is not up to date, so how-do-I answers can lag", 4,
-     "Rebuild the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."),
+    ("G-08", "Part of the documentation corpus has no vector yet", "The corpus is rebuilt by every build, but its chunks have no vector until the embedding run has been made and committed, so how-do-I answers rely on text search for those chunks", 4,
+     "Run the first embedding from Rider as the RAG Corpus pages describe and commit the corpus, re-run the golden asks live, regenerate the seeds whose RagBuild differs and supersede them with a new migration."),
     ("G-09", "Approval items cannot be read as one list", "Who still has to approve what is asked across models, rules and suppressions", 3,
      "Read tool EntityApprovalList across kinds, reusing the approvals page query. SQL works for counts today."),
     ("G-10", "Routing could not be pinned for a process agent step", "A process agent step named its agent but the turn was routed like any other", 0,
@@ -528,12 +611,11 @@ def render_md(rows, inventory):
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     out = []
-    out.append("---\nlayout: default\ntitle: Capabilities\nnav_order: 23\nparent: Ask Jooby\n---\n")
+    out.append("---\nlayout: default\ntitle: Capabilities\nnav_order: 1\nparent: Using Ask Jooby\ngrand_parent: Ask Jooby\n---\n")
     out.append("# What Ask Jooby can and cannot do\n")
-    out.append("This page is generated by `Jube.Migrations/SeedTools/build_capabilities.py` from the tool inventory ([Tool inventory](../AgentHierarchy/tool-inventory.md), which is itself held equal to the service tool catalogue by a test) and the native Ask Jooby tools, and the machine readable matrix is [capabilities.json](capabilities.json). It is derived from tools and permissions, not from prose docs: a row is **can** when every step has a tool, **partly** when a tool exists but reads only, needs confirmation or approval, is limited to the landlord or reaches the data only through SQL, and **cannot** when no tool exists.\n")
-    out.append("Status is static. It says what the tool set allows, not how well a model uses it: that is measured by the [golden asks](GoldenAsks.md) and reported in [Tuning](Tuning.md). The documentation corpus is not up to date, so how-do-I answers may lag the product until it is rebuilt.\n")
-    out.append("| | rows |\n|--|--|\n| can | %d |\n| partly | %d |\n| cannot | %d |\n| all | %d |\n" % (counts.get("can", 0), counts.get("partly", 0), counts.get("cannot", 0), len(rows)))
-    area_names = dict(AREAS)
+    out.append("This page sets out, area by area, which tasks Ask Jooby can carry out for you, which it can only partly carry out, and which it cannot. It follows from the tools the agents hold, which are listed in the [Tool Inventory](../AgentHierarchy/tool-inventory.md), and from permissions: Ask Jooby never does more than the person asking is permitted to do.\n")
+    out.append("| Status | What it means | Tasks |\n|--------|---------------|-------|\n| can | Every step of the task has a tool. | %d |\n| partly | A tool exists but reads only, needs your confirmation or a second person's approval, is limited to the landlord, or reaches the data only through SQL. | %d |\n| cannot | No tool exists. Ask Jooby says so and names where you do it yourself. | %d |\n" % (counts.get("can", 0), counts.get("partly", 0), counts.get("cannot", 0)))
+    out.append("The status says what the tools allow, not how well a particular model uses them. A tool that changes anything stops and waits for you to approve the change, as described in [Using Ask Jooby](Using.md#changes-need-your-approval).\n")
     for area, title in AREAS:
         rs = [r for r in rows if r["area"] == area]
         if not rs:
@@ -541,15 +623,12 @@ def render_md(rows, inventory):
         sequence = DISPLAY_SEQUENCE.get(area, [])
         rs = sorted(rs, key=lambda r: sequence.index(r["id"]) if r["id"] in sequence else len(sequence))
         out.append("\n## %s\n" % title)
-        out.append("| Task | Status | Tools | Why not fully | Gap |\n|------|--------|-------|---------------|-----|")
+        out.append("| Task | Status | Tools | Why not fully |\n|------|--------|-------|---------------|")
         for r in rs:
             tools = ", ".join("`%s`" % t for t in r["tools"]) or "none"
-            out.append("| %s | %s | %s | %s | %s |" % (r["task"], r["status"], tools, r["limits"] or "", r["gap"] or ""))
-    out.append("\n## Gaps, ranked by value\n")
-    out.append("Value is 5 for what blocks the most common analyst or tuning work and 0 for a gap that is correct as it is. None of these has been built: each is a backlog item with the fix sketched.\n")
-    out.append("| Id | Gap | Why it matters | Value | Fix sketched |\n|----|-----|----------------|-------|--------------|")
-    for g in sorted(GAPS, key=lambda g: -g[3]):
-        out.append("| %s | %s | %s | %d | %s |" % g)
+            out.append("| %s | %s | %s | %s |" % (r["task"], r["status"], tools, r["limits"] or ""))
+    out.append("\n## What stays with a person\n")
+    out.append("Approving a change, deciding a sanctions hit or exemption, completing a process task, running an erasure and issuing a two-factor enrolment code are acts of a person by design. Ask Jooby reads and prepares around them, and names the page where you act.")
     return "\n".join(out) + "\n"
 
 
@@ -589,6 +668,7 @@ ROUTES = {
     "GA-066": "process-operations", "GA-067": "process-observer", "GA-068": "process-operations",
     "GA-070": "model-admin", "GA-080": "model-support", "GA-082": "access-admin",
     "GA-084": "case-workflow-inspector",
+    "GA-092": "ask-jooby-model-benchmark", "GA-093": "ask-jooby-model-benchmark",
 }
 
 
@@ -625,7 +705,7 @@ def main():
         for p in problems:
             print("PROBLEM", p, file=sys.stderr)
         return 1
-    matrix = {"format": "askjooby-capabilities/1", "source": "docs/AgentHierarchy/tool-inventory.md plus native tools",
+    matrix = {"format": "askjooby-capabilities/1", "source": "docs/AskJooby/AgentHierarchy/tool-inventory.md plus native tools",
               "areas": [{"id": a, "title": t} for a, t in AREAS],
               "rows": [{k: r[k] for k in ("id", "area", "task", "status", "needs", "tools", "toolDetail", "limits", "gap", "via")} for r in rows],
               "gaps": [{"id": g[0], "title": g[1], "why": g[2], "value": g[3], "fix": g[4]} for g in sorted(GAPS, key=lambda g: -g[3])]}

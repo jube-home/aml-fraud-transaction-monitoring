@@ -55,6 +55,6 @@
     <value>Ta rozmowa nie istnieje.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Ta tura nie istnieje.</value>
+    <value>Ten przebieg nie istnieje.</value>
   </data>
 </root>

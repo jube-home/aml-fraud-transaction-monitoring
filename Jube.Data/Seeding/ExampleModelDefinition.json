@@ -24,10 +24,8 @@
             "MaxResponseElevation": 10,
             "CacheTtlIntervalValue": 1,
             "ActivationWatcherSample": 1,
-            "EnableActivationArchive": 1,
             "EnableActivationWatcher": 1,
             "EnableLogsWarnThreshold": 0,
-            "PromoteActivationArchive": null,
             "MaxActivationWatcherValue": 1,
             "MaxResponseElevationValue": null,
             "EnableResponseElevationLimit": 0,
@@ -2311,7 +2309,7 @@
                 "valid": true,
                 "condition": "AND"
             },
-            "Name": "CurrencyAmountAllGreaterThan0.",
+            "Name": "CurrencyAmountAllGreaterThan0_",
             "Active": 1,
             "Locked": null,
             "Compiled": null,
@@ -2323,7 +2321,7 @@
             "BuilderRuleScript": "If (Payload.CurrencyAmount > 0) Then \n   Return True \nEnd If",
             "MaxResponseElevation": 10
         },
-        "k": "CurrencyAmountAllGreaterThan0.",
+        "k": "CurrencyAmountAllGreaterThan0_",
         "p": "model-id",
         "r": {
         },
@@ -2574,16 +2572,11 @@
             "Active": 1,
             "Locked": null,
             "CaseStatusId": null,
-            "EnableVisualisation": 1
+            "EnableVisualisation": 0
         },
         "k": "Detailed Account Financial Transactions Cases",
         "p": "model-id",
         "r": {
-            "VisualisationRegistryGuid": {
-                "k": "ExampleEmbeddedVisualisation",
-                "t": "VisualisationRegistry",
-                "col": "Guid"
-            }
         },
         "t": "CaseWorkflow",
         "pk": null
@@ -4526,7 +4519,6 @@
             "Name": "ExampleMacro",
             "Active": 1,
             "Locked": null,
-            "Javascript": "alert('Example Macro Javascript Eval.');",
             "HttpEndpoint": null,
             "ImageLocation": "calculator.png",
             "NotificationBody": null,

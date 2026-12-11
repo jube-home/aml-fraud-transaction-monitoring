@@ -27,7 +27,7 @@ namespace Jube.App.Code
     {
         private const int Capacity = 200;
         private static readonly ILog log = LogManager.GetLogger(typeof(CaseNarrativeRefreshQueue));
-        private static readonly System.TimeSpan rejectWarnInterval = System.TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan rejectWarnInterval = TimeSpan.FromMinutes(1);
 
         private readonly Channel<int> channel = Channel.CreateBounded<int>(
             new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });

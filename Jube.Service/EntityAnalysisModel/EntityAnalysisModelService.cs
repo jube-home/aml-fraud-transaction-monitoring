@@ -14,13 +14,17 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Query;
+using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModel;
 using Jube.Dto.Filter;
 using Jube.Dto.Validation;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
+using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.EntityAnalysisModel;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
@@ -46,6 +50,7 @@ namespace Jube.Service.EntityAnalysisModel
         ];
 
         private static readonly int[] permissions = [6];
+        private readonly EntityApprovalService approvalService;
         private readonly ILog auditLog;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -69,7 +74,15 @@ namespace Jube.Service.EntityAnalysisModel
             this.permissionValidation = permissionValidation;
             repository = new ModelRepository(dbContext, userName);
             validator = new EntityAnalysisModelDtoValidator(repository, strings,
-                new EntityAnalysisModelRequestXpathRepository(dbContext, userName));
+                new EntityAnalysisModelRequestXpathRepository(dbContext, userName),
+                new GetPendingEntityApprovalEntityIdsQuery(dbContext, tenantRegistryId));
+            approvalService = new EntityApprovalService(dbContext, userName, tenantRegistryId, permissionValidation,
+                log, ApprovalRequirements.Defaults, serviceChangeBus);
+        }
+
+        private Task<bool> SettleAsync(int id, CancellationToken token)
+        {
+            return approvalService.ApproveWhenNoneRequiredAsync(EntityApprovalKind.EntityAnalysisModel, id, token);
         }
 
         public static IReadOnlyList<int> ListPermissions => listPermissions;
@@ -468,6 +481,8 @@ namespace Jube.Service.EntityAnalysisModel
                 var saved = await repository.InsertAsync(EntityAnalysisModelMapper.ToPoco(model), token)
                     .ConfigureAwait(false);
 
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
+
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
                 op.Created();
@@ -592,8 +607,15 @@ namespace Jube.Service.EntityAnalysisModel
 
                 try
                 {
-                    saved = await repository.UpdateAsync(EntityAnalysisModelMapper.ToPoco(model), token)
-                        .ConfigureAwait(false);
+                    var changed = EntityAnalysisModelMapper.ToPoco(model);
+
+                    if (model.ApprovalRequirements == null)
+                    {
+                        changed.ApprovalRequirements = (await repository.GetByIdAsync(model.Id, token)
+                            .ConfigureAwait(false))?.ApprovalRequirements;
+                    }
+
+                    saved = await repository.UpdateAsync(changed, token).ConfigureAwait(false);
                 }
                 catch (KeyNotFoundException ex)
                 {
@@ -605,6 +627,8 @@ namespace Jube.Service.EntityAnalysisModel
 
                     throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -692,6 +716,8 @@ namespace Jube.Service.EntityAnalysisModel
                     throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
 
+                await SettleAsync(id, token).ConfigureAwait(false);
+
                 op.Entity(id);
                 op.Deleted();
 
@@ -763,6 +789,8 @@ namespace Jube.Service.EntityAnalysisModel
                     throw new NotFoundException(strings[EntityAnalysisModelResources.ModelNotFound], ex);
                 }
 
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
+
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
                 op.Updated();
@@ -832,6 +860,8 @@ namespace Jube.Service.EntityAnalysisModel
                 {
                     throw Refused(ex.Message);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -907,6 +937,8 @@ namespace Jube.Service.EntityAnalysisModel
                 {
                     throw Refused(ex.Message);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());

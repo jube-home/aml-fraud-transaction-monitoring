@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>Wybrany skrypt wbudowany ma publiczną właściwość, której nazwa nie jest zwykłym tokenem: {Names}. Zmień nazwę właściwości w skrypcie na litery, cyfry i podkreślenia (bez cyfry na początku), ponieważ jej klucz archiwum, pola sprawy i reguły używają nazwy jako tokenu.</value>
+  </data>
 </root>

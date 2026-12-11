@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import dashboardSource from '../VisualisationDashboard.vue?raw'
+import dashboardSource from '../DashboardGrid.vue?raw'
 import tileSource from '../DashboardTile.vue?raw'
 import markupSource from '../../datasource/JubeMarkup.vue?raw'
 
@@ -30,7 +30,8 @@ describe('dashboard layout follows the width of the pane that hosts it', () => {
 
   it('steps a tile through stacked, half and designed widths by container width', () => {
     expect(tileSource).toContain('@2xl/dash:col-[span_var(--tile-columns-mid)]')
-    expect(tileSource).toContain('@5xl/dash:col-[span_var(--tile-columns)]')
+    expect(tileSource).toContain('@5xl/dash:col-[var(--tile-column)]')
+    expect(tileSource).toContain('@5xl/dash:row-[var(--tile-row)]')
     expect(tileSource).not.toMatch(/\bmd:col-\[span_var/)
   })
 

@@ -78,4 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>Thank you. This answer has been marked as not what you asked, so it can be looked at.</value>
   </data>
+  <data name="FileNameRequired" xml:space="preserve">
+    <value>A file name is required.</value>
+  </data>
+  <data name="FileNameMaxLength" xml:space="preserve">
+    <value>The file name must be {0} characters or fewer.</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>The file content does not match its name, or that file type is not allowed.</value>
+  </data>
+  <data name="TooManyFiles" xml:space="preserve">
+    <value>A message can carry at most {0} files.</value>
+  </data>
+  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>This conversation already holds the most it can: {0}MB of attachments.</value>
+  </data>
+  <data name="ImageUnreadable" xml:space="preserve">
+    <value>The image could not be read.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>The image is too large: at most {0} million pixels.</value>
+  </data>
+  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>Image attachments are switched off.</value>
+  </data>
+  <data name="FileScanUnavailable" xml:space="preserve">
+    <value>The file could not be checked for malware. Try again later.</value>
+  </data>
+  <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>The file was rejected by the malware scanner.</value>
+  </data>
+  <data name="PdfEncrypted" xml:space="preserve">
+    <value>The PDF is password protected.</value>
+  </data>
+  <data name="PdfTooManyPages" xml:space="preserve">
+    <value>The PDF has too many pages: at most {0}.</value>
+  </data>
+  <data name="PdfUnreadable" xml:space="preserve">
+    <value>The PDF could not be read.</value>
+  </data>
+  <data name="PdfEmpty" xml:space="preserve">
+    <value>The PDF has no readable text or images.</value>
+  </data>
+  <data name="PdfTimedOut" xml:space="preserve">
+    <value>The PDF took too long to read.</value>
+  </data>
+  <data name="PdfBusy" xml:space="preserve">
+    <value>Too many files are being read at the moment. Try again.</value>
+  </data>
 </root>

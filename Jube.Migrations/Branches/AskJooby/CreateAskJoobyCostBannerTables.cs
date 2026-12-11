@@ -12,12 +12,13 @@
  */
 
 using System.Globalization;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107750000)]
-    public class CreateAskJoobyCostBannerTables : Migration
+    public class CreateAskJoobyCostBannerTables : AnnouncedMigration
     {
         public override void Up()
         {
@@ -31,19 +32,6 @@ namespace Jube.Migrations.Branches.AskJooby
 
         private void SeedPricing()
         {
-            void ChatBand(string days, string start, string end, double uncached, double cached, double output)
-            {
-                Execute.Sql(
-                    "INSERT INTO \"AskJoobyEndpointFee\" " +
-                    "(\"EndpointKindId\",\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\"," +
-                    "\"Saturday\",\"Sunday\",\"StartTimeOfDay\",\"EndTimeOfDay\"," +
-                    "\"RateInputPerMillionTokens\",\"RateCachedInputPerMillionTokens\"," +
-                    "\"RateOutputPerMillionTokens\",\"CreatedDate\",\"CreatedUser\") VALUES " +
-                    $"(1, {days}, '{start}', '{end}', {uncached.ToString(CultureInfo.InvariantCulture)}, " +
-                    $"{cached.ToString(CultureInfo.InvariantCulture)}, " +
-                    $"{output.ToString(CultureInfo.InvariantCulture)}, now(), 'Administrator');");
-            }
-
             const string weekdays = "true,true,true,true,true,false,false";
             const string weekend = "false,false,false,false,false,true,true";
 
@@ -59,6 +47,21 @@ namespace Jube.Migrations.Branches.AskJooby
                 "(\"ModelTypeId\",\"RatePerDocumentCompared\",\"RatePerMillionTokensCompared\"," +
                 "\"CreatedDate\",\"CreatedUser\") VALUES " +
                 "(4, NULL, 0.01, now(), 'Administrator');");
+
+            return;
+
+            void ChatBand(string days, string start, string end, double uncached, double cached, double output)
+            {
+                Execute.Sql(
+                    "INSERT INTO \"AskJoobyEndpointFee\" " +
+                    "(\"EndpointKindId\",\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\"," +
+                    "\"Saturday\",\"Sunday\",\"StartTimeOfDay\",\"EndTimeOfDay\"," +
+                    "\"RateInputPerMillionTokens\",\"RateCachedInputPerMillionTokens\"," +
+                    "\"RateOutputPerMillionTokens\",\"CreatedDate\",\"CreatedUser\") VALUES " +
+                    $"(1, {days}, '{start}', '{end}', {uncached.ToString(CultureInfo.InvariantCulture)}, " +
+                    $"{cached.ToString(CultureInfo.InvariantCulture)}, " +
+                    $"{output.ToString(CultureInfo.InvariantCulture)}, now(), 'Administrator');");
+            }
         }
 
         public override void Down()

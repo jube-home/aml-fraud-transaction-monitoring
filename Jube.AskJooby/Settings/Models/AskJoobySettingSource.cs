@@ -17,7 +17,6 @@ namespace Jube.AskJooby.Settings.Models
     {
         Default = 1,
         Environment = 2,
-        Global = 3,
         Tenant = 4
     }
 }

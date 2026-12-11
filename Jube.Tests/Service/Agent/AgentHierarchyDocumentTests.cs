@@ -49,7 +49,7 @@ namespace Jube.Test.Service.Agent
 
             unowned.Should().BeEmpty(
                 "every operation in ServiceToolCatalogue, plus the handful of known tool families "
-                + "it deliberately never carries, needs an owning agent in docs/AgentHierarchy/index.md, "
+                + "it deliberately never carries, needs an owning agent in docs/AskJooby/AgentHierarchy/index.md, "
                 + "and these have none: " + string.Join(", ", unowned));
         }
 
@@ -60,7 +60,7 @@ namespace Jube.Test.Service.Agent
                 .Except(AgentDocuments.KnownTools.Select(t => t.Name)).OrderBy(n => n).ToList();
 
             phantom.Should().BeEmpty(
-                "docs/AgentHierarchy/index.md grants tools that no longer exist in ServiceToolCatalogue "
+                "docs/AskJooby/AgentHierarchy/index.md grants tools that no longer exist in ServiceToolCatalogue "
                 + "or the other known tool sources: " + string.Join(", ", phantom));
         }
 

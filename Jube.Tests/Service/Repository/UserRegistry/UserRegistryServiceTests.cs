@@ -909,7 +909,7 @@ namespace Jube.Test.Service.Repository.UserRegistry
         }
 
         [Fact]
-        public async Task UpdatePasswordForMissingIdThrowsAndLogsErrorInsteadOfNotFoundAsync()
+        public async Task UpdatePasswordForMissingIdThrowsNotFoundAndLogsAWarningNotAnErrorAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var log = new TestLog();
@@ -918,7 +918,8 @@ namespace Jube.Test.Service.Repository.UserRegistry
             await Assert.ThrowsAsync<KeyNotFoundException>(() => service.UpdatePasswordAsync(
                 new UserRegistryPasswordResetDto { Id = int.MaxValue - 1 }));
 
-            log.Entries.Should().Contain(e => e.Level == "ERROR");
+            log.Entries.Should().Contain(e => e.Level == "WARN");
+            log.Entries.Should().NotContain(e => e.Level == "ERROR");
         }
 
         [Fact]

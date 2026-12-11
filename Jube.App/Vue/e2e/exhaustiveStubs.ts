@@ -10,7 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { me } from './hierarchyStub'
 
@@ -154,8 +153,6 @@ const narrative = {
 const chart =
   '<svg class="jc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" role="img" aria-label="chart"><rect x="10" y="10" width="100" height="30"/></svg>'
 
-const chartStylesheet = readFileSync('../wwwroot/css/jube-charting.css', 'utf8')
-
 export interface Seen {
   charts: { method: string; path: string; body: unknown }[]
   stops: string[]
@@ -186,9 +183,6 @@ export async function stubExhaustive(
   let statuses = options.statuses ?? [options.instanceStatus ?? 16]
   let active = false
 
-  await page.route('**/css/jube-charting.css', (route) =>
-    route.fulfill({ contentType: 'text/css', body: chartStylesheet }),
-  )
   await page.route('**/api/Chart/**', (route) => {
     const request = route.request()
 

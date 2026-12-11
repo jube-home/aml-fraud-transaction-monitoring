@@ -23,11 +23,11 @@ namespace Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery
 
     public sealed class GetPendingEntityApprovalEntityIdsQuery(DbContext dbContext, int tenantRegistryId)
     {
-        public Task<HashSet<int>> ExecuteAsync(EntityApprovalKind kind, int modelId, int approvalsRequired,
+        public Task<HashSet<int>> ExecuteAsync(EntityApprovalKind kind, int modelId,
             CancellationToken token = default)
         {
             return EntityApprovalEntityIdSelector.SelectAsync(dbContext, tenantRegistryId, kind, modelId,
-                (rows, subject) => EntityApprovalResolver.IsPending(rows, subject.Version, approvalsRequired), token);
+                (rows, subject) => EntityApprovalResolver.IsPending(rows, subject.Version), token);
         }
     }
 }

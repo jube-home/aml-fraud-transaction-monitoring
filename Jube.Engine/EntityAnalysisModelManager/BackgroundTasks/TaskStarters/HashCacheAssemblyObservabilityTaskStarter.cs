@@ -23,7 +23,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Data.Poco;
     using Data.Repository;
     using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class HashCacheAssemblyObservabilityTaskStarter(Context context)
     {
@@ -42,10 +42,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 }
 
                 var waitHashCacheAssemblyObservability =
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("WaitHashCacheAssemblyObservability"));
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("WaitHashCacheAssemblyObservability"));
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("HashCacheAssemblyObservabilityTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using (var run = job.Start())
                     {
                         await SnapshotAsync(run).ConfigureAwait(false);

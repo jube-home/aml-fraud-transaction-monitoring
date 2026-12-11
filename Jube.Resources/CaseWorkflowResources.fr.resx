@@ -112,6 +112,24 @@
     <value>Le taux d'échantillonnage de la revue qualité doit être compris entre 0 et 0.5.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>Un objectif de niveau de service doit être compris entre 1 et 525600 minutes, ou laissé vide s'il n'y a pas d'objectif.</value>
+    <value>Un objectif de niveau de service doit être compris entre 1 minute et 365 jours, ou laissé vide s'il n'y a pas d'objectif.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>Le champ de valeur ne doit pas dépasser {0} caractères.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>Le champ de valeur doit nommer un champ de requête actif du modèle, de type Integer ou Float.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>La gravité de la typologie doit être une valeur de 1 à 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>L'objectif de résolution ne doit pas être plus court que l'objectif de première consultation ou de prise en charge.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choisissez l'une des unités proposées.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Saisissez un nombre entier de {0} à {1}.</value>
   </data>
 </root>

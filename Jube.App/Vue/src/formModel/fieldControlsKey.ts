@@ -16,3 +16,5 @@ import type { Component, InjectionKey } from 'vue'
 export type FieldControls = Record<string, Component>
 
 export const fieldControlsKey: InjectionKey<FieldControls> = Symbol('fieldControls')
+
+export const fieldAreaKey: InjectionKey<string> = Symbol('fieldArea')

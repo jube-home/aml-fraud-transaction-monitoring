@@ -23,6 +23,7 @@ import ServerChart from '../components/ServerChart.vue'
 import { useUiStore } from '../stores/ui'
 import CasesAnalyticsStats from './CasesAnalyticsStats.vue'
 import CasesQaCard from './CasesQaCard.vue'
+import CaseRiskSummaryCard from '../caseRisk/CaseRiskSummaryCard.vue'
 import { casesApi } from './api'
 import {
   canvasLayouts,
@@ -56,6 +57,7 @@ const summary = useQuery({
 })
 
 const { opened, pick } = useCanvasSections<string>(
+  'casesAnalytics',
   [
     'ageing',
     'flow',
@@ -67,17 +69,6 @@ const { opened, pick } = useCanvasSections<string>(
     'sample',
     'calibration',
   ],
-  {
-    ageing: true,
-    flow: true,
-    bottlenecks: true,
-    service: true,
-    rhythm: false,
-    rules: true,
-    ranking: true,
-    sample: true,
-    calibration: true,
-  },
   ref(true),
 )
 
@@ -111,6 +102,13 @@ function change(next: { days?: number }): void {
         </select>
       </label>
     </div>
+
+    <CaseRiskSummaryCard
+      v-if="canvas === 'quality' && workflow !== ''"
+      key="learning"
+      :workflow="workflow"
+      warning-only
+    />
 
     <CasesAnalyticsStats
       v-if="summary.data.value"

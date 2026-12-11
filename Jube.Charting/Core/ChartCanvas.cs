@@ -59,6 +59,7 @@ namespace Jube.Charting.Core
         public string? ExtraCss { get; set; }
         public StyleFamily Family { get; set; }
         public bool External => Options.StyleMode == ChartStyleMode.External;
+        public const string CustomPropertiesAttribute = "data-custom-properties";
         public string K => "." + Id;
 
         public double EstimatedPlotHeight => Math.Max(60, Height - TopBlock() - Pad - 40);
@@ -164,7 +165,7 @@ namespace Jube.Charting.Core
             if (External)
             {
                 var custom = ChartCss.ExternalCustomColours(colours, seriesCount);
-                attrs.Add(("style", custom.Length == 0 ? null : custom));
+                attrs.Add(StyleAttribute(custom.Length == 0 ? null : custom));
             }
 
             attrs.Add(("role", "img"));
@@ -351,7 +352,7 @@ namespace Jube.Charting.Core
             if (!Interactive)
             {
                 W.Open("g", [
-                    ("class", series >= 0 ? "s" + series % ChartLimits.MaxSeries : null), ("style", style),
+                    ("class", series >= 0 ? "s" + series % ChartLimits.MaxSeries : null), StyleAttribute(style),
                     .. attributes ?? []
                 ]);
 
@@ -360,7 +361,7 @@ namespace Jube.Charting.Core
 
             W.Open("g", [
                 ("class", cls), ("tabindex", "0"), ("role", "graphics-symbol"),
-                ("aria-label", XmlText.Clean(label, 300)), ("style", style), .. attributes ?? []
+                ("aria-label", XmlText.Clean(label, 300)), StyleAttribute(style), .. attributes ?? []
             ]);
 
             W.Element("title", XmlText.Clean(label, 300));
@@ -460,6 +461,11 @@ namespace Jube.Charting.Core
         private readonly int seriesCount;
         private readonly string summary;
         private LegendLayout? legendLayout;
+
+        private (string Name, string? Value) StyleAttribute(string? declarations)
+        {
+            return (External ? CustomPropertiesAttribute : "style", declarations);
+        }
 
         private double TopBlock()
         {

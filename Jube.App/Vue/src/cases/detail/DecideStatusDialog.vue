@@ -19,11 +19,14 @@ import { ArrowRightLeft, ChevronsUp, Star } from 'lucide-vue-next'
 import { useToasts } from '../../stores/toasts'
 import { handleChecklistRefusal } from '../checklist/refusal'
 import { noteBlocked, noteDecision, noteGateRefusal } from './decisionApi'
+import PanelCard from '../../components/PanelCard.vue'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
 import { useChecklistGate } from '../checklist/useCaseChecklist'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import { escalationTarget } from './decide'
 import { closedStatus, operationsApi, type CaseRecord } from './operationsApi'
+import { refusalText } from './refusalText'
 import type { CaseDetail, CaseStatusChoice } from './types'
 import { queryKeys } from '../../api/queryKeys'
 
@@ -46,6 +49,7 @@ const client = useQueryClient()
 const status = ref(props.detail.caseWorkflowStatusGuid)
 const rating = ref(props.detail.rating)
 const stars = [1, 2, 3, 4, 5]
+const problem = ref('')
 
 const { gate } = useChecklistGate(
   () => props.detail.id,
@@ -63,6 +67,7 @@ watch(
     if (open) {
       status.value = props.detail.caseWorkflowStatusGuid
       rating.value = props.detail.rating
+      problem.value = ''
     }
   },
 )
@@ -77,6 +82,16 @@ const statusChanged = computed(
 )
 const gated = computed(() => gate.value.blocked)
 
+const reason = computed(() => {
+  if (gated.value) return t('caseDetail.decide.statusGated')
+
+  return statusChanged.value ? '' : t('caseDetail.decide.statusUnchanged')
+})
+
+const subtitle = computed(() =>
+  caseSubtitle(props.detail.id, props.detail.caseKey, props.detail.caseKeyValue),
+)
+
 const change = useMutation({
   mutationFn: (patch: Partial<CaseRecord>) => operationsApi.change(props.detail.id, patch),
   onSuccess: (result) => {
@@ -90,16 +105,31 @@ const change = useMutation({
     void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
+  onMutate: () => {
+    problem.value = ''
+  },
   onError: (error) => {
-    if (noteGateRefusal(error, toasts, t) || noteBlocked(error, toasts, t)) return
+    const notices = {
+      ...toasts,
+      error: (text: string) => {
+        problem.value = text
+
+        return toasts.error(text)
+      },
+    }
+
+    if (noteGateRefusal(error, notices, t) || noteBlocked(error, notices, t)) return
 
     const handled = handleChecklistRefusal(error, {
       client,
-      error: toasts.error,
+      error: notices.error,
       fallback: t('caseDetail.checklist.gate.refused'),
     })
 
-    if (!handled) toasts.apiError(error)
+    if (handled) return
+
+    toasts.apiError(error)
+    problem.value = refusalText(error, t('caseDetail.decide.refused'))
   },
 })
 
@@ -115,9 +145,13 @@ function escalate(): void {
 <template>
   <DecideDialog
     :open="open"
+    size="md"
     :title="t('caseDetail.decide.statusTitle')"
+    :subtitle="subtitle"
+    :problem="problem"
     :icon="ArrowRightLeft"
     testid="case-status-dialog"
+    :dirty="statusChanged"
     @close="emit('close')"
   >
     <ChecklistGateBanner
@@ -133,36 +167,49 @@ function escalate(): void {
       @override="emit('overrideChecklist')"
     />
 
-    <div class="flex items-center justify-between gap-3" data-testid="case-decide-status">
-      <span class="text-sm text-base-content/70">{{ t('caseDetail.decide.currentStatus') }}</span>
-      <span class="badge badge-sm font-mono">{{ current?.name ?? '' }}</span>
-    </div>
-
-    <div class="flex items-center justify-between gap-3 rounded-box border border-base-300 p-3">
-      <div class="flex min-w-0 flex-col">
-        <span class="text-sm font-medium">{{ t('caseDetail.decide.escalate') }}</span>
-        <span v-if="target" key="target" class="truncate text-xs text-base-content/70">
-          {{ t('caseDetail.decide.escalateTo', { status: target.name ?? '' }) }}
-        </span>
-        <span v-else key="none" class="text-xs text-base-content/70">
-          {{ t('caseDetail.decide.noEscalation') }}
-        </span>
+    <PanelCard
+      compact
+      class="min-w-0"
+      :title="t('caseDetail.decide.currentStatus')"
+      :hint="t('caseDetail.cardHints.currentStatus')"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="badge badge-sm font-mono" data-testid="case-decide-status">{{
+          current?.name ?? ''
+        }}</span>
+        <div class="flex min-w-0 flex-wrap items-center gap-3">
+          <span v-if="target" key="target" class="truncate text-xs text-base-content/70">
+            {{ t('caseDetail.decide.escalateTo', { status: target.name ?? '' }) }}
+          </span>
+          <span v-else key="none" class="text-xs text-base-content/70">
+            {{ t('caseDetail.decide.noEscalation') }}
+          </span>
+          <div
+            class="tooltip tooltip-left"
+            :data-tip="target && gated ? t('caseDetail.decide.statusGated') : undefined"
+          >
+            <button
+              type="button"
+              class="btn btn-sm"
+              :disabled="!target || !editable || gated || change.isPending.value"
+              data-testid="case-status-escalate"
+              @click="escalate()"
+            >
+              <ChevronsUp class="size-4" aria-hidden="true" />
+              {{ t('caseDetail.decide.escalate') }}
+            </button>
+          </div>
+        </div>
       </div>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :disabled="!target || !editable || gated || change.isPending.value"
-        data-testid="case-status-escalate"
-        @click="escalate()"
-      >
-        <ChevronsUp class="size-4" aria-hidden="true" />
-        {{ t('caseDetail.decide.escalate') }}
-      </button>
-    </div>
+    </PanelCard>
 
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">{{ t('caseDetail.decide.moveTo') }}</legend>
-      <ul class="flex flex-col gap-1">
+    <PanelCard
+      compact
+      class="min-w-0"
+      :title="t('caseDetail.decide.moveTo')"
+      :hint="t('caseDetail.cardHints.moveTo')"
+    >
+      <ul class="flex flex-col gap-1" role="radiogroup" :aria-label="t('caseDetail.decide.moveTo')">
         <li v-for="choice in statuses" :key="choice.guid">
           <label
             class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2 text-sm"
@@ -180,10 +227,15 @@ function escalate(): void {
           </label>
         </li>
       </ul>
-    </fieldset>
+    </PanelCard>
 
-    <fieldset class="fieldset" data-testid="case-rating">
-      <legend class="fieldset-legend">{{ t('caseDetail.decide.rating') }}</legend>
+    <PanelCard
+      compact
+      class="min-w-0"
+      :title="t('caseDetail.decide.rating')"
+      :hint="t('caseDetail.cardHints.rating')"
+      data-testid="case-rating"
+    >
       <div
         class="flex items-center gap-1"
         role="radiogroup"
@@ -208,21 +260,24 @@ function escalate(): void {
           />
         </button>
       </div>
-    </fieldset>
+    </PanelCard>
 
-    <div class="flex justify-end gap-2">
-      <button type="button" class="btn btn-sm" @click="emit('close')">
+    <template #footer="{ dismiss }">
+      <button type="button" class="btn btn-sm" @click="dismiss">
         {{ t('caseDetail.decide.cancel') }}
       </button>
-      <button
-        type="button"
-        class="btn btn-sm btn-primary"
-        :disabled="!statusChanged || gated || change.isPending.value"
-        data-testid="case-status-move"
-        @click="save()"
-      >
-        {{ t('caseDetail.decide.saveChanges') }}
-      </button>
-    </div>
+      <div class="tooltip tooltip-left" :data-tip="reason || undefined">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          :disabled="!statusChanged || gated || change.isPending.value"
+          :title="reason || undefined"
+          data-testid="case-status-move"
+          @click="save()"
+        >
+          {{ t('caseDetail.decide.saveChanges') }}
+        </button>
+      </div>
+    </template>
   </DecideDialog>
 </template>

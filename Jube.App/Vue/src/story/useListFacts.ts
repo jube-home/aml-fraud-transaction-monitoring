@@ -19,6 +19,32 @@ import { formModelApi } from '../formModel/api'
 import { summariseChildren, type Level } from '../formModel/hierarchy'
 import type { FormModel } from '../formModel/types'
 import type { StoryFact } from './model'
+import type { RecordValues } from '../formModel/types'
+
+export function summaryFacts(
+  t: (key: string, named?: Record<string, unknown>) => string,
+  model: FormModel | undefined,
+  rows: RecordValues[],
+): StoryFact[] {
+  const summary = summariseChildren(model, rows)
+
+  if (summary.total === 0) return [{ text: t('hierarchy.none') }]
+
+  const facts: StoryFact[] = [{ text: t('hierarchy.total', { count: summary.total }) }]
+
+  if (summary.active !== null) {
+    facts.push({
+      text: t('hierarchy.active', { count: summary.active }),
+      tone: summary.active > 0 ? 'success' : 'neutral',
+    })
+  }
+
+  if (summary.locked !== null && summary.locked > 0) {
+    facts.push({ text: t('hierarchy.locked', { count: summary.locked }), tone: 'warning' })
+  }
+
+  return facts
+}
 
 export function useListFacts(
   levels: Ref<Level[]>,
@@ -49,27 +75,12 @@ export function useListFacts(
 
     if (!rows) return []
 
-    const summary = summariseChildren(modelOf(level.area), rows)
-
-    if (summary.total === 0) return [{ text: t('hierarchy.none') }]
-
-    const facts: StoryFact[] = [{ text: t('hierarchy.total', { count: summary.total }) }]
-
-    if (summary.active !== null) {
-      facts.push({
-        text: t('hierarchy.active', { count: summary.active }),
-        tone: summary.active > 0 ? 'success' : 'neutral',
-      })
-    }
-
-    if (summary.locked !== null && summary.locked > 0) {
-      facts.push({ text: t('hierarchy.locked', { count: summary.locked }), tone: 'warning' })
-    }
+    const facts = summaryFacts((key, named) => t(key, named ?? {}), modelOf(level.area), rows)
 
     const awaiting = awaitingFor?.(level)
 
     if (awaiting !== undefined && awaiting > 0) {
-      facts.push({ text: t('hierarchy.awaiting', { count: awaiting }), tone: 'warning' })
+      facts.push({ text: t('models.awaitingFact', { count: awaiting }), tone: 'warning' })
     }
 
     return facts

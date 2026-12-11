@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches
 {
     [Migration(20251113124600)]
-    public class GitHubIssueBranch89 : Migration
+    public class GitHubIssueBranch89 : AnnouncedMigration
     {
         public override void Up()
         {

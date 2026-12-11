@@ -22,7 +22,8 @@ namespace Jube.AskJooby.Workflows
         private const string Containers = "containers-load-balancer-and-overlay-network";
         private const string EtcdPatroni = "etcd-and-patroni-cluster-state";
         private const string Postgres = "postgres-observability";
-        private const string RESP = "resp-observability";
+        private const string Resp = "resp-observability";
+        private const string RespHighAvailability = "resp-high-availability";
         private const string Queues = "engine-queue-and-throughput-counters";
         private const string Invoke = "invoke-path-performance-and-warnings";
         private const string SyncSchedule = "entity-analysis-model-synchronisation-schedule";
@@ -141,7 +142,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "cache-layer", "Read Sentinel as an independent domain",
                         "Master identity, quorum, per-slave lag, memory pressure and evictions.",
-                        RESP, ["RespSentinelStatusList", "RespSentinelEventList", "RespMetricList"],
+                        RespHighAvailability, ["RespSentinelStatusList", "RespSentinelEventList", "RespMetricList"],
                         [
                             "SentinelMasterIdentity", "SentinelQuorum", "SlaveReplicationLag",
                             "RespMemoryPressure", "EvictionCount"
@@ -152,7 +153,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "application-connection-health", "Read how clients experienced the cache",
                         "Multiplexer queue depth, connection failures and configuration-changed broadcasts.",
-                        RESP, ["RespConnectionMultiplexerMetricList", "RespConnectionEventList"],
+                        Resp, ["RespConnectionMultiplexerMetricList", "RespConnectionEventList"],
                         ["MultiplexerQueueDepth", "ConnectionFailureEvents", "ConfigurationChangedBroadcasts"],
                         ["SentinelMasterIdentity"],
                         "A burst of configuration-changed broadcasts is the normal consequence of a Sentinel "
@@ -522,14 +523,14 @@ namespace Jube.AskJooby.Workflows
                     "resp memory pressure", "cache evictions"
                 ],
                 [
-                    BaselineThenRecent(RESP,
+                    BaselineThenRecent(RespHighAvailability,
                         ["RespSentinelEventList", "RespMetricList"],
                         "the Sentinel event stream and the metrics behind it"),
                     new GraphWorkflowNode(
                         "switch-evidence", "Establish from Sentinel's own events that a switch occurred",
                         "Switch-master events, the subjective and objective down sequence, and failover state "
                         + "transitions.",
-                        RESP, ["RespSentinelEventList"],
+                        RespHighAvailability, ["RespSentinelEventList"],
                         ["SwitchMasterEvents", "SdownOdownSequence", "FailoverStateTransitions"],
                         ["BaselineWindow", "RecentWindow"],
                         "These are pub/sub captures into a bounded queue, so a dropped switch-master makes a "
@@ -539,7 +540,7 @@ namespace Jube.AskJooby.Workflows
                         "topology-now", "Read the topology",
                         "Master identity, slave and sentinel counts, the quorum setting, and per-slave link "
                         + "status and lag.",
-                        RESP, ["RespSentinelStatusList"],
+                        RespHighAvailability, ["RespSentinelStatusList"],
                         [
                             "MasterIdentity", "NumSlaves", "NumOtherSentinels", "QuorumSetting",
                             "MasterLinkStatusPerSlave", "ReplicationLagSecondsPerSlave"
@@ -551,7 +552,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "new-master-health", "Read the new master's condition",
                         "Memory pressure, evictions, persistence state, connected replicas and fragmentation.",
-                        RESP, ["RespMetricList"],
+                        Resp, ["RespMetricList"],
                         [
                             "MemoryPressure", "EvictedKeys", "AofState", "RdbLastSaveAge",
                             "ConnectedReplicas", "FragmentationRatio"
@@ -564,7 +565,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "client-recovery", "Establish when clients actually reconnected",
                         "Reconnection timing, queue drain profile and residual failures.",
-                        RESP, ["RespConnectionMultiplexerMetricList", "RespConnectionEventList"],
+                        Resp, ["RespConnectionMultiplexerMetricList", "RespConnectionEventList"],
                         ["ReconnectionTiming", "QueueDrainProfile", "ResidualFailures"],
                         ["MasterIdentity"],
                         "A configuration-changed broadcast and a failed-then-restored pair are the expected "
@@ -573,7 +574,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "workload-recovery", "Judge latency against the reconnection window",
                         "Per-call-site recovery and slow commands on the new master.",
-                        RESP, ["RespCallCounterList", "RespSlowOperationList"],
+                        Resp, ["RespCallCounterList", "RespSlowOperationList"],
                         ["PerCallSiteRecovery", "SlowCommandsOnNewMaster"],
                         ["ReconnectionTiming"],
                         "The new master is cold, so elevated latency immediately after a switch is warm-up "
@@ -738,7 +739,7 @@ namespace Jube.AskJooby.Workflows
                     new GraphWorkflowNode(
                         "cache-exposure", "Work out the cache exposure too",
                         "Whether the RESP master is there, and the sentinel quorum margin after the loss.",
-                        RESP, ["RespSentinelStatusList"],
+                        RespHighAvailability, ["RespSentinelStatusList"],
                         ["MasterOnTargetNode", "SentinelQuorumMarginAfterLoss"],
                         ["ContainersByHost"],
                         "Draining the node holding the RESP master forces a Sentinel failover rather than "

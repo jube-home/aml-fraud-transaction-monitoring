@@ -28,6 +28,7 @@ import {
 } from '../components/waitingGrid'
 import { completePermission, taskApi, taskListKey, type ProcessTask } from '../process/taskApi'
 import { useProcessEngine } from '../process/useProcessEngine'
+import { caseActionLocation } from './detail/caseLink'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -47,7 +48,7 @@ const tasks = useQuery({
 })
 
 function caseRoute(task: ProcessTask) {
-  return { name: 'caseDetail', params: { caseId: task.caseId as number } }
+  return caseActionLocation(task.caseId as number, 'step', task.taskId)
 }
 
 const rows = computed<WaitingItem[]>(() =>

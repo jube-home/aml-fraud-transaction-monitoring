@@ -52,13 +52,13 @@ namespace Jube.Test.Service.Query.FormModel
             var show = model.Fields.Single(f => f.Name == "showSql");
             var validate = model.Fields.Single(f => f.Name == "validateSql");
 
-            show.Widget.Should().Be("code");
+            show.Widget.Should().Be("sql");
             show.Group.Should().Be("Show");
-            validate.Widget.Should().Be("code");
+            validate.Widget.Should().Be("sql");
             validate.Group.Should().Be("Validation");
 
             model.Fields.Single(f => f.Name == "validateMessage").Group.Should().Be("Validation");
-            model.Fields.Single(f => f.Name == "slaMinutes").Required.Should().BeFalse();
+            model.Fields.Single(f => f.Name == "slaValue").Required.Should().BeFalse();
         }
 
         [Fact]

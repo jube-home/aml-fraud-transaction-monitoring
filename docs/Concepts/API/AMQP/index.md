@@ -1,8 +1,8 @@
 ---
 layout: default
 title: AMQP Queue Ingestion and Exchange Publishing
-nav_order: 3
-parent: API
+nav_order: 4
+parent: API and Ingestion
 grand_parent: Concepts
 ---
 

@@ -25,7 +25,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
             new("model-logically-deleted", 1),
             new("model-physically-gone", 1),
             new("ids-shifted", 1),
-            new("tenant-1-unusable", 1),
+            new("tenant-1-unusable", 3),
             new("seeded-by-hand", 1),
             new("already-seeded", 1, true)
         ];

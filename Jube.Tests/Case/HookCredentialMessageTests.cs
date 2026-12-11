@@ -45,8 +45,8 @@ namespace Jube.Test.Case
             {
                 CultureInfo.CurrentUICulture = new CultureInfo(locale);
 
-                localizers.Create(typeof(CaseWorkflowReleaseHookResources))[
-                        CaseWorkflowReleaseHookResources.CredentialInvalid].Value
+                localizers.Create(typeof(EntityAnalysisModelReleaseHookResources))[
+                        EntityAnalysisModelReleaseHookResources.CredentialInvalid].Value
                     .Should().Contain("JUBE_HOOK_T");
                 localizers.Create(typeof(EntityAnalysisModelResponseElevationRangeResources))[
                         EntityAnalysisModelResponseElevationRangeResources.HttpEndpointCredentialInvalid].Value

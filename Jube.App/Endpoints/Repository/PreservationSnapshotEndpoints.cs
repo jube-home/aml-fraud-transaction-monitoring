@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -45,20 +46,23 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("PreservationSnapshot");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<List<PreservationSnapshotDto>>()
                 .WithName("PreservationSnapshotList");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<PreservationSnapshotDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .WithName("PreservationSnapshotGet");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<PreservationSnapshotDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationSnapshotCreate");
 
             group.MapPost("{id:int}/Import", ImportAsync)
+                .RequirePermission(PreservationSnapshotService.ImportPermissions)
                 .Produces<PreservationSnapshotDto>()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces<PreservationRefusalDto>((int)HttpStatusCode.BadRequest)
@@ -66,6 +70,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("PreservationSnapshotImport");
 
             group.MapPost("Diff", DiffAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<PreservationDiffDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -74,6 +79,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("PreservationSnapshotDiff");
 
             group.MapPost("{id:int}/ImportPreview", ImportPreviewAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<PreservationImportPreviewDto>()
                 .Produces((int)HttpStatusCode.NoContent)
@@ -81,12 +87,13 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("PreservationSnapshotImportPreview");
 
             group.MapGet("{id:int}/Body", BodyAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces<string>(contentType: "application/json")
-                .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationSnapshotBody");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(PreservationSnapshotService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("PreservationSnapshotDelete");
@@ -156,7 +163,7 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {
@@ -331,7 +338,7 @@ namespace Jube.App.Endpoints.Repository
             }
             catch (NotFoundException)
             {
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (ArgumentException)
             {
@@ -377,6 +384,15 @@ namespace Jube.App.Endpoints.Repository
             catch (NotFoundException)
             {
                 return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+            }
+            catch (BeforeImportSnapshotFailedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code]
+                });
             }
             catch (ProcessDefinitionRefusedPreservationException ex)
             {

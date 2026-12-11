@@ -35,6 +35,21 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
+        public async Task<List<int>> ListLatestRootIdsByConversationAsync(int askJoobyConversationId, int take,
+            CancellationToken token = default)
+        {
+            var ids = await dbContext.AskJoobyRun
+                .Where(w => w.AskJoobyConversationId == askJoobyConversationId && w.ParentAskJoobyRunId == null)
+                .OrderByDescending(o => o.Id)
+                .Take(take)
+                .Select(s => s.Id)
+                .ToListAsync(token).ConfigureAwait(false);
+
+            ids.Reverse();
+
+            return ids;
+        }
+
         public Task<bool> ExistsFailedByAskJoobyConversationIdAsync(int askJoobyConversationId, CancellationToken token = default)
         {
             return dbContext.AskJoobyRun

@@ -37,40 +37,58 @@ namespace Jube.Cryptography
         private const int IterationsOffset = MagicLength + 1;
         private const int SaltOffset = IterationsOffset + 4;
         private const int NonceOffset = SaltOffset + SaltLength;
-        private const int HeaderLength = NonceOffset + NonceLength;
+        public const int HeaderLength = NonceOffset + NonceLength;
 
-        private static readonly byte[] magic = "JEMP"u8.ToArray();
+        private static readonly byte[] magic = [.."JEMP"u8];
 
         public static bool IsAcceptablePassword(string? candidate)
         {
             return candidate is { Length: >= MinimumPasswordLength };
         }
 
-        public byte[] Encrypt(byte[] data)
+        public static byte[] CreateHeader()
         {
-            if (!IsAcceptablePassword(password))
+            var header = new byte[HeaderLength];
+
+            magic.CopyTo(header, 0);
+            header[MagicLength] = FormatVersion;
+            BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(IterationsOffset, 4), Iterations);
+            RandomNumberGenerator.Fill(header.AsSpan(SaltOffset, SaltLength));
+            RandomNumberGenerator.Fill(header.AsSpan(NonceOffset, NonceLength));
+
+            return header;
+        }
+
+        public static byte[] DeriveKey(string password, ReadOnlySpan<byte> header)
+        {
+            if (!HasCurrentHeader(header) || !HasSupportedIterations(header))
             {
-                throw new InvalidPasswordException(MinimumPasswordLength);
+                throw new InvalidDecryptionException("Not a supported Jube export package.");
             }
 
+            return Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), header.Slice(SaltOffset, SaltLength),
+                BinaryPrimitives.ReadInt32BigEndian(header.Slice(IterationsOffset, 4)), HashAlgorithmName.SHA256,
+                KeyLength);
+        }
+
+        public static bool IsCurrentFormat(ReadOnlySpan<byte> encryptedData)
+        {
+            return encryptedData.Length >= HeaderLength + TagLength && HasCurrentHeader(encryptedData);
+        }
+
+        public static byte[] EncryptWithKey(byte[] data, byte[] key, byte[] header)
+        {
             try
             {
-                var header = new byte[HeaderLength];
+                var result = new byte[HeaderLength + data.Length + TagLength];
 
-                magic.CopyTo(header, 0);
-                header[MagicLength] = FormatVersion;
-                BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(IterationsOffset, 4), Iterations);
-                RandomNumberGenerator.Fill(header.AsSpan(SaltOffset, SaltLength));
-                RandomNumberGenerator.Fill(header.AsSpan(NonceOffset, NonceLength));
-
-                var key = DeriveKey(header);
-                var cipherText = new byte[data.Length];
-                var tag = new byte[TagLength];
+                header.AsSpan(0, HeaderLength).CopyTo(result);
 
                 using var gcm = new AesGcm(key, TagLength);
-                gcm.Encrypt(header.AsSpan(NonceOffset, NonceLength), data, cipherText, tag, header);
+                gcm.Encrypt(header.AsSpan(NonceOffset, NonceLength), data, result.AsSpan(HeaderLength, data.Length),
+                    result.AsSpan(HeaderLength + data.Length, TagLength), header.AsSpan(0, HeaderLength));
 
-                return [.. header, .. cipherText, .. tag];
+                return result;
             }
             catch (Exception ex)
             {
@@ -78,30 +96,20 @@ namespace Jube.Cryptography
             }
         }
 
-        public byte[] Decrypt(byte[] encryptedData)
+        public static byte[] DecryptWithKey(byte[] encryptedData, byte[] key, string? legacySalt = null,
+            bool legacyFixedInitialisationVectorEnabled = true)
         {
             try
             {
                 if (!IsCurrentFormat(encryptedData))
                 {
-                    return new LegacyJempAesDecryption(password, legacySalt, legacyFixedInitialisationVectorEnabled)
+                    return new LegacyJempAesDecryption(key, legacySalt, legacyFixedInitialisationVectorEnabled)
                         .Decrypt(encryptedData);
                 }
 
-                var iterations = BinaryPrimitives.ReadInt32BigEndian(encryptedData.AsSpan(IterationsOffset, 4));
+                var plainText = new byte[encryptedData.Length - HeaderLength - TagLength];
 
-                if (iterations is < MinimumIterations or > MaximumIterations)
-                {
-                    throw new InvalidDecryptionException("Not a supported Jube export package.");
-                }
-
-                var header = encryptedData[..HeaderLength];
-                var cipherText = encryptedData.AsSpan(HeaderLength, encryptedData.Length - HeaderLength - TagLength);
-                var tag = encryptedData.AsSpan(encryptedData.Length - TagLength, TagLength);
-                var plainText = new byte[cipherText.Length];
-
-                using var gcm = new AesGcm(DeriveKey(header), TagLength);
-                gcm.Decrypt(header.AsSpan(NonceOffset, NonceLength), cipherText, tag, plainText, header);
+                Open(encryptedData, key, plainText);
 
                 return plainText;
             }
@@ -115,18 +123,103 @@ namespace Jube.Cryptography
             }
         }
 
-        private static bool IsCurrentFormat(byte[] encryptedData)
+        public static ReadOnlyMemory<byte> DecryptInPlaceWithKey(byte[] encryptedData, byte[] key,
+            string? legacySalt = null, bool legacyFixedInitialisationVectorEnabled = true)
         {
-            return encryptedData.Length >= HeaderLength + TagLength
-                   && encryptedData.AsSpan(0, MagicLength).SequenceEqual(magic)
-                   && encryptedData[MagicLength] == FormatVersion;
+            try
+            {
+                if (!IsCurrentFormat(encryptedData))
+                {
+                    return new LegacyJempAesDecryption(key, legacySalt, legacyFixedInitialisationVectorEnabled)
+                        .Decrypt(encryptedData);
+                }
+
+                var length = encryptedData.Length - HeaderLength - TagLength;
+
+                Open(encryptedData, key, encryptedData.AsSpan(HeaderLength, length));
+
+                return encryptedData.AsMemory(HeaderLength, length);
+            }
+            catch (InvalidDecryptionException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDecryptionException(ex.Message);
+            }
         }
 
-        private byte[] DeriveKey(byte[] header)
+        public byte[] Encrypt(byte[] data)
         {
-            return Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), header.AsSpan(SaltOffset, SaltLength),
-                BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(IterationsOffset, 4)), HashAlgorithmName.SHA256,
-                KeyLength);
+            if (!IsAcceptablePassword(password))
+            {
+                throw new InvalidPasswordException(MinimumPasswordLength);
+            }
+
+            byte[] header;
+            byte[] key;
+
+            try
+            {
+                header = CreateHeader();
+                key = DeriveKey(password, header);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidEncryptionException(ex.Message);
+            }
+
+            return EncryptWithKey(data, key, header);
+        }
+
+        public byte[] Decrypt(byte[] encryptedData)
+        {
+            try
+            {
+                if (!IsCurrentFormat(encryptedData))
+                {
+                    return new LegacyJempAesDecryption(password, legacySalt, legacyFixedInitialisationVectorEnabled)
+                        .Decrypt(encryptedData);
+                }
+
+                return DecryptWithKey(encryptedData, DeriveKey(password, encryptedData.AsSpan(0, HeaderLength)));
+            }
+            catch (InvalidDecryptionException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDecryptionException(ex.Message);
+            }
+        }
+
+        private static void Open(byte[] encryptedData, byte[] key, Span<byte> plainText)
+        {
+            if (!HasSupportedIterations(encryptedData))
+            {
+                throw new InvalidDecryptionException("Not a supported Jube export package.");
+            }
+
+            using var gcm = new AesGcm(key, TagLength);
+            gcm.Decrypt(encryptedData.AsSpan(NonceOffset, NonceLength),
+                encryptedData.AsSpan(HeaderLength, encryptedData.Length - HeaderLength - TagLength),
+                encryptedData.AsSpan(encryptedData.Length - TagLength, TagLength), plainText,
+                encryptedData.AsSpan(0, HeaderLength));
+        }
+
+        private static bool HasCurrentHeader(ReadOnlySpan<byte> data)
+        {
+            return data.Length >= HeaderLength
+                   && data[..MagicLength].SequenceEqual(magic)
+                   && data[MagicLength] == FormatVersion;
+        }
+
+        private static bool HasSupportedIterations(ReadOnlySpan<byte> header)
+        {
+            return BinaryPrimitives.ReadInt32BigEndian(header.Slice(IterationsOffset, 4))
+                is >= MinimumIterations and <= MaximumIterations;
         }
     }
 }

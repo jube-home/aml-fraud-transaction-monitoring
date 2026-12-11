@@ -43,14 +43,13 @@ const columns = computed<GridColumn[]>(() => [
 
 <template>
   <div class="flex flex-col gap-2">
-    <h4 class="text-sm font-semibold">{{ t('integrity.engine.loadedFor') }}</h4>
+    <h4 class="text-sm heading-title">{{ t('integrity.engine.loadedFor') }}</h4>
     <DataGrid
       :columns="columns"
       :rows="rows"
       :direction="direction"
       :empty-text="t('integrity.none')"
       :label="t('integrity.engine.loadedFor')"
-      auto-height
       :expand-labels="expandLabels"
     >
       <template #summary="{ id: id }">

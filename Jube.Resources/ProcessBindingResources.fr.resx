@@ -58,19 +58,19 @@
     <value>RequiredApprovers doit être compris entre 1 et 10.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>Une approbation n'expire pas : ExpireAfterHours doit être vide.</value>
+    <value>Une approbation n'expire pas : laissez la valeur d'expiration vide.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>Seule l'approbation des modifications d'un modèle peut refuser les boutons ordinaires Approuver et Rejeter.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours doit être compris entre 1 et 8760 (un an), ou vide.</value>
+    <value>L'expiration doit être comprise entre 1 heure et 365 jours, ou laissée vide.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>Seul un processus qui décide a besoin d'approbateurs : RequiredApprovers doit être 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>Seul un processus qui décide peut expirer : ExpireAfterHours doit être vide.</value>
+    <value>Seul un processus qui décide peut expirer : laissez la valeur d'expiration vide.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy doit être 0 (rien) ou 1 (le dossier ne peut pas être clôturé pendant l'exécution du processus) ; une liaison de statut peut aussi utiliser 2 (le dossier ne peut pas quitter le statut).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>Le mode 1 est le seul mode pour un processus qui démarre lorsque l'entité est utilisée.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choisissez l'une des unités proposées.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Saisissez un nombre entier de {0} à {1}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Le processus {0} est d'un type qui ne peut pas être utilisé ici.</value>
   </data>
 </root>

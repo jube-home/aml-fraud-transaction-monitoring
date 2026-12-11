@@ -37,6 +37,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
         public int ModelImplicitAsyncFaultedAfterTimeoutCounter;
         public int ModelImplicitAsyncInvokeCounter;
         public int ModelImplicitAsyncTimeoutCounter;
+        public int ModelInvokeDuplicateCounter;
+        public int ModelInvokeIdempotencyTakeoverCounter;
+        public int ModelInvokeIdempotencyUnavailableCounter;
         public int ModelInvokeCounter;
         public int ModelInvokeGatewayCounter;
         public int ModelResponseElevationCounter;

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Service.Reactivity.Interfaces;
 using System.Net;
 using System.Threading;
@@ -38,6 +39,7 @@ namespace Jube.App.Endpoints.Query
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("Svirfd");
 
             group.MapGet("Lookup/{ip}", LookupAsync)
+                .RequirePermission(SvirfdService.ReadPermissions)
                 .Produces<SvirfdLookupDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -46,6 +48,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("SvirfdLookup");
 
             group.MapGet("Status", StatusAsync)
+                .RequirePermission(SvirfdService.ReadPermissions)
                 .Produces<SvirfdStatusDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("SvirfdStatus");

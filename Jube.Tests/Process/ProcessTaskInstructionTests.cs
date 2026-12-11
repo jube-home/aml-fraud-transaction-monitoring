@@ -148,10 +148,10 @@ namespace Jube.Test.Process
             escalate["review"].Outcomes.Single(o => o.Key == "resolved").NeedsReason.Should().BeFalse();
 
             ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.RequestInformationKey).Xml
-                .Should().Contain("review_outcome == 'unsatisfied'").And.Contain("targetRef=\"chase\"");
+                .Should().Contain("review_outcome eq 'unsatisfied'").And.Contain("targetRef=\"chase\"");
 
             ProcessLibrary.Definitions.Single(d => d.Key == ProcessLibrary.EscalateOnBreachKey).Xml
-                .Should().Contain("review_outcome == 'escalate'");
+                .Should().Contain("review_outcome eq 'escalate'");
 
             foreach (var key in new[]
                      {

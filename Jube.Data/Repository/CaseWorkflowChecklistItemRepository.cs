@@ -22,6 +22,7 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Jube.Data.Repository.Models;
 
@@ -46,6 +47,59 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
+        private async Task<CaseWorkflowChecklistItem> UpdateVersionedAsync(CaseWorkflowChecklistItem model,
+            CancellationToken token)
+        {
+            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowChecklistItem>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CaseWorkflowChecklistGuid = existing.CaseWorkflowChecklistGuid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            await dbContext.InsertAsync(new CaseWorkflowChecklistItemVersion
+            {
+                CaseWorkflowChecklistItemId = existing.Id,
+                Guid = existing.Guid,
+                CaseWorkflowChecklistGuid = existing.CaseWorkflowChecklistGuid,
+                Name = existing.Name,
+                Description = existing.Description,
+                Priority = existing.Priority,
+                EnableShow = existing.EnableShow,
+                ShowSql = existing.ShowSql,
+                EnableValidation = existing.EnableValidation,
+                ValidateSql = existing.ValidateSql,
+                ValidateMessage = existing.ValidateMessage,
+                SlaMinutes = existing.SlaMinutes,
+                SlaInterval = existing.SlaInterval,
+                SlaValue = existing.SlaValue,
+                Active = existing.Active,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version
+            }, token: token);
+
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+
+            return model;
+        }
+
         private IQueryable<CaseWorkflowChecklistItemVisibility> Visible()
         {
             return from i in dbContext.CaseWorkflowChecklistItem
@@ -65,12 +119,12 @@ namespace Jube.Data.Repository
 
         private static List<CaseWorkflowChecklistItem> Stamp(IEnumerable<CaseWorkflowChecklistItemVisibility> rows)
         {
-            return rows.Select(r =>
+            return [.. rows.Select(r =>
             {
                 r.Row.CaseWorkflowId = r.WorkflowId;
 
                 return r.Row;
-            }).ToList();
+            })];
         }
 
         private IQueryable<CaseWorkflowChecklist> VisibleChecklists()
@@ -155,54 +209,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowChecklistItem> UpdateAsync(CaseWorkflowChecklistItem model,
+        public Task<CaseWorkflowChecklistItem> UpdateAsync(CaseWorkflowChecklistItem model,
             CancellationToken token = default)
         {
-            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CaseWorkflowChecklistGuid = existing.CaseWorkflowChecklistGuid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            await dbContext.InsertAsync(new CaseWorkflowChecklistItemVersion
-            {
-                CaseWorkflowChecklistItemId = existing.Id,
-                Guid = existing.Guid,
-                CaseWorkflowChecklistGuid = existing.CaseWorkflowChecklistGuid,
-                Name = existing.Name,
-                Description = existing.Description,
-                Priority = existing.Priority,
-                EnableShow = existing.EnableShow,
-                ShowSql = existing.ShowSql,
-                EnableValidation = existing.EnableValidation,
-                ValidateSql = existing.ValidateSql,
-                ValidateMessage = existing.ValidateMessage,
-                SlaMinutes = existing.SlaMinutes,
-                Active = existing.Active,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version
-            }, token: token);
-
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)

@@ -25,7 +25,7 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
     [MessagePackObject]
     public class AskJoobyRunMonitorDetailDto
     {
-        [Description("The turn as the list shows it.")]
+        [Description("The run as the list shows it.")]
         [Key(0)]
         public AskJoobyRunMonitorRowDto Summary { get; set; } = new();
 
@@ -37,15 +37,15 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(2)]
         public int PayloadLimit { get; set; }
 
-        [Description("Every run of the turn, root first, then in start order.")]
+        [Description("The main agent run and every specialist run, root first, then in start order.")]
         [Key(3)]
         public List<AskJoobyRunMonitorNodeDto> Nodes { get; set; } = [];
 
-        [Description("Every tool call of the turn, in time order.")]
+        [Description("Every tool call of the run, in time order.")]
         [Key(4)]
         public List<AskJoobyRunMonitorToolCallDto> ToolCalls { get; set; } = [];
 
-        [Description("Every model call of the turn, in time order.")]
+        [Description("Every model call of the run, in time order.")]
         [Key(5)]
         public List<AskJoobyRunMonitorModelCallDto> ModelCalls { get; set; } = [];
 
@@ -53,19 +53,19 @@ namespace Jube.Dto.Query.AskJoobyRunMonitor
         [Key(6)]
         public List<AskJoobyRunMonitorHealthFindingDto> Findings { get; set; } = [];
 
-        [Description("Guard rejections on the conversation while the turn was running.")]
+        [Description("Guard rejections on the conversation while the run was running.")]
         [Key(7)]
         public List<AskJoobyRunMonitorGuardRejectionDto> GuardRejections { get; set; } = [];
 
-        [Description("The plan and what the turn did against it, rebuilt from the recorded tool calls and runs.")]
+        [Description("The plan and what the run did against it, rebuilt from the recorded tool calls and runs.")]
         [Key(8)]
         public AskJoobyRunMonitorPathDto Path { get; set; } = new();
 
-        [Description("What was done to the turn from outside while it ran, in order: stops, steers and wrap ups.")]
+        [Description("What was done to the run from outside while it ran, in order: stops, steers and wrap ups.")]
         [Key(9)]
         public List<AskJoobyRunMonitorEventDto> Events { get; set; } = [];
 
-        [Description("How well the turn is going, or went, with the reasons and how much of each limit it used. The same grade the chat shows.")]
+        [Description("How well the run is going, or went, with the reasons and how much of each limit it used. The same grade the chat shows.")]
         [Key(10)]
         public AskJoobyTurnHealthDto TurnHealth { get; set; } = new();
     }

@@ -71,7 +71,7 @@ namespace Jube.Test.Process
 
         private static int ReviewedReads => ExpectedReads;
 
-        private const int ExpectedReads = 687;
+        private const int ExpectedReads = 709;
 
         [Fact]
         public void ReadsAreAllowedExceptWhatAgentsCannotBindOrOnlyTheOperatorMayUse()
@@ -115,12 +115,11 @@ namespace Jube.Test.Process
         public void TheCaseOperationsNotificationsAndProcessStartsAreTheWritesOnOffer()
         {
             ProcessToolAllowList.Writes.Should().BeEquivalentTo(
-            [
                 "CaseUpdate", "CaseNoteInsert", "CaseWorkflowMacroExecutionExecute", "CaseChecklistCheck",
-                "CaseChecklistUncheck", "CaseHoldRelease", "CaseHoldRefuse", "ProcessInstanceStart"
-            ]);
+                "CaseChecklistUncheck", "CaseHoldRelease", "CaseHoldRefuse", "ProcessInstanceStart",
+                "EntityRiskRatingProposeForCase");
 
-            Registry.Entries.Where(e => e.IsWrite && e.NativeTopic is not null).Select(e => e.Name)
+            Registry.Entries.Where(e => e is { IsWrite: true, NativeTopic: not null }).Select(e => e.Name)
                 .Should().Contain(["NotifyEmail", "NotifySms", "NotifyHttp", "DecisionApply", "DecisionReject"]);
 
             Registry.Entry(ProcessNativeTools.MessageCorrelateName).Should().NotBeNull();

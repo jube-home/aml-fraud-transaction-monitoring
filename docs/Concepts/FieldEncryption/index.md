@@ -1,8 +1,9 @@
 ---
 layout: default
 title: Field Level Encryption
-nav_order: 11
-parent: Concepts
+nav_order: 2
+parent: Security and Governance
+grand_parent: Concepts
 ---
 
 # Field Level Encryption

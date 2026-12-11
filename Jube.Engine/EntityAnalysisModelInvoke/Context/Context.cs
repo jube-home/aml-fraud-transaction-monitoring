@@ -20,7 +20,9 @@ using System.Threading;
 using Jube.Dto.Options;
 using Newtonsoft.Json.Linq;
 using System.Threading.Tasks;
+using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models;
 using Jube.Engine.InlineScriptEvents;
@@ -34,10 +36,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
 
     public class Context
     {
-        private readonly ModelSnapshot snapshot;
-        private ConcurrentDictionary<string, object> bag;
         internal InlineScriptHookIndex HookIndex;
-        internal Dictionary<(string Key, string KeyValue), Jube.Cache.Resp.Models.LastLocation> ActivationWatcherPreviousLocations;
+        internal Dictionary<(string Key, string KeyValue), LastLocation> ActivationWatcherPreviousLocations;
         public readonly List<Task<TimedTaskResult>> PendingReadTasks = [];
         public readonly List<Task<TimedTaskResult>> PendingWriteTasks = [];
         public long LastLogEntryElapsedMicroseconds;
@@ -46,20 +46,28 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
 
         public ModelSnapshot Snapshot
         {
-            get => snapshot ?? EntityAnalysisModel?.Snapshot;
-            init => snapshot = value;
+            get => field ?? EntityAnalysisModel?.Snapshot;
+            init;
         }
 
         public IReadOnlyDictionary<int, EntityAnalysisModel> AvailableEntityAnalysisModels { get; init; }
         public IReadOnlyDictionary<int, ModelSnapshot> AvailableSnapshots { get; init; }
         public EntityAnalysisModelInstanceEntryPayload EntityAnalysisModelInstanceEntryPayload { get; init; }
+        public ReplayOptIn ReplayOptIns { get; init; }
+        public ReplayEffects Effects => ReplayEffects.Of(EntityAnalysisModelInstanceEntryPayload, ReplayOptIns);
         public Stopwatch Stopwatch { get; init; }
         public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
         public ILog Log { get; init; }
         public Random Random { get; init; }
         public DynamicEnvironment.DynamicEnvironment Environment { get; init; }
         public bool Async { get; set; }
+        public bool FromAsyncInvokeQueue { get; set; }
         public bool ImplicitAsyncTimedOut { get; set; }
+        public string RequestHash { get; set; }
+        public string IdempotencyKeyHash { get; set; }
+        public bool IdempotencyClaimed { get; set; }
+        public List<ActivationClaim> ActivationClaims { get; } = [];
+        public bool Admitted { get; set; }
         public byte[] ImplicitAsyncTimeoutResponseJson { get; set; }
         public byte[] ImplicitAsyncTimeoutResponseBody { get; set; }
         public long LastResponseTimeElapsedMicroseconds { get; set; }
@@ -73,14 +81,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
         {
             get
             {
-                if (bag != null)
+                if (field != null)
                 {
-                    return bag;
+                    return field;
                 }
 
-                Interlocked.CompareExchange(ref bag, new ConcurrentDictionary<string, object>(), null);
+                Interlocked.CompareExchange(ref field, new ConcurrentDictionary<string, object>(), null);
 
-                return bag;
+                return field;
             }
         }
 

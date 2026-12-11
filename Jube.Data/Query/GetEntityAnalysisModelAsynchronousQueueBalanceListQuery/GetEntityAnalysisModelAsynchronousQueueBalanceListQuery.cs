@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
     using Poco;
@@ -47,7 +46,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelAsynchronousQueueBalanceListQuer
             var statisticsRows = await BuildFilteredQuery(includeAllTenants, from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var archive = statisticsRows.Select(s => (double)s.Archive.GetValueOrDefault())
                 .ToArray();

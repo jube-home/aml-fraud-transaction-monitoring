@@ -26,6 +26,13 @@ const { t } = useI18n()
 const { date, dateTime } = useFormat()
 const route = useRoute()
 
+function overrideLink(suppression: CaseSuppression) {
+  return {
+    name: 'models',
+    query: { tab: 'overrides', key: suppression.overrideKey, value: suppression.overrideKeyValue },
+  }
+}
+
 function journalLink(archiveId: number) {
   return { query: { ...route.query, section: 'journal', jt: String(archiveId) } }
 }
@@ -49,6 +56,18 @@ function journalLink(archiveId: number) {
       <span v-if="suppression.sourceId === 2" key="jooby" class="badge badge-ghost badge-sm">
         {{ t('suppression.card.askJooby') }}
       </span>
+      <RouterLink
+        v-if="
+          suppression.stateId === 2 &&
+          (suppression.standingId === 1 || suppression.standingId === 3)
+        "
+        key="override"
+        class="link link-primary ms-auto text-sm"
+        data-testid="suppression-card-override"
+        :to="overrideLink(suppression)"
+      >
+        {{ t('suppression.card.onOverride') }}
+      </RouterLink>
     </div>
 
     <ul class="flex flex-col gap-1 text-sm" data-testid="suppression-card-targets">

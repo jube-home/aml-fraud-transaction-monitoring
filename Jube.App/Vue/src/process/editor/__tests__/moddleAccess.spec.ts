@@ -238,11 +238,11 @@ describe('moddle access', () => {
     writeCondition(
       loaded.services,
       first,
-      "${!empty review_outcome && review_outcome == 'approve'}",
+      "not empty review_outcome and review_outcome eq 'approve'",
     )
-    writeCondition(loaded.services, second, '${true}')
+    writeCondition(loaded.services, second, 'true')
 
-    expect(readCondition(first)).toBe("${!empty review_outcome && review_outcome == 'approve'}")
+    expect(readCondition(first)).toBe("not empty review_outcome and review_outcome eq 'approve'")
 
     writeDefaultFlow(loaded.services, gateway, second)
 
@@ -356,15 +356,15 @@ describe('moddle access', () => {
     const loaded = await load()
     const task = loaded.element('close')
 
-    writeInputs(loaded.services, task, [{ name: 'caseId', value: '${caseId}' }])
-    writeOutputs(loaded.services, task, [{ name: 'note', value: '${close_result}' }])
+    writeInputs(loaded.services, task, [{ name: 'caseId', value: '', variable: 'caseId' }])
+    writeOutputs(loaded.services, task, [{ name: 'note', value: '', variable: 'close_result' }])
 
-    expect(readInputs(task)).toEqual([{ name: 'caseId', value: '${caseId}' }])
-    expect(readOutputs(task)).toEqual([{ name: 'note', value: '${close_result}' }])
+    expect(readInputs(task)).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
+    expect(readOutputs(task)).toEqual([{ name: 'note', value: '', variable: 'close_result' }])
 
     writeInputs(loaded.services, task, [{ name: 'caseId', value: '7' }])
 
-    expect(readOutputs(task)).toEqual([{ name: 'note', value: '${close_result}' }])
+    expect(readOutputs(task)).toEqual([{ name: 'note', value: '', variable: 'close_result' }])
 
     writeOutputs(loaded.services, task, [])
 

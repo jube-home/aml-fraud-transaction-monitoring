@@ -28,10 +28,10 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
     [FormKeys(Id = nameof(Id), Parent = nameof(GraphRegistryId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Keys", Order = 20)]
+    [FormGroup("Connects", Order = 20)]
     [FormGroup("Icons", Order = 25)]
-    [FormGroup("Weight", Order = 30, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Weight", Order = 30)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class GraphRegistryEdgeDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -80,34 +80,66 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(5)]
         public int KindId { get; set; }
 
-        [Description("The report key (an Archive Key name, which is a request field flagged Archive Key on a " +
-                     "model) whose value is the from node, usually the account or customer key.")]
-        [FormField(Group = "Keys", Order = 10, Widget = "select")]
+        [Description("The model whose transactions make this edge. From, To and Amount are fields of this model. " +
+                     "Two models feed the same node when their edges name the same node.")]
+        [FormField(Group = "Connects", Order = 5, Label = "Model", Widget = "select")]
+        [Lookup("/api/GraphRegistryEdge/Models", TextField = "name", ValueField = "guid")]
+        [Key(29)]
+        public Guid? EntityAnalysisModelGuid { get; set; }
+
+        [Description("Name of the model of this edge. Read-only; empty when the edge is built from every model.")]
+        [ListColumn(Order = 5, Title = "Model")]
+        [Key(30)]
+        public string? EntityAnalysisModelName { get; set; }
+
+        [Description("The field of the model whose value is connected from, usually the account or customer. Every " +
+                     "distinct value is a node, named after the field.")]
+        [FormField(Group = "Connects", Order = 10, Label = "From", Widget = "select")]
         [ListColumn(Order = 40, Title = "From")]
-        [Lookup("/api/GraphRegistryEdge/Keys", TextField = "label", ValueField = "key")]
+        [Lookup("/api/GraphRegistryEdge/Fields", TextField = "label", ValueField = "key",
+            ParentField = nameof(EntityAnalysisModelGuid))]
         [Key(6)]
         public string? FromKey { get; set; }
 
-        [Description("The report key whose value is the to node, such as a device id, an IP or a beneficiary " +
-                     "account.")]
-        [FormField(Group = "Keys", Order = 20, Widget = "select")]
+        [Description("The field of the model whose value From is connected to, such as a device id, an IP or a " +
+                     "beneficiary account.")]
+        [FormField(Group = "Connects", Order = 20, Label = "To", Widget = "select")]
         [ListColumn(Order = 50, Title = "To")]
-        [Lookup("/api/GraphRegistryEdge/Keys", TextField = "label", ValueField = "key")]
+        [Lookup("/api/GraphRegistryEdge/Fields", TextField = "label", ValueField = "key",
+            ParentField = nameof(EntityAnalysisModelGuid))]
         [Key(7)]
         public string? ToKey { get; set; }
 
-        [Description("The node type the from value is stored under; leave empty to use the from key itself. Use it " +
-                     "when two report keys name the same kind of thing, so the nodes join.")]
-        [FormField(Group = "Keys", Order = 12, Widget = "select")]
-        [Lookup("/api/GraphRegistryEdge/Keys", TextField = "label", ValueField = "key")]
+        [Description("When true, the To value is filed under the same node as From, for example an account paying an " +
+                     "account, so that chains connect. A caller that sends neither this nor Join to a node that has " +
+                     "another name has From Node Key and To Node Key stored as sent.")]
+        [FormField(Group = "Connects", Order = 50, Label = "To is the same kind of thing as From", Widget = "switch")]
+        [NewDefault(false)]
+        [Key(31)]
+        public bool? ToSameAsFrom { get; set; }
+
+        [Description("When true, From or To can be filed under a node this graph already has under another name, for " +
+                     "two models that name the same thing differently.")]
+        [FormField(Group = "Connects", Order = 60, Label = "Join to a node that has another name", Widget = "switch")]
+        [NewDefault(false)]
+        [Key(32)]
+        public bool? JoinNodes { get; set; }
+
+        [Description("The node of this graph that From values are filed under; leave empty to use the From field name.")]
+        [FormField(Group = "Connects", Order = 70, Label = "From is the same as", Widget = "select")]
+        [VisibleWhen(nameof(JoinNodes), true)]
+        [Lookup("/api/GraphRegistryEdge/Nodes", TextField = "label", ValueField = "key",
+            ParentField = nameof(GraphRegistryId), AllowEmpty = true)]
         [Key(8)]
         public string? FromNodeKey { get; set; }
 
-        [Description("The node type the to value is stored under; leave empty to use the to key itself. For a " +
-                     "payment, set it to the account key so that a beneficiary account and a paying account are one " +
-                     "node and chains connect.")]
-        [FormField(Group = "Keys", Order = 22, Widget = "select")]
-        [Lookup("/api/GraphRegistryEdge/Keys", TextField = "label", ValueField = "key")]
+        [Description("The node of this graph that To values are filed under; leave empty to use the To field name. Not " +
+                     "used when To is the same kind of thing as From.")]
+        [FormField(Group = "Connects", Order = 80, Label = "To is the same as", Widget = "select")]
+        [VisibleWhen(nameof(JoinNodes), true)]
+        [VisibleWhen(nameof(ToSameAsFrom), false)]
+        [Lookup("/api/GraphRegistryEdge/Nodes", TextField = "label", ValueField = "key",
+            ParentField = nameof(GraphRegistryId), AllowEmpty = true)]
         [Key(9)]
         public string? ToNodeKey { get; set; }
 
@@ -133,26 +165,38 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         [Key(25)]
         public string? IconName { get; set; }
 
-        [Description("For money flow, the report key holding the amount of the transaction. The field must itself be " +
-                     "flagged Archive Key on each model that should feed the graph.")]
-        [FormField(Group = "Keys", Order = 30, Widget = "select")]
+        [Description("For money flow, the field of the model holding the amount of the transaction. The field must be " +
+                     "flagged Archive Key.")]
+        [FormField(Group = "Connects", Order = 30, Label = "Amount", Widget = "select")]
         [VisibleWhen(nameof(KindId), 2)]
         [RequiredWhen(nameof(KindId), 2)]
-        [Lookup("/api/GraphRegistryEdge/Keys", TextField = "label", ValueField = "key")]
+        [Lookup("/api/GraphRegistryEdge/Fields", TextField = "label", ValueField = "key",
+            ParentField = nameof(EntityAnalysisModelGuid))]
         [Key(10)]
         public string? AmountKey { get; set; }
 
         [Description("Money flow below this amount does not make an edge. Zero keeps everything.")]
-        [FormField(Group = "Keys", Order = 40, Widget = "number")]
+        [FormField(Group = "Connects", Order = 40, Widget = "number")]
         [VisibleWhen(nameof(KindId), 2)]
         [NewDefault(0)]
         [Key(11)]
         public double MinimumAmount { get; set; }
 
-        [Description("Half-life in days of the recency decay on the edge weight: an event this many days old " +
-                     "counts half. 90 suits money flow, 180 suits identity links.")]
-        [FormField(Group = "Weight", Order = 10, Widget = "number")]
+        [Description("Unit of the value that follows: d days, m months, y years. Send HalfLifeInterval with HalfLifeValue. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Weight", Order = 10, Label = "Half-life", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
+        [NewDefault("d")]
+        [Key(33)]
+        public string? HalfLifeInterval { get; set; }
+
+        [Description("How many HalfLifeInterval units. Half-life of the recency decay on the edge weight: an event this old counts half. 90 days suits money flow, 180 identity links; from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Weight", Order = 11, Label = "Half-life value", Widget = "number", Placeholder = "e.g. 90")]
         [NewDefault(90)]
+        [Key(34)]
+        public int? HalfLifeValue { get; set; }
+
+        [Description("Calculated by the server from HalfLifeInterval and HalfLifeValue. Read-only: a value sent on update is ignored. " +
+                     "On insert only, when HalfLifeValue is empty, a value here is converted to the pair.")]
         [Key(12)]
         public int HalfLifeDays { get; set; }
 
@@ -172,8 +216,9 @@ namespace Jube.Dto.Repository.GraphRegistryEdge
         public int? HubThreshold { get; set; }
 
         [Description("When true, the link is hard evidence of the same controller (national id, card, bank account, " +
-                     "phone) and collapses the two nodes into one resolved entity. When false it is a soft link " +
-                     "(device, IP, address) that stays a weighted edge.")]
+                     "phone): the two nodes are proposed as one real-world entity, to be confirmed or rejected under " +
+                     "Entity resolution on the Graph page. When false it is a soft link (device, IP, address) that " +
+                     "stays a weighted edge.")]
         [FormField(Group = "Weight", Order = 40, Widget = "switch")]
         [NewDefault(false)]
         [Key(15)]

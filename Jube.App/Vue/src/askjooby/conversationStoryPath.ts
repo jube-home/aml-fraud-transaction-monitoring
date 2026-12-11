@@ -13,14 +13,41 @@
 
 const identifier = /^[1-9]\d{0,9}$/
 
-export function encodeConversationAddress(conversationId: number | undefined): string {
-  return conversationId === undefined ? '' : `conversation:${conversationId}`
+export interface ConversationAddress {
+  conversationId: number
+  rootRunId?: number
 }
 
-export function decodeConversationAddress(text: string | undefined): number | undefined {
+function numbered(segment: string | undefined, head: string): number | undefined {
+  if (segment === undefined) return undefined
+
+  const [name, id] = segment.split(':')
+
+  return name === head && id !== undefined && identifier.test(id) ? Number(id) : undefined
+}
+
+export function encodeConversationAddress(
+  conversationId: number | undefined,
+  rootRunId?: number,
+): string {
+  if (conversationId === undefined) return ''
+
+  return rootRunId === undefined
+    ? `conversation:${conversationId}`
+    : `conversation:${conversationId}/run:${rootRunId}`
+}
+
+export function decodeConversationAddress(
+  text: string | undefined,
+): ConversationAddress | undefined {
   if (!text) return undefined
 
-  const [head, id] = text.split(':')
+  const [first, second] = text.split('/')
+  const conversationId = numbered(first, 'conversation')
 
-  return head === 'conversation' && id !== undefined && identifier.test(id) ? Number(id) : undefined
+  if (conversationId === undefined) return undefined
+
+  const rootRunId = numbered(second, 'run')
+
+  return rootRunId === undefined ? { conversationId } : { conversationId, rootRunId }
 }

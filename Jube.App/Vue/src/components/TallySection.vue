@@ -39,7 +39,7 @@ const filled = computed(() => !props.loading && !props.failed && props.count > 0
     :aria-labelledby="headingId"
     :data-testid="testid"
   >
-    <div class="flex min-w-0 items-center gap-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
       <span class="flex shrink-0 text-base-content/70" aria-hidden="true">
         <slot name="icon" />
       </span>
@@ -62,6 +62,13 @@ const filled = computed(() => !props.loading && !props.failed && props.count > 0
       >
         {{ number(count) }}
       </span>
+      <div
+        v-if="$slots.actions"
+        key="actions"
+        class="ms-auto flex min-w-0 flex-wrap justify-end gap-2"
+      >
+        <slot name="actions" />
+      </div>
     </div>
     <div v-if="failed" key="failed" role="alert" class="alert alert-error">
       <span>{{ failedText }}</span>

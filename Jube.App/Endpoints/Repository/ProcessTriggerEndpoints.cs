@@ -17,11 +17,13 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessHook;
 using Jube.Dto.Repository.ProcessTrigger;
 using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.ProcessHook;
 using Jube.Service.Repository.ProcessTrigger;
 using log4net;
 using Microsoft.AspNetCore.Builder;
@@ -43,12 +45,14 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessTrigger");
 
             group.MapGet("ByDefinitionKey/{definitionKey}", ListAsync)
+                .RequirePermission(ProcessTriggerService.RequiredPermissions)
                 .Produces<List<ProcessTriggerDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessTriggerList");
 
             group.MapPost("", AddAsync)
+                .RequirePermission(ProcessHookService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessHookDto>()
                 .Produces((int)HttpStatusCode.BadRequest)

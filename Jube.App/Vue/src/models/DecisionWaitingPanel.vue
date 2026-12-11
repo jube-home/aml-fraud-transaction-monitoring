@@ -133,7 +133,6 @@ function act(event: GridActionEvent): void {
     </p>
     <div v-else data-testid="decision-waiting-grid">
       <DataGrid
-        auto-height
         :columns="columns"
         :rows="rows"
         :empty-text="t('decisionWaiting.empty')"

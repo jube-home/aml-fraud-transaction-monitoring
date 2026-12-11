@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124917)]
-    public class AddCaseWorkflowTableIndex : Migration
+    public class AddCaseWorkflowTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -53,8 +54,7 @@ namespace Jube.Migrations.Baseline
                 EntityAnalysisModelId = 1,
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = "Administrator",
-                EnableVisualisation = 1,
-                VisualisationRegistryId = 2
+                EnableVisualisation = 0
             });
         }
 

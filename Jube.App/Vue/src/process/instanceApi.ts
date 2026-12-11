@@ -13,6 +13,7 @@
 
 import { useApi } from '../api/useApi'
 import type { FormSubmission } from '../cases/detail/operationsApi'
+import { intlTag } from '../composables/useFormat'
 
 export const startPermission = 82
 export const incidentPermission = 84
@@ -167,5 +168,11 @@ export function stateClass(state: string): string {
 }
 
 export function formatWhen(value: string | null, locale: string): string {
-  return value === null ? '' : new Date(value).toLocaleString(locale)
+  if (value === null) return ''
+
+  return new Intl.DateTimeFormat(intlTag(locale), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: false,
+  }).format(new Date(value))
 }

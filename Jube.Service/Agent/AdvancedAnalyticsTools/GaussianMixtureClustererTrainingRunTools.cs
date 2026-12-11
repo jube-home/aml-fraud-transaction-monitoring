@@ -43,8 +43,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "fits a Gaussian mixture but reports a single density-based anomaly score for a row rather than " +
             "per-component membership probabilities. Clustering is unsupervised: give the rows inline, one array of " +
             "numbers per case with NaN for a missing value; every column is a feature, there is no label column. To " +
-            "follow the run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports " +
-            "Succeeded, Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes " +
+            "get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the " +
+            "run to finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes " +
             "the resulting version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitGaussianMixtureClustererTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +

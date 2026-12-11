@@ -67,7 +67,7 @@ watch(() => props.html, mount)
     ref="host"
     role="group"
     :aria-label="label"
-    class="@container min-w-0 overflow-auto [&_.badge]:me-1.5 [&_.stats]:grid [&_.stats]:w-full [&_.stats]:grid-flow-row [&_.stats]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] [&_.stat]:min-w-0 [&_.stat-title]:whitespace-normal [&_.stat-value]:whitespace-normal [&_.stat-value]:break-words [&_.stat-desc]:whitespace-normal"
+    class="@container min-w-0 overflow-auto [&_.badge]:me-1.5 [&_.stats]:grid [&_.stats]:w-full [&_.stats]:grid-flow-row [&_.stats]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] [&_.stat]:min-w-0 [&_.stat-title]:whitespace-normal [&_.stat-value]:whitespace-normal [&_.stat-value]:break-words [&_.stat-desc]:whitespace-normal @max-md:[&_.grid:has(>.stat)]:grid-cols-2"
     data-testid="datasource-markup"
   ></div>
 </template>

@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>تم تغيير الإضافة من قبل شخص آخر. أعد تحميلها وحاول مرة أخرى.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>هذا المستأجر غير موجود.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>الإضافة مطلوبة.</value>
   </data>

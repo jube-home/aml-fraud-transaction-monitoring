@@ -23,7 +23,7 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import CaseDecide from '../CaseDecide.vue'
+import CaseDecide from './CaseActionsHarness.vue'
 import { useToastStore } from '../../../stores/toasts'
 import { startAppEvents, stopAppEvents } from '../../../events/appEvents'
 import { FakeEventSource, serviceChange } from '../../../test-support/fakeEventSource'
@@ -93,7 +93,6 @@ async function mount(
   permissions: number[],
   tasks: object[],
   extra: StubRoute[] = [],
-  layout: 'side' | 'story' = 'side',
 ): Promise<Harness> {
   stub = stubApi([
     ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
@@ -117,27 +116,45 @@ async function mount(
 
   return mountWith(
     CaseDecide,
-    { detail: record as unknown as CaseDetail, row: null, userName: 'alex', layout },
+    { detail: record as unknown as CaseDetail, row: null, userName: 'alex' },
     [],
     [router],
   )
 }
 
 describe('CaseDecide process tiles', () => {
-  it.each(['side', 'story'] as const)(
-    'puts a primary Next step tile first when a task waits for this person (%s layout)',
-    async (layout) => {
-      harness = await mount([83, 82], [task, { ...task, taskId: 'x', caseId: 1 }], [], layout)
+  it('puts a primary Next step tile in the Next steps card when a task waits', async () => {
+    harness = await mount([83, 82], [task, { ...task, taskId: 'x', caseId: 1 }])
 
-      const tile = harness.byTestId('case-decide-tab-nextstep-n1')
+    const tile = harness.byTestId('case-decide-tab-nextstep-n1')
 
-      expect(tile?.textContent).toContain('Next step: Ask for the information')
-      expect(tile?.className).toContain('text-primary')
-      expect(harness.byTestId('case-decide-actions')?.querySelector('button')).toBe(tile)
-      expect(harness.byTestId('case-decide-tab-nextstep-x')).toBeNull()
-      expect(harness.byTestId('case-decide-tab-process')).not.toBeNull()
-    },
-  )
+    expect(tile?.textContent).toContain('Next step: Ask for the information')
+    expect(tile?.className).toContain('text-primary')
+    expect(
+      harness
+        .byTestId('case-decide-next-steps')
+        ?.querySelector('[data-testid^="case-decide-tab-"]'),
+    ).toBe(tile)
+    expect(harness.byTestId('case-decide-tab-nextstep-x')).toBeNull()
+    expect(harness.byTestId('case-decide-tab-process')).not.toBeNull()
+  })
+
+  async function choose(key: string): Promise<void> {
+    if (harness!.byTestId('case-process-start-dialog')?.hasAttribute('open') !== true) {
+      await press('case-decide-tab-process')
+    }
+
+    const choice = harness!.byTestId('case-process-choice') as HTMLSelectElement
+
+    choice.value = key
+    choice.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+  }
+
+  async function press(testid: string): Promise<void> {
+    ;(harness!.byTestId(testid) as HTMLButtonElement).click()
+    await settle()
+  }
 
   it('shows a Next step tile the moment the push for a new task arrives, without a page refresh or a poll', async () => {
     FakeEventSource.reset()
@@ -192,14 +209,14 @@ describe('CaseDecide process tiles', () => {
     expect(harness.byTestId('case-decide-tab-nextstep-n1')).toBeNull()
   })
 
-  it('offers no Start a process tile without permission 82 and does not ask what is offered', async () => {
+  it('offers no process to start without permission 82 and does not ask what is offered', async () => {
     harness = await mount([83], [])
 
     expect(harness.byTestId('case-decide-tab-process')).toBeNull()
     expect(stub!.calls.some((call) => call.path.includes('/api/ProcessOffer'))).toBe(false)
   })
 
-  it('offers no Start a process tile when nothing is offered for the status of the case', async () => {
+  it('offers no process to start when nothing is offered for the status of the case', async () => {
     offered = []
     harness = await mount([82], [])
 
@@ -214,7 +231,7 @@ describe('CaseDecide process tiles', () => {
     expect(harness.byTestId('case-decide-tab-process')).not.toBeNull()
   })
 
-  it('shows the message of a refused start through the toast', async () => {
+  it('shows the message of a refused start on the problem line of the lightbox', async () => {
     harness = await mount(
       [82],
       [],
@@ -229,20 +246,13 @@ describe('CaseDecide process tiles', () => {
         ],
       ],
     )
-    harness.byTestId('case-decide-tab-process')!.click()
-    await settle()
+    await choose('request-information')
+    await press('case-process-start-button')
 
-    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
-
-    choice.value = 'request-information'
-    choice.dispatchEvent(new Event('change', { bubbles: true }))
-    await settle()
-    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
-    await settle()
-
-    expect(useToastStore(harness.pinia).items.map((toast) => toast.text)).toContain(
+    expect(harness.byTestId('case-process-start-dialog')!.textContent).toContain(
       'Only these may be started from this status: Request information',
     )
+    expect(harness.byTestId('case-process-start-dialog')?.hasAttribute('open')).toBe(true)
   })
 
   it('completes a plain step from a lightbox with no submission', async () => {
@@ -341,64 +351,41 @@ describe('CaseDecide process tiles', () => {
     })
   })
 
-  it('starts the chosen process keyed by the case id with a request id', async () => {
-    harness = await mount(
-      [82],
-      [],
-      [
-        [
-          'POST',
-          /\/api\/ProcessInstance\/Start$/,
-          () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
-        ],
-      ],
-    )
-    harness.byTestId('case-decide-tab-process')!.click()
-    await settle()
+  const started: StubRoute = [
+    'POST',
+    /\/api\/ProcessInstance\/Start$/,
+    () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
+  ]
+
+  it('starts a process from its lightbox, keyed by the case id with a request id', async () => {
+    harness = await mount([82], [], [started])
+
+    await press('case-decide-tab-process')
 
     const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
 
     expect(Array.from(choice.options).map((o) => o.value)).toEqual(['', 'request-information'])
     expect(choice.options[1]?.textContent?.trim()).toBe('Request information')
 
-    choice.value = 'request-information'
-    choice.dispatchEvent(new Event('change', { bubbles: true }))
-    await settle()
-    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
-    await settle()
+    await choose('request-information')
+    await press('case-process-start-button')
 
     const body = stub!.calls.find((c) => c.path.endsWith('/Start'))?.body as Record<string, unknown>
 
     expect(body).toMatchObject({ definitionKey: 'request-information', businessKey: '9041' })
     expect(typeof body.requestId).toBe('string')
+    expect(harness.byTestId('case-process-start-dialog')?.hasAttribute('open')).toBe(false)
   })
 
   it('asks for the waiting steps again once a process is started so its next step appears', async () => {
-    harness = await mount(
-      [82, 83],
-      [],
-      [
-        [
-          'POST',
-          /\/api\/ProcessInstance\/Start$/,
-          () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
-        ],
-      ],
-    )
-    harness.byTestId('case-decide-tab-process')!.click()
-    await settle()
+    harness = await mount([82, 83], [], [started])
 
     const listed = () =>
-      stub!.calls.filter((c) => c.method === 'GET' && /\/api\/ProcessTask$/.test(c.path)).length
+      stub!.calls.filter((c) => c.method === 'GET' && c.path.endsWith('/api/ProcessTask')).length
     const before = listed()
 
-    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
-
-    choice.value = 'request-information'
-    choice.dispatchEvent(new Event('change', { bubbles: true }))
-    await settle()
-    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
-    await settle()
+    await choose('request-information')
+    await press('case-process-start-button')
 
     expect(listed()).toBeGreaterThan(before)
   })
@@ -428,14 +415,7 @@ describe('CaseDecide process tiles', () => {
         ...extra,
       ],
     )
-    harness.byTestId('case-decide-tab-process')!.click()
-    await settle()
-
-    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
-
-    choice.value = 'platform-health-review'
-    choice.dispatchEvent(new Event('change', { bubbles: true }))
-    await settle()
+    await choose('platform-health-review')
   }
 
   it('draws the start form of the chosen process and starts it with the submitted form entry', async () => {
@@ -480,14 +460,7 @@ describe('CaseDecide process tiles', () => {
   it('refuses to start a process whose start form the case workflow does not have', async () => {
     offered = [{ ...withForm[0], startFormId: null, startFormName: null }]
     harness = await mount([82], [])
-    harness.byTestId('case-decide-tab-process')!.click()
-    await settle()
-
-    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
-
-    choice.value = 'platform-health-review'
-    choice.dispatchEvent(new Event('change', { bubbles: true }))
-    await settle()
+    await choose('platform-health-review')
 
     expect(harness.byTestId('case-process-start-form-missing')).not.toBeNull()
     expect((harness.byTestId('case-process-start-button') as HTMLButtonElement).disabled).toBe(true)

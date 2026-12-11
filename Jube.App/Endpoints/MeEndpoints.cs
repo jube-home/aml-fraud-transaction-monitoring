@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Routing;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints
 {
@@ -30,6 +31,7 @@ namespace Jube.App.Endpoints
         {
             endpoints.MapGet("/api/Me", GetAsync)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .Produces<MeResponse>()
                 .WithTags("Me")
                 .WithName("MeGet");
@@ -56,13 +58,13 @@ namespace Jube.App.Endpoints
             {
                 UserName = userName,
                 Landlord = permissions.Landlord,
-                Permissions = permissions.Permissions.Distinct().Order().ToArray(),
+                Permissions = [..permissions.Permissions.Distinct().Order()],
                 TenantRegistryId = permissions.TenantRegistryId,
                 CanChangePassword = !externalAuthentication,
                 AskJoobyInference = IsEnabled(dynamicEnvironment, "EnableAskJooby"),
                 SessionExpiry = SessionExpiry.Resolve(httpContext),
-                Svirfd = httpContext.RequestServices.GetService<Jube.Svirfd.Interfaces.ISvirfdLookup>()?.Enabled ?? false,
-                ProcessEngine = httpContext.RequestServices.GetService<Jube.Process.Abstractions.Interfaces.IProcessEngine>() is not null
+                Svirfd = httpContext.RequestServices.GetService<Svirfd.Interfaces.ISvirfdLookup>()?.Enabled ?? false,
+                ProcessEngine = httpContext.RequestServices.GetService<Process.Abstractions.Interfaces.IProcessEngine>() is not null
             });
         }
 

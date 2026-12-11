@@ -20,11 +20,12 @@ namespace Jube.Data.Context
 
     public static class DataConnectionDbContext
     {
-        public static DbContext GetResilientDbContextDataConnection(string connectionString, ILog log)
+        public static DbContext GetResilientDbContextDataConnection(string connectionString, ILog log,
+            int? maxRetries = null)
         {
             var options = new DataOptions().UseConnectionFactory(
                 PostgreSQLTools.GetDataProvider(PostgreSQLVersion.v95),
-                _ => new ResilientNpgsqlConnection(connectionString, log)
+                _ => new ResilientNpgsqlConnection(connectionString, log, maxRetries)
             ).WithOptions<PostgreSQLOptions>(o => o with { NormalizeTimestampData = false });
 
             return new DbContext(new DataOptions<DbContext>(options));

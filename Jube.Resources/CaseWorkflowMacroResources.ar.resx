@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>يجب أن يكون موقع الصورة اسم ملف أيقونة وألا يحتوي على فواصل مسار.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>يجب ألا تزيد رسالة النجاح على ⁨{0}⁩ حرفًا.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>يجب ألا تزيد رسالة الفشل على ⁨{0}⁩ حرفًا.</value>
+  </data>
 </root>

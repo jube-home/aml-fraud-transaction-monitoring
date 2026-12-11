@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+import { openSharedStream } from '../events/sharedStream'
+
 export const watcherStreamPath = '/api/Watcher/Stream'
 
 export type WatcherStreamStatus = 'idle' | 'connecting' | 'open' | 'closed'
@@ -36,7 +38,7 @@ export const maximumRetryMilliseconds = 60000
 
 export function openWatcherStream(
   handlers: WatcherStreamHandlers,
-  factory: StreamFactory = (url) => new EventSource(url, { withCredentials: true }) as StreamSource,
+  factory: StreamFactory = (url) => openSharedStream(url, ['activation', 'revoked']),
 ): () => void {
   let source: StreamSource | undefined
   let timer: ReturnType<typeof setTimeout> | undefined

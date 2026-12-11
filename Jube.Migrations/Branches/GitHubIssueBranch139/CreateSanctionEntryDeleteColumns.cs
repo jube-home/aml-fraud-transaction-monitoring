@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107120000)]
-    public class CreateSanctionEntryDeleteColumns : Migration
+    public class CreateSanctionEntryDeleteColumns : AnnouncedMigration
     {
         public override void Up()
         {

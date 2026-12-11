@@ -120,7 +120,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             finally
             {
                 await shutdown.CancelAsync();
-                await workerLoop.WaitAsync(TimeSpan.FromSeconds(30));
+                await workerLoop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
             }
 
             await CancelAPendingRunAsync(tools);
@@ -128,7 +128,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             await DeleteTheInstanceAsync(instances);
         }
 
-        private void DiscoverTheToolsIAmGiven()
+        private static void DiscoverTheToolsIAmGiven()
         {
             var listing = WhatTheLlmSees();
 
@@ -148,7 +148,6 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
                 ("AskJoobyAnalyticsInstanceDelete", AdvancedAnalyticsPermissionSpecifications.Analytics),
                 ("AskJoobyAnalyticsInstanceAllocateToModel", 47),
                 ("AskJoobyAnalyticsInstanceDeallocate", 47),
-                ("AskJoobyAnalyticsInstanceSetActive", 47),
                 ("AskJoobyAnalyticsInstanceResubmit", 47),
                 ("AskJoobyAnalyticsInstanceRetract", 47),
                 ("AskJoobyAnalyticsInstanceValidate", AdvancedAnalyticsPermissionSpecifications.Analytics),
@@ -198,7 +197,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             goodRunId = submission.RunId;
         }
 
-        private async Task WaitUntilTheRunHasFinishedAsync(LogisticRegressionTrainingRunTools tools, int runId,
+        private static async Task WaitUntilTheRunHasFinishedAsync(LogisticRegressionTrainingRunTools tools, int runId,
             string expectedFinalStatus)
         {
             var deadline = DateTime.UtcNow + giveUpAfter;
@@ -483,9 +482,9 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
 
             var auc = evidence.TestMetrics?.RocAuc;
 
-            if (auc is null || auc < MinimumTestAuc)
+            if (auc is null or < MinimumTestAuc)
             {
-                reasons.Add($"held-out AUC {auc?.ToString("F3") ?? "missing"} is below {MinimumTestAuc}");
+                reasons.Add($"held-out AUC {auc?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is below {MinimumTestAuc}");
             }
 
             var predictors = evidence.Coefficients.Where(c => c.Kind == "Predictor").ToArray();
@@ -499,14 +498,14 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             var error = evidence.TestMetrics?.ExpectedCalibrationError;
             var slope = evidence.TestMetrics?.CalibrationSlope;
 
-            if (error is null || error > MaximumCalibrationError)
+            if (error is null or > MaximumCalibrationError)
             {
-                reasons.Add($"calibration error {error?.ToString("F3") ?? "missing"} is too high");
+                reasons.Add($"calibration error {error?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is too high");
             }
 
-            if (slope is null || slope < MinimumCalibrationSlope || slope > MaximumCalibrationSlope)
+            if (slope is null or < MinimumCalibrationSlope or > MaximumCalibrationSlope)
             {
-                reasons.Add($"calibration slope {slope?.ToString("F3") ?? "missing"} is off");
+                reasons.Add($"calibration slope {slope?.ToString("F3", CultureInfo.InvariantCulture) ?? "missing"} is off");
             }
 
             if (!evidence.Fit.Converged)
@@ -579,14 +578,11 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance))
                 .Where(m => m.GetCustomAttribute<ServiceOperationAttribute>() != null);
 
-            foreach (var method in operations)
-            {
-                listing.Add(new ToolListing(
-                    method.GetCustomAttribute<ServiceOperationAttribute>()!.Name,
-                    method.GetCustomAttribute<DescriptionAttribute>()!.Description,
-                    permissionNumbers[method.GetCustomAttribute<AdvancedAnalyticsRequiresPermissionAttribute>()!
-                        .Permission]));
-            }
+            listing.AddRange(operations.Select(method => new ToolListing(
+                method.GetCustomAttribute<ServiceOperationAttribute>()!.Name,
+                method.GetCustomAttribute<DescriptionAttribute>()!.Description,
+                permissionNumbers[method.GetCustomAttribute<AdvancedAnalyticsRequiresPermissionAttribute>()!
+                    .Permission])));
 
             return listing;
         }

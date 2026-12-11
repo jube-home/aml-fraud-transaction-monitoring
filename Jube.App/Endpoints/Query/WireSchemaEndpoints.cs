@@ -16,6 +16,7 @@ using Jube.Dto.Query.WireSchema;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -27,6 +28,7 @@ namespace Jube.App.Endpoints.Query
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .WithTags("WireSchema");
 
             group.MapGet("", Get)

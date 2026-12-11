@@ -14,7 +14,7 @@ When a case is locked to a user, it is owned by that user until such a time that
 
 The lock is shown wherever a case is shown. In the list of the Cases page the Status column reads Held by you, Held by followed by the user, or Free to take, and in the header of the case page the lock reads Held by followed by the user, or Not held.
 
-The lock is changed from the top of the Decide pane of the case page, described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html), which states the holder and presents Take where the case is not held and Release where it is held by the user. Where the case is held by another user neither is presented, and the pane presents Take over instead, as described under Take over below, disabled with the words Needs the Read Write Case Workflow permission to take over a case where the user lacks that permission. The Locked toggle and the Locked User drop down of earlier versions are replaced by these controls.
+The lock is changed from the top of the Decide pane of the case page, described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html), which states the holder and presents Take where the case is not held and Release where it is held by the user. Where the case is held by another user neither is presented, and the pane presents Take over instead, as described under Take over below, disabled with the words Needs the Read Write Case Workflow permission to take over a case where the user lacks that permission.
 
 {% comment %}SHOT id=case-management-lock-allocation-unlock-queue
      route=/cases

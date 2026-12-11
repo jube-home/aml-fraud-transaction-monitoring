@@ -18,10 +18,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Extensions;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
+using Jube.Data.Seeding;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 
 namespace Jube.Data.Repository
 {
@@ -144,6 +147,32 @@ namespace Jube.Data.Repository
             model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token);
 
             return model;
+        }
+
+        public Task<DefaultProvisionOutcome> InsertDefaultsAsync(string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_working_calendar_provision(@tenant, @user, @names::jsonb, @generation)::text",
+                namesJson, generation, token);
+        }
+
+        public Task<DefaultProvisionOutcome> ResetDefaultsAsync(string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_working_calendar_reset(@tenant, @user, @names::jsonb, @generation)::text",
+                namesJson, generation, token);
+        }
+
+        private Task<DefaultProvisionOutcome> CopyDefaultsAsync(string statement, string namesJson,
+            int generation, CancellationToken token)
+        {
+            return DefaultProvisionCopy.CopyAsync(dbContext, DefaultProvisionSql.WorkingCalendar, statement, token,
+                new DataParameter("tenant", tenantRegistryId, DataType.Int32),
+                new DataParameter("user", userName, DataType.NVarChar),
+                new DataParameter("names", namesJson, DataType.NVarChar),
+                new DataParameter("generation", generation, DataType.Int32));
         }
     }
 }

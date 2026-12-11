@@ -23,13 +23,15 @@ namespace Jube.Engine.Helpers
     using Dto.Options;
     using EntityAnalysisModelInvoke.Helpers;
     using EntityAnalysisModelInvoke.Models;
+    using RespMessageQueue.Models;
 
     public static class DispatchNotificationHelpers
     {
         internal static HttpClient HttpClient = new();
 
         public static async Task DispatchNotificationAsync(Context context, Notification notification,
-            CancellationToken token = default, Action<Exception> onFailed = null)
+            Action<Exception> onFailed = null, bool retried = false,
+            CancellationToken token = default)
         {
             try
             {
@@ -41,10 +43,13 @@ namespace Jube.Engine.Helpers
                         notification.NotificationBody,
                         context.Services.Log,
                         context.Services.DynamicEnvironment,
-                        token
-                    ).ConfigureAwait(false);
+                        onFailed, token).ConfigureAwait(false);
 
-                    RecordLeg(context, notification, ResponseHoldLegKind.Email, sent);
+                    if (sent || !retried)
+                    {
+                        await RecordLegAsync(context, notification, ResponseHoldLegKind.Email, sent, token)
+                            .ConfigureAwait(false);
+                    }
 
                     if (context.Services.Log.IsInfoEnabled)
                     {
@@ -76,7 +81,8 @@ namespace Jube.Engine.Helpers
 
                     var content = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
 
-                    RecordLeg(context, notification, ResponseHoldLegKind.Sms, true);
+                    await RecordLegAsync(context, notification, ResponseHoldLegKind.Sms, true, token)
+                        .ConfigureAwait(false);
 
                     if (context.Services.Log.IsInfoEnabled)
                     {
@@ -87,7 +93,11 @@ namespace Jube.Engine.Helpers
                 {
                     onFailed?.Invoke(ex);
 
-                    RecordLeg(context, notification, ResponseHoldLegKind.Sms, false);
+                    if (!retried)
+                    {
+                        await RecordLegAsync(context, notification, ResponseHoldLegKind.Sms, false, token)
+                            .ConfigureAwait(false);
+                    }
 
                     if (context.Services.Log.IsErrorEnabled)
                     {
@@ -107,21 +117,31 @@ namespace Jube.Engine.Helpers
             }
         }
 
-        private static void RecordLeg(Context context, Notification notification, ResponseHoldLegKind kind,
-            bool sent)
+        public static Task RecordRejectedAsync(Context context, Notification notification,
+            CancellationToken token = default)
+        {
+            return RecordLegAsync(context, notification,
+                notification.NotificationTypeId == 1 ? ResponseHoldLegKind.Email : ResponseHoldLegKind.Sms, false,
+                token);
+        }
+
+        private static Task RecordLegAsync(Context context, Notification notification, ResponseHoldLegKind kind,
+            bool sent, CancellationToken token)
         {
             if (!notification.EntityAnalysisModelInstanceEntryGuid.HasValue)
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            HoldLegRecorder.Record(context, notification.EntityAnalysisModelInstanceEntryGuid.Value,
+            return HoldLegRecorder.RecordAsync(context,
+                new RespMessageQueueOwner(notification.TenantRegistryId, notification.EntityAnalysisModelGuid),
+                notification.EntityAnalysisModelInstanceEntryGuid.Value,
                 new ResponseHoldLeg
                 {
                     KindId = (int)kind,
                     OutcomeId = (int)(sent ? ResponseHoldLegOutcome.Sent : ResponseHoldLegOutcome.Failed),
                     Date = DateTime.UtcNow
-                });
+                }, token);
         }
     }
 }

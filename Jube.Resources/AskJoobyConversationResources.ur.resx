@@ -78,4 +78,55 @@
     <data name="AnswerFlagged" xml:space="preserve">
     <value>شکریہ۔ اس جواب پر نشان لگا دیا گیا ہے کہ یہ وہ نہیں جو آپ نے پوچھا تھا، تاکہ اسے دیکھا جا سکے۔</value>
   </data>
+  <data name="FileNameRequired" xml:space="preserve">
+    <value>فائل کا نام درکار ہے۔</value>
+  </data>
+  <data name="FileNameMaxLength" xml:space="preserve">
+    <value>فائل کا نام زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔</value>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>فائل خالی ہے۔</value>
+  </data>
+  <data name="FileContentMismatch" xml:space="preserve">
+    <value>فائل کا مواد اس کے نام سے میل نہیں کھاتا، یا اس قسم کی فائل کی اجازت نہیں۔</value>
+  </data>
+  <data name="TooManyFiles" xml:space="preserve">
+    <value>ایک پیغام میں زیادہ سے زیادہ {0} فائلیں ہو سکتی ہیں۔</value>
+  </data>
+  <data name="ConversationFileBudgetReached" xml:space="preserve">
+    <value>اس گفتگو میں پہلے ہی منسلکات کی زیادہ سے زیادہ مقدار موجود ہے: {0} ایم بی۔</value>
+  </data>
+  <data name="ImageUnreadable" xml:space="preserve">
+    <value>تصویر پڑھی نہیں جا سکی۔</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>تصویر بہت بڑی ہے: زیادہ سے زیادہ {0} ملین پکسل۔</value>
+  </data>
+  <data name="ImagesSwitchedOff" xml:space="preserve">
+    <value>تصویری منسلکات بند ہیں۔</value>
+  </data>
+  <data name="FileScanUnavailable" xml:space="preserve">
+    <value>فائل کو میلویئر کے لیے جانچا نہیں جا سکا۔ بعد میں دوبارہ کوشش کریں۔</value>
+  </data>
+  <data name="FileRejectedByScanner" xml:space="preserve">
+    <value>میلویئر اسکینر نے فائل کو مسترد کر دیا۔</value>
+  </data>
+  <data name="PdfEncrypted" xml:space="preserve">
+    <value>PDF پاس ورڈ سے محفوظ ہے۔</value>
+  </data>
+  <data name="PdfTooManyPages" xml:space="preserve">
+    <value>PDF میں صفحات بہت زیادہ ہیں: زیادہ سے زیادہ {0}۔</value>
+  </data>
+  <data name="PdfUnreadable" xml:space="preserve">
+    <value>PDF پڑھی نہیں جا سکی۔</value>
+  </data>
+  <data name="PdfEmpty" xml:space="preserve">
+    <value>PDF میں پڑھنے کے قابل متن یا تصاویر نہیں ہیں۔</value>
+  </data>
+  <data name="PdfTimedOut" xml:space="preserve">
+    <value>PDF پڑھنے میں بہت زیادہ وقت لگا۔</value>
+  </data>
+  <data name="PdfBusy" xml:space="preserve">
+    <value>اس وقت بہت سی فائلیں پڑھی جا رہی ہیں۔ دوبارہ کوشش کریں۔</value>
+  </data>
 </root>

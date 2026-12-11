@@ -48,6 +48,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHel
                 payload.AbstractionCalculation,
                 payload.Sanction, entityInstanceEntryDictionaryKvPs,
                 payload.Activation.Keys,
+                payload.ThresholdBreached,
                 payload.Svirfd,
                 log);
 

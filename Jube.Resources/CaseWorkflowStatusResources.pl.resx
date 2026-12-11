@@ -103,9 +103,15 @@
     <value>Cel eskalacji musi mieć wyższy priorytet niż ten status, czyli niższy numer priorytetu.</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>Maksymalny czas w statusie musi mieścić się w przedziale od 1 do 525600 minut albo pozostać pusty, gdy celu nie ma.</value>
+    <value>Maksymalny czas w statusie musi wynosić od 1 minuty do 365 dni albo pozostać pusty, gdy celu nie ma.</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Wybierz jedną z oferowanych jednostek.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

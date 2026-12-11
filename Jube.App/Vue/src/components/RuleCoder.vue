@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { EditorState, Prec } from '@codemirror/state'
+import { EditorState, Prec, Transaction } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { indentWithTab } from '@codemirror/commands'
 import { indentService, indentUnit as editorIndentUnit } from '@codemirror/language'
@@ -28,20 +28,32 @@ import {
   ruleIntellisense,
 } from '../ruleBuilder/intellisense/extension'
 import { blockCloser, leadingSpace } from '../ruleBuilder/intellisense/blocks'
-import { localProblems, type LocalProblem } from '../ruleBuilder/intellisense/diagnostics'
+import {
+  colourRules,
+  localProblems,
+  loopAdvice,
+  type LocalProblem,
+  type LoopAdvice,
+} from '../ruleBuilder/intellisense/diagnostics'
 import { scanGutter } from '../ruleBuilder/intellisense/scanGutter'
-import { dedentOnInput, indentLevelFor, indentUnit } from '../ruleBuilder/format'
+import { serverRanges } from '../ruleBuilder/intellisense/serverDiagnostics'
+import { dedentOnInput, indentLevelFor, indentUnit, normaliseRuleText } from '../ruleBuilder/format'
 import type { Vocabulary } from '../ruleBuilder/intellisense/typeResolver'
+import { useEditorLimit } from '../datasource/useEditorLimit'
 import { ruleLanguage } from '../ruleBuilder/language/ruleLanguage'
 import type { Completion, ErrorSpan } from '../ruleBuilder/types'
+import { editorSurface } from '../datasource/editorTheme'
+import { readOnlyGate, replaceDocument } from '../datasource/editorSync'
 
 const props = defineProps<{
   modelValue: string
+  quietSync?: boolean
   completions: Completion[]
   vocabulary: Vocabulary
   errors: ErrorSpan[]
   label: string
   parseType?: number
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -50,6 +62,8 @@ const { t } = useI18n()
 const host = ref<HTMLElement>()
 
 let view: EditorView | undefined
+
+const limit = useEditorLimit()
 
 const intellisense = {
   getFields: () => props.completions,
@@ -80,7 +94,30 @@ const intellisense = {
 
 const resultDiscarded = 'ResultDiscarded'
 
+const coloursFor = computed(() => colourRules(props.vocabulary))
+
+const loopMessages: Record<LoopAdvice, string> = {
+  loop: 'ruleBuilder.diagnostics.loop',
+  loopInScan: 'ruleBuilder.diagnostics.loopInScan',
+  scanOnly: 'ruleBuilder.diagnostics.scanOnly',
+}
+
 function localMessage(problem: LocalProblem): string {
+  const advice = loopAdvice(problem, props.vocabulary)
+
+  if (advice) return t(loopMessages[advice], { word: problem.name })
+
+  if (problem.kind === 'commentNotSupported')
+    return t('ruleBuilder.diagnostics.commentNotSupported')
+
+  if (problem.kind === 'dateLiteralNotSupported') {
+    return t('ruleBuilder.diagnostics.dateLiteralNotSupported', { word: problem.name })
+  }
+
+  if (problem.kind === 'exponentNotSupported') {
+    return t('ruleBuilder.diagnostics.exponentNotSupported', { word: problem.name })
+  }
+
   if (problem.kind === 'notAllowed') {
     return t('ruleBuilder.diagnostics.notAllowed', { word: problem.name })
   }
@@ -111,8 +148,11 @@ function localDiagnostics(state: EditorState, taken: Diagnostic[]): Diagnostic[]
           ? [
               {
                 name: t('ruleBuilder.diagnostics.useSuggestion', { suggestion }),
-                apply: (target, from, to) =>
-                  target.dispatch({ changes: { from, to, insert: suggestion } }),
+                apply: (target, from, to) => {
+                  if (!target.state.readOnly) {
+                    target.dispatch({ changes: { from, to, insert: suggestion } })
+                  }
+                },
               },
             ]
           : undefined,
@@ -122,34 +162,25 @@ function localDiagnostics(state: EditorState, taken: Diagnostic[]): Diagnostic[]
 }
 
 function toDiagnostics(state: EditorState, errors: ErrorSpan[]): Diagnostic[] {
-  return errors.map((error) => {
-    const line = state.doc.line(Math.min(Math.max(error.line + 1, 1), state.doc.lines))
-    const located =
-      typeof error.column === 'number' && error.column >= 0 && error.column < line.length
-
-    if (!located) return { from: line.from, to: line.to, severity: 'error', message: error.message }
-
-    const from = line.from + error.column!
-    const end = typeof error.endColumn === 'number' ? error.endColumn : error.column! + 1
-    const to = Math.min(line.from + Math.max(end, error.column! + 1), line.to)
-
-    return {
-      from,
-      to,
-      severity: 'error',
-      message: error.message,
-      actions:
-        error.code === resultDiscarded
-          ? [
-              {
-                name: t('ruleBuilder.diagnostics.assignToMatched'),
-                apply: (target, start) =>
-                  target.dispatch({ changes: { from: start, insert: 'Matched = ' } }),
+  return serverRanges(state.doc, errors).map(({ from, to, message, code }) => ({
+    from,
+    to,
+    severity: 'error',
+    message,
+    actions:
+      code === resultDiscarded
+        ? [
+            {
+              name: t('ruleBuilder.diagnostics.assignToMatched'),
+              apply: (target, start) => {
+                if (!target.state.readOnly) {
+                  target.dispatch({ changes: { from: start, insert: 'Matched = ' } })
+                }
               },
-            ]
-          : undefined,
-    }
-  })
+            },
+          ]
+        : undefined,
+  }))
 }
 
 function show(server: Diagnostic[]): void {
@@ -177,6 +208,7 @@ function refreshLocal(): void {
 function closeBlock(target: EditorView): boolean {
   const selection = target.state.selection.main
 
+  if (target.state.readOnly) return false
   if (!selection.empty || target.state.selection.ranges.length > 1) return false
 
   const line = target.state.doc.lineAt(selection.head)
@@ -200,6 +232,16 @@ function closeBlock(target: EditorView): boolean {
   return true
 }
 
+const gate = readOnlyGate(props.readonly ?? false, () => [
+  Prec.high(keymap.of([{ key: 'Enter', run: closeBlock }])),
+  keymap.of([indentWithTab]),
+  autocompletion({
+    selectOnOpen: false,
+    override: [fieldSource(intellisense), memberSource(intellisense), keywordSource(intellisense)],
+  }),
+  ...ruleIntellisense(intellisense),
+])
+
 onMounted(() => {
   if (!host.value) return
 
@@ -208,17 +250,35 @@ onMounted(() => {
     state: EditorState.create({
       doc: props.modelValue,
       extensions: [
-        Prec.high(keymap.of([{ key: 'Enter', run: closeBlock }])),
         ...scanGutter({
           stop: t('ruleBuilder.gutter.stop'),
           skip: t('ruleBuilder.gutter.skip'),
           answer: t('ruleBuilder.gutter.answer'),
         }),
         basicSetup,
+        limit,
         editorIndentUnit.of(indentUnit),
-        keymap.of([indentWithTab]),
+        EditorState.transactionFilter.of((transaction) => {
+          if (!transaction.isUserEvent('input') && !transaction.isUserEvent('paste'))
+            return transaction
+
+          const changes: { from: number; to: number; insert: string }[] = []
+          let altered = false
+
+          transaction.changes.iterChanges((from, to, _fromB, _toB, inserted) => {
+            const text = inserted.toString()
+            const clean = normaliseRuleText(text)
+
+            if (clean !== text) altered = true
+            changes.push({ from, to, insert: clean })
+          })
+
+          return altered
+            ? { changes, userEvent: transaction.annotation(Transaction.userEvent) }
+            : transaction
+        }),
         EditorView.lineWrapping,
-        ...ruleLanguage(dedentOnInput),
+        ...ruleLanguage(dedentOnInput, () => coloursFor.value),
         Prec.high(
           indentService.of((context, pos) => {
             const line = context.state.doc.lineAt(pos)
@@ -227,42 +287,12 @@ onMounted(() => {
             return indentLevelFor(before, line.text) * indentUnit.length
           }),
         ),
-        autocompletion({
-          selectOnOpen: false,
-          override: [
-            fieldSource(intellisense),
-            memberSource(intellisense),
-            keywordSource(intellisense),
-          ],
-        }),
-        ...ruleIntellisense(intellisense),
+        gate.extension,
         EditorView.contentAttributes.of({ 'aria-label': props.label }),
+        editorSurface(),
         EditorView.theme({
-          '&': {
-            backgroundColor: 'var(--color-base-100)',
-            color: 'var(--color-base-content)',
-            flex: '1 1 auto',
-            minHeight: '0',
-          },
-          '&.cm-focused': { outline: '2px solid var(--color-primary)' },
-          '.cm-scroller': {
-            fontFamily: 'var(--font-mono, monospace)',
-            overflow: 'auto',
-            lineHeight: '1.5',
-            flex: '1 1 auto',
-            minHeight: '0',
-          },
+          '.cm-scroller': { lineHeight: '1.5' },
           '.cm-diagnostic, .cm-completionSection': { unicodeBidi: 'plaintext' },
-          '.cm-content': { alignSelf: 'stretch' },
-          '.cm-gutters': {
-            height: 'auto',
-            alignSelf: 'stretch',
-            backgroundColor: 'var(--color-base-200)',
-            color: 'var(--color-secondary)',
-            borderRight: '1px solid var(--color-base-300)',
-          },
-          '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--color-base-200)' },
-          '.cm-cursor': { borderLeftColor: 'var(--color-base-content)' },
         }),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) return
@@ -274,7 +304,7 @@ onMounted(() => {
     }),
   })
 
-  showErrors()
+  if (!props.readonly) showErrors()
 })
 
 onBeforeUnmount(() => {
@@ -285,9 +315,18 @@ onBeforeUnmount(() => {
 watch(
   () => props.modelValue,
   (value) => {
-    if (!view || value === view.state.doc.toString()) return
+    if (view) replaceDocument(view, value, !props.quietSync)
+  },
+)
 
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+watch(
+  () => props.readonly,
+  (value) => {
+    if (!view) return
+
+    gate.set(view, value ?? false)
+
+    if (!value) showErrors()
   },
 )
 
@@ -312,7 +351,8 @@ defineExpose({ focusAt })
   <div
     ref="host"
     dir="ltr"
-    class="flex min-h-40 flex-1 flex-col overflow-hidden rounded-field border border-base-300"
+    class="flex flex-1 flex-col overflow-hidden rounded-field border border-base-300"
+    :class="readonly ? 'min-h-0' : 'min-h-40'"
     data-testid="rule-coder"
   ></div>
 </template>

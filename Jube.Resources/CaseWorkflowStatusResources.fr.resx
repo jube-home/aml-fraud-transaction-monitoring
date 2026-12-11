@@ -103,9 +103,15 @@
     <value>La cible d'escalade doit avoir une priorité plus forte que ce statut, c'est-à-dire un numéro de Priorité plus bas.</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>La durée maximale dans le statut doit être comprise entre 1 et 525600 minutes, ou laissée vide s'il n'y a pas d'objectif.</value>
+    <value>La durée maximale dans le statut doit être comprise entre 1 minute et 365 jours, ou laissée vide s'il n'y a pas d'objectif.</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choisissez l'une des unités proposées.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Saisissez un nombre entier de {0} à {1}.</value>
   </data>
 </root>

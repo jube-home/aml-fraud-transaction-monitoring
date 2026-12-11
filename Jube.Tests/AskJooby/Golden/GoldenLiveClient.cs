@@ -13,6 +13,8 @@
 
 using System;
 using System.ClientModel;
+using Jube.AskJooby.Observability;
+using Jube.Test.Infrastructure.LiveModel;
 using Microsoft.Extensions.AI;
 using OpenAI;
 
@@ -22,9 +24,10 @@ namespace Jube.Test.AskJooby.Golden
     {
         public const string KeyVariable = "AskJoobyApiKey";
 
-        public static string? Model => Environment.GetEnvironmentVariable("AskJoobyModel") ?? "deepseek-v4.1-flash";
+        public static string Model => Environment.GetEnvironmentVariable("AskJoobyModel") ?? "deepseek-v4.1-flash";
 
-        public static bool Configured => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(KeyVariable));
+        public static bool Configured =>
+            LiveModelOptIn.Enabled && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(KeyVariable));
 
         public static IEmbeddingGenerator<string, Embedding<float>>? BuildEmbedderOrNull()
         {
@@ -37,9 +40,9 @@ namespace Jube.Test.AskJooby.Golden
             }
 
             var endpoint = Environment.GetEnvironmentVariable("AskJoobyEmbeddingApiEndpoint")
-                           ?? "https://inference.do-ai.run/v1";
+                           ?? "https://openrouter.ai/api/v1";
 
-            var model = Environment.GetEnvironmentVariable("AskJoobyEmbeddingModel") ?? "bge-m3";
+            var model = Environment.GetEnvironmentVariable("AskJoobyEmbeddingModel") ?? "baai/bge-m3";
 
             return new OpenAIClient(new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
                 .GetEmbeddingClient(model).AsIEmbeddingGenerator();
@@ -54,12 +57,9 @@ namespace Jube.Test.AskJooby.Golden
                 return null;
             }
 
-            var endpoint = Environment.GetEnvironmentVariable("AskJoobyApiEndpoint") ?? "https://inference.do-ai.run/v1";
+            var endpoint = Environment.GetEnvironmentVariable("AskJoobyApiEndpoint") ?? "https://openrouter.ai/api/v1";
 
-            var openAiClient = new OpenAIClient(new ApiKeyCredential(apiKey),
-                new OpenAIClientOptions { Endpoint = new Uri(endpoint) });
-
-            return openAiClient.GetChatClient(Model).AsIChatClient();
+            return AskJoobyChatClients.BuildChatClient(AskJoobyChatClients.BuildOpenAiClient(endpoint, apiKey), Model);
         }
     }
 }

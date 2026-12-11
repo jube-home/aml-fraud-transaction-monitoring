@@ -22,7 +22,6 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using StackExchange.Redis;
 using Xunit;
@@ -59,7 +58,8 @@ namespace Jube.Test.AskJooby.TurnControl
             var first = ConnectionMultiplexer.Connect(connection);
             var second = ConnectionMultiplexer.Connect(connection);
 
-            return (new RespServiceChangeBus(first), new RespServiceChangeBus(second),
+            return (new RespServiceChangeBus(new Jube.ResilientRespConnection.RespConnectionHolder(first)),
+                new RespServiceChangeBus(new Jube.ResilientRespConnection.RespConnectionHolder(second)),
                 new AskJoobyTwoNodeTurnCleanup(() =>
                 {
                     first.Dispose();
@@ -147,7 +147,7 @@ namespace Jube.Test.AskJooby.TurnControl
             }
 
             (await Eventually.HoldsAsync(async () => (await CommandsAsync(conversation))
-                    .Any(a => a.KindId == (short)AskJoobyTurnCommandKind.Steer && a.ConsumedDate != null),
+                    .Any(a => a is { KindId: (short)AskJoobyTurnCommandKind.Steer, ConsumedDate: not null }),
                 TimeSpan.FromSeconds(Bound))).Should().BeTrue("node A consumed the steer exactly once");
 
             release.SetResult();

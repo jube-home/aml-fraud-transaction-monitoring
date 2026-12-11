@@ -30,7 +30,7 @@ namespace Jube.Dto.Repository.TenantRegistry
     [FormGroup("HttpAdaptation", Order = 40)]
     [FormGroup("DataProtection", Order = 50)]
     [FormGroup("Notifications", Order = 60)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class TenantRegistryDto : IUpdated, IActivatable, ILockable
     {

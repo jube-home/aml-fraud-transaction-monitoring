@@ -20,8 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
-    using LinqToDB.Async;
     using Poco;
     using Dto.Payload;
 
@@ -34,7 +32,7 @@ namespace Jube.Data.Query.GetEntityAnalysisAsynchronousQueueBalanceStatisticsQue
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var caseCreation = rows.Select(s => (double)s.CaseCreation.GetValueOrDefault())
                 .ToArray();

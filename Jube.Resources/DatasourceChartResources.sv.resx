@@ -572,6 +572,10 @@
         <value>Mappningen anger kolumnen "{0}", som SQL-kommandot inte returnerar.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>Rutnätet döljer kolumnen ”{0}”, som SQL-kommandot inte returnerar.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>En mappningspost är tom.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>Resultatet är större än gränsen på {0} byte. Aggregera eller filtrera i SQL.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>Den här mallen skrevs med märkning för version 1. Den läses fortfarande som förut och kan sparas oförändrad, men en ändring måste skrivas i det nuvarande mallspråket: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

@@ -161,6 +161,15 @@ function clear(): void {
           >
             {{ t('filterBuilder.droppedFields', { fields: restored.dropped.join(', ') }) }}
           </p>
+          <p
+            v-else-if="restored.failed && open"
+            key="restore-failed"
+            role="status"
+            class="mt-2 text-sm"
+            :data-testid="`${name}-filter-restore-failed`"
+          >
+            {{ t('filterBuilder.restoreFailed') }}
+          </p>
         </div>
 
         <ul v-if="problems.length > 0" key="problems" class="mt-2 text-sm" role="alert">

@@ -35,7 +35,7 @@ const { t, locale } = useI18n()
   >
     <div class="card-body gap-2 p-3">
       <div class="flex items-start justify-between gap-2">
-        <h3 class="card-title text-sm" data-testid="element-details-title">{{ title }}</h3>
+        <h3 class="heading-title text-sm" data-testid="element-details-title">{{ title }}</h3>
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-square"

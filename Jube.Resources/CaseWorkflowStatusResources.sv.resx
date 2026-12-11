@@ -103,9 +103,15 @@
     <value>Eskaleringsmålet måste ha högre prioritet än den här statusen, det vill säga ett lägre prioritetsnummer.</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>Maximal tid i status måste vara mellan 1 och 525600 minuter, eller lämnas tom om inget mål finns.</value>
+    <value>Maximal tid i status måste vara från 1 minut till 365 dagar, eller lämnas tom om inget mål finns.</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Välj en av de erbjudna enheterna.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Ange ett heltal från {0} till {1}.</value>
   </data>
 </root>

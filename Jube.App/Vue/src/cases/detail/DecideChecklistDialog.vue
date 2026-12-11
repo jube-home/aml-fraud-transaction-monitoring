@@ -16,12 +16,14 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ListChecks } from 'lucide-vue-next'
+import PanelCard from '../../components/PanelCard.vue'
 import { useToasts } from '../../stores/toasts'
 import { checklistApi, checklistKeys } from '../checklist/api'
 import ChecklistItemRow from '../checklist/ChecklistItemRow.vue'
 import { serverMessage } from '../checklist/refusal'
 import { itemState, type ChecklistItem } from '../checklist/types'
 import { useCaseChecklist } from '../checklist/useCaseChecklist'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import { closedStatus } from './operationsApi'
 import type { CaseDetail } from './types'
@@ -65,6 +67,10 @@ const readOnlyReason = computed(() => {
 
   return t('caseDetail.checklist.readOnly.other', { user: props.detail.lockedUser ?? '' })
 })
+
+const subtitle = computed(() =>
+  caseSubtitle(props.detail.id, props.detail.caseKey, props.detail.caseKeyValue),
+)
 
 const groups = computed(() =>
   (checklist.data.value?.checklists ?? []).filter((group) => group.items.length > 0),
@@ -113,7 +119,9 @@ function toggle(item: ChecklistItem, checked: boolean): void {
 <template>
   <DecideDialog
     :open="open"
+    size="lg"
     :title="t('caseDetail.checklist.title')"
+    :subtitle="subtitle"
     :icon="ListChecks"
     testid="checklist-dialog"
     @close="emit('close')"
@@ -123,19 +131,9 @@ function toggle(item: ChecklistItem, checked: boolean): void {
         v-if="readOnlyReason"
         key="readonly"
         role="status"
-        class="alert alert-warning alert-soft flex flex-wrap items-center justify-between gap-2 text-sm"
+        class="alert alert-warning alert-soft text-sm"
       >
         <span data-testid="checklist-readonly">{{ readOnlyReason }}</span>
-        <button
-          v-if="caseOpen && !props.detail.locked"
-          key="take"
-          type="button"
-          class="btn btn-primary btn-sm"
-          data-testid="checklist-take"
-          @click="emit('take')"
-        >
-          {{ t('caseDetail.checklist.readOnly.take') }}
-        </button>
       </div>
 
       <p
@@ -147,15 +145,16 @@ function toggle(item: ChecklistItem, checked: boolean): void {
         {{ t('caseDetail.checklist.empty') }}
       </p>
 
-      <section
+      <PanelCard
         v-for="group in groups"
         :key="group.caseWorkflowChecklistGuid"
-        class="flex flex-col gap-2"
+        compact
+        class="min-w-0"
+        :title="group.name ?? ''"
         :data-testid="`checklist-group-${group.caseWorkflowChecklistGuid}`"
       >
-        <div class="flex items-baseline justify-between gap-3">
-          <h4 class="text-sm font-semibold">{{ group.name }}</h4>
-          <span class="text-xs text-base-content/70">
+        <template #actions>
+          <span class="ms-auto text-xs text-base-content/70">
             {{
               t('caseDetail.checklist.group', {
                 done: doneIn(group.items),
@@ -163,7 +162,7 @@ function toggle(item: ChecklistItem, checked: boolean): void {
               })
             }}
           </span>
-        </div>
+        </template>
         <ul class="flex flex-col gap-2">
           <ChecklistItemRow
             v-for="item in group.items"
@@ -175,7 +174,23 @@ function toggle(item: ChecklistItem, checked: boolean): void {
             @toggle="toggle(item, $event)"
           />
         </ul>
-      </section>
+      </PanelCard>
     </div>
+
+    <template #footer>
+      <button type="button" class="btn btn-sm" data-testid="checklist-done" @click="emit('close')">
+        {{ t('caseDetail.decide.done') }}
+      </button>
+      <button
+        v-if="caseOpen && !props.detail.locked"
+        key="take"
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="checklist-take"
+        @click="emit('take')"
+      >
+        {{ t('caseDetail.checklist.readOnly.take') }}
+      </button>
+    </template>
   </DecideDialog>
 </template>

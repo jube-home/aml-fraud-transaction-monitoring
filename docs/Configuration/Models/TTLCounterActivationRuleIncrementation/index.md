@@ -14,7 +14,7 @@ As introduced elsewhere in this documentation, TTL Counters exist as a lightweig
 
 ## Where it lives
 
-The incrementation is a property of the Activation Rule, not of the TTL Counter. Navigate through the menu to Models, open the model, then the Activation Rules hub card, and open the Activation Rule that is to increment the counter. The fields are in the TTL Counter group of the form, which is collapsed until opened. Changing the Activation Rule, and the approval of that change, follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
+The incrementation is a property of the Activation Rule, not of the TTL Counter. Navigate through the menu to Models, open the model, then the Activation Rules hub card, and open the Activation Rule that is to increment the counter. The fields are in the TTL Counter group of the form. Changing the Activation Rule, and the approval of that change, follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
 ## Fields
 
@@ -40,7 +40,7 @@ A TTL Counter is not incremented where:
 
 * An Inline Script has vetoed the increment, through the TTL counter increment event described in [Inline Script Events](../InlineScriptEvents/index.html).
 * The Activation Rule is in shadow mode, as a match in shadow has no effect.
-* The transaction is being processed by a reprocessing job.
+* The transaction is being processed by a reprocessing job. A replayed transaction never increments a counter, whatever the setting of `ActivationRuleIdempotency`, and the next bullet therefore concerns retried live requests only. The value a replay stores for the counter is the one the transaction was originally given, as described in [Reprocessing](../../Reprocessing/index.html).
 * The payload of the transaction does not carry the field named as the TTL counter data name.
 * Enable sum is on for the TTL Counter and the value to add is negative, not a number or infinite.
 * The ActivationRuleIdempotency Environment Variable is True and the same transaction has already incremented the same TTL Counter, in which case a duplicate invocation of the transaction is not counted twice. ActivationRuleIdempotency is False by default.

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EndpointReachableTitle" xml:space="preserve">
+    <value>إمكانية الوصول إلى نقطة النهاية</value>
+  </data>
+<data name="EndpointReachableMeaning" xml:space="preserve">
+    <value>يرسل رسالة قصيرة واحدة دون أدوات وينتظر ردًا. كل شيء آخر يعتمد عليه.</value>
+  </data>
+<data name="EndpointReachableHintWarning" xml:space="preserve">
+    <value>لا يُصدر هذا المجس تحذيرًا.</value>
+  </data>
+<data name="EndpointReachableHintFailed" xml:space="preserve">
+    <value>تحقق من أن العنوان ينتهي عند مقطع الإصدار دون مسار بعده، وأن اسم النموذج صحيح، وأن المفتاح معيّن وصالح، وأن الخادم يعمل ويمكن الوصول إليه من المنصة.</value>
+  </data>
+<data name="StreamingTitle" xml:space="preserve">
+    <value>البث</value>
+  </data>
+<data name="StreamingMeaning" xml:space="preserve">
+    <value>يطلب ردًا قصيرًا ويقرؤه كبث. تعرض الدردشة الإجابة أثناء كتابتها.</value>
+  </data>
+<data name="StreamingHintWarning" xml:space="preserve">
+    <value>لا يحمل البث أي استخدام للرموز، لذا تكون أعداد رموز التشغيل صفرًا. فعّل الاستخدام في الردود المبثوثة على الخادم (stream_options include_usage) إذا أردتها.</value>
+  </data>
+<data name="StreamingHintFailed" xml:space="preserve">
+    <value>لم يبث الخادم الرد على عدة أجزاء. فعّل البث على الخادم.</value>
+  </data>
+<data name="ToolCallValidJsonTitle" xml:space="preserve">
+    <value>استدعاء أداة بوسائط صالحة</value>
+  </data>
+<data name="ToolCallValidJsonMeaning" xml:space="preserve">
+    <value>يقدم خمسة عشر تعريف أداة حقيقيًا ويطلب أداة مسماة بوسائطها المطلوبة. ينتظر استدعاء أداة تكون وسائطه JSON صالحًا.</value>
+  </data>
+<data name="ToolCallValidJsonHintWarning" xml:space="preserve">
+    <value>لا يُصدر هذا المجس تحذيرًا.</value>
+  </data>
+<data name="ToolCallValidJsonHintFailed" xml:space="preserve">
+    <value>شغّل الخادم مع تفعيل استدعاء الأدوات: --jinja وقالب دردشة يدعم الأدوات في llama.cpp، أو --enable-auto-tool-choice مع محلل استدعاء الأدوات لعائلة النموذج في vLLM، أو اختر إصدارًا من النموذج مدرّبًا على الأدوات.</value>
+  </data>
+<data name="ToolCallStreamingTitle" xml:space="preserve">
+    <value>استدعاء أداة أثناء البث</value>
+  </data>
+<data name="ToolCallStreamingMeaning" xml:space="preserve">
+    <value>يكرر فحص استدعاء الأداة كبث. المنصة تبث دائمًا.</value>
+  </data>
+<data name="ToolCallStreamingHintWarning" xml:space="preserve">
+    <value>لا يُصدر هذا المجس تحذيرًا.</value>
+  </data>
+<data name="ToolCallStreamingHintFailed" xml:space="preserve">
+    <value>محلل أدوات البث في الخادم مفقود أو خاطئ لهذه العائلة من النماذج. عيّن المحلل أو حدّث الخادم.</value>
+  </data>
+<data name="MultipleToolCallsTitle" xml:space="preserve">
+    <value>عدة استدعاءات أدوات في رد واحد</value>
+  </data>
+<data name="MultipleToolCallsMeaning" xml:space="preserve">
+    <value>يطلب أداتين مختلفتين في رد واحد. الاستدعاءات المتوازية تجعل التشغيل أقصر.</value>
+  </data>
+<data name="MultipleToolCallsHintWarning" xml:space="preserve">
+    <value>وصل الاستدعاءان على جولتين، لذا سيكون التشغيل أبطأ.</value>
+  </data>
+<data name="MultipleToolCallsHintFailed" xml:space="preserve">
+    <value>لم تُستدعَ سوى أداة واحدة في كل رد. سيكون التشغيل أبطأ. لا شيء يلزم تغييره ما لم يكن للخادم مفتاح استدعاءات أدوات متوازية.</value>
+  </data>
+<data name="ToolResultRoundTripTitle" xml:space="preserve">
+    <value>نتيجة الأداة تُستخدم</value>
+  </data>
+<data name="ToolResultRoundTripMeaning" xml:space="preserve">
+    <value>يجيب عن استدعاء أداة بنتيجة تحمل قيمة مميزة وينتظر أن يقتبسها النص النهائي دون تكرار الاستدعاء.</value>
+  </data>
+<data name="ToolResultRoundTripHintWarning" xml:space="preserve">
+    <value>كرر النموذج الاستدعاء مرة واحدة قبل أن يجيب.</value>
+  </data>
+<data name="ToolResultRoundTripHintFailed" xml:space="preserve">
+    <value>لا يعرض قالب الدردشة نتائج الأدوات لهذا النموذج، فيتجاهلها أو يكرر الاستدعاء. استخدم قالب النموذج نفسه أو خادمًا يدعم دور tool.</value>
+  </data>
+<data name="DataPointerEchoTitle" xml:space="preserve">
+    <value>نسخ مؤشر البيانات بدقة</value>
+  </data>
+<data name="DataPointerEchoMeaning" xml:space="preserve">
+    <value>يعيد مؤشر جدول من أداة ويطلب رسم مخطط منه بأداة أخرى. يجب تمرير المؤشر كما هو تمامًا.</value>
+  </data>
+<data name="DataPointerEchoHintWarning" xml:space="preserve">
+    <value>لا يُصدر هذا المجس تحذيرًا.</value>
+  </data>
+<data name="DataPointerEchoHintFailed" xml:space="preserve">
+    <value>النموذج أصغر من أن ينسخ المعرّفات بموثوقية. ستفشل المخططات والتصديرات من الجداول المخزنة مؤقتًا. اختر نموذجًا أكبر لدور الدردشة الرئيسي.</value>
+  </data>
+<data name="ThinkingOffTitle" xml:space="preserve">
+    <value>يمكن إيقاف التفكير</value>
+  </data>
+<data name="ThinkingOffMeaning" xml:space="preserve">
+    <value>يطرح سؤالًا قصيرًا مع إيقاف التفكير، ويجرب لهجات التفكير بالتتابع، ويبلغ عن اللهجة التي يقبلها الخادم واللهجة التي تُسكت الاستدلال.</value>
+  </data>
+<data name="ThinkingOffHintWarning" xml:space="preserve">
+    <value>اللهجة مقبولة لكن النموذج ما زال يستدل. إذا سُمّيت اللهجة الملاحظة، فعيّن لهجة التفكير في الملف عليها؛ وإن لم تُسكته أي لهجة، فالنموذج يفكر دائمًا، فخصص له ميزانية أو اختر النسخة غير المفكرة. لاعتمادها على المنصة عيّن AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOffHintFailed" xml:space="preserve">
+    <value>رفض الخادم لهجة التفكير في الملف. عيّن لهجة التفكير في الملف على المذكورة ثم أعد الفحص. لاعتمادها على المنصة عيّن AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOnTitle" xml:space="preserve">
+    <value>يمكن تشغيل التفكير</value>
+  </data>
+<data name="ThinkingOnMeaning" xml:space="preserve">
+    <value>يطرح السؤال نفسه مع تشغيل التفكير وينتظر وصول استدلال.</value>
+  </data>
+<data name="ThinkingOnHintWarning" xml:space="preserve">
+    <value>قُبل الطلب لكن لم يصل أي استدلال. النموذج الذي لا يملك وضع استدلال يتطلب ترك AskJoobyEnableThinking على False.</value>
+  </data>
+<data name="ThinkingOnHintFailed" xml:space="preserve">
+    <value>رفض الخادم طلب التفكير. عيّن لهجة التفكير في الملف على التي يسميها فحص إيقاف التفكير، أو اترك التفكير متوقفًا.</value>
+  </data>
+<data name="ReasoningLocationTitle" xml:space="preserve">
+    <value>الاستدلال خارج الإجابة</value>
+  </data>
+<data name="ReasoningLocationMeaning" xml:space="preserve">
+    <value>يبث سؤالًا مع تشغيل التفكير ويبلغ عن مكان وصول الاستدلال: حقل محتوى الاستدلال، أو حقل الاستدلال، أو وسوم think في النص.</value>
+  </data>
+<data name="ReasoningLocationHintWarning" xml:space="preserve">
+    <value>لا يُصدر هذا المجس تحذيرًا.</value>
+  </data>
+<data name="ReasoningLocationHintFailed" xml:space="preserve">
+    <value>يعيد الخادم الاستدلال بشكل لا تفصله المنصة، فيظهر داخل الإجابة. عيّن تنسيق الاستدلال في الخادم، مثل --reasoning-format، ليُعاد في حقل استدلال.</value>
+  </data>
+<data name="ToolMarkupLeakTitle" xml:space="preserve">
+    <value>استدعاءات الأدوات لا تتسرب كنص</value>
+  </data>
+<data name="ToolMarkupLeakMeaning" xml:space="preserve">
+    <value>يطلب استدعاءات أدوات خمس مرات ويتحقق من أنها حقيقية وأنه لم يبقَ في النص أي ترميز لاستدعاء أداة.</value>
+  </data>
+<data name="ToolMarkupLeakHintWarning" xml:space="preserve">
+    <value>كتب النموذج ترميز استدعاء أداة كنص واسترجعت المنصة استدعاءً حقيقيًا بالسؤال مرة أخرى. عيّن محلل استدعاء الأدوات المناسب على الخادم لتجنب الجولة الإضافية.</value>
+  </data>
+<data name="ToolMarkupLeakHintFailed" xml:space="preserve">
+    <value>يمرر الخادم نص استدعاء الأداة الخاص بالنموذج كمحتوى، فلا تُستدعى أي أداة أبدًا. عيّن محلل استدعاء الأدوات المناسب على الخادم.</value>
+  </data>
+<data name="JsonModeTitle" xml:space="preserve">
+    <value>وضع JSON</value>
+  </data>
+<data name="JsonModeMeaning" xml:space="preserve">
+    <value>يطلب كائن JSON بحقلين مسميين في وضع JSON.</value>
+  </data>
+<data name="JsonModeHintWarning" xml:space="preserve">
+    <value>كان الرد صالحًا فقط بعد إزالة سياج الشيفرة.</value>
+  </data>
+<data name="JsonModeHintFailed" xml:space="preserve">
+    <value>رُفض وضع JSON أو لم يكن الرد JSON. ستفشل خطوات العمليات التي تطلب JSON مع هذا النموذج. فعّل وضع JSON أو القواعد في الخادم، أو أبقِ تلك الخطوات على نموذج آخر.</value>
+  </data>
+<data name="ValidatorFormatTitle" xml:space="preserve">
+    <value>تنسيق إجابة المدقق</value>
+  </data>
+<data name="ValidatorFormatMeaning" xml:space="preserve">
+    <value>يعطي مدقق الإجابات إجابة يجب أن تنجح وأخرى يجب أن تفشل، عند درجة حرارة صفر، وينتظر سطر STATUS في كل مرة بالحكم الصحيح.</value>
+  </data>
+<data name="ValidatorFormatHintWarning" xml:space="preserve">
+    <value>التنسيق صحيح لكن أحد الأحكام كان خاطئًا.</value>
+  </data>
+<data name="ValidatorFormatHintFailed" xml:space="preserve">
+    <value>لم يكن في الرد سطر STATUS. لا تستخدم هذا النموذج كنموذج للتحقق.</value>
+  </data>
+<data name="TopicBoundaryFormatTitle" xml:space="preserve">
+    <value>تنسيق إجابة حدّ الموضوع</value>
+  </data>
+<data name="TopicBoundaryFormatMeaning" xml:space="preserve">
+    <value>يطلب من قاضي حدّ الموضوع تصنيف رسالة ضمن الموضوع وأخرى خارجه وينتظر بالضبط ON_TOPIC أو OFF_TOPIC.</value>
+  </data>
+<data name="TopicBoundaryFormatHintWarning" xml:space="preserve">
+    <value>كان التصنيف صحيحًا لكن الرد تضمن نصًا زائدًا.</value>
+  </data>
+<data name="TopicBoundaryFormatHintFailed" xml:space="preserve">
+    <value>كان التصنيف خاطئًا أو لم تُعَد أي من الكلمتين. يستخدم قاضي حدّ الموضوع نموذج التحقق: أبقِه على نموذج ينجح، أو عيّن AskJoobyEnableChatInputTopicBoundary على False.</value>
+  </data>
+<data name="UtilityFormatsTitle" xml:space="preserve">
+    <value>تنسيقات الإجابات المساعدة</value>
+  </data>
+<data name="UtilityFormatsMeaning" xml:space="preserve">
+    <value>يطلب عنوان دردشة واقتراحات متابعة واختيار توجيه، كما تصوغها المنصة، ويتحقق من أن كل رد على الشكل المطلوب.</value>
+  </data>
+<data name="UtilityFormatsHintWarning" xml:space="preserve">
+    <value>انحرف أحد الردود الثلاثة عن الشكل المطلوب. تضيف النماذج الصغيرة مقدمات.</value>
+  </data>
+<data name="UtilityFormatsHintFailed" xml:space="preserve">
+    <value>لم يكن رد التوجيه أحد المرشحين. أبقِ الاستدعاءات المساعدة على نموذج ينجح، أو أوقف الاقتراحات عبر AskJoobyEnableSuggestions.</value>
+  </data>
+<data name="ContextWindowTitle" xml:space="preserve">
+    <value>نافذة السياق</value>
+  </data>
+<data name="ContextWindowMeaning" xml:space="preserve">
+    <value>يرسل تعليمات وأدوات الوكيل الرئيسي وأكبر متخصص ويقرأ رموز المطالبة المستخدمة. يقارن المطالبة والحد الأقصى للإخراج وربع هامش بنافذة السياق المذكورة في الملف.</value>
+  </data>
+<data name="ContextWindowHintWarning" xml:space="preserve">
+    <value>نافذة السياق غير مذكورة في الملف، أو لم يُرجع الخادم استخدام الرموز، لذا الرقم تقدير.</value>
+  </data>
+<data name="ContextWindowHintFailed" xml:space="preserve">
+    <value>رفض الخادم الطلب لأنه طويل جدًا، أو أن المطالبة مع الإخراج تتجاوز النافذة المذكورة. ارفع سياق الخادم (num_ctx، --ctx-size) إلى الرقم المذكور على الأقل، أو خفّض AskJoobyMaxOutputTokens. النموذج الذي لا يتسع لذلك لا يمكنه أداء دور الدردشة الرئيسي.</value>
+  </data>
+<data name="TemperatureZeroTitle" xml:space="preserve">
+    <value>درجة الحرارة صفر قابلة للتكرار</value>
+  </data>
+<data name="TemperatureZeroMeaning" xml:space="preserve">
+    <value>يطرح السؤال الواقعي نفسه ثلاث مرات عند درجة حرارة صفر ويقارن الردود.</value>
+  </data>
+<data name="TemperatureZeroHintWarning" xml:space="preserve">
+    <value>كان اثنان من ثلاثة ردود متطابقين.</value>
+  </data>
+<data name="TemperatureZeroHintFailed" xml:space="preserve">
+    <value>كل الردود مختلفة، أو رُفضت درجة الحرارة. يعتمد التحقق على إجابات قابلة للتكرار: تأكد من أن الخادم يحترم درجة الحرارة وثبّت بذرته إن وفّر ذلك.</value>
+  </data>
+<data name="MaxOutputTokensTitle" xml:space="preserve">
+    <value>يُحترم حد الإخراج</value>
+  </data>
+<data name="MaxOutputTokensMeaning" xml:space="preserve">
+    <value>يطلب إجابة طويلة بحد 16 رمزًا، ثم يرسل حد المنصة مع سؤال قصير.</value>
+  </data>
+<data name="MaxOutputTokensHintWarning" xml:space="preserve">
+    <value>لم يتوقف الرد عند الحد.</value>
+  </data>
+<data name="MaxOutputTokensHintFailed" xml:space="preserve">
+    <value>رُفض حد المنصة لأنه أعلى مما يقبله الخادم. خفّض الحد الأقصى لرموز الإخراج في الملف إلى ما يقبله الخادم.</value>
+  </data>
+<data name="ChatPresentationTitle" xml:space="preserve">
+    <value>عرض الدردشة</value>
+  </data>
+<data name="ChatPresentationMeaning" xml:space="preserve">
+    <value>يطلب رسالة قصيرة بعنوان وقائمة وجدول بعمود رقمي محاذى لليمين وكتلة شيفرة ومخطط svg واحد، ويتحقق من البنية التي ترسمها الدردشة.</value>
+  </data>
+<data name="ChatPresentationHintWarning" xml:space="preserve">
+    <value>غُلفت الرسالة كلها في سياج markdown، أو كانت كتلة svg مفقودة. تزيل الدردشة السياج لكن المخططات ستكون مفقودة.</value>
+  </data>
+<data name="ChatPresentationHintFailed" xml:space="preserve">
+    <value>الجدول مشوّه، أو تعذّرت قراءة svg، أو يحتوي النص على HTML خام أو صورة بعيدة أو وسوم think. ترسم الدردشة جداول markdown وكتل svg فقط، فالنموذج الذي لا يحافظ على البنية سيعرض جداول معطوبة ولا مخططات. تُعرض العينة كما ترسمها الدردشة بجانب خط الأساس.</value>
+  </data>
+<data name="ObservedDialect1" xml:space="preserve">
+    <value>لهجة DeepSeek</value>
+  </data>
+<data name="ObservedDialect2" xml:space="preserve">
+    <value>بلا لهجة</value>
+  </data>
+<data name="ObservedDialect3" xml:space="preserve">
+    <value>جهد الاستدلال</value>
+  </data>
+<data name="ObservedDialect4" xml:space="preserve">
+    <value>استدلال OpenRouter</value>
+  </data>
+<data name="ObservedDialect5" xml:space="preserve">
+    <value>علم تفعيل التفكير</value>
+  </data>
+<data name="ObservedDialect6" xml:space="preserve">
+    <value>وسائط قالب الدردشة (kwargs)</value>
+  </data>
+<data name="ObservedDialect0" xml:space="preserve">
+    <value>لا لهجة تُسكت الاستدلال</value>
+  </data>
+<data name="ObservedReasoningField0" xml:space="preserve">
+    <value>لم يصل أي استدلال</value>
+  </data>
+<data name="ObservedReasoningField1" xml:space="preserve">
+    <value>حقل محتوى الاستدلال</value>
+  </data>
+<data name="ObservedReasoningField2" xml:space="preserve">
+    <value>حقل الاستدلال</value>
+  </data>
+<data name="ObservedReasoningField3" xml:space="preserve">
+    <value>وسوم think في النص</value>
+  </data>
+<data name="ObservedPresentation0" xml:space="preserve">
+    <value>البنية صحيحة</value>
+  </data>
+<data name="ObservedPresentation1" xml:space="preserve">
+    <value>مغلّف بسياج markdown</value>
+  </data>
+<data name="ObservedPresentation2" xml:space="preserve">
+    <value>كتلة svg مفقودة</value>
+  </data>
+<data name="ObservedPresentation3" xml:space="preserve">
+    <value>الجدول مشوّه</value>
+  </data>
+<data name="ObservedPresentation4" xml:space="preserve">
+    <value>تعذّرت قراءة svg</value>
+  </data>
+<data name="ObservedPresentation5" xml:space="preserve">
+    <value>HTML خام في النص</value>
+  </data>
+<data name="ObservedPresentation6" xml:space="preserve">
+    <value>صورة بعيدة</value>
+  </data>
+<data name="ObservedPresentation7" xml:space="preserve">
+    <value>وسوم think في النص</value>
+  </data>
+</root>

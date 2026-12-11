@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260620112500)]
-    public class PermissionAllowApprovedByReview : Migration
+    public class PermissionAllowApprovedByReview : AnnouncedMigration
     {
         public override void Up()
         {

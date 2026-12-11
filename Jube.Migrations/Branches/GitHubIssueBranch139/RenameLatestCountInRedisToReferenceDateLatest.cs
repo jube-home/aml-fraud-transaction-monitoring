@@ -17,6 +17,7 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     using Cache;
     using Data.Context;
     using DynamicEnvironment;
+    using Announcements;
     using FluentMigrator;
     using log4net;
 
@@ -24,8 +25,10 @@ namespace Jube.Migrations.Branches.GitHubIssueBranch139
     public class RenameLatestCountInRedisToReferenceDateLatest(
         CacheService cacheService,
         DynamicEnvironment dynamicEnvironment,
-        ILog log) : Migration
+        ILog log) : AnnouncedMigration
     {
+        protected override bool WorksDuringUp => true;
+
         public override void Up()
         {
             using var dbContext =

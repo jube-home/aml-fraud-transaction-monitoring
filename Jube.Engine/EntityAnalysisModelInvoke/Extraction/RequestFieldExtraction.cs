@@ -16,6 +16,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     using System;
     using System.Globalization;
     using System.IO;
+    using Jube.Data.Context;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
@@ -110,10 +111,24 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
         public static DateTime ParseDate(string value, bool assumeLocal, DateTime utcNow)
         {
-            return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture,
-                assumeLocal ? DateTimeStyles.AssumeLocal : DateTimeStyles.AssumeUniversal, out var parsed)
-                ? parsed.UtcDateTime
-                : utcNow;
+            return ParseDate(value, assumeLocal, utcNow, UtcTimestampStorage.HostTimeZone);
+        }
+
+        public static DateTime ParseDate(string value, bool assumeLocal, DateTime utcNow, TimeZoneInfo hostTimeZone)
+        {
+            if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                    out var parsed))
+            {
+                return utcNow;
+            }
+
+            if (!assumeLocal || !DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind,
+                    out var wallClock) || wallClock.Kind != DateTimeKind.Unspecified)
+            {
+                return parsed.UtcDateTime;
+            }
+
+            return DateTime.SpecifyKind(wallClock - hostTimeZone.GetUtcOffset(wallClock), DateTimeKind.Utc);
         }
 
         public static DateTime ReferenceDate(JObject json, int referenceDatePayloadLocationTypeId,

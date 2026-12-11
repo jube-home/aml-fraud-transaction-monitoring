@@ -63,4 +63,31 @@
     <data name="TenantNotFound" xml:space="preserve">
     <value>Ce locataire n'existe pas.</value>
   </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>Cette exécution n'existe pas.</value>
+  </data>
+    <data name="TurnStateInvalid" xml:space="preserve">
+    <value>L'identifiant d'état n'est pas l'une des valeurs 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) ou 6 (Abandoned).</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>L'identifiant du motif d'arrêt n'est pas reconnu.</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>L'identifiant du badge de santé n'est pas reconnu.</value>
+  </data>
+    <data name="TextNotPermitted" xml:space="preserve">
+    <value>La recherche dans les mots des conversations nécessite l'autorisation de lire les conversations d'Ask Jooby.</value>
+  </data>
+    <data name="TurnsNotPermitted" xml:space="preserve">
+    <value>Le filtrage par tour nécessite l'autorisation de consulter les exécutions d'Ask Jooby.</value>
+  </data>
+    <data name="AgentMaxLength" xml:space="preserve">
+    <value>Le nom de l'agent est trop long.</value>
+  </data>
+    <data name="HealthLevelInvalid" xml:space="preserve">
+    <value>L'identifiant du niveau de santé de l'exécution n'est pas l'une des valeurs 1 (OnTrack), 2 (Watching) ou 3 (OffTrack).</value>
+  </data>
+    <data name="HealthEffortInvalid" xml:space="preserve">
+    <value>L'identifiant d'effort n'est pas l'une des valeurs 1 (Proportionate), 2 (Heavy) ou 3 (Extreme).</value>
+  </data>
 </root>

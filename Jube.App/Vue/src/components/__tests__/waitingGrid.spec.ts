@@ -151,7 +151,6 @@ describe('waitingGrid', () => {
       'dueIso',
       'sinceIso',
       'who',
-      'actions',
     ])
   })
 

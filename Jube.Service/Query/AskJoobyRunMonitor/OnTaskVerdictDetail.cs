@@ -19,9 +19,14 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
     {
         public static bool IsOffAsk(string? detailJson)
         {
+            return Addresses(detailJson) is "Partial" or "No";
+        }
+
+        public static string? Addresses(string? detailJson)
+        {
             if (string.IsNullOrWhiteSpace(detailJson))
             {
-                return false;
+                return null;
             }
 
             try
@@ -30,11 +35,13 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
                 return document.RootElement.TryGetProperty("addresses", out var value)
                        && value.ValueKind == JsonValueKind.String
-                       && value.GetString() is "Partial" or "No";
+                       && value.GetString() is "Yes" or "Partial" or "No"
+                    ? value.GetString()
+                    : null;
             }
             catch (JsonException)
             {
-                return false;
+                return null;
             }
         }
     }

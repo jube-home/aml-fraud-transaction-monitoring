@@ -22,6 +22,8 @@ import { useToasts } from '../stores/toasts'
 import { caseSqlApi } from './caseSqlApi'
 import DataGrid from './DataGrid.vue'
 import type { GridColumn } from './dataGridTypes'
+import PanelCard from './PanelCard.vue'
+import SqlFrame from './SqlFrame.vue'
 
 const props = defineProps<{ modelValue: string; locked?: boolean }>()
 
@@ -46,83 +48,88 @@ const canRun = computed(
     Number(caseId.value) > 0 &&
     !run.isPending.value,
 )
+const blocked = computed(() => {
+  if (props.modelValue.trim() === '') return t('caseSql.noSql')
+
+  return Number.isInteger(Number(caseId.value)) && Number(caseId.value) > 0
+    ? ''
+    : t('caseSql.noCase')
+})
 const columns = computed<GridColumn[]>(() =>
   (result.value?.columns ?? []).map((column) => ({ field: column.name, title: column.name })),
 )
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-testid="case-sql-editor">
-    <div class="flex flex-col gap-1">
-      <span class="label text-sm">{{ t('caseSql.label') }}</span>
-      <p class="text-xs text-base-content/70">{{ t('caseSql.hint') }}</p>
-      <p
-        role="note"
-        class="alert alert-info alert-soft text-xs"
-        data-testid="case-sql-author-access"
-      >
-        {{ t('caseSql.authorAccess') }}
-      </p>
-    </div>
-    <DatasourceSqlEditor
-      :model-value="modelValue"
+  <div class="min-w-0" data-testid="case-sql-editor">
+    <SqlFrame
       :label="t('caseSql.label')"
-      :readonly="locked"
-      @update:model-value="emit('update:modelValue', $event)"
-    />
-    <div class="flex flex-wrap items-end gap-3">
-      <fieldset class="fieldset">
-        <label class="label" for="case-sql-case-id">{{ t('caseSql.caseId') }}</label>
-        <input
-          id="case-sql-case-id"
-          v-model="caseId"
-          type="number"
-          min="1"
-          class="input input-sm w-40 font-mono"
-          data-testid="case-sql-case-id"
-        />
-      </fieldset>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :disabled="!canRun"
-        data-testid="case-sql-run"
-        @click="run.mutate()"
-      >
-        <Play aria-hidden="true" class="size-4" />
-        {{ t('caseSql.run') }}
-      </button>
-    </div>
-    <p
-      v-if="modelValue.trim() !== '' && caseId === ''"
-      key="nocase"
-      class="text-xs text-base-content/70"
-      data-testid="case-sql-nocase"
+      :hint="t('caseSql.hint')"
+      :notice="t('caseSql.authorAccess')"
+      :parameters="['@Id', '@CaseKeyValue']"
     >
-      {{ t('caseSql.noCase') }}
-    </p>
-    <div
-      v-if="result && !result.ok && result.error"
-      key="error"
-      role="alert"
-      class="alert alert-error text-sm"
-      data-testid="case-sql-error"
-    >
-      <span>{{ result.error }}</span>
-    </div>
-    <div v-else-if="result && result.ok" key="rows" class="flex min-w-0 flex-col gap-2">
-      <p class="font-mono text-xs text-base-content/70" data-testid="case-sql-summary">
-        {{ t('caseSql.summary', { count: result.rowCount, ms: result.milliseconds }) }}
-        <span v-if="result.truncated">{{ t('caseSql.truncated') }}</span>
-      </p>
-      <DataGrid
-        :columns="columns"
-        :rows="result.rows"
-        :empty-text="t('caseSql.empty')"
-        :label="t('caseSql.grid')"
-        :page-size="10"
-        :pager-labels="pagerLabels"
+      <template #actions>
+        <div class="join">
+          <label class="sr-only" for="case-sql-case-id">{{ t('caseSql.caseId') }}</label>
+          <input
+            id="case-sql-case-id"
+            v-model="caseId"
+            type="number"
+            min="1"
+            class="input input-sm join-item w-40 font-mono"
+            :placeholder="t('caseSql.caseId')"
+            data-testid="case-sql-case-id"
+          />
+          <div
+            class="tooltip tooltip-left"
+            :data-tip="blocked || undefined"
+            data-testid="case-sql-nocase"
+          >
+            <button
+              type="button"
+              class="btn btn-sm join-item"
+              :disabled="!canRun"
+              data-testid="case-sql-run"
+              @click="run.mutate()"
+            >
+              <Play aria-hidden="true" class="size-4" />
+              {{ t('caseSql.run') }}
+            </button>
+          </div>
+        </div>
+      </template>
+      <DatasourceSqlEditor
+        :model-value="modelValue"
+        :label="t('caseSql.label')"
+        :placeholder="t('caseSql.placeholder')"
+        :readonly="locked"
+        @update:model-value="emit('update:modelValue', $event)"
       />
-    </div>
+      <template #result>
+        <div
+          v-if="result && !result.ok && result.error"
+          key="error"
+          role="alert"
+          class="alert alert-error text-sm"
+          data-testid="case-sql-error"
+        >
+          <span>{{ result.error }}</span>
+        </div>
+        <PanelCard v-else-if="result && result.ok" key="rows" :title="t('caseSql.grid')" compact>
+          <p class="font-mono text-xs text-base-content/70" data-testid="case-sql-summary">
+            {{ t('caseSql.summary', { count: result.rowCount, ms: result.milliseconds }) }}
+            <span v-if="result.truncated">{{ t('caseSql.truncated') }}</span>
+          </p>
+          <DataGrid
+            :columns="columns"
+            :rows="result.rows"
+            :empty-text="t('caseSql.empty')"
+            :label="t('caseSql.grid')"
+            :page-size="10"
+            :pager-labels="pagerLabels"
+          />
+        </PanelCard>
+      </template>
+    </SqlFrame>
   </div>
 </template>

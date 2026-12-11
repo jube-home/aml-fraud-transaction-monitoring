@@ -24,6 +24,18 @@ export interface Rating {
   reviewByDate: string | null
   createdUser: string
   createdDate: string
+  openCaseId?: number | null
+}
+
+export interface Evidence {
+  closedCases: number
+  confirmedCases: number
+  openCases: number
+  distanceToConfirmed: number | null
+  sanctionMatchesNotExempted: number
+  suggestedTierId: number | null
+  factorIds: number[]
+  openCaseId?: number | null
 }
 
 export interface RatingHistory {
@@ -50,7 +62,7 @@ export interface RatingRequest {
 }
 
 export const entityRiskKey = ['service', 'EntityRiskRating'] as const
-export const entityRiskPermission = { write: 18, approve: 80 } as const
+export const entityRiskPermission = { read: 1, write: 18, approve: 80 } as const
 export const maximumReason = 500
 export const maximumKeyName = 128
 export const maximumKeyValue = 256
@@ -60,13 +72,16 @@ const base = '/api/EntityRiskRating'
 export const entityRiskApi = {
   byKey: (keyName: string, keyValue: string) =>
     useApi<RatingHistory>(`${base}/ByKey`, { method: 'POST', body: { keyName, keyValue } }),
+  search: (keyName: string, keyValue: string) =>
+    useApi<Rating[]>(`${base}/Search`, { method: 'POST', body: { keyName, keyValue } }),
+  evidence: (keyName: string, keyValue: string) =>
+    useApi<Evidence>(`${base}/Evidence`, { method: 'POST', body: { keyName, keyValue } }),
   due: () => useApi<Rating[]>(`${base}/Due`),
   requests: () => useApi<RatingRequest[]>(`${base}/Requests`),
   propose: (rating: {
     keyName: string
     keyValue: string
     tierId: number
-    score: number | null
     reviewByDate: string | null
     reason: string
   }) => useApi<RatingRequest>(`${base}/Set`, { method: 'POST', body: rating }),
@@ -101,4 +116,19 @@ export function canDecide(request: RatingRequest, user: string | null): boolean 
 
 export function canRetract(request: RatingRequest, user: string | null): boolean {
   return request.stateId === 1 && request.requestedUser === user
+}
+
+export function pendingFor(
+  requests: readonly RatingRequest[],
+  keyName: string,
+  keyValue: string,
+): RatingRequest | undefined {
+  return requests.find(
+    (request) =>
+      request.stateId === 1 && request.keyName === keyName && request.keyValue === keyValue,
+  )
+}
+
+export function tierClass(id: number): string {
+  return id === 3 ? 'badge-error' : id === 2 ? 'badge-warning' : 'badge-success'
 }

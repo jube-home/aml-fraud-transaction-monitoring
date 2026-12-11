@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>أنت غير مصادق عليك.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>لا يستطيع قراءة إحصاءات Archive Keys إلا مالك المنصة.</value>
+  </data>
+    <data name="FindingIndexInvalid" xml:space="preserve">
+    <value>الفهرس {0} على Archive Keys غير صالح أو لا يزال قيد البناء، لذا لا تستطيع عمليات البحث استخدامه.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsent" xml:space="preserve">
+    <value>الفهرس الفريد لـ Archive Keys مفقود أو غير صالح، لذا لا يُمنع تكرار المفتاح ويسلك المحرك مسارًا أبطأ.</value>
+  </data>
+    <data name="FindingPartialPredicateMissing" xml:space="preserve">
+    <value>الفهرس {0} غير مقصور على المفاتيح الحية، لذا فهو أكبر مما يلزم.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresent" xml:space="preserve">
+    <value>لا يزال الفهرس الفريد السابق {0} قائمًا إلى جانب الفهرس الذي حلّ محله ولا يزيد إلا كلفة كل عملية كتابة.</value>
+  </data>
+    <data name="FindingIndexNeverScanned" xml:space="preserve">
+    <value>لم يُفحص الفهرس {0} منذ آخر إعادة تعيين للإحصاءات.</value>
+  </data>
+    <data name="FindingStatisticsStale" xml:space="preserve">
+    <value>إحصاءات الجدول {0} قديمة أو لم تعد محدّثة، لذا قد تكون التقديرات هنا غير دقيقة.</value>
+  </data>
+    <data name="FindingDeadTuplesHigh" xml:space="preserve">
+    <value>يحتوي الجدول {0} على نسبة عالية من الصفوف الميتة التي تنتظر التنظيف.</value>
+  </data>
+    <data name="FindingFieldsFailed" xml:space="preserve">
+    <value>فشل {0} حقل/حقول في بناء Archive Keys الخاصة بها وتحتاج إلى طلب جديد.</value>
+  </data>
+    <data name="FindingFieldsAwaiting" xml:space="preserve">
+    <value>{0} حقل/حقول بانتظار المزامنة منذ أكثر من {1} دقيقة؛ ربما لم تحمّل عقدة محرك النموذج المعتمد.</value>
+  </data>
+    <data name="FindingIndexInvalidMeaning" xml:space="preserve">
+    <value>تقرأ عمليات البحث التي كانت ستستخدمه جزءًا أكبر من الجدول إلى أن يصبح صالحًا.</value>
+  </data>
+    <data name="FindingIndexInvalidAction" xml:space="preserve">
+    <value>إذا كانت ترقية أو عملية بناء فهرس لا تزال جارية فانتظر انتهاءها. وإلا فاطلب من مسؤول قاعدة البيانات إعادة بنائه بطريقة لا تمنع الكتابة إلى الجدول.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentMeaning" xml:space="preserve">
+    <value>لا شيء في قاعدة البيانات يمنع كتابة المفتاح نفسه مرتين لمعاملة واحدة.</value>
+  </data>
+    <data name="FindingUniqueIndexAbsentAction" xml:space="preserve">
+    <value>تبني الترقية هذا الفهرس. اطلب من مسؤول قاعدة البيانات معرفة سبب غيابه أو عدم صلاحيته وتشغيل الترقية مرة أخرى.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingMeaning" xml:space="preserve">
+    <value>يفهرس المفاتيح المتقاعدة إلى جانب المفاتيح الحية، فيشغل مساحة أكبر ويكلّف أكثر عند كل كتابة. وما زالت عمليات البحث تعمل.</value>
+  </data>
+    <data name="FindingPartialPredicateMissingAction" xml:space="preserve">
+    <value>تبني الترقية بجانبه فهرسًا مُرشَّحًا بالاسم نفسه منتهيًا بـ _Partial. شغّل الترقية مرة أخرى؛ لا شيء عاجل.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentMeaning" xml:space="preserve">
+    <value>لم تعد المنصة تقرؤه، لكن قاعدة البيانات ما زالت تحدّثه عند كل كتابة.</value>
+  </data>
+    <data name="FindingLegacyRequestIndexPresentAction" xml:space="preserve">
+    <value>لا تزيل المنصة أي فهرس أبدًا. يمكن لمسؤول قاعدة البيانات إزالته مباشرة في قاعدة البيانات، بطريقة لا تمنع الكتابة إلى الجدول.</value>
+  </data>
+    <data name="FindingIndexSupersededMeaning" xml:space="preserve">
+    <value>الفهرس المُرشَّح {1} المجاور له يجيب عن عمليات البحث نفسها من صفوف أقل، لذا تقرأ قاعدة البيانات ذاك بدلًا منه. وما زال هذا يشغل مساحة ويُحدَّث عند كل كتابة.</value>
+  </data>
+    <data name="FindingIndexSupersededAction" xml:space="preserve">
+    <value>لا يلزم شيء لكي تعمل المنصة. لا تزيل المنصة أي فهرس أبدًا؛ ويمكن لمسؤول قاعدة البيانات إزالة هذا الفهرس مباشرة، بطريقة لا تمنع الكتابة إلى الجدول.</value>
+  </data>
+    <data name="FindingIndexKeptMeaning" xml:space="preserve">
+    <value>تحتفظ المنصة بهذا الفهرس لنوع من البحث أو الحذف لم يحدث منذ آخر إعادة تعيين لإحصاءات قاعدة البيانات، مثلًا لأنه لا يوجد بعد مفتاح أرشيف بقيمة من ذلك النوع أو لأن الإحصاءات أعيد تعيينها مؤخرًا.</value>
+  </data>
+    <data name="FindingIndexKeptAction" xml:space="preserve">
+    <value>لا شيء. أبقِ الفهرس؛ سيُستخدم بمجرد إجراء بحث من هذا النوع.</value>
+  </data>
+    <data name="FindingIndexUnknownMeaning" xml:space="preserve">
+    <value>لا تنشئ المنصة هذا الفهرس، ولم يقرأه شيء منذ آخر إعادة تعيين لإحصاءات قاعدة البيانات. وهو يشغل مساحة ويُحدَّث عند كل كتابة.</value>
+  </data>
+    <data name="FindingIndexUnknownAction" xml:space="preserve">
+    <value>اسأل من أنشأه هل ما زال مطلوبًا.</value>
+  </data>
+    <data name="FindingStatisticsStaleMeaning" xml:space="preserve">
+    <value>تعتمد الأرقام في هذه الصفحة وطريقة تخطيط قاعدة البيانات لعمليات البحث على هذه الإحصاءات.</value>
+  </data>
+    <data name="FindingStatisticsStaleAction" xml:space="preserve">
+    <value>تجمعها قاعدة البيانات عادةً من تلقاء نفسها. إذا استمر ذلك فاطلب من مسؤول قاعدة البيانات تشغيل ANALYZE على الجدول والتحقق من أن autovacuum مفعّل.</value>
+  </data>
+    <data name="FindingDeadTuplesHighMeaning" xml:space="preserve">
+    <value>تشغل الصفوف الميتة مساحة وتبطئ عمليات البحث إلى أن تُنظَّف.</value>
+  </data>
+    <data name="FindingDeadTuplesHighAction" xml:space="preserve">
+    <value>تنظّف قاعدة البيانات نفسها عادةً. إذا بقيت النسبة مرتفعة فاطلب من مسؤول قاعدة البيانات فحص autovacuum وتشغيل VACUUM على الجدول.</value>
+  </data>
+    <data name="FindingFieldsFailedMeaning" xml:space="preserve">
+    <value>تفوّت عمليات البحث على تلك الحقول المعاملات المؤرشفة قبل أن يصبح الحقل مفتاح أرشيف.</value>
+  </data>
+    <data name="FindingFieldsFailedAction" xml:space="preserve">
+    <value>افتح مفاتيح الأرشيف لكل نموذج معني، ورشّح الحالة على الفاشلة، وافتح الحقل لقراءة السبب، وأصلحه ثم اختر كتابة السجل مرة أخرى.</value>
+  </data>
+    <data name="FindingFieldsAwaitingMeaning" xml:space="preserve">
+    <value>لا يُكتب سجل الحقل حتى تعتمد كل عقدة محرك حية النموذج المعتمد، لذا تفوّت عمليات البحث المعاملات الأقدم.</value>
+  </data>
+    <data name="FindingFieldsAwaitingAction" xml:space="preserve">
+    <value>تحقق من أن كل عقدة محرك تعمل وقد حمّلت النموذج المعتمد. يبدأ السجل من تلقاء نفسه بعد ذلك.</value>
+  </data>
+</root>

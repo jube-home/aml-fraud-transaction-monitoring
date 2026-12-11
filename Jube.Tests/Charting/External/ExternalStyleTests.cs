@@ -41,7 +41,7 @@ namespace Jube.Test.Charting.External
             "data-from",
             "data-to", "role",
             "aria-labelledby", "aria-label", "id", "x", "y", "x1", "y1", "x2", "y2", "d", "transform", "rx", "r", "cx",
-            "cy", "style", "tabindex", "stroke-width", "data-edge", "data-first", "data-last", "data-kind", "data-bin",
+            "cy", "data-custom-properties", "tabindex", "stroke-width", "data-edge", "data-first", "data-last", "data-kind", "data-bin",
             "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient"
         ];
 
@@ -61,6 +61,7 @@ namespace Jube.Test.Charting.External
         {
             var document = XDocument.Parse(svg);
             svg.Should().NotContain("<style");
+            svg.Should().NotContain(" style=\"");
             svg.Should().NotContain("<script");
             svg.Should().NotContain("<foreignObject");
             svg.Should().NotContain("<image");
@@ -88,11 +89,11 @@ namespace Jube.Test.Charting.External
                     allowedAttributes.Should().Contain(attribute.Name.LocalName);
                     attribute.Name.LocalName.Should().NotStartWith("on");
 
-                    if (attribute.Name.LocalName == "style")
+                    if (attribute.Name.LocalName == "data-custom-properties")
                     {
                         attribute.Value.Should().MatchRegex(
                             "^--[a-z0-9-]+:#[0-9a-f]{3,6}(;--[a-z0-9-]+:#[0-9a-f]{3,6})*$",
-                            "an External style attribute may only set custom properties to validated hex colours");
+                            "an External chart may only carry custom properties set to validated hex colours");
                     }
                 }
             }
@@ -216,10 +217,12 @@ namespace Jube.Test.Charting.External
             var svg = ExternalSamples.RenderExternal("x-custom-series-colours");
             var document = XDocument.Parse(svg);
             var root = document.Root!;
-            root.Attribute("style")!.Value.Should().StartWith("--jc-s0:#c0392b;--jc-o0:#");
-            root.Attribute("style")!.Value.Should().Contain("--jc-s1:#1e8449");
-            root.Attribute("style")!.Value.Should().NotContain("--jc-s2");
-            document.Descendants().Skip(1).Count(e => e.Attribute("style") is not null).Should().Be(0);
+            root.Attribute("style").Should().BeNull();
+            root.Attribute("data-custom-properties")!.Value.Should().StartWith("--jc-s0:#c0392b;--jc-o0:#");
+            root.Attribute("data-custom-properties")!.Value.Should().Contain("--jc-s1:#1e8449");
+            root.Attribute("data-custom-properties")!.Value.Should().NotContain("--jc-s2");
+            document.Descendants().Skip(1).Count(e => e.Attribute("data-custom-properties") is not null).Should()
+                .Be(0);
         }
 
         [Fact]
@@ -228,8 +231,10 @@ namespace Jube.Test.Charting.External
             var svg = ExternalSamples.RenderExternal("x-point-colours");
             var document = XDocument.Parse(svg);
 
-            document.Descendants().Where(e => e.Attribute("style") is not null)
-                .Select(e => e.Attribute("style")!.Value).Should().BeEquivalentTo("--sc:#c0392b", "--sc:#1e8449");
+            document.Descendants().Where(e => e.Attribute("style") is not null).Should().BeEmpty();
+            document.Descendants().Where(e => e.Attribute("data-custom-properties") is not null)
+                .Select(e => e.Attribute("data-custom-properties")!.Value).Should()
+                .BeEquivalentTo("--sc:#c0392b", "--sc:#1e8449");
         }
 
         [Fact]

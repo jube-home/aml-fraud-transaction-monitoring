@@ -24,6 +24,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public int Maximum { get; set; }
         public bool Decline { get; set; }
         public bool Hold { get; set; }
+        public int? HoldPeriodHours { get; set; }
         public string Content { get; set; }
         public string Redirect { get; set; }
         public string ForeColor { get; set; }

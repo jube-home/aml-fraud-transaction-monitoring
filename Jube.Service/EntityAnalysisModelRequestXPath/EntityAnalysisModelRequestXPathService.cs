@@ -14,6 +14,7 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetEntityAnalysisModelRequestXpathByCaseWorkflowQuery;
 using Jube.Data.Repository;
@@ -209,7 +210,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
                     "EntityAnalysisModelRequestXPath.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelRequestXPathMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -732,6 +733,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelRequestXPath.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -814,6 +816,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelRequestXPath.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -860,6 +863,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelRequestXPath.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -1198,6 +1202,11 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelRequestXPathDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
         }
 
         private void EnsurePermitted(int[] specs, string op)

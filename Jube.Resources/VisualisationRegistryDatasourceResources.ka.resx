@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>სტრიქონების გადაფარვა უნდა იყოს ნული ან მეტი.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>სვეტის დასაწყისი უნდა იყოს ნულსა და 1000-ს შორის.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>სტრიქონის დასაწყისი უნდა იყოს ნულსა და 1000-ს შორის.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>განლაგებაში უნდა იყოს ერთიდან 200-მდე ფილა, თითოეული ერთხელ.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>აჩვენეთ დიაგრამა, ბადე ან ორივე.</value>
   </data>

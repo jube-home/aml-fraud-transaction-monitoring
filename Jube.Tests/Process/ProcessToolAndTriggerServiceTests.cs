@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -24,9 +23,6 @@ using Jube.Service.Repository.ProcessTool;
 using Jube.Service.Repository.ProcessTrigger;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -80,7 +76,7 @@ namespace Jube.Test.Process
             seeded.Should().Contain(t => t.KindId == (int)ProcessTriggerKind.Binding);
             (await service.ListAsync("another-process")).Should().BeEmpty();
 
-            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, null, 1, null));
+            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1, null));
 
             added.DefinitionKey.Should().Be(ProcessKey);
             added.EventKind.Should().Be(3);
@@ -100,16 +96,16 @@ namespace Jube.Test.Process
             var (viewer, _) = await SeedUserAsync(world.Tenant, null, 81);
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 9999, null, 1, null)));
+                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 9999, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, null, 2, null)));
+                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 2, null)));
 
             await Assert.ThrowsAsync<DtoValidationException>(async () =>
-                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto("no-such-process", 3, null, 1, null)));
+                await (await TriggersAsync(author)).AddHookAsync(new ProcessTriggerRequestDto("no-such-process", 3, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
-                await (await TriggersAsync(viewer)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, null, 1, null)));
+                await (await TriggersAsync(viewer)).AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 3, world.WorkflowId, 1, null)));
 
             await Assert.ThrowsAsync<ForbiddenException>(async () =>
                 await (await TriggersAsync(world.NoPermission)).ListAsync(ProcessKey));
@@ -126,7 +122,7 @@ namespace Jube.Test.Process
 
             var service = await TriggersAsync(author);
 
-            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 4, null, 2, "info-in"));
+            var added = await service.AddHookAsync(new ProcessTriggerRequestDto(ProcessKey, 4, world.WorkflowId, 2, "info-in"));
 
             added.MessageName.Should().Be("info-in");
 

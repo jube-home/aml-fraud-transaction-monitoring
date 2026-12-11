@@ -35,7 +35,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             "^(Archive.*|MockArchive|EntityAnalysisModelInstance.*|EntityAnalysisModelSampleExecutionLog|" +
             "EntityAnalysisModelReprocessingRuleInstance|.*Version|.*CounterHistory|EntityAnalysisModelProcessingCounter|" +
             "EntityAnalysisModelAsynchronousQueueBalance|Case|CaseEvent|CaseFile|CaseNote|CaseWorkflowFormEntry|" +
-            "CaseWorkflowFormEntryValue)$";
+            "CaseWorkflowFormEntryValue|EntityAnalysisModelHoldDecision|RespMessageQueueDeadLetter)$";
 
         internal const string Root = "EntityAnalysisModel";
         internal const string ApprovedBy = "ZzTestChecker";
@@ -147,6 +147,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 }).ConfigureAwait(false);
 
                 OwnsTenant = true;
+            }
+
+            if (OwnsTenant && Options.ModelGuid is { } fixedModelGuid)
+            {
+                await ModelScaffoldRespState.PurgeAsync(TenantRegistryId, fixedModelGuid).ConfigureAwait(false);
             }
 
             if (Options.CreateCallers)

@@ -12,6 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
+import EntityRatingBadge from '../../entityRisk/EntityRatingBadge.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { sameLane, type LaneOperator } from './lanes'
 import type { Lane } from './state'
@@ -20,12 +21,17 @@ import { Undo2 } from 'lucide-vue-next'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import DataGrid from '../../components/DataGrid.vue'
-import type { GridActionEvent, GridRowPaint } from '../../components/dataGridTypes'
+import type { GridActionEvent, GridExpandEvent, GridRowPaint } from '../../components/dataGridTypes'
 import { useFormat } from '../../composables/useFormat'
+import { useGridExpandLabels } from '../../composables/useGridExpandLabels'
 import { usePagerLabels } from '../../composables/usePagerLabels'
 import { useToasts } from '../../stores/toasts'
 import { journalApi, type JournalQuery } from './api'
-import { journalLive, journalTagsHost, journalViewsHost } from './decideHost'
+import CaseActionLauncher from '../detail/CaseActionLauncher.vue'
+import { caseSubtitle } from '../detail/caseSubtitle'
+import { refusalText } from '../detail/refusalText'
+import { injectCaseActionsWhenProvided } from '../detail/useCaseActions'
+import { journalHost, resetJournalHost } from './journalHost'
 import { buildColumns, buildRows, type GridRow } from './columns'
 import {
   apply,
@@ -44,18 +50,17 @@ import {
 import JournalColumns from './JournalColumns.vue'
 import { serialiseFilter } from './filter'
 import ActivationCards from './ActivationCards.vue'
-import ActivationsDrawer from './ActivationsDrawer.vue'
 import JournalCharts from './JournalCharts.vue'
 import JournalControls from './JournalControls.vue'
 import JournalMap from './JournalMap.vue'
 import JournalMapOptions from './JournalMapOptions.vue'
 import JournalPeers from './JournalPeers.vue'
-import JournalSavedViews from './JournalSavedViews.vue'
+import JournalTagAllDialog from './JournalTagAllDialog.vue'
+import JournalTagDialog from './JournalTagDialog.vue'
+import JournalViewsDialog from './JournalViewsDialog.vue'
 import JournalWindow from './JournalWindow.vue'
-import ModelFactsDrawer from './ModelFactsDrawer.vue'
 import JournalScope from './JournalScope.vue'
 import JournalStrip from './JournalStrip.vue'
-import JournalTagAll from './JournalTagAll.vue'
 import JournalTagBar from './JournalTagBar.vue'
 import JournalTagJob from './JournalTagJob.vue'
 import {
@@ -68,8 +73,8 @@ import {
 } from './state'
 import { isActive, pollDelay } from './jobs'
 import { guidOf, keepSelected, presentTags, toggled } from './tags'
-import TransactionDrawer from './TransactionDrawer.vue'
-import type { JournalRow, TagJob, TagSet } from './types'
+import TransactionPeek from './TransactionPeek.vue'
+import type { JournalRow, NotableRow, TagJob, TagSet } from './types'
 import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
@@ -87,6 +92,7 @@ const mapSelected = ref<string | null>(null)
 const { t } = useI18n()
 const { number, dateTime, fixed } = useFormat()
 const pagerLabels = usePagerLabels()
+const expandLabels = useGridExpandLabels()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 const route = useRoute()
@@ -122,10 +128,9 @@ const activationRequest = computed<JournalQuery>(() => ({
   filter: filterText.value,
 }))
 
-const notableOpen = computed(
-  () =>
-    analytics.data.value?.notable?.rows.find((row) => row.id === state.value.transaction) ?? null,
-)
+function notableOf(id: number): NotableRow | null {
+  return analytics.data.value?.notable?.rows.find((row) => row.id === id) ?? null
+}
 
 const rows = useQuery({
   queryKey: computed(
@@ -186,6 +191,22 @@ const analytics = useQuery({
   retry: false,
 })
 
+const actions = injectCaseActionsWhenProvided()
+const panel = computed(() => actions?.panel.value ?? null)
+const tagsOpen = computed(() => panel.value === 'journalTags')
+const tagAllOpen = computed(() => panel.value === 'journalTagAll')
+const viewsOpen = computed(() => panel.value === 'journalViews')
+const subtitle = computed(() => caseSubtitle(props.caseId, props.caseKey, props.caseKeyValue))
+const tagProblem = ref('')
+
+function closePanel(): void {
+  if (actions !== undefined) actions.panel.value = null
+}
+
+watch(panel, () => {
+  tagProblem.value = ''
+})
+
 const selected = ref<Set<string>>(new Set())
 const bulk = ref(0)
 const undo = ref<{ text: string; sets: TagSet[] } | null>(null)
@@ -239,9 +260,12 @@ const tagging = useMutation({
     ].filter((note) => note !== '')
 
     undo.value = { text: [done, ...notes].join(' '), sets: result.previous }
+    closePanel()
     refresh()
   },
-  onError: (error) => toasts.apiError(error),
+  onError: (error) => {
+    tagProblem.value = refusalText(error, t('caseDetail.decide.refused'))
+  },
 })
 
 const pinning = useMutation({
@@ -251,7 +275,7 @@ const pinning = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
-const allOpen = ref(false)
+const allOpen = tagAllOpen
 const jobGuid = ref<string | null>(null)
 
 function tagJobView(): JournalQuery {
@@ -330,8 +354,13 @@ function follow(next: TagJob): void {
 const submitting = useMutation({
   mutationFn: (change: { add: string[]; remove: string[] }) =>
     journalApi.tagJobSubmit(tagJobView(), change.add, change.remove),
-  onSuccess: follow,
-  onError: (error) => toasts.apiError(error),
+  onSuccess: (next) => {
+    follow(next)
+    closePanel()
+  },
+  onError: (error) => {
+    tagProblem.value = refusalText(error, t('caseDetail.decide.refused'))
+  },
 })
 
 const stopping = useMutation({
@@ -348,6 +377,31 @@ const reversing = useMutation({
 
 const jobBusy = computed(
   () => submitting.isPending.value || stopping.isPending.value || reversing.isPending.value,
+)
+
+const taggable = computed(
+  () =>
+    records.value.length > 0 &&
+    !state.value.pinnedOnly &&
+    !jobBusy.value &&
+    !(job.data.value ? isActive(job.data.value) : false),
+)
+
+watch(
+  () => selected.value.size,
+  (size) => {
+    journalHost.selected = size
+  },
+  { immediate: true },
+)
+
+watch(
+  [() => !rows.isPending.value, taggable],
+  ([loaded, ready]) => {
+    journalHost.taggable = ready
+    journalHost.loaded = loaded
+  },
+  { immediate: true },
 )
 
 const restoring = useMutation({
@@ -441,11 +495,11 @@ function columnShown(field: string, on: boolean): void {
 }
 
 onMounted(() => {
-  journalLive.value = true
+  journalHost.live = true
 })
 
 onBeforeUnmount(() => {
-  journalLive.value = false
+  resetJournalHost()
   if (unsaved) {
     clearTimeout(saveTimer)
     savingLayout.mutate(serialiseLayout(layout.value))
@@ -461,9 +515,9 @@ const everyRow = computed(() =>
   ).map((row) => ({ ...row, __bulk: bulk.value })),
 )
 
-const openPaint = computed(
-  () => everyRow.value.find((row) => row.Id === state.value.transaction)?.__paint ?? null,
-)
+function paintOf(id: number): GridRow['__paint'] {
+  return everyRow.value.find((row) => row.Id === id)?.__paint ?? null
+}
 
 const marked = computed(() => {
   const open = everyRow.value.find((row) => row.Id === state.value.transaction)
@@ -486,20 +540,89 @@ function change(next: JournalState): void {
   void router.replace({ query: mergeJournalState(route.query, next) })
 }
 
-function open(id: number): void {
-  change({ ...state.value, transaction: id, drawer: null })
+const transactions = useTemplateRef<HTMLElement>('transactions')
+const elsewhereBlock = useTemplateRef<HTMLElement>('elsewhereBlock')
+const expandedIds = ref(new Set<number>())
+const initiallyExpanded = state.value.transaction === null ? [] : [state.value.transaction]
+let revealing: number | null = null
+
+const elsewhere = computed(() => {
+  const id = state.value.transaction
+
+  if (id === null || rows.isPending.value) return null
+
+  return expandedIds.value.has(id) && everyRow.value.some((row) => row.Id === id) ? null : id
+})
+
+function rowElement(id: number): HTMLElement | null {
+  return transactions.value?.querySelector<HTMLElement>(`[data-testid="journal-row-${id}"]`) ?? null
 }
 
-function close(): void {
-  change({ ...state.value, transaction: null, drawer: null })
+function expanderOf(id: number): HTMLElement | null {
+  return rowElement(id)?.querySelector<HTMLElement>('[data-testid="grid-expand"]') ?? null
 }
 
-function openDrawer(id: number, drawer: JournalDrawer): void {
+function expanding(event: GridExpandEvent): void {
+  const id = (event.row as JournalRow).Id
+  const was = expandedIds.value.has(id)
+  const next = new Set(expandedIds.value)
+
+  if (event.host) next.add(id)
+  else next.delete(id)
+
+  expandedIds.value = next
+
+  if (revealing === id) return
+
+  if (event.host && !was && state.value.transaction !== id)
+    change({ ...state.value, transaction: id, drawer: null })
+
+  if (!event.host && was && state.value.transaction === id)
+    change({ ...state.value, transaction: null, drawer: null })
+}
+
+function reveal(id: number): HTMLElement | null {
+  const row = rowElement(id)
+
+  if (row && !expandedIds.value.has(id)) {
+    revealing = id
+    expanderOf(id)?.click()
+    revealing = null
+  }
+
+  return row
+}
+
+async function open(id: number, drawer: JournalDrawer | null = null): Promise<void> {
+  const row = reveal(id)
+
+  await router.replace({
+    query: mergeJournalState(route.query, { ...state.value, transaction: id, drawer }),
+  })
+  await nextTick()
+
+  const target = row && expandedIds.value.has(id) ? row : elsewhereBlock.value
+
+  target?.scrollIntoView?.({ block: 'nearest' })
+}
+
+function close(id: number): void {
+  const expander = expandedIds.value.has(id) ? expanderOf(id) : null
+
+  if (expander) expander.click()
+  else change({ ...state.value, transaction: null, drawer: null })
+}
+
+function choose(id: number, drawer: JournalDrawer | null): void {
   change({ ...state.value, transaction: id, drawer })
 }
 
-function backToTransaction(): void {
-  change({ ...state.value, drawer: null })
+function tabOf(id: number): JournalDrawer | null {
+  return state.value.transaction === id ? state.value.drawer : null
+}
+
+function rowTestId(row: object): string {
+  return `journal-row-${(row as JournalRow).Id}`
 }
 
 function addLane(laneKey: string, laneValue: string, op: LaneOperator = 'eq', to?: string): void {
@@ -526,7 +649,7 @@ function pivot(pivotKey: string, pivotValue: string): void {
 }
 
 function act(event: GridActionEvent): void {
-  if (event.id === 'open') open((event.row as { Id: number }).Id)
+  if (event.id === 'open') void open((event.row as JournalRow).Id)
 
   if (event.id === 'map') void showOnMap(guidOf(event.row as JournalRow))
 }
@@ -546,6 +669,7 @@ function excel(): void {
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="case-journal">
+    <EntityRatingBadge :key-name="key" :key-value="value" history />
     <div
       v-if="state.pivot"
       key="pivot"
@@ -588,12 +712,27 @@ function excel(): void {
       </button>
     </div>
 
+    <div
+      v-if="rows.data.value?.meta.keyNotIndexed"
+      key="not-indexed"
+      class="alert alert-warning alert-soft text-sm"
+      role="status"
+      data-testid="journal-key-not-indexed"
+    >
+      {{
+        t('journal.keyNotIndexed', {
+          key: rows.data.value.meta.key,
+          limit: rows.data.value.meta.limit,
+        })
+      }}
+    </div>
+
     <JournalWindow :state="state" @change="change" />
 
     <JournalStrip
       :analytics="analytics.data.value ?? null"
       :failed="analytics.isError.value"
-      @open="open"
+      @open="open($event)"
     />
 
     <JournalPeers
@@ -623,17 +762,15 @@ function excel(): void {
         :total="rows.data.value?.meta.total ?? 0"
         @change="change"
       >
-        <Teleport v-if="journalViewsHost" key="views" :to="journalViewsHost">
-          <JournalSavedViews
-            :case-id="caseId"
-            :state="state"
-            @load="change({ ...state, ...$event })"
-          />
-        </Teleport>
+        <CaseActionLauncher action="journalViews" density="button" place="journal" />
       </JournalScope>
 
-      <section class="flex min-w-0 flex-col gap-3" aria-labelledby="journal-transactions">
-        <h3 id="journal-transactions" class="text-sm font-semibold">
+      <section
+        ref="transactions"
+        class="flex min-w-0 flex-col gap-3"
+        aria-labelledby="journal-transactions"
+      >
+        <h3 id="journal-transactions" class="text-sm heading-title">
           {{ t('journal.section.transactions') }}
         </h3>
 
@@ -654,60 +791,61 @@ function excel(): void {
             @reset="changeLayout(undefined)"
           />
           <template #tags>
-            <Teleport v-if="journalTagsHost" key="tags" :to="journalTagsHost">
-              <JournalTagBar
-                :count="selected.size"
-                :total="everyRow.length"
-                :present="present"
-                :options="tagOptions.data.value?.tag ?? []"
-                :options-failed="tagOptions.isError.value"
-                :busy="tagging.isPending.value || restoring.isPending.value"
-                :undo-text="undo?.text ?? null"
-                @select-all="selectAll"
-                @clear="clearSelection"
-                @apply="tagging.mutate($event)"
-                @undo="undo && restoring.mutate(undo.sets)"
-                @dismiss="undo = null"
-              >
-                <JournalTagAll
-                  :preview="preview.data.value ?? null"
-                  :pending="preview.isPending.value && allOpen"
-                  :failed="preview.isError.value"
-                  :options="tagOptions.data.value?.tag ?? []"
-                  :busy="jobBusy || (job.data.value ? isActive(job.data.value) : false)"
-                  :disabled="records.length === 0 || state.pinnedOnly"
-                  :filtered="state.filter !== null"
-                  @open="allOpen = true"
-                  @close="allOpen = false"
-                  @apply="submitting.mutate($event)"
-                />
-              </JournalTagBar>
-            </Teleport>
+            <JournalTagBar
+              :count="selected.size"
+              :total="everyRow.length"
+              :busy="tagging.isPending.value || restoring.isPending.value"
+              :undo-text="undo?.text ?? null"
+              @select-all="selectAll"
+              @clear="clearSelection"
+              @undo="undo && restoring.mutate(undo.sets)"
+              @dismiss="undo = null"
+            />
           </template>
         </JournalControls>
 
-        <Teleport v-if="journalTagsHost && job.data.value" key="jobhost" :to="journalTagsHost">
-          <JournalTagJob
-            v-if="job.data.value"
-            key="job"
-            :job="job.data.value"
-            :busy="jobBusy"
-            @cancel="stopping.mutate(job.data.value.guid)"
-            @undo="reversing.mutate(job.data.value.guid)"
-            @dismiss="jobGuid = null"
-          />
-        </Teleport>
+        <JournalTagJob
+          v-if="job.data.value"
+          key="job"
+          :job="job.data.value"
+          :busy="jobBusy"
+          @cancel="stopping.mutate(job.data.value.guid)"
+          @undo="reversing.mutate(job.data.value.guid)"
+          @dismiss="jobGuid = null"
+        />
 
         <ActivationCards
           :workflow="workflow"
           :request="activationRequest"
           :own-names="ownActivations ?? []"
           :own-only="state.ownOnly"
-          @anchor="open"
-          @details="openDrawer($event, 'activations')"
-          @facts="openDrawer($event, 'models')"
+          @anchor="open($event)"
+          @details="open($event, 'activations')"
+          @facts="open($event, 'models')"
           @own="change({ ...state, ownOnly: $event })"
         />
+
+        <div v-if="elsewhere !== null" key="elsewhere" ref="elsewhereBlock" class="min-w-0">
+          <TransactionPeek
+            :key="elsewhere"
+            :workflow="workflow"
+            :id="elsewhere"
+            :case-id="caseId"
+            :lanes="lanes"
+            :can-add-lane="state.merge.length < maximumLanes"
+            :paint="paintOf(elsewhere)"
+            :can-show-on-map="rows.data.value?.meta.location != null"
+            :notable="notableOf(elsewhere)"
+            :tab="state.drawer"
+            active
+            @show-on-map="showOnMap"
+            @close="close(elsewhere)"
+            @pivot="pivot"
+            @merge="addLane"
+            @open="open($event)"
+            @tab="choose(elsewhere, $event)"
+          />
+        </div>
 
         <div v-if="rows.isPending.value" key="loading" class="skeleton h-40 w-full" role="status">
           <span class="sr-only">{{ t('cases.loading') }}</span>
@@ -728,14 +866,39 @@ function excel(): void {
           :label="t('journal.label')"
           :page-size="100"
           :pager-labels="pagerLabels"
-          row-key="__row"
+          row-key="Id"
           movable
           :row-paint="rowPaint"
+          :row-test-id="rowTestId"
           :mark="marked"
+          :expand-labels="expandLabels"
+          :expanded-keys="initiallyExpanded"
+          @expand="expanding"
           @action="act"
           @column-moved="columnMoved"
           @column-resized="columnResized"
-        />
+        >
+          <template #summary="{ id }">
+            <TransactionPeek
+              :workflow="workflow"
+              :id="Number(id)"
+              :case-id="caseId"
+              :lanes="lanes"
+              :can-add-lane="state.merge.length < maximumLanes"
+              :paint="paintOf(Number(id))"
+              :can-show-on-map="rows.data.value?.meta.location != null"
+              :notable="notableOf(Number(id))"
+              :tab="tabOf(Number(id))"
+              :active="state.transaction === Number(id)"
+              @show-on-map="showOnMap"
+              @close="close(Number(id))"
+              @pivot="pivot"
+              @merge="addLane"
+              @open="open($event)"
+              @tab="choose(Number(id), $event)"
+            />
+          </template>
+        </DataGrid>
       </section>
 
       <section
@@ -745,7 +908,7 @@ function excel(): void {
         class="flex min-w-0 flex-col gap-3"
         data-testid="journal-map-block"
       >
-        <h3 id="journal-map-heading" class="text-sm font-semibold">
+        <h3 id="journal-map-heading" class="text-sm heading-title">
           {{ t('journal.section.map') }}
         </h3>
 
@@ -760,45 +923,43 @@ function excel(): void {
           :location="rows.data.value.meta.location"
           :focus="mapFocus"
           @select="mapSelected = $event"
-          @open-transaction="open"
+          @open-transaction="open($event)"
         />
       </section>
     </section>
 
-    <Teleport to="body">
-      <ActivationsDrawer
-        v-if="state.transaction !== null && state.drawer === 'activations'"
-        key="fired"
-        :workflow="workflow"
-        :id="state.transaction"
-        :notable="notableOpen"
-        @facts="openDrawer($event, 'models')"
-        @close="backToTransaction"
-      />
-      <ModelFactsDrawer
-        v-else-if="state.transaction !== null && state.drawer === 'models'"
-        key="facts"
-        :workflow="workflow"
-        :id="state.transaction"
-        @close="backToTransaction"
-      />
-      <TransactionDrawer
-        v-else-if="state.transaction !== null"
-        key="drawer"
-        :workflow="workflow"
-        :id="state.transaction"
-        :lanes="lanes"
-        :can-add-lane="state.merge.length < maximumLanes"
-        :paint="openPaint"
-        :can-show-on-map="rows.data.value?.meta.location != null"
-        @show-on-map="showOnMap"
-        @close="close"
-        @pivot="pivot"
-        @merge="addLane"
-        @open="open"
-        @fired="openDrawer($event, 'activations')"
-        @facts="openDrawer($event, 'models')"
-      />
-    </Teleport>
+    <JournalTagDialog
+      :open="tagsOpen"
+      :subtitle="subtitle"
+      :count="selected.size"
+      :present="present"
+      :options="tagOptions.data.value?.tag ?? []"
+      :options-failed="tagOptions.isError.value"
+      :busy="tagging.isPending.value"
+      :problem="tagProblem"
+      @close="closePanel"
+      @apply="tagging.mutate($event)"
+    />
+    <JournalTagAllDialog
+      :open="tagAllOpen"
+      :subtitle="subtitle"
+      :preview="preview.data.value ?? null"
+      :pending="preview.isPending.value && tagAllOpen"
+      :failed="preview.isError.value"
+      :options="tagOptions.data.value?.tag ?? []"
+      :busy="jobBusy"
+      :filtered="state.filter !== null"
+      :problem="tagProblem"
+      @close="closePanel"
+      @apply="submitting.mutate($event)"
+    />
+    <JournalViewsDialog
+      :open="viewsOpen"
+      :case-id="caseId"
+      :state="state"
+      :subtitle="subtitle"
+      @close="closePanel"
+      @load="change({ ...state, ...$event })"
+    />
   </section>
 </template>

@@ -1,8 +1,9 @@
 ---
 layout: default
 title: Data Retention and Legal Hold
-nav_order: 16
-parent: Concepts
+nav_order: 7
+parent: Security and Governance
+grand_parent: Concepts
 ---
 
 # Data Retention and Legal Hold
@@ -16,7 +17,7 @@ The four are found in three different places, for the reason that they are the b
 | Feature                            | Where                                                                                                               | Who                                                                                    |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | Retention purge                    | No page. It is set entirely by Environment Variables, and reports to the log.                                       | The deployer.                                                                          |
-| Legal hold                         | The Legal hold card of the case page, at `/cases/{id}`.                                                             | A supervisor, holding permission 18, Read Write Case Workflow.                         |
+| Legal hold                         | The Legal hold tile of the case page, at `/cases/{id}`, which opens the Legal hold lightbox.                                                             | A supervisor, holding permission 18, Read Write Case Workflow.                         |
 | Erasure and subject access export  | Navigate through the menu to Administration, then Governance, then Erasure and subject access, at `/administration/erasure`.         | Holders of permission 78, Request Erasure and Export Subject Data, or 79, Approve Erasure. |
 
 The Erasure and subject access page identifies a person by an archive key name and value, and is arranged as the subject at the head of the page with the list of requests, headed Requests, beneath:
@@ -73,7 +74,7 @@ A request is in one of the following states:
 When the `EnableRetentionPurge` Environment Variable is True the engine runs the purge every `WaitRetentionPurge` milliseconds (86400000, daily, by default). Each pass does the following:
 
 1. Removes archived transactions whose reference date is more than `RetentionArchiveDays` old, together with their archive keys, tags and versions. Zero days, which is the default, removes nothing.
-2. Removes expired Ask Jooby memory and data cache rows, which were previously only hidden once expired.
+2. Removes expired Ask Jooby memory and data cache rows, which are otherwise only hidden once expired.
 3. Removes inbound queue rows that are logically closed (Completed or Deleted, which the application sets because it cannot delete) and those whose model has been deleted or no longer exists. Nothing can ever process them, so they would otherwise sit in the queue for ever. The dry run counts them without removing them, and a model that is still live is never touched.
 4. Removes the fields of the Postgres backed cache hash (CacheSetHash) that the application marked deleted, in chunks of `RetentionPurgeDeleteLimit`. The application cannot delete, so removing a hash field only marks the row and empties its values, and the purge is the only thing that ever removes it. A field that is set again before the purge reaches it is revived and is not removed. The dry run counts the deleted fields without removing them.
 
@@ -88,6 +89,8 @@ A transaction is never removed while a case that was raised from it is any of th
 A transaction raised into a case that is closed and not under hold is removed after its age limit; the case itself, with its notes, files, events and the payload copy it was created with, is not touched.
 
 The purge is off by default and, when first turned on, only counts: `RetentionPurgeDryRun` defaults to True, which logs how many archived transactions it would remove and removes nothing. The logged counts should be read, and only then `RetentionPurgeDryRun` set to False. Removal is in chunks of `RetentionPurgeDeleteLimit`, such that a large backlog does not hold a long lock. It should be kept in mind that the first run against a large archive may take a long time and generate a good deal of write-ahead log, which is a further reason to take the dry run first and to consider the size of `RetentionPurgeDeleteLimit`.
+
+The version rows that reprocessing writes before it overwrites an archived transaction or one of its Archive Keys, which are the only way back to the earlier record, are removed with the transaction by the purge and by an erasure, so a purged or erased transaction leaves no earlier copy behind. See [Reprocessing](../../Configuration/Reprocessing/index.html).
 
 Nothing else removes a row. The application deletes logically everywhere else, with the `Deleted`, `DeletedDate` and `DeletedUser` columns, and a logically deleted row stays in its table until an erasure or the retention purge reaches it: this applies to the approval history, the case links and saved case search filters, the archive keys that a reprocessing no longer produces, the case similarity components and graph node tags that a rebuild supersedes, the engine snapshots and node status entries of instances that stopped, the series of a visualisation datasource that was redefined, and the rows of an exhaustive instance dataset that was deleted. An Advanced Analytics cache entry that has expired or been deleted is marked deleted and its stored table is emptied, so the row remains but the space is returned.
 
@@ -106,7 +109,7 @@ The purge connects with `PurgeConnectionString` when it is set, falling back to 
 
 `RetentionArchiveDays` is a single value for the whole deployment, and there is not, at present, a value for each tenant or for each model.
 
-The following is not purged, and is still kept for ever: cases, case files and notes, and the other records bound to a case, which are the case agent runs and replays, quality reviews, research and citations, filed regulatory reports and their versions, approvals and feedback, suppression requests, decision requests, saved views and form entries, and the record of an archive key backfill (`ArchiveKeyBackfillRun` and `ArchiveKeyBackfillKey`), for which no period has yet been agreed, graph nodes and edges, the transaction cache (which expires by itself), Ask Jooby conversations, and application logs beyond their own purge. Ask Jooby messages and runs, the case history and the audit and security records are kept for six years by default, or for the shorter period given for system monitoring, and each has a retention of its own as described in the next section.
+The following is not purged, and is still kept for ever: cases, case files and notes, and the other records bound to a case, which are the case agent runs and replays, quality reviews, research and citations, filed regulatory reports and their versions, approvals and feedback, suppression requests, decision requests, saved views and form entries, and the record of an Archive Key reindex (`ArchiveKeyReindex`), for which no period has yet been agreed, graph nodes and edges, the transaction cache (which expires by itself), Ask Jooby conversations, and application logs beyond their own purge. Ask Jooby messages and runs, the case history and the audit and security records are kept for six years by default, or for the shorter period given for system monitoring, and each has a retention of its own as described in the next section.
 
 ## Retention of operational and audit tables
 
@@ -128,7 +131,6 @@ Three rules sit above the periods:
 2. **Evidential Ask Jooby runs are kept longer than telemetry.** An Ask Jooby conversation is evidence when a case narrative (`CaseNote.AskJoobyConversationId`) or a triage recommendation (`CaseAgentRun.AskJoobyConversationId`) records its id. The runs of such a conversation, and their routing decisions and guard rejections, follow `AskJoobyEvidentialRunRetentionDays` (2190). Every other run, routing decision and guard rejection is system telemetry and follows `AskJoobyRunRetentionDays` (365). A run that has no conversation cannot be evidence of a case and is telemetry. A parent run is kept until its child runs have gone.
 3. **Legal hold overrides retention, and erasure overrides retention for the data it reaches, but legal hold overrides erasure.** No purge deletes a row that belongs to, or evidences, a case under legal hold: the history of the case, the runs and messages of a conversation tied to it by a narrative or a triage recommendation, the notifications and process decision log rows that carry its case id, and the process emissions whose business key is its case id. An erasure of a data subject is a regulatory demand and deletes regardless of any retention period, but it is refused, whole, with the reason Under legal hold, when a case of the subject is held; see the erasure section below. A hold that is lifted lets both the purge and the erasure proceed. What an erasure reaches is stated in the erasure section below; it does not reach Ask Jooby messages, runs, tool calls, memories or cached data, which are removed only as the retention on this page removes them.
 
-
 The groups, what each holds, why, and the default are as follows:
 
 | Environment Variable                 | Tables                                                                                                                                              | Why                                                                            | Default |
@@ -136,8 +138,9 @@ The groups, what each holds, why, and the default are as follows:
 | `CaseHistoryRetentionDays`           | `CaseEvent`, `CaseStatusTransition`, `CaseChecklistEvent`, `CaseServiceLevelBreach`, `CaseRiskAssessment` and `CaseWorkflowDispatch` (the message a release hook or a workflow action sent, with its destination), counted from closure of the case (rule 1). | The record of what was done on a case: evidence.                               | 2190    |
 | `SecurityEventRetentionDays`         | `UserLogin`, `UserLogout` and `UserInTenantSwitchLog`.                                                                                              | The audit of who accessed the system: evidence.                                | 2190    |
 | `WafAttackRetentionDays`             | `WafAttack`.                                                                                                                                        | System monitoring of rejected traffic, not evidence, and it grows without limit. | 365     |
+| `FirstResponderRetentionDays` | `FirstResponderInstance` where the report has finished, with its `FirstResponderResult` rows. | A record of what the platform checks found at a point in time, useful after an incident and of no value once the metrics behind it have long gone. | 90 |
 | `ProcessRecordRetentionDays`         | `ProcessEmission`, and `ProcessDecisionLog` only when the engine history behind it has already been deleted or there was none. Also `ProcessStepLedger` rows that finished, `ProcessTaskEmail`, `ProcessTaskCompletion` rows that were acknowledged, and `ProcessInstance` rows that have ended (never one still running), each counted from its own finish, creation or acknowledgement date. A step or an instance whose business key is a case under legal hold is kept. | The record of what a process decided, emitted and ran: evidence.               | 2190    |
-| `AskJoobyRunRetentionDays`           | `AskJoobyRun` with its tool, model, web search, OpenCorporates, embedding and rerank calls, turn cost, events and commands, `AskJoobyRouting` and `AskJoobyAgentGuardRejection`, where the conversation is not evidence (rule 2). | System telemetry.                                                              | 365     |
+| `AskJoobyRunRetentionDays`           | `AskJoobyRun` with its tool, model, web search, OpenCorporates, embedding and rerank calls, run cost, events and commands, `AskJoobyRouting` and `AskJoobyAgentGuardRejection`, where the conversation is not evidence (rule 2). | System telemetry.                                                              | 365     |
 | `AskJoobyEvidentialRunRetentionDays` | The same tables, where the conversation is evidence of a case (rule 2).                                                                             | Evidence of how a narrative or a triage recommendation was reached.            | 2190    |
 | `AskJoobyConversationRetentionDays`  | `AskJoobyMessage` only; the conversation rows remain. Messages of a conversation tied to a held case are kept.                                      | The record of what was asked and answered.                                     | 2190    |
 | `UserNotificationRetentionDays`      | `UserNotification`, only once it has been resolved or dismissed, and never one that refers to a held case.                                          | A resolved notification is a record of action taken.                           | 2190    |
@@ -149,7 +152,7 @@ The groups, what each holds, why, and the default are as follows:
 
 The counters, batches, journals and infrastructure health metrics keep the seven days of `InfrastructureHealthMetricsPurgeIntervalType` and `InfrastructureHealthMetricsPurgeIntervalValue`, unchanged. A group set to 0 registers no purge job and opens no connection. Each purge that does run appears on the Performance page as the job `Purge:` followed by the table, whose items are the rows deleted, and the engine writes one line to the log at start-up, beginning `InfrastructureHealthMetricsPurgeStarter: retention in force`, giving every setting and its effective value.
 
-Closed-case history is found through an index on the closure date of closed cases and the case id index of each history table, and a held case through an index on the hold flag; the lookup of an evidential conversation uses an index on the conversation id of `CaseNote` and of `CaseAgentRun`. All are created by migration `AddRetentionLookupIndexes`, concurrently.
+Closed-case history is found through an index on the closure date of closed cases and the case id index of each history table, and a held case through an index on the hold flag; the lookup of an evidential conversation uses an index on the conversation id of `CaseNote` and of `CaseAgentRun`. All are created by migration `BuildIndexesConcurrently`, concurrently.
 
 The retention purge described above also removes its Ask Jooby memory and cache rows and its orphaned inbound queue rows in chunks of `RetentionPurgeDeleteLimit`, so no pass holds one long delete.
 
@@ -157,7 +160,7 @@ The retention purge described above also removes its Ask Jooby memory and cache 
 
 A supervisor, being a user holding permission 18, Read Write Case Workflow, places a case under legal hold, giving a reason of up to 500 characters, and lifts it again. The reason, the user and the time are recorded on the case (`LegalHold`, `LegalHoldReason`, `LegalHoldUser`, `LegalHoldDate`). A hold can be placed on an open or a closed case.
 
-The case page shows a Legal hold card to supervisors, which is not presented to anybody else. Where the case is not held the card reads Not under legal hold, with a box labelled Why the case must be kept and Place legal hold, which is not available until the reason is given. Where the case is held the card shows Under legal hold, the reason, Set by and the user, and Lift legal hold. Each change writes a timeline event, Legal hold placed with the reason, or Legal hold lifted. A hold, and the quality assurance sample state of the case, survive a later activation that escalates the case: only a person lifts a hold.
+The case page shows a Legal hold tile to supervisors, which is not presented to anybody else, and reads Not under legal hold or Under legal hold. Selecting it opens the Legal hold lightbox. Where the case is not held the lightbox has a box labelled Why the case must be kept and Place legal hold, which is not available until the reason is given. Where the case is held it shows Under legal hold, the reason, Set by and the user, and Lift legal hold. The lightbox closes upon a change being made, and a refusal by the server is shown at the top of it. Each change writes a timeline event, Legal hold placed with the reason, or Legal hold lifted. A hold, and the quality assurance sample state of the case, survive a later activation that escalates the case: only a person lifts a hold.
 
 Through the API, a hold is placed with `POST /api/CaseSupervision/LegalHold`, and lifted by the same with `hold` set to false, while `GET /api/CaseSupervision/LegalHold/{caseId}` reads the state:
 
@@ -170,7 +173,6 @@ Through the API, a hold is placed with `POST /api/CaseSupervision/LegalHold`, an
 ```
 
 Submitting a regulatory report places a hold automatically, with the reason Regulatory report filed, and the placement then writes no timeline event, such that the filing is not disclosed. For the same purpose, lifting or overwriting the hold that a filed regulatory report placed, or any hold on a case that has a report Submitted, Acknowledged or Rejected by the FIU (a hold already in place when the report was filed keeps its own reason), needs permission 76, Approve Case Reports, as well as the supervisor permission, and a user without a report permission (75, File Case Reports, 76, Approve Case Reports, or 77, View Case Reports) is told only that the case is held, and is not shown the reason, the user or the date, where the hold is the one a filed regulatory report placed. A hold placed by a supervisor is shown in full to any supervisor.
-
 
 It should be understood that the hold protects only the transaction that the case was raised from, and not every transaction of the same account. The whole history of a key is not protected by a hold: the other transactions of the account remain subject to the retention purge once they pass the age limit.
 
@@ -218,7 +220,7 @@ The decisions a process takes with decision tables are kept by Jube, not by the 
 
 The process data is not part of the subject access export, for the same reason that case data is not: disclosing that a process, with its escalations and reasons, ran on a subject could tip a customer off. The count of process rows cleared is not recorded on the request.
 
-The cluster role that performs an erasure needs the grants that `Jube.Cluster/database.sh` gives it: update on the named columns of ProcessInstance, ProcessStepLedger, ProcessOutbox, ProcessEmission and CaseDecisionRequest, and delete on ProcessDecisionLog. A database built before this change needs the script run again.
+The cluster role that performs an erasure needs the grants that `Jube.Cluster/database.sh` gives it: update on the named columns of ProcessInstance, ProcessStepLedger, ProcessOutbox, ProcessEmission and CaseDecisionRequest, and delete on ProcessDecisionLog. A database built with an earlier version of the script needs it run again.
 
 What erasure does not do should be stated plainly. It does not clear case notes, case forms and form values, case events, files or case agent runs, which are records of the case and stay with it; it does not reach Ask Jooby conversations at all, whether an analyst began them or a process agent step created them, nor the other Ask Jooby tables that name a conversation (messages, runs, tool calls, memories, cached data, compaction summaries, files, routing, guard rejections, workflow steps and the dynamic SQL log), because they are retained for regulatory compliance and a deployment that needs them removed must decide that separately; and the key value remains on the case, the notes and the events that carry it. It removes whole transactions, so another person named inside the payload of the same transaction is erased with it. It does not reach the transaction cache, which expires by itself. And field encryption uses one key for the whole deployment, so a person cannot be erased by destroying a key, only by deleting rows.
 

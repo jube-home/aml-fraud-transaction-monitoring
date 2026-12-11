@@ -15,6 +15,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
 {
+    using Data.Naming;
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
@@ -48,7 +49,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
             int? searchFunctionTypeId, string searchInterval, int? searchValue, bool? offset, int? offsetTypeId,
             int? offsetValue, int? iterationOrderId = null, string searchFunctionParameters = null)
         {
-            return new AbstractionSettings(id, name?.Replace(" ", "_"), searchKey, searchFunctionKey,
+            return new AbstractionSettings(id, name == null ? null : TokenName.Escape(name), searchKey, searchFunctionKey,
                 searchFunctionTypeId ?? 1, searchInterval ?? "d", searchInterval != null ? searchValue ?? 0 : 0,
                 offset == true, offsetTypeId ?? 0, offsetValue ?? 0, iterationOrderId ?? 1,
                 searchFunctionParameters);

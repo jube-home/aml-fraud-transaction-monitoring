@@ -16,9 +16,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.InlineScriptEvents;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -66,7 +68,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     $"evaluating abstraction calculation {entityAnalysisModelAbstractionCalculation.Id}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
@@ -95,7 +97,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     {
                         context.EntityAnalysisModelInstanceEntryPayload.ArchiveKeys.Add(new ArchiveKey
                         {
-                            ProcessingTypeId = 6,
+                            ProcessingTypeId = (byte)ArchiveKeyProcessingType.AbstractionCalculation,
                             Key = entityAnalysisModelAbstractionCalculation.Name,
                             KeyValueFloat = calculationDouble,
                             EntityAnalysisModelInstanceEntryGuid =
@@ -114,7 +116,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[entityAnalysisModelAbstractionCalculation.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),

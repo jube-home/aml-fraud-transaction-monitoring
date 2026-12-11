@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,12 +20,44 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("A note written by a person auditing one result of a replay. A result has any number of notes; a note is never changed or removed.")]
+    [PrimaryKeyConstraint("PK_CaseAgentReplayResultNote")]
+    [TableIndex("IX_CaseAgentReplayResultNote_Result", ["CaseAgentReplayResultId", "Id"])]
     public class CaseAgentReplayResultNote
     {
-        [Column] [PrimaryKey] [Identity] [Key(0)] public long Id { get; set; }
-        [Column] [Key(1)] public long CaseAgentReplayResultId { get; set; }
-        [Column] [Key(2)] public string Note { get; set; }
-        [Column] [Key(3)] public string CreatedUser { get; set; }
-        [Column] [Key(4)] public DateTime CreatedDate { get; set; }
+        [Column(Order = 1)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [PrimaryKey]
+        [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
+        [Key(0)]
+        public long Id { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("bigint")]
+        [NotNull]
+        [ColumnComment("The audited result. Joins CaseAgentReplayResult on Id.")]
+        [Key(1)]
+        public long CaseAgentReplayResultId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("character varying(2000)")]
+        [NotNull]
+        [ColumnComment("The note, as written.")]
+        [Key(2)]
+        public string Note { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [NotNull]
+        [Key(3)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [NotNull]
+        [Key(4)]
+        public DateTime CreatedDate { get; set; }
     }
 }

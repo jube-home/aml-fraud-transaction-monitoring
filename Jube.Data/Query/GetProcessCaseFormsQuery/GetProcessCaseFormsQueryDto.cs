@@ -27,5 +27,6 @@ namespace Jube.Data.Query.GetProcessCaseFormsQuery
         public string WorkflowName { get; set; }
         public string Html { get; set; }
         public string Sql { get; set; }
+        public byte? TemplateDialectId { get; set; }
     }
 }

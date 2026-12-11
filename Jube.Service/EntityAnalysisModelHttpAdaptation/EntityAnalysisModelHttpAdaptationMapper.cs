@@ -31,6 +31,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                     Guid = httpAdaptation.Guid,
                     EntityAnalysisModelId = httpAdaptation.EntityAnalysisModelId.GetValueOrDefault(),
                     Name = httpAdaptation.Name,
+                    MonitoringThreshold = httpAdaptation.MonitoringThreshold,
                     Description = httpAdaptation.Description,
                     Active = httpAdaptation.Active == 1,
                     Locked = httpAdaptation.Locked == 1,
@@ -51,7 +52,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
 
         public static List<EntityAnalysisModelHttpAdaptationDto> ToDto(IEnumerable<HttpAdaptationPoco>? source)
         {
-            return (source ?? Enumerable.Empty<HttpAdaptationPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static HttpAdaptationPoco ToPoco(EntityAnalysisModelHttpAdaptationDto dto)
@@ -62,6 +63,7 @@ namespace Jube.Service.EntityAnalysisModelHttpAdaptation
                 Id = dto.Id,
                 EntityAnalysisModelId = dto.EntityAnalysisModelId,
                 Name = dto.Name,
+                MonitoringThreshold = dto.MonitoringThreshold,
                 Description = dto.Description,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),

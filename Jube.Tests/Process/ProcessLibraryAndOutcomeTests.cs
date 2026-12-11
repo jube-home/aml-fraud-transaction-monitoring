@@ -257,7 +257,7 @@ namespace Jube.Test.Process
             (await VersionsAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey)).Should().ContainSingle();
         }
 
-        private static Task SuspendAsync(Jube.Data.Context.DbContext work, int tenant, string key, string reason,
+        private static Task<int> SuspendAsync(Data.Context.DbContext work, int tenant, string key, string reason,
             string? submittedUser = null)
         {
             var query = work.ProcessDefinitionVersion
@@ -272,7 +272,7 @@ namespace Jube.Test.Process
         }
 
         private static Task<List<ProcessDefinitionVersion>> VersionsAsync(
-            Jube.Data.Context.DbContext work, int tenant, string key)
+            Data.Context.DbContext work, int tenant, string key)
         {
             return (from v in work.ProcessDefinitionVersion
                     join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
@@ -281,7 +281,7 @@ namespace Jube.Test.Process
                     select v).ToListAsync();
         }
 
-        private static Task AgeAsync(Jube.Data.Context.DbContext work, int tenant, string key, string? submittedUser)
+        private static Task<int> AgeAsync(Data.Context.DbContext work, int tenant, string key, string? submittedUser)
         {
             var query = work.ProcessDefinitionVersion
                 .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
@@ -394,7 +394,7 @@ namespace Jube.Test.Process
             var bound = await work.ProcessBinding.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
             bound.Select(b => (int)b.DecisionKindId).Should().BeEquivalentTo(
-                new[] { 1, 3, 4, 5 }, "close, reopen, hold release and hold refusal are bound");
+                [1, 3, 4, 5], "close, reopen, hold release and hold refusal are bound");
             bound.Should().OnlyContain(b => b.EntityGuid == world.WorkflowGuid && b.DefinitionKey == ProcessLibrary.DecisionReviewKey);
             bound.Where(b => b.DecisionKindId == (short)CaseDecisionKind.Close).Should().ContainSingle()
                 .Which.Enabled.Should().BeTrue("the close binding is on so that a prepared case can be taken through a review");
@@ -414,11 +414,11 @@ namespace Jube.Test.Process
             reply.Enabled.Should().BeTrue("a reply only reaches a process that is already waiting for it");
             reply.MessageName.Should().Be(ProcessLibraryInstaller.InformationReceivedMessage);
             reply.EventKindId.Should().Be((short)ProcessEventKind.CaseNoteAdded);
-            hooks.Select(h => (int)h.EventKindId).Should().BeEquivalentTo(new[]
-            {
+            hooks.Select(h => (int)h.EventKindId).Should().BeEquivalentTo(
+            [
                 (int)ProcessEventKind.CaseChecklistBreached, (int)ProcessEventKind.CaseCreated,
                 (int)ProcessEventKind.CaseNoteAdded
-            });
+            ]);
 
             (await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);
             (await work.ProcessHook.CountAsync(w => w.TenantRegistryId == other.Tenant)).Should().Be(0);
@@ -459,16 +459,15 @@ namespace Jube.Test.Process
             foreach (var bad in new[] { "Reject", "reject now", "9x", new string('a', 40) })
             {
                 (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
-                        _ => throw new InvalidOperationException(), null, CancellationToken.None, bad, null)))
+                        _ => throw new InvalidOperationException(), null, bad, null, CancellationToken.None)))
                     .Should().BeOfType<DtoValidationException>(bad);
             }
 
             (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
-                    _ => throw new InvalidOperationException(), null, CancellationToken.None, "reject",
-                    new string('x', 1001)))).Should().BeOfType<DtoValidationException>();
+                    _ => throw new InvalidOperationException(), null, "reject",
+                    new string('x', 1001), CancellationToken.None))).Should().BeOfType<DtoValidationException>();
 
-            await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null,
-                CancellationToken.None, "reject", "Needs the invoice");
+            await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null, "reject", "Needs the invoice", CancellationToken.None);
 
             var completed = engine.CompletedTasks.Should().ContainSingle().Subject;
 
@@ -575,7 +574,7 @@ namespace Jube.Test.Process
 
                 await real.CompleteTaskAsync(task.Id, variables);
 
-                Func<Jube.Data.Context.DbContext> factory = () => Fixture.GetDbContext();
+                var factory = () => Fixture.GetDbContext();
 
                 var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                     new ProcessIdentityResolver(factory, TestLog.NoOp),
@@ -620,12 +619,6 @@ namespace Jube.Test.Process
             var (real, _, world) = await InstallAndDeployAsync();
             var tenantId = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
 
-            async Task<string> OnlyTaskAsync(string businessKey)
-            {
-                return (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], businessKey, 10))
-                    .Should().ContainSingle().Subject.Name;
-            }
-
             await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.TriageNewCaseKey, "senior-case",
                 new Dictionary<string, ProcessVariable> { ["priority"] = ProcessVariable.Integer(5) }));
             await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.TriageNewCaseKey, "standard-case",
@@ -650,6 +643,12 @@ namespace Jube.Test.Process
 
             (await real.CorrelateMessageAsync(tenantId, "information-received", "info-case", null)).Should().BeTrue();
             (await OnlyTaskAsync("info-case")).Should().Be("Review the reply");
+
+            async Task<string> OnlyTaskAsync(string businessKey)
+            {
+                return (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], businessKey, 10))
+                    .Should().ContainSingle().Subject.Name;
+            }
         }
 
         [FactIfEngine]
@@ -686,7 +685,7 @@ namespace Jube.Test.Process
 
                 (await Record.ExceptionAsync(async () =>
                         await (await CaseServiceAsync(round.Requester)).UpdateAsync(CloseModel(round))))
-                    .Should().BeOfType<Jube.Service.Exceptions.Repository.Case.DecisionPendingException>();
+                    .Should().BeOfType<DecisionPendingException>();
 
                 var tenantId = new ProcessTenantMapper().ToEngineTenantId(round.Tenant);
                 var first = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
@@ -716,7 +715,7 @@ namespace Jube.Test.Process
         }
 
         private async Task FinishReviewAsync(
-            Jube.Process.Fluxnova.FluxnovaProcessEngine real, GovernedDecisionWorld round, Jube.Process.Abstractions.Models.ProcessTask task,
+            FluxnovaProcessEngine real, GovernedDecisionWorld round, ProcessTask task,
             string user)
         {
             await using (var dbContext = Fixture.GetDbContext())
@@ -737,9 +736,9 @@ namespace Jube.Test.Process
             });
         }
 
-        private async Task RunWorkerUntilAsync(Jube.Process.Fluxnova.FluxnovaExternalTaskSource source, Func<Task<bool>> done)
+        private async Task RunWorkerUntilAsync(FluxnovaExternalTaskSource source, Func<Task<bool>> done)
         {
-            Func<Jube.Data.Context.DbContext> factory = () => Fixture.GetDbContext();
+            var factory = () => Fixture.GetDbContext();
 
             var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp),

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>Posiada wszystkie uprawnienia, obecne i dodawane później, w tym udostępnianie zawartości domyślnej. Przydzielaj ostrożnie.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>Recenzent procesów</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>Recenzuje zadania procesów i stojące za nimi sprawy. Posiada wszystkie uprawnienia z wyjątkiem udostępniania zawartości domyślnej. Zadania procesów są kierowane do niego według nazwy.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>Nadzorca procesów</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>Nadzoruje zadania procesów i eskalacje. Posiada wszystkie uprawnienia z wyjątkiem tworzenia definicji procesów, administrowania hakami procesów, monitorowania procesów, administrowania Ask Jooby i udostępniania zawartości domyślnej. Zadania procesów są kierowane do niego według nazwy.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>Analityk procesów</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>Pierwsza linia procesu: pracuje na sprawach i znacznikach, zwalnia wstrzymane płatności, przegląda raporty spraw i kończy zadania procesów. Zadania procesów są kierowane do niego według nazwy.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>Analityk spraw</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>Śledczy pierwszej linii: pracuje na sprawach, wnioskuje o tłumienie, oznacza i składa raporty spraw, przegląda pulpity, sankcje i graf, uruchamia i kończy procesy oraz korzysta z Ask Jooby. Nie może zatwierdzać ani administrować.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>Nadzorca spraw</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>Nadzoruje analityków spraw: zatwierdza tłumienia, raporty spraw i oceny ryzyka podmiotów, zwalnia wstrzymane płatności, obchodzi bramkę listy kontrolnej, stosuje wymuszone nadpisania, decyduje o wstrzymaniu płatności i zatwierdza w trybie twórca i zatwierdzający.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>Specjalista ds. zgodności</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>Oficer ds. zgłaszania prania pieniędzy: pracuje na sprawach, składa i zatwierdza raporty spraw, zatwierdza tłumienia, oceny ryzyka i usunięcia, wnioskuje o eksport danych osoby, rozstrzyga podmioty grafu i zatwierdza w trybie twórca i zatwierdzający.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>Analityk ds. oszustw</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>Śledczy ds. oszustw transakcyjnych: pracuje na sprawach, wnioskuje o tłumienie, obserwuje aktywacje, przegląda graf i informacje o adresach IP, zwalnia wstrzymane płatności, decyduje o wstrzymaniu płatności i kończy zadania procesów.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>Specjalista ds. sankcji</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>Specjalista ds. filtrowania: prowadzi wpisy i źródła sankcji, przegląda sankcje, pracuje na wynikających z nich sprawach, składa raporty spraw i kończy zadania procesów.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>Projektant modeli</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>Projektuje modele detekcji: modele, definicje żądań i wbudowane, adaptacje HTTP, wyszukiwanie wyczerpujące, zaawansowaną analitykę, ponowne przetwarzanie, listy, słowniki, liczniki i znaczniki. Synchronizuje silnik.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>Menedżer reguł i strategii</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>Odpowiada za strategię detekcji: reguły bramki, abstrakcji i aktywacji, obliczenia, listy, słowniki, liczniki i znaczniki, testy wsteczne i ponowne przetwarzanie. Synchronizuje silnik.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>Audytor tylko do odczytu</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>Patrzy i nigdy nie zmienia: przegląda pulpity, sankcje, obserwatora, liczniki, oczekujące zatwierdzenia, graf, integralność modeli, raporty spraw i monitorowanie procesów. Nie posiada uprawnień do odczytu i zapisu.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>Przeglądający pulpity</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>Przegląda pulpity przyznane tej roli i nic poza nimi.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>Operator platformy</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>Utrzymuje platformę w ruchu: synchronizuje silnik, przegląda obserwatora, liczniki, Svirfd i integralność modeli, administruje incydentami i monitorowaniem procesów oraz importuje i eksportuje przez zachowywanie.</value>
+  </data>
+</root>

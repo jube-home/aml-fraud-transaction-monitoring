@@ -54,8 +54,7 @@ namespace Jube.Service.UserLogin
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
 
-            repository = new UserLoginRepository(dbContext, null,
-                permissionValidation.Landlord ? null : tenantRegistryId);
+            repository = new UserLoginRepository(dbContext, null, tenantRegistryId, permissionValidation.Landlord);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;

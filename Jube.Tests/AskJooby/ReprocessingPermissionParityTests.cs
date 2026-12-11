@@ -15,7 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
-using Jube.Migrations.Branches.ReprocessingPermissions;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.DynamicSql;
 using Jube.Service.EntityAnalysisModelReprocessingRule;
@@ -41,7 +41,7 @@ namespace Jube.Test.AskJooby
 
         private static readonly string[] instanceTriggerTools =
         [
-            "Create", "Update", "Validate", "InsertByExistingUpdateUncompleted"
+            "Create", "Validate", "InsertByExistingUpdateUncompleted"
         ];
 
         private static readonly string[] instanceReadTools =
@@ -61,9 +61,9 @@ namespace Jube.Test.AskJooby
             ReprocessingPermissions.TriggerRunId.Should().Be(73);
             ReprocessingPermissions.StopRunId.Should().Be(74);
 
-            SplitReprocessingPermission.EditRulePermissionId.Should().Be(ReprocessingPermissions.EditRuleId);
-            SplitReprocessingPermission.TriggerPermissionId.Should().Be(ReprocessingPermissions.TriggerRunId);
-            SplitReprocessingPermission.StopPermissionId.Should().Be(ReprocessingPermissions.StopRunId);
+            PermissionData.EditRulePermissionId.Should().Be(ReprocessingPermissions.EditRuleId);
+            PermissionData.TriggerPermissionId.Should().Be(ReprocessingPermissions.TriggerRunId);
+            PermissionData.StopPermissionId.Should().Be(ReprocessingPermissions.StopRunId);
         }
 
         [Fact]
@@ -87,7 +87,7 @@ namespace Jube.Test.AskJooby
                     .BeEquivalentTo(EntityAnalysisModelReprocessingRuleService.RequiredPermissions, tool);
             }
 
-            EntityAnalysisModelReprocessingRuleService.RequiredPermissions.Should().BeEquivalentTo(new[] { 26, 73, 74 });
+            EntityAnalysisModelReprocessingRuleService.RequiredPermissions.Should().BeEquivalentTo([26, 73, 74]);
         }
 
         [Fact]
@@ -95,7 +95,7 @@ namespace Jube.Test.AskJooby
         {
             foreach (var tool in instanceTriggerTools)
             {
-                PermissionsOf("EntityAnalysisModelReprocessingRuleInstance" + tool).Should().Equal(new[] { 73 }, tool);
+                PermissionsOf("EntityAnalysisModelReprocessingRuleInstance" + tool).Should().Equal([73], tool);
             }
 
             EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions.Should().Equal(73);
@@ -114,19 +114,19 @@ namespace Jube.Test.AskJooby
             foreach (var tool in instanceReadTools)
             {
                 PermissionsOf("EntityAnalysisModelReprocessingRuleInstance" + tool).Should()
-                    .BeEquivalentTo(new[] { 26, 73, 74 }, tool);
+                    .BeEquivalentTo([26, 73, 74], tool);
             }
         }
 
         [Fact]
         public void TheTreeNodeAndBothSqlTablesAdmitEveryHolderOfAnyOfTheThreePermissions()
         {
-            TreeChildrenNodes.Reprocessing.Permissions.Should().BeEquivalentTo(new[] { 26, 73, 74 });
+            TreeChildrenNodes.Reprocessing.Permissions.Should().BeEquivalentTo([26, 73, 74]);
 
             DynamicSqlTableAccess.RequiredPermissionsFor("EntityAnalysisModelReprocessingRule").Should()
-                .BeEquivalentTo(new[] { 26, 73, 74 });
+                .BeEquivalentTo([26, 73, 74]);
             DynamicSqlTableAccess.RequiredPermissionsFor("EntityAnalysisModelReprocessingRuleInstance").Should()
-                .BeEquivalentTo(new[] { 26, 73, 74 });
+                .BeEquivalentTo([26, 73, 74]);
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace Jube.Test.AskJooby
         {
             foreach (var slug in new[] { "model-admin", "model-support", "model-support.navigation", "model-support.reprocessing" })
             {
-                AgentDefinitions.All[slug].RequiredPermissions.Should().Contain(new[] { 73, 74 }, slug);
+                AgentDefinitions.All[slug].RequiredPermissions.Should().Contain([73, 74], slug);
             }
         }
     }

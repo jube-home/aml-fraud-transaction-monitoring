@@ -45,18 +45,18 @@ docker compose up -d
 2. **Open [localhost:5001](http://localhost:5001).** Sign in as `Administrator / Administrator` and change it on first
    login.
 
-**Want Ask Jooby?** DigitalOcean Serverless Inference is the default provider, but it can be changed to any
-OpenAI-compatible endpoint. Put $20 in a prepaid DigitalOcean account, paste in your inference key, set
+**Want Ask Jooby?** OpenRouter is the default provider, but it can be changed to any OpenAI-compatible endpoint.
+Put $20 on an OpenRouter account, paste in your key as `DockerComposeAskJoobyApiKey`, set
 `DockerComposeEnableAskJooby=True`, and Ask Jooby is alive.
 
 **Ready for production?** The single-node stack is for evaluation; [Jube Cluster](GettingStarted/DeployingWithJubeCluster/index.md) takes the same platform to
 scale. It is a highly available, quorum-based Docker Swarm cluster: multiple Jube instances behind HAProxy,
-PostgreSQL under Patroni and Redis under Sentinel, failing over automatically. Add capacity as volume grows, update
+PostgreSQL under Patroni and a Redis cache with replicas under Sentinel, failing over automatically. Add capacity as volume grows, update
 online one member at a time, and recover to any point in time from continuous WAL archiving.
 
-**Upgrading?** [Upgrading from the previous release](GettingStarted/Upgrading/index.md) lists every change that breaks or alters a deployment that was running the previous release, with what each affects and what to do.
+**Upgrading from version 1?** [Upgrading from version 1 to version 2](GettingStarted/Upgrading/index.md) lists what changes for a deployment that is running version 1, what to do first and how to check it.
 
-**Testing it by hand?** The [Manual Testing Guide](Testing/ManualTestingGuide.md) takes you from a rebuild to an ordered checklist of what to click and what to expect.
+**Testing it by hand?** The [Manual Testing Guide](Developers/Testing/ManualTestingGuide.md) takes you from a rebuild to an ordered checklist of what to click and what to expect.
 
 ## Licence
 

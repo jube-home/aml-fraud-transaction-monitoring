@@ -12,7 +12,10 @@
  */
 
 using FluentValidation;
+using Jube.Data.Helpers;
+using Jube.Validations.Models;
 using Jube.Charting.Diagrams.Icons;
+using Jube.Data.Query.GetGraphEdgeFieldsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.GraphRegistryEdge;
 using Jube.Resources;
@@ -28,8 +31,50 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
 
         private static bool IsKnownIcon(string? icon) => string.IsNullOrWhiteSpace(icon) || GraphIcons.Exists(icon.Trim());
 
-        public GraphRegistryEdgeDtoValidator(GraphRegistryEdgeRepository repository, IStringLocalizer localiser)
+        public GraphRegistryEdgeDtoValidator(GraphRegistryEdgeRepository repository,
+            EntityAnalysisModelRepository modelRepository, GetGraphEdgeFieldsQuery fieldsQuery, int tenantRegistryId,
+            IStringLocalizer localiser)
         {
+            async Task<bool> OnModelAsync(GraphRegistryEdgeDto dto, string? key, CancellationToken token)
+            {
+                if (dto.EntityAnalysisModelGuid is not { } modelGuid || modelGuid == Guid.Empty ||
+                    string.IsNullOrWhiteSpace(key) ||
+                    await modelRepository.GetByGuidAsync(modelGuid, token) is null)
+                {
+                    return true;
+                }
+
+                var fields = await fieldsQuery.ExecuteAsync(tenantRegistryId, modelGuid, token);
+
+                return fields.Any(field => string.Equals(field.Name, key.Trim(), StringComparison.Ordinal));
+            }
+
+            RuleFor(p => p.EntityAnalysisModelGuid)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty()
+                .WithMessage(_ => localiser[GraphRegistryEdgeResources.ModelRequired])
+                .WithErrorCode("EntityAnalysisModelGuidNotEmpty")
+                .MustAsync(async (modelGuid, token) =>
+                    await modelRepository.GetByGuidAsync(modelGuid.GetValueOrDefault(), token) is not null)
+                .WithMessage(_ => localiser[GraphRegistryEdgeResources.ModelNotFound])
+                .WithErrorCode("EntityAnalysisModelNotFound");
+
+            RuleFor(p => p.FromKey)
+                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
+                .WithErrorCode("FromKeyNotOnModel");
+
+            RuleFor(p => p.ToKey)
+                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
+                .WithErrorCode("ToKeyNotOnModel");
+
+            RuleFor(p => p.AmountKey)
+                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .When(p => p.KindId == 2)
+                .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
+                .WithErrorCode("AmountKeyNotOnModel");
+
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
@@ -120,10 +165,24 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
                 .WithMessage(_ => string.Format(localiser[GraphRegistryEdgeResources.KeyMaxLength], MaxKeyLength))
                 .WithErrorCode("AmountKeyMaximumLength");
 
-            RuleFor(p => p.HalfLifeDays)
-                .InclusiveBetween(1, 3650)
+            RuleFor(p => p.HalfLifeValue)
+                .NotNull()
                 .WithMessage(_ => localiser[GraphRegistryEdgeResources.HalfLifeOutOfRange])
                 .WithErrorCode("HalfLifeOutOfRange");
+
+            this.RuleForDuration(new DurationRule<GraphRegistryEdgeDto>
+            {
+                Name = "HalfLife",
+                Interval = p => p.HalfLifeInterval,
+                Value = p => p.HalfLifeValue,
+                Letters = ["d", "m", "y"],
+                WithinBounds = dto => IntervalDuration.WholeDays(dto.HalfLifeInterval, dto.HalfLifeValue) is >= 1 and <= 3650,
+                BoundsCode = "HalfLifeOutOfRange",
+                BoundsMessage = () => localiser[GraphRegistryEdgeResources.HalfLifeOutOfRange],
+                IntervalMessage = () => localiser[GraphRegistryEdgeResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[GraphRegistryEdgeResources.DurationValueOutOfRange], from, to)
+            });
 
             RuleFor(p => p.KindPrior)
                 .InclusiveBetween(0, 1)

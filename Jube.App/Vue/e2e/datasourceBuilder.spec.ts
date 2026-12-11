@@ -199,6 +199,20 @@ test.describe('datasource builder', () => {
     await expect(page.getByTestId('datasource-status')).toContainText('Command is valid')
     await expect(page.getByTestId('datasource-column-1')).toContainText('region')
     await expect(page.getByTestId('datasource-column-2')).toContainText('numeric')
+    await expect(page.getByTestId('datasource-column-1')).toContainText('Not drawn')
+  })
+
+  test('names the role each result column draws once a chart is chosen', async ({ page }) => {
+    await stub(page)
+    await open(page)
+    await type(page, 'select region, total from sales')
+    await page.getByTestId('datasource-chart-toggle').check()
+
+    const columns = page.getByTestId('datasource-columns')
+
+    await expect(columns.getByRole('columnheader', { name: 'Role' })).toBeVisible()
+    await expect(page.getByTestId('datasource-column-1')).toContainText('Category, by position')
+    await expect(page.getByTestId('datasource-column-2')).toContainText('Values, by position')
   })
 
   test('reports a rejected command', async ({ page }) => {
@@ -263,6 +277,47 @@ test.describe('datasource builder', () => {
 
     expect(sent[0]!.body).toMatchObject({ displayKindId: 2, includeGrid: false })
     expect(String(sent[0]!.body.command)).toContain('select region')
+  })
+
+  test('offers In grid only with the grid on and keeps a hidden column out of the preview and the save', async ({
+    page,
+  }) => {
+    const calls: string[] = []
+    const sent = await stub(page, calls)
+
+    await open(page)
+    await type(page, 'select region, total from sales')
+    await expect(page.getByTestId('datasource-column-2')).toContainText('total')
+
+    const columns = page.getByTestId('datasource-columns')
+
+    await expect(columns.getByRole('columnheader', { name: 'In grid' })).toHaveCount(0)
+
+    await page.getByTestId('datasource-grid-toggle').check()
+
+    await expect(columns.getByRole('columnheader', { name: 'In grid' })).toBeVisible()
+
+    const total = page.getByTestId('datasource-column-2').getByTestId('grid-action-inGrid')
+
+    await expect(total).toHaveText('Shown')
+    await total.click()
+    await expect(
+      page.getByTestId('datasource-column-2').getByTestId('grid-action-inGrid'),
+    ).toHaveText('Hidden')
+    await expect(
+      page.getByTestId('datasource-column-1').getByTestId('grid-action-inGrid'),
+    ).toHaveText('Shown')
+
+    await expect
+      .poll(() =>
+        calls.some((call) => call.startsWith('Preview') && call.includes('"gridHidden":["total"]')),
+      )
+      .toBe(true)
+
+    await page.getByTestId('crud-save').click()
+    await expect.poll(() => sent.length).toBe(1)
+
+    expect(sent[0]!.body).toMatchObject({ includeGrid: true, gridHidden: ['total'] })
   })
 
   test('assigns a column to a role', async ({ page }) => {

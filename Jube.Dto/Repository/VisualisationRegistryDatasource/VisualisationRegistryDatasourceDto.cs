@@ -25,15 +25,14 @@ using MessagePack;
 namespace Jube.Dto.Repository.VisualisationRegistryDatasource
 {
     [FormEndpoint("VisualisationRegistryDatasource")]
-    [FormRoles]
     [FormKeys(Id = nameof(Id), Parent = nameof(VisualisationRegistryId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [DatasourceEditor(Command = nameof(Command), DisplayKind = nameof(DisplayKindId), Grid = nameof(IncludeGrid),
-        Template = nameof(TemplateText), Mapping = nameof(Mapping))]
+        Template = nameof(TemplateText), Mapping = nameof(Mapping), GridHidden = nameof(GridHidden))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Query", Order = 20)]
     [FormGroup("Layout", Order = 30)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class VisualisationRegistryDatasourceDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -111,6 +110,20 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Key(11)]
         public int ColumnSpan { get; set; }
 
+        [Description("The 1-based dashboard grid column this Datasource's tile starts in. 0 means the tile has " +
+                     "not been placed and flows into the first free cell in Priority order. Set by arranging the " +
+                     "tile on the dashboard canvas; together with RowStart it fixes the tile where it was put.")]
+        [NewDefault(0)]
+        [Key(23)]
+        public int ColumnStart { get; set; }
+
+        [Description("The 1-based dashboard grid row this Datasource's tile starts in. 0 means the tile has not " +
+                     "been placed and flows into the first free cell in Priority order. Set by arranging the tile " +
+                     "on the dashboard canvas, together with ColumnStart.")]
+        [NewDefault(0)]
+        [Key(24)]
+        public int RowStart { get; set; }
+
         [Description("Which chart this Datasource is drawn as, from DatasourceDisplayKind: 1=column, 2=bar, " +
                      "3=stacked column, 4=stacked bar, 5=percent stacked column, 6=percent stacked bar, 7=line, " +
                      "8=area, 9=stacked area, 10=percent stacked area, 11=pie, 12=donut, 13=scatter or bubble, " +
@@ -136,7 +149,16 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
                      "Datasource is read, not in lists.")]
         [FormField(Group = "Query", Order = 50)]
         [Key(14)]
-        public List<DatasourceMappingEntryDto> Mapping { get; set; } = [];
+        public List<VisualisationRegistryDatasourceMappingEntryDto> Mapping { get; set; } = [];
+
+        [Description("Names of the result columns left out of the grid, in the order of the SELECT list. Every other " +
+                     "column is shown, and the grid always shows its columns in the order the SQL returns them. A " +
+                     "hidden column is still drawn by the chart; it is only left out of the grid, on the server. " +
+                     "Each name must be a column the Command returns. Has no effect when IncludeGrid is off. " +
+                     "Populated when a single Datasource is read, not in lists.")]
+        [FormField(Group = "Query", Order = 60)]
+        [Key(25)]
+        public List<string> GridHidden { get; set; } = [];
 
         [Description("Server-assigned row identifier. Read-only.")]
         [FormField(Group = "Audit", Order = 10, ReadOnly = true)]

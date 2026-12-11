@@ -105,4 +105,31 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>پیش منظر کی قطاروں کی تعداد 1 اور {0} کے درمیان ہونی چاہیے۔</value>
+  </data>
+  <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>ترکیب کی قسم پہچانی نہیں گئی۔</value>
+  </data>
+  <data name="CompositionRequired" xml:space="preserve">
+    <value>مرکب استخراج کے لیے ترکیب ضروری ہے۔</value>
+  </data>
+  <data name="CompositionInvalid" xml:space="preserve">
+    <value>ترکیب متوقع شکل کا درست JSON نہیں ہے۔</value>
+  </data>
+  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>ترکیب کی اس قسم کے لیے ان پٹ کی تعداد کی اجازت نہیں: حساب ایک لیتا ہے، کیسز کوئی نہیں، باقی 1 سے 8۔</value>
+  </data>
+  <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>مرحلہ {0} یہاں مجاز نہیں، قدر کی قسم کے مطابق نہیں یا اس کا کوئی قابل استعمال آپرینڈ نہیں (0 سے مراد مراحل کی تعداد)۔</value>
+  </data>
+  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>کیس {0} کی کوئی قابل استعمال شرط نہیں (0 سے مراد کیسز کی تعداد)۔</value>
+  </data>
+  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>آئٹم {0} ایسے فیلڈ کا نام لیتا ہے جو ورک فلو کے ماڈل کا فیلڈ نہیں۔</value>
+  </data>
+  <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>لیبل، ورنہ کی قدر یا جداکار خالی، بہت لمبا، کنٹرول حروف پر مشتمل یا اس قسم کے لیے مجاز نہیں (آئٹم {0})۔</value>
+  </data>
 </root>

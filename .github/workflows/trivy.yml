@@ -1,8 +1,11 @@
+# Weekly, Monday 03:00 UTC, and by hand. A fixable CRITICAL fails the run, which notifies, and every HIGH and CRITICAL
+# is reported to code scanning. It is not part of the pull request gate: base images and packages move on their own
+# cadence, not the repository's, so a weekly look is what catches them.
 name: Trivy Container Scan
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +13,7 @@ permissions:
 
 jobs:
   container-scan:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_MEDIUM || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 45
 
     permissions:

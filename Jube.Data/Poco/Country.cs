@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -18,19 +19,53 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Reference list of countries with their ISO codes and a representative coordinate. Static reference data, not tenant owned.")]
+    [PrimaryKeyConstraint("PK_Country")]
     public class Country
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
-        [Column] [Nullable] [Key(2)] public string Alpha2 { get; set; }
-        [Column] [Nullable] [Key(3)] public string Alpha3 { get; set; }
-        [Column] [Nullable] [Key(4)] public int? Numeric { get; set; }
-        [Column] [Nullable] [Key(5)] public double? Latitude { get; set; }
-        [Column] [Nullable] [Key(6)] public double? Longitude { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Alpha2 { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string Alpha3 { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(4)]
+        public int? Numeric { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public double? Latitude { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(6)]
+        public double? Longitude { get; set; }
     }
 }

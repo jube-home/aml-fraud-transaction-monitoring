@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using MessagePack;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
@@ -21,31 +22,56 @@ using Newtonsoft.Json;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
+    [MessagePackObject]
     public class InvokeStagePerformance
     {
+        [Key(0)]
         public StageDuration Parse { get; set; }
+        [Key(1)]
+        public StageDuration Idempotency { get; set; }
+        [Key(2)]
         public StageDuration CheckIntegrityAndUpsert { get; set; }
+        [Key(3)]
         public StageTiming<TaskPerformance> InlineFunctions { get; set; }
+        [Key(4)]
         public StageTiming<TaskPerformance> InlineScripts { get; set; }
+        [Key(5)]
         public StageTiming<TaskPerformance> Gateway { get; set; }
+        [Key(6)]
         public StageDuration CacheDbStorage { get; set; }
+        [Key(7)]
         public StageTiming<TaskPerformance> Sanctions { get; set; }
+        [Key(8)]
         public StageTiming<TaskPerformance> TtlCounters { get; set; }
+        [Key(9)]
         public StageTiming<TaskPerformance> Graph { get; set; }
+        [Key(10)]
         public StageTiming<TaskPerformance> Svirfd { get; set; }
+        [Key(11)]
         public StageTiming<TaskPerformance> AbstractionRulesWithSearchKeys { get; set; }
+        [Key(12)]
         public StageDuration JoinReadTasks { get; set; }
+        [Key(13)]
         public StageTiming<TaskPerformance> AbstractionRulesWithoutSearchKeys { get; set; }
+        [Key(14)]
         public StageTiming<TaskPerformance> AbstractionCalculations { get; set; }
+        [Key(15)]
         public StageTiming<TaskPerformance> ExhaustiveAdaptation { get; set; }
+        [Key(16)]
         public StageTiming<TaskPerformance> AdvancedAnalyticsAdaptation { get; set; }
+        [Key(17)]
         public StageTiming<TaskPerformance> HttpAdaptation { get; set; }
+        [Key(18)]
         public StageTiming<ActivationRuleTiming> Activation { get; set; }
+        [Key(19)]
         public StageDuration JoinWriteTasks { get; set; }
+        [Key(20)]
         public StageDuration WriteResponse { get; set; }
+        [Key(21)]
         public StageDuration BuildArchivePayload { get; set; }
 
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        [Key(22)]
         public Dictionary<string, TaskPerformance> InlineScriptEvents { get; set; }
 
         public IEnumerable<(string Name, StageDuration Stage)> EnumerateStages()
@@ -53,6 +79,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
             if (Parse != null)
             {
                 yield return (nameof(Parse), Parse);
+            }
+
+            if (Idempotency != null)
+            {
+                yield return (nameof(Idempotency), Idempotency);
             }
 
             if (CheckIntegrityAndUpsert != null)

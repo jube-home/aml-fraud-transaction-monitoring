@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
+using Jube.Data.Security;
 using LinqToDB;
 using LinqToDB.Async;
 
@@ -86,6 +87,8 @@ namespace Jube.Data.Repository
         public async Task<IEnumerable<VisualisationRegistryDatasource>> GetByVisualisationRegistryIdActiveOnlyAsync(
             int visualisationRegistryId, CancellationToken token = default)
         {
+            var visible = VisualisationVisibility.Visible(dbContext, userName);
+
             return await dbContext.VisualisationRegistryDatasource
                 .Where(w => w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                             && (w.VisualisationRegistry.Deleted == 0 ||
@@ -93,22 +96,7 @@ namespace Jube.Data.Repository
                             && w.VisualisationRegistryId == visualisationRegistryId
                             && w.Active == 1
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.VisualisationRegistryRole
-                                .Where(r => r.VisualisationRegistryGuid == w.VisualisationRegistry.Guid
-                                            && (r.Deleted == 0 || r.Deleted == null))
-                                .Any(r => dbContext.RoleRegistry
-                                    .Where(rr =>
-                                        rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                    .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                            && dbContext.VisualisationRegistryDatasourceRole
-                                .Where(r => r.VisualisationRegistryDatasourceGuid == w.Guid
-                                            && (r.Deleted == 0 || r.Deleted == null))
-                                .Any(r => dbContext.RoleRegistry
-                                    .Where(rr =>
-                                        rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                    .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                            && visible.Any(v => v.Id == w.VisualisationRegistryId)
                 ).OrderBy(o => o.Priority).ToListAsync(token);
         }
 
@@ -130,6 +118,8 @@ namespace Jube.Data.Repository
 
         public Task<VisualisationRegistryDatasource> GetByIdActiveOnlyAsync(int id, CancellationToken token = default)
         {
+            var visible = VisualisationVisibility.Visible(dbContext, userName);
+
             return dbContext.VisualisationRegistryDatasource
                 .Where(w => w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
                             && (w.VisualisationRegistry.Deleted == 0 ||
@@ -137,22 +127,7 @@ namespace Jube.Data.Repository
                             && w.Active == 1
                             && w.Id == id
                             && (w.Deleted == 0 || w.Deleted == null)
-                            && dbContext.VisualisationRegistryRole
-                                .Where(r => r.VisualisationRegistryGuid == w.VisualisationRegistry.Guid
-                                            && (r.Deleted == 0 || r.Deleted == null))
-                                .Any(r => dbContext.RoleRegistry
-                                    .Where(rr =>
-                                        rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                    .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                            && dbContext.VisualisationRegistryDatasourceRole
-                                .Where(r => r.VisualisationRegistryDatasourceGuid == w.Guid
-                                            && (r.Deleted == 0 || r.Deleted == null))
-                                .Any(r => dbContext.RoleRegistry
-                                    .Where(rr =>
-                                        rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                                    .Any(rr => dbContext.UserRegistry
-                                        .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                            && visible.Any(v => v.Id == w.VisualisationRegistryId)
                 ).FirstOrDefaultAsync(token);
         }
 

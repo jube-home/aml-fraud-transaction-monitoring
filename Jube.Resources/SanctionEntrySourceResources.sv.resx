@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>Filen kunde inte läsas till slutet, så importen registrerades som misslyckad och inga poster togs bort.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>En import av en fil väntar redan eller pågår för den här källan. Vänta tills den är klar.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>Importen hittades inte.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>Filen är större än den högsta tillåtna storleken på {0} MiB.</value>
   </data>

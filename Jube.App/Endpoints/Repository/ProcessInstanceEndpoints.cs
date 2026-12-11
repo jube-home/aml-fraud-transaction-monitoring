@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -47,6 +48,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessInstance");
 
             group.MapPost("Search", ListAsync)
+                .RequirePermission(ProcessInstanceService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<ProcessInstanceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -54,12 +56,14 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessInstanceList");
 
             group.MapGet("{instanceId:long}", GetAsync)
+                .RequirePermission(ProcessInstanceService.RequiredPermissions)
                 .Produces<ProcessInstanceDetailDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessInstanceGet");
 
             group.MapPost("{instanceId:long}/Incident/{incidentId}/Retry", RetryIncidentAsync)
+                .RequirePermission(ProcessInstanceService.IncidentPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -69,6 +73,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessInstanceRetryIncident");
 
             group.MapPost("{instanceId:long}/Cancel", CancelAsync)
+                .RequirePermission(ProcessInstanceService.IncidentPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -78,6 +83,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessInstanceCancel");
 
             group.MapPost("Start", StartAsync)
+                .RequirePermission(ProcessInstanceService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessStartResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -180,7 +186,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ProcessInstanceService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, engine, tenants, token, dynamicEnvironment);
+                    stringLocalizerFactory, serviceChangeBus, engine, tenants, dynamicEnvironment, token);
 
                 return await action(service, dbContext);
             }

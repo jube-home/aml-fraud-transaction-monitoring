@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>ბექტესტის სტატუსია {0} და შედეგი არ აქვს.</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>ბექტესტის შედეგს ამ დიაგრამაზე გამოსასახი არაფერი აქვს.</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>დაუყოვნებელი ბექტესტი ჩერდება {0} წამის შემდეგ; შეამცირეთ დიაპაზონი ან ლიმიტი, ან გაუშვით ფონურ რეჟიმში.</value>
   </data>

@@ -31,7 +31,7 @@ namespace Jube.Service.Charts
         public static (string Svg, IReadOnlyList<GraphAnchor> Positions) Render(GraphNeighbourhoodDto graph,
             GraphRenderRequestDto request, int layoutId, IStringLocalizer? strings = null)
         {
-            var builder = Diagram.Graph()
+            var builder = Diagram.Graph().ExternalStyles()
                 .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
                 .Layout(LayoutOf(layoutId))
                 .MaxExtent(MaxExtentPixels)
@@ -139,7 +139,7 @@ namespace Jube.Service.Charts
 
         public static string TimeStrip(IReadOnlyList<DateTimeOffset> times, int bins, bool dark)
         {
-            return Chart.TimeStrip()
+            return Chart.TimeStrip().ExternalStyles()
                 .Theme(dark ? ThemeMode.Dark : ThemeMode.Light)
                 .Times(times, Math.Clamp(bins, 6, 120))
                 .Render();

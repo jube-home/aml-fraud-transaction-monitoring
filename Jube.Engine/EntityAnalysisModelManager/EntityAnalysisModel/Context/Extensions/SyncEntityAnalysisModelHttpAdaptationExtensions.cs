@@ -13,11 +13,11 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Data.Repository;
-    using LinqToDB;
     using LinqToDB.Async;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 
@@ -69,7 +69,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository.GetApprovedByEntityAnalysisModelIdOrderByPriorityAsync(key,
-                        context.ApprovalsRequired,
                         context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelAdaptations = new List<EntityAnalysisModelHttpAdaptation>();
@@ -115,7 +114,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 settings.ValidateSsl, settings.TimeoutMilliseconds, settings.AllowInsecureTargets,
                                 tenantRegistryId)
                             {
-                                Id = record.Id
+                                Id = record.Id,
+                                Guid = record.Guid,
+                                MonitoringThreshold = record.MonitoringThreshold
                             };
 
                             if (record.Name == null)
@@ -131,7 +132,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             }
                             else
                             {
-                                entityAnalysisModelAdaptation.Name = record.Name.Replace(" ", "_");
+                                entityAnalysisModelAdaptation.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {

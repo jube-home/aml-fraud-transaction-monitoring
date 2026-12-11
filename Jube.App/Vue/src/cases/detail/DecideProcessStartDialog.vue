@@ -12,23 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { GitBranch } from 'lucide-vue-next'
-import { ApiError } from '../../api/useApi'
+import PanelCard from '../../components/PanelCard.vue'
 import { useDebounced } from '../../composables/useDebounced'
 import TemplateForm from '../../datasource/TemplateForm.vue'
 import { merge, type FieldValues } from '../../datasource/templateForm'
 import { definitionLabel } from '../../process/definitionName'
-import { instanceApi, instanceKey } from '../../process/instanceApi'
-import { offerKey, type OfferedProcess } from '../../process/offerApi'
-import { searchKey } from '../../process/searchApi'
-import { taskListKey } from '../../process/taskApi'
-import { useToasts } from '../../stores/toasts'
+import type { OfferedProcess } from '../../process/offerApi'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 import { operationsApi } from './operationsApi'
-import { queryKeys } from '../../api/queryKeys'
+import { refusalText } from './refusalText'
+import { useProcessStart } from './useProcessStart'
 
 const props = defineProps<{
   open: boolean
@@ -39,39 +38,57 @@ const props = defineProps<{
   initialKey?: string
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; choose: [key: string] }>()
 
 const { t } = useI18n()
-const toasts = useToasts()
-const client = useQueryClient()
-const chosen = ref('')
-const requestId = ref(crypto.randomUUID())
+const formElementId = useId()
+const choiceId = useId()
 const values = ref<FieldValues>({})
 const errors = ref<Record<string, string>>({})
+const problem = ref('')
 const settled = useDebounced(values, 300)
 
 const picked = computed(
-  () => props.startable.find((definition) => definition.definitionKey === chosen.value) ?? null,
+  () => props.startable.find((definition) => definition.definitionKey === props.initialKey) ?? null,
 )
 const needsForm = computed(() => picked.value?.startFormGuid != null)
 const formId = computed(() => picked.value?.startFormId ?? null)
 const formMissing = computed(() => needsForm.value && formId.value === null)
-
-watch(
-  () => props.open,
-  (open) => {
-    if (!open) return
-
-    chosen.value = props.initialKey ?? ''
-    requestId.value = crypto.randomUUID()
-  },
+const subtitle = computed(() =>
+  caseSubtitle(props.caseId, props.caseKey ?? null, props.caseKeyValue ?? null),
 )
 
-watch(chosen, () => {
-  requestId.value = crypto.randomUUID()
-  values.value = {}
-  errors.value = {}
+const { start, renew } = useProcessStart({
+  caseId: () => props.caseId,
+  onStarted: () => emit('close'),
+  onStarting: () => {
+    problem.value = ''
+  },
+  onRefused: (error) => {
+    problem.value = refusalText(error, t('caseDetail.decide.refused'))
+  },
+  onInvalid: (fieldErrors) => {
+    const found: Record<string, string> = {}
+
+    for (const [key, messages] of Object.entries(fieldErrors)) {
+      found[key.startsWith('Payload.') ? key.slice('Payload.'.length) : key] = messages[0] ?? ''
+    }
+
+    errors.value = found
+  },
 })
+
+watch(
+  () => [props.open, props.initialKey] as const,
+  ([open]) => {
+    if (!open) return
+
+    renew()
+    values.value = {}
+    errors.value = {}
+    problem.value = ''
+  },
+)
 
 const rendered = useQuery({
   queryKey: computed(
@@ -97,26 +114,12 @@ const rendered = useQuery({
   retry: false,
 })
 
-const nextStepRefreshDelays = [800, 2500, 6000]
+function submit(): void {
+  if (picked.value === null) return
 
-function refreshNextStep(): void {
-  void client.invalidateQueries({ queryKey: taskListKey })
-
-  for (const delay of nextStepRefreshDelays) {
-    setTimeout(() => {
-      void client.invalidateQueries({ queryKey: taskListKey })
-      void client.invalidateQueries({ queryKey: searchKey })
-      void client.invalidateQueries({ queryKey: instanceKey })
-    }, delay)
-  }
-}
-
-const start = useMutation({
-  mutationFn: () =>
-    instanceApi.start(
-      chosen.value,
-      String(props.caseId),
-      requestId.value,
+  start.mutate({
+    definitionKey: picked.value.definitionKey,
+    entry:
       formId.value === null
         ? null
         : {
@@ -126,32 +129,24 @@ const start = useMutation({
             caseKeyValue: props.caseKeyValue ?? '',
             payload: values.value as Record<string, string>,
           },
-    ),
-  onSuccess: () => {
-    toasts.success(t('processInstances.startedToast'))
-    void client.invalidateQueries({ queryKey: instanceKey })
-    void client.invalidateQueries({ queryKey: searchKey })
-    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
-    refreshNextStep()
-    emit('close')
-  },
-  onError: (error) => {
-    if (error instanceof ApiError && error.kind === 'validation') {
-      const found: Record<string, string> = {}
+  })
+}
 
-      for (const [key, messages] of Object.entries(error.fieldErrors)) {
-        found[key.startsWith('Payload.') ? key.slice('Payload.'.length) : key] = messages[0] ?? ''
-      }
+const discard = useDiscardAsk()
+const dirty = computed(() => Object.keys(values.value).length > 0)
 
-      errors.value = found
+async function choose(event: Event): Promise<void> {
+  const select = event.target as HTMLSelectElement
+  const next = select.value
 
-      return
-    }
+  if (dirty.value) {
+    select.value = props.initialKey ?? ''
 
-    toasts.apiError(error)
-    void client.invalidateQueries({ queryKey: offerKey })
-  },
-})
+    if (!(await discard())) return
+  }
+
+  emit('choose', next)
+}
 
 function update(next: FieldValues): void {
   values.value = merge(values.value, next)
@@ -163,24 +158,26 @@ function update(next: FieldValues): void {
   <DecideDialog
     :open="open"
     :title="t('processInstances.startTitle')"
+    :subtitle="subtitle"
+    :problem="problem"
     :icon="GitBranch"
+    size="md"
     testid="case-process-start-dialog"
+    :dirty="dirty"
     @close="emit('close')"
   >
-    <form
-      class="flex flex-col gap-4"
-      data-testid="case-process-start"
-      @submit.prevent="start.mutate()"
-    >
-      <fieldset class="fieldset">
-        <label class="label" for="case-process-choice">{{
-          t('processInstances.startLabel')
-        }}</label>
+    <PanelCard compact class="min-w-0" :title="t('caseDetail.decide.startCard.process')">
+      <div class="flex min-w-0 flex-col gap-1">
+        <label class="text-xs text-base-content/70" :for="choiceId">
+          {{ t('processInstances.startPlaceholder') }}
+        </label>
         <select
-          id="case-process-choice"
-          v-model="chosen"
-          class="select select-sm w-full"
+          :id="choiceId"
+          :value="initialKey ?? ''"
+          class="select select-sm w-full min-w-0"
+          :disabled="start.isPending.value"
           data-testid="case-process-choice"
+          @change="choose"
         >
           <option value="" disabled>{{ t('processInstances.startPlaceholder') }}</option>
           <option
@@ -188,52 +185,75 @@ function update(next: FieldValues): void {
             :key="definition.definitionKey"
             :value="definition.definitionKey"
             :title="definition.definitionKey"
+            dir="auto"
           >
             {{ definitionLabel(definition.definitionName, definition.definitionKey) }}
           </option>
         </select>
-      </fieldset>
-      <p
-        v-if="formMissing"
-        role="alert"
-        class="alert alert-warning alert-soft text-sm"
-        data-testid="case-process-start-form-missing"
-      >
-        {{ t('processInstances.startFormMissing') }}
-      </p>
-      <template v-else-if="needsForm">
-        <div v-if="rendered.isPending.value" class="skeleton h-32 w-full"></div>
-        <p
-          v-else-if="rendered.isError.value"
-          role="alert"
-          class="text-sm"
-          data-testid="case-process-start-form-failed"
-        >
-          {{ t('processInstances.startFormFailed') }}
-        </p>
-        <TemplateForm
-          v-else
-          :html="rendered.data.value?.html ?? ''"
-          :visible-fields="rendered.data.value?.visibleFields"
-          :values="values"
-          :errors="errors"
-          :label="picked?.startFormName ?? picked?.definitionName ?? ''"
-          @update:values="update"
-        />
-      </template>
-      <div class="flex justify-end gap-2">
-        <button type="button" class="btn btn-sm" @click="emit('close')">
-          {{ t('caseDetail.decide.cancel') }}
-        </button>
-        <button
-          type="submit"
-          class="btn btn-sm btn-primary"
-          :disabled="chosen === '' || formMissing || start.isPending.value"
-          data-testid="case-process-start-button"
-        >
-          {{ t('processInstances.startAction') }}
-        </button>
       </div>
-    </form>
+    </PanelCard>
+
+    <PanelCard
+      v-if="picked !== null"
+      key="chosen"
+      compact
+      class="min-w-0"
+      :title="picked.startFormName ?? definitionLabel(picked.definitionName, picked.definitionKey)"
+    >
+      <form
+        :id="formElementId"
+        class="flex min-w-0 flex-col gap-4"
+        data-testid="case-process-start-form"
+        @submit.prevent="submit()"
+      >
+        <p
+          v-if="formMissing"
+          key="missing"
+          role="alert"
+          class="alert alert-warning alert-soft text-sm"
+          data-testid="case-process-start-form-missing"
+        >
+          {{ t('processInstances.startFormMissing') }}
+        </p>
+        <template v-else-if="needsForm">
+          <div v-if="rendered.isPending.value" key="loading" class="skeleton h-32 w-full"></div>
+          <p
+            v-else-if="rendered.isError.value"
+            key="failed"
+            role="alert"
+            class="text-sm"
+            data-testid="case-process-start-form-failed"
+          >
+            {{ t('processInstances.startFormFailed') }}
+          </p>
+          <TemplateForm
+            v-else
+            :html="rendered.data.value?.html ?? ''"
+            :visible-fields="rendered.data.value?.visibleFields"
+            :values="values"
+            :errors="errors"
+            :label="picked.startFormName ?? picked.definitionName ?? ''"
+            @update:values="update"
+          />
+        </template>
+        <p v-else key="ready" class="text-sm text-base-content/70" data-testid="case-process-ready">
+          {{ t('caseDetail.decide.startCard.processReady') }}
+        </p>
+      </form>
+    </PanelCard>
+    <template #footer="{ dismiss }">
+      <button type="button" class="btn btn-sm" @click="dismiss">
+        {{ t('caseDetail.decide.cancel') }}
+      </button>
+      <button
+        type="submit"
+        :form="formElementId"
+        class="btn btn-sm btn-primary"
+        :disabled="picked === null || formMissing || start.isPending.value"
+        data-testid="case-process-start-button"
+      >
+        {{ t('processInstances.startAction') }}
+      </button>
+    </template>
   </DecideDialog>
 </template>

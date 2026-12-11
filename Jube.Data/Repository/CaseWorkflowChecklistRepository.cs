@@ -22,6 +22,7 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Jube.Data.Repository.Models;
 
@@ -46,6 +47,53 @@ namespace Jube.Data.Repository
             this.tenantRegistryId = tenantRegistryId;
         }
 
+        private async Task<CaseWorkflowChecklist> UpdateVersionedAsync(CaseWorkflowChecklist model,
+            CancellationToken token)
+        {
+            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowChecklist>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CaseWorkflowStatusGuid = existing.CaseWorkflowStatusGuid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.Priority ??= 0;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            await dbContext.InsertAsync(new CaseWorkflowChecklistVersion
+            {
+                CaseWorkflowChecklistId = existing.Id,
+                Guid = existing.Guid,
+                CaseWorkflowStatusGuid = existing.CaseWorkflowStatusGuid,
+                Name = existing.Name,
+                Description = existing.Description,
+                Priority = existing.Priority,
+                Active = existing.Active,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version
+            }, token: token);
+
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.CaseWorkflowStatusId = existing.CaseWorkflowStatusId;
+
+            return model;
+        }
+
         private IQueryable<CaseWorkflowChecklistVisibility> Visible()
         {
             return from c in dbContext.CaseWorkflowChecklist
@@ -63,13 +111,13 @@ namespace Jube.Data.Repository
 
         private static List<CaseWorkflowChecklist> Stamp(IEnumerable<CaseWorkflowChecklistVisibility> rows)
         {
-            return rows.Select(r =>
+            return [.. rows.Select(r =>
             {
                 r.Row.CaseWorkflowId = r.WorkflowId;
                 r.Row.CaseWorkflowStatusId = r.StatusId;
 
                 return r.Row;
-            }).ToList();
+            })];
         }
 
         private IQueryable<CaseWorkflowStatus> VisibleStatuses()
@@ -141,50 +189,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowChecklist> UpdateAsync(CaseWorkflowChecklist model,
-            CancellationToken token = default)
+        public Task<CaseWorkflowChecklist> UpdateAsync(CaseWorkflowChecklist model, CancellationToken token = default)
         {
-            var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CaseWorkflowStatusGuid = existing.CaseWorkflowStatusGuid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.Priority ??= 0;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            await dbContext.InsertAsync(new CaseWorkflowChecklistVersion
-            {
-                CaseWorkflowChecklistId = existing.Id,
-                Guid = existing.Guid,
-                CaseWorkflowStatusGuid = existing.CaseWorkflowStatusGuid,
-                Name = existing.Name,
-                Description = existing.Description,
-                Priority = existing.Priority,
-                Active = existing.Active,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version
-            }, token: token);
-
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-            model.CaseWorkflowStatusId = existing.CaseWorkflowStatusId;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)

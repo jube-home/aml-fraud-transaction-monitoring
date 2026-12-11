@@ -10,13 +10,15 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
+using System.Threading;
 
 namespace Jube.Svirfd
 {
     public sealed class SvirfdRemoteCircuit
     {
-        private readonly object sync = new();
+        private readonly Lock sync = new();
         private DateTime openUntil = DateTime.MinValue;
         private DateTime lastOpened = DateTime.MinValue;
         private int consecutive;

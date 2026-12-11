@@ -346,8 +346,9 @@ describe('action columns', () => {
         field: 'x',
         title: '',
         actions: () => [
-          { id: 'delete', label: 'Delete' },
+          { id: 'reject', label: 'Reject' },
           { id: 'approve', label: 'Approve' },
+          { id: 'delete', label: 'Delete' },
           { id: 'open', label: 'Open' },
         ],
       }
@@ -363,8 +364,14 @@ describe('action columns', () => {
     })()
     const buttons = [...element.querySelectorAll('button')]
 
-    expect(buttons.map((button) => button.textContent)).toEqual(['Open', 'Approve', 'Delete'])
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      'Delete',
+      'Open',
+      'Approve',
+      'Reject',
+    ])
     expect(buttons.map((button) => button.className)).toEqual([
+      'btn btn-xs',
       'btn btn-xs',
       'btn btn-xs btn-success',
       'btn btn-xs btn-error',

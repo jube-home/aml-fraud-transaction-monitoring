@@ -18,16 +18,25 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload
 {
+    using MessagePack;
     using System;
 
+    [MessagePackObject]
     public class ResponseElevation
     {
+        [Key(0)]
         public double Value { get; set; }
+        [Key(1)]
         public string Name { get; set; }
+        [Key(2)]
         public string Redirect { get; set; }
+        [Key(3)]
         public string ForeColor { get; set; }
+        [Key(4)]
         public string BackColor { get; set; }
+        [Key(5)]
         public string Content { get; set; }
+        [Key(6)]
         public DateTime CreatedDate { get; init; } = DateTime.UtcNow;
     }
 }

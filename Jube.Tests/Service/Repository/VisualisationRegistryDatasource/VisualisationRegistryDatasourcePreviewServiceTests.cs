@@ -33,10 +33,10 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         private const string FiveDays =
             "SELECT d::text AS \"Day\", (d * 2)::numeric AS \"Total\" FROM generate_series(1, 5) d";
 
-        private static DatasourcePreviewRequestDto Request(int registryId, string? command,
+        private static VisualisationRegistryDatasourcePreviewRequestDto Request(int registryId, string? command,
             DatasourceDisplayKind kind = 0, bool grid = false)
         {
-            return new DatasourcePreviewRequestDto
+            return new VisualisationRegistryDatasourcePreviewRequestDto
             {
                 VisualisationRegistryId = registryId,
                 Command = command,
@@ -233,7 +233,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             request.Mapping =
             [
-                new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }
             ];
 
             var card = await service.PreviewAsync(request);
@@ -254,7 +254,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             byDefault.Grid!.Rows[0][0].Should().Be(5);
 
             var request = Request(registryId, sql, grid: true);
-            request.Card.Parameters = [new DatasourceCardParameterDto { Id = id, Value = "9" }];
+            request.Card.Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = id, Value = "9" }];
 
             var supplied = await service.PreviewAsync(request);
             supplied.Grid!.Rows[0][0].Should().Be(9);
@@ -266,7 +266,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (dbContext, service, registryId) = await ArrangeAsync("BadParameter");
             await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", createdUserNames[^1]);
             var request = Request(registryId, "SELECT @Threshold::integer AS \"T\"");
-            request.Card.Parameters = [new DatasourceCardParameterDto { Id = createdParameterIds[^1], Value = "abc" }];
+            request.Card.Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = createdParameterIds[^1], Value = "abc" }];
 
             var act = () => service.PreviewAsync(request);
 
@@ -279,7 +279,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("ForeignParameter");
             var request = Request(registryId, "SELECT 1 AS \"A\"");
-            request.Card.Parameters = [new DatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }];
+            request.Card.Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }];
 
             var act = () => service.PreviewAsync(request);
 
@@ -332,7 +332,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             request.Mapping =
             [
-                new DatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Series, Columns = ["Region"] }
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Series, Columns = ["Region"] }
             ];
 
             var card = await service.PreviewAsync(request);
@@ -394,7 +394,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("UnknownRole");
             var request = Request(registryId, FiveDays, DatasourceDisplayKind.Column);
-            request.Mapping = [new DatasourceMappingEntryDto { RoleId = 999, Columns = ["Day"] }];
+            request.Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["Day"] }];
 
             var act = () => service.PreviewAsync(request);
 

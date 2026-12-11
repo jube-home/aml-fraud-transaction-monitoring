@@ -63,12 +63,12 @@
     <data name="WarningOlderFormat" xml:space="preserve">
         <value>Pakiet ma wersję formatu {0}, starszą niż bieżąca wersja {1}.</value>
     </data>
-    <data name="BlockerRoleRekey" xml:space="preserve">
-        <value>Role z pakietu już istnieją w innym tenancie, a ten tenant ma użytkowników, więc import zostałby odrzucony.</value>
-    </data>
     <data name="BlockerPrivilege" xml:space="preserve">
         <value>Pakiet lub bieżące role tenanta zawierają uprawnienia, których nie posiadasz, więc import zostałby odrzucony. Importować może tylko użytkownik posiadający wszystkie te uprawnienia lub landlord.</value>
     </data>
+  <data name="BeforeImportSnapshotFailed" xml:space="preserve">
+    <value>Nie udało się wykonać zabezpieczającej migawki przed importem, więc niczego nie zaimportowano.</value>
+  </data>
     <data name="DiffNeedsSnapshot" xml:space="preserve">
         <value>Co najmniej jedna strona porównania musi być migawką.</value>
     </data>
@@ -89,5 +89,110 @@
   </data>
   <data name="ProcessDefinitionRefused" xml:space="preserve">
     <value>Pakiet został odrzucony, ponieważ definicja procesu {0} nie przeszła walidacji ({1}). Nic nie zostało zmienione. Popraw lub usuń tę definicję albo wybierz pomijanie definicji, które nie przechodzą walidacji, i zaimportuj ponownie.</value>
+  </data>
+  <data name="ExportTooLarge" xml:space="preserve">
+    <value>Pakiet miałby około {0} MB, czyli więcej niż limit eksportu {1} MB ustawiony dla tej instalacji. Wyłącz „{2}” i wyeksportuj ponownie albo poproś administratora o zwiększenie PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportTooLargeNoOption" xml:space="preserve">
+    <value>Pakiet miałby około {0} MB, czyli więcej niż limit eksportu {1} MB ustawiony dla tej instalacji. Poproś administratora o zwiększenie PreservationExportMaxBytes.</value>
+  </data>
+  <data name="ExportOptionExhaustiveTrainingDetail" xml:space="preserve">
+    <value>Szczegóły treningu Exhaustive</value>
+  </data>
+  <data name="ExportOptionDatasetUploadContent" xml:space="preserve">
+    <value>Zawartość przesłanych plików zbiorów danych</value>
+  </data>
+  <data name="ExportOptionExhaustive" xml:space="preserve">
+    <value>Exhaustive</value>
+  </data>
+  <data name="ExportOptionAdvancedAnalytics" xml:space="preserve">
+    <value>Advanced Analytics</value>
+  </data>
+  <data name="ExportOptionVisualisations" xml:space="preserve">
+    <value>Wizualizacje</value>
+  </data>
+  <data name="ExportOptionLists" xml:space="preserve">
+    <value>Listy</value>
+  </data>
+  <data name="ExportOptionDictionaries" xml:space="preserve">
+    <value>Słowniki</value>
+  </data>
+  <data name="ExportOptionRoles" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="WarningInstancesNotFinished" xml:space="preserve">
+    <value>Instancje Exhaustive oczekujące w kolejce lub wciąż trenowane: {0}. Pakiet zachowuje je w obecnym stanie: instancja w kolejce rozpocznie trening w środowisku, które ją importuje, a instancja w połowie treningu zostanie przywrócona w połowie i nie będzie kontynuowana samoczynnie.</value>
+  </data>
+  <data name="WarningInstancesQueued" xml:space="preserve">
+    <value>Instancje Exhaustive, które oczekiwały w kolejce w chwili tworzenia pakietu: {0}. Zostają przywrócone w kolejce i rozpoczną trening w tym środowisku.</value>
+  </data>
+  <data name="WarningInstancesInterrupted" xml:space="preserve">
+    <value>Instancje Exhaustive, które w chwili tworzenia pakietu wciąż trenowały lub były zatrzymywane: {0}. Zostają przywrócone w stanie z pakietu i nie będą kontynuowane samoczynnie; zatrzymaj je i wytrenuj ponownie, jeśli potrzebne są ich wyniki.</value>
+  </data>
+  <data name="ExportOptionExhaustiveDatasetRows" xml:space="preserve">
+    <value>Wiersze zbiorów danych Exhaustive</value>
+  </data>
+  <data name="BeforeImportSnapshotTooLarge" xml:space="preserve">
+    <value>Migawka bezpieczeństwa bieżącej konfiguracji miałaby około {0} MB, czyli więcej niż limit migawek {1} MB ustawiony dla tej instalacji, więc niczego nie zmieniono. Poproś administratora o zwiększenie PreservationSnapshotMaxBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLarge" xml:space="preserve">
+    <value>Po rozpakowaniu pakiet miałby około {0} MB, czyli więcej niż {1} MB przyjmowane przez import w tej instalacji. Wyłącz „{2}” i wyeksportuj ponownie albo poproś administratora o zwiększenie PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="ExportUnpackedTooLargeNoOption" xml:space="preserve">
+    <value>Po rozpakowaniu pakiet miałby około {0} MB, czyli więcej niż {1} MB przyjmowane przez import w tej instalacji. Poproś administratora o zwiększenie PreservationImportMaxDecompressedBytes.</value>
+  </data>
+  <data name="LargeSectionsNotCompared" xml:space="preserve">
+    <value>Szczegóły uczenia Exhaustive, wiersze zbiorów danych i zawartość ich przesłanych plików są zbyt duże, aby porównać je wiersz po wierszu, więc pominięto je w tym porównaniu po obu stronach. Wszystko inne jest porównane.</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>Nie udało się ukończyć operacji.</value>
+  </data>
+  <data name="OperationStale" xml:space="preserve">
+    <value>Serwer wykonujący operację zatrzymał się przed jej ukończeniem. Przed ponownym uruchomieniem sprawdź, czy zmiana została wprowadzona.</value>
+  </data>
+  <data name="OperationStartAgain" xml:space="preserve">
+    <value>Operacji nie można już było wykonać. Uruchom ją ponownie i podaj hasło.</value>
+  </data>
+  <data name="OperationQueueFull" xml:space="preserve">
+    <value>Zbyt wiele operacji zachowania już czeka lub trwa. Poczekaj, aż któraś się zakończy, albo anuluj jedną.</value>
+  </data>
+  <data name="OperationFinished" xml:space="preserve">
+    <value>Operacja już się zakończyła.</value>
+  </data>
+  <data name="OperationKeyUnavailable" xml:space="preserve">
+    <value>Ta instalacja nie ma sekretu serwera do ochrony klucza pakietu, więc nie można rozpocząć operacji.</value>
+  </data>
+  <data name="PackageQuotaFull" xml:space="preserve">
+    <value>Dla tej dzierżawy przechowywanych jest już zbyt wiele pakietów. Usuń jeden albo poczekaj, aż któryś wygaśnie.</value>
+  </data>
+  <data name="PackageNotFound" xml:space="preserve">
+    <value>Nie znaleziono pakietu. Mógł zostać opróżniony.</value>
+  </data>
+  <data name="PackageSequence" xml:space="preserve">
+    <value>To nie jest następny oczekiwany fragment.</value>
+  </data>
+  <data name="PackageChunkSize" xml:space="preserve">
+    <value>Rozmiar fragmentu nie zgadza się z oczekiwanym przez pakiet.</value>
+  </data>
+  <data name="PackageChunkHash" xml:space="preserve">
+    <value>Fragment nie dotarł w całości. Wyślij go ponownie.</value>
+  </data>
+  <data name="PackageWrongState" xml:space="preserve">
+    <value>Stan pakietu na to nie pozwala.</value>
+  </data>
+  <data name="PackageInUse" xml:space="preserve">
+    <value>Pakiet jest używany przez operację oczekującą lub trwającą.</value>
+  </data>
+  <data name="PackageRejectedByScanner" xml:space="preserve">
+    <value>Plik wewnątrz pakietu został odrzucony przez skanowanie antymalware. Niczego nie zaimportowano.</value>
+  </data>
+  <data name="PackageScanUnavailable" xml:space="preserve">
+    <value>Nie udało się przeskanować pakietu, więc niczego nie zaimportowano.</value>
+  </data>
+  <data name="BlockerProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>Definicja procesu {0} używa dawnej postaci wyrażeń ({1}), której ta wersja nie przyjmuje, więc import zostałby odrzucony. Zapisz definicję ponownie z warunkami zapisanymi słowami lub wybierz pomijanie definicji, które nie przechodzą walidacji.</value>
+  </data>
+  <data name="ProcessDefinitionEarlierForm" xml:space="preserve">
+    <value>Pakiet został odrzucony, ponieważ definicja procesu {0} używa dawnej postaci wyrażeń ({1}), której ta wersja nie przyjmuje. Nic nie zostało zmienione. Zapisz definicję ponownie z warunkami zapisanymi słowami albo wybierz pomijanie definicji, które nie przechodzą walidacji, i zaimportuj ponownie.</value>
   </data>
 </root>

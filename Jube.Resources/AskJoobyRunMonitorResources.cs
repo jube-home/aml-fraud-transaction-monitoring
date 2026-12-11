@@ -21,8 +21,5 @@ namespace Jube.Resources
         public const string ToolCallNotFound = nameof(ToolCallNotFound);
         public const string TurnNotFound = nameof(TurnNotFound);
         public const string TenantNotFound = nameof(TenantNotFound);
-        public const string StateInvalid = nameof(StateInvalid);
-        public const string StopReasonInvalid = nameof(StopReasonInvalid);
-        public const string HealthInvalid = nameof(HealthInvalid);
     }
 }

@@ -8,7 +8,7 @@ grand_parent: Configuration
 
 # Graph Concepts
 
-This page explains what a graph is in Jube and introduces every term used by the pages that follow. Nothing here requires prior knowledge of network analysis. The terms are introduced one at a time, each building on the last, and one example is carried through the whole page: the demonstration network seeded on a clean installation, such that each statement can be followed on screen.
+This page explains what a graph is in Jube and introduces every term used by the pages that follow. Nothing here requires prior knowledge of network analysis. The terms are introduced one at a time, each building on the last, and one example is carried through the whole page: the demonstration network of a clean installation, such that each statement can be followed on screen.
 
 The question in the mind of the reader throughout should be the one an investigator holds: given this one account, what is it connected to, how strongly, and does any of it matter?
 
@@ -73,8 +73,8 @@ The cast is as follows:
 Three matters of timing decide what is seen of the demonstration network, and it is as well to know them before following the examples:
 
 * **It is dated from the day of installation.** Every transaction is placed relative to the moment the installation was migrated, the oldest some three months before it and the story itself between 36 days and a few hours before it. The explorer opens on the last 30 days, hence the earliest purchases of ACC-915 and many of the ordinary customers lie outside the window from the first day, and as the installation ages the remainder follows: the visit of ACC-441 to the public wifi leaves the window about a week after installation, and the payments from ACC-441 through ACC-02 to the exchange about three weeks after it. On an installation older than that, set the Default window days of the graph, in [Graph Registry](../GraphRegistry/index.html), to a figure that reaches back to the day of installation, upon which the examples can be followed as written.
-* **It is built after the first start.** The network is not seeded as nodes and edges. It is seeded as transactions, from which the background jobs build the network in the first minutes after the application is first started. Until the build has run ACC-441 is not yet a node, and drawing it reads AccountId ACC-441 is not a node in this graph yet.
-* **Hubs are worked out hourly, the first time as soon as the build allows.** The first calculation of hubs waits for the build to have been through the seeded transactions, which on a new installation is about two minutes after the start, and the next follows an hour later. In those first two minutes the public wifi address is not yet a hub: it is drawn as an ordinary node, ACC-441 appears joined through it to dozens of strangers, and the explorer reads no hubs hidden. This is the best demonstration there is of why hubs exist, and it corrects itself at that first calculation.
+* **It is built after the first start.** The network is not held as nodes and edges. It is supplied as transactions, from which the background jobs build the network in the first minutes after the application is first started. Until the build has run ACC-441 is not yet a node, and drawing it reads AccountId ACC-441 is not a node in this graph yet.
+* **Hubs are worked out hourly, the first time as soon as the build allows.** The first calculation of hubs waits for the build to have been through the demonstration transactions, which on a new installation is about two minutes after the start, and the next follows an hour later. In those first two minutes the public wifi address is not yet a hub: it is drawn as an ordinary node, ACC-441 appears joined through it to dozens of strangers, and the explorer reads no hubs hidden. This is the best demonstration there is of why hubs exist, and it corrects itself at that first calculation.
 
 ## Nodes
 
@@ -114,7 +114,7 @@ Every edge definition is of one kind, and the kind decides how the edge behaves:
 | Identity link | None       | No                | The from node shares the to identifier, such as a device, an address or a card.                                      |
 | Money flow    | From to to | Yes               | The from node paid the to node.                                                                                      |
 | Ownership     | From to to | No                | The from node owns or directs the to node, such as a director and a company.                                         |
-| Resolution    | None       | No                | Reserved for [Entity Resolution](../../../Concepts/EntityResolution/index.html). It is never configured, and no edge of this kind is written at present: a confirmed match is recorded against the two nodes and draws no line between them. |
+| Resolution    | None       | No                | Reserved for [Entity Resolution](../EntityResolution/index.html). It is never configured, and no edge of this kind is written at present: a confirmed match is recorded against the two nodes and draws no line between them. |
 | Case          | From to to | No                | The edge named In case, joining a key to its case. It is added to every graph automatically and is never configured. |
 
 The kinds differ in less than the table might suggest, and it is worth being exact about what a kind changes:
@@ -234,7 +234,7 @@ The device DEV-8831A, shared by four accounts, has a specificity of 0.56. An ide
 
 ### Half-life, and why old links fade
 
-A device shared last week says more than a device shared two years ago, as devices are sold, addresses are reassigned and relationships end. Each edge definition therefore carries a Half-life days, and each event behind an edge counts for less the older it is: an event one half-life old counts as half an event, an event two half-lives old as a quarter, and so on.
+A device shared last week says more than a device shared two years ago, as devices are sold, addresses are reassigned and relationships end. Each edge definition therefore carries a Half-life, and each event behind an edge counts for less the older it is: an event one half-life old counts as half an event, an event two half-lives old as a quarter, and so on.
 
 The point from which age is measured must be understood exactly, as it is not the present. The age of an event is measured from the most recent event on the same edge. The latest event on an edge therefore always counts in full, however long ago it took place, and the earlier events on that edge count for less according to how long before the latest they fell.
 
@@ -245,7 +245,7 @@ Two consequences follow, and both are commonly misread:
 * **Fading compares the events of one edge with each other.** An account that used a device thirty times a year ago and once last week has, at a half-life of 180 days, an edge that counts for some eight uses in place of thirty one, each of the thirty counting for a quarter. An account that used a device once, a year ago, and never again, has an edge that counts for one use in full.
 * **An edge that has fallen silent does not grow weaker with the passing of time.** Its weight stays where its last transaction left it. What removes an old relationship from the picture is not fading but the window, described below, and what removes it from storage is retention.
 
-The half-life is applied as each transaction is added to an edge. Changing the Half-life days of an edge definition therefore governs the transactions added from that point onwards, and the weights already worked out are not recalculated.
+The half-life is applied as each transaction is added to an edge. Changing the Half-life of an edge definition therefore governs the transactions added from that point onwards, and the weights already worked out are not recalculated.
 
 The form suggests 90 days for money flow and 180 days for identity links, the reasoning being that a payment relationship goes cold sooner than the sharing of a physical device. The cards and email addresses of the demonstration network use 365 days, as they change least.
 
@@ -265,7 +265,7 @@ The single payment is some five times the stronger link than nine uses of a shar
 An identity link is either hard or soft, according to the Hard switch of its edge definition:
 
 * **A soft link** (a device, a network address, a postal address) suggests a connection. It remains a weighted edge, and nothing more follows from it.
-* **A hard link** (a national identity number, a card, a bank account, a telephone number) is taken as evidence that the two parties are controlled by the same person. Two nodes of the same kind joined to one hard identifier are put forward by [Entity Resolution](../../../Concepts/EntityResolution/index.html) as candidates for being one and the same entity.
+* **A hard link** (a national identity number, a card, a bank account, a telephone number) is taken as evidence that the two parties are controlled by the same person. Two nodes of the same kind joined to one hard identifier are put forward by [Entity Resolution](../EntityResolution/index.html) as candidates for being one and the same entity.
 
 The Hard switch is read by Entity Resolution and by nothing else. It does not alter the weight of an edge, the manner in which it is drawn, whether it is followed, or the calculation of hubs, paths, patterns or communities. It follows that where Entity Resolution is switched off, as it is by default, setting Hard has no visible effect whatsoever, and that the strength of a hard identifier in the picture is expressed through its Kind prior and not through the switch.
 

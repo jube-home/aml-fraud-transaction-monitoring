@@ -51,6 +51,7 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public Task InfrastructureHealthMetricsTask { get; set; }
         public Task InfrastructureHealthMetricsPurgeTask { get; set; }
         public Task TaggingTask { get; set; }
+        public Task HoldLegTask { get; set; }
         public Task ExhaustiveTrainingTask { get; set; }
         public Task AdvancedAnalyticsTrainingTask { get; set; }
 

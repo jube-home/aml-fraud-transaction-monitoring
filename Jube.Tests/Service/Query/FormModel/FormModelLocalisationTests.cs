@@ -74,6 +74,8 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var keys = new HashSet<string>(GridKeys());
 
+            keys.UnionWith(registry.Areas.Where(area => Model(area).Roles != null).Select(FormModelKeys.RolesHint));
+
             foreach (var area in registry.Areas)
             {
                 var model = Model(area);
@@ -337,6 +339,40 @@ namespace Jube.Test.Service.Query.FormModel
                 var localised = FormModelLocaliser.Localise(Model("EntityAnalysisModelTag"), RealLocalizer());
 
                 localised.Fields.Single(field => field.Name == "name").Label.Should().Be("Name");
+            }
+            finally
+            {
+                CultureInfo.CurrentUICulture = previous;
+            }
+        }
+
+        [Theory]
+        [InlineData("pl")]
+        [InlineData("ar")]
+        [InlineData("ka")]
+        [InlineData("id")]
+        [InlineData("sv")]
+        [InlineData("ur")]
+        [InlineData("hi")]
+        [InlineData("fr")]
+        public void EveryRolesHintIsTranslatedInEveryCultureWithoutChangingTheSharedModel(string culture)
+        {
+            var previous = CultureInfo.CurrentUICulture;
+
+            try
+            {
+                CultureInfo.CurrentUICulture = new CultureInfo(culture);
+
+                foreach (var area in new[] { "EntityAnalysisModel", "CaseWorkflow", "GraphRegistry" })
+                {
+                    var english = Model(area).Roles!.Hint;
+                    var localised = FormModelLocaliser.Localise(Model(area), RealLocalizer());
+
+                    localised.Roles!.Hint.Should().NotBeNullOrWhiteSpace().And.NotBe(english);
+                    localised.Roles.Endpoint.Should().Be(Model(area).Roles!.Endpoint);
+                    localised.Roles.ParentKey.Should().Be(Model(area).Roles!.ParentKey);
+                    Model(area).Roles!.Hint.Should().Be(english);
+                }
             }
             finally
             {

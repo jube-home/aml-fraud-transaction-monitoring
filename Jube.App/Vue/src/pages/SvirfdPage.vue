@@ -135,9 +135,16 @@ useJoobyPageContext(() => ({ pageName: 'Svirfd', state: 'search', record: undefi
       >
         {{ t('svirfd.tenantRemoteOff') }}
       </ApiAlert>
-      <dl v-if="status.data.value" class="flex flex-wrap gap-2 text-sm" data-testid="svirfd-status">
+      <dl
+        v-if="status.data.value"
+        class="flex flex-wrap items-center gap-2 text-sm"
+        data-testid="svirfd-status"
+      >
         <dt class="text-secondary">{{ t('svirfd.status.tenantRemoteLookups') }}</dt>
-        <dd class="font-semibold" data-testid="svirfd-status-tenant-remote">
+        <dd
+          :class="['badge badge-sm', tenantOff ? 'badge-warning' : 'badge-success']"
+          data-testid="svirfd-status-tenant-remote"
+        >
           {{ tenantOff ? t('svirfd.no') : t('svirfd.yes') }}
         </dd>
       </dl>

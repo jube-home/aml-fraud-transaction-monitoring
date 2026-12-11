@@ -25,23 +25,20 @@ using MessagePack;
 namespace Jube.Dto.Repository.CaseWorkflowFormValidator
 {
     [FormEndpoint("CaseWorkflowFormValidator")]
-    [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowId), NaturalKey = nameof(Name))]
+    [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowFormGuid), NaturalKey = nameof(Name))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Rule", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowFormValidatorDto : IUpdated, IActivatable
     {
-        [Description("Identifier of the Case Workflow this validator's Form belongs to. Set from the parent Case " +
-                     "Workflow context; not user-editable.")]
+        [Description("Identifier of the Case Workflow this validator's Form belongs to. Derived by the server from " +
+                     "the Form; not user-editable.")]
         [Key(0)]
         public int CaseWorkflowId { get; set; }
 
         [Description("Guid of the Case Workflow Form this validator checks the submission of. The validator runs " +
-                     "when that Form is submitted.")]
-        [FormField(Group = "Identity", Order = 5, Widget = "select", Label = "Form")]
-        [Lookup("/api/CaseWorkflowForm/ByCasesWorkflowId", TextField = "name", ValueField = "guid",
-            ParentField = nameof(CaseWorkflowId))]
+                     "when that Form is submitted. Set from the parent Form; not user-editable.")]
         [ListColumn(Hidden = true)]
         [Key(1)]
         public Guid CaseWorkflowFormGuid { get; set; }
@@ -85,7 +82,7 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
                      "name. Range: the minimum, blank for none. Length: the minimum number of characters, blank " +
                      "for none. Pattern: the regular expression. Compare: the relation, one of eq, ne, lt, le, gt " +
                      "or ge. In a model list or dictionary: its name.")]
-        [FormField(Group = "Rule", Order = 20)]
+        [FormField(Group = "Rule", Order = 20, Placeholder = "e.g. a field name, a minimum or ^[A-Z]{2}$")]
         [VisibleWhen(nameof(KindId), 2, 3, 4, 5, 6, 7, 8)]
         [Key(6)]
         public string? Argument1 { get; set; }
@@ -93,7 +90,7 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
         [Description("Second argument, by kind. Required when another field equals a value: the value. Range: " +
                      "the maximum, blank for none. Length: the maximum number of characters, blank for none. " +
                      "Compare: the name of the other field.")]
-        [FormField(Group = "Rule", Order = 30)]
+        [FormField(Group = "Rule", Order = 30, Placeholder = "e.g. a value, a maximum or a field name")]
         [VisibleWhen(nameof(KindId), 2, 3, 4, 6)]
         [Key(7)]
         public string? Argument2 { get; set; }
@@ -103,7 +100,7 @@ namespace Jube.Dto.Repository.CaseWorkflowFormValidator
                      "@CaseId, @CaseKeyValue and @ followed by the name of any field of the Form. It runs read " +
                      "only, against the tenant's own rows, with a short timeout, and any failure counts as a " +
                      "failed validation. Authoring a SQL validator needs its own permission.")]
-        [FormField(Group = "Rule", Order = 40, Widget = "code")]
+        [FormField(Group = "Rule", Order = 40, Widget = "sql", Placeholder = "select count(*) > 0 from \"Case\" where \"Id\" = @CaseId")]
         [VisibleWhen(nameof(KindId), 9)]
         [Key(8)]
         public string? Sql { get; set; }

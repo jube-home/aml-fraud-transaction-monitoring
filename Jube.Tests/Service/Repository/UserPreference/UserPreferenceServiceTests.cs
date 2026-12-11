@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -110,6 +109,17 @@ namespace Jube.Test.Service.Repository.UserPreference
 
             read.Key.Should().Be(Slots);
             read.Json.Should().Be(saved.Json);
+        }
+
+        [Fact]
+        public async Task TheCollapsedCardsKeyIsAcceptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.SaveAsync("collapsedCards", Body("[\"form:Tag:Audit\"]"));
+
+            saved.Json.Should().Contain("form:Tag:Audit");
         }
 
         [Fact]
@@ -234,16 +244,14 @@ namespace Jube.Test.Service.Repository.UserPreference
         [InlineData("hotkeySlots/../x")]
         [InlineData("")]
         [InlineData(null)]
-        public async Task AKeyOutsideTheAllowListIsRefusedOnReadAndWriteAndNothingIsWrittenAsync(string? key)
+        public async Task AKeyOutsideTheAllowListIsNotFoundOnReadRefusedOnWriteAndNothingIsWrittenAsync(string? key)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var read = () => service.GetAsync(key);
             var write = () => service.SaveAsync(key, Body("{}"));
 
-            (await read.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Should()
-                .Contain(e => e.ErrorCode == "KeyNotAllowed");
+            (await service.GetAsync(key)).Should().BeNull();
             (await write.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Should()
                 .Contain(e => e.ErrorCode == "KeyNotAllowed");
 

@@ -33,6 +33,8 @@ The record looks almost identical to the [Case Workflow Form](../CreatingCaseWor
 
 The template is written in the same deliberately small dialect as a Cases Workflow Form, evaluated in the server, with the case page being sent an escaped fragment. It is not arbitrary HTML, which is to say that `script`, `style`, `a`, `img`, `iframe` and `svg` are refused, as are the `id`, `style` and `href` attributes and event handlers, and a display written for an earlier version of Jube that makes use of them must be rewritten. Styling is by `class`, using the classes available to the user interface. The tags and attributes allowed are tabulated in [Case Workflow Form](../CreatingCaseWorkflowForm/index.html), and where form elements are used in a display they are drawn disabled.
 
+The template is written in an editor, with a Preview card beneath it. The preview shows the template as written, with tokens left as typed, since they are filled in on a case. It is drawn in a sandboxed frame that runs no script and fetches nothing, after removing every element and attribute that the case page would not draw.
+
 The Cases Workflow Display supports tokenization that will swap tokens for values. The tokenization takes the same form as is expected in the Notification functionality, with an expression being flanked by the `[@` and `@]` characters, and every value is escaped upon being written:
 
 | Aspect      | What is available                                                                                                                                                                                                 |
@@ -47,20 +49,20 @@ The filters are as follows, and several may be chained, each being applied to th
 
 | Filter              | Result                                                                                                           | Example                                   |
 |---------------------|------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| `number(digits)`    | The number with thousands separators, to the digits given, or to at most two decimal places where none is given. | <code>[@ Payload.AmountUSD &#124; number(2) @]</code> |
-| `percent(digits)`   | A fraction as a percentage, to one decimal place where no digits are given, such that 0.125 is 12.5%.            | <code>[@ row.rate &#124; percent @]</code> |
-| `currency('GBP')`   | The code given, a space, then the number to two decimal places. The code is required.                            | <code>[@ Payload.AmountUSD &#124; currency('USD') @]</code> |
-| `date`              | A date and time as day, short month and year, such as 12 Nov 2026.                                               | <code>[@ Case.Created &#124; date @]</code> |
-| `dateTime`          | The same followed by hours and minutes on the 24 hour clock.                                                     | <code>[@ Case.Created &#124; dateTime @]</code> |
-| `upper`, `lower`    | The text in upper or lower case.                                                                                 | <code>[@ Case.Status &#124; upper @]</code> |
-| `truncate(n)`       | The first n characters followed by an ellipsis, where the text is longer than n. The length is required.         | <code>[@ row.note &#124; truncate(40) @]</code> |
-| `round(digits)`     | The number rounded half away from zero to the digits given, 0 where none is given and 10 at most, remaining a number for further arithmetic. | <code>[@ Abstraction.Sum &#124; round(2) @]</code> |
-| `default(x)`        | x where the value is missing or empty, otherwise the value. The argument is required.                            | <code>[@ Payload.Email &#124; default('none') @]</code> |
-| `join(separator)`   | The elements of a list joined by the separator, or by a comma and a space where none is given.                   | <code>[@ row.tags &#124; join(' / ') @]</code> |
+| `number(digits)`    | The number with thousands separators, to the digits given, or to at most two decimal places where none is given. | <code>[@Payload.AmountUSD &#124; number(2)@]</code> |
+| `percent(digits)`   | A fraction as a percentage, to one decimal place where no digits are given, such that 0.125 is 12.5%.            | <code>[@row.rate &#124; percent@]</code> |
+| `currency('GBP')`   | The code given, a space, then the number to two decimal places. The code is required.                            | <code>[@Payload.AmountUSD &#124; currency('USD')@]</code> |
+| `date`              | A date and time as day, short month and year, such as 12 Nov 2026.                                               | <code>[@Case.Created &#124; date@]</code> |
+| `dateTime`          | The same followed by hours and minutes on the 24 hour clock.                                                     | <code>[@Case.Created &#124; dateTime@]</code> |
+| `upper`, `lower`    | The text in upper or lower case.                                                                                 | <code>[@Case.Status &#124; upper@]</code> |
+| `truncate(n)`       | The first n characters followed by an ellipsis, where the text is longer than n. The length is required.         | <code>[@row.note &#124; truncate(40)@]</code> |
+| `round(digits)`     | The number rounded half away from zero to the digits given, 0 where none is given and 10 at most, remaining a number for further arithmetic. | <code>[@Abstraction.Sum &#124; round(2)@]</code> |
+| `default(x)`        | x where the value is missing or empty, otherwise the value. The argument is required.                            | <code>[@Payload.Email &#124; default('none')@]</code> |
+| `join(separator)`   | The elements of a list joined by the separator, or by a comma and a space where none is given.                   | <code>[@row.tags &#124; join(' / ')@]</code> |
 
 A value that is not a number, given to `number`, `percent` or `currency`, or not a date, given to `date` or `dateTime`, is written as nothing rather than being an error.
 
-The spelling `[@Payload.AmountUSD@]`, without spaces, is the same expression as `[@ Payload.AmountUSD @]`. A name that is not in scope is an error in the template rather than being left as written.
+The spelling `[@Payload.AmountUSD@]`, without spaces, is the same expression as `[@Payload.AmountUSD@]`. A name that is not in scope is an error in the template rather than being left as written.
 
 Where the display has SQL for the case, the rows returned are the only data the template sees, and neither `Case` nor `Payload` is available. The names in scope are then `rows`, being the rows in the order returned, each addressed by the name of its column as `row.amount` or `row['order total']`; `columns`, each having a `name`, an `ordinal` counted from 1 and a `type`; `rowCount`, the number of rows; and `truncated`, which is true where more rows existed than were returned. The SQL for the case is a single SELECT, read only, taking the parameters `@Id` and `@CaseKeyValue`, returning 200 rows at most within a limit of 8 seconds, as described in [Creating Automation](../CreatingAutomation/index.html).
 
@@ -107,7 +109,7 @@ The template is compiled upon saving, by the same compiler that draws it in the 
 Complete a new display with the Name Amount, Active switched on, and the Html as follows:
 
 ```html
-<p class="text-3xl font-semibold">Another Format. The AmountUSD is [@ Payload.AmountUSD @]</p>
+<p class="text-3xl font-semibold">Another Format. The AmountUSD is [@Payload.AmountUSD@]</p>
 ```
 
 Navigate to a case record. Above the Payload fields of the case there is a View selection, in which Payload fields is the default and each Cases Workflow Display available to the role of the user is offered beside it. Notice the new entry, Amount. Selecting it presents the tokenized display in place of the Payload fields, rendered in the manner of the configuration, with the token being swapped for the actual value on case creation. Should a display fail to render, This view could not be drawn. is stated in its place.

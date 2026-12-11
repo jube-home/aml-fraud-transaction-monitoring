@@ -87,7 +87,7 @@ public abstract class CaseWorkflowChildTestBase(DatabaseFixture fx, ITestOutputH
         run.Expect(list.Body.Contains(OwnName(World.A)), list, "OWN-DATA", "own row missing from the list");
         run.Expect(!list.Body.Contains(OwnName(World.B)), list, "BOLA", "tenant B's row is listed for tenant A");
 
-        var byId = await MatrixAsync(run, "GET", $"{Route}/{OwnId(World.A)}", () => null, s => s == 200 && true,
+        var byId = await MatrixAsync(run, "GET", $"{Route}/{OwnId(World.A)}", () => null, s => s == 404,
             s => s == 200);
 
         run.Expect(byId.Body.Contains(OwnName(World.A)), byId, "OWN-DATA", "own row not returned by id");

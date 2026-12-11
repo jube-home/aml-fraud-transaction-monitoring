@@ -23,8 +23,19 @@ export interface Pair {
   value: string
 }
 
+export interface TryItSaved {
+  versionId: number | null
+  findings: GuardFinding[]
+}
+
+export interface TryItTarget {
+  versionId: number | null
+  dirty: boolean
+  blocked: string | null
+  save: () => Promise<TryItSaved | null>
+}
+
 export interface DryRunRequest {
-  content: string
   variables: Pair[]
   choices: Pair[]
   results: Pair[]
@@ -98,7 +109,6 @@ export interface BacktestWeight {
 }
 
 export interface BacktestRequest {
-  content: string
   caseWorkflowGuid: string | null
   caseWorkflowStatusGuid: string | null
   sampleSize: number
@@ -156,10 +166,16 @@ export interface BacktestWorkflow {
 export const scopesKey = ['service', 'ProcessBacktest', 'scopes'] as const
 
 export const tryItApi = {
-  dryRun: (request: DryRunRequest) =>
-    useApi<DryRunResult>('/api/ProcessDryRun', { method: 'POST', body: request }),
-  backtest: (request: BacktestRequest) =>
-    useApi<BacktestResult>('/api/ProcessBacktest', { method: 'POST', body: request }),
+  dryRunVersion: (versionId: number, request: DryRunRequest) =>
+    useApi<DryRunResult>(`/api/ProcessDryRun/Version/${versionId}`, {
+      method: 'POST',
+      body: request,
+    }),
+  backtestVersion: (versionId: number, request: BacktestRequest) =>
+    useApi<BacktestResult>(`/api/ProcessBacktest/Version/${versionId}`, {
+      method: 'POST',
+      body: request,
+    }),
   scopes: () => useApi<BacktestWorkflow[]>('/api/ProcessBacktest/Scopes'),
 }
 

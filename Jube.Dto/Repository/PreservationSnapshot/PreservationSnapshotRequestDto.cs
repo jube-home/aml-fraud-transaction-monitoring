@@ -53,5 +53,22 @@ namespace Jube.Dto.Repository.PreservationSnapshot
                      "default, for the same reason as Roles.")]
         [Key(6)]
         public bool AdvancedAnalytics { get; set; } = true;
+
+        [Description("Include the bulk training detail of Exhaustive instances: the stored training rows and the " +
+                     "per-row predicted against actual results of promoted models. On by default, although it is " +
+                     "very large and is kept as text; a rollback to a snapshot without it restores the instances " +
+                     "and their promotions without that detail.")]
+        [Key(7)]
+        public bool ExhaustiveTrainingDetail { get; set; } = Preservation.PreservationExportDefaults.ExhaustiveTrainingDetail;
+
+        [Description("Include the bytes of dataset uploads that are still waiting or being read. On by default.")]
+        [Key(8)]
+        public bool DatasetUploadContent { get; set; } = Preservation.PreservationExportDefaults.DatasetUploadContent;
+
+        [Description("Include the rows of the uploaded Exhaustive training datasets. On by default; without them a " +
+                     "restored dataset has no rows and cannot be retrained on.")]
+        [Key(9)]
+        public bool ExhaustiveDatasetRows { get; set; } =
+            Preservation.PreservationExportDefaults.ExhaustiveDatasetRows;
     }
 }

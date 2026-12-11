@@ -14,6 +14,7 @@
 namespace Jube.Data.Query.GetModelListsQuery
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
@@ -35,16 +36,11 @@ namespace Jube.Data.Query.GetModelListsQuery
                     continue;
                 }
 
-                var values = new List<string>();
-
-                foreach (var value in await valueRepository
-                             .GetByEntityAnalysisModelListIdOrderByIdAsync(list.Id, token).ConfigureAwait(false))
-                {
-                    if (value.ListValue != null)
-                    {
-                        values.Add(value.ListValue);
-                    }
-                }
+                var values = (await valueRepository
+                        .GetByEntityAnalysisModelListIdOrderByIdAsync(list.Id, token: token).ConfigureAwait(false))
+                    .Where(value => value.ListValue != null)
+                    .Select(value => value.ListValue)
+                    .ToList();
 
                 lists.Add(list.Name, values);
             }

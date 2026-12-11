@@ -34,7 +34,7 @@ const Page = computed(() => defineAsyncComponent(props.page))
     class="flex min-w-0 flex-col gap-4"
     data-testid="process-engine-gate"
   >
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
+    <h1 class="flex items-center gap-2 text-lg heading-title">
       <Workflow class="size-4" aria-hidden="true" />
       {{ t(String(route.meta.titleKey)) }}
     </h1>

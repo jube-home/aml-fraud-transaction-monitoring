@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 
 namespace Jube.Data.Reporting
@@ -42,7 +43,7 @@ namespace Jube.Data.Reporting
                     _ => ""
                 };
 
-                defaults.TryAdd(parameter.Name.Replace(" ", "_"), defaultValue);
+                defaults.TryAdd(TokenName.Escape(parameter.Name), defaultValue);
             }
 
             if (inCase)

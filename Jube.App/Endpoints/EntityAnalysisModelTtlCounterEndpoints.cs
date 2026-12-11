@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -45,44 +46,53 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelTtlCounter");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.ListPermissions)
                 .Produces<List<EntityAnalysisModelTtlCounterDto>>()
                 .WithName("EntityAnalysisModelTtlCounterGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.ReadByModelPermissions)
                 .Produces<List<EntityAnalysisModelTtlCounterDto>>()
                 .WithName("EntityAnalysisModelTtlCounterGetByEntityAnalysisModelId");
 
             group.MapGet("ByEntityAnalysisModelGuid/{guid:guid}", GetByEntityAnalysisModelGuidAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.ReadByModelPermissions)
                 .Produces<List<EntityAnalysisModelTtlCounterDto>>()
                 .WithName("EntityAnalysisModelTtlCounterGetByEntityAnalysisModelGuid");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.ReadPermissions)
                 .Produces<EntityAnalysisModelTtlCounterDto>()
                 .WithName("EntityAnalysisModelTtlCounterGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelTtlCounterCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelTtlCounterUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelTtlCounterDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelTtlCounterResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelTtlCounterService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

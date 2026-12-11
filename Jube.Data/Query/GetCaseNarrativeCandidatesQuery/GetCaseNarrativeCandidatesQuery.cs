@@ -24,10 +24,11 @@ namespace Jube.Data.Query.GetCaseNarrativeCandidatesQuery
 
     public class GetCaseNarrativeCandidatesQuery(DbContext dbContext)
     {
-        public Task<List<GetCaseNarrativeCandidatesQueryDto>> ExecuteAsync(int tenantRegistryId, string userName, int skip,
-            int take, CancellationToken token = default, int? caseId = null)
+        public Task<List<GetCaseNarrativeCandidatesQueryDto>> ExecuteAsync(int tenantRegistryId, string userName,
+            int skip,
+            int take, int? caseId = null, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
 
             return (from c in dbContext.Case.VisibleTo(dbContext, userName)
                 from w in dbContext.CaseWorkflow.InnerJoin(w => w.Guid == c.CaseWorkflowGuid)

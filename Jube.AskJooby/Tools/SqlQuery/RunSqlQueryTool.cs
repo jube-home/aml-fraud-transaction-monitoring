@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using Jube.AskJooby.DataCache;
 using Jube.AskJooby.DataCache.Models;
@@ -71,8 +72,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
 
             var matches = string.IsNullOrWhiteSpace(nameContains)
                 ? tables
-                : tables.Where(table => table.Contains(nameContains.Trim(), StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                : [..tables.Where(table => table.Contains(nameContains.Trim(), StringComparison.OrdinalIgnoreCase))];
 
             if (matches.Count == 0)
             {
@@ -92,6 +92,50 @@ namespace Jube.AskJooby.Tools.SqlQuery
                 : $"{matches.Count} of {tables.Count} tables you may query match \"{nameContains}\":";
 
             return header + "\n" + string.Join("\n\n", lines);
+        }
+
+        [Description(
+            "Returns the exact structure of one table, read from the schema the code states and never ranked or " +
+            "guessed: every column in table order with its exact type, nullability, default, identity and " +
+            "comment, the primary key, unique constraints, declared foreign keys, check constraints and indexes, " +
+            "the area, the class that maps it, and whether dynamic SQL may read it. Use it to get a column name " +
+            "or type right before you write SQL, instead of searching the documentation. The name must be the " +
+            "exact table name; a name that is not one is answered with the nearest names, never a guess.")]
+        public string SchemaTable(
+            [Description("The exact table name, e.g. EntityAnalysisModel. Case is matched exactly first, then ignoring case.")]
+            string name)
+        {
+            return queryClient.DescribeSchemaTable(name);
+        }
+
+        [Description(
+            "Returns EVERY join of one table, none left out, each as an exact condition you can paste into a " +
+            "JOIN ... ON, for example \"Case\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\", labelled declared " +
+            "(a foreign key the database holds), mapped in code (an association on the class) or by name (an " +
+            "integer column named for the table), with the direction and cardinality where they are established " +
+            "and a mark on any table dynamic SQL may not read. Hub tables such as TenantRegistry or " +
+            "EntityAnalysisModel have dozens of joins; this returns all of them, which a documentation search " +
+            "cannot promise. Call it, not SearchRag, whenever you need to know how a table joins.")]
+        public string SchemaRelations(
+            [Description("The exact table name, e.g. TenantRegistry.")]
+            string name)
+        {
+            return queryClient.DescribeSchemaRelations(name);
+        }
+
+        [Description(
+            "Returns the shortest chain of joins between two tables, each step an exact join condition you can " +
+            "paste, preferring declared joins to mapped in code to by name when lengths tie, with the other " +
+            "chains of the same length counted and a warning when a step passes through a table dynamic SQL may " +
+            "not read. Says plainly when there is no path within six joins. Use it when the two tables are not " +
+            "directly joined, instead of guessing an intermediate table.")]
+        public string SchemaJoinPath(
+            [Description("The exact name of the table to start from.")]
+            string from,
+            [Description("The exact name of the table to reach.")]
+            string to)
+        {
+            return queryClient.DescribeSchemaJoinPath(from, to);
         }
 
         [Description(
@@ -170,8 +214,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             }
 
             var builder = new StringBuilder();
-            builder.Append($"Estimated total cost {plan.TotalCost:0.##} (startup {plan.StartupCost:0.##}), ");
-            builder.Append($"estimated {plan.EstimatedRows:0.##} row(s) returned. ");
+            builder.Append(CultureInfo.InvariantCulture,
+                $"Estimated total cost {plan.TotalCost:0.##} (startup {plan.StartupCost:0.##}), ");
+            builder.Append(CultureInfo.InvariantCulture, $"estimated {plan.EstimatedRows:0.##} row(s) returned. ");
 
             if (plan.SequentialScans.Count > 0)
             {
@@ -293,10 +338,12 @@ namespace Jube.AskJooby.Tools.SqlQuery
 
             var builder = new StringBuilder();
             builder.Append($"{history.Calls:N0} recorded call(s) against these tables. ");
-            builder.Append($"Average {history.AverageLatencyMilliseconds:0.##} ms, ");
-            builder.Append($"worst {history.MaximumLatencyMilliseconds:0.##} ms, ");
-            builder.Append($"average {history.AverageRowsReturned:0.##} row(s) returned, ");
-            builder.Append($"{history.CacheHitPercentage:0.##}% of blocks served from cache. ");
+            builder.Append(CultureInfo.InvariantCulture, $"Average {history.AverageLatencyMilliseconds:0.##} ms, ");
+            builder.Append(CultureInfo.InvariantCulture, $"worst {history.MaximumLatencyMilliseconds:0.##} ms, ");
+            builder.Append(CultureInfo.InvariantCulture,
+                $"average {history.AverageRowsReturned:0.##} row(s) returned, ");
+            builder.Append(CultureInfo.InvariantCulture,
+                $"{history.CacheHitPercentage:0.##}% of blocks served from cache. ");
 
             if (history.AverageLatencyMilliseconds > 0
                 && history.MaximumLatencyMilliseconds > history.AverageLatencyMilliseconds * SkewMultiple)
@@ -306,7 +353,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
                                + "the caller a quick answer. ");
             }
 
-            if (history.CacheHitPercentage < MinimumCacheHitPercentage && history.Calls > BusyCallCount)
+            if (history is { CacheHitPercentage: < MinimumCacheHitPercentage, Calls: > BusyCallCount })
             {
                 builder.Append("Less than eighty five percent of reads are being served from cache on a "
                                + "busy set of tables, so this is going to disk: check ExplainSqlQuery for "
@@ -421,12 +468,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
 
         private static List<CachedColumn> BuildColumns(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
         {
-            if (rows.Count == 0)
-            {
-                return [];
-            }
-
-            return rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key))).ToList();
+            return rows.Count == 0 ? [] : [..rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key)))];
         }
 
         private static string InferType(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string key)

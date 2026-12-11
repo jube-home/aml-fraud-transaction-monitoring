@@ -153,4 +153,7 @@
     <data name="ProcessDefinitionKeyNotApproved" xml:space="preserve">
     <value>პროცესი უნდა იყოს BPMN პროცესი, რომელსაც ამ დამქირავებელში დამტკიცებული ვერსია აქვს.</value>
   </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>აირჩიეთ ტრანზაქციის პროცესი: ეს პროცესი სხვა ტიპისაა.</value>
+  </data>
 </root>

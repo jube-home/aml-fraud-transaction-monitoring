@@ -32,6 +32,8 @@ using Jube.Service.Reactivity.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.EntityAnalysisModelDictionaryKvp.Models;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using log4net;
@@ -97,11 +99,11 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
 
         private static Task<EntityAnalysisModelDictionaryKvpService> BuildServiceAsync(
             DbContext dbContext, string? userName, ILog? log = null, ILog? auditLog = null,
-            IServiceChangeBus? serviceChangeBus = null, int approvalsRequired = 1)
+            IServiceChangeBus? serviceChangeBus = null)
         {
             return EntityAnalysisModelDictionaryKvpService.CreateAsync(
                 dbContext, userName, log ?? TestLog.NoOp, localizers, serviceChangeBus ?? new NullServiceChangeBus(),
-                approvalsRequired, auditLog ?? TestLog.NoOp);
+                auditLog ?? TestLog.NoOp);
         }
 
         private async Task<int> CreateParentDictionaryAsync(DbContext dbContext, string createdUser)
@@ -449,6 +451,28 @@ namespace Jube.Test.Service.EntityAnalysisModelDictionaryKvp
         {
             ServiceToolCatalogue.All.Count(t => t.Name == "EntityAnalysisModelDictionaryKvpUploadCsv")
                 .Should().Be(1);
+        }
+
+        [Fact]
+        public async Task UploadCsvTheScanRefusesImportsNothingAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var dictionaryId = await CreateParentDictionaryAsync(dbContext, fx.Seed.UserWithPermission);
+            var refusing = (await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission)).WithUploadScanGate(
+                new DelegateUploadScanGate((_, _) => UploadScanOutcome.Unavailable), localizers);
+
+            var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                refusing.UploadCsvAsync([File("values.csv", "key,1")], dictionaryId));
+
+            refused.Result.Errors.Single().ErrorCode.Should().Be("FileScanUnavailable");
+            (await dbContext.GetTable<KvpPoco>()
+                .CountAsync(w => w.EntityAnalysisModelDictionaryId == dictionaryId)).Should().Be(0);
+
+            var allowing = (await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission))
+                .WithUploadScanGate(new DelegateUploadScanGate(), localizers);
+
+            (await allowing.UploadCsvAsync([File("values.csv", "key,1")], dictionaryId)).Single().Records.Should()
+                .Be(1);
         }
     }
 }

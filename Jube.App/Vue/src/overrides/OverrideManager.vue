@@ -14,22 +14,15 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useMutation, useQuery } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
 import { directionFor } from '../i18n'
-import { useApprovalState } from '../composables/useApprovalState'
 import { useFormat } from '../composables/useFormat'
 import { usePagerLabels } from '../composables/usePagerLabels'
-import { approvalKey, useRecordApprovals } from '../composables/useRecordApprovals'
 import { overrideApi } from './api'
 import { approvalBadgeCell, expiryCell, switchCell } from './cells'
-import {
-  approvalStateOf,
-  awaitingCount,
-  forceTargets,
-  isGoverned,
-  modelOverrideArea,
-} from './forceApproval'
+import { modelOverrideArea } from './forceApproval'
+import { useOverrideApprovals } from './useOverrideApprovals'
 import { kindKey } from './state'
 import type { OverrideSelection } from './selection'
 import { useOverrideActions } from './useOverrideActions'
@@ -38,11 +31,15 @@ import DataGrid from '../components/DataGrid.vue'
 import GridFilter from '../components/GridFilter.vue'
 import type { GridActionEvent, GridColumn, GridExpandEvent } from '../components/dataGridTypes'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
-import OverrideApprovalReview from './OverrideApprovalReview.vue'
 import OverrideRuleGrid from './OverrideRuleGrid.vue'
 import PageTrail from '../components/PageTrail.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { integrityApi } from '../integrity/api'
+import { useToasts } from '../stores/toasts'
+import { awaitingOverrides } from './pendingScope'
+import { useOverridesAwaiting } from './useOverridesAwaiting'
 
 const props = withDefaults(
   defineProps<{
@@ -66,9 +63,6 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
-const queryClient = useQueryClient()
-const approvalState = useApprovalState()
-const reviewing = ref<{ id: number; name: string }>()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -162,7 +156,7 @@ const modelRows = useQuery({
 })
 
 const choices = computed(() => {
-  const names = (keyNames.data.value ?? []).map((entry) => entry.name)
+  const names = [...new Set((keyNames.data.value ?? []).map((entry) => entry.name))]
 
   return names.includes(draftKey.value) || !draftKey.value ? names : [draftKey.value, ...names]
 })
@@ -174,8 +168,24 @@ const kindText = (cell: unknown) =>
 const count = (cell: unknown) => String(cell ?? 0)
 const isolate = (cell: unknown) => (cell == null ? '' : `\u2068${String(cell)}\u2069`)
 
+const waitingColumn = computed<GridColumn>(() => ({
+  field: 'awaiting',
+  title: t('models.waiting.title'),
+  width: 190,
+  draw: (row) => {
+    const waiting = Number((row as { awaiting?: number }).awaiting ?? 0)
+
+    return approvalBadgeCell(
+      waiting > 0 ? t('models.awaitingFact', { count: waiting }) : undefined,
+      'warning',
+      t('models.waiting.title'),
+    )
+  },
+}))
+
 const keyColumns = computed<GridColumn[]>(() => [
   { field: 'overrideKey', title: t('override.col.key'), minWidth: 160, format: isolate },
+  ...(mayApprove.value ? [waitingColumn.value] : []),
   {
     field: 'values',
     title: t('override.col.values'),
@@ -249,6 +259,7 @@ const keyColumns = computed<GridColumn[]>(() => [
 
 const valueColumns = computed<GridColumn[]>(() => [
   { field: 'overrideKeyValue', title: t('override.col.value'), minWidth: 160, format: isolate },
+  ...(mayApprove.value ? [waitingColumn.value] : []),
   { field: 'name', title: t('override.col.model'), minWidth: 160, format: isolate },
   { field: 'overrideKind', title: t('override.col.kind'), width: 120, format: kindText },
   { field: 'createdUser', title: t('override.col.createdUser'), width: 160, format: isolate },
@@ -275,17 +286,7 @@ const valueColumns = computed<GridColumn[]>(() => [
   },
 ])
 
-const modelColumns = computed<GridColumn[]>(() =>
-  allModelColumns.value.filter(
-    (column) =>
-      !props.selection ||
-      (column.field !== 'deleteExpiryDate' &&
-        column.field !== 'approvalState' &&
-        column.field !== 'review'),
-  ),
-)
-
-const allModelColumns = computed<GridColumn[]>(() => [
+const modelColumns = computed<GridColumn[]>(() => [
   {
     field: 'hasOverride',
     title: t('override.col.override'),
@@ -304,28 +305,27 @@ const allModelColumns = computed<GridColumn[]>(() => [
     width: 130,
     format: kindText,
   },
-  {
-    field: 'deleteExpiryDate',
-    title: t('override.col.expiry'),
-    width: 230,
-    draw: (row) =>
-      expiryCell(
-        (row as OverrideModel).deleteExpiryDate,
-        !(row as OverrideModel).hasOverride || (row as OverrideModel).pendingRemoval,
-        `${t('override.col.expiry')}: ${isolate((row as OverrideModel).name)}`,
-        actions.reportTooEarly,
-        (expiry) => actions.setModelExpiry((row as OverrideModel).entityAnalysisModelGuid, expiry),
-      ),
-  },
+  ...(props.selection
+    ? []
+    : [
+        {
+          field: 'deleteExpiryDate',
+          title: t('override.col.expiry'),
+          width: 230,
+          draw: (row: object) =>
+            expiryCell(
+              (row as OverrideModel).deleteExpiryDate,
+              !(row as OverrideModel).hasOverride || (row as OverrideModel).pendingRemoval,
+              `${t('override.col.expiry')}: ${isolate((row as OverrideModel).name)}`,
+              actions.reportTooEarly,
+              (expiry) =>
+                actions.setModelExpiry((row as OverrideModel).entityAnalysisModelGuid, expiry),
+            ),
+        },
+      ]),
   { field: 'name', title: t('override.col.model'), minWidth: 200, format: isolate },
-  { field: 'approvalState', title: t('override.col.approval'), width: 150, draw: drawApproval },
-  {
-    field: 'review',
-    title: '',
-    hiddenTitle: t('override.col.actions'),
-    width: 100,
-    actions: reviewActions,
-  },
+  ...(mayApprove.value ? [waitingColumn.value] : []),
+  ...approvals.columns.value,
 ])
 
 const baseModels = computed(() =>
@@ -339,49 +339,53 @@ const baseModels = computed(() =>
   })),
 )
 
-const statuses = useRecordApprovals(
-  computed(() => (props.selection ? [] : forceTargets(baseModels.value, modelOverrideArea))),
+const approvals = useOverrideApprovals(
+  modelOverrideArea,
+  baseModels,
+  () => props.selection !== undefined,
 )
 
-const models = computed(() =>
-  baseModels.value.map((row) => ({
+const models = approvals.rows
+const awaiting = approvals.awaiting
+
+const toasts = useToasts()
+const me = useQuery(meQueryOptions)
+const mayApprove = computed(() => !props.selection && hasPermission(me.data.value, 44, 45))
+const { rows: pendingRows } = useOverridesAwaiting(() => mayApprove.value)
+const waitingInScope = computed(() =>
+  view.value === 'keys' ? 0 : awaitingOverrides(pendingRows.value, key.value, value.value),
+)
+const awaitingKeys = computed(
+  () => (row: { overrideKey: string }) => awaitingOverrides(pendingRows.value, row.overrideKey),
+)
+const modelGridRows = computed(() =>
+  models.value.map((row) => ({
     ...row,
-    approvalState: isGoverned(row)
-      ? approvalStateOf(
-          statuses.value.get(approvalKey(modelOverrideArea.approval.kind, row.overrideId)),
-        )
-      : undefined,
+    awaiting: awaitingOverrides(
+      pendingRows.value,
+      key.value,
+      value.value,
+      row.entityAnalysisModelId,
+    ),
   })),
 )
+const awaitingValues = computed(
+  () => (row: { overrideKeyValue: string }) =>
+    awaitingOverrides(pendingRows.value, key.value, row.overrideKeyValue),
+)
+const refusals = ref<string[]>([])
 
-const awaiting = computed(() => awaitingCount(models.value.map((row) => row.approvalState)))
+const approveAll = useMutation({
+  mutationFn: () => integrityApi.approveOverrides(key.value, value.value || undefined),
+  onSuccess: async (result) => {
+    refusals.value = result.refusals ?? []
 
-function drawApproval(row: object): Element {
-  const state = (row as { approvalState?: Parameters<typeof approvalState.label>[0] }).approvalState
+    if (result.approved > 0) toasts.success(t('valueGrid.approved'))
 
-  return approvalBadgeCell(
-    state ? approvalState.label(state) : undefined,
-    state ? approvalState.tone(state) : 'neutral',
-    t('override.approval.note'),
-  )
-}
-
-function reviewActions(row: object) {
-  return !props.selection && isGoverned(row as OverrideModel)
-    ? [{ id: 'review', label: t('override.approval.review') }]
-    : []
-}
-
-function onReviewAction(event: GridActionEvent): void {
-  const model = event.row as OverrideModel
-
-  reviewing.value = { id: model.overrideId, name: model.name }
-}
-
-async function reviewed(): Promise<void> {
-  await queryClient.invalidateQueries({ queryKey: ['override'] })
-  await queryClient.invalidateQueries({ queryKey: ['approval'] })
-}
+    await approvals.refresh()
+  },
+  onError: (error) => toasts.apiError(error),
+})
 
 const expandLabels = useGridExpandLabels()
 const filter = ref('')
@@ -407,9 +411,9 @@ function onValueAction(event: GridActionEvent): void {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-testid="override-manager">
+  <div class="flex min-w-0 flex-col gap-3 [--grid-port:24rem]" data-testid="override-manager">
     <form
-      v-if="showSelector"
+      v-if="showSelector && view !== 'models'"
       key="selector"
       class="flex flex-wrap items-end gap-3"
       @submit.prevent="fetchSelection"
@@ -457,6 +461,28 @@ function onValueAction(event: GridActionEvent): void {
       {{ t('override.updating') }}
     </p>
 
+    <div v-if="waitingInScope > 0" key="approveAll" class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        class="btn btn-sm btn-success"
+        :disabled="approveAll.isPending.value"
+        data-testid="override-approve-all"
+        @click="approveAll.mutate()"
+      >
+        {{ t('valueGrid.approveAll') }}
+      </button>
+      <span class="text-sm" data-testid="override-approve-all-count">
+        {{ t('override.approval.awaiting', waitingInScope) }}
+      </span>
+    </div>
+
+    <ProblemAlert
+      v-if="refusals.length > 0"
+      key="refusals"
+      :reasons="refusals"
+      data-testid="override-approve-all-refusals"
+    />
+
     <ProblemAlert
       v-if="actions.problems.value && actions.problems.value.length > 0"
       key="problems"
@@ -472,7 +498,13 @@ function onValueAction(event: GridActionEvent): void {
       <DataGrid
         v-else
         :columns="keyColumns"
-        :rows="(keyRows.data.value ?? []).map((row) => ({ ...row, id: row.overrideKey }))"
+        :rows="
+          (keyRows.data.value ?? []).map((row) => ({
+            ...row,
+            id: row.overrideKey,
+            awaiting: awaitingKeys(row),
+          }))
+        "
         :direction="direction"
         filter-field="overrideKey"
         :filter-text="filter"
@@ -480,7 +512,6 @@ function onValueAction(event: GridActionEvent): void {
         :label="t('override.keys')"
         :page-size="20"
         :pager-labels="pagerLabels"
-        auto-height
         @action="onKeyAction"
       />
     </PanelCard>
@@ -497,6 +528,7 @@ function onValueAction(event: GridActionEvent): void {
           (valueRows.data.value ?? []).map((row) => ({
             ...row,
             id: `${row.overrideKeyValue}|${row.entityAnalysisModelGuid}`,
+            awaiting: awaitingValues(row),
           }))
         "
         :direction="direction"
@@ -506,12 +538,23 @@ function onValueAction(event: GridActionEvent): void {
         :label="t('override.values')"
         :page-size="20"
         :pager-labels="pagerLabels"
-        auto-height
         @action="onValueAction"
       />
     </PanelCard>
 
     <PanelCard v-else key="modelsView" :title="t('override.models')" compact>
+      <template #actions>
+        <span
+          class="badge badge-soft h-auto min-w-0 font-mono wrap-break-word"
+          data-testid="override-context-key"
+          >{{ isolate(key) }}</span
+        >
+        <span
+          class="badge badge-soft h-auto min-w-0 font-mono wrap-break-word"
+          data-testid="override-context-value"
+          >{{ isolate(value) }}</span
+        >
+      </template>
       <p v-if="modelRows.isError.value" role="alert" class="text-sm text-error">
         {{ t('override.failed') }}
       </p>
@@ -519,17 +562,22 @@ function onValueAction(event: GridActionEvent): void {
         <p v-if="awaiting > 0" key="awaiting" class="mb-2 text-sm" data-testid="override-awaiting">
           {{ t('override.approval.awaiting', awaiting) }}
         </p>
+        <ProblemAlert
+          v-if="approvals.reasons.value.length > 0"
+          key="refused"
+          :reasons="approvals.reasons.value"
+        />
         <DataGrid
           :columns="modelColumns"
-          :rows="models"
+          :rows="modelGridRows"
           :direction="direction"
           :empty-text="t('override.noModels')"
           :label="t('override.models')"
           :expanded-keys="expandedModel ? [expandedModel] : []"
-          auto-height
           :expand-labels="expandLabels"
           @expand="onExpand"
-          @action="onReviewAction"
+          @action="approvals.onAction"
+          @input="approvals.onInput"
         >
           <template #summary="{ id }">
             <OverrideRuleGrid
@@ -543,15 +591,5 @@ function onValueAction(event: GridActionEvent): void {
         </DataGrid>
       </template>
     </PanelCard>
-
-    <OverrideApprovalReview
-      v-if="reviewing"
-      key="review"
-      :area="modelOverrideArea"
-      :entity-id="reviewing.id"
-      :name="reviewing.name"
-      @changed="reviewed"
-      @close="reviewing = undefined"
-    />
   </div>
 </template>

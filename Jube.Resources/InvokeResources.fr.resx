@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>Le ratio de couverture maximal doit être un nombre compris entre 0 et 100.</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>L'algorithme de correspondance doit être 1 (Levenshtein), 2 (Jaro-Winkler) ou 3 (ensemble de jetons).</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>La similarité minimale doit être un nombre compris entre 0 et 1.</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>La translittération doit valoir true ou false.</value>
+  </data>
 </root>

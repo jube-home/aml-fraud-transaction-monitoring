@@ -51,12 +51,12 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             };
         }
 
-        private static DatasourceMappingEntryDto Role(DatasourceChartRole role, params string[] columns)
+        private static VisualisationRegistryDatasourceMappingEntryDto Role(DatasourceChartRole role, params string[] columns)
         {
-            return new DatasourceMappingEntryDto { RoleId = (int)role, Columns = [.. columns] };
+            return new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)role, Columns = [.. columns] };
         }
 
-        private Task<Data.Poco.VisualisationRegistryDatasource> StoredAsync(DbContext dbContext,
+        private static Task<Data.Poco.VisualisationRegistryDatasource> StoredAsync(DbContext dbContext,
             int id)
         {
             return dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>().FirstAsync(d => d.Id == id);
@@ -228,7 +228,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("BadRole");
             var unknown = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column);
-            unknown.Mapping = [new DatasourceMappingEntryDto { RoleId = 999, Columns = ["Alpha"] }];
+            unknown.Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["Alpha"] }];
 
             var duplicate = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column);
             duplicate.Mapping = [Role(DatasourceChartRole.Value, "Alpha"), Role(DatasourceChartRole.Value, "Beta")];

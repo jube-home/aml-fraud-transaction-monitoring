@@ -108,4 +108,10 @@
     <data name="UploadTooLarge" xml:space="preserve">
         <value>Filen överskrider den tillåtna storleken.</value>
     </data>
+    <data name="UploadQueueFull" xml:space="preserve">
+        <value>För många uppladdningar väntar redan på att läsas. Vänta tills en av dem är klar och ladda upp igen.</value>
+    </data>
+  <data name="RowsNotCarried" xml:space="preserve">
+    <value>Raderna i den här datamängden följde inte med när paketet skapades, så datamängden saknar rader och en instans kan inte tränas på den förrän filen laddas upp igen.</value>
+  </data>
 </root>

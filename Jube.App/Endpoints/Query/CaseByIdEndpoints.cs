@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -39,11 +40,12 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseById");
 
             group.MapGet("{id:int}", GetAsync)
+                .RequirePermission(CaseByIdService.RequiredPermissions)
                 .Produces<CaseByIdDto>()
                 .WithName("CaseByIdGet");
         }
 
-        private static async Task<IResult> GetAsync(int id, HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetAsync(int id, bool? refresh, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -62,7 +64,7 @@ namespace Jube.App.Endpoints.Query
                 var service = await CaseByIdService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                return TypedResults.Ok(await service.GetAsync(id, token));
+                return TypedResults.Ok(await service.GetAsync(id, refresh ?? false, token));
             }
             catch (NotAuthenticatedException)
             {

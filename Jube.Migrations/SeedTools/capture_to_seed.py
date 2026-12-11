@@ -320,7 +320,7 @@ def main():
     export_cmd.add_argument("captures", nargs="+", help="capture files or directories of them")
     export_cmd.add_argument("--version", required=True, type=int, help="migration version, larger than every shipped migration")
     export_cmd.add_argument("--class-name", required=True)
-    export_cmd.add_argument("--namespace", default="Jube.Migrations.Branches.DemonstrationSeed")
+    export_cmd.add_argument("--namespace", default="Jube.Migrations.Branches.VueVapor")
     export_cmd.add_argument("--demo-tenant-id", type=int, default=1)
     export_cmd.add_argument("--demo-tenant-name", default=None)
     export_cmd.add_argument("--supersedes", default="", help="comma separated seed keys this migration replaces, logically deleted, never removed")

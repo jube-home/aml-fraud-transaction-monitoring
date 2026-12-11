@@ -78,5 +78,10 @@ namespace Jube.Dto.Repository.Preservation
         [Description("The differences, one entry for each entity added, removed or changed, up to a limit.")]
         [Key(12)]
         public List<PreservationDiffEntryDto> Entries { get; set; } = [];
+
+        [Description("True when the heavy Exhaustive training detail, dataset rows and dataset upload content were "
+                     + "too large to compare and were left out of both sides.")]
+        [Key(13)]
+        public bool LargeSectionsNotCompared { get; set; }
     }
 }

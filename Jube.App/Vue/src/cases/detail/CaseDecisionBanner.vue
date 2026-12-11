@@ -40,8 +40,10 @@ import {
   waitingKey,
 } from './decisionText'
 import { queryKeys } from '../../api/queryKeys'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ caseId: number; userName: string }>()
+const cards = useCollapsedCards()
 
 const { t, locale } = useI18n()
 const { number } = useFormat()
@@ -170,6 +172,8 @@ const withdraw = useMutation({
         <details
           v-if="detailOf(request.id)"
           class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100/60"
+          :open="cards.isOpen('caseDecision:details')"
+          @toggle="cards.toggled('caseDecision:details', $event)"
         >
           <summary class="collapse-title min-h-0 px-3 py-1.5 text-xs font-medium">
             {{ t('caseDetail.decision.details') }}
@@ -249,16 +253,22 @@ const withdraw = useMutation({
           {{ t('caseDetail.decision.allWaiting') }}
         </RouterLink>
       </div>
-      <button
+      <div
         v-if="mayWithdraw(request.requester)"
-        type="button"
-        class="btn btn-sm"
-        :disabled="withdraw.isPending.value"
-        data-testid="decision-withdraw"
-        @click="withdraw.mutate(request.id)"
+        key="withdraw"
+        class="tooltip tooltip-left"
+        :data-tip="t('caseDetail.cardHints.withdraw')"
       >
-        {{ t('caseDetail.decision.withdraw') }}
-      </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="withdraw.isPending.value"
+          data-testid="decision-withdraw"
+          @click="withdraw.mutate(request.id)"
+        >
+          {{ t('caseDetail.decision.withdraw') }}
+        </button>
+      </div>
     </div>
 
     <div
@@ -301,14 +311,16 @@ const withdraw = useMutation({
           }}
         </span>
       </div>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :data-testid="`decision-dismiss-${request.id}`"
-        @click="dismiss(request.id)"
-      >
-        {{ t('caseDetail.decision.dismiss') }}
-      </button>
+      <div class="tooltip tooltip-left" :data-tip="t('caseDetail.cardHints.dismiss')">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :data-testid="`decision-dismiss-${request.id}`"
+          @click="dismiss(request.id)"
+        >
+          {{ t('caseDetail.decision.dismiss') }}
+        </button>
+      </div>
     </div>
   </section>
 </template>

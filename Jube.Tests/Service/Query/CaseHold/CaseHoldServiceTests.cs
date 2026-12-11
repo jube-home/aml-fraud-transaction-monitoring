@@ -17,7 +17,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
-using Jube.Data.Repository.Models.Hold;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseHold;
@@ -96,10 +95,10 @@ namespace Jube.Test.Service.Query.CaseHold
             await dbContext.Archive.Where(a => entryGuids.Contains(a.EntityAnalysisModelInstanceEntryGuid))
                 .DeleteAsync();
 
-            await dbContext.CaseWorkflowReleaseHookVersion
-                .Where(w => w.CaseWorkflowReleaseHookId != null && hookIds.Contains(w.CaseWorkflowReleaseHookId.Value))
+            await dbContext.EntityAnalysisModelReleaseHookVersion
+                .Where(w => w.EntityAnalysisModelReleaseHookId != null && hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
                 .DeleteAsync();
-            await dbContext.CaseWorkflowReleaseHook.Where(w => hookIds.Contains(w.Id)).DeleteAsync();
+            await dbContext.EntityAnalysisModelReleaseHook.Where(w => hookIds.Contains(w.Id)).DeleteAsync();
 
             var statusGuids = dbContext.CaseWorkflowStatus.Where(s => statusIds.Contains(s.Id)).Select(s => s.Guid);
             var workflowGuids = dbContext.CaseWorkflow.Where(s => workflowIds.Contains(s.Id)).Select(s => s.Guid);
@@ -230,9 +229,14 @@ namespace Jube.Test.Service.Query.CaseHold
         {
             secretVariable ??= secret;
 
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowReleaseHook
+            var modelId = await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid)
+                .Select(s => s.EntityAnalysisModelId).FirstAsync();
+            var tenantRegistryId = await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                .Select(s => s.TenantRegistryId).FirstAsync();
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelReleaseHook
             {
-                Guid = Guid.NewGuid(), CaseWorkflowGuid = workflowGuid, Name = name, Active = (byte)(active ? 1 : 0),
+                Guid = Guid.NewGuid(), EntityAnalysisModelId = modelId, Name = name, Active = (byte)(active ? 1 : 0),
                 Locked = 0, SourceField = sourceField, SourceValue = sourceValue, ReleaseUrl = releaseUrl,
                 RefuseUrl = refuseUrl, HttpEndpointTypeId = method,
                 HeaderName = secretVariable == null ? null : "X-Hook-Key", CredentialVariable = secretVariable,
@@ -240,6 +244,14 @@ namespace Jube.Test.Service.Query.CaseHold
                 Deleted = 0, Version = 1, CreatedUser = "test", CreatedDate = DateTime.UtcNow
             });
             hookIds.Add(id);
+
+            await dbContext.InsertAsync(new Data.Poco.EntityApproval
+            {
+                TenantRegistryId = tenantRegistryId,
+                EntityApprovalKindId = (int)Data.Repository.Models.EntityApprovalKind.EntityAnalysisModelReleaseHook,
+                EntityId = id, EntityVersion = 1, StateId = (int)Data.Repository.Models.EntityApprovalState.Approved,
+                CreatedUser = "checker", CreatedDate = DateTime.UtcNow, Guid = Guid.NewGuid()
+            });
         }
 
         private static CaseHoldDecisionDto Decision(SeededHold seeded, string? reason = "Verified with the customer")
@@ -466,6 +478,11 @@ namespace Jube.Test.Service.Query.CaseHold
             var seeded = await SeedAsync(setup, fx.Seed.UserWithPermission, Held());
             await HookAsync(setup, seeded.WorkflowGuid, "Faster payments", receiver.BaseUrl + "/release");
 
+            var results = await Task.WhenAll(Task.Run(TryAsync), Task.Run(TryAsync));
+
+            results.Count(r => r).Should().Be(1);
+            receiver.Calls().Should().ContainSingle();
+
             async Task<bool> TryAsync()
             {
                 await using var dbContext = fx.GetDbContext();
@@ -482,11 +499,6 @@ namespace Jube.Test.Service.Query.CaseHold
                     return false;
                 }
             }
-
-            var results = await Task.WhenAll(Task.Run(TryAsync), Task.Run(TryAsync));
-
-            results.Count(r => r).Should().Be(1);
-            receiver.Calls().Should().ContainSingle();
         }
 
         [Fact]

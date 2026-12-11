@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { ApiError, useApi, useApiResult } from '../api/useApi'
+import { ApiError, resetAntiforgeryToken, useApi, useApiResult } from '../api/useApi'
 import { encryptPassword } from './passwordEncryption'
 
 export interface Credentials {
@@ -66,6 +66,50 @@ export function serverMessages(body: unknown): { general: string[]; fields: Set<
   }
 
   return { general, fields }
+}
+
+export type ChangePasswordOutcome =
+  | { kind: 'changed' }
+  | { kind: 'invalid' }
+  | { kind: 'rejected'; messages: string[] }
+  | { kind: 'failed' }
+
+export async function changePassword(
+  credentials: { userName: string; password: string; newPassword: string },
+  wirePasswordHash: boolean,
+  publicKey: string | null,
+): Promise<ChangePasswordOutcome> {
+  const protect = async (value: string): Promise<string> =>
+    encryptPassword(
+      wirePasswordHash ? await sha256Hex(value + credentials.userName) : value,
+      publicKey,
+    )
+
+  const [password, newPassword] = await Promise.all([
+    protect(credentials.password),
+    protect(credentials.newPassword),
+  ])
+
+  try {
+    await useApiResult(`${basePath}/ChangePassword`, {
+      method: 'POST',
+      unauthorizedIsAnswer: true,
+      body: { password, newPassword },
+    })
+
+    resetAntiforgeryToken()
+
+    return { kind: 'changed' }
+  } catch (error) {
+    if (!(error instanceof ApiError)) return { kind: 'failed' }
+    if (error.status === 401) return { kind: 'invalid' }
+
+    if (error.status === 400) {
+      return { kind: 'rejected', messages: serverMessages(error.body).general }
+    }
+
+    return { kind: 'failed' }
+  }
 }
 
 export async function signIn(

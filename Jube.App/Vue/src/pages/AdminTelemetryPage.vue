@@ -14,12 +14,14 @@
 <script setup vapor lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { ShieldAlert } from 'lucide-vue-next'
 import { meQueryOptions } from '../auth/me'
 import CrudPanel from '../components/CrudPanel.vue'
 import TabStrip from '../components/TabStrip.vue'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 
 const areas = ['OpenTelemetryLogCounter', 'OpenTelemetryExclude'] as const
 
@@ -35,17 +37,27 @@ const tabs = computed(() => [
   { key: areas[1], label: t('adminTelemetry.excludes') },
 ])
 
-const current = computed(() => areas.find((area) => area === route.query.area) ?? areas[0])
+const areaOf = (value: unknown) => areas.find((area) => area === value) ?? areas[0]
+
+const current = computed(() => areaOf(route.query.area))
+
+const childDirty = useDirtyScope()
+const discard = useDiscardAsk()
+
+onBeforeRouteUpdate((to, from) => {
+  if (!childDirty.value || areaOf(to.query.area) === areaOf(from.query.area)) return true
+
+  return discard()
+})
 
 function choose(area: string): void {
-  void router.replace({ query: { area } })
+  void router.replace({ query: { ...route.query, area } })
 }
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminTelemetry-page">
     <h1 class="sr-only">{{ t('nav.adminTelemetry') }}</h1>
-    <h2 class="text-lg font-semibold">{{ t('nav.adminTelemetry') }}</h2>
 
     <div
       v-if="me.isPending.value"
@@ -72,7 +84,7 @@ function choose(area: string): void {
 
     <template v-else>
       <TabStrip :label="t('nav.adminTelemetry')" :current="current" :tabs="tabs" @choose="choose" />
-      <CrudPanel :key="current" :area="current" />
+      <CrudPanel :key="current" :area="current" :level="2" />
     </template>
   </section>
 </template>

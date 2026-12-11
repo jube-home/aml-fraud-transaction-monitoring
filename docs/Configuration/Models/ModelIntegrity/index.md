@@ -8,7 +8,7 @@ grand_parent: Configuration
 
 # Model Integrity
 
-Model Integrity checks the basics of a model and lists anything that is wrong or may not work as intended. It answers four questions of a model in one place: what is wrong, whether the engine is running it, what it depends on, and what is waiting for approval. Nothing in the integrity check changes the model, with the exception of the scheduling of a synchronisation and the deciding of approvals, each of which is subject to its own permission.
+Model Integrity checks the basics of a model and lists anything that is wrong or may not work as intended. It answers three questions of a model in one place: what is wrong, whether the engine is running it, and what it depends on, and it shows where the model is used. Nothing in the integrity check changes the model, with the exception of the scheduling of a synchronisation, which is subject to its own permission. Approvals are not decided here: they are decided in the **Waiting for you** card of the Models page, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html#waiting-for-you).
 
 The reason for its existence is that a model is many small parts which name one another, and which are changed by one person, approved by another and loaded by an engine at a later moment, such that there are three things which may each differ: what has been configured, what has been approved, and what the engine is running. A rule may be perfectly valid in itself and yet do nothing, because the list it names was deleted, because the counter it reads is switched off for the model, or because the engine has yet to load it. Model Integrity is the page to consult whenever a model does not behave as its configuration suggests it should, and before and after any change of consequence.
 
@@ -18,50 +18,50 @@ A finding is one thing the check has noticed about one entity, an entity being a
 |----------------------|--------|---------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 | Sound                | Green  | No errors and no warnings. Information findings may still be listed.                   | Nothing.                                                               |
 | Sound, with warnings | Amber  | No errors, and at least one warning: something may not work as intended.              | Read each warning, most being a matter of waiting or of synchronising. |
-| Not sound            | Red    | At least one error: something does not work.                                          | Open What is wrong and deal with each error before relying upon the model. |
+| Not sound            | Red    | At least one error: something does not work.                                          | Open Findings and deal with each error before relying upon the model. |
 
 ## Where it lives
 
 Navigate through the menu to Models, and click Open on the model. Alongside the hub cards for the child objects, a card titled Integrity is presented, described as Findings, engine state, dependencies and synchronisation, to a user having permission 60, View Model Integrity. Clicking the card adds the integrity check to the story as a step beneath the model.
 
-The step is headed by a verdict, being one of Not sound, Sound, with warnings, or Sound, alongside the number of Errors, Warnings and Information findings and the time the model was checked, with Check to check it again. Beneath are four sections that open and collapse, with an index of the sections alongside by which a section can be moved to, and a further section, Where used, described under Where it is used below, between What it depends on and What is waiting for approval:
+The step opens with a Verdict card giving a verdict, being one of Not sound, Sound, with warnings, or Sound, alongside the number of Errors, Warnings and Information findings and the time the model was checked, with Check to check it again. Beneath are further cards, one below another:
 
-| Section | Described as | Open at first |
-|---------|--------------|---------------|
-| What is wrong | Every check that failed, by entity | Yes |
-| Is the engine running it | Which instances have loaded it, and when it next synchronises | Yes |
-| What it depends on | The entities it uses, and any that are missing | No |
-| What is waiting for approval | Changes that are not live until they are approved | No |
+| Card | Described as |
+|------|--------------|
+| Findings | Every check that failed, by entity |
+| Engine instances | Which instances have loaded it, and when it next synchronises |
+| Dependencies | The entities it uses, and any that are missing |
+| Where used | The case workflows of this model and every process attached to them, with recent activity |
 
 The grids sort and filter in the manner of the other grids in Jube, and their rows expand.
 
-The counts at the head are written as Errors, Warnings and Information, each followed by its number, and the time as Checked followed by the date and time. The check is made upon the step being opened and again upon Check being clicked, and not otherwise, such that after a change has been made, approved or synchronised elsewhere, Check is to be clicked for the findings to reflect it. A user who is not permitted is told You do not have permission to view model integrity., and should the check fail for any other reason the head reads The model could not be checked.
+The counts at the head are written as Errors, Warnings and Information, each followed by its number, and the time as Checked followed by the date and time. The check is made upon the step being opened and again upon Check being clicked, and not otherwise, such that after a change has been made, approved or synchronised, Check is to be clicked for the findings to reflect it. A user who is not permitted is told You do not have permission to view model integrity., and should the check fail for any other reason the head reads The model could not be checked.
 
 {% comment %}SHOT id=models-model-integrity-canvas
      route=/models
      steps=open-default-model, open-hub:Integrity
      frame=page
-     state=the integrity check of the default model, with the verdict and the counts of errors, warnings and information at its head, the section index, and the What is wrong and Is the engine running it sections open, the first showing several entities with findings
-     conveys=the integrity check is one step under the model answering four questions, headed by a single verdict
-     alt=The integrity check opened beneath a model, showing a verdict with counts of findings, an index of four sections, and the open sections listing findings by entity and the engine instances{% endcomment %}
+     state=the integrity check of the default model, with the verdict and the counts of errors, warnings and information at its head, and the cards beneath, the first showing several entities with findings
+     conveys=the integrity check is one step under the model, headed by a single verdict
+     alt=The integrity check opened beneath a model, showing a verdict with counts of findings and the cards beneath listing findings by entity and the engine instances{% endcomment %}
 
-![The integrity check opened beneath a model, showing a verdict with counts of findings, an index of four sections, and the open sections listing findings by entity and the engine instances](models-model-integrity-canvas.png)
+![The integrity check opened beneath a model, showing a verdict with counts of findings and the cards beneath listing findings by entity and the engine instances](models-model-integrity-canvas.png)
 
-## What is wrong
+## Findings
 
 The section presents one row per entity with findings (or the model itself, or an engine instance), with the columns Severity (the worst of its findings), Kind, Entity, Categories, Errors, Warnings and Information. Expanding a row presents the checks for the entity: the Severity, the Check, the Category and the Finding, which is to say what was found. For example, a rule that names a TTL counter that does not exist, a rule the engine could not compile at its last synchronisation, TTL counters that are disabled for the model, or a search key whose TTL silently shortens the window of an abstraction rule. Where there is nothing to report the section reads "No findings."
 
 {% comment %}SHOT id=models-model-integrity-finding-expanded
      route=/models
-     steps=open-default-model, open-hub:Integrity, scroll-to:What is wrong, expand-first-row
-     frame=section:What is wrong
-     state=the What is wrong section of the Integrity page of the default model, listing the entities with findings by Severity, Kind, Entity and Categories, the first row, an Abstraction rule with a Warning, expanded to show its checks with the Severity, Check, Category and Finding of each
+     steps=open-default-model, open-hub:Integrity, scroll-to:Findings, expand-first-row
+     frame=section:Findings
+     state=the Findings section of the Integrity page of the default model, listing the entities with findings by Severity, Kind, Entity and Categories, the first row, an Abstraction rule with a Warning, expanded to show its checks with the Severity, Check, Category and Finding of each
      conveys=each entity with findings is one row, and expanding it shows the checks behind the severity and what each one found
-     alt=The What is wrong section of Model Integrity listing entities with warnings, the first row expanded to show the checks for that entity with their Severity, Check, Category and Finding{% endcomment %}
+     alt=The Findings section of Model Integrity listing entities with warnings, the first row expanded to show the checks for that entity with their Severity, Check, Category and Finding{% endcomment %}
 
-![The What is wrong section of Model Integrity listing entities with warnings, the first row expanded to show the checks for that entity with their Severity, Check, Category and Finding](models-model-integrity-finding-expanded.png)
+![The Findings section of Model Integrity listing entities with warnings, the first row expanded to show the checks for that entity with their Severity, Check, Category and Finding](models-model-integrity-finding-expanded.png)
 
-## Is the engine running it
+## Engine instances
 
 The section presents one row per engine instance, with the columns Instance, Last reported, Last synchronised, Model (whether the instance has the model Started, Loaded, not started, or Not loaded) and Entities loaded. Expanding a row presents how many entities of each kind the instance has loaded for this model, and expanding a kind presents the Name, Id and Guid of each entity (an entity the engine still runs but that has since been deleted shows no guid, and is marked Not in the database). Where the engine has not loaded something yet, or is still running something deactivated, the findings say so, and synchronising the model brings the engine up to date.
 
@@ -69,7 +69,7 @@ The Model column is a badge, read as follows: Started, in green, means the insta
 
 The section also holds the synchronisation panel, described under Synchronisation below.
 
-## What it depends on
+## Dependencies
 
 The section presents a diagram of the whole model, laid out left to right, in which each entity sits to the left of the entities it uses, and the page scrolls down when a column is long. Each box shows the name of the entity, coloured by kind. Settings, such as a search key or the data name of a TTL counter, are drawn as dashed lines, inactive entities as dashed boxes and names that resolve to nothing as red boxes. Entities that use nothing and that nothing uses are left out of the diagram (they are still in the table, and the page says how many).
 
@@ -81,9 +81,9 @@ Below the diagram, under Entities in the model, is one row per entity, with a bo
 
 {% comment %}SHOT id=models-model-integrity-dependencies
      route=/models
-     steps=open-default-model, open-hub:Integrity, open-section:What it depends on
-     frame=section:What it depends on
-     state=the What it depends on section of the default model, with the dependency diagram drawn left to right, a dashed setting line and a ringed entity with a finding visible, and the first rows of the Entities in the model table beneath
+     steps=open-default-model, open-hub:Integrity, open-section:Dependencies
+     frame=section:Dependencies
+     state=the Dependencies section of the default model, with the dependency diagram drawn left to right, a dashed setting line and a ringed entity with a finding visible, and the first rows of the Entities in the model table beneath
      conveys=the dependencies of a model are drawn as one diagram, in which what an entity uses, and what uses it, can be followed
      alt=The dependency diagram of a model with entities as coloured boxes joined left to right, and the table of entities beneath{% endcomment %}
 
@@ -91,35 +91,17 @@ Below the diagram, under Entities in the model, is one row per entity, with a bo
 
 ## Where it is used
 
-Beneath what the model depends on, a section of its own, Where used, shows where the model is used by the case side of the platform, being the Case Workflows that belong to the model and every process that is attached to them, with the recent activity of each, drawn as a map and listed beneath it as a tree. It was formerly a card of the record of the model, listed among the cards of the pipeline, and it is kept here instead because it describes the relationships of the model and not a step of its invocation. The section is closed until it is opened. Its heading is always present, and the map and the tree beneath it are drawn only where the user holds permission 82, Start Processes, which is the permission the process map requires, the process engine is on and the model has at least one Case Workflow; otherwise the section opens empty.
+The card Where used shows where the model is used by the case side of the platform, being the Case Workflows that belong to the model and every process that is attached to them. It is drawn as one diagram in the manner of the dependency diagram, left to right from the model, to its Case Workflows, to their statuses, forms, macros, actions and hooks, to the processes, with dashed lines and boxes for what is switched off. The diagram can be moved by dragging, and zoomed with Zoom in, Zoom out and Fit. Beneath it, one row per attachment gives the Kind, Item, Case workflow (headed Workflow), Starts on, Process, State, Running and Runs in 24 hours. The content is drawn only where the user holds permission 82, Start Processes, and the process engine is on; where no process is attached to anything the card reads "No process is attached to anything yet."
 
 {% comment %}SHOT id=models-model-integrity-where-used
      route=/models
      steps=open-default-model, open-hub:Integrity, open-section:Where used
      frame=section:Where used
-     state=the Where used section of the integrity check of the default model, open, with the map of the Case Workflows of the model and the processes attached to them, and the tree beneath
+     state=the Where used section of the integrity check of the default model, with the diagram of the Case Workflows of the model and the processes attached to them, and the table of attachments beneath
      conveys=the case workflows and processes that use the model are read from the integrity check, beside what the model depends on
-     alt=The Where used section of the integrity check with a map of the case workflows of the model and the processes attached to them{% endcomment %}
+     alt=The Where used section of the integrity check with a diagram of the case workflows of the model and the processes attached to them{% endcomment %}
 
-![The Where used section of the integrity check with a map of the case workflows of the model and the processes attached to them](models-model-integrity-where-used.png)
-
-## What is waiting for approval
-
-The section presents the changes to the entities of this model that are waiting for approval, grouped by kind, with the columns Kind, Waiting (entities and values) and Of which deletions. Expanding a kind presents the Entities awaiting approval, with the Name, the Change, the Version, who it was Made by, any Values, and the actions, which a user holding the approval permission can use to Approve or Reject here, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html) and [Child Objects](../../../Navigation/ChildObjects/index.html). Where nothing is waiting, the section reads "Nothing is awaiting approval in this model."
-
-The Change of an entity reads Edit for a new or changed entity and Deletion for one whose deletion is awaiting. Approve and Reject act upon the entity at once, and where the entity is a List or a Dictionary having values of its own awaiting, Approve values approves those values in one action, confirmation being returned as Approved followed by the number of values. The outcomes other than success are written within the section, as follows:
-
-| Circumstance                                                        | Message                                                  |
-|---------------------------------------------------------------------|----------------------------------------------------------|
-| The user holds neither permission 44 nor permission 45.             | You do not have permission to view pending approvals.    |
-| The user may view yet not decide, and attempts to (403).            | You do not have permission to do that.                   |
-| The approval or rejection is refused by the server.                 | The reasons given by the server, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), or The Approve was refused. where none is given. |
-| The values could not be approved.                                   | The values could not be approved.                        |
-| The section could not be fetched.                                   | The pending approvals could not be loaded.               |
-
-Beneath the table the section holds the Approval process panel, for a user holding permission 85, Administer Process Hooks. It lists the process bindings of the model, being the processes that decide the approval of the changes of the model, and it has the controls to add one, to open one and to change what it does, as described in [Letting a process decide an action](../../../Process/DesignersGuide/index.html). The Approve and Reject buttons above keep working beside such a process unless the binding says otherwise. The panel was formerly a Processes card at the end of the cards of the pipeline, and it is kept here because it acts on the approval of the model and is not a step of its invocation.
-
-Upon a decision being made here, the counts of changes awaiting upon the hub cards, the record steps and the table of models follow, and the verdict is brought up to date upon Check being clicked.
+![The Where used section of the integrity check with a diagram of the case workflows of the model and the processes attached to them](models-model-integrity-where-used.png)
 
 ## The checks
 
@@ -156,7 +138,7 @@ The table above says what each check is. The table as follows says what the engi
 | The same, ending it is inactive, so this only matters if it is activated.                                       | Nothing, the entity being inactive.                                                          | Correct it before making the entity active.                                                                          |
 | The SearchKey setting of Abstraction rule X names IP, which does not exist, so it will not work.               | The setting cannot be honoured.                                                              | Choose a field that exists, or create the field.                                                                     |
 | The rule text of X uses List Y, which is inactive, so the engine does not load it and the use will not work.   | The rule is run, yet the thing it uses is absent.                                            | Make the used entity active, or remove the use.                                                                      |
-| The rule text of X uses List Y, which is not yet approved, so the engine does not run it and the use will not work until it is. | The same, until the approval is given.                                    | Approve the used entity, in What is waiting for approval.                                                            |
+| The rule text of X uses List Y, which is not yet approved, so the engine does not run it and the use will not work until it is. | The same, until the approval is given.                                    | Approve the used entity, in Waiting for you on the Models page.                                                            |
 | List Y is active but nothing in the model uses it.                                                              | The entity is loaded and has no effect.                                                      | Nothing need be done. It may be a part being prepared, or one that may be deactivated.                               |
 | The engine could not compile Activation rule X at its last synchronisation, so it is not running, followed by the error. | The rule is not run.                                                              | Correct the rule according to the error given, have it approved, and check again after the next synchronisation.     |
 | The model is inactive, so the engine does not load or invoke it.                                                | Invocations of the model are answered as Not Found.                                          | Switch on Active in the Properties of the model and have the change approved.                                        |
@@ -170,10 +152,10 @@ The table above says what each check is. The table as follows says what the engi
 | Engine instance X has loaded the model but not started it.                                                      | That instance is not yet processing the model.                                               | Wait a cycle and check again, then synchronise should it persist.                                                    |
 | X is approved and active but engine instance Y has not loaded it: synchronise the model, and check that it compiles. | That instance processes without the entity.                                             | Synchronise, and look for a Did not compile in the engine finding beside it.                                         |
 | Engine instance X is still running Y, which is no longer active; synchronise the model to unload it.            | That instance continues to apply something that was switched off.                            | Synchronise the model.                                                                                               |
-| X is waiting for approval, so engine instance Y does not run it yet.                                            | A new entity is not run.                                                                     | Approve it, in What is waiting for approval.                                                                         |
+| X is waiting for approval, so engine instance Y does not run it yet.                                            | A new entity is not run.                                                                     | Approve it, in Waiting for you on the Models page.                                                                         |
 | X has a change waiting for approval, so engine instance Y is still running the last approved version.           | The version before continues to be applied.                                                  | Approve or reject the change.                                                                                        |
 
-To take the clean installation as an example, the List value 203.0.113.77 of the IPDenyList and the pair CASH-BRANCH-07 of the Dictionary VolumeThresholdByAccountId are installed awaiting approval, and it follows that What is waiting for approval counts them among the values waiting until a second user has approved or rejected them.
+To take the clean installation as an example, the List value 203.0.113.77 of the IPDenyList and the pair CASH-BRANCH-07 of the Dictionary VolumeThresholdByAccountId are installed awaiting approval, and it follows that the Waiting for you card counts them among the values waiting until a second user has approved or rejected them.
 
 The comparison with the engine covers request XPaths, inline functions, gateway rules, abstraction rules, abstraction calculations, TTL counters, sanctions, HTTP adaptations and activation rules.
 
@@ -194,13 +176,12 @@ The data is read from `/api/EntityAnalysisModelIntegrity`, `/api/EntityAnalysisM
 
 Engine instances compile the rules of a model and load its entities at a synchronisation, and until one runs, a change made, and approved, is not what the engine is running. A synchronisation takes place as a matter of routine at each cycle of the engine (every ten seconds by default, as set by the ModelSynchronisationWait Environment Variable), yet one can also be scheduled by hand.
 
-The section Is the engine running it holds a panel titled Synchronise this model, which reloads this model on every engine instance, leaving the other models of the tenant as they are:
+The section Engine instances holds a panel titled Synchronise this model, which reloads this model on every engine instance, leaving the other models of the tenant as they are:
 
 | Value | Description |
 |-------|-------------|
 | Synchronise this model now | Schedules a synchronisation for this model for the current time. |
 | Synchronisation date and time, Schedule this model | Schedules a synchronisation for later. The date cannot be more than one year ahead, beyond which the page reads "The schedule is too far in the future. Choose a nearer date." |
-| Refresh | Reads the state of the instances again. |
 
 Above the table of models, on the Models page, a panel titled Synchronise all models offers the same, as Synchronise all models now and Schedule all models, for every model in the tenant.
 
@@ -214,6 +195,8 @@ Each click adds one row to the schedule (there is no de-duplication, so two clic
 
 Every engine instance polls the schedule, and an instance honours the rows that have become due since its last synchronisation. A row for one model synchronises only that model and leaves the other models of the tenant as they are, whereas if a row for the whole tenant is also due, the whole tenant is synchronised. An instance that has never synchronised the tenant honours every row that is due. Each instance stamps its synchronisation with the time it asked for pending rows, not the time it finished, so a row scheduled while a long synchronisation is running is picked up by the next one.
 
+The line above the grid, announced politely to a screen reader as it changes, states how many of the listed instances are Synchronised. The grid reads again by itself when an engine instance announces that it has started or finished synchronising the tenant, and every 10 seconds while the announcements are not being delivered or an instance is Pending, so the panel carries no Refresh button. The instances of a tenant are listed from the first time the engine visits it, which does not wait for a synchronisation to be requested.
+
 The grid below the buttons lists the instances that have reported in the last hour, with the columns Instance, Heartbeat (the time of the last heartbeat), Synchronised (the time of the last synchronisation) and State:
 
 | State | Description |
@@ -224,9 +207,9 @@ The grid below the buttons lists the instances that have reported in the last ho
 
 {% comment %}SHOT id=models-model-integrity-engine
      route=/models
-     steps=open-default-model, open-hub:Integrity, scroll-to:Is the engine running it, expand-first-row
-     frame=section:Is the engine running it
-     state=the Is the engine running it section, with the Synchronise this model panel listing two instances, one Synchronised and one Unavailable, above the grid of engine instances with one expanded to show the entities loaded for the model by kind
+     steps=open-default-model, open-hub:Integrity, scroll-to:Engine instances, expand-first-row
+     frame=section:Engine instances
+     state=the Engine instances section, with the Synchronise this model panel listing two instances, one Synchronised and one Unavailable, above the grid of engine instances with one expanded to show the entities loaded for the model by kind
      conveys=the engine is checked instance by instance, and a synchronisation is scheduled from the same place
      alt=The engine section of the integrity check showing the synchronisation panel with the state of each instance, and an engine instance expanded to list the number of entities of each kind it has loaded{% endcomment %}
 

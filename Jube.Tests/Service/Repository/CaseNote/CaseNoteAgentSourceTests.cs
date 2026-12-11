@@ -29,7 +29,6 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.CaseNote;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.AI;
@@ -54,7 +53,7 @@ namespace Jube.Test.Service.Repository.CaseNote
         private JubeDynamicEnvironment Environment() => TestDynamicEnvironment.Create(
             new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString });
 
-        private Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext)
+        private Task<CaseNoteService> ServiceAsync(Data.Context.DbContext dbContext)
         {
             return CaseNoteService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment(), new EngineJsonSerializationHelper(), TestLog.NoOp);
@@ -86,7 +85,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext);
 
-            Jube.Dto.Repository.CaseNote.CaseNoteDto saved;
+            CaseNoteDto saved;
 
             using (AgentInvocationScope.Enter())
             {
@@ -123,13 +122,19 @@ namespace Jube.Test.Service.Repository.CaseNote
                 .GetCustomAttributes(typeof(ServiceOperationAttribute), false).Should().BeEmpty();
 
             ServiceToolCatalogue.All.Select(t => t.Name).Should()
-                .NotContain(n => n.Contains("Narrative", System.StringComparison.Ordinal));
+                .NotContain(n => n.Contains("Narrative", StringComparison.Ordinal));
         }
 
         [Fact]
         public async Task TheScopeNeverLeaksIntoConcurrentCallsAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
+
+            var results = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => WriteAsync(i))));
+
+            results.Where(r => r.Agent).Should().OnlyContain(r => r.Source == 3);
+            results.Where(r => !r.Agent).Should().OnlyContain(r => r.Source == 1);
+            AgentInvocationScope.Active.Should().BeFalse();
 
             async Task<(bool Agent, int Source)> WriteAsync(int index)
             {
@@ -144,12 +149,6 @@ namespace Jube.Test.Service.Repository.CaseNote
 
                 return (agent, (await dbContext.CaseNote.FirstAsync(w => w.Id == saved.Id)).SourceId);
             }
-
-            var results = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => WriteAsync(i))));
-
-            results.Where(r => r.Agent).Should().OnlyContain(r => r.Source == 3);
-            results.Where(r => !r.Agent).Should().OnlyContain(r => r.Source == 1);
-            AgentInvocationScope.Active.Should().BeFalse();
         }
 
         [Fact]
@@ -166,7 +165,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             services.AddSingleton(new EngineJsonSerializationHelper());
 
             var context = new ServiceAgentBindingContext(dbContext, fx.Seed.UserWithPermission,
-                services.BuildServiceProvider(), CancellationToken.None, false, fx.ConnectionString);
+                services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
 
             var tool = PageAgentToolBinder.Bind(context, ["CaseNoteInsert"], TestLog.NoOp).Single();
             var json = JsonSerializer.Serialize(Draft(seed, "written by a tool"));
@@ -188,7 +187,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext);
 
-            Jube.Dto.Repository.CaseNote.CaseNoteDto saved;
+            CaseNoteDto saved;
 
             using (AgentInvocationScope.Enter())
             {
@@ -197,7 +196,7 @@ namespace Jube.Test.Service.Repository.CaseNote
 
             var act = () => service.SetFindingAsync(new CaseNoteFindingRequestDto { Id = saved.Id, IsFinding = true });
 
-            await act.Should().ThrowAsync<Jube.Service.Exceptions.Repository.CaseNote.NotFoundException>();
+            await act.Should().ThrowAsync<NotFoundException>();
         }
     }
 }

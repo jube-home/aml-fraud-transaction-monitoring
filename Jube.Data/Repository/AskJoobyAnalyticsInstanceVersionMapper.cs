@@ -36,6 +36,7 @@ namespace Jube.Data.Repository
                 Deleted = source.Deleted,
                 DeletedDate = source.DeletedDate,
                 DeletedUser = source.DeletedUser,
+                MonitoringThreshold = source.MonitoringThreshold,
                 Description = source.Description
             };
         }
@@ -58,6 +59,7 @@ namespace Jube.Data.Repository
                 Deleted = version.Deleted.GetValueOrDefault(),
                 DeletedDate = version.DeletedDate,
                 DeletedUser = version.DeletedUser,
+                MonitoringThreshold = version.MonitoringThreshold,
                 Description = version.Description
             };
         }

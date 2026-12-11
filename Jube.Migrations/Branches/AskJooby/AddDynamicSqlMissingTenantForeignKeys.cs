@@ -13,12 +13,13 @@
 
 using System;
 using System.Collections.Generic;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20260917140000)]
-    public class AddDynamicSqlMissingTenantForeignKeys : Migration
+    public class AddDynamicSqlMissingTenantForeignKeys : AnnouncedMigration
     {
         private static readonly (string ChildTable, string ChildColumn, string ParentTable, string ParentColumn)[]
             relationships =

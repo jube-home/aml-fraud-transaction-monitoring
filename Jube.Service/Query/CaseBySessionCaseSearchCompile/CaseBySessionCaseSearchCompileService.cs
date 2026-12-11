@@ -57,7 +57,7 @@ namespace Jube.Service.Query.CaseBySessionCaseSearchCompile
 
             query = new GetCaseBySessionCaseSearchCompileQuery(dbContext, userName,
                 log,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString);
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"));
 
             caseEventRepository = new CaseEventRepository(dbContext, userName);
             caseRepository = new CaseRepository(dbContext, userName);

@@ -69,8 +69,8 @@ namespace Jube.Test.Engine.Helpers
                 new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.")));
             var failures = new List<Exception>();
 
-            var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(), Sms(),
-                CancellationToken.None, failures.Add);
+            var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(), Sms(), failures.Add,
+                token: CancellationToken.None);
 
             await act.Should().NotThrowAsync();
             failures.Should().ContainSingle().Which.Should().BeOfType<TaskCanceledException>();
@@ -85,8 +85,8 @@ namespace Jube.Test.Engine.Helpers
             await stop.CancelAsync();
             var failures = new List<Exception>();
 
-            var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(), Sms(), stop.Token,
-                failures.Add);
+            var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(), Sms(),
+                failures.Add, token: stop.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
             failures.Should().BeEmpty();

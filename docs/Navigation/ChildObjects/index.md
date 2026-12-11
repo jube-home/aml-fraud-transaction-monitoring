@@ -65,7 +65,7 @@ The heading names the child object by splitting the name of its area into words,
 
 The form is generated from the definition of the child object in the server, and it follows that all forms behave alike:
 
-* Fields are arranged in numbered groups, some of which start collapsed. For a Request XPath the groups are Identity, Extraction, Search Key (collapsed), Behaviour and Audit (collapsed).
+* Fields are arranged in numbered groups, each of which, the Audit group among them, is open unless the user has collapsed it by clicking its title; what a user collapses is remembered for that user, form by form, across sessions and devices. For a Request XPath the groups are Identity, Extraction, Search Key, Behaviour and Audit.
 * A field that must be completed carries a Required badge.
 * Each field has an information button, which presents the description of the field.
 * Labels and descriptions follow the language chosen for the user interface, as described below.
@@ -93,12 +93,12 @@ Alter the values as required, then click Save changes, which is not available un
 
 Close, at the base of the form, closes the record and returns to the list, as does the back arrow. The form of a record that has been opened is headed Properties, whereas that of a new record is headed New followed by the type of child object.
 
-The collapsed Audit group shows the version, and the user and date of creation, last update and deletion. Its summary line reads as the user and date of the last update, or of creation where the record has never been updated.
+The Audit group shows the version, and the user and date of creation, last update and deletion. Its summary line reads as the user and date of the last update, or of creation where the record has never been updated.
 
 Two safeguards exist against the loss of work:
 
 * **Unsaved changes.** Upon moving to another step, or away from the page, while a form has unsaved changes, confirmation is sought under the heading Discard unsaved changes?, stating which step has changes that are not saved and that going on will discard them, and offering Keep editing or Discard changes. Closing or reloading the browser tab raises the browser's own prompt.
-* **Changes made by another user.** If the record is updated by another user while it is open, a notice names that user and the time of the change, offering to reload the record and lose the edits made, or to keep editing. A save over a record that has changed since it was opened is refused.
+* **Changes made by another user.** If the record is updated by another user while it is open, a notice names that user and the time of the change, offering to reload the record and lose the edits made, or to keep editing. A save over a record that has changed since it was opened is refused, also when two users save at the same moment from the same version, and the record is reloaded at its current version.
 
 The notice of a change made by another user is presented at the head of the form, and it takes one of four forms, depending upon what happened and whether the form has unsaved changes at that moment. A change made by the user themselves raises no notice, and where the name of the other user is not known the notice reads Someone in its place.
 
@@ -106,7 +106,7 @@ The notice of a change made by another user is presented at the head of the form
 |----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|-------------------------------------------|
 | Another user saved the record, and the form has no unsaved changes.  | The record is reloaded at once, and the notice names the user and the time, the versions (for example Version 3 to 4.) and the number of fields changed. Each field that changed carries a Changed badge. | Dismiss.                                  |
 | Another user saved the record, and the form has unsaved changes.     | The named user changed this record while you have unsaved edits. Nothing is reloaded.                       | Reload and lose my edits, or Keep editing. |
-| Save changes was clicked over a record that had changed (409).       | This record changed since you opened it, so your save was refused.                                          | Reload and lose my edits, or Keep editing. |
+| Save changes was clicked over a record that had changed (409).       | The record is reloaded at once at its current version, and a warning reads This record changed since you opened it, so your save was refused. The latest version is now shown: make your change again and save. It gives the versions and the number of fields changed, and each field that changed carries a Changed badge. The edits that were refused are not kept. | Dismiss.                                  |
 | Another user deleted the record.                                     | The named user deleted this record.                                                                         | Close, which returns to the list.         |
 
 A [Locked](../LockedAndActive/index.html) record is presented with its form disabled, a Locked badge in the heading of the form, and without Save changes or Delete, Close alone remaining at the base of the form.
@@ -115,7 +115,7 @@ A [Locked](../LockedAndActive/index.html) record is presented with its form disa
 
 Open the record and click Delete, which is available only where the record is not locked. Confirmation is sought under the heading Delete this record?, noting that A deletion may need approval before it takes effect, and offering Close, which leaves the record as it was, or Delete. Upon confirmation being given, a notice reading Deleted. is returned and the story returns to the list, from which the record is gone. A user who does not hold the permission to write the child object is refused with the notice You are not permitted to do that., and nothing is deleted.
 
-Where the child object is subject to approval, the deletion is itself a change awaiting a checker: the record leaves the list at once, yet the engine continues to use it until the deletion is approved, and until then it is listed in the section What is waiting for approval of [Model Integrity](../../Configuration/Models/ModelIntegrity/index.html), from where the deletion is approved or rejected.
+Where the child object is subject to approval, the deletion is itself a change awaiting a checker: the record leaves the list at once, yet the engine continues to use it until the deletion is approved, and until then it is listed in the **Waiting for you** card of the Models page, from where the deletion is approved or rejected.
 
 ### Deleting an entity that is in use
 
@@ -129,7 +129,7 @@ Renaming or deactivating an entity is not checked in this way. A rule that names
 
 ## Approval
 
-A new child object, a change to one and the deletion of one are each subject to approval by a second user before they take effect in the engine, as described in [Maker Checker](../../Concepts/MakerChecker/index.html). The number of approvals needed is set by the ApprovalsRequired Environment Variable, which is 1 by default.
+A new child object, a change to one and the deletion of one are each subject to approval by a second user before they take effect in the engine, as described in [Maker Checker](../../Concepts/MakerChecker/index.html). The number of approvals needed is set per kind of record under Approvals required on the model, from 0 to 10, and where the model sets nothing by the ApprovalsRequired Environment Variable, which is 1 by default.
 
 Approval applies to the Model and to the child objects that bear upon the engine, which is to say Request XPath, Svirfd, Inline Functions, Inline Scripts, Lists, Dictionaries, Gateway Rules, Sanctions, TTL Counters, Graph Recall, Abstraction Rules, Abstraction Calculations, Exhaustive adaptations, HTTP Adaptations, Activation Rules, Overrides, Response Elevation Ranges and Tags. A Case Workflow and its own children are not subject to approval, and a change to them takes effect upon being saved.
 
@@ -148,12 +148,11 @@ The state is shown as a badge, and its colour can be read at a glance: green for
 
 The Approval section sits beneath the form of the record, and shows the state, the Current version, the Running version (or Not running yet), who the change was Made by (or Unknown), and the Approvals recorded against the number required, in the form 0 of 1. The Current version is the version of the record as saved, and the Running version is the latest version to have been approved, which is to say the version the engine uses: where the two differ, a change is awaiting a checker and the engine has not yet taken it up.
 
-The Approval history beneath lists each decision, with the columns Version, Change (Created, Update, Deletion, Restore, Retracted or Resubmitted), Decision, By, When, Checker note, Return note and Actions, and it reads No approvals or rejections recorded. where there are none:
+The Approval history beneath has one row for every version, newest first, with the columns Version, Change (Created, Update, Deletion, Restore, Retracted or Resubmitted), Decision, By, When, Checker note and Return note, and it reads No approvals or rejections recorded. where there are none. A version that was replaced before a decision was made reads Superseded under Decision. Each row has the same expander as the rows of Waiting for you, and what it opens is set out in [Maker Checker](../../Concepts/MakerChecker/index.html#the-approval-section):
 
-* For a version awaiting a decision, a row is placed at the head of the history with the Decision shown as Awaiting decision, in which the checker may enter an optional note under Checker note, then click Approve or Reject. Confirmation is returned as a notice reading Approved. or Rejected., and the state, the Running version and the Approvals recorded are brought up to date.
-* For a rejected version, the maker may click Resubmit, having corrected the record, or Retract where an earlier version is already running, in which case that running version stands, Retract not being offered where no version is running. A note may be returned with either, entered under Return note, and confirmation is returned as Resubmitted. or Retracted.
-
-Beneath the history, Superseded versions lists each version that came before with the user and time, reading No superseded versions yet. where there are none. Compare, against a version, presents a table headed Changes in version followed by the number, with the columns Field, Earlier version and This version. For version 1 it reads This is the first version, so there is nothing earlier to compare with., and where nothing visible differs it reads No visible field changed.
+* For a version awaiting a decision, a row is placed at the head of the history with the Decision shown as Awaiting decision. Its expansion holds the Decision card, in which the checker may enter an optional note, then click Approve or Reject. Confirmation is returned as a notice reading Approved. or Rejected., and the state, the Running version and the Approvals recorded are brought up to date. A user who may not decide sees the row and its expansion without the Decision card.
+* For a rejected version, the expansion holds the card Resubmit or retract, in which the maker may click Resubmit, having corrected the record, or Retract where an earlier version is already running, in which case that running version stands, Retract not being offered where no version is running. A note may be returned with either, entered in the card, and confirmation is returned as Resubmitted. or Retracted.
+* Every expansion holds the card What changed, which lists the fields that differ from the version before, or from the running version for one awaiting a decision, and for a Builder or Coder rule the lines of the script that were added and removed. A first version reads Created in this version, so there is nothing earlier to compare with., and where nothing visible differs it reads No visible field changed.
 
 A maker cannot approve their own change, and Approve and Reject are not offered to them, nor to a checker who has already approved the version where more than one approval is required. The server refuses in the same manner where the request is made through the API directly, and each refusal is returned with status 400, carrying a message and its reasons, of which the reasons are written at the head of the Approval section, as follows, where IP stands for the name of the record:
 
@@ -170,7 +169,7 @@ A maker cannot approve their own change, and Approve and Reject are not offered 
 
 The last of these deserves explanation. Before an approval is recorded, the server considers what the model would look like with the change in effect, and it refuses where the record depends upon another that is not yet approved, naming each in the form Approve List IPDenyList first: it is not yet approved and the name of the record depends on it. It follows that where several related changes are awaiting, they are approved from the bottom upward: the list before the rule that names it.
 
-Everything awaiting approval in a model can also be reviewed and decided in one place: open the model, then Integrity, then the section What is waiting for approval.
+Everything awaiting approval can also be reviewed and decided in one place: the **Waiting for you** card above the list of models, as described in [Maker Checker](../../Concepts/MakerChecker/index.html#waiting-for-you).
 
 Upon approval the change is taken up by the engine at its next cycle, and no explicit synchronisation is required. Should it be needed, a model can still be synchronised by hand from Integrity, in the section Is the engine running it, using Synchronise this model, or all models can be synchronised using Synchronise all models above the table of models.
 

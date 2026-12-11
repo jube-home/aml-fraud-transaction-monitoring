@@ -128,12 +128,7 @@ The feed, Latest activations, lists each activation as it arrives, with the foll
 | Column | Description |
 |--------|-------------|
 | Activation colour | A swatch in the colour of the Activation Rule. |
-| Created | The date and time of the activation. |
-| Entity | The key and key value accompanying the activation. |
-| Activation rule | The Activation Rule having matched. |
-| Elevation | The Response Elevation. |
-| Range | The name of the Response Elevation Range inside which the Response Elevation falls. |
-| Response | The Response elevation content. |
+| Entity | Four lines: the key and key value accompanying the activation; the Activation Rule having matched; the Response Elevation, followed by the name of the Response Elevation Range inside which it falls and the Response elevation content; and the date and time of the activation. A line too long for the feed is shortened, and shows in full on hover. |
 | Actions | Locate, which moves the map to the activation. |
 
 The feed holds the ten most recent activations only, the newest first, an older activation leaving the feed as a newer one arrives, whereas the map and the summary continue to reflect everything received.
@@ -146,7 +141,7 @@ The demonstration transactions of the account ACC-441 illustrate the impossible 
 
 ## Seeing movement in the demonstration data
 
-Most of the activations in the demonstration data were entered with it and carry a single location. Eight came from transactions put through the engine on a copy of the demonstration data, two for each of two accounts and from two places a little apart in time, and were captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). Those of the later transaction of each account carry the previous location of the key as well as the present one, which is what lets the map show where an account was last seen:
+Most of the activations in the demonstration data carry a single location. Eight are two for each of two accounts and from two places a little apart in time. Those of the later transaction of each account carry the previous location of the key as well as the present one, which is what lets the map show where an account was last seen:
 
 | Account   | First seen | Then seen | Rules that matched                                |
 |-----------|------------|-----------|---------------------------------------------------|

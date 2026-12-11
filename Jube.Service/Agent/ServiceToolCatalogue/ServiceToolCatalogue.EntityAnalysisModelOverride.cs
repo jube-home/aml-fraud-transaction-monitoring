@@ -68,12 +68,12 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelOverrideService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelOverrideResubmit", OperationKind.Write, false, false,
-                    "Resubmits a rejected Force Override for approval again, unchanged, opening a fresh " +
+                    "Resubmits a rejected override for approval again, unchanged, opening a fresh " +
                     "approval cycle without requiring an edit.",
                     EntityAnalysisModelOverrideService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelOverrideRetract", OperationKind.Write, false, false,
-                    "Retracts a rejected Force Override, restoring it to its last approved version (including " +
+                    "Retracts a rejected override, restoring it to its last approved version (including " +
                     "bringing it back, if the rejected change was a removal) without opening a new approval " +
                     "cycle.",
                     EntityAnalysisModelOverrideService.RequiredPermissions)

@@ -27,16 +27,14 @@ Upon opening a Case Workflow, a hub card is presented for each type of child tha
 | Display         | Custom presentations of the case.                                                                                     | [Case Workflow Display](../CreatingCaseWorkflowDisplay/index.html)         |
 | Macro           | Buttons in the case page that fire a Notification or HTTP Endpoint.                                                   | [Case Workflow Macro](../CreatingCaseWorkflowMacro/index.html)             |
 | Filter          | The queues through which cases are accessed in the Cases page.                                                        | [Case Workflow Filter](../CreatingCaseWorkflowFilter/index.html)           |
-| Form validators | Rules that a submission of a Form must satisfy, as described below.                                                   |                                                                            |
-| Release hooks   | The web hooks called to release or refuse a held payment.                                                             | [Case Workflow Release Hook](../CreatingCaseWorkflowReleaseHook/index.html) |
-| Process hooks | The rules that start a process, or wake a waiting one, when an event happens on a case of this Case Workflow. | [Starting a process: hooks](../../../Process/DesignersGuide/index.html#starting-a-process-hooks) |
-| Processes | The processes this Case Workflow starts, offers to analysts and uses to decide an action, gathered into one card. | [Designers Guide](../../../Process/DesignersGuide/index.html) |
+| Case events | The rules that start a process, or wake a waiting one, when an event happens on a case of this Case Workflow. | [Starting a process: case events](../../Models/Processes/DesignersGuide/index.html#starting-a-process-case-events) |
+| Processes | The processes this Case Workflow starts, offers to analysts and uses to decide an action, gathered into one card. | [Designers Guide](../../Models/Processes/DesignersGuide/index.html) |
 
 {% comment %}SHOT id=case-management-case-workflow-hub-cards
      route=/models
      steps=open-default-model, open-hub:Cases Workflows, open-first-row
      frame=page
-     state=a Case Workflow of the default model opened, showing the collapsed Models and model steps, the hub cards for Status, XPath, Form, Action, Display, Macro, Filter, Form validators and Release hooks with their counts, and the top of the Properties form
+     state=a Case Workflow of the default model opened, showing the collapsed Models and model steps, the hub cards for Status, XPath, Form, Action, Display, Macro and Filter with their counts, and the top of the Properties form
      conveys=a Case Workflow is a child of a model and the parent of its own children, each reached from a hub card
      alt=A Case Workflow opened beneath its model, with one hub card for each type of child of the Case Workflow and the Properties form beneath{% endcomment %}
 
@@ -45,11 +43,11 @@ Upon opening a Case Workflow, a hub card is presented for each type of child tha
 Two of the children are described in pages of their own:
 
 * Checklists are created beneath a Status rather than beneath the Case Workflow, in the Checklists hub card of the Status, with the Items of a Checklist in a hub card beneath that. The items showing for the status of a case must be ticked in the Decide pane of the case page before the case can be moved to another status, escalated or closed. See [Creating Case Workflow Checklist](../CreatingCaseWorkflowChecklist/index.html).
-* Form validators name a Form, a field of that Form and a rule, being one of Required, Required when another field equals a value, Range (numbers or dates), Length (characters), Pattern (regular expression), Compare with another field, In a model list, In a model dictionary or SQL (must return true), such that a submission of the Form not satisfying the rule is refused with the message given. See [Creating Case Workflow Form Validator](../CreatingCaseWorkflowFormValidator/index.html).
+* Form validators, in the Validators hub card of a Form, name a field of that Form and a rule, being one of Required, Required when another field equals a value, Range (numbers or dates), Length (characters), Pattern (regular expression), Compare with another field, In a model list, In a model dictionary or SQL (must return true), such that a submission of the Form not satisfying the rule is refused with the message given. See [Creating Case Workflow Form Validator](../CreatingCaseWorkflowFormValidator/index.html).
 
 ## Fields
 
-The fields are arranged in groups, all but Identity being collapsed at first. A switch upon which other fields depend is presented as a card titled for the feature (for example Visualisation), and the dependent fields are presented only once the switch is on. The groups are, in order, Identity, Visualisation, Graph, Risk, Ranking, Service level, Narrative and Audit, the last showing who created and last changed the Case Workflow, when, and its version. For a new Case Workflow every switch is off, Active included, the Typology severity is 3 Moderate, and every other field is empty, each empty setting of the Ranking group showing the default of the environment as its placeholder.
+The fields are arranged in groups. A switch upon which other fields depend is presented as a card titled for the feature (for example Visualisation), and the dependent fields are presented only once the switch is on. The groups are, in order, Identity, Visualisation, Graph, Risk, Ranking, Service level, Narrative and Audit, the last showing who created and last changed the Case Workflow, when, and its version. For a new Case Workflow every switch is off, Active included, the Typology severity is 3 Moderate, and every other field is empty, each empty setting of the Ranking group taking the default of the environment.
 
 ### Identity
 
@@ -75,10 +73,18 @@ A locked Case Workflow cannot be changed or deleted, and there is no action in t
 
 | Value                     | Description                                                                                                                                              | Example |
 |---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| First view target minutes | The most minutes a new case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. Empty for no target.      | 30      |
-| Ownership target minutes  | The most minutes a new case may wait before someone takes ownership by locking it, measured from creation to the first lock. Empty for no target.        | 120     |
-| Resolution target minutes | The most minutes a case may stay open, measured from creation to closure. Empty for no target.                                                           | 4320    |
+| First view target | The longest a new case may wait before anyone first looks at it, measured from creation to the first peek, skim or fetch. A unit (minutes, hours or days) and a value. Empty value for no target. | 30 minutes |
+| Ownership target  | The longest a new case may wait before someone takes ownership by locking it, measured from creation to the first lock. A unit (minutes, hours or days) and a value. Empty value for no target. | 2 hours |
+| Resolution target | The longest a case may stay open, measured from creation to closure. A unit (minutes, hours or days) and a value. Empty value for no target. | 3 days |
 | Daily goal                | The number of cases each analyst aims to close in a UTC day, from 1 to 1000. Empty for no goal.                                                          | 25      |
+
+#### Durations
+
+A duration is entered as two fields: a unit, chosen from the units the field offers, and a whole number under Value. This holds for the service levels and ranking durations here, the longest stay of a [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html), the SLA of a [checklist item](../CreatingCaseWorkflowChecklist/index.html), the time window and half-life of a [Graph Registry](../../Graph/GraphRegistry/index.html) and the expiry of a process binding. Where months or years are offered, a month counts as 30 days and a year as 365 days.
+
+Through the API the pair is sent, for example `FirstViewTargetInterval` with `FirstViewTargetValue`. The member named for a unit, such as `FirstViewTargetMinutes`, is calculated by the server and returned for reading. It is ignored on update, and is converted to the pair only when a record is created without one.
+
+#### Daily goal
 
 The Daily goal sets the progress ring on the My day card of the Cases page and the streak of consecutive days on which the goal was met. With no goal the ring fills once anything is closed, and a streak is a run of days with at least one case closed. The goal is a team norm held on the workflow, rather than a personal target, and it does not affect ranking, so saving it does not trigger reassessment.
 
@@ -90,7 +96,9 @@ The Cases page orders work by a ranking the engine computes for every open case:
 
 ### What the ranking needs before it learns
 
-Likelihood starts from a prior and moves only as closed cases carry an outcome. It follows that at least one [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html) must be given an Outcome of Confirmed and one an Outcome of Not confirmed, as until then every case is ranked mostly on impact, age and value.
+The Outcome of the status a case is closed in is what case risk learns from, and it is the only thing it learns from. A workflow needs at least one [Cases Workflow Status](../CreatingCaseWorkflowStatus/index.html) with an Outcome of Confirmed and one with an Outcome of Not confirmed. Without both, the likelihood cannot be trusted: with neither, every closure is ignored and cases are ranked mostly on impact, age and value, and with only one, every counted closure says the same thing. The steps in order are in [Case Risk: Getting Started](../CaseRiskGettingStarted/index.html).
+
+Where a status is missing, the Case Workflow shows beneath its form, and the Quality tab of the Cases page shows above its figures, the warning This workflow cannot learn, followed by which outcome no status records. Only active statuses are considered. Beneath the form, the panel Current case risk lists each setting of the Ranking group with the value being used and whether it is the environment default or set on the workflow.
 
 ### Settings on the Case Workflow
 
@@ -98,14 +106,14 @@ The first two settings are in the Risk group, and the remainder in the Ranking g
 
 | Value                          | Description                                                                                                                                                                 | Default                      |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
-| Value field                    | The name of the field in the case payload holding the money involved, such as Amount, used to place a case in a money band. Empty where the workflow has no money measure, in which case impact rests on typology alone. | None                         |
+| Value field                    | The field of the case payload holding the money involved, such as Amount, used to place a case in a money band. Chosen from the active Integer and Float request fields of the model. Empty where the workflow has no money measure, in which case impact rests on typology alone. | None                         |
 | Typology severity              | How severe cases of this workflow are by nature, from 1 Minimal, through 2 Low, 3 Moderate and 4 High, to 5 Severe.                                                         | 3                            |
-| Risk kappa                     | Damping, above 0 and up to 1. Scales how far each piece of evidence moves the likelihood. Lower trusts the evidence less.                                                   | 0.7                          |
-| Risk rho                       | Overlapping evidence, from 0 to 1. The weight given to evidence that shares inputs with stronger evidence in the same group. 1 counts it in full and 0 ignores it.          | 0.3                          |
-| Risk prior strength            | Above 0 and up to 10000. How many imaginary cases at the prior rate pull every estimate towards it. Higher is more cautious about few real cases.                           | 20                           |
-| Risk base rate prior           | The prior rate, from 0.001 to 0.999. The confirmed rate assumed before the workflow has closed cases with outcomes.                                                         | 0.08                         |
-| Risk deadline lane days        | From 0 to 365. How many days before a diary deadline a case moves into the deadline near lane.                                                                              | 2                            |
-| Risk key history half life days | Above 0 and up to 3650. The age at which earlier closed cases on the same case key count for half as much.                                                                 | 180                          |
+| Evidence trust                 | Damping, above 0 and up to 1. Scales how far each piece of evidence moves the likelihood. Lower trusts the evidence less.                                                   | 0.7                          |
+| Overlap discount               | Overlapping evidence, from 0 to 1. The weight given to evidence that shares inputs with stronger evidence in the same group. 1 counts it in full and 0 ignores it.          | 0.3                          |
+| Prior cases                    | Above 0 and up to 10000. How many imaginary cases at the prior rate pull every estimate towards it. Higher is more cautious about few real cases.                           | 20                           |
+| Prior confirmed rate           | The prior rate, from 0.001 to 0.999. The confirmed rate assumed before the workflow has closed cases with outcomes.                                                         | 0.08                         |
+| Risk deadline near window      | Days, months or years, up to 365 days. How long before a diary deadline a case moves into the deadline near lane.                                                            | 2 days |
+| Risk key history half life     | Hours, days, months or years, above 0 and up to 3650 days. The age at which earlier closed cases on the same case key count for half as much.                                | 180 days |
 | Risk impact weights            | Five positive, strictly increasing numbers separated by commas, one per impact band from Minimal to Severe. Expected harm is likelihood multiplied by the weight.           | 1,3,10,30,100                |
 | Risk money bands               | Four positive, strictly increasing numbers separated by commas that separate the five money bands of impact.                                                                | 5000,100000,1000000,10000000 |
 | Risk qa sample rate            | From 0 to 0.5. The share of the low priority cases of this workflow picked at random for a quality review. 0 turns sampling off. See [Working Quality Review Samples](../WorkingQualityReviewSamples/index.html). | 0.05                         |
@@ -114,7 +122,7 @@ The first two settings are in the Risk group, and the remainder in the Ranking g
      route=/models
      steps=open-default-model, open-hub:Cases Workflows, open-first-row, open-section:Risk, open-section:Ranking, scroll-to:Risk
      frame=record
-     state=the Properties form of the demonstration Case Workflow scrolled to the Risk group, opened to show an empty Value field and a Typology severity of Moderate, with the Ranking group opened beneath it, each of its settings, from Risk kappa to Risk qa sample rate, left unset and showing its default as a greyed hint, and the Service level, Narrative and Audit groups collapsed beneath
+     state=the Properties form of the demonstration Case Workflow scrolled to the Risk group, opened to show an empty Value field and a Typology severity of Moderate, with the Ranking group opened beneath it, each of its settings, from Evidence trust to Risk qa sample rate, left unset and showing its default as a greyed hint, and the Service level, Narrative and Audit groups collapsed beneath
      conveys=the ranking of cases is governed by settings held on the Case Workflow itself, each of which falls back to a default until it is set
      alt=The Properties form of a Case Workflow scrolled to its Risk group, showing a Typology severity of Moderate, with the Ranking group opened beneath, its nine settings unset and showing their defaults as greyed hints, above the collapsed Service level, Narrative and Audit groups{% endcomment %}
 
@@ -126,11 +134,11 @@ Saving a Case Workflow with a different Typology severity, Value field or any se
 
 ### Worked example
 
-With the defaults, a rule whose cases were confirmed 3 times in 10 closed cases has a precision, after shrinking towards the 8 percent prior, of (3 + 20 × 0.08) / (10 + 20) = 15.3 percent. That lifts the log odds by 0.73, damped by kappa to 0.51, for a likelihood of 12.7 percent. With a Typology severity of 3 the impact weight is 10, so the expected harm is 1.27 and the Priority is 18. Raising the prior rate to 0.4 for the same workflow lifts every case in it, and raising the impact weights widens the gap between a Severe and a Minimal case.
+With the defaults, a rule whose cases were confirmed 3 times in 10 closed cases has a precision, after shrinking towards the 8 percent prior, of (3 + 20 × 0.08) / (10 + 20) = 15.3 percent. That lifts the log odds by 0.73, damped by the evidence trust to 0.51, for a likelihood of 12.7 percent. With a Typology severity of 3 the impact weight is 10, so the expected harm is 1.27 and the Priority is 18. Raising the prior rate to 0.4 for the same workflow lifts every case in it, and raising the impact weights widens the gap between a Severe and a Minimal case.
 
 ## Enable Narrative
 
-The Narrative group has one switch, Enable narrative. When it is on, a background job writes an AskJooby narrative note for each open case in the workflow, about hourly, whenever the facts of the case (activations, journal transactions, notes and status) have changed since the last one. Each narrative is a new version of the one before and never replaces anything an analyst wrote. It needs AskJooby, and a system user named in the CaseNarrativeUsers Environment Variable. Narrative notes are presented alongside the notes of the case, as described in [Working Case Note](../WorkingCaseNote/index.html).
+The Narrative group has one switch, Enable narrative. When it is on, a background job writes an AskJooby narrative note for each open case in the workflow, about hourly, whenever the facts of the case (activations, journal transactions, notes and status) have changed since the last one. Each narrative is a new version of the one before and never replaces anything an analyst wrote. It needs AskJooby, the EnableCaseNarratives Environment Variable set to True, and a system user named in the CaseNarrativeUsers Environment Variable. The job is held to a daily budget, set under Ask Jooby settings, and writes nothing further once it is spent. Narrative notes are presented alongside the notes of the case, as described in [Working Case Note](../WorkingCaseNote/index.html).
 
 ## Validation
 
@@ -142,6 +150,9 @@ Validation takes place in the server, and every problem is reported at once rath
 * Enable visualisation is on and the Visualisation registry is not chosen or does not exist, and likewise for Enable graph and the Graph registry.
 * A setting of the Ranking group is outside the range given in the table above, or Risk impact weights or Risk money bands is longer than 200 characters.
 * The Daily goal is given and is not from 1 to 1000.
+* The Value field is longer than 100 characters, or does not name an active Integer or Float request field of the Model.
+* The Typology severity is not from 1 to 5.
+* The Resolution target is shorter than the First view target or the Ownership target, where those are given.
 
 The messages returned are as follows, each against the field to which it belongs:
 
@@ -156,21 +167,27 @@ The messages returned are as follows, each against the field to which it belongs
 | Visualisation registry does not exist                       | The visualisation could not be found.                                                     |
 | Enable graph on, Graph registry not chosen                  | A graph registry is required when the graph is enabled.                                   |
 | Graph registry does not exist                               | The graph registry could not be found.                                                    |
-| Risk kappa not above 0 and up to 1                          | The ranking damping must be above 0 and no more than 1.                                   |
-| Risk rho not from 0 to 1                                    | The ranking weight for overlapping evidence must be between 0 and 1.                      |
-| Risk prior strength not above 0 and up to 10000             | The ranking prior strength must be above 0 and no more than 10000.                        |
-| Risk base rate prior not from 0.001 to 0.999                | The ranking prior rate must be between 0.001 and 0.999.                                   |
-| Risk deadline lane days not from 0 to 365                   | The ranking deadline window must be between 0 and 365 days.                               |
-| Risk key history half life days not above 0 and up to 3650  | The ranking key history half life must be above 0 and no more than 3650 days.             |
+| Evidence trust not above 0 and up to 1                          | The ranking damping must be above 0 and no more than 1.                                   |
+| Overlap discount not from 0 to 1                                    | The ranking weight for overlapping evidence must be between 0 and 1.                      |
+| Prior cases not above 0 and up to 10000             | The ranking prior strength must be above 0 and no more than 10000.                        |
+| Prior confirmed rate not from 0.001 to 0.999                | The ranking prior rate must be between 0.001 and 0.999.                                   |
+| Risk deadline near window not from 0 to 365 days            | The ranking deadline window must be between 0 and 365 days.                               |
+| Risk key history half life not above 0 and up to 3650 days  | The ranking key history half life must be above 0 and no more than 3650 days.             |
 | Risk impact weights not five increasing positive numbers    | The ranking impact weights must be five positive numbers, increasing, separated by commas. |
 | Risk impact weights longer than 200 characters              | The ranking impact weights must be 200 characters or fewer.                               |
 | Risk money bands not four increasing positive numbers       | The ranking money bands must be four positive numbers, increasing, separated by commas.   |
 | Risk money bands longer than 200 characters                 | The ranking money bands must be 200 characters or fewer.                                  |
 | Risk qa sample rate not from 0 to 0.5                       | The quality review sample rate must be between 0 and 0.5.                                 |
 | Daily goal not from 1 to 1000                               | The daily goal must be between 1 and 1000 cases.                                          |
-| A Service level target given and not from 1 to 525600       | A service level target must be between 1 and 525600 minutes, or left empty for no target. |
+| A Service level target given and not from 1 minute to 365 days | A service level target must be from 1 minute to 365 days, or left empty for no target. |
+| A duration given with a unit the field does not offer       | Choose one of the units offered.                                                          |
+| A duration value outside the range of its unit              | Enter a whole number from 1 to the largest the unit allows, as stated in the message.     |
+| Resolution target shorter than an earlier target            | The resolution target must not be shorter than the first view or ownership target.        |
+| Value field longer than 100 characters                      | Value field must be 100 characters or fewer.                                              |
+| Value field not a numeric request field of the model        | Value field must name an active Integer or Float request field of the model.              |
+| Typology severity not from 1 to 5                           | Typology severity must be a value from 1 to 5.                                            |
 
-Each of the three targets of the Service level group, where given, is limited to between 1 and 525600 minutes, which is a year, and is left empty where there is to be no target. The Value field is not checked against the payload: a Value field naming an element that the payload does not have leaves a case without a money measure, exactly as an empty Value field does.
+Each of the three targets of the Service level group, where given, is limited to between 1 minute and 365 days, and its value is left empty where there is to be no target. A stored Value field whose request field has since been removed is shown in the list marked as no longer existing, and has to be changed or cleared before the Case Workflow can be saved. A case whose payload does not carry the field has no money measure, exactly as with an empty Value field.
 
 ## Example
 

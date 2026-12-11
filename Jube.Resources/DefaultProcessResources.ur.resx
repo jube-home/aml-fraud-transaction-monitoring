@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="decision-review.Name" xml:space="preserve">
+        <value>جائزہ لیں اور فیصلہ کریں</value>
+    </data>
+    <data name="decision-review.Description" xml:space="preserve">
+        <value>درخواست گزار کے علاوہ ایک شخص فیصلے کی درخواست کا جائزہ لے کر منظور یا مسترد کرتا ہے۔ سات دن جائزے کے بغیر گزرنے پر یہ ختم ہو جاتی ہے۔</value>
+    </data>
+    <data name="decision-two-reviews.Name" xml:space="preserve">
+        <value>دو جائزے پھر فیصلہ</value>
+    </data>
+    <data name="decision-two-reviews.Description" xml:space="preserve">
+        <value>دو مختلف افراد باری باری فیصلے کی درخواست کا جائزہ لیتے ہیں؛ کوئی بھی مسترد کر سکتا ہے اور نفاذ سے پہلے دونوں کو منظور کرنا ہوگا۔</value>
+    </data>
+    <data name="approval-review.Name" xml:space="preserve">
+        <value>تبدیلی کی منظوری</value>
+    </data>
+    <data name="approval-review.Description" xml:space="preserve">
+        <value>مصنف کے علاوہ ایک شخص ماڈل کی تبدیلی کا جائزہ لے کر عام منظوری سروس کے ذریعے اسے منظور یا مسترد کرتا ہے۔</value>
+    </data>
+    <data name="escalate-on-breach.Name" xml:space="preserve">
+        <value>خلاف ورزی پر اضافہ</value>
+    </data>
+    <data name="escalate-on-breach.Description" xml:space="preserve">
+        <value>جب کیس چیک لسٹ کی کوئی شق سروس لیول سے چوکتی ہے تو Administrator یا Process Reviewer کردار کا کام چار کاروباری گھنٹوں میں خلاف ورزی کا جائزہ لیتا ہے۔</value>
+    </data>
+    <data name="request-information.Name" xml:space="preserve">
+        <value>معلومات طلب کریں</value>
+    </data>
+    <data name="request-information.Description" xml:space="preserve">
+        <value>ایک کام کیس کی معلومات مانگتا ہے اور جواب کا انتظار کرتا ہے؛ پیغام information-received جائزہ شروع کرتا ہے اور تین دن خاموشی پر یاددہانی کا کام شروع ہوتا ہے۔</value>
+    </data>
+    <data name="triage-new-case.Name" xml:space="preserve">
+        <value>نئے کیس کی چھانٹی</value>
+    </data>
+    <data name="triage-new-case.Description" xml:space="preserve">
+        <value>نئے کیس کی جائزہ قطار کو ترجیح کے مطابق فیصلہ جدول review_routing میں دیکھتا ہے اور سینئر کیسز کے لیے مختصر مدت کا کام بناتا ہے۔</value>
+    </data>
+    <data name="platform-health-review.Name" xml:space="preserve">
+        <value>پلیٹ فارم صحت کا جائزہ</value>
+    </data>
+    <data name="platform-health-review.Description" xml:space="preserve">
+        <value>اس کرایہ دار کے لیے پروسیس انجن کی صحت کے بارے میں Process Observer ایجنٹ سے پوچھتا ہے؛ جواب VERDICT: OK، DEGRADED یا CRITICAL سے شروع ہونا چاہیے۔ Ask Jooby فعال ہونا ضروری ہے۔</value>
+    </data>
+    <data name="review_routing.Name" xml:space="preserve">
+        <value>جائزے کی روٹنگ</value>
+    </data>
+    <data name="review_routing.Description" xml:space="preserve">
+        <value>فیصلہ جدول جو ترجیح سے کیس کی جائزہ قطار کا نام دیتا ہے: 4 اور اس سے اوپر سینئر، باقی معیاری۔ کرایہ دار کے مطابق بدلیں، پھر جمع کر کے منظور کریں۔</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Name" xml:space="preserve">
+        <value>پابندیوں کی مطابقت پر فیصلہ</value>
+    </data>
+    <data name="sanctions-hit-adjudication.Description" xml:space="preserve">
+        <value>ایک شخص فیصلہ کرتا ہے کہ ممکنہ پابندی کی مطابقت اصلی ہے یا نہیں؛ تصدیق شدہ مطابقت کو دوسرا شخص جانچتا ہے۔ اسکریننگ ہٹ والے کیس پر ہاتھ سے شروع کریں۔</value>
+    </data>
+    <data name="source-of-funds-request.Name" xml:space="preserve">
+        <value>رقم کے ذریعے کی درخواست</value>
+    </data>
+    <data name="source-of-funds-request.Description" xml:space="preserve">
+        <value>صارف سے رقم کے ذریعے کا ثبوت مانگتا ہے، جواب کا انتظار کرتا ہے یا پانچ دن بعد یاد دلاتا ہے، پھر ایک شخص جانچتا ہے کہ ذریعہ واضح ہے یا نہیں۔</value>
+    </data>
+    <data name="enhanced-due-diligence.Name" xml:space="preserve">
+        <value>بڑھی ہوئی جانچ پڑتال</value>
+    </data>
+    <data name="enhanced-due-diligence.Description" xml:space="preserve">
+        <value>زیادہ خطرے والے صارف کے اضافی شواہد جمع کرتا ہے، خطرہ جانچتا ہے اور تعلق برقرار رکھنے، محدود کرنے یا ختم کرنے کا فیصلہ کرتا ہے، ختم کرنے سے پہلے سینئر منظوری کے ساتھ۔</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Name" xml:space="preserve">
+        <value>منفی میڈیا اور PEP کا جائزہ</value>
+    </data>
+    <data name="adverse-media-and-pep-review.Description" xml:space="preserve">
+        <value>ایک شخص منفی میڈیا یا سیاسی خطرے کے اسکریننگ نتائج کا جائزہ لیتا ہے، سنجیدگی جانچتا ہے اور سنجیدہ ہونے پر سینئر منظوری لیتا ہے۔</value>
+    </data>
+    <data name="periodic-kyc-refresh.Name" xml:space="preserve">
+        <value>صارف کی تفصیلات کی دورانیہ وار تجدید</value>
+    </data>
+    <data name="periodic-kyc-refresh.Description" xml:space="preserve">
+        <value>جائزے کی تاریخ آنے پر تازہ دستاویزات مانگتا ہے، چودہ دن بعد یاد دلاتا ہے، پھر ایک شخص پروفائل اپ ڈیٹ کرتا ہے اور خطرہ بدلنے پر نگران درجہ بندی چنتا ہے۔</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Name" xml:space="preserve">
+        <value>مشتبہ سرگرمی کی رپورٹ جمع کریں</value>
+    </data>
+    <data name="suspicious-activity-report-filing.Description" xml:space="preserve">
+        <value>ایک شخص رپورٹ کا مسودہ بناتا ہے، دوسرا جمع کرانے کی منظوری دیتا ہے، واپس کرتا ہے یا جمع نہ کرانے کا فیصلہ کرتا ہے؛ جمع کرانا ایک دن میں درج ہوتا ہے۔</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Name" xml:space="preserve">
+        <value>صارف سے کارڈ فراڈ کی تصدیق</value>
+    </data>
+    <data name="card-fraud-customer-confirmation.Description" xml:space="preserve">
+        <value>ایک شخص نشان زد کارڈ لین دین پر کارڈ ہولڈر سے رابطہ کرتا ہے۔ انکار پر کارڈ بند ہوتا ہے، جواب نہ ملنے پر دو گھنٹے بعد دوبارہ کوشش ہوتی ہے اور تصدیق پر کیس بند ہوتا ہے۔</value>
+    </data>
+    <data name="chargeback-handling.Name" xml:space="preserve">
+        <value>چارج بیک سے نمٹیں</value>
+    </data>
+    <data name="chargeback-handling.Description" xml:space="preserve">
+        <value>ایک شخص چارج بیک قبول یا چیلنج کرنے کا فیصلہ کرتا ہے، شواہد جمع کرتا ہے، تاجر کے جواب کا انتظار کرتا ہے اور نتیجہ طے کرتا ہے۔</value>
+    </data>
+    <data name="dormant-account-reactivation.Name" xml:space="preserve">
+        <value>غیر فعال اکاؤنٹ دوبارہ فعال کریں</value>
+    </data>
+    <data name="dormant-account-reactivation.Description" xml:space="preserve">
+        <value>غیر فعال اکاؤنٹ پر سرگرمی کے بعد ایک شخص صارف کی شناخت کی تصدیق کرتا ہے اور نگران دوبارہ فعال کرنے کی منظوری یا انکار کرتا ہے۔</value>
+    </data>
+    <data name="model-change-control.Name" xml:space="preserve">
+        <value>ماڈل کی تبدیلی کا کنٹرول</value>
+    </data>
+    <data name="model-change-control.Description" xml:space="preserve">
+        <value>ماڈل کی تبدیلی کی منظوری سے پہلے دو مختلف افراد کا تکنیکی جائزہ اور پھر خطرے کی منظوری۔ تبدیلی کی منظوری کی جگہ ماڈل سے جوڑیں۔</value>
+    </data>
+    <data name="rule-tuning-approval.Name" xml:space="preserve">
+        <value>اصول کی ٹیوننگ کی منظوری</value>
+    </data>
+    <data name="rule-tuning-approval.Description" xml:space="preserve">
+        <value>اصول کی حد میں مجوزہ تبدیلی کے بیک ٹیسٹ شواہد درج کرتا ہے، پھر نگران منظور، مسترد یا آزمائش منظور کرتا ہے۔</value>
+    </data>
+    <data name="case-qa-sampling.Name" xml:space="preserve">
+        <value>معیار کے لیے کیس کا نمونہ</value>
+    </data>
+    <data name="case-qa-sampling.Description" xml:space="preserve">
+        <value>نگران نمونے کے کیس کو معیار پر جانچتا ہے اور کمی ہو تو کیس درست کیا جاتا ہے یا دی گئی تربیت درج ہوتی ہے۔</value>
+    </data>
+    <data name="alert-backlog-escalation.Name" xml:space="preserve">
+        <value>غیر اٹھائے گئے الرٹ کا اضافہ</value>
+    </data>
+    <data name="alert-backlog-escalation.Description" xml:space="preserve">
+        <value>اس تربیتی نقل میں الرٹ دو منٹ میں اٹھایا جانا چاہیے۔ تیس منٹ بعد نگران اسے دوبارہ تفویض یا اضافہ کرتا ہے۔</value>
+    </data>
+    <data name="payment-hold-decision.Name" xml:space="preserve">
+        <value>روکی گئی ادائیگی پر فیصلہ</value>
+    </data>
+    <data name="payment-hold-decision.Description" xml:space="preserve">
+        <value>کیس کی روکی گئی ادائیگیاں درج کرتا ہے، پھر دو مختلف افراد ادائیگی جاری کرنے یا انکار کی درخواست کا جائزہ لیتے ہیں؛ دونوں کو منظور کرنا ہوگا۔</value>
+    </data>
+    <data name="intake-form-routing.Name" xml:space="preserve">
+        <value>انٹیک فارم پھر روٹنگ</value>
+    </data>
+    <data name="intake-form-routing.Description" xml:space="preserve">
+        <value>ایک شخص کیس پر انٹیک فارم بھرتا ہے۔ جوابات پروسیس متغیر بنتے ہیں اور طے کرتے ہیں کہ کیس کو ایک گھنٹے میں فوری یا ایک دن میں معمول کا جائزہ ملے۔</value>
+    </data>
+    <data name="case-evidence-snapshot.Name" xml:space="preserve">
+        <value>شواہد کا اسنیپ شاٹ</value>
+    </data>
+    <data name="case-evidence-snapshot.Description" xml:space="preserve">
+        <value>کیس کا خلاصہ پڑھتا ہے اور بغیر کسی شخص کے ملتے جلتے کیس تلاش کرتا ہے تاکہ کیس میں درج رہے کہ Jube کیا جانتا تھا۔ چند سیکنڈ میں ختم ہوتا ہے۔</value>
+    </data>
+    <data name="case-summary-by-language-model.Name" xml:space="preserve">
+        <value>زبان کے ماڈل سے کیس کا خلاصہ</value>
+    </data>
+    <data name="case-summary-by-language-model.Description" xml:space="preserve">
+        <value>نئے کیس کے لیے زبان کے ماڈل سے مختصر خلاصہ اور فوریت مانگتا ہے اور فوری کیس نگران کو دیتا ہے۔ Case created واقعے سے جوڑیں۔</value>
+    </data>
+</root>

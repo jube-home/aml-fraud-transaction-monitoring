@@ -46,8 +46,6 @@ using RuleRepository = Jube.Data.Repository.CaseNoteRepository;
 namespace Jube.Service.Repository.CaseNote
 {
     using EntryPayload = EntityAnalysisModelInstanceEntryPayload;
-    using EntryPayloadExtensions =
-        EntityAnalysisModelInstanceEntryPayloadExtensions;
 
     public sealed class CaseNoteService
     {
@@ -259,6 +257,7 @@ namespace Jube.Service.Repository.CaseNote
                 poco.SourceId = (int)(AgentInvocationScope.Active ? CaseNoteSource.AskJooby : CaseNoteSource.User);
                 var saved = await repository.InsertAsync(poco, token).ConfigureAwait(false);
                 op.Entity(saved.Id);
+                op.Subject(saved.CaseId);
                 op.Created();
 
                 await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, existingCase.Id,
@@ -294,7 +293,7 @@ namespace Jube.Service.Repository.CaseNote
                         new DispatchCase(existingCase.Id, existingCase.CaseKey, existingCase.CaseKeyValue), null,
                         payload is null
                             ? null
-                            : new LegacyRender(text => EntryPayloadExtensions.ReplaceTokens(payload, text),
+                            : new LegacyRender(text => payload.ReplaceTokens(text),
                                 () => PreparePostBodyString(saved, existingCase, caseWorkflowStatus,
                                     caseWorkflowAction, payload)), null, token).ConfigureAwait(false);
                 }
@@ -499,6 +498,7 @@ namespace Jube.Service.Repository.CaseNote
                 }
 
                 op.Entity(model.Id);
+                op.Subject(existing.CaseId);
                 op.Updated();
                 existing.IsFinding = model.IsFinding;
 
@@ -579,6 +579,7 @@ namespace Jube.Service.Repository.CaseNote
                 }
 
                 op.Entity(model.Id);
+                op.Subject(existing.CaseId);
                 op.Updated();
 
                 var dto = CaseNoteMapper.ToDto(saved);
@@ -653,6 +654,7 @@ namespace Jube.Service.Repository.CaseNote
                     null, token).ConfigureAwait(false);
 
                 op.Entity(caseId);
+                op.Subject(caseId);
                 op.Updated();
 
                 return string.Empty;

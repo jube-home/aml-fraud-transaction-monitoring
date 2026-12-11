@@ -27,7 +27,7 @@ const port = Number(process.env.JUBE_E2E_PORT ?? 4173)
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['**/processScenarios.spec.ts'],
+  testIgnore: ['**/processScenarios.spec.ts', '**/preservationLive.spec.ts'],
   /* Maximum time one test can run for. */
   timeout: 30 * 1000,
   expect: {

@@ -28,7 +28,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 var result = double.NaN;
 
-                var task = Task.Run(() =>
+                var task = Task.Factory.StartNew(() =>
                 {
                     try
                     {
@@ -38,7 +38,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     {
                         result = double.NaN;
                     }
-                });
+                }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
 #pragma warning disable VSTHRD002
 

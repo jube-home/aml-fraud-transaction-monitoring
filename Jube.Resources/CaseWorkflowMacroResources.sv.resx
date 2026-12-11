@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>Bildplatsen måste vara filnamnet på en ikon och får inte innehålla sökvägsavgränsare.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>Meddelandet vid lyckad körning får inte överstiga {0} tecken.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>Meddelandet vid misslyckad körning får inte överstiga {0} tecken.</value>
+  </data>
 </root>

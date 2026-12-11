@@ -42,6 +42,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                     Svirfd = context.Services.Svirfd,
                     ImplicitAsyncInvocationTracker =
                         context.Services.ImplicitAsyncInvocationTracker,
+                    CancellationToken = context.Services.CancellationToken,
                     AesEncryption = new AesEncryption(
                         context.Services.DynamicEnvironment.AppSettings(
                             "ElementSymmetricEncryptionKey"), IvMode.Deterministic)
@@ -50,6 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                 {
                     PersistToActivationWatcherAsync =
                         context.ConcurrentQueues.PersistToActivationWatcherAsync,
+                    PersistToDatabaseAsync = context.ConcurrentQueues.PersistToDatabaseAsync,
                     PendingTagging = context.ConcurrentQueues.PendingTagging,
                     PendingNotifications = context.ConcurrentQueues.PendingNotifications,
                     PendingWebhooks = context.ConcurrentQueues.PendingWebhooks,
@@ -66,9 +68,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                     GraphRecall = context.EntityAnalysisModels.GraphRecall
                 }
             };
-
-            DataTableBuffersUtility.CreateIfNotExists(context.Services.Log, entityAnalysisModel,
-                context.Services.DynamicEnvironment);
 
             return entityAnalysisModel;
         }
@@ -621,28 +620,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
                 }
             }
 
-            if (record.EnableActivationArchive.HasValue)
-            {
-                entityAnalysisModel.Flags.EnableActivationArchive =
-                    record.EnableActivationArchive.Value == 1;
-
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"Entity Start: Model {entityAnalysisModel.Instance.Id} with Promote Activation Archive value {entityAnalysisModel.Flags.EnableActivationArchive}.");
-                }
-            }
-            else
-            {
-                entityAnalysisModel.Flags.EnableActivationArchive = false;
-
-                if (log.IsDebugEnabled)
-                {
-                    log.Debug(
-                        $"Entity Start: Model {entityAnalysisModel.Instance.Id} with DEFAULT Promote Activation Archive value {entityAnalysisModel.Flags.EnableActivationArchive}.");
-                }
-            }
-
             if (record.EnableRdbmsArchive.HasValue)
             {
                 entityAnalysisModel.Flags.EnableRdbmsArchive = record.EnableRdbmsArchive.Value == 1;
@@ -665,9 +642,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Uti
             }
 
             entityAnalysisModel.Flags.PayloadFormat =
-                record.EntryPayloadLocationTypeId == (byte)Jube.Dto.Options.PayloadFormat.Xml
-                    ? Jube.Dto.Options.PayloadFormat.Xml
-                    : Jube.Dto.Options.PayloadFormat.Json;
+                record.EntryPayloadLocationTypeId == (byte)Dto.Options.PayloadFormat.Xml
+                    ? Dto.Options.PayloadFormat.Xml
+                    : Dto.Options.PayloadFormat.Json;
 
             if (log.IsDebugEnabled)
             {

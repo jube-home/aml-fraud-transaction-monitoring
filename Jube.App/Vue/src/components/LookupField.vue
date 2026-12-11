@@ -17,7 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
 import { useApi } from '../api/useApi'
-import { lookupChoices, lookupSelected, lookupUrl } from '../formModel/lookups'
+import { isBlank, lookupChoices, lookupSelected, lookupUrl } from '../formModel/lookups'
 import type { FormLookup } from '../formModel/types'
 
 const props = defineProps<{
@@ -49,6 +49,30 @@ const choices = computed(() => lookupChoices(options.data.value, props.lookup))
 
 const waiting = computed(() => url.value === undefined)
 const current = computed(() => lookupSelected(choices.value, props.modelValue))
+const gone = computed(
+  () =>
+    Array.isArray(options.data.value) &&
+    !isBlank(props.modelValue) &&
+    String(props.modelValue) !== '0' &&
+    !choices.value.some((choice) => String(choice.value) === current.value),
+)
+
+const range = computed(() =>
+  choices.value.find(
+    (choice) => choice.upper !== undefined && String(choice.value) === current.value,
+  ),
+)
+const level = computed(() => (range.value ? Number(props.modelValue) : 0))
+
+function setLevel(event: Event): void {
+  const input = event.target as HTMLInputElement
+  const lowest = Number(range.value!.value)
+  const typed = input.value.trim() === '' ? lowest : Math.trunc(Number(input.value))
+  const bounded = Math.min(range.value!.upper!, Math.max(lowest, typed))
+
+  input.value = String(bounded)
+  emit('update:modelValue', bounded)
+}
 
 function change(event: Event): void {
   const text = (event.target as HTMLSelectElement).value
@@ -59,27 +83,52 @@ function change(event: Event): void {
 </script>
 
 <template>
-  <select
-    :id="id"
-    class="select select-sm w-full"
-    :class="invalid ? 'select-error' : changed ? 'select-info' : ''"
-    :disabled="disabled || waiting || options.isError.value"
-    :aria-label="label"
-    :aria-required="required || undefined"
-    :value="current"
-    :data-testid="`field-${id}`"
-    @change="change"
-  >
-    <option value="" :disabled="!lookup.allowEmpty">
-      {{ options.isLoading.value ? t('crud.loadingChoices') : t('crud.choose') }}
-    </option>
-    <option
-      v-for="choice in choices"
-      :key="String(choice.value)"
-      :value="String(choice.value)"
-      :selected="String(choice.value) === current"
+  <div :class="lookup.upperField ? 'flex min-w-0 flex-col gap-1' : 'contents'">
+    <select
+      :id="id"
+      class="select select-sm w-full"
+      :class="invalid || gone ? 'select-error' : changed ? 'select-info' : ''"
+      :disabled="disabled || waiting || options.isError.value"
+      :aria-label="label"
+      :aria-required="required || undefined"
+      :value="current"
+      :data-testid="`field-${id}`"
+      @change="change"
     >
-      {{ choice.text }}
-    </option>
-  </select>
+      <option value="" :disabled="!lookup.allowEmpty">
+        {{ options.isLoading.value ? t('crud.loadingChoices') : t('crud.choose') }}
+      </option>
+      <option v-if="gone" key="gone" :value="current" selected>
+        {{ t('crud.choiceGone', { value: current }) }}
+      </option>
+      <option
+        v-for="choice in choices"
+        :key="String(choice.value)"
+        :value="String(choice.value)"
+        :selected="String(choice.value) === current"
+      >
+        {{ choice.text }}
+      </option>
+    </select>
+    <label
+      v-if="range"
+      key="level"
+      class="input input-sm w-full"
+      :class="invalid ? 'input-error' : changed ? 'input-info' : ''"
+    >
+      <input
+        type="number"
+        class="grow"
+        step="1"
+        :min="Number(range.value)"
+        :max="range.upper"
+        :value="level"
+        :disabled="disabled"
+        :aria-label="t('crud.exactLevel', { field: label, min: range.value, max: range.upper })"
+        :data-testid="`field-${id}-level`"
+        @change="setLevel"
+      />
+      <span class="label" dir="ltr">{{ range.value }} - {{ range.upper }}</span>
+    </label>
+  </div>
 </template>

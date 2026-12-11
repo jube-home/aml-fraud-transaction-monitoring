@@ -20,6 +20,8 @@ using MessagePack;
 
 namespace Jube.Dto.EntityApproval
 {
+    using System.Collections.Generic;
+
     [MessagePackObject]
-    public sealed record EntityApprovalChangeDto([property: Key(0)] string Field, [property: Key(1)] string Before, [property: Key(2)] string After, [property: Key(3)] string Status);
+    public sealed record EntityApprovalChangeDto([property: Key(0)] string Field, [property: Key(1)] string Before, [property: Key(2)] string After, [property: Key(3)] string Status, [property: Key(4)] IReadOnlyList<EntityApprovalChangeLineDto> Lines);
 }

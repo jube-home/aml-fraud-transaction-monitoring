@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.OverrideSurface
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107460000)]
-    public class RenameSuppressionToOverride : Migration
+    public class RenameSuppressionToOverride : AnnouncedMigration
     {
         private static readonly (string From, string To)[] tables =
         [

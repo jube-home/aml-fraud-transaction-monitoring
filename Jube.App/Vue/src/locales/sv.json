@@ -17,24 +17,21 @@
     "preservationMove": "JEMP-import och export",
     "adminSecurity": "Säkerhet",
     "adminPerformance": "Prestanda",
-    "adminVisualisations": "Konfiguration av visualisering",
     "adminTelemetry": "Telemetriinställningar",
     "adminSanctionsLoader": "Sanktionsladdare",
     "adminPreservation": "Bevarande",
     "adminTenants": "Hyresgäster",
     "graph": "Graf",
-    "adminGraphs": "Grafinställning",
+    "adminGraphs": "Graf",
     "svirfd": "Svirfd",
     "adminErasure": "Radering och dataåtkomst",
-    "adminGovernance": "Modellstyrning",
     "adminProcesses": "Processdefinitioner",
     "adminProcessInstances": "Processinstanser",
     "adminProcessStatus": "Processstatus",
-    "adminProcessHooks": "Processhookar",
     "adminQueue": "Inkommande kö",
-    "adminReplay": "Agentuppspelning",
-    "adminResolution": "Entitetsupplösning",
-    "adminEntityRisk": "Riskklassning av enheter",
+    "adminFirstResponder": "Första insats",
+    "adminReplay": "Uppspelning av ärendetriage",
+    "adminEntityRisk": "Riskklassning av ärendenycklar",
     "adminProcessMap": "Processkarta",
     "adminHubPlatform": "Plattform",
     "adminHubData": "Data och integration",
@@ -42,19 +39,20 @@
     "adminHubProcesses": "Processer",
     "adminWorkingHours": "Arbetstider",
     "adminAskJoobySettings": "Ask Jooby-inställningar",
-    "adminAskJoobyRuns": "Körningar i Ask Jooby",
     "adminHubAskJooby": "Ask Jooby",
-    "adminAskJoobyConversations": "Konversationer i Ask Jooby"
+    "adminAskJoobyConversations": "Konversationer i Ask Jooby",
+    "adminPlatformHold": "Plattformsstopp",
+    "adminEnvironmentSettings": "Miljöinställningar",
+    "adminAskJoobyModelBenchmark": "Modelltest"
   },
   "adminHub": {
-    "breadcrumb": "Brödsmulor",
     "denied": "Du har inte behörighet att öppna någon sida i den här gruppen.",
     "hubs": {
       "platform": "Hyresgäster, användare och roller, telemetriinställningar och plattformens prestanda.",
       "data": "Var data kommer in och görs redo för användning: visualiseringar, grafer, inkommande kö, sanktionslistor och entitetsmatchning.",
-      "governance": "Godkännande, lagring och ansvar: modellstyrning, bevarande, radering och registerutdrag, entitetsrisk samt agentuppspelning.",
+      "governance": "Godkännande, lagring och ansvar: modellstyrning, bevarande, radering och registerutdrag, riskklassning av ärendenycklar samt uppspelning av ärendetriage.",
       "processes": "Rita, godkänn, koppla, sök och övervaka processer.",
-      "askJooby": "Inställningar, konversationer och körningar för Ask Jooby: hur den är inställd, vad den har fått frågor om och hur varje tur gick."
+      "askJooby": "Inställningar, konversationer och körningar för Ask Jooby: hur den är inställd, vad den har fått frågor om och hur varje körning gick."
     },
     "kinds": {
       "records": "Poster",
@@ -66,25 +64,24 @@
       "security": "Användare, roller, behörigheter och inloggningsgranskning.",
       "telemetry": "Loggräknare och undantagna loggposter för telemetri. Endast plattformsägaren.",
       "performance": "Prestandaräknare, WAF-attacker, loggar och databasstatistik. Endast plattformsägaren.",
-      "visualisations": "Visualiseringsregister, datakällor, parametrar och säkerhetspolicy.",
-      "graphs": "Grafregister, datakällor och konfiguration.",
+      "graphs": "Grafregister, deras kanter och entitetsupplösning.",
       "queue": "Meddelanden som väntar på bearbetning, med omförsök och avvisning.",
       "sanctionsLoader": "Läs in sanktionslistor från fil eller enligt schema. Endast plattformsägaren.",
-      "resolution": "Granska par av grafnoder som kan vara samma entitet.",
-      "entityRisk": "Slå upp, föreslå och godkänn ändringar av entitetsriskbetyg.",
-      "governance": "Granska och godkänn modelländringar per nivå.",
+      "entityRisk": "Slå upp riskklassningar av ärendenycklar, godkänn ändringar och hantera förfallna granskningar.",
       "preservation": "Ögonblicksbilder samt import och export av konfiguration.",
       "erasure": "Förhandsgranska, begär och exportera radering och registerutdrag.",
-      "replay": "Mät en prompt och en modell mot tidigare agentkörningar.",
-      "processHooks": "Starta eller väck processer från plattformshändelser.",
+      "firstResponder": "Kör en hälsorapport över ett tidsfönster och se vilka kontroller som gav utslag. Endast plattformsägaren.",
+      "replay": "Granska ärendetriageagenten mot vad analytikerna beslutade i stängda ärenden, och jämför en prompt eller modell med en annan.",
       "processInstances": "Sök bland alla processinstanser och öppna en.",
       "processStatus": "Processmotorns hälsa, utsändningar och återköer.",
       "processMap": "Var processer används i plattformen.",
       "processDefinitions": "Ladda upp, versionshantera och godkänn processdefinitioner.",
       "workingHours": "De arbetsdagar, arbetstider och helgdagar som tider i arbetstid räknas i.",
-      "askJoobySettings": "Turgränser, sökning, validering och modellinställningar som håller Ask Jooby på rätt spår, med gällande värde, varifrån det kommer och en versionshistorik som du kan återställa.",
-      "askJoobyRuns": "Varje tur Ask Jooby har tagit: vem som frågade, hur den slutade, vad den kostade och om den höll sig till planen, med trädet av specialister och vägen för varje tur.",
-      "askJoobyConversations": "Varje konversation med Ask Jooby hos hyresgästen, även de som startats av ärendeberättelsen, ärendetriagen och processteg: sök efter vad som sades, av vem och när, och läs vilken som helst."
+      "askJoobySettings": "Körningsgränser, sökning, validering och modellinställningar som håller Ask Jooby på rätt spår, med gällande värde, varifrån det kommer och en versionshistorik som du kan återställa.",
+      "askJoobyConversations": "Varje konversation med Ask Jooby hos hyresgästen, även de som startats av ärendeberättelsen, ärendetriagen och processteg: sök efter vad som sades, av vem och när, och läs vilken som helst. Varje konversation visar också sina körningar: hur var och en slutade, vad den kostade och hur den mådde.",
+      "platformHold": "Stoppar transaktionsflödet och varje återkommande bakgrundsuppgift så att databasen eller cachen kan flyttas, och visar när varje nod är stilla. Endast för plattformens ägare.",
+      "environmentSettings": "De inställningar som varje körande instans rapporterar, med den åsidosättning som plattformens ägare kan ange för den. Endast för plattformens ägare.",
+      "askJoobyModelBenchmark": "Kontrollera vilka modeller som kan köra Ask Jooby och hur bra: profiler, kompatibilitetskontroller, tester, jämförelse och rekommendation."
     }
   },
   "prefs": {
@@ -111,6 +108,7 @@
     "resetExpansion": "Återställ",
     "summaryFailed": "Det gick inte att läsa in sammanfattningen.",
     "pager": {
+      "pageNumber": "Sida {page}",
       "navigation": "Sidindelning",
       "first": "Första sidan",
       "previous": "Föregående sida",
@@ -188,6 +186,91 @@
     "negotiateFailed": "Din dator loggade inte in dig automatiskt, och den här installationen godtar inget lösenord. Kontrollera att du är inloggad på din organisations nätverk och försök sedan igen.",
     "retry": "Försök igen"
   },
+  "platformHold": {
+    "title": "Plattformsstopp",
+    "hint": "Stoppar transaktionsflödet och varje återkommande bakgrundsuppgift så att databasen eller cachen kan flyttas. Transaktioner som kommer in väntar och behandlas när stoppet hävs. Medan stoppet pågår avvisas alla andra sidor och alla API-anrop.",
+    "loading": "Läser in plattformsstoppet",
+    "failed": "Plattformsstoppet kunde inte läsas.",
+    "denied": "Bara plattformens ägare kan stoppa plattformen eller häva stoppet.",
+    "refused": "Ändringen avvisades.",
+    "conflict": "Någon annan ändrade stoppet medan du tittade. Sidan visar nu det senaste läget. Kontrollera det och försök igen.",
+    "nowHeld": "Plattformen är stoppad.",
+    "nowReleased": "Stoppet är hävt.",
+    "stateHeld": "Stoppad",
+    "stateRunning": "Körs",
+    "changedBy": "Senast ändrad av",
+    "changedDate": "Senast ändrad",
+    "reasonShown": "Orsak",
+    "reason": "Orsak till stoppet",
+    "reasonPlaceholder": "Till exempel flytt av databasen till en ny server",
+    "reasonHelp": "Krävs för att stoppa. Högst 500 tecken. Den sparas när stoppet hävs.",
+    "hold": "Stoppa plattformen",
+    "release": "Häv stoppet",
+    "nodes": "Noder",
+    "noNodes": "Ingen nod har rapporterat ännu.",
+    "safe": "Varje aktiv nod är stilla. Det är säkert att migrera.",
+    "waiting": "{quiesced} av {total} aktiva noder är stilla. Vänta på varje aktiv nod innan du migrerar.",
+    "ignored": "{count} noder är stoppade eller svarar inte och räknas inte.",
+    "noLive": "Ingen aktiv nod rapporterar. Noder som är stoppade eller inte svarar räknas inte.",
+    "stateLive": "Aktiv",
+    "stateStopped": "Stoppad",
+    "stateNotResponding": "Svarar inte",
+    "yes": "Ja",
+    "no": "Nej",
+    "columns": {
+      "instance": "Instans",
+      "reported": "Rapporterad",
+      "held": "Stoppad",
+      "state": "Status",
+      "quiesced": "Stilla",
+      "invocations": "Transaktioner under körning",
+      "jobs": "Jobbkörningar under körning",
+      "requests": "Förfrågningar under körning"
+    }
+  },
+  "environmentSettings": {
+    "title": "Miljöinställningar",
+    "hint": "De inställningar som varje körande instans rapporterar, med varifrån dess aktuella värde kommer. En åsidosättning som anges här tillämpas av instansen inom några sekunder och gäller tills den rensas. Varje värde visas som det är konfigurerat; hemligheter finns i Docker Secrets och visas här bara som en token.",
+    "loading": "Läser in miljöinställningarna",
+    "failed": "Miljöinställningarna kunde inte läsas.",
+    "denied": "Bara plattformens ägare kan se eller ändra miljöinställningar.",
+    "none": "Ingen instans har rapporterat sina inställningar ännu.",
+    "refused": "Åsidosättningen avvisades.",
+    "conflict": "Någon annan ändrade den här åsidosättningen. Listan har uppdaterats. Kontrollera den och försök igen.",
+    "saved": "Åsidosättningen sparades.",
+    "cleared": "Åsidosättningen rensades.",
+    "instance": "Instans",
+    "instanceOption": "{instance} ({settings} inställningar, {overrides} åsidosättningar)",
+    "filter": "Inställningens namn",
+    "edit": "Redigera",
+    "overrideHelp": "Värdet som körs i stället för miljövariabeln. Högst 4 000 tecken. Använd Rensa åsidosättning för att gå tillbaka till miljövariabeln.",
+    "allInstances": "Tillämpa på varje instans som rapporterar den här inställningen",
+    "save": "Spara åsidosättning",
+    "clear": "Rensa åsidosättning",
+    "record": {
+      "reported": "Vad instansen rapporterar",
+      "missing": "Instansen rapporterar inte längre den här inställningen."
+    },
+    "columns": {
+      "key": "Inställning",
+      "running": "Körande värde",
+      "source": "Källa",
+      "override": "Åsidosättning",
+      "instance": "Instans"
+    },
+    "sources": {
+      "1": "Standard",
+      "2": "Miljövariabel",
+      "3": "Åsidosättning"
+    }
+  },
+  "maintenance": {
+    "title": "Plattformen är i stoppläge för underhåll",
+    "body": "Transaktioner och bakgrundsarbete är pausade medan plattformen underhålls. Den här sidan tar dig tillbaka dit du var så snart stoppet hävs.",
+    "checking": "Kontrollerar om stoppet har hävts.",
+    "signOut": "Logga ut",
+    "signInNotice": "Plattformen är i stoppläge för underhåll. Du kan logga in, men applikationen är otillgänglig tills stoppet hävs."
+  },
   "notFound": {
     "title": "Sidan hittades inte",
     "previous": "Tillbaka",
@@ -198,7 +281,6 @@
     "off": "Av"
   },
   "shell": {
-    "resources": "Resurser",
     "documentation": "Dokumentation",
     "account": "Konto",
     "signedInAs": "Inloggad som",
@@ -208,7 +290,8 @@
     "sessionExpired": "Din session har gått ut. Logga in igen för att fortsätta.",
     "dismiss": "Avfärda",
     "tenant": "Hyresgäst",
-    "sessionWarning": "Din session håller på att gå ut.",
+    "sessionRemaining": "Sessionen går ut om {minutes} min",
+    "sessionRemainingUnderMinute": "Sessionen går ut om mindre än en minut",
     "extendSession": "Förläng session",
     "toggleMenu": "Växla navigering",
     "tenantSearch": "Sök hyresgäster...",
@@ -251,7 +334,11 @@
     "errorStartConversation": "Det gick inte att starta en konversation: {message}",
     "errorGuidance": "Det nådde inte Jooby -- försök skicka igen om en stund.",
     "stopped": "Stoppad.",
-    "errorFileType": "Bara .txt-, .md-, .csv-, .json- eller .log-filer kan bifogas.",
+    "dropHint": "Släpp filerna här för att bifoga dem",
+    "errorFileEmpty": "”{name}” är tom.",
+    "errorFileTooLarge": "”{name}” är större än {limit} MB.",
+    "errorFileCount": "Ett meddelande kan ha högst {limit} filer.",
+    "errorFileType": "Filtypen för ”{name}” kan inte bifogas.",
     "errorAttach": "\"{name}\" kunde inte bifogas.",
     "errorFeedback": "Det gick inte att spara feedbacken: {message}",
     "hintTickOrType": "Bocka i en eller flera, eller skriv ditt eget svar nedan.",
@@ -276,6 +363,7 @@
     "stopRequested": "Stoppar: Jooby avslutar med det den har. Tryck på Stoppa igen för att tvinga fram det.",
     "stopForced": "Tvingar fram stoppet.",
     "planTitle": "Plan",
+    "validationNoteTitle": "Valideringsanteckning",
     "planProgress": "{done} av {total} steg klara",
     "planRevision": "Version {revision}",
     "planReason": "Varför den ändrades: {reason}",
@@ -286,11 +374,15 @@
     "planSkipped": "Hoppades över",
     "planReturned": "Rapporterat, ska kontrolleras",
     "olderConversations": "Äldre konversationer",
-    "noConversationsFound": "Inga konversationer matchar."
+    "noConversationsFound": "Inga konversationer matchar.",
+    "newConversationUnavailable": "Den här konversationen är redan ny.",
+    "attachTypes": "Bifoga textfiler (.txt, .md, .csv, .json, .log; 10 MB), PDF (10 MB, 50 sidor) eller bilder (.png, .jpg, .gif, .webp; 5 MB). Du kan också klistra in eller släppa dem här.",
+    "sendEmpty": "Skriv ett meddelande först.",
+    "sendUploading": "Vänta tills uppladdningen är klar."
   },
   "turnHealth": {
-    "title": "Turens hälsa",
-    "chipLabel": "Turens hälsa: öppna detaljer",
+    "title": "Körningens hälsa",
+    "chipLabel": "Körningens hälsa: öppna detaljer",
     "levels": {
       "OnTrack": "På rätt spår",
       "Watching": "Bevakas",
@@ -307,7 +399,7 @@
       "Narrow": "Avgränsa frågan och sluta vidga sökningen.",
       "StopDelegating": "Sluta skicka ut specialister och använd det de lämnat."
     },
-    "quiet": "Inget att rapportera. Turen är på rätt spår och insatsen står i proportion.",
+    "quiet": "Inget att rapportera. Körningen är på rätt spår och insatsen står i proportion.",
     "peak": "Värst hittills: {level}, {effort}.",
     "peakLevel": "Toppade vid {level}",
     "metersTitle": "Hur mycket av varje gräns som är använd",
@@ -333,8 +425,8 @@
       "AnomalousFinish": "Ett modellanrop slutade på en tokengräns eller ett säkerhetsfilter.",
       "OffAsk": "Det granskade svaret behandlade bara en del av begäran.",
       "NotWhatIAsked": "Någon sa att svaret inte var det som efterfrågades.",
-      "DriftRecorded": "Turen registrerades som att den rört sig bort från begäran.",
-      "EndedOffTrack": "Turen avslutades eftersom den rörde sig bort från begäran.",
+      "DriftRecorded": "Körningen registrerades som att den rört sig bort från begäran.",
+      "EndedOffTrack": "Körningen avslutades eftersom den rörde sig bort från begäran.",
       "EffortRagSearches": "{value} dokumentationssökningar, där {limit} redan är tungt.",
       "EffortToolCalls": "{value} verktygsanrop, där {limit} redan är tungt.",
       "EffortDelegations": "{value} specialister skickades ut, där {limit} redan är tungt.",
@@ -342,26 +434,41 @@
       "EffortCallsAfterEvidence": "{value} anrop gjordes när underlaget redan räckte för att svara.",
       "EffortTokensPerEvidence": "{value} token gick åt för varje funnet belägg.",
       "EffortSpawnsOverPlan": "{value} fler specialister skickades ut än planen har steg för.",
-      "RouteUncertain": "Vändan dirigerades genom att fråga en modell eller som standard, inte med en regel eller efter betydelse, så rutten är det första att kontrollera om svaret missade.",
+      "RouteUncertain": "Körningen dirigerades genom att fråga en modell eller som standard, inte med en regel eller efter betydelse, så rutten är det första att kontrollera om svaret missade.",
       "RouteDeclined": "Specialisten som svarade sa att förfrågan låg utanför dess område, så nästa meddelande dirigeras om från början."
     },
-    "observeOnly": "Detta informerar bara. Det stoppar eller styr inte turen.",
+    "observeOnly": "Detta informerar bara. Det stoppar eller styr inte körningen.",
     "steerLabel": "Vägledning till Jooby",
     "steerPlaceholder": "Säg till Jooby vad den ska göra i stället",
-    "steer": "Styr"
+    "steer": "Styr",
+    "measuresTitle": "Ansträngning mot det som räknas som tungt",
+    "measureValue": "{value} av {heavy}",
+    "measures": {
+      "EffortRagSearches": "Dokumentationssökningar",
+      "EffortToolCalls": "Verktygsanrop",
+      "EffortDelegations": "Utskickade specialister",
+      "EffortWastedCalls": "Upprepade eller tomma anrop",
+      "EffortCallsAfterEvidence": "Anrop efter tillräckliga belägg",
+      "EffortTokensPerEvidence": "Tokens per belägg",
+      "EffortSpawnsOverPlan": "Specialister utöver planen"
+    }
   },
   "notifications": {
     "label": "Aviseringar",
     "labelUnread": "inga aviseringar | en oläst avisering | {count} olästa aviseringar",
     "title": "Aviseringar",
     "markAllRead": "Markera alla som lästa",
+    "driftAction": {
+      "backtest": "Nästa steg: granska modellen och backtesta dess regler.",
+      "retrain": "Nästa steg: granska modellen och träna om den."
+    },
     "kinds": {
       "9": "Ett steg kräver din åtgärd: {task}",
       "8": "Enheten har svarat på rapporten om ärende {id}: {detail}",
       "7": "Din regulatoriska rapport om ärende {id}: {detail}",
       "6": "En regulatorisk rapport om ärende {id} väntar på ditt godkännande",
-      "5": "{count} riskklassningar av enheter ska granskas",
-      "4": "Modell {model}: poängen {score} har driftat avsevärt (PSI {psi})",
+      "5": "{count} riskklassningar av ärendenycklar ska granskas",
+      "4": "Modell {model}: poängen {score} har driftat avsevärt (PSI {psi}). {action}",
       "3": "{workflow}: {open} öppna, {unassigned} utan ägare, {overdue} över servicenivå, {closed} stängda senaste dygnet",
       "2": "Omscreeningen hittade {count} nya möjliga sanktionsträffar",
       "1": "Ärende {id} överskred sin servicenivå: {dimension}",
@@ -369,7 +476,8 @@
       "10": "{action} i ärende {id}: {outcome}. {detail}",
       "11": "Ett steg är försenat: {task}",
       "12": "{user} tog över ärende {id}: {reason}",
-      "13": "{user} har begärt ett sanktionsundantag för {name}, som väntar på ditt beslut"
+      "13": "{user} har begärt ett sanktionsundantag för {name}, som väntar på ditt beslut",
+      "14": "Försenade modellstyrningsgranskningar: {count}"
     },
     "dimensions": {
       "0": "okänd",
@@ -401,6 +509,7 @@
     "builder": "Byggare",
     "coder": "Kodredigerare",
     "coderLabel": "Regelkod",
+    "generatedScript": "Genererat skript",
     "diverged": "Koden stämmer inte längre med byggaren, så byggaren är låst tills du återställer den.",
     "reset": "Återställ till byggaren",
     "addRule": "Lägg till regel",
@@ -413,8 +522,8 @@
     "placeholderMany": "{name}, separerade med kommatecken",
     "placeholderDate": "{text} (2026-01-31T00:00:00)",
     "orAField": "{text}, eller ett fält",
-    "droppedFields": "Dessa fält är inte längre tillgängliga och har tagits bort från regeln: {fields}. Granska regeln.",
-    "restoreFailed": "De sparade byggarreglerna kunde inte återställas. Granska regeln.",
+    "droppedFields": "Dessa fält är inte längre tillgängliga: {fields}. Den sparade regeln behålls oförändrad och körs som den är skriven.",
+    "restoreFailed": "De sparade byggarreglerna kunde inte visas i byggaren. Den sparade regeln behålls oförändrad och körs som den är skriven.",
     "compiled": "Kompilerad",
     "errors": "Fel",
     "disconnected": "Frånkopplad",
@@ -427,7 +536,12 @@
       "date": "{argument}: ett datum och klockslag, till exempel 2026-01-31T00:00:00, krävs.",
       "list": "{argument}: välj en lista.",
       "field": "{argument}: välj ett fält.",
-      "controlCharacters": "{argument}: radbrytningar och styrtecken kan inte användas."
+      "controlCharacters": "{argument}: radbrytningar och styrtecken kan inte användas.",
+      "quotes": "{argument}: typografiska citattecken eller citattecken i full bredd kan inte användas; skriv raka citattecken.",
+      "boolean": "{argument}: välj True eller False.",
+      "tooMany": "{argument}: högst 200 värden kan anges.",
+      "mixed": "{argument}: ange antingen värden eller fält, inte båda.",
+      "extra": "{argument}: den här operatorn tar inget värde."
     },
     "field": "Fält",
     "operator": "Operator",
@@ -546,13 +660,25 @@
       "notAllowed": "{word} är inte tillåtet i den här typen av regel.",
       "noMember": "{owner} har ingen medlem som heter {name}.",
       "useSuggestion": "Använd {suggestion}",
-      "assignToMatched": "Tilldela Matched"
+      "assignToMatched": "Tilldela Matched",
+      "loop": "{word} är inte tillåtet: en regel körs redan en gång per post och har inga egna loopar.",
+      "loopInScan": "{word} är inte tillåtet: regeln körs redan en gång per post; skriv Exit For för att avsluta genomgången eller Continue For för att gå till nästa post.",
+      "scanOnly": "{word} är endast för abstraktionsregler, där det avslutar genomgången eller går till nästa post.",
+      "commentNotSupported": "En kommentar kan inte användas i en regel; ta bort den eller skriv förklaringen i Beskrivning.",
+      "dateLiteralNotSupported": "{word} kan inte användas: skriv ett datum som text, till exempel \"2026-01-31\".ToIsoDateTime().",
+      "exponentNotSupported": "{word} kan inte användas: skriv talet fullt ut, till exempel 100000 i stället för 1e5."
     },
     "gutter": {
       "stop": "Avslutar genomgången",
       "skip": "Går till nästa post",
       "answer": "Sätter svaret"
-    }
+    },
+    "notCompiled": "Regeln kunde inte kompileras.",
+    "preserved": "Den sparade regeln har öppnats oförändrad i kodredigeraren och körs som den är skriven. Återställ bygger om den från byggaren.",
+    "regenerationDiffers": "Byggaren skulle nu skriva regeln annorlunda, så den sparade texten har behållits.",
+    "resetTitle": "Återställa koden?",
+    "resetBody": "Återställ ersätter koden med texten som byggaren skriver. Handskriven kod kasseras; ångra tar tillbaka den.",
+    "resetCancel": "Behåll koden"
   },
   "filterBuilder": {
     "operator": {
@@ -607,8 +733,8 @@
     "noColumns": "Det finns ännu inga filtrerbara kolumner för den här datakällan.",
     "loading": "Läser in filterbyggaren",
     "loadFailed": "Filterbyggaren kunde inte läsas in. Uppdatera sidan för att försöka igen.",
-    "droppedFields": "Dessa fält är inte längre tillgängliga och har tagits bort från filtret: {fields}. Granska filtret.",
-    "restoreFailed": "Det sparade filtret kunde inte återställas. Granska filtret.",
+    "droppedFields": "Dessa fält är inte längre tillgängliga: {fields}. Det sparade filtret behålls oförändrat tills du redigerar det; redigering tar bort dem.",
+    "restoreFailed": "Det sparade filtret kunde inte visas i byggaren. Det behålls oförändrat tills du redigerar det.",
     "diaryType1": "Granskning",
     "diaryType2": "Kundsvar",
     "diaryType3": "Regulatorisk tidsfrist",
@@ -754,18 +880,12 @@
     "history": "Godkännandehistorik",
     "historyEmpty": "Inga godkännanden eller avslag registrerade.",
     "historyDenied": "Godkännandehistoriken är inte tillgänglig för dig.",
-    "versions": "Ersatta versioner",
-    "versionsEmpty": "Inga ersatta versioner ännu.",
-    "versionsDenied": "Versionshistoriken är inte tillgänglig för dig.",
     "awaitingDecision": "Väntar på beslut",
     "notePlaceholder": "Anteckning (valfri)",
     "approve": "Godkänn",
     "reject": "Avslå",
     "resubmit": "Skicka in igen",
     "retract": "Dra tillbaka",
-    "compare": "Jämför",
-    "changesTitle": "Ändringar i version {version}",
-    "firstVersion": "Det här är första versionen, så det finns inget tidigare att jämföra med.",
     "changesEmpty": "Inget synligt fält ändrades.",
     "changesFailed": "Ändringarna kunde inte läsas in.",
     "refused": "{action} nekades.",
@@ -803,12 +923,26 @@
       "Reject": "Avslagen.",
       "Resubmit": "Inskickad igen.",
       "Retract": "Tillbakadragen."
+    },
+    "whatChanged": "Vad som ändrades",
+    "returnTitle": "Skicka in igen eller dra tillbaka",
+    "fullRecord": "Hela posten",
+    "superseded": "Ersatt",
+    "changes": {
+      "created": "Skapad i den här versionen, så det finns ingen tidigare version att jämföra med.",
+      "deleted": "Den här versionen tar bort posten.",
+      "restored": "Den här versionen återställer posten.",
+      "against": "Jämfört med version {version}.",
+      "edited": "Redigerad",
+      "added": "Tillagd",
+      "removed": "Borttagen"
     }
   },
   "valueGrid": {
     "title": "Värden",
     "search": "Hitta ett värde",
-    "add": "Lägg till värde",
+    "addBlocked": "Spara eller avbryt först den öppna raden.",
+    "nothingToApprove": "Inget väntar på ditt godkännande.",
     "approveAll": "Godkänn alla väntande",
     "loading": "Läser in värden",
     "loadFailed": "Värdena kunde inte läsas in. Uppdatera sidan och försök igen.",
@@ -832,7 +966,7 @@
     "refused": "Begäran avvisades.",
     "notNumber": "{field} måste vara ett tal.",
     "confirmTitle": "Ta bort det här värdet?",
-    "confirmBody": "Det visas som en väntande borttagning tills en granskare godkänner det.",
+    "confirmBody": "Inget tas bort ännu: borttagningen skickas till en granskare, en andra person, för godkännande. Tills den har godkänts gäller värdet som förut och visas som Borttagning väntar på godkännande.",
     "state": {
       "approved": "Godkänt",
       "awaiting": "Väntar på godkännande",
@@ -860,18 +994,25 @@
     "title": "Kolumnstatistik",
     "empty": "Ingen statistik för det här urvalet.",
     "noValues": "Inga värden",
-    "chartOpen": "Visa hela diagrammet",
-    "histogramLabel": "Fördelning över {bins} intervall från {min} till {max}, de flesta värden nära {peak} ({count})",
-    "bar": "{bin}: {count}",
     "col": {
       "column": "Kolumn",
-      "distribution": "Fördelning",
       "min": "Min",
       "max": "Max",
       "mean": "Medelvärde",
       "median": "Median",
-      "standardDeviation": "Standardavvikelse"
-    }
+      "standardDeviation": "Standardavvikelse",
+      "count": "Antal",
+      "firstQuartile": "Q1",
+      "thirdQuartile": "Q3"
+    },
+    "histogramOf": "Histogram över {column}",
+    "boxPlotOf": "Lådagram över {column}",
+    "range": "Variationsbredd",
+    "interquartileRange": "Kvartilavstånd",
+    "whiskers": "Morrhår",
+    "whiskersValue": "{lower} till {upper}",
+    "outliers": "Extremvärden",
+    "outliersHint": "Mer än 1,5 gånger kvartilavståndet bort"
   },
   "chart": {
     "loading": "Ritar diagrammet",
@@ -919,8 +1060,7 @@
       "model": "Modell",
       "createdUser": "Skapad av",
       "createdDate": "Skapad",
-      "actions": "Åtgärder",
-      "approval": "Godkännande"
+      "actions": "Åtgärder"
     },
     "page": {
       "loading": "Läser in åsidosättningar",
@@ -934,11 +1074,8 @@
       "forced": "en tvingad | {count} tvingade"
     },
     "approval": {
-      "review": "Granska",
-      "close": "Stäng",
-      "title": "Godkännande av Force-åsidosättningen {name}",
-      "note": "En Force-åsidosättning börjar gälla först när en andra person med godkännandebehörighet har godkänt den. Dessförinnan påverkar den inte poängsättningen. Ändring eller borttagning väntar också på godkännande, och den senast godkända versionen gäller under tiden.",
-      "awaiting": "Inga Force-åsidosättningar väntar på godkännande | En Force-åsidosättning väntar på godkännande | {n} Force-åsidosättningar väntar på godkännande"
+      "note": "En åsidosättning börjar gälla först när de godkännanden som modellen kräver har getts av andra än den som skapade den. Fram till dess påverkar den inte poängsättningen. Att ändra eller ta bort den väntar också på godkännande, och den senast godkända versionen gäller under tiden.",
+      "awaiting": "Inga åsidosättningar väntar på godkännande | En åsidosättning väntar på godkännande | {n} åsidosättningar väntar på godkännande"
     },
     "updating": "Uppdaterar…"
   },
@@ -1004,12 +1141,15 @@
       "when": "Datum och tid för synkronisering",
       "schedule": "Schemalägg den här modellen",
       "now": "Synkronisera den här modellen nu",
-      "refresh": "Uppdatera",
       "empty": "Ingen motorinstans har rapporterat.",
       "chooseFirst": "Välj först datum och tid.",
       "tooFar": "Schemat ligger för långt fram i tiden. Välj ett närmare datum.",
       "refused": "Du har inte behörighet att schemalägga synkronisering.",
       "failed": "Synkroniseringen kunde inte schemaläggas.",
+      "status": {
+        "synced": "Synkroniserad på {done} av {total} motorinstanser.",
+        "pending": "Synkronisering pågår. {done} av {total} motorinstanser är uppdaterade."
+      },
       "col": {
         "instance": "Instans",
         "heartbeat": "Hjärtslag",
@@ -1068,10 +1208,6 @@
       "key": "Enheterna löper från vänster till höger: var och en ligger till vänster om det den använder. En ruta med ett tal grupperar alla enheter av det slaget; välj den, eller dess knapp, för att visa dem en och en. Enheter med fynd ritas alltid för sig, med gul ring för varningar och röd för fel."
     },
     "pending": {
-      "label": "Väntande godkännanden per typ",
-      "entities": "Entiteter som väntar på godkännande",
-      "empty": "Inget väntar på godkännande.",
-      "nothing": "Inget väntar på godkännande i den här modellen.",
       "noView": "Du har inte behörighet att visa väntande godkännanden.",
       "loadFailed": "De väntande godkännandena kunde inte läsas in.",
       "noPermission": "Du har inte behörighet att göra det.",
@@ -1081,20 +1217,6 @@
       "approve": "Godkänn",
       "reject": "Avslå",
       "approveValues": "Godkänn värden",
-      "deletion": "Borttagning",
-      "edit": "Redigering",
-      "col": {
-        "kind": "Typ",
-        "waiting": "Väntar (entiteter och värden)",
-        "deletions": "Varav borttagningar",
-        "name": "Namn",
-        "change": "Ändring",
-        "version": "Version",
-        "madeBy": "Gjord av",
-        "values": "Värden",
-        "actions": "Åtgärder",
-        "step": "Steg"
-      },
       "step": {
         "waitingTitle": "Väntar i godkännandeprocessen",
         "waiting": "Ändringen ligger hos processen {process}, startad av {user}. Nästa steg väntar inte på dig.",
@@ -1112,20 +1234,9 @@
       "sound": "Sund"
     },
     "section": {
-      "findings": "Vad som är fel",
-      "engine": "Körs den av motorn",
-      "dependencies": "Vad den är beroende av",
-      "pending": "Vad som väntar på godkännande"
-    },
-    "hint": {
-      "findings": "Varje kontroll som misslyckades, per entitet",
-      "engine": "Vilka instanser som har läst in den och när den nästa gång synkroniseras",
-      "dependencies": "Entiteterna den använder och eventuella som saknas",
-      "pending": "Ändringar som inte är aktiva förrän de har godkänts"
-    },
-    "index": "Avsnitt i integritetskontrollen",
-    "panes": {
-      "index": "avsnittsindexet"
+      "findings": "Resultat",
+      "dependencies": "Beroenden",
+      "status": "Status"
     },
     "category": {
       "dependencies": "Beroenden",
@@ -1157,6 +1268,8 @@
       "missing": "Saknat namn"
     },
     "approvalKind": {
+      "24": "Begäran om spärrad betalning",
+      "25": "Frisläppningskrok",
       "1": "Modell",
       "2": "Lista",
       "3": "Listvärde",
@@ -1174,10 +1287,12 @@
       "15": "Uttömmande instans",
       "16": "Aktiveringsregel",
       "17": "Tagg",
+      "18": "Analysinstans",
+      "19": "Intervall för svarshöjning",
       "20": "Grafåterkallning",
       "21": "Svirfd",
-      "22": "Force-åsidosättning",
-      "23": "Force-åsidosättning av regel"
+      "22": "Modellåsidosättning",
+      "23": "Regelåsidosättning"
     }
   },
   "ruleTools": {
@@ -1397,14 +1512,10 @@
     "summary": "Aktiveringar per regel",
     "summaryEmpty": "Sammanfattningen visas när aktiveringar anländer.",
     "col": {
-      "created": "Skapad",
       "entity": "Entitet",
-      "rule": "Aktiveringsregel",
       "elevation": "Höjd",
-      "content": "Svar",
       "colour": "Aktiveringsfärg",
-      "actions": "Åtgärder",
-      "range": "Intervall"
+      "actions": "Åtgärder"
     },
     "page": {
       "loading": "Läser in bevakaren",
@@ -1427,10 +1538,17 @@
   "sanction": {
     "title": "Sanktionssökning",
     "multiPartString": "Flerdelad sträng",
-    "multiPartHint": "Ett namn eller en fras; varje del matchas mot sanktionslistorna.",
     "distance": "Avstånd",
     "maxDistanceRatio": "Högsta avståndskvot",
     "maxCoverageRatio": "Högsta täckningskvot",
+    "matchAlgorithm": "Matchningsalgoritm",
+    "matchAlgorithms": {
+      "levenshtein": "Levenshteinavstånd",
+      "jaroWinkler": "Jaro-Winkler-likhet",
+      "tokenSet": "Tokenmängd"
+    },
+    "minimumSimilarity": "Minsta likhet",
+    "transliterate": "Translitterera kyrilliska och grekiska",
     "check": "Kontrollera",
     "checking": "Kontrollerar",
     "prompt": "Ange ett namn eller en fras att söka efter.",
@@ -1481,6 +1599,9 @@
     "csv": "CSV"
   },
   "crud": {
+    "savedAs": "Sparas som {name}",
+    "choiceGone": "{value} (finns inte längre)",
+    "exactLevel": "{field}: exakt värde från {min} till {max}",
     "loading": "Läser in formuläret",
     "modelFailed": "Ingen formulärmodell är tillgänglig för {area}.",
     "recordsFailed": "Posterna kunde inte läsas in.",
@@ -1536,6 +1657,7 @@
     "changedCount": "inga fält ändrade | 1 fält ändrat | {count} fält ändrade",
     "externalPending": "{actor} ändrade den här posten medan du har osparade ändringar.",
     "externalConflict": "Den här posten har ändrats sedan du öppnade den, så din sparning avvisades.",
+    "externalConflictReloaded": "Den här posten har ändrats sedan du öppnade den, så din sparning avvisades. Den senaste versionen visas nu: gör din ändring igen och spara.",
     "externalDeleted": "{actor} tog bort den här posten.",
     "reload": "Läs in igen och förlora mina ändringar",
     "keepEditing": "Fortsätt redigera",
@@ -1546,6 +1668,8 @@
     },
     "incomplete": "Slutför visningen innan du sparar: SQL måste vara giltig och ett diagram eller rutnät måste väljas.",
     "restrictedByPermission": "Vissa åtgärder är dolda eftersom din roll saknar den behörighet de kräver.",
+    "outcomeLabel": "Utfall",
+    "outcomeNone": "Ingen",
     "reduction": {
       "label": "Variabelreduktion",
       "default": "Standard för algoritmen",
@@ -1555,6 +1679,7 @@
     }
   },
   "hierarchy": {
+    "shown": "{count} visas",
     "add": "Ny",
     "total": "{count} totalt",
     "none": "Inga ännu",
@@ -1562,6 +1687,7 @@
     "locked": "{count} låsta",
     "failed": "Kunde inte läsas in",
     "awaiting": "{count} väntar",
+    "valuesAwaiting": "Värden som väntar: {count}",
     "find": "Hitta ett kort",
     "noMatch": "Inget matchar"
   },
@@ -1620,7 +1746,38 @@
     "file": "CSV-fil",
     "loaded": "{name} lästes in.",
     "failed": "Filen kunde inte läsas in.",
-    "refused": "Endast landlord kan läsa in sanktionsfiler."
+    "refused": "Endast landlord kan läsa in sanktionsfiler.",
+    "queued": "{name} togs emot och importeras.",
+    "status": "Importstatus",
+    "failedUnknown": "Importen misslyckades utan att ange någon orsak.",
+    "followFailed": "Importens förlopp kunde inte läsas.",
+    "byLoader": "Hämtad av inläsaren",
+    "states": {
+      "pending": "Väntar",
+      "running": "Pågår",
+      "succeeded": "Lyckades",
+      "failed": "Misslyckades"
+    },
+    "counts": {
+      "rows": "Rader",
+      "inserted": "Infogade",
+      "revived": "Återaktiverade",
+      "unchanged": "Oförändrade",
+      "removed": "Borttagna",
+      "rejected": "Avvisade"
+    },
+    "recent": {
+      "title": "Senaste importer",
+      "hint": "De 50 senaste importerna för den valda källan, oavsett om de laddades upp här eller hämtades av inläsaren.",
+      "none": "Den här källan har inga importer ännu.",
+      "failed": "Importerna kunde inte läsas."
+    },
+    "columns": {
+      "created": "Skapad",
+      "createdBy": "Skapad av",
+      "file": "Fil",
+      "status": "Status"
+    }
   },
   "dataset": {
     "title": "Träningsdatamängd",
@@ -1677,6 +1834,12 @@
     "inUse": "Datamängden används fortfarande av en Exhaustive-adaptation som inte har avslutat träningen.",
     "refused": "Du har inte behörighet att hantera datamängder.",
     "uploadFailed": "Datamängden kunde inte laddas upp.",
+    "uploadQueueFull": "För många uppladdningar väntar redan. Försök igen när en av dem är klar.",
+    "uploadPending": "Filen har tagits emot och väntar på att läsas.",
+    "uploadRunning": "Filen läses.",
+    "uploadFollowFailed": "Uppladdningens förlopp kunde inte läsas.",
+    "uploadRejected": "Filen avvisades.",
+    "uploadReadFailed": "Filen kunde inte läsas.",
     "confirmFailed": "Mappningen kunde inte sparas.",
     "deleteFailed": "Datamängden kunde inte tas bort."
   },
@@ -1688,7 +1851,9 @@
       "completed": "Slutförd",
       "models": "Tränade modeller",
       "sinceBest": "Sedan bästa",
-      "updated": "Uppdaterad"
+      "updated": "Uppdaterad",
+      "threshold": "Övervakningströskel",
+      "thresholdHint": "Den poäng vid eller över vilken modellen räknas som ett överskridande. Tomt betyder 0.5. En ändring måste godkännas innan motorn använder den."
     },
     "batch": {
       "baseValue": "Basvärde",
@@ -1864,7 +2029,8 @@
       "off": "av",
       "summary": "{source}, klassdefinition {filter}, bootstrap {bootstrap}, anomalidetektering {anomaly}. Öppna för att ändra."
     },
-    "activateFailed": "Flaggan Aktiv kunde inte ändras."
+    "activateFailed": "Flaggan Aktiv kunde inte ändras.",
+    "thresholdFailed": "Övervakningströskeln kunde inte ändras."
   },
   "analytics": {
     "band": {
@@ -2049,14 +2215,26 @@
     },
     "viewOnly": "Den här sidan är skrivskyddad. Befordran, återställning, tilldelning, träning och alla andra ändringar i Advanced Analytics görs via agenten, som beslutar utifrån detta underlag. En version med oanvändbar statistik ska inte befordras: inga signifikanta koefficienter, en mycket liten testmängd, perfekt separation, utebliven konvergens eller en AUC på testdata nära 0,5."
   },
+  "codeEditor": {
+    "tooLong": "Ändringen infördes inte: den här redigeraren rymmer högst {limit} tecken."
+  },
+  "caseTemplate": {
+    "label": "HTML-mall",
+    "preview": "Förhandsgranskning",
+    "previewHint": "Token visas som de är skrivna; de fylls i på ett ärende.",
+    "placeholder": "{'<'}p{'>'}[{'@'}Payload.AccountId{'@'}]{'<'}/p{'>'}"
+  },
   "caseSql": {
     "label": "SQL för ärendet",
-    "hint": "En enda SELECT som körs för ett ärende, skrivskyddad mot dina egna rader. Använd {'@'}Id för ärendet och {'@'}CaseKeyValue för dess nyckelvärde. Raderna som returneras är tillgängliga för layouten och för e-post- och HTTP-mallarna som rows, till exempel [{'@'} rows[0].Name {'@'}]. Lämna tomt för att rita från ärendets lagrade nyttolast som tidigare.",
+    "hint": "En enda SELECT som körs för ett ärende, skrivskyddad mot dina egna rader. Raderna som returneras är tillgängliga för layouten och för e-post- och HTTP-mallarna som rows, till exempel [{'@'}rows[0].Name{'@'}]. Lämna tomt för att rita från ärendets lagrade nyttolast som tidigare.",
     "caseId": "Ärende-id att prova på",
     "run": "Kör SQL",
     "summary": "{count} rader på {ms} ms",
     "truncated": "Fler rader kom tillbaka än de som visas.",
     "empty": "SQL kördes och returnerade inga rader.",
+    "noSql": "Skriv SQL-frågan först.",
+    "placeholder": "select c.\"Id\", c.\"CaseKeyValue\" from \"Case\" c where c.\"Id\" = {'@'}Id",
+    "booleanAccess": "Denna SQL läser organisationens rader, oavsett vilka tabellbehörigheter den som handlägger ärendet har. Endast sant eller falskt kommer tillbaka.",
     "noCase": "Ange id för ett ärende att prova på.",
     "grid": "Rader som SQL returnerade",
     "authorAccess": "Denna SQL körs med författarens behörighet, inte med behörigheten hos den som öppnar ärendet. Alla som kan öppna ett ärende i detta arbetsflöde ser vad den returnerar, oavsett sina egna tabellbehörigheter. Den får bara ärendets eget id och nyckelvärde, som {'@'}Id och {'@'}CaseKeyValue."
@@ -2077,7 +2255,16 @@
     "columns": {
       "title": "Resultatkolumner",
       "empty": "Kolumnerna visas här när kommandot är giltigt.",
-      "unused": "Ritas inte"
+      "unused": "Ritas inte",
+      "ordinal": "#",
+      "name": "Namn",
+      "type": "Typ",
+      "role": "Roll",
+      "chosen": "{role}, vald",
+      "byPosition": "{role}, efter position",
+      "inGrid": "I rutnätet",
+      "shown": "Visas",
+      "hidden": "Dold"
     },
     "show": {
       "title": "Visa som",
@@ -2111,7 +2298,7 @@
     },
     "template": {
       "label": "Mall",
-      "hint": "Lägg ut raderna i din egen markup. Skriv ut ett värde med ett token som [{'@'} rows[0].column {'@'}], upprepa ett element med v-for=\"row in rows\", välj med v-if och v-else, lägg ett token i ett attribut som class=\"badge [{'@'} row.status {'@'}]\" och formatera värden med filtren number, percent, currency, date, dateTime, round, truncate, upper, lower, default och join, skrivna efter ett lodstreck. Namn skiljer inte på versaler och gemener. Endast säkra taggar tillåts och varje värde skyddas. Använd row['kolumnnamn'] för namn med mellanslag."
+      "hint": "Lägg ut raderna i din egen markup. Skriv ut ett värde med ett token som [{'@'}rows[0].column{'@'}], upprepa ett element med v-for=\"row in rows\", välj med v-if och v-else, lägg ett token i ett attribut som class=\"badge [{'@'}row.status{'@'}]\" och formatera värden med filtren number, percent, currency, date, dateTime, round, truncate, upper, lower, default och join, skrivna efter ett lodstreck. Namn skiljer inte på versaler och gemener. Endast säkra taggar tillåts och varje värde skyddas. Använd row['kolumnnamn'] för namn med mellanslag."
     },
     "test": {
       "run": "Kör SQL",
@@ -2134,41 +2321,23 @@
       "title": "Visualiseringar",
       "empty": "Inga visualiseringar finns i katalogen.",
       "back": "Alla visualiseringar",
-      "col": {
-        "name": "Namn",
-        "tiles": "Rutor",
-        "parameters": "Parametrar",
-        "lastRun": "Senaste körning",
-        "runBy": "Kördes av",
-        "runs": "Körningar, {days} dagar",
-        "failed": "Misslyckade, {days} dagar",
-        "average": "Genomsnitt"
-      },
-      "open": "Öppna",
       "search": "Sök visualiseringar",
       "searchPlaceholder": "Sök på namn",
       "count": "inga visualiseringar | {count} visualisering | {count} visualiseringar",
       "list": "Visualiseringskatalog",
       "noMatch": "Inga visualiseringar matchar.",
-      "neverRun": "Aldrig körd",
-      "unavailable": "saknas",
-      "ms": "{count} ms",
       "windowNote": "Körningar, misslyckanden och genomsnittet gäller de senaste {days} dagarna och räknar rutkörningar: en körning av panelen kör varje ruta. Senaste körning gäller all tid.",
-      "detail": {
-        "tiles": "Rutor",
+      "includeInactive": "Inkludera inaktiva",
+      "new": "Ny visualisering",
+      "setupTitle": "Ställ in en visualisering",
+      "col": {
+        "name": "Namn",
+        "tiles": "Paneler",
         "parameters": "Parametrar",
-        "noTiles": "Den här panelen har inga aktiva rutor.",
-        "noParameters": "Den här panelen efterfrågar inga parametrar.",
-        "failed": "Kunde inte läsa in detta.",
-        "unknownKind": "Ruta",
-        "type": {
-          "text": "Text",
-          "integer": "Heltal",
-          "decimal": "Decimaltal",
-          "dateTime": "Datum och tid",
-          "flag": "Flagga"
-        }
-      }
+        "lastRun": "Senaste körning",
+        "failed": "Misslyckade"
+      },
+      "open": "Öppna"
     },
     "retry": "Försök igen",
     "story": {
@@ -2176,14 +2345,116 @@
       "tiles": "inga rutor | {count} ruta | {count} rutor",
       "parameters": "inga parametrar | {count} parameter | {count} parametrar"
     },
-    "refresh": "Uppdatera"
+    "refresh": "Uppdatera",
+    "present": "Helskärm",
+    "print": "Skriv ut",
+    "edit": {
+      "start": "Redigera",
+      "done": "Klar",
+      "save": "Spara layout",
+      "saving": "Sparar",
+      "discard": "Ignorera ändringar",
+      "saved": "Layouten sparades.",
+      "conflict": "Någon annan har ändrat den här instrumentpanelen sedan du öppnade den. Ladda om för att se ändringarna och ordna sedan om.",
+      "reload": "Ladda om",
+      "failed": "Layouten kunde inte sparas. Försök igen.",
+      "hint": "Dra en bricka i handtaget för att flytta den, eller dra i hörnet för att ändra storlek. När en bricka är markerad flyttar piltangenterna den och Skift med piltangenterna ändrar storlek.",
+      "canvas": "Layoutredigerare för instrumentpanelen",
+      "move": "Flytta brickan {name}",
+      "resize": "Ändra storlek på brickan {name}",
+      "size": "{columns} gånger {rows}",
+      "position": "{name}: kolumn {column}, rad {row}, {columns} kolumner gånger {rows} rader",
+      "remove": "Ta bort brickan {name}",
+      "confirmRemove": "Bekräfta borttagning av brickan {name}",
+      "confirm": "Bekräfta",
+      "removeFailed": "Brickan kunde inte tas bort.",
+      "locked": "{name} är låst och kan inte flyttas.",
+      "add": "Lägg till bricka",
+      "duplicate": "Duplicera brickan {name}",
+      "newTile": "Ny bricka",
+      "copyOf": "{name} (kopia)",
+      "starter": "Redigera frågan för den här brickan",
+      "createFailed": "Brickan kunde inte skapas.",
+      "editTile": "Redigera brickan {name}",
+      "params": {
+        "usedBy": "används av {count}",
+        "unused": "används inte",
+        "none": "Inga parametrar. Skriv {'@'}namn i en fråga för att använda en.",
+        "dataType": "Typ",
+        "default": "Standardvärde",
+        "required": "Obligatorisk",
+        "save": "Spara",
+        "delete": "Ta bort",
+        "failed": "Parametern kunde inte sparas.",
+        "type": {
+          "1": "Text",
+          "2": "Heltal",
+          "3": "Decimaltal",
+          "4": "Datum och tid",
+          "5": "Flagga"
+        },
+        "legend": "Parametrar",
+        "add": "Lägg till parameter",
+        "declare": "{'@'}{name} används av {count}: deklarera den",
+        "editOne": "Redigera parametern {name}",
+        "name": "Namn",
+        "daysBefore": "Dagar före i dag",
+        "cancel": "Avbryt",
+        "history": "Historik och detaljer",
+        "renameEffect": "Ingen ruta använder det här namnet ännu. | 1 ruta använder det här namnet; dess SQL uppdateras när du sparar. | {count} rutor använder det här namnet; deras SQL uppdateras när du sparar.",
+        "savedAs": "Sparas som {name}",
+        "nameLocked": "Den låsta rutan {tile} använder det här namnet, så det kan inte byta namn.",
+        "deleteTitle": "Ta bort parametern {name}?",
+        "deleteBody": "Ingen ruta använder den här parametern. | 1 ruta använder den här parametern och får inte längre något värde för den. | {count} rutor använder den här parametern och får inte längre något värde för den."
+      },
+      "undo": "Ångra",
+      "redo": "Gör om",
+      "undone": "Ångrat",
+      "redone": "Gjort om",
+      "view": {
+        "label": "Visa som",
+        "edit": "Redigera",
+        "desktop": "Dator",
+        "tablet": "Surfplatta",
+        "phone": "Telefon",
+        "saved": "Detta visar den sparade ordningen. Spara dina ändringar för att se dem här."
+      },
+      "tile": {
+        "query": "Fråga och visning",
+        "details": "Detaljer och åtkomst",
+        "sections": "Brickans avsnitt",
+        "subtitle": "Ändra vad brickan visar, vem som ser den och dess historik.",
+        "title": "Redigera brickan {name}",
+        "name": "Namn",
+        "save": "Spara bricka",
+        "locked": "Den här brickan är låst och kan inte ändras.",
+        "loadFailed": "Brickan kunde inte läsas in.",
+        "conflict": "Någon annan har ändrat brickan. Stäng redigeraren och öppna den igen för att se deras version.",
+        "invalid": "Brickan godkändes inte. Kontrollera frågan och visningen och försök igen.",
+        "failed": "Brickan kunde inte sparas."
+      },
+      "settings": "Inställningar",
+      "recordTitle": "Inställningar för visualisering",
+      "record": {
+        "title": "Visualiseringar",
+        "singular": "Visualisering",
+        "hint": "Definiera paneler, deras datakällor och deras parametrar."
+      },
+      "blank": "Den här instrumentpanelen har inga brickor ännu. Lägg till en bricka, eller beskriv vad du vill se och be Jooby göra ett utkast.",
+      "paramTitle": "Parameterinformation",
+      "paramSubtitle": "Namn, typ, delning och historik för den här parametern.",
+      "recordSubtitle": "Namn, delning och historik för den här instrumentpanelen.",
+      "ask": "Fråga Jooby"
+    }
   },
   "preservation": {
-    "password": {
-      "title": "Paketlösenord",
-      "hint": "Lösenordet är paketets krypteringsnyckel. Samma lösenord behövs för att importera det igen.",
-      "label": "Lösenord",
-      "short": "Lösenordet måste vara minst {count} tecken. Export och import är avstängda tills det är uppfyllt."
+    "transfer": {
+      "uploading": "Laddar upp paketet",
+      "waiting": "Väntar på att starta",
+      "running": "Körs",
+      "downloading": "Laddar ner paketet",
+      "cancel": "Avbryt",
+      "cancelled": "Åtgärden avbröts."
     },
     "export": {
       "title": "Exportera ett paket",
@@ -2191,7 +2462,11 @@
       "summaryFailed": "Det gick inte att räkna ut vad paketet skulle innehålla.",
       "download": "Ladda ner paket",
       "total": "Cirka {size} före komprimering och kryptering.",
-      "failed": "Paketet kunde inte exporteras."
+      "failed": "Paketet kunde inte exporteras.",
+      "limit": "Ett paket som är större än {size} nekas i den här installationen.",
+      "password": "Lösenord",
+      "passwordHint": "Lösenordet är paketets krypteringsnyckel. Samma lösenord behövs för att importera det igen.",
+      "passwordShort": "Lösenordet måste vara minst {count} tecken. Exporten är avstängd tills det är uppfyllt."
     },
     "flag": {
       "visualisations": "Visualiseringar",
@@ -2203,7 +2478,13 @@
       "dictionaries": "Ordlistor",
       "dictionariesHint": "Ordlistor och deras par, som kan vara känsliga.",
       "exhaustive": "Exhaustive",
-      "exhaustiveHint": "Modeller och deras träningsdata, som kan vara mycket stora.",
+      "exhaustiveHint": "Instanser med sina försök, befordringar, variabler och datamängder. De omfattande träningsdetaljerna är en separat brytare.",
+      "exhaustiveTrainingDetail": "Träningsdetaljer i Exhaustive",
+      "exhaustiveTrainingDetailHint": "De lagrade träningsraderna och de förutsagda mot faktiska resultaten rad för rad för befordrade modeller. Mycket stora. Kräver Exhaustive. Befordringar och försök följer med utan detta, men diagrammen som bygger på detaljerna är tomma efter importen.",
+      "exhaustiveDatasetRows": "Rader i Exhaustive-datamängder",
+      "exhaustiveDatasetRowsHint": "Raderna i de uppladdade träningsdatamängderna. Utan dem behåller en återställd datamängd sin post och sina kolumner men saknar rader, och en instans kan inte tränas om på den förrän filen laddas upp igen. Kräver Exhaustive.",
+      "datasetUploadContent": "Innehåll i uppladdade datamängder",
+      "datasetUploadContentHint": "Byten i uppladdningar som fortfarande väntar eller läses, så att de läses efter importen. Kräver Exhaustive. Utan detta återställs sådana uppladdningar som misslyckade.",
       "askJoobyAnalytics": "Avancerad analys",
       "askJoobyAnalyticsHint": "Instanser, tränade modeller och träningshistorik.",
       "models": "Modeller och deras konfiguration",
@@ -2234,9 +2515,12 @@
       "refused": "Paketet avvisades eftersom processdefinitionen {key} inte klarade valideringen ({codes}). Ingenting ändrades.",
       "skippedTitle": "Processdefinitioner som hoppades över eftersom de inte klarade valideringen: {count}.",
       "skippedItem": "{key} (version {version}): {codes}",
-      "tooLarge": "Paketet är större än vad den här servern accepterar. Be en administratör höja PreservationImportMaxBytes eller exportera mindre."
+      "tooLarge": "Paketet är större än vad den här servern accepterar. Be en administratör höja PreservationImportMaxBytes eller exportera mindre.",
+      "password": "Lösenord",
+      "passwordHint": "Lösenordet som paketet exporterades med."
     },
     "preview": {
+      "largeSectionsNotCompared": "Träningsdetaljerna för Exhaustive, datamängdernas rader och innehållet i deras uppladdningar är för stora för att jämföras och utelämnas därför på båda sidor.",
       "added": "Tillagda",
       "removed": "Borttagna",
       "changed": "Ändrade",
@@ -2256,7 +2540,10 @@
       "path": "Var",
       "kind": "Ändring",
       "detail": "Detalj",
-      "title": "Förhandsgranskning"
+      "title": "Förhandsgranskning",
+      "options": "Det här paketet skapades med: {options}.",
+      "optionsNone": "Det här paketet innehåller bara de alltid inkluderade avsnitten.",
+      "optionsUnrecorded": "Det här paketet anger inte vad det skapades med."
     },
     "snapshots": {
       "title": "Ögonblicksbilder",
@@ -2338,12 +2625,64 @@
     "newHint": "Fyll i fälten nedan och spara sedan för att skapa den."
   },
   "models": {
+    "holds": {
+      "newer": "Nyare",
+      "title": "Spärrade betalningar",
+      "hint": "Frisläpp eller avslå utanför ett ärende",
+      "intro": "Betalningar som spärrats på transaktioner i den här modellen. En frisläppning eller ett avslag här begärs av en person och godkänns av en annan; godkännandet anropar betalsystemet direkt.",
+      "filter": "Tillstånd",
+      "all": "Alla tillstånd",
+      "none": "Ingen betalning i modellen har det här tillståndet.",
+      "older": "Äldre",
+      "requestRelease": "Begär frisläppning",
+      "requestRefuse": "Begär avslag",
+      "requestNote": "Inget anropas och inget flyttas förrän en annan person godkänner begäran.",
+      "reasonHint": "Sparas med begäran och beslutet.",
+      "send": "Skicka för godkännande",
+      "requested": "Skickat för godkännande. Inget har anropats.",
+      "recorded": "Registrerat.",
+      "note": "Anteckning (valfri)",
+      "approveWarning": "Godkännandet kan anropa betalsystemet direkt och flytta pengar.",
+      "approve": "Godkänn",
+      "reject": "Avvisa",
+      "apply": "Tillämpa igen",
+      "retract": "Dra tillbaka",
+      "resubmit": "Skicka in igen",
+      "asksRelease": "{user} begär att betalningen frisläpps.",
+      "asksRefuse": "{user} begär att betalningen avslås.",
+      "approvedBy": "Godkänt av {users}",
+      "status": {
+        "awaiting": "Väntar på godkännande",
+        "rejected": "Avvisad",
+        "notApplied": "Godkänd, inte tillämpad",
+        "applied": "Tillämpad",
+        "overtaken": "Överspelad: betalningen är inte längre spärrad"
+      },
+      "overdue": "Försenad",
+      "key": "Nyckelvärde",
+      "range": "Intervall",
+      "elevation": "Elevation",
+      "request": "Begäran",
+      "any": "Alla",
+      "notOverdue": "Inte försenad",
+      "from": "Från",
+      "to": "Till",
+      "limit": "Gräns",
+      "clear": "Rensa",
+      "capped": "Visar de {count} äldsta. Begränsa datumen för att se andra.",
+      "requestFilter": {
+        "1": "Begärd",
+        "2": "Väntar på mitt godkännande",
+        "3": "Inte begärd"
+      }
+    },
     "title": "Modeller",
     "search": "Sök modeller",
     "searchPlaceholder": "Sök efter namn",
     "count": "inga modeller | {count} modell | {count} modeller",
     "new": "Ny",
     "newTitle": "Ny modell",
+    "modelBeat": "Modell",
     "open": "Öppna",
     "empty": "Inga modeller matchar.",
     "list": "Modeller",
@@ -2379,24 +2718,47 @@
     "unlock": "Lås upp",
     "unlockHint": "Lås upp den här modellen",
     "unlockFailed": "Modellen kunde inte låsas upp.",
+    "pipeline": "Anropspipeline",
     "analytics": {
-      "title": "AskJooby Analytics",
-      "hint": "Statistiska modeller och modeller för maskininlärning som AskJooby tränat för den här modellen."
+      "title": "AskJooby Analytics"
     },
     "waiting": {
       "title": "Väntar på dig",
-      "hint": "Godkännanden av ändringar i modeller som väntar på dig.",
+      "hint": "Modelländringar som väntar på godkännande och processuppgifter som väntar på dig. Öppna en rad för att granska och besluta.",
       "change": "Godkänn {kind} {name}, version {version}, i {model}",
       "deletion": "Godkänn borttagningen av {kind} {name} i {model}",
       "madeBy": "Gjord av {name}",
-      "review": "Granska",
       "column": {
         "model": "Modell",
         "kind": "Typ",
         "who": "Innehas eller gjord av"
       },
       "approval": "Godkännande",
-      "task": "Processuppgift"
+      "task": "Processuppgift",
+      "decide": "Beslut",
+      "review": "Granska"
+    },
+    "governance": {
+      "title": "Styrning",
+      "hint": "Uttalande, och vad regler och poäng utlöstes på per tagg"
+    },
+    "approvals": {
+      "title": "Godkännanden som krävs",
+      "hint": "Hur många godkännanden varje slags post kräver",
+      "intro": "Hur många godkännanden en ändring av varje slags post i den här modellen kräver innan den börjar gälla. Ett slag som lämnas på installationens standard får det antal som är inställt för installationen. Noll betyder att en ändring är godkänd i och med att den sparas.\nEn ändring av dessa antal är en ändring av modellposten, så den kräver modellens eget godkännande och börjar gälla först när den versionen av modellen har godkänts.",
+      "default": "Installationens standard",
+      "none": "Godkänd när den sparas",
+      "number": "Godkännanden som krävs för {kind}",
+      "range": "Ange ett heltal från {min} till {max}.",
+      "discard": "Förkasta ändringar",
+      "saved": "Godkännanden som krävs har sparats. Antalen börjar gälla när den här versionen av modellen har godkänts.",
+      "saveFailed": "Godkännanden som krävs kunde inte sparas.",
+      "loadFailed": "Godkännanden som krävs kunde inte läsas in."
+    },
+    "tabs": {
+      "models": "Modeller",
+      "overrides": "Åsidosättning",
+      "overridesWaiting": "Åsidosättning ({count})"
     }
   },
   "sanctions": {
@@ -2458,6 +2820,7 @@
       "BackgroundJobPerformanceCounter": "bakgrundsjobbs prestanda räknare",
       "DynamicSqlPerformanceCounter": "dynamisk SQL prestanda räknare",
       "BackgroundQueuePerformanceCounter": "bakgrundskös prestanda räknare",
+      "RespMessageQueuePerformanceCounter": "meddelandeköns prestandaräknare",
       "CachePayloadRemovalBatch": "cache nyttolast borttagningsbatch",
       "CachePayloadLatestRemovalBatch": "cache senaste nyttolast borttagningsbatch",
       "CacheTtlCounterEntryRemovalBatch": "cache TTL-räknarpost borttagningsbatch",
@@ -2484,6 +2847,9 @@
       "RespConnectionMultiplexerMetric": "RESP anslutnings multiplexer mätvärden",
       "RespSentinelStatus": "RESP sentinel status",
       "RespSentinelEvent": "RESP sentinel händelser",
+      "RespOrchestratorQuorum": "RESP-orkestratorns kvorum",
+      "RespOrchestratorStatus": "RESP-orkestratorns nodstatus",
+      "RespOrchestratorEvent": "RESP-orkestratorns händelser",
       "RespConnectionEvent": "RESP anslutnings händelser",
       "RespCallCounter": "RESP anrops räknare",
       "OpenTelemetryMetric": "OpenTelemetry mätvärden",
@@ -2618,14 +2984,20 @@
     "loading": "Läser in hyresgäster",
     "denied": "Endast landlord kan hantera hyresgäster."
   },
-  "adminVisualisations": {
-    "title": "Visualiseringar",
-    "singular": "Visualisering",
-    "hint": "Definiera paneler, deras datakällor och deras parametrar.",
-    "loading": "Läser in visualiseringar",
-    "denied": "Du har inte behörighet att ställa in visualiseringar."
-  },
   "cases": {
+    "create": {
+      "button": "Skapa ärende",
+      "title": "Skapa ett ärende",
+      "status": "Status",
+      "key": "Ärendenyckel",
+      "chooseKey": "Välj en ärendenyckel",
+      "value": "Ärendenyckelns värde",
+      "submit": "Skapa",
+      "incomplete": "Välj en ärendenyckel och ange dess värde.",
+      "forbidden": "Du har inte behörighet att skapa ett ärende med vald status.",
+      "failed": "Ärendet kunde inte skapas.",
+      "loadFailed": "Valen för ett nytt ärende kunde inte läsas in."
+    },
     "needsAction": {
       "title": "Behöver din åtgärd",
       "count": "{count} väntar",
@@ -2791,6 +3163,12 @@
     },
     "noWorkflows": "Inget ärendearbetsflöde är tillgängligt för din roll.",
     "peek": {
+      "card": {
+        "evidence": "Underlag",
+        "trail": "Tid och historik",
+        "followUp": "Uppföljning",
+        "record": "Registrerat"
+      },
       "baseRate": "Basfrekvens {rate}",
       "close": "Stäng förhandsvisningen",
       "contributions": "Varför den här rangordningen",
@@ -2870,7 +3248,6 @@
       "value": "Högsta värde"
     },
     "stay": {
-      "barLabel": "Tid i varje status, {count} vistelser i tidsordning",
       "closed": "Stängt",
       "created": "Skapat",
       "current": "Aktuell",
@@ -2881,7 +3258,6 @@
       "movedOn": "Flyttat vidare",
       "overBy": "{duration} över gränsen",
       "reopened": "Återöppnat",
-      "segmentLabel": "{name}, {duration}",
       "statusChanged": "Status ändrad",
       "totalVisits": "{duration} totalt över {count} besök",
       "unnamed": "Namnlös status"
@@ -2903,6 +3279,7 @@
       "model": "Rangordningsinställningar ändrade",
       "neighbour": "Grannens utfall",
       "sweep": "Schemalagd genomgång",
+      "entityRating": "Entitetsbetyg",
       "typology": "Typologi"
     },
     "value": {
@@ -2935,7 +3312,6 @@
       "deleteBody": "{name} tas bort för dig och för alla som det delas med.",
       "saved": "Filter sparat",
       "deleted": "Filter borttaget",
-      "close": "Stäng redigeraren",
       "loading": "Läser in filtret",
       "loadFailed": "Filtret kunde inte läsas in.",
       "invalid": "Filtret har problem som måste åtgärdas innan det kan sparas.",
@@ -3067,6 +3443,23 @@
       "takenOver": "Ärendet övertaget"
     },
     "diary": {
+      "dialog": {
+        "what": "Vad",
+        "when": "När",
+        "confirm": "Bekräfta",
+        "back": "Tillbaka",
+        "next": "Nästa",
+        "choice": {
+          "set": "Ange eller ändra påminnelsen",
+          "suspend": "Pausa ärendet",
+          "clear": "Rensa påminnelsen",
+          "resume": "Återuppta ärendet"
+        },
+        "confirmSet": "En påminnelse för {type} förfaller {when}.",
+        "confirmSuspend": "Ärendet sätts till {status} till {when}.",
+        "confirmClear": "Påminnelsen rensas.",
+        "confirmResume": "Pausen upphör och ärendet blir öppet igen."
+      },
       "title": "Dagbok",
       "none": "Ingen dagbokspost är satt.",
       "notOpen": "Endast ett öppet ärende kan ha en dagbokspost. Ett vilande ärende använder sin dagbokspost för att avgöra när det öppnas igen.",
@@ -3183,12 +3576,58 @@
       "waitingOnOthers": "Väntar på andra"
     },
     "find": {
+      "submit": "Sök",
       "label": "Hitta ett ärende",
       "placeholder": "Hitta ett ärende: ett nyckelvärde, Key:value, Field=exact",
       "help": "Skriv en del av ett ärendenyckelvärde för att hitta det, till exempel ACC-441.\nSkriv Key:value för att söka i ett enda fält, till exempel AccountId:ACC-441 eller BillingCountry:GB. Key=value matchar hela värdet exakt.\nFlera termer måste alla matcha. Sätt citattecken runt ett värde som innehåller blanksteg. Tryck på Tab för att komplettera ett fältnamn."
     }
   },
   "caseDetail": {
+    "statusBand": {
+      "label": "Ärendets läge",
+      "inStatus": "I denna status",
+      "since": "Sedan {date}",
+      "movedBy": "Flyttat av {user}",
+      "limit": "Gräns {limit}, {left} kvar",
+      "over": "Gräns {limit}, överskriden med {duration}",
+      "noLimit": "Ingen tidsgräns för denna status",
+      "progress": "Använd tid i denna status",
+      "deadlines": "Kommande tidsfrister",
+      "noDeadlines": "Inget förfaller",
+      "checklist": "Checklista",
+      "diary": "Bevakning",
+      "risk": "Risktidsfrist",
+      "escalatesTo": "Eskaleras till {status}",
+      "escalatesOnLimit": "Eskaleras till {status} när gränsen passeras",
+      "closedAfter": "Stängt efter {duration}",
+      "showViews": "Visa visningar"
+    },
+    "tileState": {
+      "notes": "Anteckningar: {n}, senast {date}",
+      "noNotes": "Inga anteckningar ännu",
+      "research": "Efterforskningar: {n}",
+      "noResearch": "Ingen efterforskning ännu",
+      "noDiary": "Inget bevakat",
+      "noOverrides": "Inga på detta ärende",
+      "overrides": "På detta ärende: {n}",
+      "closeBlocked": "Öppna checklistepunkter: {n}",
+      "closeReady": "Klart att stänga",
+      "closedBy": "Stängt {date} av {user}"
+    },
+    "cardHints": {
+      "nextSteps": "Processteg som väntar på dig i detta ärende.",
+      "record": "Anteckna vad du funnit eller sätt en påminnelse. Inget här stänger eller flyttar ärendet.",
+      "decide": "Flytta, kontrollera, åsidosätt eller stäng ärendet.",
+      "start": "Starta ett formulär, en process eller ett makro på ärendet.",
+      "yourView": "Din bedömning av ärendet och nyckeln.",
+      "more": "Länkade ärenden och myndighetsrapporter.",
+      "currentStatus": "Eskalera flyttar ärendet direkt till den nuvarande statusens eskaleringsstatus.",
+      "moveTo": "Inget flyttas förrän du sparar.",
+      "rating": "Hur användbar den här varningen var. Sparas med statusen.",
+      "sources": "Var varje uppgift kommer från, så att någon annan kan kontrollera den.",
+      "withdraw": "Drar tillbaka din begäran innan någon har beslutat.",
+      "dismiss": "Döljer meddelandet i den här webbläsaren. Beslutet finns kvar."
+    },
     "failed": "Ärendet kunde inte läsas in.",
     "back": "Tillbaka till ärenden",
     "header": {
@@ -3196,7 +3635,8 @@
       "closed": "Stängt",
       "priority": "Prioritet {n}",
       "heldBy": "Innehas av {user}",
-      "free": "Inte innehaft"
+      "free": "Inte innehaft",
+      "nextBlocked": "Stäng, vilandesätt eller släpp det här ärendet först: det ligger fortfarande överst i din kö"
     },
     "panel": {
       "label": "Ärendenyckel",
@@ -3223,6 +3663,12 @@
       "noKey": "Ärendet saknar nyckel, så det finns ingen journal att visa."
     },
     "notes": {
+      "preview": {
+        "view": "Visa {name}",
+        "newTab": "Öppna {name} i en ny flik",
+        "unavailable": "Filen kan inte visas här. Hämta den i stället.",
+        "shortened": "Endast början av filen visas."
+      },
       "nothing": "Inget har registrerats på den här nyckeln ännu. Anteckningar och undersökningar läggs till från Decide.",
       "failed": "Anteckningarna kunde inte läsas in.",
       "action": "Åtgärd: {name}",
@@ -3362,16 +3808,44 @@
       "whyNone": "Inget utöver platsen i kön har flaggats ännu."
     },
     "decide": {
+      "refused": "Ändringen gjordes inte.",
+      "statusUnchanged": "Välj först en annan status eller ett annat betyg.",
+      "statusGated": "Slutför först de öppna punkterna.",
+      "researchFailed": "Efterforskningen lades inte till.",
+      "researchMissing": "För att lägga till efterforskningen, ange: {fields}",
+      "researchSourcesWrong": "Rätta källorna som är markerade nedan.",
+      "researchAttachedSome": "Efterforskningen lades till; {n} av {m} fil(er) bifogades",
+      "researchWhat": "Vad du undersökte",
+      "researchTopicPlaceholder": "Vem äger ACME Trading Ltd?",
+      "researchFindingsPlaceholder": "Vad du fann, med egna ord, och hur säker du är.",
+      "sourceTitlePlaceholder": "Registreringshistorik hos bolagsregistret",
+      "sourceUrlPlaceholder": "https://…",
+      "sourceColumns": {
+        "title": "Titel",
+        "address": "Adress",
+        "retrieved": "Hämtad"
+      },
+      "sourceProblem": {
+        "addressMissing": "Ange adressen eller rensa titeln.",
+        "scheme": "Börja adressen med http:// eller https://.",
+        "invalid": "Ange en fullständig adress utan mellanslag, inloggningsuppgifter eller vinkelparenteser.",
+        "titleLong": "Korta titeln till {max} tecken."
+      },
+      "notePlaceholder": "Vad du fann och vad det betyder för ärendet, till exempel: Talade med kunden, som bekräftade de tre överföringarna till den nya mottagaren.",
+      "noteFailed": "Anteckningen lades inte till.",
+      "attachFailed": "Filen kunde inte bifogas.",
+      "files": "Filer",
+      "removeFile": "Ta bort {name}",
+      "noteMissing": "Ange följande för att lägga till anteckningen: {fields}",
+      "attachedSome": "Anteckningen lades till; {n} av {m} filer bifogade",
+      "retry": "Försök igen",
+      "done": "Klar",
       "group": {
-        "actions": "Åtgärder",
-        "record": "I det här ärendet",
         "start": "Starta",
-        "formsMacros": "Formulär och makron ({count})",
         "more": "Mer om posten"
       },
       "title": "Besluta",
       "heldByYou": "Innehas av dig",
-      "noteTitle": "Lägg till en anteckning",
       "action": "Åtgärd",
       "choose": "Välj",
       "priority": "Prioritet",
@@ -3380,7 +3854,7 @@
       "close": "Stäng ärendet",
       "cancel": "Avbryt",
       "submitKey": "för att skicka",
-      "closeTitle": "Stänga {id}?",
+      "loading": "Läser in",
       "closeBody": "Ärendet stängs för alla och lämnar kön. Du kan öppna det igen efteråt.",
       "closeReason": "Orsak till stängning",
       "closeReasonNone": "Ingen orsak",
@@ -3410,8 +3884,6 @@
       "attach": "Bifoga filer",
       "attachHint": "Valfritt. Varje fil sparas tillsammans med anteckningen som bevis.",
       "researchAttachHint": "Valfritt. Varje fil sparas tillsammans med undersökningen som bevis.",
-      "notAttached": "Anteckningen lades till, men {n} fil(er) kunde inte bifogas.",
-      "researchNotAttached": "Undersökningen lades till, men {n} fil(er) kunde inte bifogas.",
       "researchTitle": "Lägg till undersökning",
       "researchTopic": "Ämne",
       "researchFindings": "Resultat",
@@ -3422,10 +3894,25 @@
       "addSource": "Lägg till källa",
       "removeSource": "Ta bort källa {n}",
       "sourcesLimit": "Upp till {max} källor. Adresser sparas som de skrivits och öppnas aldrig av Jube.",
-      "sourceInvalid": "Ange en fullständig http- eller https-adress utan mellanslag.",
       "addResearch": "Lägg till undersökning",
       "researchAdded": "Undersökning tillagd",
       "tile": {
+        "journalTags": {
+          "label": "Tagga transaktioner",
+          "tip": "Lägg till eller ta bort taggar på de transaktioner du markerat i journalen."
+        },
+        "journalTagAll": {
+          "label": "Tagga alla träffar",
+          "tip": "Tagga varje transaktion som matchar journalens aktuella fönster och filter, som ett bakgrundsjobb."
+        },
+        "journalViews": {
+          "label": "Sparade vyer",
+          "tip": "Spara journalens aktuella fönster, spår och filter under ett namn, eller läs in eller ta bort en sparad vy."
+        },
+        "overrides": {
+          "label": "Undantag",
+          "tip": "Begäran om modellundantag för ärendet: visa dem, besluta om dem eller begär ett nytt."
+        },
         "note": {
           "label": "Anteckning",
           "tip": "Skriv en anteckning på det här ärendet. Den sparas på ärendets tidslinje och kan bära bevisfiler."
@@ -3435,12 +3922,7 @@
           "tip": "Registrera undersökningsresultat med ämne och källor. Adresser sparas som de skrivits och öppnas aldrig av Jube."
         },
         "override": {
-          "label": "Modellåsidosättande",
-          "tip": "Begär att en modellregel undertrycks eller tvingas för ett nyckelvärde. Det gäller för varje ärende med det värdet och träder i kraft när det godkänts."
-        },
-        "overrideAwaiting": {
-          "label": "Godkännanden av åsidosättanden",
-          "tip": "Begäranden om modellåsidosättande på det här ärendet som väntar på ditt beslut."
+          "label": "Modellåsidosättande"
         },
         "status": {
           "label": "Status",
@@ -3474,17 +3956,85 @@
           "label": "Släpp",
           "tip": "Lämna tillbaka ärendet så att vem som helst kan ta det."
         },
-        "form": "Öppna formuläret {name} för att fylla i det för det här ärendet.",
         "nextStep": {
           "label": "Nästa steg: {task}",
           "tip": "Gör det steg som detta ärende väntar på att du ska ta"
         },
         "startProcess": {
           "label": "Starta en process",
-          "tip": "Starta en godkänd process på detta ärende"
+          "tip": "Starta en godkänd process på detta ärende",
+          "offered": "inga processer | 1 process erbjuds | {n} processer erbjuds"
+        },
+        "assessment": {
+          "label": "Din bedömning",
+          "tip": "Registrera din egen syn på hur sannolikt det är att ärendet bekräftas, vid sidan av den beräknade sannolikheten.",
+          "none": "Ingen bedömning registrerad"
+        },
+        "tags": {
+          "label": "Taggar",
+          "tip": "Lägg till eller ta bort ärendets taggar.",
+          "count": "inga taggar | 1 tagg | {n} taggar"
+        },
+        "rating": {
+          "label": "Entitetsbetyg",
+          "tip": "Föreslå ett nytt betyg för ärendets nyckel. En andra person beslutar.",
+          "notRated": "Inte betygsatt"
+        },
+        "legalHold": {
+          "label": "Rättslig spärr",
+          "tip": "Lägg ärendet under rättslig spärr eller häv den, så att gallring och radering lämnar det ifred."
+        },
+        "triage": {
+          "label": "Triagerekommendation",
+          "tip": "Läs vad triageassistenten rekommenderar för det här ärendet och godta det eller åsidosätt det med en orsak.",
+          "pending": "{outcome}, inte avgjort",
+          "accepted": "Godtagen",
+          "overridden": "Åsidosatt"
+        },
+        "findings": {
+          "label": "Dina iakttagelser",
+          "tip": "Markera eller avmarkera dina egna anteckningar som iakttagelser. Iakttagelser räknas som fakta du har kontrollerat.",
+          "count": "inga iakttagelser | 1 iakttagelse | {n} iakttagelser"
+        },
+        "qa": {
+          "label": "Kvalitetsgranskning",
+          "tip": "Granska hur ärendet har hanterats och läs tidigare granskningar.",
+          "awaiting": "Väntar på din granskning",
+          "count": "inga granskningar | 1 granskning | {n} granskningar",
+          "reviews": "Granskningar"
+        },
+        "links": {
+          "label": "Länkade ärenden",
+          "tip": "Länka det här ärendet till relaterade ärenden, till exempel två konton i samma bedrägeri, eller ta bort en länk.",
+          "count": "inga länkade ärenden | 1 länkat ärende | {n} länkade ärenden"
+        },
+        "reports": {
+          "label": "Regulatoriska rapporter",
+          "tip": "Påbörja, redigera, godkänn och lämna in rapporter till en finansunderrättelseenhet om det här ärendet.",
+          "count": "inga rapporter | 1 rapport | {n} rapporter",
+          "awaiting": "{n} väntar på godkännande"
+        },
+        "openForm": {
+          "label": "Formulär",
+          "tip": "Välj ett formulär och fyll i det för det här ärendet.",
+          "offered": "inga formulär | 1 formulär erbjuds | {n} formulär erbjuds"
+        },
+        "macro": {
+          "label": "Kör ett makro",
+          "tip": "Välj ett makro och kör det på det här ärendet.",
+          "offered": "inga makron | 1 makro erbjuds | {n} makron erbjuds"
+        },
+        "noneAvailable": "0 tillgängliga",
+        "noneAvailableTip": {
+          "form": "Det här arbetsflödet erbjuder inga formulär.",
+          "macro": "Det här arbetsflödet erbjuder inga makron.",
+          "checklist": "Den här statusen har ingen checklista.",
+          "process": "Det här arbetsflödet erbjuder inga processer."
         }
       },
       "takeOver": {
+        "needReason": "Ange en orsak för att ta över ärendet.",
+        "reasonPlaceholder": "Analytikern är ledig och kunden väntar på ett beslut i dag.",
         "label": "Ta över",
         "tip": "Ta över det här ärendet från {user}. En orsak krävs och personen får veta det.",
         "needsPermission": "Behörigheten Read Write Case Workflow krävs för att ta över ett ärende.",
@@ -3498,8 +4048,32 @@
         "heldTip": "Hålls av {user}. Ta över det för att göra detta.",
         "stepAssigned": "Tilldelat {user}"
       },
-      "rating": "Betyg",
-      "ratingStars": "{count} stjärnor"
+      "rating": "Larmkvalitet",
+      "ratingStars": "{count} stjärnor",
+      "cards": {
+        "nextSteps": "Nästa steg",
+        "record": "Anteckna",
+        "decide": "Besluta",
+        "yourView": "Din bedömning",
+        "nextStepsEmpty": "Inget väntar på dig i detta ärende"
+      },
+      "findings": {
+        "title": "Dina iakttagelser",
+        "help": "En iakttagelse är en av dina egna anteckningar som du har flaggat. Iakttagelser räknas i ärendets berättelse och i rapporter som fakta du har kontrollerat. Flagga eller avflagga en anteckning här; inget konfigureras någon annanstans.",
+        "none": "Du har inte skrivit några anteckningar i detta ärende än."
+      },
+      "startCard": {
+        "form": "Formulär",
+        "chooseForm": "Välj ett formulär",
+        "process": "Process",
+        "chooseMacro": "Välj ett makro",
+        "macro": "Makro",
+        "macroReady": "Körningen tillämpar makrot på ärendet. Ingen mer information behövs.",
+        "processReady": "Starten lägger till processen i ärendet. Ingen mer information behövs.",
+        "run": "Kör"
+      },
+      "noteTabNew": "Ny anteckning",
+      "noteTabs": "Delar av anteckningen"
     },
     "agent": {
       "title": "Triagerekommendation",
@@ -3518,7 +4092,8 @@
         "inconclusive": "Obestämt",
         "confirmed": "Bekräftat",
         "notConfirmed": "Ej bekräftat"
-      }
+      },
+      "back": "Tillbaka"
     },
     "qa": {
       "title": "Kvalitetsgranskning",
@@ -3548,9 +4123,6 @@
       "save": "Spara fält",
       "validate": "Validera",
       "requestApproval": "Begär godkännande",
-      "approve": "Godkänn",
-      "reject": "Avslå",
-      "rejectReason": "Anteckning (krävs vid avslag)",
       "withdraw": "Dra tillbaka",
       "download": "Ladda ner XML",
       "newVersion": "Rätta som ny version",
@@ -3580,7 +4152,8 @@
         "1": "Kvittens",
         "2": "Avslag",
         "3": "Begäran om information"
-      }
+      },
+      "rejectNeedsNote": "En anteckning krävs för att avvisa en rapport."
     },
     "links": {
       "title": "Länkade ärenden",
@@ -3697,6 +4270,8 @@
         }
       },
       "override": {
+        "needReason": "Ange en orsak för att åsidosätta.",
+        "reasonPlaceholder": "Kunden kan inte nås per telefon; identiteten bekräftades vid ett kontorsbesök.",
         "counter": "{n} / {max}",
         "granted": "Åsidosättande beviljat. Innehavaren kan nu flytta eller stänga ärendet.",
         "help": "Registreras med ditt namn på ärendet.",
@@ -3771,7 +4346,7 @@
       "overdue": "Försenad sedan",
       "hook": "Frisläppningskrok",
       "noHook": "Ingen hanterar den här betalningen",
-      "noHookNote": "Ingen aktiv frisläppningskrok i ärendearbetsflödet hanterar den här betalningen, så den kan inte frisläppas. Att avslå är fortfarande möjligt.",
+      "noHookNote": "Ingen godkänd och aktiv frisläppningskrok i modellen hanterar den här betalningen, så den kan inte frisläppas. Det går fortfarande att avslå den.",
       "needPermission": "Att frisläppa eller avslå en betalning kräver behörigheten för frisläppning.",
       "release": "Frisläpp",
       "refuse": "Avslå",
@@ -3802,7 +4377,9 @@
           "sms": "Sms",
           "webhook": "Webhook",
           "release": "Frisläppningskrok",
-          "refuse": "Avslagskrok"
+          "refuse": "Avslagskrok",
+          "noticeEmail": "Aviseringsmejl",
+          "noticeSms": "Aviserings-sms"
         },
         "outcome": {
           "queued": "Köad",
@@ -3811,7 +4388,9 @@
           "refused": "Inte skickad"
         },
         "answer": "Svar {status}"
-      }
+      },
+      "duePeriod": "Förfaller (spärrperiod)",
+      "overduePeriod": "Försenad sedan (spärrperiod)"
     },
     "research": {
       "heading": "Undersökningar",
@@ -3913,6 +4492,7 @@
       "map": "Karta"
     },
     "activationsOnly": "Endast aktiveringar",
+    "keyNotIndexed": "{key} är inte en arkivnyckel, så journalen hämtades genom att söka igenom sparade transaktioner som i version 1 och visar högst {limit}. Markera fältet som Arkivnyckel i modellen för att indexera det.",
     "charts": {
       "correlation": "Hur måtten rör sig tillsammans",
       "counterparties": "Motparter",
@@ -3971,9 +4551,7 @@
       "values": "Vad reglerna såg",
       "highlights": "Markerad eftersom",
       "map": "Visa på karta",
-      "hold": "Betalningsspärr",
-      "openFired": "Vad som utlöstes",
-      "openFacts": "Modellfakta"
+      "hold": "Betalningsspärr"
     },
     "empty": "Inga transaktioner för denna nyckel i detta fönster.",
     "failed": "Journalen kunde inte läsas in.",
@@ -4035,6 +4613,7 @@
       "label": "Fönster"
     },
     "tags": {
+      "allUnavailable": "Det finns inget att tagga, bara fästa transaktioner visas eller ett taggningsjobb pågår.",
       "select": "Markera",
       "selectRow": "Markera denna transaktion",
       "selected": "{n} markerade",
@@ -4266,8 +4845,6 @@
     },
     "fired": {
       "label": "Vad som utlöstes",
-      "title": "Vad som utlöstes · #{id}",
-      "close": "Stäng vad som utlöstes",
       "failed": "Vad som utlöstes kunde inte läsas in.",
       "none": "Inget utlöstes på denna transaktion.",
       "rules": "Regler",
@@ -4278,9 +4855,6 @@
     },
     "facts": {
       "label": "Modellfakta",
-      "title": "Modellfakta · #{id}",
-      "close": "Stäng modellfakta",
-      "failed": "Modellfakta kunde inte läsas in.",
       "none": "Ingen modell poängsatte denna transaktion.",
       "jump": "Hoppa till en modell",
       "notDeclared": "Anges inte av modellen",
@@ -4339,33 +4913,47 @@
     }
   },
   "suppression": {
+    "overrides": {
+      "title": "Modellundantag",
+      "requests": "Begäranden",
+      "new": "Ny begäran",
+      "empty": "Inget modellundantag har begärts från detta ärende."
+    },
     "pair": "{key} = {value}",
     "approval": {
-      "title": "Begäran om modellåsidosättning",
-      "choose": "Begäran",
       "change": "Vad som kommer att ändras",
       "suppressLine": "Undertryck {target} för {key} {value} till {date}.",
       "forceLine": "Tvinga {target} för {key} {value} till {date}.",
       "reason": "Orsak",
       "evidence": "Underlagstransaktioner",
-      "history": "Beslut",
-      "note": "Anteckning (valfri)",
       "newExpiry": "Nytt utgångsdatum",
       "approve": "Godkänn",
       "reject": "Avslå",
       "retract": "Dra tillbaka",
       "resubmit": "Skicka in igen",
-      "approved": "Godkännandet har registrerats.",
-      "rejected": "Undertryckningen avslogs.",
-      "retracted": "Begäran om undertryckning drogs tillbaka.",
-      "resubmitted": "Begäran om undertryckning skickades in igen.",
-      "cannotDecide": "Du kan inte godkänna den här begäran: du gjorde den, du har redan godkänt den eller så saknar du godkännandebehörighet.",
       "failedLoad": "Begäran om undertryckning kunde inte läsas in.",
       "decision": {
         "approved": "Godkänd",
         "rejected": "Avslagen",
         "retracted": "Tillbakadragen",
         "resubmitted": "Inskickad igen"
+      },
+      "block": {
+        "notPending": "Den här begäran har redan avgjorts eller dragits tillbaka och kan inte avgöras igen.",
+        "lapsed": "Den här begäran har förfallit eller så har dess utgångsdatum passerat. Be den som gjorde den att dra tillbaka och skicka in den igen.",
+        "ownRequest": "Du gjorde den här begäran, så någon annan med behörigheten Approve Case Suppressions måste avgöra den. Du kan dra tillbaka den.",
+        "alreadyApproved": "Du har godkänt den här versionen. Den väntar på en annan godkännare.",
+        "noPermission": "Du saknar behörigheten Approve Case Suppressions och kan därför inte avgöra den här begäran."
+      },
+      "apply": {
+        "notAUser": "{maker} gjorde den här begäran men är inte en användare här, så den kan inte tillämpas. Avvisa den och be om att få den gjord på nytt från ärendet.",
+        "notActive": "{maker} gjorde den här begäran men är låst eller avstängd, så den kan inte tillämpas. Återställ användaren och godkänn igen, eller avvisa den.",
+        "anotherTenant": "{maker} gjorde den här begäran men arbetar i en annan tenant, så den kan inte tillämpas. Godkänn igen när {maker} är tillbaka i den här tenanten, eller avvisa den.",
+        "lacksPermission": "{maker} gjorde den här begäran men har inte längre {permission} (behörighet {id}), som behövs för att tillämpa den. Återställ behörigheten och godkänn igen, eller avvisa den.",
+        "permission": {
+          "override": "Read Write Suppression",
+          "force": "Apply Force Override"
+        }
       }
     },
     "back": "Tillbaka",
@@ -4373,7 +4961,6 @@
     "request": "Begär modellåsidosättning",
     "requested": "Modellåsidosättning begärd. Den träder i kraft när den godkänts.",
     "failed": "Undertryckningen kunde inte begäras.",
-    "title": "Modellåsidosättning",
     "card": {
       "askJooby": "Begärd av AskJooby",
       "decidedBy": "Avgjord av {user}",
@@ -4381,6 +4968,7 @@
       "now": "Nu",
       "then": "När den begärdes",
       "progress": "{n} av {total} godkännanden",
+      "onOverride": "Godkännandet sker på sidan Åsidosättning",
       "requestedBy": "Begärd av {user} den {date}",
       "until": "Till {date}"
     },
@@ -4434,7 +5022,7 @@
       "days": "Idag | 1 dag | {n} dagar",
       "empty": "Inget väntar på godkännande.",
       "failed": "Godkännandena kunde inte läsas in.",
-      "hint": "Begäranden som väntar på någon annan än den som gjorde dem.",
+      "hint": "Begäranden om modelltillsidosättning som väntar på beslut. Du kan inte avgöra dina egna.",
       "kind": "Typ",
       "maker": "Begärd av",
       "open": "Granska",
@@ -4444,7 +5032,12 @@
       "targets": "Modeller och regler",
       "title": "Godkännanden",
       "today": "Idag",
-      "waiting": "Väntar"
+      "waiting": "Väntar",
+      "youCan": "Du kan",
+      "canApproveReject": "Godkänna eller avvisa",
+      "canReject": "Bara avvisa",
+      "canRetract": "Din, dra tillbaka",
+      "canNone": "Inget"
     },
     "section": {
       "meta": "{expiry} · {user} · {origin}",
@@ -4499,6 +5092,16 @@
     "show": "Visa {name}"
   },
   "adminGraphs": {
+    "resolutionTitle": "Entitetsupplösning",
+    "resolutionSingular": "Granskningskö",
+    "resolutionHint": "En hård kant (reglaget Hard på en kant) och namnjämförelse föreslår att två noder är en och samma verkliga entitet; de bekräftas eller avvisas här.",
+    "resolutionIntro": "Hårda kanter ställs in på kanterna i en graf.",
+    "anyModel": "Valfri modell",
+    "preview": "Kanten så som den byggs",
+    "icon": {
+      "automatic": "Automatisk",
+      "filter": "Filtrera ikoner"
+    },
     "title": "Grafer",
     "singular": "Graf",
     "hint": "Definiera grafregister och de kanter som härleds från rapportnycklarna.",
@@ -4655,68 +5258,6 @@
       "resolution": "Upplösning",
       "case": "Ärende"
     },
-    "rail": {
-      "label": "Graf-rail",
-      "explorations": "Utforskningar",
-      "name": "Namnge den här vyn",
-      "save": "Spara",
-      "saved": "Utforskningen sparades.",
-      "failed": "Utforskningar kunde inte läsas in.",
-      "empty": "Inga sparade utforskningar för den här grafen.",
-      "delete": "Ta bort {name}",
-      "patterns": "Mönster",
-      "communities": "Gemenskaper",
-      "hubs": "Nav",
-      "patternState": "Mönsterstatus",
-      "state": {
-        "all": "Alla statusar"
-      },
-      "patternsFailed": "Mönster kunde inte läsas in.",
-      "patternsEmpty": "Inga mönster upptäcktes.",
-      "score": "poäng {score}",
-      "members": "{count} medlemmar",
-      "markSeen": "Markera som sett",
-      "dismiss": "Avfärda",
-      "toCase": "Koppla till ett ärende",
-      "casedAs": "Ärende {id}",
-      "decideAsk": {
-        "title": "Besluta om det här mönstret?",
-        "seen": "Markera {name} som sett?",
-        "dismiss": "Avfärda {name}? Det lämnar listan över nya.",
-        "confirm": "Bekräfta",
-        "cancel": "Behåll det"
-      },
-      "caseAsk": {
-        "title": "Koppla till ett ärende",
-        "body": "Ange ärende-id som {name} tillhör.",
-        "label": "Ärende-id",
-        "confirm": "Koppla",
-        "cancel": "Avbryt"
-      },
-      "communitiesFailed": "Gemenskaper kunde inte läsas in.",
-      "communitiesEmpty": "Inga gemenskaper har beräknats ännu.",
-      "ratio": "{ratio}×",
-      "hubsFailed": "Nav kunde inte läsas in.",
-      "hubsEmpty": "Inga nav upptäcktes.",
-      "degree": "{count} grannar",
-      "hubOverride": {
-        "label": "Navöverstyrning",
-        "none": "Automatisk",
-        "never": "Aldrig ett nav",
-        "always": "Alltid ett nav"
-      },
-      "hubAsk": {
-        "title": "Ändra navöverstyrningen?",
-        "body": "Det här ändrar hur genomsökningen behandlar {value} för alla i hyresgästen.",
-        "confirm": "Ändra",
-        "cancel": "Behåll det"
-      },
-      "decided": "Mönstret uppdaterades.",
-      "overridden": "Navöverstyrningen sparades.",
-      "noAnchor": "Det här mönstret har ingen ankarnod att öppna.",
-      "noMembers": "Den här gemenskapen har inga medlemmar att öppna.",
-      "communityId": "#{id}"
-    },
     "explorer": {
       "noSeed": "Välj en nyckel och ett värde för att rita nätverket.",
       "forbidden": "Du har inte behörighet att visa den här grafen.",
@@ -4755,16 +5296,11 @@
       }
     },
     "page": {
-      "back": "Alla grafer",
       "registry": "Graf",
       "seedKey": "Nyckel",
       "keyPlaceholder": "t.ex. AccountId",
       "seedValue": "Värde",
-      "go": "Rita",
-      "notFound": "Den här grafen hittades inte.",
-      "pickSeed": "Ange en nyckel och ett värde ovan för att rita dess nätverk.",
-      "rail": "Rail",
-      "closeRail": "Stäng rail"
+      "notFound": "Den här grafen hittades inte."
     },
     "paths": {
       "title": "Vägar",
@@ -4801,7 +5337,234 @@
         "seen": "Sett",
         "dismissed": "Avfärdat",
         "cased": "Ärendehanterat"
+      },
+      "kind": {
+        "1": {
+          "name": "Utspridning",
+          "meaning": "En entitet betalar många motparter inom fönstret."
+        },
+        "2": {
+          "name": "Insamling",
+          "meaning": "Många motparter betalar en entitet inom fönstret."
+        },
+        "3": {
+          "name": "Insamling och spridning",
+          "meaning": "Medel samlas hos en entitet från många källor och sprids sedan till många mottagare."
+        },
+        "4": {
+          "name": "Spridning och insamling",
+          "meaning": "Medel lämnar en entitet via flera mellanhänder och når en mottagare."
+        },
+        "5": {
+          "name": "Tidscykel",
+          "meaning": "Medel går genom en kedja av entiteter och återvänder dit de började, i tidsordning."
+        },
+        "6": {
+          "name": "Genomströmning",
+          "meaning": "En entitet tar emot medel och skickar nästan samma belopp vidare kort därefter."
+        },
+        "7": {
+          "name": "Smurfning, typ ett",
+          "meaning": "Flera avsändare betalar en insamlare, som sedan för de samlade medlen vidare i större överföringar."
+        },
+        "8": {
+          "name": "Smurfning, typ två",
+          "meaning": "En källa delar upp ett belopp på flera mellanhänder, som var och en för det vidare till en mottagare."
+        },
+        "9": {
+          "name": "Struktureringsfönster",
+          "meaning": "Flera betalningar ligger strax under en rapporteringströskel inom ett kort fönster."
+        },
+        "10": {
+          "name": "Tätt block",
+          "meaning": "En liten grupp entiteter gör betydligt fler transaktioner sinsemellan än med resten av nätverket."
+        }
       }
+    },
+    "findings": {
+      "capped": "{count}+",
+      "noAnchor": "Det här mönstret har ingen ankarnod att öppna.",
+      "noMembers": "Den här gemenskapen har inga medlemmar att öppna.",
+      "decided": "Mönstret uppdaterades.",
+      "saved": "Utforskningen sparades.",
+      "retry": "Försök igen",
+      "open": "Öppna",
+      "patternsFailed": "Mönster kunde inte läsas in.",
+      "patternsEmpty": "Inga mönster upptäcktes.",
+      "communitiesFailed": "Gemenskaper kunde inte läsas in.",
+      "communitiesEmpty": "Inga gemenskaper har beräknats ännu.",
+      "hubsFailed": "Nav kunde inte läsas in.",
+      "hubsEmpty": "Inga nav upptäcktes.",
+      "explorationsFailed": "Utforskningar kunde inte läsas in.",
+      "band": {
+        "hubs": "Nav",
+        "label": "Det som väntar",
+        "toReview": "Mönster att granska",
+        "toReviewMeaning": "Nya, väntar på beslut",
+        "toReviewAction": "Visa mönster",
+        "atRisk": "Gemenskaper i riskzonen",
+        "atRiskMeaning": "Minst dubbla hyresgästens bekräftelsegrad",
+        "atRiskMeaningCapped": "Minst dubbla hyresgästens bekräftelsegrad, bland de {limit} mest bekräftade",
+        "atRiskAction": "Visa gemenskaper",
+        "hubsMeaning": "Entiteter med så många grannar att genomgången stannar vid dem",
+        "hubsAction": "Visa nav",
+        "explorations": "Sparade utforskningar",
+        "explorationsMeaning": "Vyer av den här grafen som sparats till senare",
+        "explorationsAction": "Visa utforskningar"
+      },
+      "tab": {
+        "patterns": "Mönster",
+        "communities": "Gemenskaper",
+        "hubs": "Nav",
+        "explorations": "Utforskningar",
+        "label": "Fynd"
+      },
+      "filter": {
+        "allStates": "Alla statusar",
+        "state": "Status",
+        "kind": "Typ",
+        "allKinds": "Alla typer",
+        "clear": "Rensa filtren",
+        "period": "Upptäckt",
+        "periodDays": "Senaste {count} dagarna",
+        "anyTime": "När som helst"
+      },
+      "community": {
+        "ratioValue": "{ratio}×",
+        "id": "Gemenskap",
+        "label": "Etikett",
+        "density": "Täthet",
+        "confirmed": "Bekräftade",
+        "closed": "Stängda",
+        "ratio": "Hyresgästens grad",
+        "noRatio": "Inte uppmätt",
+        "ratioAtRisk": "{ratio}× · i riskzonen",
+        "size": "Medlemmar"
+      },
+      "hub": {
+        "key": "Nyckel",
+        "value": "Värde",
+        "degree": "Grannar",
+        "automatic": "Automatisk",
+        "never": "Aldrig ett nav",
+        "always": "Alltid ett nav",
+        "policy": "Policy",
+        "setPolicy": "Ange policy"
+      },
+      "exploration": {
+        "delete": "Ta bort {name}",
+        "deleteAsk": {
+          "cancel": "Behåll det",
+          "title": "Ta bort den här utforskningen?",
+          "body": "{name} tas bort för dig. Grafen ändras inte.",
+          "confirm": "Ta bort"
+        },
+        "restores": "Återställer startpunkt, vy, filter och markering.",
+        "deleteShort": "Ta bort"
+      },
+      "overridden": "Navpolicyn sparades.",
+      "removed": "Utforskningen togs bort.",
+      "loading": "Läser in fynden",
+      "patternsNoMatch": "Inga mönster matchar vald status och typ.",
+      "explorationsEmpty": "Inga sparade utforskningar för den här grafen. Rita ett nätverk och använd sedan Spara utforskning i beslutspanelen för att behålla vyn.",
+      "seed": {
+        "title": "Börja från en entitet",
+        "hint": "Ritar nätverket kring en entitet när dess nyckel och värde redan är kända.",
+        "draw": "Rita nätverk"
+      },
+      "pattern": {
+        "score": "Poäng",
+        "members": "Medlemmar",
+        "window": "Fönster",
+        "to": "till",
+        "investigate": "Undersök",
+        "decide": "Besluta",
+        "inCase": "I ärende {id}"
+      },
+      "showMore": "Visa fler"
+    },
+    "decide": {
+      "caseId": "Ärende-id",
+      "cancel": "Avbryt",
+      "option": {
+        "cased": "Koppla till ett ärende",
+        "seen": "Markera som sett",
+        "dismissed": "Avfärda"
+      },
+      "save": {
+        "confirm": "Spara",
+        "title": "Spara den här utforskningen",
+        "body": "Behåller startpunkt, vy, filter och markering under ett namn, för dig, i den här grafen.",
+        "name": "Namn",
+        "tile": "Spara utforskning",
+        "hint": "Behåll den här vyn för att öppna den igen från fynden."
+      },
+      "pane": {
+        "name": "beslutspanelen",
+        "pattern": "Det här mönstret",
+        "patternHint": "Varje beslut öppnar en bekräftelse. Ett mönster som är kopplat till ett ärende kan inte avgöras igen.",
+        "community": "Den här gemenskapen",
+        "keep": "Behåll",
+        "state": "Status: {state}",
+        "stateBy": "Status: {state}, av {user}",
+        "title": "Besluta"
+      },
+      "title": "Besluta om det här mönstret",
+      "current": "Nuvarande status",
+      "none": "Det här mönstret är kopplat till ett ärende och kan inte avgöras igen.",
+      "legend": "Beslut",
+      "confirm": "Bekräfta beslutet",
+      "effect": {
+        "cased": "Registrerar mönstret på ett ärende som du anger.",
+        "seen": "Tar bort det från listan över nya och lämnar det öppet.",
+        "dismissed": "Stänger det som ointressant. Det lämnar listan över nya."
+      },
+      "reason": {
+        "cased": "Redan kopplat till ett ärende.",
+        "notNew": "Bara ett nytt mönster kan markeras som sett.",
+        "dismissed": "Redan avfärdat."
+      },
+      "hub": {
+        "title": "Ange navpolicy",
+        "body": "{value} har {count} grannar. Policyn ändrar hur genomgången behandlar det för alla hos hyresgästen.",
+        "confirm": "Spara policy",
+        "tile": "Navpolicy",
+        "current": "Nu: {policy}",
+        "automaticEffect": "Avgörs av antalet grannar.",
+        "neverEffect": "Gås alltid igenom, oavsett antal grannar.",
+        "alwaysEffect": "Gås aldrig igenom om inte nav visas.",
+        "legend": "Policy"
+      }
+    },
+    "band": {
+      "label": "Under granskning",
+      "communityName": "Gemenskap {id}",
+      "subject": {
+        "pattern": "Mönster",
+        "entity": "Entitet",
+        "community": "Gemenskap"
+      },
+      "demand": {
+        "new": "Det här mönstret väntar på ett beslut. Granska nätverket och koppla det sedan till ett ärende, markera det som sett eller avfärda det.",
+        "seen": "Sett, ännu inte avgjort. Koppla det till ett ärende eller avfärda det.",
+        "dismissed": "Avfärdat. Inget mer krävs; det kan fortfarande kopplas till ett ärende.",
+        "cased": "Kopplat till ärende {id}. Inget mer krävs.",
+        "community": "En gemenskap kräver inget beslut. Granska dess medlemmar och öppna de entiteter som spelar roll.",
+        "entity": "Utforskar en entitet. Välj en nod för att se dess fakta.",
+        "decidedNext": "Avgjort. Ett annat fynd väntar.",
+        "decidedLast": "Avgjort. Inget mer väntar i den här kön."
+      },
+      "queue": "{total} i kön",
+      "position": "{position} av {total}",
+      "previous": "Föregående",
+      "next": "Nästa",
+      "nextFinding": "Nästa fynd",
+      "backToFindings": "Tillbaka till fynden"
+    },
+    "frame": {
+      "network": "Nätverk",
+      "activity": "Aktivitet över tid",
+      "activityHint": "Fönstret begränsar nätverket till en period. Markören döljer de kanter som kom senare."
     }
   },
   "svirfd": {
@@ -4814,7 +5577,6 @@
     "ipHint": "En IPv4- eller IPv6-adress.",
     "check": "Kontrollera",
     "checking": "Kontrollerar",
-    "prompt": "Ange en IP-adress för att se dess post.",
     "invalidIp": "Det är inte en IP-adress.",
     "failed": "Sökningen misslyckades.",
     "forbidden": "Du har inte behörighet att slå upp adresser.",
@@ -4972,6 +5734,9 @@
     "lessThan": "Mindre än {value}"
   },
   "erasure": {
+    "subject": "Sök en person",
+    "needSubject": "Ange ett nyckelnamn och ett nyckelvärde.",
+    "needReason": "Ange ett nyckelnamn, ett nyckelvärde och en orsak.",
     "title": "Radering och dataåtkomst",
     "hint": "Radera allt som lagras om en person, med godkännande av en andra person, eller exportera det. Personen identifieras med arkivnyckelns namn och värde.",
     "keyName": "Nyckelnamn",
@@ -5010,17 +5775,18 @@
     }
   },
   "processHooks": {
-    "unscoped": "Dessa hooks gäller alla ärendearbetsflöden. En hook för ett enskilt ärendearbetsflöde finns under det arbetsflödet i Modeller.",
-    "title": "Processhookar",
-    "hint": "En hook startar en godkänd process, eller skickar ett meddelande till en väntande, när något händer på plattformen, till exempel att ett ärende skapas. Bara variabler som händelsen exponerar kan skickas vidare.",
-    "denied": "Du har inte behörighet att hantera processhookar.",
     "mappingNote": "Händelsen exponerar: {variables}.",
     "target": "Processvariabel",
     "source": "Händelsevariabel",
     "remove": "Ta bort",
-    "addMapping": "Lägg till variabel"
+    "addMapping": "Lägg till variabel",
+    "targetExample": "ärendeReferens",
+    "mappingEmpty": "Ingen variabel är namngiven, så varje variabel som händelsen exponerar skickas under sitt eget namn.",
+    "noVariables": "Den valda händelsen exponerar ännu inga variabler."
   },
   "processTasks": {
+    "outcomeMissing": "Välj ett utfall, med orsak där en sådan krävs.",
+    "decisionReasonExample": "De lämnade fakturorna täcker inte den tredje överföringen.",
     "refresh": "Uppdatera",
     "refreshTip": "Kontrollera nu igen om stegen i processen har ändrats",
     "title": "Uppgifter utan ärende",
@@ -5169,7 +5935,6 @@
     "failed": "Processinstanserna kunde inte läsas in.",
     "businessKey": "Affärsnyckel",
     "definition": "Process",
-    "state": "Tillstånd",
     "startedBy": "Startad av",
     "started": "Startad",
     "back": "Tillbaka till instanser",
@@ -5186,6 +5951,7 @@
     "canceled": "Avbruten",
     "incidents": "Incidenter",
     "noIncidents": "Inga incidenter.",
+    "noActivities": "Ingen aktivitet ännu.",
     "message": "Meddelande",
     "raised": "Uppstod",
     "status": "Status",
@@ -5223,7 +5989,6 @@
     "cancelReason": "Skäl",
     "cancel": "Avbryt processen",
     "cancelled": "Processen avbröts.",
-    "startLabel": "Starta en process för det här ärendet",
     "startPlaceholder": "Välj en process att starta",
     "startAction": "Starta",
     "startedToast": "Processen startades.",
@@ -5346,6 +6111,7 @@
       "other": "Ett {type}-element i processen."
     },
     "topics": {
+      "llmPrompt": "Frågar språkmodellen",
       "approvalApprove": "registrerar ett godkännande",
       "approvalReject": "registrerar ett avslag",
       "decisionApply": "tillämpar det beslut som processen ombetts genomföra",
@@ -5369,6 +6135,21 @@
     "dueWorking": "Förfaller efter {duration} arbetstid från att steget startar"
   },
   "process": {
+    "type": "Typ",
+    "types": {
+      "1": "Ärende",
+      "2": "Godkännande",
+      "3": "Ask Jooby",
+      "4": "Transaktion"
+    },
+    "typeHints": {
+      "1": "Arbetar med ett ärende: ärendehändelser, ärendeformulär, ärende- och beslutssteg.",
+      "2": "Godkänner en ändring av en modell eller dess konfiguration.",
+      "3": "Frågar Ask Jooby-agenter. Har varken ärende eller ärendeformulär.",
+      "4": "Startas av en aktiveringsregel för en transaktion. Har varken ärende eller ärendeformulär."
+    },
+    "typePermanent": "Valet av typ är permanent.",
+    "typeKeep": "Behåll sparad typ",
     "title": "Processdefinitioner",
     "hint": "BPMN-processer och DMN-beslutstabeller som körs på Fluxnova-motorn. Varje uppladdning kontrolleras av en driftsättningsvakt innan något lagras, och en godkänd version driftsätts i motorn av en andra person.",
     "denied": "Du har inte behörighet att visa processdefinitioner.",
@@ -5418,6 +6199,7 @@
     },
     "submitTitle": "Skicka version {version} för godkännande",
     "requiredPermissions": "Behörighets-id som krävs för att starta (kommaseparerade)",
+    "requiredPermissionsShort": "Behörigheter som krävs",
     "authorityNote": "Godkännaren godkänner körningsanvändarens befogenheter tillsammans med dokumentet.",
     "reason": "Skäl",
     "cancel": "Avbryt",
@@ -5435,29 +6217,28 @@
     "previewLoading": "Ritar diagrammet…",
     "previewFailed": "Diagrammet kunde inte ritas. Dokumentets källa finns kvar nedan.",
     "previewLabel": "Förhandsvisning av diagram",
-    "previewNote": "Förhandsvisning ritad med bpmn.io."
+    "previewNote": "Förhandsvisning ritad med bpmn.io.",
+    "uploadDelimiter": "Definitionen innehåller en mallmarkör, till exempel ett dollartecken före en klammerparentes, och kan därför inte laddas upp. Definitioner i den tidigare uttrycksformen, eller exporterade från ett annat verktyg, måste få sina villkor skrivna i ord och sina variabler bundna med namn."
   },
   "governance": {
-    "title": "Modellstyrning",
-    "hint": "Varje modell med ägare, syfte, risknivå och mänsklig tillsyn. Spara ett uttalande för var och en, håll koll på granskningsdatum och ladda ned ett modellkort.",
-    "model": "Modell",
-    "kind": "Typ",
     "owner": "Ägare",
-    "tier": "Risknivå",
+    "tier": "Modellens risknivå",
     "nextReview": "Nästa granskning",
     "status": "Granskning",
-    "edit": "Redigera",
-    "card": "Modellkort",
-    "save": "Spara uttalande",
-    "cancel": "Avbryt",
+    "save": "Registrera ny version",
+    "intro": "Syfte och tillsyn är modellens dokumenterade redogörelse.",
+    "provenance": "Version {version}, sparad av {user} {when}",
+    "unchanged": "Inget har ändrats sedan den nuvarande versionen.",
+    "previous": "Tidigare versioner ({count})",
     "purpose": "Avsett syfte",
     "oversight": "Mänsklig tillsyn",
-    "none": "Inga modeller än.",
     "saved": "Uttalandet sparades.",
     "failed": "Det gick inte att läsa in modellerna.",
     "kinds": {
       "1": "Entitetsanalysmodell",
-      "2": "Uttömmande anpassning"
+      "2": "Uttömmande anpassning",
+      "3": "Tränad modell för avancerad analys",
+      "4": "HTTP-anpassning"
     },
     "tiers": {
       "1": "Låg",
@@ -5468,7 +6249,58 @@
       "1": "Inte registrerad",
       "2": "Aktuell",
       "3": "Förfaller snart",
-      "4": "Försenad"
+      "4": "Försenad",
+      "5": "Granskning utlöst"
+    },
+    "drift": "Drift",
+    "drifts": {
+      "1": "Stabil",
+      "2": "Måttlig",
+      "3": "Betydande"
+    },
+    "open": "Öppna",
+    "panel": "Styrning och övervakning",
+    "statement": "Uttalande",
+    "noStatement": "Inget uttalande har registrerats.",
+    "triggered": "En poäng har driftat avsevärt sedan uttalandet sparades. {action}",
+    "noObservations": "Ingen driftkontroll har registrerats ännu.",
+    "sliding": "Rullande baslinje",
+    "fixed": "Fast baslinje",
+    "month": "Månad",
+    "score": "Poäng",
+    "offered": "Föreslaget granskningsdatum för nivån är {months} månader från i dag. Du kan ändra det.",
+    "noActivity": "Ingen transaktion under perioden har arkiverats för den här modellen.",
+    "transactions": "Transaktioner",
+    "held": "Spärrad",
+    "declined": "Avvisad",
+    "signals": "Regler och poäng",
+    "signalsHint": "Vad modellens aktiveringsregler och poäng utlöstes på under perioden, ställt mot de taggar som satts på dess transaktioner. Varje tagg har en egen kolumn och räknas överallt där den är satt; en tagg antas inte betyda bedrägeri, och en transaktion med flera taggar räknas under var och en. Procenttalen är andelar av de transaktioner som regeln eller poängen utlöstes på.",
+    "signalsFailed": "Det gick inte att läsa in regler och poäng.",
+    "period": "Period",
+    "days": "Senaste {n} dagarna",
+    "rules": "Aktiveringsregler",
+    "rulesHint": "Aktiverad betyder att regeln matchade transaktionen. Bara en aktiveringsregel aktiverar.",
+    "noRules": "Modellen har inga aktiva aktiveringsregler.",
+    "scores": "Poäng",
+    "scoresHint": "Överskriden betyder att poängen låg på eller över sin övervakningströskel. Det är ingen aktivering: en poäng verkar bara där en aktiveringsregel läser den. Andelen avser de transaktioner som har poängen. En poängs tröskel anges på poängens egen sida och en ändring måste godkännas.",
+    "noScores": "Modellen har inga poäng.",
+    "rule": "Regel",
+    "threshold": "Tröskel",
+    "scored": "Poängsatta",
+    "activated": "Aktiverade",
+    "breached": "Tröskel överskriden",
+    "breachedNotActivated": "Tröskel överskriden, inte aktiverad",
+    "untagged": "Utan tagg",
+    "noDrift": "Inte kontrollerad",
+    "driftChecked": "Senaste driftkontroll",
+    "driftHint": "Drift är populationsstabilitetsindex: hur långt den senaste andelen transaktioner som detta utlöstes på har rört sig från sin baslinje. Under 0,1 är stabilt, från 0,1 måttligt och från 0,25 betydande.",
+    "byMonth": "Per månad",
+    "ownerChoose": "Välj en användare",
+    "ownerGone": "{name} (inte längre en aktiv användare)",
+    "saveHint": "När du sparar registreras en ny version, som syns i styrningsregistret och anger ägarens nästa påminnelse om granskning.",
+    "unlinked": {
+      "title": "Tränade modeller utan modell",
+      "hint": "Tränade modeller från Advanced Analytics som inte hör till någon modell. Öppna en för att arbeta med dess styrningsutlåtande."
     }
   },
   "queue": {
@@ -5485,12 +6317,381 @@
     "created": "Skapad",
     "requeue": "Köa igen",
     "delete": "Ta bort",
+    "deleteTitle": "Ta bort den här döda raden?",
+    "deleteBody": "Transaktionen tas bort från kön och bearbetas inte. Detta kan inte ångras.",
+    "cancel": "Avbryt",
     "done": "Klart.",
     "failed": "Det gick inte att läsa in kön."
   },
+  "firstResponder": {
+    "title": "Första insats",
+    "one": "Rapport",
+    "hint": "Kör en fast uppsättning hälsokontroller över ett tidsfönster och listar dem som gav utslag, larm före noteringar. Kontrollerna är deterministiska: samma katalog över samma fönster ger samma rapport.",
+    "loading": "Läser in första insats",
+    "denied": "Första insats är endast tillgänglig för landlord.",
+    "run": "Kör en rapport",
+    "none": "Ingen rapport har körts ännu.",
+    "failed": "Det gick inte att läsa in rapporterna.",
+    "recordFailed": "Det gick inte att läsa in den här rapporten.",
+    "columns": {
+      "newAlerts": "Nya larm",
+      "created": "Skapad",
+      "windowFrom": "Fönster från",
+      "windowTo": "Fönster till",
+      "status": "Status",
+      "checks": "Utvärderade kontroller",
+      "alerts": "Larm",
+      "notes": "Noteringar",
+      "createdBy": "Skapad av"
+    },
+    "states": {
+      "1": "Väntar",
+      "2": "Pågår",
+      "3": "Lyckades",
+      "4": "Misslyckades",
+      "5": "Avbruten"
+    },
+    "severities": {
+      "1": "Larm",
+      "2": "Notering"
+    },
+    "families": {
+      "1": "Körmiljö",
+      "2": "Motor",
+      "3": "Motornoder",
+      "4": "HTTP",
+      "5": "Bakgrundsjobb",
+      "6": "Köer",
+      "7": "Postgres",
+      "8": "RESP",
+      "9": "Proxy och nätverk",
+      "10": "Etcd och Patroni",
+      "11": "Docker",
+      "12": "Arkiverare och skapande av ärenden",
+      "13": "Loggar",
+      "14": "Säkerhet",
+      "15": "Process",
+      "16": "Ask Jooby",
+      "17": "Baslinje"
+    },
+    "comparisons": {
+      "1": "Över",
+      "2": "Under",
+      "3": "Lika med eller över",
+      "4": "Lika med eller under"
+    },
+    "verdicts": {
+      "1": "{value} är över tröskelvärdet {threshold}",
+      "2": "{value} är under tröskelvärdet {threshold}",
+      "3": "{value} är lika med eller över tröskelvärdet {threshold}",
+      "4": "{value} är lika med eller under tröskelvärdet {threshold}"
+    },
+    "sources": {
+      "1": "Standard",
+      "2": "Åsidosatt"
+    },
+    "departures": {
+      "new": "Nytt",
+      "ongoing": "Pågående"
+    },
+    "departureMeanings": {
+      "new": "Detta är nytt: tröskelvärdet passerades inte i jämförelseperioden.",
+      "ongoing": "Detta är pågående: tröskelvärdet passerades även i jämförelseperioden."
+    },
+    "start": {
+      "contrast": "Jämför med",
+      "contrastChoices": {
+        "before": "Perioden precis före",
+        "day": "Samma period ett dygn tidigare",
+        "custom": "Egen period"
+      },
+      "contrastFromHelp": "Jämförelseperiodens början, i din lokala tid.",
+      "contrastToHelp": "Jämförelseperiodens slut, i din lokala tid.",
+      "guide": "En rapport läser de lagrade hälsomätningarna för fönstret och jämför varje kontroll med dess tröskelvärde. Bara en rapport körs åt gången. Fönstret får vara högst 24 timmar långt och får inte börja tidigare än för 7 dagar sedan.",
+      "window": "Fönster",
+      "choices": {
+        "quarter": "Senaste 15 minuterna",
+        "hour": "Senaste timmen",
+        "custom": "Eget fönster"
+      },
+      "from": "Från",
+      "fromHelp": "Fönstrets början, i din lokala tid.",
+      "to": "Till",
+      "toHelp": "Fönstrets slut, i din lokala tid. Det får inte ligga i framtiden.",
+      "cancel": "Avbryt",
+      "started": "Rapporten har lagts i kö.",
+      "refused": "Fönstret godtogs inte.",
+      "busy": "En rapport väntar eller pågår redan.",
+      "incomplete": "Ange båda ändarna för varje egen period, med början före slutet."
+    },
+    "record": {
+      "figures": "Antal",
+      "contrast": "Jämfört med",
+      "before": "Före",
+      "change": "Förändring",
+      "departure": "Nytt eller pågående",
+      "what": "Vad som kördes",
+      "whatHint": "Fönstret som kontrollerna läste, vem som begärde rapporten och när den kördes.",
+      "requested": "Begärd",
+      "window": "Fönster",
+      "ran": "Kördes",
+      "progress": "Förlopp",
+      "catalogue": "Katalog",
+      "deleted": "Rapporten togs bort.",
+      "failedUnknown": "Rapporten misslyckades utan att ange någon orsak.",
+      "dropped": "{count} matchande resultat sparades inte eftersom rapporten nådde sin gräns för resultat.",
+      "sourcesFailed": "Misslyckade källor",
+      "results": "Resultat",
+      "resultsHint": "Alla kontroller som gav utslag i den här rapporten, larm först. Öppna en för att se vad den betyder.",
+      "resultsFailed": "Det gick inte att läsa in resultaten.",
+      "resultsPending": "Rapporten är inte klar. Resultaten visas här medan den körs.",
+      "resultsNone": "Ingen kontroll gav utslag.",
+      "all": "Alla",
+      "severity": "Allvarlighetsgrad",
+      "family": "Familj",
+      "check": "Kontroll",
+      "subject": "Subjekt",
+      "value": "Värde",
+      "comparison": "Jämförelse",
+      "threshold": "Tröskelvärde",
+      "unit": "Enhet",
+      "samples": "Mätpunkter",
+      "deleteTitle": "Ta bort den här rapporten?",
+      "deleteBody": "Rapporten och dess resultat tas bort. Detta kan inte ångras.",
+      "cancel": "Avbryt körningen",
+      "cancelTitle": "Avbryta den här rapporten?",
+      "cancelBody": "Rapporten stannar inom några sekunder. De resultat som hittats hittills sparas.",
+      "cancelled": "Rapporten har ombetts att stanna.",
+      "keepRunning": "Fortsätt köra"
+    },
+    "help": {
+      "newAlerts": "Hur många larm som ger utslag i fönstret men inte gav utslag i jämförelseperioden.",
+      "checks": "Hur många utvärderingar som gjordes, en för varje kontroll och subjekt, oavsett om de gav utslag.",
+      "alerts": "Hur många utvärderingar som gav utslag med allvarlighetsgraden Larm.",
+      "notes": "Hur många utvärderingar som gav utslag med allvarlighetsgraden Notering.",
+      "sourcesFailed": "Hur många grupper av kontroller som inte kunde läsas. Var och en listas också som ett larm."
+    },
+    "result": {
+      "noBefore": "Inget att utvärdera",
+      "contrast": "Mot perioden före",
+      "title": "Resultat",
+      "back": "Tillbaka till rapporten",
+      "missing": "Det här resultatet finns inte längre i rapporten.",
+      "measured": "Uppmätt",
+      "meaning": "Vad det betyder",
+      "platform": "Plattformen som helhet",
+      "source": "Tröskelvärdets källa",
+      "checkKey": "Kontrollnyckel",
+      "written": "Skrivet",
+      "baseline": "Baslinje",
+      "baselineHint": "Den sparade historiken före fönstret som värdet jämfördes med.",
+      "baselineMean": "Medelvärde",
+      "baselineDeviation": "Standardavvikelse"
+    },
+    "units": {
+      "bytes": "byte",
+      "count": "antal",
+      "milliseconds": "millisekunder",
+      "minutes": "minuter",
+      "perSecond": "per sekund",
+      "percent": "procent",
+      "seconds": "sekunder",
+      "threadsPerCore": "trådar per kärna"
+    },
+    "thresholds": {
+      "tabReports": "Rapporter",
+      "tabThresholds": "Tröskelvärden",
+      "title": "Tröskelvärden",
+      "one": "Kontroll",
+      "hint": "Varje kontroll som första insats utvärderar, med det tröskelvärde den använder nu, om tröskelvärdet är standard eller åsidosatt, och om kontrollen utvärderas alls. Öppna en kontroll för att ändra dess tröskelvärde, stänga av eller slå på den, eller återställa en tidigare version.",
+      "takesEffect": "En sparad ändring gäller från nästa rapport och nästa hälsoutvärdering.",
+      "filter": "Sök en kontroll",
+      "noMatch": "Ingen kontroll matchar.",
+      "failed": "Tröskelvärdena kunde inte läsas in. Uppdatera sidan och försök igen.",
+      "changed": "{count} ändrade",
+      "muted": "{count} avstängda",
+      "columns": {
+        "check": "Kontroll",
+        "comparison": "Jämförelse",
+        "default": "Standard",
+        "effective": "Används",
+        "evaluated": "Utvärderas"
+      },
+      "on": "Utvärderas",
+      "off": "Avstängd",
+      "family": "Familj",
+      "value": "Tröskelvärde",
+      "defaultIs": "Standard: {value}",
+      "range": "Tillåtet: {min} till {max} {unit}",
+      "emptyMeansDefault": "Lämna tomt för att använda standardvärdet.",
+      "issues": {
+        "empty": "Ange ett tröskelvärde eller stäng av kontrollen.",
+        "notNumber": "Ange ett tal.",
+        "low": "Tröskelvärdet måste vara minst {min}.",
+        "high": "Tröskelvärdet får vara högst {max}."
+      },
+      "evaluate": "Utvärdera den här kontrollen",
+      "evaluateOn": "Kontrollen utvärderas i varje rapport och varje hälsoutvärdering.",
+      "evaluateOff": "Kontrollen är avstängd och slår aldrig till. Den listas fortfarande i hälsosvaret som avstängd.",
+      "note": "Orsak till ändringen",
+      "notePlaceholder": "Varför (valfritt)",
+      "save": "Spara",
+      "reset": "Återställ till standard",
+      "saved": "Tröskelvärdet sparades.",
+      "resetDone": "Kontrollen återställdes till standardvärdet.",
+      "revertDone": "Den tidigare versionen återställdes.",
+      "revert": "Återgå till den här",
+      "revertedFrom": "återställer version {version}",
+      "defaultValue": "standardvärdet",
+      "orphaned": "Katalogen innehåller inte längre den här kontrollen. Dess åsidosättning ignoreras och kan bara återställas.",
+      "fixed": "Den här kontrollen rapporterar att en källa inte kunde läsas. Dess tröskelvärde är fast, så den kan bara stängas av eller slås på.",
+      "editShortcut": "Redigera tröskelvärde",
+      "actions": {
+        "1": "Ange",
+        "2": "Återställ",
+        "3": "Återgå"
+      }
+    }
+  },
+  "archiveKeys": {
+    "title": "Archive Keys",
+    "platform": "Alla modeller (plattformen)",
+    "denied": "Archive Keys är bara tillgängliga för plattformens ägare.",
+    "field": {
+      "title": "Fält",
+      "afterApproval": "Nycklar skrivs för nya transaktioner; historiken följer när ändringen är godkänd och synkroniserad.",
+      "failed": "Historiken kunde inte skrivas.",
+      "written": "Historik skriven {date}, {count} nycklar",
+      "writtenUndated": "Historik skriven, {count} nycklar",
+      "running": "{phrase} {percent}"
+    },
+    "states": {
+      "1": "Väntar på synkronisering",
+      "2": "I kö",
+      "3": "Skriver historik",
+      "4": "Historik skriven",
+      "5": "Misslyckades",
+      "6": "Avslutad"
+    },
+    "kinds": {
+      "6": "XPath för begäran",
+      "7": "Inbäddat skript",
+      "8": "Inbäddad funktion",
+      "11": "Abstraktionsregel",
+      "12": "Abstraktionsberäkning",
+      "13": "TTL-räknare",
+      "14": "HTTP-anpassning",
+      "16": "Aktiveringsregel"
+    },
+    "requestKinds": {
+      "1": "Flagga godkänd",
+      "2": "Begärd manuellt",
+      "3": "Definition ändrad",
+      "4": "Uppgradering"
+    },
+    "columns": {
+      "tenant": "Hyresgäst",
+      "model": "Modell",
+      "key": "Nyckel",
+      "kind": "Typ",
+      "status": "Status",
+      "progress": "Framsteg",
+      "scanned": "Lästa",
+      "withValue": "Med värde",
+      "inserted": "Infogade",
+      "updated": "Rättade",
+      "castFailed": "Kunde inte konverteras",
+      "requestedBy": "Begärd av",
+      "requested": "Begärd",
+      "completed": "Slutförd"
+    },
+    "status": {
+      "title": "Archive Keys just nu",
+      "hint": "Vad som skrivs över hela plattformen, läst ur databaskatalogen utan att nycklarna själva läses.",
+      "failed": "Siffrorna för Archive Keys kunde inte läsas in.",
+      "keys": "Nycklar",
+      "keysHelp": "Uppskattat antal Archive Keys hos alla hyresgäster, inte räknat.",
+      "size": "Storlek",
+      "sizeHelp": "Storleken på Archive Keys med deras sökstrukturer.",
+      "perTransaction": "Nycklar per transaktion",
+      "perTransactionHelp": "Uppskattat antal Archive Keys per arkiverad transaktion.",
+      "dead": "Döda rader",
+      "deadHelp": "Andelen rader som väntar på städning. En hög andel gör sökningar långsammare.",
+      "clear": "Inget kräver uppmärksamhet."
+    },
+    "fields": {
+      "title": "Fält",
+      "hint": "Varje fält som skriver Archive Keys, med hur långt historiken har kommit. Fält som inte synkroniserats av alla motornoder väntar innan de skrivs.",
+      "all": "Alla",
+      "none": "Inget fält skriver Archive Keys.",
+      "failed": "Fälten kunde inte läsas in.",
+      "capped": "Visar de första {count} fälten. Resten visas inte här."
+    },
+    "record": {
+      "what": "Fältets historik",
+      "whatHint": "Om historiken för det här fältet finns på plats och de siffror som senaste körningen sparade.",
+      "request": "Skriv historiken igen",
+      "requestTitle": "Skriva historiken igen?",
+      "requestBody": "Varje arkiverad transaktion för modellen läses om och dess Archive Key skrivs eller rättas. Inget raderas, och transaktioner får fortsatt nycklar när de kommer in.",
+      "cancel": "Avbryt",
+      "requestedToast": "Begäran har lagts i kö.",
+      "failed": "Fältet kunde inte läsas in.",
+      "requested": "Begärd",
+      "eligible": "Behörig",
+      "started": "Startad",
+      "heartbeat": "Senaste hjärtslag",
+      "runs": "Körningar",
+      "position": "Position",
+      "counters": "Antal",
+      "countersHint": "Exakta vid senaste körningen.",
+      "sampleNone": "Inget stickprov har jämförts ännu.",
+      "sampleAgrees": "Ett stickprov på {count} stämde med de arkiverade transaktionerna.",
+      "sampleDiffers": "{count} av ett stickprov på {compared} avvek från de arkiverade transaktionerna och rättades."
+    },
+    "storage": {
+      "title": "Lagring",
+      "hint": "Hur mycket utrymme Archive Keys tar och hur databasen når dem.",
+      "name": "Namn",
+      "size": "Storlek",
+      "scans": "Sökningar",
+      "unique": "Unik",
+      "valid": "Giltig",
+      "validYes": "Giltig",
+      "validNo": "Ogiltig",
+      "filter": "Filter",
+      "unfiltered": "Alla rader",
+      "none": "Inget är lagrat ännu.",
+      "estimates": "Vanligaste nycklarna",
+      "estimatesHint": "En uppskattning för alla hyresgäster ur databasens statistik, inte räknad.",
+      "noEstimates": "Ingen uppskattning finns ännu.",
+      "share": "Andel av nycklarna",
+      "rows": "Uppskattade rader"
+    },
+    "tile": {
+      "failed": "{count} misslyckade",
+      "indexing": "{count} pågår",
+      "indexed": "Allt skrivet",
+      "meta": "{written} av {total} har historik"
+    },
+    "findings": {
+      "title": "Vad som hittades",
+      "severity": "Prioritet",
+      "about": "Gäller",
+      "found": "Vad som hittades",
+      "meaning": "Vad det betyder",
+      "action": "Vad du bör göra",
+      "whole": "Arkivnycklar",
+      "severities": {
+        "1": "För kännedom",
+        "2": "Värt att titta på",
+        "3": "Åtgärd krävs"
+      }
+    }
+  },
   "replay": {
-    "title": "Agentuppspelning",
-    "one": "Uppspelning",
+    "title": "Uppspelning av ärendetriage",
+    "one": "Triageuppspelning",
+    "lede": "En uppspelning kör ärendetriageagenten på nytt över stängda ärenden med utfallet dolt, så att det agenten rekommenderade kan granskas mot det analytikern beslutade.",
     "hint": "Kör triageagenten över stängda ärenden utan att låta den se utfallet, granska sedan var den skilde sig från analytikern och jämför en prompt eller modell med en annan.",
     "from": "Från",
     "fromHelp": "Ärenden som stängdes denna dag eller senare spelas upp.",
@@ -5624,6 +6825,8 @@
       "case": "Ärende",
       "caseTitle": "Ärendet",
       "openCase": "Öppna ärendet",
+      "peek": "Läs ärendet här",
+      "peekNote": "Ärendet som det ser ut i dag, så det innehåller även det som hände efter den brytpunkt agenten hölls till. Inget kan ändras här, och det läses bara in för dem som får läsa ärenden.",
       "key": "Nyckel",
       "workflow": "Ärendeflöde",
       "created": "Skapad",
@@ -5680,14 +6883,11 @@
     }
   },
   "entityRisk": {
-    "title": "Riskklassning av enheter",
-    "hint": "Slå upp riskklassningen för en entitetsnyckel, föreslå en ändring med skäl, och godkänn eller avslå ändringar som någon annan föreslagit.",
+    "title": "Riskklassning av ärendenycklar",
+    "hint": "Registret över riskklassningar av ärendenycklar, nyckeln som ett ärende öppnas för: sök, öppna en klassad nyckel för att se dess underlag och historik, godkänn eller avslå andras ändringsförslag och hantera förfallna granskningar. En ändring föreslås från ett ärende.",
     "keyName": "Nyckelnamn",
     "keyValue": "Nyckelvärde",
-    "lookup": "Slå upp",
-    "unrated": "Den här nyckeln har inte klassats.",
     "tier": "Nivå",
-    "score": "Poäng",
     "review": "Granska senast",
     "reason": "Skäl",
     "propose": "Föreslå ändring",
@@ -5710,20 +6910,42 @@
     "sources": {
       "1": "Importerad",
       "2": "Satt för hand"
-    }
+    },
+    "badge": "Enhetsklassning: {tier}",
+    "notRated": "Enhetsklassning: ej klassad",
+    "waiting": "Ändring väntar på godkännande",
+    "history": "Klassningshistorik",
+    "card": "Enhetsklassning",
+    "cardHelp": "Klassningen av ärendets nyckel. Ett förslag väntar på en andra person och ändrar inget före godkännande.",
+    "evidence": "Underlag för nyckeln: {confirmed} bekräftade av {closed} stängda ärenden, {open} öppna, {sanctions} sanktionsträffar utan undantag.",
+    "distance": "Grafsteg till bekräftat ärende: {hops}",
+    "suggested": "Föreslagen nivå: {tier}",
+    "noSuggestion": "Inget är känt om nyckeln, så ingen nivå föreslås.",
+    "factors": {
+      "1": "Bekräftat ärende inom ett år",
+      "2": "Äldre bekräftat ärende",
+      "3": "Sanktionsträff utan undantag",
+      "4": "Inom två steg från ett bekräftat ärende",
+      "5": "Stängda ärenden, inget bekräftat"
+    },
+    "tierHelp": "Nivån du föreslår. En andra person beslutar.",
+    "reviewHelp": "Lämnas fältet tomt listas klassningen aldrig för granskning.",
+    "reasonHelp": "Obligatoriskt. Utan skäl kan förslaget inte skickas.",
+    "caseClosed": "Ärendet är stängt.",
+    "register": "Klassade nycklar",
+    "noRatings": "Inga klassade nycklar matchar.",
+    "search": "Sök",
+    "openCase": "Öppna ärende"
   },
   "processMap": {
     "title": "Processkarta",
-    "hint": "Varje modell med sina ärendeflöden och processerna kopplade till statusar, formulär, makron, åtgärder, hooks och godkännanden, genererad från den levande konfigurationen. Streckade linjer är avstängda.",
+    "hint": "Varje modell med sina ärendeflöden och processerna kopplade till statusar, formulär, makron, åtgärder, ärendehändelser och godkännanden, genererad från den levande konfigurationen. Streckade linjer är avstängda.",
     "denied": "Du saknar behörighet att se processkartan.",
     "failed": "Processkartan kunde inte läsas in.",
     "none": "Ingen process är kopplad till något ännu.",
     "graphLabel": "Diagram över modeller, flöden och kopplade processer",
-    "runs": "{running} pågår, {runs} på 24 timmar",
     "on": "På",
     "off": "Av",
-    "modelTitle": "Flöden för den här modellen",
-    "modelHint": "Ärendeflödena för den här modellen och varje kopplad process, med senaste aktivitet.",
     "kinds": {
       "model": "Modell",
       "workflow": "Ärendets arbetsflöde",
@@ -5731,23 +6953,27 @@
       "form": "Formulär",
       "macro": "Makro",
       "action": "Åtgärd",
-      "hook": "Hook",
-      "process": "Process"
+      "hook": "Ärendehändelse",
+      "process": "Process",
+      "releaseHook": "Frisläppningshook"
     },
     "show": "Visa",
     "showAll": "Alla poster",
     "showAttached": "Bara poster med process",
-    "attachedCount": "{count} med process",
-    "groups": {
-      "status": "Statusar",
-      "form": "Formulär",
-      "macro": "Makron",
-      "action": "Åtgärder",
-      "hook": "Hooks"
-    },
     "nothingAttached": "Inget kopplat",
-    "emptyWorkflow": "Det här flödet har inga statusar, formulär, makron, åtgärder eller hooks att visa.",
-    "tile": "Var det används"
+    "tile": "Var det används",
+    "col": {
+      "kind": "Typ",
+      "item": "Objekt",
+      "workflow": "Arbetsflöde",
+      "starts": "Startar vid",
+      "process": "Process",
+      "state": "Status",
+      "running": "Pågående",
+      "runs": "Körningar på 24 timmar"
+    },
+    "hostsTitle": "Var processer är kopplade",
+    "diagram": "Diagram"
   },
   "processSearch": {
     "title": "Processinstanser",
@@ -5829,9 +7055,8 @@
     }
   },
   "processOffer": {
-    "title": "Erbjudna processer",
+    "title": "Processer som erbjuds analytiker",
     "hint": "De processer en analytiker får starta manuellt på ett ärende med den här statusen. Lämna listan tom för att använda ärendeflödets standard.",
-    "workflowTitle": "Standarderbjudna processer (används av statusar som inte erbjuder några)",
     "workflowHint": "De processer en analytiker får starta manuellt på ett ärende vars status inte erbjuder några egna.",
     "empty": "Ingen process erbjuds.",
     "add": "Lägg till en process",
@@ -5839,8 +7064,7 @@
     "saved": "De erbjudna processerna sparades.",
     "moveUp": "Flytta {name} upp",
     "moveDown": "Flytta {name} ned",
-    "remove": "Ta bort {name}",
-    "tile": "Erbjudna processer"
+    "remove": "Ta bort {name}"
   },
   "editor": {
     "titleNew": "Rita en process",
@@ -5857,7 +7081,6 @@
     "download": "Ladda ner BPMN",
     "undo": "Ångra",
     "redo": "Gör om",
-    "fit": "Anpassa vyn",
     "startFrom": "Börja från",
     "startBlank": "Ett tomt diagram",
     "startFromFailed": "Processen kunde inte kopieras.",
@@ -5867,7 +7090,7 @@
     "keyInvalid": "Nyckeln måste börja med en liten bokstav och får bara innehålla små bokstäver, siffror och bindestreck, högst 64 tecken.",
     "nameInvalid": "Namnet måste börja med en bokstav eller siffra och får bara innehålla bokstäver, siffror, mellanslag, punkter, understreck och bindestreck, högst 100 tecken.",
     "canvas": "Processritning {name}",
-    "canvasHint": "Dra steg från paletten till vänster, eller använd ikonerna bredvid ett markerat steg för att lägga till nästa. Markera ett steg för att beskriva det i panelen.",
+    "canvasHint": "Dra steg från paletten till vänster, eller använd ikonerna bredvid ett markerat steg för att lägga till nästa. Markera ett steg för att beskriva det i panelen. Rulla för att zooma och dra för att flytta runt.",
     "panel": "Egenskaper för det markerade steget",
     "findings": "Kontroller",
     "findingsNone": "Inget att åtgärda.",
@@ -5995,6 +7218,7 @@
     "resultVariable": "Namn på resultatet",
     "resultHint": "Valfritt. Ett enkelt variabelnamn som senare pilar kan använda.",
     "lint": {
+      "PromptTokenUnknown": "{name} använder {tokens}, som inte är en indata till det här steget.",
       "HistoryTimeToLiveRequired": "Hela processen behöver en historiktid på 1 till 3650 dagar. Ange den när inget är markerat.",
       "UserTaskNeedsInstruction": "{name} säger inte vad personen ska göra.",
       "UserTaskNeedsWho": "{name} säger inte vem som gör det, så ingen kan ta det.",
@@ -6010,7 +7234,15 @@
       "GatewayNeedsDocumentation": "{name} säger inte vad den avgör.",
       "TimerNeedsDocumentation": "{name} säger inte vad den väntar på.",
       "EndEventNeedsOutcome": "{name} säger inte vad utfallet är.",
-      "GatewayFlowNeedsName": "{name} lämnar en gateway utan ett namn som säger när pilen följs."
+      "GatewayFlowNeedsName": "{name} lämnar en gateway utan ett namn som säger när pilen följs.",
+      "DelimiterNotAllowed": "{name} innehåller en mallmarkör, vilket en definition inte får göra.",
+      "DelimiterInDocument": "Diagrammet innehåller en mallmarkör och skickades därför inte. Skriv villkor i ord och bind variabler med namn.",
+      "ConditionNotAllowed": "{name} har ett villkor som inte är skrivet med villkorsorden.",
+      "ConditionNotBoolean": "{name} har ett villkor som inte ger sant eller falskt.",
+      "VariableReserved": "{name} har ett villkor som använder ett reserverat namn.",
+      "FieldConditionNotAllowed": "Skriv villkoret i ord: variabelnamn, text inom apostrofer, tal, and, or, not, empty, eq, ne, lt, le, gt, ge och parenteser.",
+      "FieldConditionNotBoolean": "Villkoret måste ge sant eller falskt.",
+      "FieldVariableReserved": "Ett namn i villkoret är reserverat och kan inte användas som variabel."
     },
     "palette": {
       "create": {
@@ -6102,13 +7334,15 @@
       "startExplained": "Varje gång det händer startar en ny instans av processen för det ärendet.",
       "messageExplained": "Varje gång det händer väcks instansen som väntar på meddelandet nedan.",
       "messageName": "Meddelandets namn",
-      "scope": "Endast för ett ärendeflöde (valfritt)",
-      "scopeHint": "Lämna tomt för att reagera i alla ärendeflöden.",
       "add": "Lägg till utlösaren",
       "added": "Utlösaren lades till.",
-      "denied": "Du behöver behörigheten att administrera hooks för att lägga till en utlösare."
+      "denied": "Du behöver behörigheten att administrera hooks för att lägga till en utlösare.",
+      "workflow": "Ärendeflöde",
+      "workflowChoose": "Välj ett ärendeflöde"
     },
     "docs": {
+      "llmSentencePlain": "Ställer en fråga till språkmodellen och sparar svaret.",
+      "llmSentence": "Frågar språkmodellen: {prompt}",
       "heading": "Vad processen är till för",
       "hint": "Den här texten sparas tillsammans med processen, så alla som öppnar den kan se vad den gör.",
       "purpose": "Syfte",
@@ -6142,7 +7376,9 @@
       "button": "Prova",
       "close": "Stäng",
       "heading": "Prova den här processen innan den tas i bruk",
-      "hint": "Inget här sparas, startas eller skickas. Processen gås igenom enbart i Jube, på diagrammet som det ser ut nu.",
+      "hint": "Inget startas eller skickas. Processen gås igenom endast inuti Jube, på den sparade versionen; osparade ändringar sparas först som utkast.",
+      "saveAndRun": "Spara utkast och kör",
+      "saveBlocked": "Ge processen ett giltigt namn och en giltig nyckel innan den kan sparas och köras.",
       "modeDryRun": "Torrkörning",
       "modeBacktest": "Test mot historik",
       "startVariables": "Startvariabler",
@@ -6201,7 +7437,11 @@
       "stoppedHeading": "Ärenden där genomgången stannade",
       "capHint": "De första {count} visas.",
       "stoppedRow": "Ärende {id}: {message}"
-    }
+    },
+    "processVariables": "Variabler som sätts utifrån",
+    "processVariablesHint": "Namn, avgränsade med kommatecken, på variabler som en utlösare, en hook, en anropad process eller starten av processen sätter, så att villkor och parametrar får använda dem.",
+    "processVariablesInvalid": "Använd enkla variabelnamn som inte är reserverade och inte börjar med jube.",
+    "declareVariable": "Deklarera variabeln"
   },
   "workingHours": {
     "title": "Arbetstider",
@@ -6235,13 +7475,11 @@
   },
   "promptAdditions": {
     "tab": "Promptillägg",
-    "ownTenant": "Din egen hyresgäst",
     "title": "Promptillägg",
-    "note": "Promptillägg är vägledning som din organisation lägger till i det Ask Jooby får veta, med egna ord. De läggs till i en prompt och ersätter eller mjukar aldrig upp plattformens egna regler: dess omfång, skrivsäkerhet, kontrollerna av svaren, hur en fråga dirigeras och formatet på en rekommendation. Om ett tillägg verkar strida mot dem gäller reglerna. Texten kontrolleras för försök att åsidosätta plattformen innan den sparas, varje ändring versioneras och ett kort fingeravtryck av de gällande tilläggen registreras för varje tur.",
+    "note": "Promptillägg är vägledning som din organisation lägger till i det Ask Jooby får veta, med egna ord. De läggs till i en prompt och ersätter eller mjukar aldrig upp plattformens egna regler: dess omfång, skrivsäkerhet, kontrollerna av svaren, hur en fråga dirigeras och formatet på en rekommendation. Om ett tillägg verkar strida mot dem gäller reglerna. Texten kontrolleras för försök att åsidosätta plattformen innan den sparas, varje ändring versioneras och ett kort fingeravtryck av de aktiva tilläggen registreras för varje körning.",
     "failed": "Promptilläggen kunde inte läsas in. Uppdatera sidan och försök igen.",
     "used": "Tecken i bruk: {used} av {total}",
-    "hash": "Fingeravtryck för gällande tillägg:",
-    "noneActive": "Inget tillägg gäller.",
+    "hash": "Fingeravtryck för aktiva tillägg:",
     "add": "Lägg till ett tillägg",
     "edit": "Redigera tillägget",
     "scope": "Gäller för",
@@ -6249,23 +7487,15 @@
     "scopeNarrative": "Ärendets berättelse",
     "scopeTriage": "Ärendets triage",
     "body": "Vägledning",
-    "count": "{used} av {total} tecken",
     "description": "Vad det är till för (valfritt, skickas aldrig till modellen)",
-    "active": "Gäller",
-    "cancel": "Avbryt redigering",
+    "active": "Aktiv",
     "issueNoBody": "Ange vägledningen som ska läggas till.",
     "issueLongBody": "Vägledningen får vara högst {max} tecken.",
     "issueLongDescription": "Beskrivningen får vara högst {max} tecken.",
     "saved": "Tillägget sparades.",
     "deleted": "Tillägget togs bort.",
     "reverted": "Det tidigare innehållet återställdes.",
-    "retired": "Tillägget drogs tillbaka.",
-    "activated": "Tillägget gäller igen.",
     "empty": "Det finns inga promptillägg.",
-    "stateActive": "Gäller",
-    "stateRetired": "Återkallat",
-    "retire": "Dra tillbaka",
-    "activate": "Återinför",
     "delete": "Ta bort",
     "confirmDelete": "Ta bort tillägget? Dess historik sparas.",
     "actionSet": "Sparat",
@@ -6275,18 +7505,13 @@
   "askJoobySettings": {
     "title": "Ask Jooby-inställningar",
     "tabSettings": "Inställningar",
-    "hint": "Varje Ask Jooby-inställning med gällande värde, varifrån värdet kommer (det inbyggda standardvärdet, miljön, en åsidosättning för alla hyresgäster eller en åsidosättning för den här hyresgästen), tillåtet intervall och en historik över varje ändring som du kan återställa. En sparad ändring når varje nod inom den angivna tiden. En tur som redan pågår behåller de inställningar den startade med.",
+    "hint": "Alla Ask Jooby-inställningar som kan ändras i applikationen för den klient du har växlat till, med aktuellt värde, var värdet kommer ifrån (inbyggt standardvärde, miljön eller en åsidosättning för denna klient), tillåtet intervall och en historik över varje ändring som du kan återställa. En sparad ändring når alla noder inom den angivna tiden. En körning som redan pågår behåller inställningarna den startade med.",
     "denied": "Du har inte behörighet att se Ask Jooby-inställningar.",
     "failed": "Inställningarna kunde inte läsas in. Uppdatera sidan och försök igen.",
-    "tenant": "Hyresgästnummer (endast plattformsägare)",
-    "everyTenant": "Alla hyresgäster",
     "filter": "Sök en inställning",
-    "scopeGlobal": "Visar åsidosättningarna som gäller alla hyresgäster.",
-    "scopeTenant": "Visar de gällande inställningarna för hyresgäst {tenant}.",
+    "changed": "{count} ändrade",
+    "noMatch": "Ingen inställning matchar.",
     "takesEffect": "En sparad ändring träder i kraft inom {seconds} sekunder.",
-    "differ": "Inställningar som avviker från standardvärdet: {count}",
-    "overridden": "Åsidosatt i programmet",
-    "restart": "Omstart krävs",
     "defaultIs": "Standard: {value}",
     "range": "Tillåtet: {range}",
     "ceiling": "En hyresgäst får inte överskrida {value}",
@@ -6303,10 +7528,8 @@
     "noHistory": "Inga ändringar har gjorts.",
     "defaultValue": "standardvärdet",
     "notSet": "inte angiven",
-    "secretSet": "angiven (visas aldrig)",
-    "secretNotSet": "inte angiven",
     "categories": {
-      "TurnLimits": "Turgränser",
+      "TurnLimits": "Körningsgränser",
       "Retrieval": "Sökning",
       "RoutingAndContext": "Dirigering och sammanhang",
       "StayingOnTrail": "Hålla sig på spåret",
@@ -6314,18 +7537,16 @@
       "ModelBehaviour": "Modellens beteende",
       "RateLimits": "Hastighetsgränser",
       "Tools": "Verktyg",
-      "ChatAudit": "Chattgranskning",
-      "Infrastructure": "Modeller och slutpunkter (anges i miljön)"
+      "ChatAudit": "Chattgranskning"
     },
     "sources": {
       "Default": "Standard",
       "Environment": "Miljö",
-      "Global": "Alla hyresgäster",
       "Tenant": "Den här hyresgästen"
     },
     "notes": {
       "InvalidIgnored": "Ett sparat värde ligger utanför det tillåtna intervallet och ignoreras.",
-      "AboveCeilingIgnored": "Hyresgästens värde ligger över den globala gränsen och ignoreras."
+      "AboveCeilingIgnored": "Värdet överskrider gränsen från miljön eller standardvärdet och ignoreras."
     },
     "issues": {
       "empty": "Ange ett värde.",
@@ -6361,29 +7582,14 @@
     "byProcess": "Beslut som den här processen fattat"
   },
   "askJoobyRuns": {
-    "title": "Körningar i Ask Jooby",
-    "hint": "Varje tur Ask Jooby har tagit, över alla sessioner: vem som frågade, vilken agent som svarade, hur den slutade, vad den kostade och om den höll sig till planen. Öppna en tur för att se trädet av specialister som skickades ut och vägen den tog. Bara de första 200 tecknen av frågan visas här.",
     "denied": "Du har inte behörighet att se körningar i Ask Jooby.",
-    "failed": "Körningarna kunde inte läsas in. Uppdatera sidan och försök igen.",
-    "empty": "Inga turer matchar dessa filter.",
-    "liveCount": "Pågående turer: {count}",
+    "liveCount": "Pågående körningar: {count}",
     "offPlan": "{count} utanför planen",
-    "newer": "Nyare",
-    "older": "Äldre",
     "filters": {
-      "state": "Tillstånd",
       "stopReason": "Orsak till stopp",
       "health": "Hälsomärke",
       "agent": "Agent",
-      "user": "Användare",
-      "tenant": "Hyresgästnummer",
-      "from": "Från",
-      "to": "Till",
-      "minDuration": "Minst sekunder",
-      "minTokens": "Minst tokens",
-      "apply": "Använd",
-      "clear": "Rensa",
-      "any": "Alla"
+      "user": "Användare"
     },
     "col": {
       "started": "Startade",
@@ -6396,7 +7602,7 @@
       "plan": "Plan",
       "health": "Hälsa",
       "work": "Agenter / verktyg",
-      "turnHealth": "Turens hälsa"
+      "turnHealth": "Körningens hälsa"
     },
     "states": {
       "Live": "Pågår",
@@ -6457,16 +7663,16 @@
       "FanOut": "En körning skickade ut fler än fem specialister: kontrollera om delegeringen skenat.",
       "Bounce": "Kontrollen kom tillbaka till samma agent två nivåer upp i stället för att gå framåt.",
       "OffPlan": "En specialist som planen inte nämnde skickades ut, eller en tidigare uppgift upprepades.",
-      "Drift": "Turen gled bort från begäran: specialister som planen inte nämnde, inga framsteg i planen, inget nytt lärt, eller ingen plan där en behövdes. I läge observera registreras detta bara; i läge styr och genomdriv fick turen också en påminnelse om begäran, och i läge genomdriv avslutades den om den inte kom tillbaka.",
-      "WrapUp": "Turen avbröts av en gräns och svarade utifrån de belägg som samlats hittills.",
-      "GuardBlock": "En vaktregel utlöstes tre gånger eller fler i samtalet medan turen pågick.",
+      "Drift": "Körningen gled bort från begäran: specialister som planen inte nämnde, inga framsteg i planen, inget nytt lärt, eller ingen plan där en behövdes. I läge observera registreras detta bara; i läge styr och genomdriv fick körningen också en påminnelse om begäran, och i läge genomdriv avslutades den om den inte kom tillbaka.",
+      "WrapUp": "Körningen avbröts av en gräns och svarade utifrån de belägg som samlats hittills.",
+      "GuardBlock": "En vaktregel utlöstes tre gånger eller fler i samtalet medan körningen pågick.",
       "EffortNoOutput": "En körning gjorde tre eller fler modellanrop och gav inget resultat.",
-      "Steered": "Någon skickade vägledning till turen medan den kördes: personen som frågade, eller en administratör.",
-      "UserStopped": "Någon tryckte på Stoppa. Turen avslutades utifrån det underlag den hade, eller tvingades att ta slut.",
+      "Steered": "Någon skickade vägledning till körningen medan den kördes: personen som frågade, eller en administratör.",
+      "UserStopped": "Någon tryckte på Stoppa. Körningen avslutades utifrån det underlag den hade, eller tvingades att ta slut.",
       "AnomalousFinish": "Ett modellanrop avbröts av tokengränsen eller ett säkerhetsfilter, vilket ofta ger trasiga verktygsanrop och omförsök.",
       "RoutingFallback": "Frågan föll igenom till modell- eller ingen-kandidat-nivån i routingen i stället för att matcha mönster, likhet eller fortsättning.",
       "OffAsk": "Valideringssteget bedömde att svaret bara delvis besvarade begäran, eller inte alls. Det är en bedömning av relevans, inte av om något som sägs är fel. Svaret har en notering, och de planeringssteg som lämnades obesvarade listas när det fanns en plan.",
-      "NotWhatIAsked": "Personen som frågade markerade svaret som inte det de frågade om. Det är den mest direkta etiketten på en tur som avvikit."
+      "NotWhatIAsked": "Personen som frågade markerade svaret som inte det de frågade om. Det är den mest direkta etiketten på en körning som avvikit."
     },
     "alignment": {
       "None": "ingen plan",
@@ -6482,14 +7688,12 @@
       "events": "Händelser"
     },
     "detail": {
-      "title": "Tur {id}",
-      "hint": "En tur i sin helhet: trädet av utskickade specialister, varje verktygs- och modellanrop, vad hälsomärkena betyder och vägen den tog mot sin plan. Vägen återskapas från de registrerade verktygsanropen och körningarna.",
-      "back": "Tillbaka till körningarna",
-      "failed": "Turen kunde inte läsas in. Den finns kanske inte, eller så får du inte se den.",
-      "tree": "Körningar i denna tur",
+      "hint": "En körning i sin helhet: trädet av utskickade specialister, varje verktygs- och modellanrop, vad hälsomärkena betyder och vägen den tog mot sin plan. Vägen återskapas från de registrerade verktygsanropen och körningarna.",
+      "failed": "Körningen kunde inte läsas in. Den finns kanske inte, eller så får du inte se den.",
+      "tree": "Specialistkörningar i denna körning",
       "stamp": "Inställningsstämpel",
       "promptAdditions": "Fingeravtryck för promptillägg",
-      "noFlags": "Inga hälsomärken höjdes för den här turen.",
+      "noFlags": "Inga hälsomärken höjdes för den här körningen.",
       "noToolCalls": "Inga verktygsanrop.",
       "showFull": "Visa i sin helhet",
       "cut": "Kortat till {limit} tecken.",
@@ -6500,18 +7704,18 @@
       "finish": "Slut",
       "firstChunk": "Första utdata",
       "runNumber": "(körning {id})",
-      "guard": "Vaktavslag under turen",
+      "guard": "Vaktavslag under körningen",
       "task": "Uppgift",
       "result": "Resultat",
       "routedBy": "Dirigerad till {agent} som {stage}",
       "fromProcess": "Startades av processinstans {id}"
     },
     "path": {
-      "noPlan": "Ingen plan skrevs för den här turen. De specialister den skickade ut listas nedan.",
-      "label": "Planen och vad turen gjorde mot den",
+      "noPlan": "Ingen plan skrevs för den här körningen. De specialister den skickade ut listas nedan.",
+      "label": "Planen och vad körningen gjorde mot den",
       "direct": "besvaras direkt",
       "offLane": "Utanför planen",
-      "left": "Lämnade planen här: {subject} ({reason}). Turen slutade som: {outcome}.",
+      "left": "Lämnade planen här: {subject} ({reason}). Körningen slutade som: {outcome}.",
       "revision": "Plan {number}",
       "step": "steg {number}",
       "status": {
@@ -6547,7 +7751,7 @@
       "replanned": "stegen ändrades"
     },
     "events": {
-      "none": "Inget gjordes utifrån med den här turen medan den kördes.",
+      "none": "Inget gjordes utifrån med den här körningen medan den kördes.",
       "UserStop": "Stopp begärt",
       "UserSteer": "Vägledning skickad",
       "WrapUp": "Avslutad utifrån underlaget",
@@ -6571,8 +7775,8 @@
       "driftNote": "Signaler: {signals}. {action}",
       "driftActions": {
         "Observed": "Bara registrerat.",
-        "Steer": "Turen påmindes om begäran.",
-        "Stop": "Turen avslutades och svarade utifrån det den hade."
+        "Steer": "Körningen påmindes om begäran.",
+        "Stop": "Körningen avslutades och svarade utifrån det den hade."
       },
       "softSteerNote": "Nära: {reason}.",
       "PlanWritten": "Plan skriven",
@@ -6581,7 +7785,7 @@
       "Refusal": "Nekad",
       "OnTaskVerdict": "Svar kontrollerat mot begäran",
       "UserFlag": "Markerat: inte det som efterfrågades",
-      "Resume": "Fortsatte en tidigare tur",
+      "Resume": "Fortsatte en tidigare körning",
       "onTaskVerdicts": {
         "Yes": "besvarade begäran",
         "Partial": "besvarade bara en del av begäran",
@@ -6589,26 +7793,26 @@
       },
       "onTaskNote": "Svaret {verdict}.",
       "unaddressedNote": "Planeringssteg som inte besvarats: {steps}.",
-      "resumeNote": "Fortsatte tur {from}, som stannat på grund av: {reason}. {steps} planeringssteg fördes över.",
+      "resumeNote": "Fortsatte körning {from}, som stannat på grund av: {reason}. {steps} planeringssteg fördes över.",
       "flagNote": "Markerat av personen som frågade, på meddelande {messageId}."
     },
     "control": {
       "stop": "Stoppa",
       "forceStop": "Tvinga stopp",
       "stopping": "Stoppar",
-      "stopConfirm": "Stoppa den här turen? Jooby avslutar med det den hittat hittills.",
-      "forceConfirm": "Tvinga den här turen att ta slut nu utan att vänta på avslutet?",
+      "stopConfirm": "Stoppa den här körningen? Jooby avslutar med det den hittat hittills.",
+      "forceConfirm": "Tvinga den här körningen att ta slut nu utan att vänta på avslutet?",
       "confirm": "Ja, stoppa",
       "cancel": "Fortsätt",
-      "steerLabel": "Vägledning för den pågående turen",
+      "steerLabel": "Vägledning för den pågående körningen",
       "steerPlaceholder": "Till exempel: fokusera bara på de senaste 30 dagarna.",
-      "steerHint": "Når turens nästa modellanrop, på vilken server den än körs, och visas för användaren som vägledning från en administratör.",
+      "steerHint": "Når körningens nästa modellanrop, på vilken server den än körs, och visas för användaren som vägledning från en administratör.",
       "steer": "Skicka vägledning",
       "result": {
-        "Accepted": "Stopp begärt. Turen avslutar.",
-        "Forced": "Tvingar turen att ta slut.",
-        "AlreadyFinished": "Den turen var redan klar.",
-        "steered": "Vägledning skickad till turen."
+        "Accepted": "Stopp begärt. Körningen avslutar.",
+        "Forced": "Tvingar körningen att ta slut.",
+        "AlreadyFinished": "Den körningen var redan klar.",
+        "steered": "Vägledning skickad till körningen."
       }
     },
     "outcomes": {
@@ -6648,26 +7852,6 @@
       "stuck": "Processen har fastnat",
       "expiresSoon": "Går snart ut"
     }
-  },
-  "processHub": {
-    "tile": "Processer",
-    "tileMeta": "Vad som startar av sig självt, vad analytiker får starta och vad som avgör en åtgärd.",
-    "hooksTitle": "Startar av sig självt",
-    "hooksHint": "En hook startar en process när något händer på plattformen, till exempel att ett ärende skapas.",
-    "offersTitle": "Erbjuds analytiker",
-    "offersHint": "De processer en analytiker får starta manuellt på ett ärende.",
-    "decidesTitle": "Avgör en åtgärd",
-    "decidesHint": "En process som avgör stängning, återöppning, frisläppning eller avslag av ett ärende i det här flödet. Statusar, formulär, makron och åtgärder har egna.",
-    "show": "Visa",
-    "hide": "Dölj",
-    "add": "Lägg till",
-    "edit": "Redigera",
-    "off": "Av",
-    "none": "Inget är konfigurerat ännu.",
-    "startsWhenUsed": "Startar när den används",
-    "hookStarts": "När {event}, starta {process}",
-    "hookWakes": "När {event}, väck {process} som väntar på {message}",
-    "decideSentence": "{decision}: {process}"
   },
   "hotkeys": {
     "title": "Kortkommandon",
@@ -6728,7 +7912,7 @@
   },
   "askJoobyConversations": {
     "title": "Konversationer i Ask Jooby",
-    "hint": "Varje konversation som förts med Ask Jooby hos den här hyresgästen, oavsett vem som startade den, även konversationer som ägaren har tagit bort och de som startats automatiskt av ärendeberättelsen, ärendetriagen och processteg. Sök efter ord i en titel eller i något som sagts. När en konversation öppnas visas hela och det antecknas i granskningsloggen.",
+    "hint": "Varje konversation som förts med Ask Jooby hos den här hyresgästen, oavsett vem som startade den, även konversationer som ägaren har tagit bort och de som startats automatiskt av ärendeberättelsen, ärendetriagen och processteg. Sök efter ord i en titel eller i något som sagts. När en konversation öppnas visas hela och det antecknas i granskningsloggen. Varje konversation visar också sina körningar: hur var och en slutade, vad den kostade och hur den mådde.",
     "denied": "Du har inte behörighet att söka i konversationer i Ask Jooby.",
     "failed": "Konversationerna kunde inte läsas in. Uppdatera sidan för att försöka igen.",
     "empty": "Inga konversationer matchar de här filtren.",
@@ -6740,14 +7924,16 @@
       "user": "Användare",
       "origin": "Startad av",
       "state": "Kvar eller borttagen",
-      "tenant": "Hyresgästnummer",
       "from": "Från",
       "to": "Till",
       "flagged": "Markerad som inte det som efterfrågades",
       "guard": "Nekad av en vakt",
       "apply": "Använd",
       "clear": "Rensa",
-      "any": "Alla"
+      "any": "Alla",
+      "turnState": "Körningens tillstånd",
+      "level": "Körningens hälsa minst",
+      "effort": "Ansträngning minst"
     },
     "col": {
       "started": "Startade",
@@ -6755,7 +7941,7 @@
       "origin": "Startad av",
       "lastActivity": "Senaste aktivitet",
       "messages": "Meddelanden",
-      "turns": "Turer",
+      "turns": "Körningar",
       "marks": "Markeringar",
       "runAs": "Körd som"
     },
@@ -6763,7 +7949,8 @@
       "User": "En person",
       "CaseNarrative": "Ärendeberättelse",
       "CaseTriage": "Ärendetriage",
-      "ProcessStep": "Processteg"
+      "ProcessStep": "Processteg",
+      "Benchmark": "Modelljämförelse"
     },
     "states": {
       "Active": "Kvar",
@@ -6778,33 +7965,69 @@
     "record": {
       "title": "Konversation",
       "transcript": "Vad som sades",
-      "hint": "Konversationen som den skrevs, äldst först, visad som oformaterad text. Ingenting här kan ändras.",
+      "hint": "Konversationen så som personen såg den, äldst först. Ingenting här kan ändras.",
       "failed": "Den här konversationen kunde inte läsas in. Den kanske inte finns, eller så får du inte se den.",
       "empty": "Ingenting sades i den här konversationen.",
-      "working": "Visa arbetet ({count})",
       "case": "Ärende {id}",
       "process": "Processinstans {id}",
       "lastActivity": "Senaste aktivitet {when}",
-      "turns": "Turer: {count}",
-      "person": "Person",
-      "jooby": "Ask Jooby",
-      "kinds": {
-        "Step": "Steg",
-        "Thought": "Tanke",
-        "Thinking": "Resonemang",
-        "Delegation": "Delegering",
-        "Handoff": "Överlämning",
-        "Validation": "Validering",
-        "Revision": "Revidering",
-        "Guard": "Vakt",
-        "Plan": "Plan"
-      }
+      "turns": "Körningar: {count}",
+      "noTranscript": "Det som sades visas inte. Att läsa det kräver behörighet att läsa konversationer i Ask Jooby."
     },
-    "runAs": "Körd som {user}"
+    "runAs": "Körd som {user}",
+    "peek": {
+      "asked": "Fråga",
+      "answered": "Svar",
+      "tokensIn": "Token in",
+      "tokensOut": "Token ut",
+      "steps": "Steg",
+      "files": "Filer",
+      "noAnswer": "Inget svar gavs."
+    },
+    "numbered": "Konversation {id}",
+    "strip": {
+      "healthHelp": "Den sämsta hälsan och den tyngsta ansträngningen som någon körning i den här konversationen nådde.",
+      "cachedShare": "{percent} % av indata lästes från cachen",
+      "clean": "Inga misslyckade eller upprepade anrop",
+      "times": "× {count}",
+      "unaddressed": "Svar som inte helt besvarade frågan: {count}",
+      "flagged": "Svar markerade som inte det som efterfrågades: {count}"
+    },
+    "runs": {
+      "one": "Körning",
+      "hint": "En rad för varje fråga som ställts i den här konversationen, äldst först: hur körningen slutade, hur den mådde, vart tiden gick och vad den kostade. Öppna en körning för dess specialister, verktygsanrop och modellanrop.",
+      "empty": "Inga körningar har registrerats för den här konversationen.",
+      "latest": "De senaste {shown} av {count}",
+      "matching": "Matchar filtren: {count}",
+      "answer": "Svar",
+      "verdicts": {
+        "Yes": "Besvarad",
+        "Partial": "Delvis besvarad",
+        "No": "Inte besvarad"
+      },
+      "continued": "Fortsättning på körning {id}",
+      "summarised": "Sammanfattad först",
+      "settingsChanged": "Inställningar ändrade",
+      "continuity": "Kontinuitet",
+      "timeSplit": "Modell {model} · verktyg {tools}",
+      "modelTime": "Modelltid",
+      "toolTime": "Verktygstid",
+      "slowest": "Långsammast: {tool} ({time})",
+      "firstOutput": "Första utdata efter {time}",
+      "failedCalls": "{count} misslyckade",
+      "repeatedCalls": "{count} upprepade",
+      "guardRejections": "{count} nekade av en vakt"
+    }
   },
   "caseTest": {
+    "chooseField": "Välj ett fält",
+    "notInTemplate": "{name} (finns inte i mallen)",
+    "caseKey": "Ärendenyckel",
+    "caseKeyValue": "Ärendenyckelns värde",
+    "noCaseKey": "Ingen",
+    "caseFound": "Ärende {id} användes som {'@'}CaseId.",
+    "caseNotFound": "Inget ärende matchade, så {'@'}CaseId var 0.",
     "addValue": "Lägg till värde",
-    "caseId": "Ärende-id (0 för inget)",
     "failed": "Underkänd",
     "milliseconds": "{count} ms",
     "name": "Fältnamn",
@@ -6826,5 +8049,489 @@
   "processEngineOff": {
     "title": "Processmotorn är avstängd",
     "body": "Den här installationen startades utan processmotorn, så det finns inga processdefinitioner, krokar, instanser eller uppgifter att visa här. Ärenden, formulär och godkännanden fungerar som vanligt. Slå på den genom att sätta EnableProcess till True, ange motorns adress och lösenord och starta om."
+  },
+  "changePassword": {
+    "title": "Byt lösenord",
+    "existing": "Nuvarande lösenord",
+    "submit": "Byt lösenord",
+    "done": "Ditt lösenord har bytts. Alla dina andra sessioner har loggats ut.",
+    "invalid": "Det nuvarande lösenordet godtogs inte. Kontrollera det och försök igen. Upprepade misslyckade försök låser kontot.",
+    "unavailable": "Lösenordet kunde inte bytas. Försök igen om en stund.",
+    "notOffered": "Lösenord hanteras av din identitetsleverantör och kan därför inte bytas här."
+  },
+  "reprocessing": {
+    "title": "Ombearbetningskörningar",
+    "reprocess": "Ombearbeta",
+    "cancel": "Avbryt",
+    "stop": "Stoppa",
+    "expand": "Visa körningens uppgifter",
+    "collapse": "Dölj körningens uppgifter",
+    "window": "de senaste {value} {unit}, räknat bakåt från modellens nyaste arkiverade transaktion",
+    "reads": "En körning läser {window} och testar {sample} % av posterna, valda slumpmässigt.",
+    "held": "Plattformen är pausad. En körning som begärs nu väntar tills pausen hävs.",
+    "empty": "Inga körningar ännu. Ombearbeta startar den första.",
+    "refused": "Du har inte behörighet till detta.",
+    "startFailed": "Körningen kunde inte startas.",
+    "stopFailed": "Körningen kunde inte stoppas.",
+    "loadFailed": "Körningarna kunde inte läsas in.",
+    "confirm": {
+      "title": "Ombearbeta arkiverade transaktioner?",
+      "body": "Filter: {name}. Fönster: {window}. Urval: {sample} %. Varje arkivpost som filtret matchar spelas om genom modellen som den är nu och skrivs om. Den tidigare versionen av varje post sparas."
+    },
+    "stopConfirm": {
+      "title": "Stoppa denna körning?",
+      "body": "Poster som redan skrivits om förblir omskrivna."
+    },
+    "blocked": {
+      "permission": "Du har inte behörighet att starta en körning.",
+      "inactive": "Filtret är inte aktivt.",
+      "dirty": "Spara filtrets ändringar först.",
+      "unfinished": "En körning av detta filter är inte avslutad.",
+      "pending": "En begäran skickas."
+    },
+    "interval": {
+      "n": "minut(er)",
+      "h": "timme/timmar",
+      "d": "dag(ar)",
+      "m": "månad(er)"
+    },
+    "status": {
+      "0": "Ej tilldelad",
+      "1": "Tilldelad",
+      "2": "Inledande räkning",
+      "3": "Bearbetar",
+      "4": "Slutförd",
+      "5": "Misslyckad"
+    },
+    "column": {
+      "status": "Status",
+      "requested": "Begärd",
+      "by": "Av",
+      "started": "Startad",
+      "reached": "Nådd",
+      "available": "Tillgängliga",
+      "sampled": "Urval",
+      "matched": "Matchade",
+      "rewritten": "Omskrivna",
+      "unchanged": "Oförändrade",
+      "errors": "Fel",
+      "completed": "Slutförd",
+      "actions": "Åtgärder"
+    },
+    "record": {
+      "scope": "Omfattning",
+      "windowFrom": "Fönster från",
+      "windowTo": "Fönster till",
+      "snapshot": "Ögonblicksbild",
+      "sample": "Urval",
+      "rule": "Regel som kördes",
+      "builder": "Byggare",
+      "coder": "Kod",
+      "outcome": "Utfall",
+      "matched": "Matchade",
+      "rewritten": "Omskrivna",
+      "unchanged": "Oförändrade",
+      "noGatewayMatch": "Lämnade utan matchande gatewayregel",
+      "partialHistory": "Ofullständig historik",
+      "errors": "Fel",
+      "notRecorded": "Inte registrerat"
+    }
+  },
+  "caseWorkflow": {
+    "cards": "Ärendeflöde",
+    "processes": "Processer",
+    "processesMeta": "Var processer används i det här ärendeflödet."
+  },
+  "caseRisk": {
+    "outcome": {
+      "noOutcome": "Det här arbetsflödet kan inte lära sig: ingen status registrerar något utfall.",
+      "noConfirmed": "Det här arbetsflödet kan inte lära sig: ingen status registrerar ett bekräftat utfall.",
+      "noNotConfirmed": "Det här arbetsflödet kan inte lära sig: ingen status registrerar ett ej bekräftat utfall."
+    },
+    "title": "Aktuell ärenderisk",
+    "environmentDefault": "miljöns standardvärde",
+    "workflowValue": "angivet på detta arbetsflöde",
+    "setting": {
+      "1": "Tilltro till belägg",
+      "2": "Avdrag för överlapp",
+      "3": "Antagna ärenden",
+      "4": "Antagen bekräftelseandel",
+      "5": "Fönster för nära förfallodag, dagar",
+      "6": "Halveringstid för nyckelhistorik, dagar",
+      "7": "Påverkansvikter",
+      "8": "Beloppsintervall",
+      "9": "Andel för kvalitetsurval"
+    }
+  },
+  "extractionSource": {
+    "choose": "Välj ett källfält",
+    "search": "Sök källor",
+    "failed": "Källfälten kunde inte läsas.",
+    "noMatches": "Ingen källa matchar.",
+    "archiveKey": "Arkivnyckel",
+    "path": "Sökväg som läses ur arkivet",
+    "sourceNotNamed": "Källan är inte angiven",
+    "legacyPath": "Läses med sin sökväg från version 1 tills ett källfält väljs.",
+    "previewFailed": "Förhandsgranskningen kunde inte läsas.",
+    "rows": "Senaste arkiverade transaktioner som lästs: {count}",
+    "member": "Medlem",
+    "coverage": "Täckning",
+    "samples": "Exempelvärden",
+    "of": "{count} av {total}",
+    "masked": "Krypterat, värden visas inte",
+    "dataTypes": {
+      "1": "Sträng",
+      "2": "Heltal",
+      "3": "Decimaltal",
+      "4": "Datum",
+      "5": "Boolesk",
+      "6": "Latitud",
+      "7": "Longitud",
+      "8": "IP"
+    },
+    "groups": "Källgrupper",
+    "allGroups": "Alla",
+    "preview": "Förhandsvisning",
+    "reading": "Läser förhandsvisningen",
+    "noRows": "Det finns inga arkiverade transaktioner att läsa ännu.",
+    "noSamples": "Inga värden i dessa transaktioner",
+    "valueTypes": {
+      "text": "Text",
+      "number": "Tal",
+      "date": "Datum",
+      "boolean": "Sant eller falskt"
+    },
+    "composition": {
+      "kind": "Sammansättning",
+      "kinds": {
+        "0": "Enskilt fält",
+        "1": "Första som finns",
+        "2": "Sammanfoga",
+        "3": "Beräkna",
+        "4": "Fall",
+        "5": "Räkna",
+        "6": "Lista"
+      },
+      "inputs": "Indata",
+      "input": "Indata {number}",
+      "addInput": "Lägg till indata",
+      "remove": "Ta bort",
+      "steps": "Steg",
+      "step": "Steg",
+      "addStep": "Lägg till steg",
+      "value": "Värde",
+      "fixedValue": "Ett fast värde",
+      "operandField": "Operandfält",
+      "low": "Lägst",
+      "high": "Högst",
+      "find": "Sök",
+      "replaceWith": "Ersätt med",
+      "separator": "Avgränsare",
+      "case": "Fall {number}",
+      "addCase": "Lägg till fall",
+      "label": "Etikett",
+      "otherwise": "Annars",
+      "result": "Resultat",
+      "builderFailed": "Villkorsbyggaren kunde inte laddas.",
+      "kindHelp": {
+        "0": "Läser ett fält i modellen som det är.",
+        "1": "Läser indata i ordning och tar det första som har ett värde.",
+        "2": "Fogar samman de indata som har ett värde till en text.",
+        "3": "För ett indata genom stegen, i ordning.",
+        "4": "Visar etiketten för det första fallet vars villkor gäller.",
+        "5": "Räknar de indata som har ett värde och inte är falska.",
+        "6": "Listar de indata som har ett värde; en sann flagga anges med sitt namn."
+      },
+      "notDrillable": "Det går inte att borra ned i ett sammansatt värde.",
+      "missing": {
+        "source": "Välj ett källfält för att se en förhandsvisning.",
+        "inputs": "Välj ett fält för varje indata för att se en förhandsvisning.",
+        "steps": "Lägg till minst ett steg för att se en förhandsvisning.",
+        "operand": "Steg {number} behöver ett användbart värde.",
+        "cases": "Lägg till ett fall och ge varje fall ett villkor och en etikett för att se en förhandsvisning."
+      },
+      "stepsRemoved": "Borttagna steg: {count}. Värdet som når dem är nu {type}.",
+      "dismiss": "Stäng",
+      "gives": "Ger {type}",
+      "removeInput": "Ta bort indata {number}",
+      "removeStep": "Ta bort steg {number}",
+      "removeCase": "Ta bort fall {number}",
+      "places": "Decimaler",
+      "characters": "Tecken",
+      "cases": "Fall",
+      "otherwiseHelp": "Visas när inget fall gäller. Lämna tomt för att inte visa något.",
+      "moveUp": "Flytta steg {number} uppåt",
+      "moveDown": "Flytta steg {number} nedåt",
+      "operators": {
+        "add": "Addera",
+        "subtract": "Subtrahera",
+        "multiply": "Multiplicera med",
+        "divide": "Dividera med",
+        "percent_of": "Procent av",
+        "absolute": "Absolutvärde",
+        "round": "Avrunda till decimaler",
+        "min_with": "Högst",
+        "max_with": "Minst",
+        "clamp": "Håll mellan",
+        "from_minor_units": "Från minsta enhet",
+        "upper": "Versaler",
+        "lower": "Gemener",
+        "trim": "Trimma",
+        "left": "Första tecknen",
+        "right": "Sista tecknen",
+        "keep_last": "Maskera utom sista",
+        "replace": "Ersätt text",
+        "length": "Längd",
+        "start_of_day": "Dagens början",
+        "start_of_month": "Månadens början",
+        "start_of_year": "Årets början",
+        "hour_of_day": "Timme på dagen",
+        "day_of_week": "Veckodag",
+        "days_between": "Dagar till",
+        "hours_between": "Timmar till"
+      }
+    }
+  },
+  "defaults": {
+    "provision": {
+      "visualisation": "Tillhandahåll standardrapporter",
+      "process": "Tillhandahåll standardprocesser",
+      "role": "Tillhandahåll standardroller",
+      "workingCalendar": "Tillhandahåll standardarbetskalender"
+    },
+    "reset": {
+      "visualisation": "Återställ standardrapporter",
+      "process": "Återställ standardprocesser",
+      "role": "Återställ standardroller",
+      "workingCalendar": "Återställ standardarbetskalender",
+      "confirm": "Återställ"
+    },
+    "resetConfirm": {
+      "title": "Återställa standardinnehållet?",
+      "body": {
+        "visualisation": "Standardrapporter. Oförändrade: {pristine}, ersätts med nya kopior. Ändrade av dig: {edited}, behålls som dina egna med namn utökat med datum och tid, och en ny standardversion läggs till bredvid varje. Saknade: {missing}, skapas på nytt. Inget du har ändrat går förlorat.",
+        "process": "Standardprocesser. Oförändrade: {pristine}, ersätts med nya kopior. Ändrade av dig: {edited}, behålls som dina egna med namn utökat med datum och tid, och en ny standardversion läggs till bredvid varje. Saknade: {missing}, skapas på nytt. Inget du har ändrat går förlorat.",
+        "role": "Standardroller. Som levererade: {pristine}, lämnas som de är. Ändrade av dig: {edited}, deras behörigheter sätts tillbaka till standard och en omdöpt roll får tillbaka sitt standardnamn; rollens användare stannar kvar i den. Saknade: {missing}, skapas på nytt. Roller du har skapat berörs aldrig.",
+        "workingCalendar": "Standardarbetskalender. Som levererad: {pristine}. Ändrad av dig: {edited}, arbetstiderna sätts tillbaka till standard medan din tidszon och dina helgdagar behålls. Saknad: {missing}, skapas på nytt."
+      }
+    },
+    "cancel": "Avbryt",
+    "provisioned": "Standardinnehåll tillhandahållet: {count}.",
+    "resetDone": "Återställning klar: {replaced} ersatta, {kept} behållna som dina egna.",
+    "renamed": "Dessa fick ett annat namn eftersom deras namn redan var upptaget: {names}",
+    "keptNames": "Behållna som dina egna kopior: {names}"
+  },
+  "askJoobyBenchmark": {
+    "title": "Modelltest",
+    "hint": "Profiler för de modeller Ask Jooby kan köras på, var och en med en kompatibilitetskontroll och ett prestandatest.",
+    "tabModels": "Modeller",
+    "tabCompare": "Jämför",
+    "denied": "Endast plattformsägaren kan använda modelltestet.",
+    "failed": "Kunde inte läsas in.",
+    "none": "Inga modellprofiler ännu.",
+    "baseline": "Baslinje",
+    "yes": "Ja",
+    "no": "Nej",
+    "overall": "Totalt",
+    "stop": "Stoppa",
+    "same": "Samma",
+    "differs": "Avviker från baslinjen",
+    "columns": {
+      "name": "Namn",
+      "model": "Modell",
+      "host": "Värd",
+      "tier": "Minnesnivå",
+      "dialect": "Tänkandedialekt",
+      "keySet": "Nyckel",
+      "baseline": "Baslinje",
+      "kind": "Typ",
+      "status": "Status",
+      "progress": "Förlopp",
+      "probesPassed": "Godkända prober",
+      "tokensIn": "Tokens in",
+      "tokensOut": "Tokens ut",
+      "created": "Skapad",
+      "outcome": "Utfall",
+      "probe": "Prob",
+      "observed": "Observerat",
+      "blocking": "Blockerande",
+      "durationMs": "Varaktighet (ms)",
+      "askId": "Fråge-ID",
+      "ask": "Fråga",
+      "area": "Område",
+      "errorKind": "Fel",
+      "toolCalls": "Verktygsanrop",
+      "asks": "Frågor",
+      "toolRecall": "Verktygsåterkallning",
+      "wasted": "Bortkastade anrop per fråga",
+      "unexpectedWrites": "Oväntade skrivningar",
+      "tokensPerAsk": "Tokens per fråga",
+      "p50": "Median (ms)",
+      "p90": "90:e percentilen (ms)",
+      "flake": "Instabilitet",
+      "errored": "Felande",
+      "blockingFailures": "Blockerande fel",
+      "differs": "Baslinje",
+      "viability": "Förmåga"
+    },
+    "fields": {
+      "endpoint": "Slutpunktsadress",
+      "description": "Beskrivning",
+      "maxOutputTokens": "Högsta antal utdatatokens",
+      "parameterBillions": "Parametrar (miljarder)",
+      "enableThinking": "Aktivera tänkande",
+      "planningCallThinking": "Tänk bara vid planeringsanropet",
+      "thirdParty": "Drivs av tredje part",
+      "active": "Aktiv"
+    },
+    "key": {
+      "title": "API-nyckel",
+      "hint": "Nyckeln lagras krypterad och visas aldrig igen. Ange en ny nyckel för att ersätta den.",
+      "field": "Ny API-nyckel",
+      "save": "Spara nyckel",
+      "clear": "Rensa nyckel",
+      "set": "Nyckel finns",
+      "notSet": "Ingen nyckel",
+      "saved": "Nyckeln sparades.",
+      "cleared": "Nyckeln rensades."
+    },
+    "platform": {
+      "title": "Motsvarande plattformsinställningar",
+      "hint": "Om du vill använda den här modellen för Ask Jooby anger du dessa värden i miljöinställningarna."
+    },
+    "profile": {
+      "one": "Modellprofil",
+      "new": "Ny modellprofil",
+      "deleteBody": "Ta bort profilen och dess körningar?"
+    },
+    "run": {
+      "one": "Körning",
+      "many": "Körningar",
+      "none": "Inga körningar ännu.",
+      "start": "Starta en körning",
+      "cancelTitle": "Stoppa körningen?",
+      "cancelBody": "Körningen stannar efter pågående anrop och behåller det den har mätt.",
+      "keepRunning": "Fortsätt köra",
+      "cancelled": "Stopp begärt.",
+      "cancelRequested": "Stoppar",
+      "deleteBody": "Ta bort körningen och dess resultat?",
+      "failedUnknown": "Körningen misslyckades utan att ange någon orsak."
+    },
+    "start": {
+      "repeats": "Upprepningar per fråga",
+      "areas": "Områden",
+      "areasHint": "Lämna alla avstängda för att täcka alla områden.",
+      "benchmarkHint": "Ställer modellen de utvalda frågorna och mäter hur bra, hur snabbt och till vilken kostnad den svarar.",
+      "compatibilityHint": "Skickar några små prober för att kontrollera att slutpunkten, tänkandedialekten och verktygsanropen fungerar.",
+      "run": "Starta"
+    },
+    "egress": {
+      "title": "Skicka prompter utanför plattformen?",
+      "body": "Körningen skickar prompter till modellens slutpunkt i den här profilen, som ligger utanför plattformen, och förbrukar tokens som debiteras dess nyckel.",
+      "consent": "Jag förstår att prompter lämnar plattformen och att tokens förbrukas.",
+      "confirm": "Skicka och starta"
+    },
+    "probes": {
+      "title": "Kompatibilitetsprober",
+      "none": "Inga prober registrerades.",
+      "pending": "Väntar på första proben.",
+      "sample": "Så såg modellens svar ut"
+    },
+    "asks": {
+      "title": "Frågor",
+      "none": "Inga frågor besvarade ännu."
+    },
+    "summary": {
+      "title": "Sammanfattning per område"
+    },
+    "compare": {
+      "title": "Jämför modeller",
+      "hint": "Slå på upp till {max} färdiga tester. Den senaste körningen för varje profil är påslagen från början.",
+      "none": "Inga färdiga tester att jämföra.",
+      "run": "Jämför",
+      "viabilityChart": "Förmåga relativt baslinjen per modell"
+    },
+    "recommendation": {
+      "role": "Roll",
+      "hint": "Den minsta modellen som klarar varje roll, per minnesnivå.",
+      "notes": {
+        "0": "–",
+        "1": "Ingen baslinje att jämföra med.",
+        "2": "Ingen modell når gränsen."
+      }
+    },
+    "states": {
+      "1": "Väntar",
+      "2": "Pågår",
+      "3": "Lyckades",
+      "4": "Misslyckades",
+      "5": "Avbruten"
+    },
+    "outcomes": {
+      "1": "Godkänd",
+      "2": "Varning",
+      "3": "Underkänd",
+      "4": "Hoppades över",
+      "5": "Fel"
+    },
+    "kinds": {
+      "1": "Kompatibilitetskontroll",
+      "2": "Prestandatest"
+    },
+    "tiers": {
+      "1": "Endast CPU",
+      "2": "8 GB",
+      "3": "16 GB",
+      "4": "24 GB",
+      "5": "Större",
+      "6": "Hostad"
+    },
+    "roles": {
+      "1": "Huvudchatt",
+      "2": "Validerare",
+      "3": "Verktyg"
+    },
+    "areas": {
+      "1": "Ärenden",
+      "2": "Ärendeflöden",
+      "3": "Modeller",
+      "4": "Regler",
+      "5": "Processer",
+      "6": "Sanktioner",
+      "7": "Visualisering",
+      "8": "Graf",
+      "9": "Bevakning",
+      "10": "Administration",
+      "11": "Inställningar",
+      "12": "Bevarande",
+      "13": "Observerbarhet",
+      "14": "Ask Jooby",
+      "15": "Beräkning"
+    },
+    "dialects": {
+      "1": "DeepSeek",
+      "2": "None",
+      "3": "Reasoning Effort",
+      "4": "OpenRouter Reasoning",
+      "5": "Enable Thinking Flag",
+      "6": "Chat Template Kwargs"
+    },
+    "viability": {
+      "title": "Förmåga relativt baslinjen",
+      "hint": "Baslinjekörningen är 100. Det är ingen rangordning per minnesnivå och visas vid sidan av rollutlåtandena, aldrig i stället för dem.",
+      "noBaseline": "Det finns ingen avslutad baslinjekörning att jämföra med, så inget poäng anges.",
+      "tooFewAsks": "För få frågor bedömdes för att intervallet ska säga mycket.",
+      "baselineWeak": "Svag baslinje: baslinjen anropade inget av de förväntade verktygen eller avslutade inte sina frågor, så komponenterna är modellens egna absoluta värden och effektivitet och latens utelämnas.",
+      "partial": "Delvis: körningen stoppades innan alla planerade frågor bedömts, så poängen gäller bara de avslutade.",
+      "gate": "Hålls på noll: ett blockerande kompatibilitetstest misslyckades.",
+      "weight": "vikt {weight}",
+      "components": {
+        "ToolRecall": "Verktygsåterkallning",
+        "ToolCorrectness": "Verktygens riktighet",
+        "Reliability": "Tillförlitlighet",
+        "Efficiency": "Effektivitet",
+        "Latency": "Latens (median)"
+      }
+    }
   }
 }

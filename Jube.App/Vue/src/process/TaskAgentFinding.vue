@@ -62,7 +62,7 @@ const runId = computed(() => {
     class="alert alert-soft alert-vertical items-start gap-1 text-sm"
     data-testid="task-agent-finding"
   >
-    <h3 class="flex items-center gap-2 font-semibold">
+    <h3 class="flex items-center gap-2 heading-title">
       <Bot class="size-4" aria-hidden="true" />
       {{ t('caseProcess.agentFindingTitle') }}
     </h3>

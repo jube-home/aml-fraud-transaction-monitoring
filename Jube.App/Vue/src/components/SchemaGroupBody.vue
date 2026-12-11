@@ -51,19 +51,40 @@ function isLockField(name: string): boolean {
 }
 
 function spanOf(entry: Entry): string {
-  return entry.editor || ['textarea', 'code'].includes(entry.field.widget) || entry.field.span >= 2
+  return entry.editor ||
+    ['textarea', 'code', 'sql'].includes(entry.field.widget) ||
+    entry.field.span >= 2
     ? '@lg:col-span-2'
     : ''
 }
 
 const isFlag = (entry: Entry): boolean => entry.field.type === 'boolean' && !entry.editor
 
-const flags = computed(() => entries.value.filter(isFlag))
+const gates = computed(
+  () =>
+    new Set(entries.value.flatMap((entry) => entry.field.visibleWhen.map((when) => when.property))),
+)
+const isGroupedFlag = (entry: Entry): boolean => isFlag(entry) && !gates.value.has(entry.field.name)
+
+const flags = computed(() => entries.value.filter(isGroupedFlag))
 const loneFlag = computed(() => flags.value.length === 1 && entries.value.length > 1)
 
 const flagEntries = computed(() => (loneFlag.value ? [] : flags.value))
 const plainEntries = computed(() =>
-  loneFlag.value ? entries.value : entries.value.filter((entry) => !isFlag(entry)),
+  loneFlag.value ? entries.value : entries.value.filter((entry) => !isGroupedFlag(entry)),
+)
+
+const firstValueOrder = computed(() =>
+  Math.min(...entries.value.filter((entry) => !isFlag(entry)).map((entry) => entry.field.order)),
+)
+const leads = (order: number): boolean =>
+  Number.isFinite(firstValueOrder.value) && order < firstValueOrder.value
+
+const leading = computed(() =>
+  props.body.features.filter((feature) => leads(feature.switchField.order)),
+)
+const trailing = computed(() =>
+  props.body.features.filter((feature) => !leads(feature.switchField.order)),
 )
 
 const inactive = computed(() => props.disabled === true || props.locked === true)
@@ -72,6 +93,19 @@ const inactive = computed(() => props.disabled === true || props.locked === true
 <template>
   <div class="@container">
     <div class="grid gap-x-6 gap-y-4 @lg:grid-cols-2">
+      <SchemaGroupBody
+        v-if="leading.length > 0"
+        class="@lg:col-span-2"
+        :body="{ fields: [], features: leading, children: [] }"
+        :model="model"
+        :values="values"
+        :errors="errors"
+        :parent-id="parentId"
+        :locked="locked"
+        :disabled="disabled"
+        @change="(name, value) => emit('change', name, value)"
+      />
+
       <template v-for="entry in plainEntries" :key="entry.field.name">
         <EditorField
           v-if="entry.editor"
@@ -79,6 +113,7 @@ const inactive = computed(() => props.disabled === true || props.locked === true
           :model="model"
           :editor="entry.editor"
           :values="values"
+          :errors="errors"
           :parent-id="parentId"
           :locked="locked"
           :disabled="disabled"
@@ -140,7 +175,7 @@ const inactive = computed(() => props.disabled === true || props.locked === true
       </div>
 
       <PanelCard
-        v-for="feature in body.features"
+        v-for="feature in trailing"
         :key="`feature:${feature.switchField.name}`"
         class="@lg:col-span-2"
         compact

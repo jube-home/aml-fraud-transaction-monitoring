@@ -78,7 +78,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var entries = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+            var entries = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var rowCount = entries.Select(s => (double)s.RowCount.GetValueOrDefault()).ToArray();
 
@@ -121,7 +121,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.ToLower();
+                var term = search.ToLowerInvariant();
 
                 query = query.Where(w => w.CreatedUser.ToLower().Contains(term));
             }

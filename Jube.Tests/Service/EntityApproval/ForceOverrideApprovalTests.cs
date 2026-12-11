@@ -16,14 +16,22 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query;
+using Jube.Data.Query.ApproveWhereNoneRequiredQuery;
+using Jube.Data.Query.GetModelApprovalRequirementsQuery;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Query.GetEntityAnalysisModelActivationRuleOverrideQuery;
 using Jube.Data.Query.GetEntityAnalysisModelOverrideQuery;
 using Jube.Data.Repository.Models;
+using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
+using Jube.Dto.EntityAnalysisModel;
+using Jube.Resources;
 using Jube.Service.EntityAnalysisModelOverride;
+using Jube.Validations.EntityAnalysisModel;
 using Jube.Service.EntityApproval;
+using Jube.Service.EntityApproval.Models;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
@@ -188,7 +196,8 @@ namespace Jube.Test.Service.EntityApproval
 
         private static Task<EntityApprovalService> ApprovalServiceAsync(string user, DbContext dbContext)
         {
-            return EntityApprovalService.CreateAsync(dbContext, user, TestLog.NoOp, 1);
+            return EntityApprovalService.CreateAsync(dbContext, user, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new NullServiceChangeBus());
         }
 
         private static async Task<List<int>> ProjectedModelOverrideIdsAsync(DbContext dbContext, int modelId,
@@ -197,7 +206,7 @@ namespace Jube.Test.Service.EntityApproval
             var projected = await new EntityAnalysisModelOverrideRepository(dbContext, tenantId)
                 .GetApprovedByEntityAnalysisModelIdAsync(modelId);
 
-            return projected.Select(s => s.Id).ToList();
+            return [.. projected.Select(s => s.Id)];
         }
 
         private static async Task<List<int>> ProjectedRuleOverrideIdsAsync(DbContext dbContext, Guid modelGuid,
@@ -206,11 +215,11 @@ namespace Jube.Test.Service.EntityApproval
             var projected = await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, tenantId)
                 .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid);
 
-            return projected.Select(s => s.Id).ToList();
+            return [.. projected.Select(s => s.Id)];
         }
 
         [Fact]
-        public async Task APendingForceOverrideIsNotInTheApprovedProjectionButASuppressOverrideIsAsync()
+        public async Task APendingOverrideIsNotInTheApprovedProjectionWhetherSuppressOrForceAsync()
         {
             var (modelId, modelGuid) = await SeedModelAsync();
             var force = await SeedModelOverrideAsync(modelGuid, 1);
@@ -219,14 +228,14 @@ namespace Jube.Test.Service.EntityApproval
             await using var dbContext = fx.GetDbContext();
             var projected = await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId);
 
-            projected.Should().Contain(suppress, "a Suppress override keeps its behaviour with no approval");
-            projected.Should().NotContain(force, "a Force override takes no effect until a second person approves it");
+            projected.Should().NotContain(suppress, "a Suppress override takes no effect until it is approved");
+            projected.Should().NotContain(force, "a Force override takes no effect until it is approved");
         }
 
         [Fact]
-        public async Task OnlyAForceOverrideIsAnApprovalSubjectAndItIsListedAsPendingAsync()
+        public async Task ASuppressOverrideIsAnApprovalSubjectListedAsPendingAndActsOnceApprovedAsync()
         {
-            var (_, modelGuid) = await SeedModelAsync();
+            var (modelId, modelGuid) = await SeedModelAsync();
             var force = await SeedModelOverrideAsync(modelGuid, 1);
             var suppress = await SeedModelOverrideAsync(modelGuid, 0);
 
@@ -235,12 +244,212 @@ namespace Jube.Test.Service.EntityApproval
 
             var pending = await service.PendingForKindAsync(EntityApprovalKind.EntityAnalysisModelOverride);
 
-            pending.Select(s => s.EntityId).Should().Contain(force).And.NotContain(suppress);
-            pending.Single(s => s.EntityId == force).MakerUser.Should().Be(Maker);
+            pending.Select(s => s.EntityId).Should().Contain(force).And.Contain(suppress);
+            pending.Single(s => s.EntityId == suppress).MakerUser.Should().Be(Maker);
 
-            var act = () => service.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, suppress, 1);
+            await service.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, suppress, 1);
 
-            await act.Should().ThrowAsync<KeyNotFoundException>("a Suppress override is not an approval subject");
+            (await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId)).Should()
+                .Contain(suppress).And.NotContain(force);
+        }
+
+        [Fact]
+        public async Task ApprovingAnOverrideScopeApprovesModelAndRuleOverridesOfThatKeyAndValueOnlyAsync()
+        {
+            var (modelId, modelGuid) = await SeedModelAsync();
+            var value = $"zzScope{Guid.NewGuid():N}"[..20];
+            var modelLevel = await SeedModelOverrideAsync(modelGuid, 0, key: "ZzScopeKey", value: value);
+            var ruleLevel = await SeedRuleOverrideAsync(modelGuid, 0, "ZzScopeKey", value);
+            var otherValue = await SeedModelOverrideAsync(modelGuid, 0, key: "ZzScopeKey", value: value + "x");
+            var otherKey = await SeedModelOverrideAsync(modelGuid, 0, key: "ZzOtherKey", value: value);
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ApprovalServiceAsync(Checker, dbContext);
+
+            var result = await service.ApproveOverridesAsync("ZzScopeKey", value);
+
+            var stillPending = await service.PendingForModelAsync(modelId);
+
+            using var scope = new FluentAssertions.Execution.AssertionScope();
+            result.Approved.Should().Be(2);
+            result.Refusals.Should().BeEmpty();
+            stillPending.Select(s => s.EntityId).Should().Contain(otherValue).And.Contain(otherKey)
+                .And.NotContain(modelLevel);
+            stillPending.Should().NotContain(p => p.Kind ==
+                                                  EntityApprovalKind.EntityAnalysisModelActivationRuleOverride
+                                                  && p.EntityId == ruleLevel);
+        }
+
+        [Fact]
+        public async Task ApprovingAnOverrideKeyWithoutAValueApprovesEveryValueOfTheKeyAsync()
+        {
+            var (_, modelGuid) = await SeedModelAsync();
+            await SeedModelOverrideAsync(modelGuid, 0, key: "ZzWholeKey", value: "zzA");
+            await SeedModelOverrideAsync(modelGuid, 0, key: "ZzWholeKey", value: "zzB");
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ApprovalServiceAsync(Checker, dbContext);
+
+            (await service.ApproveOverridesAsync("ZzWholeKey", null)).Approved.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task ApprovingAnOverrideScopeRefusesWhatTheCheckerMadeAndApprovesNothingOfItAsync()
+        {
+            var (_, modelGuid) = await SeedModelAsync();
+            var value = $"zzSelf{Guid.NewGuid():N}"[..20];
+            await SeedModelOverrideAsync(modelGuid, 0, key: "ZzSelfKey", value: value, creator: Checker);
+
+            await using var dbContext = fx.GetDbContext();
+            var service = await ApprovalServiceAsync(Checker, dbContext);
+
+            var result = await service.ApproveOverridesAsync("ZzSelfKey", value);
+
+            using var scope = new FluentAssertions.Execution.AssertionScope();
+            result.Approved.Should().Be(0);
+            result.Refusals.Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task AMakerCannotApproveTheirOwnSuppressOverrideAsync()
+        {
+            var (_, modelGuid) = await SeedModelAsync();
+            var suppress = await SeedModelOverrideAsync(modelGuid, 0, creator: Checker);
+
+            await using var dbContext = fx.GetDbContext();
+            var self = await ApprovalServiceAsync(Checker, dbContext);
+
+            var act = () => self.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, suppress, 1);
+
+            await act.Should().ThrowAsync<ApprovalRefusedException>();
+        }
+
+        [Fact]
+        public async Task RemovingAnApprovedSuppressOverrideKeepsItInForceUntilTheRemovalIsApprovedAsync()
+        {
+            var (modelId, modelGuid) = await SeedModelAsync();
+            var suppress = await SeedModelOverrideAsync(modelGuid, 0);
+
+            await using var dbContext = fx.GetDbContext();
+            var checker = await ApprovalServiceAsync(Checker, dbContext);
+            await checker.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, suppress, 1);
+
+            var repository = new EntityAnalysisModelOverrideRepository(dbContext, Maker);
+            await repository.DeleteAsync(suppress);
+
+            var removed = await dbContext.EntityAnalysisModelOverride.FirstAsync(w => w.Id == suppress);
+
+            using (new FluentAssertions.Execution.AssertionScope())
+            {
+                removed.Deleted.Should().Be(1);
+                removed.Version.Should().Be(2);
+                (await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId)).Should()
+                    .Contain(suppress, "the removal is not approved, so the suppression still applies");
+                (await repository.ExistsUnresolvedDeletionAsync(modelGuid, removed.OverrideKey,
+                    removed.OverrideKeyValue)).Should().BeTrue();
+            }
+
+            await checker.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, suppress, 2);
+
+            (await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId)).Should()
+                .NotContain(suppress);
+            (await repository.ExistsUnresolvedDeletionAsync(modelGuid, removed.OverrideKey,
+                removed.OverrideKeyValue)).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task WhereTheModelNeedsNoApprovalAnOverrideIsApprovedAsItIsSavedAndTheSweepCatchesTheRestAsync()
+        {
+            var (modelId, modelGuid) = await SeedModelAsync();
+
+            await using var dbContext = fx.GetDbContext();
+
+            await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                .Set(s => s.ApprovalRequirements, "{\"22\":0}").UpdateAsync();
+            await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId)
+                .Set(s => s.ApprovalRequirements, "{\"22\":0}").UpdateAsync();
+
+            (await new GetModelApprovalRequirementsQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(modelId, ApprovalRequirements.Defaults))
+                .For(EntityApprovalKind.EntityAnalysisModelOverride).Should()
+                .Be(1, "the numbers of a model that is not itself approved are not in force");
+
+            await (await ApprovalServiceAsync(Checker, dbContext))
+                .ApproveAsync(EntityApprovalKind.EntityAnalysisModel, modelId, 1);
+
+            var modelLevel = await SeedModelOverrideAsync(modelGuid, 0);
+            var ruleLevel = await SeedRuleOverrideAsync(modelGuid, 0);
+
+            (await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId)).Should()
+                .NotContain(modelLevel);
+
+            var requirements = await new GetModelApprovalRequirementsQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(modelId, ApprovalRequirements.Defaults);
+
+            requirements.For(EntityApprovalKind.EntityAnalysisModelOverride).Should().Be(0);
+            requirements.For(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride).Should().Be(1);
+
+            await new ApproveWhereNoneRequiredQuery(dbContext).ExecuteAsync(modelId, requirements);
+            await new ApproveWhereNoneRequiredQuery(dbContext).ExecuteAsync(modelId, requirements);
+
+            var rows = await dbContext.EntityApproval.Where(w => w.EntityApprovalKindId == 22
+                                                                 && w.EntityId == modelLevel).ToListAsync();
+
+            using var scope = new FluentAssertions.Execution.AssertionScope();
+            rows.Should().ContainSingle();
+            rows[0].RequiredApprovals.Should().Be(0);
+            rows[0].CreatedUser.Should().Be(Maker);
+            (await ProjectedModelOverrideIdsAsync(dbContext, modelId, tenantRegistryId)).Should()
+                .Contain(modelLevel);
+            (await ProjectedRuleOverrideIdsAsync(dbContext, modelGuid, tenantRegistryId)).Should()
+                .NotContain(ruleLevel, "the rule level kind still needs one approval on this model");
+        }
+
+        [Fact]
+        public async Task AModelsNumbersAreRefusedOutOfRangeUnknownOrRepeatedAndNotLoweredWhileThatKindIsPendingAsync()
+        {
+            var (modelId, modelGuid) = await SeedModelAsync();
+
+            await using var dbContext = fx.GetDbContext();
+
+            var validator = new EntityAnalysisModelDtoValidator(new EntityAnalysisModelRepository(dbContext, Maker),
+                localizers.Create(typeof(EntityAnalysisModelResources)), null,
+                new GetPendingEntityApprovalEntityIdsQuery(dbContext, tenantRegistryId), ApprovalRequirements.Defaults);
+
+            var beforeAnyChange = await CodesAsync((22, 0), (23, 10));
+            var outOfRange = await CodesAsync((22, 11), (23, -1));
+            var unknownKind = await CodesAsync((9999, 1));
+            var repeated = await CodesAsync((22, 2), (22, 3));
+
+            await SeedModelOverrideAsync(modelGuid, 0);
+
+            var loweredWhilePending = await CodesAsync((22, 0));
+            var raisedWhilePending = await CodesAsync((22, 3));
+            var anotherKindLowered = await CodesAsync((23, 0));
+
+            using var scope = new FluentAssertions.Execution.AssertionScope();
+            beforeAnyChange.Should().BeEmpty();
+            outOfRange.Should().OnlyContain(c => c == "ApprovalRequirementRange").And.HaveCount(2);
+            unknownKind.Should().Contain("ApprovalRequirementKindInvalid");
+            repeated.Should().Contain("ApprovalRequirementDuplicate");
+            loweredWhilePending.Should().Equal("ApprovalRequirementLoweredWhilePending");
+            raisedWhilePending.Should().BeEmpty();
+            anotherKindLowered.Should().BeEmpty();
+
+            async Task<List<string>> CodesAsync(params (int Kind, int Required)[] numbers)
+            {
+                var result = await validator.ValidateAsync(new EntityAnalysisModelDto
+                {
+                    Id = modelId,
+                    ApprovalRequirements = numbers.Select(n => new EntityAnalysisModelApprovalRequirementDto
+                    {
+                        EntityApprovalKindId = n.Kind, RequiredApprovals = n.Required
+                    }).ToList()
+                });
+
+                return result.Errors.Select(e => e.ErrorCode).Where(c => c.StartsWith("ApprovalRequirement"))
+                    .ToList();
+            }
         }
 
         [Fact]
@@ -364,7 +573,7 @@ namespace Jube.Test.Service.EntityApproval
             var service = await ApprovalServiceAsync(Checker, dbContext);
             var changes = await service.ChangesAsync(EntityApprovalKind.EntityAnalysisModelOverride, force, 2);
 
-            changes.HasEarlierVersion.Should().BeTrue();
+            changes.Outcome.Should().Be(EntityApprovalChangeOutcome.Changed);
             changes.Changes.Select(c => c.PropertyName).Should().Contain("DeleteExpiryDate");
         }
 
@@ -392,7 +601,7 @@ namespace Jube.Test.Service.EntityApproval
             await using var dbContext = fx.GetDbContext();
 
             var before = await ProjectedRuleOverrideIdsAsync(dbContext, modelGuid, tenantRegistryId);
-            before.Should().Contain(suppress).And.NotContain(force);
+            before.Should().NotContain(suppress).And.NotContain(force);
 
             var service = await ApprovalServiceAsync(Checker, dbContext);
             await service.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, force, 1);
@@ -435,19 +644,32 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         [Fact]
-        public async Task SwitchingAForceRuleLevelOverrideBackToSuppressTakesEffectWithoutApprovalAsync()
+        public async Task SwitchingAnApprovedOverrideBetweenForceAndSuppressKeepsTheApprovedDirectionUntilApprovedAsync()
         {
             var (_, modelGuid) = await SeedModelAsync();
             var force = await SeedRuleOverrideAsync(modelGuid, 1);
 
             await using var dbContext = fx.GetDbContext();
+            var checker = await ApprovalServiceAsync(Checker, dbContext);
+            await checker.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, force, 1);
+
             var row = await dbContext.EntityAnalysisModelActivationRuleOverride.FirstAsync(w => w.Id == force);
 
             await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, Maker)
                 .UpdateOverrideKindAsync(modelGuid, row.OverrideKey, row.OverrideKeyValue,
                     row.EntityAnalysisModelActivationRuleName, 0);
 
-            (await ProjectedRuleOverrideIdsAsync(dbContext, modelGuid, tenantRegistryId)).Should().Contain(force);
+            var before = (await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, tenantRegistryId)
+                .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid)).Single(s => s.Id == force);
+
+            before.OverrideKind.Should().Be(1, "the switch to Suppress is not approved, so the Force stays in force");
+
+            await checker.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, force, 2);
+
+            var after = (await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, tenantRegistryId)
+                .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(modelGuid)).Single(s => s.Id == force);
+
+            after.OverrideKind.Should().Be(0);
         }
 
         [Fact]
@@ -537,7 +759,7 @@ namespace Jube.Test.Service.EntityApproval
 
             var query = new GetEntityAnalysisModelOverrideQuery(dbContext, Checker);
 
-            var pending = (await query.ExecuteAsync(key, value, 1, default)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
+            var pending = (await query.ExecuteAsync(key, value)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
             pending.HasOverride.Should().BeTrue("the approved Force override still applies while its removal waits");
             pending.PendingRemoval.Should().BeTrue();
             pending.OverrideKind.Should().Be(1);
@@ -545,12 +767,12 @@ namespace Jube.Test.Service.EntityApproval
 
             await checkerService.RejectAsync(EntityApprovalKind.EntityAnalysisModelOverride, force, 2, "Keep");
 
-            (await query.ExecuteAsync(key, value, 1, default)).Single(s => s.EntityAnalysisModelGuid == modelGuid)
+            (await query.ExecuteAsync(key, value)).Single(s => s.EntityAnalysisModelGuid == modelGuid)
                 .PendingRemoval.Should().BeTrue("a rejected removal leaves the approved version in force");
 
             await new EntityAnalysisModelOverrideRepository(dbContext, Maker).RetractAsync(force);
 
-            var restored = (await query.ExecuteAsync(key, value, 1, default)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
+            var restored = (await query.ExecuteAsync(key, value)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
             restored.HasOverride.Should().BeTrue();
             restored.PendingRemoval.Should().BeFalse("a retracted removal is an ordinary live override again");
         }
@@ -571,7 +793,7 @@ namespace Jube.Test.Service.EntityApproval
             await checkerService.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, force, 2);
 
             var row = (await new GetEntityAnalysisModelOverrideQuery(dbContext, Checker)
-                .ExecuteAsync(key, value, 1, default)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
+                .ExecuteAsync(key, value)).Single(s => s.EntityAnalysisModelGuid == modelGuid);
 
             row.HasOverride.Should().BeFalse();
             row.PendingRemoval.Should().BeFalse();
@@ -594,14 +816,14 @@ namespace Jube.Test.Service.EntityApproval
 
             var query = new GetEntityAnalysisModelActivationRuleOverrideQuery(dbContext, Checker);
 
-            var pending = (await query.ExecuteAsync(modelGuid, key, value, 1, default)).Single(s => s.Name == "ZzRule");
+            var pending = (await query.ExecuteAsync(modelGuid, key, value)).Single(s => s.Name == "ZzRule");
             pending.HasOverride.Should().BeTrue();
             pending.PendingRemoval.Should().BeTrue();
             pending.OverrideId.Should().Be(force);
 
             await checkerService.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, force, 2);
 
-            var gone = (await query.ExecuteAsync(modelGuid, key, value, 1, default)).Single(s => s.Name == "ZzRule");
+            var gone = (await query.ExecuteAsync(modelGuid, key, value)).Single(s => s.Name == "ZzRule");
             gone.HasOverride.Should().BeFalse();
             gone.PendingRemoval.Should().BeFalse();
         }

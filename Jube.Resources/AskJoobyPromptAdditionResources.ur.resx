@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>اضافہ کسی اور نے تبدیل کر دیا تھا۔ اسے دوبارہ لوڈ کریں اور پھر کوشش کریں۔</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>ایک اضافہ درکار ہے۔</value>
   </data>

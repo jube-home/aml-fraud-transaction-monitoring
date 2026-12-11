@@ -18,9 +18,12 @@
 
 namespace Jube.Data.Query.GetExistingCasePriorityQuery
 {
+    using System;
+
     public class GetExistingCasePriorityQueryDto
     {
         public byte? Priority { get; set; }
         public int CaseId { get; set; }
+        public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
     }
 }

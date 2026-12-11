@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import { useApi, useApiOrNull } from '../api/useApi'
 
-export type PreferenceKey = 'hotkeySlots' | 'paletteRecents'
+export type PreferenceKey = 'collapsedCards' | 'hotkeySlots' | 'paletteRecents'
 
 export interface Preference {
   key: string
@@ -23,8 +23,8 @@ export interface Preference {
 export const preferenceKey = (key: PreferenceKey) => ['service', 'UserPreference', key] as const
 
 export const preferenceApi = {
-  get: async (key: PreferenceKey): Promise<Preference | null> =>
-    (await useApi<Preference | undefined>(`/api/UserPreference/${key}`)) ?? null,
+  get: (key: PreferenceKey): Promise<Preference | null> =>
+    useApiOrNull<Preference>(`/api/UserPreference/${key}`),
   put: (key: PreferenceKey, json: string) =>
     useApi<Preference>(`/api/UserPreference/${key}`, { method: 'PUT', body: { json } }),
 }

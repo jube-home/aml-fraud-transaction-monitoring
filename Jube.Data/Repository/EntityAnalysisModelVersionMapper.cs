@@ -48,6 +48,8 @@ namespace Jube.Data.Repository
                 MaxActivationWatcherValue = source.MaxActivationWatcherValue,
                 MaxActivationWatcherThreshold = source.MaxActivationWatcherThreshold,
                 ActivationWatcherSample = source.ActivationWatcherSample,
+                PromoteActivationArchive = source.PromoteActivationArchive,
+                EnableActivationArchive = source.EnableActivationArchive,
                 EnableCache = source.EnableCache,
                 EnableTtlCounter = source.EnableTtlCounter,
                 EnableSanctionCache = source.EnableSanctionCache,
@@ -67,10 +69,10 @@ namespace Jube.Data.Repository
                 Description = source.Description,
                 CacheTtlInterval = source.CacheTtlInterval,
                 CacheTtlIntervalValue = source.CacheTtlIntervalValue,
-                EnableActivationArchive = source.EnableActivationArchive,
                 EnableActivationWatcher = source.EnableActivationWatcher,
                 EnableResponseElevationLimit = source.EnableResponseElevationLimit,
-                EntryPayloadLocationTypeId = source.EntryPayloadLocationTypeId
+                EntryPayloadLocationTypeId = source.EntryPayloadLocationTypeId,
+                ApprovalRequirements = source.ApprovalRequirements
             };
         }
 
@@ -106,6 +108,7 @@ namespace Jube.Data.Repository
                 MaxActivationWatcherValue = version.MaxActivationWatcherValue,
                 MaxActivationWatcherThreshold = version.MaxActivationWatcherThreshold,
                 ActivationWatcherSample = version.ActivationWatcherSample,
+                PromoteActivationArchive = version.PromoteActivationArchive,
                 EnableActivationArchive = version.EnableActivationArchive,
                 EnableCache = version.EnableCache,
                 EnableTtlCounter = version.EnableTtlCounter,
@@ -126,7 +129,8 @@ namespace Jube.Data.Repository
                 EnableLogs = version.EnableLogs,
                 EnablePayloadJObject = version.EnablePayloadJObject,
                 Description = version.Description,
-                EntryPayloadLocationTypeId = version.EntryPayloadLocationTypeId
+                EntryPayloadLocationTypeId = version.EntryPayloadLocationTypeId,
+                ApprovalRequirements = version.ApprovalRequirements
             };
         }
     }

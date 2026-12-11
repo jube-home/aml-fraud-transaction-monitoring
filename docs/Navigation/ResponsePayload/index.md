@@ -50,7 +50,7 @@ An Inline Script has no switch of its own, as the values it creates are the prop
 
 Response Payload is a property of the record in the manner of any other, and it follows that switching it is an update, subject to approval by a second user as described in [Maker Checker](../../Concepts/MakerChecker/index.html), thereafter being taken up by the engine at its next cycle. Until such time, the engine continues to respond as it did before.
 
-Irrespective of the Response Payload being selected, the value will still be compiled into the Archive payload for database insertion, where it remains available for reporting as described in [Archive Key](../ReportTable/index.html). It should be kept in mind therefore that Response Payload governs only what is transported back to the caller, and has no bearing upon what is processed, what is available to rules, nor what is stored.
+Irrespective of the Response Payload being selected, the value will still be compiled into the Archive payload for database insertion, where it remains available for reporting as described in [Archive Key](../ArchiveKey/index.html). It should be kept in mind therefore that Response Payload governs only what is transported back to the caller, and has no bearing upon what is processed, what is available to rules, nor what is stored.
 
 ## Example
 

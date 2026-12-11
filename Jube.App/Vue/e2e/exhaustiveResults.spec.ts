@@ -113,14 +113,14 @@ test.describe('Exhaustive results', () => {
     await expect(page.getByTestId('exhaustive-sensitivity')).toBeVisible()
   })
 
-  test('does not draw charts in a collapsed section until it is opened', async ({ page }) => {
+  test('draws the charts of every section as it is reached', async ({ page }) => {
     const seen = await stub(page)
     await open(page)
     await expect(page.getByTestId('exhaustive-performance')).toBeVisible()
 
     const before = seen.charts.length
 
-    await page.getByTestId('canvas-whatif').locator('summary').click()
+    await page.getByTestId('canvas-whatif').scrollIntoViewIfNeeded()
     await expect(page.getByTestId('exhaustive-sensitivity')).toBeVisible()
     await expect.poll(() => seen.charts.length).toBeGreaterThan(before)
   })
@@ -215,7 +215,7 @@ test.describe('Exhaustive results', () => {
 
     await page.setViewportSize({ width: 1500, height: 700 })
     await open(page)
-    await expect(page.getByTestId('exhaustive-variables')).toBeVisible()
+    await expect(page.getByTestId('narrative-holistic')).toBeVisible()
 
     expect(seen.charts.some((chart) => chart.path.includes('/Measures/'))).toBe(false)
 
@@ -321,7 +321,7 @@ test.describe('Exhaustive results', () => {
     const seen = await stub(page, { activateStatus: 400 })
     await open(page)
 
-    await page.getByTestId('promoted-active-12').check()
+    await page.getByTestId('promoted-active-12').click()
 
     await expect(page.getByTestId('promoted-problems')).toContainText('One model must stay active.')
     expect(seen.activations).toEqual([{ id: 12, active: true }])
@@ -481,7 +481,7 @@ test.describe('Exhaustive results', () => {
   test('has no accessibility violations with every section open', async ({ page }) => {
     await stub(page)
     await open(page, '&section=trials')
-    await page.getByTestId('canvas-whatif').locator('summary').click()
+    await page.getByTestId('canvas-whatif').scrollIntoViewIfNeeded()
     await expect(page.getByTestId('exhaustive-sensitivity')).toBeVisible()
     await settleAnimations(page)
 

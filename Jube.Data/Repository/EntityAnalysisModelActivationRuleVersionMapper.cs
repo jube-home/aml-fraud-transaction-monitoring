@@ -57,6 +57,7 @@ namespace Jube.Data.Repository
                 NotificationDestination = source.NotificationDestination,
                 NotificationSubject = source.NotificationSubject,
                 NotificationBody = source.NotificationBody,
+                NotificationCarriedToRangeGuid = source.NotificationCarriedToRangeGuid,
                 CoderRuleScript = source.CoderRuleScript,
                 RuleScriptTypeId = source.RuleScriptTypeId,
                 EnableResponseElevation = source.EnableResponseElevation,
@@ -77,7 +78,9 @@ namespace Jube.Data.Repository
                 Shadow = source.Shadow,
                 Description = source.Description,
                 EnableProcess = source.EnableProcess,
-                ProcessDefinitionKey = source.ProcessDefinitionKey
+                ProcessDefinitionKey = source.ProcessDefinitionKey,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -120,6 +123,7 @@ namespace Jube.Data.Repository
                 NotificationDestination = version.NotificationDestination,
                 NotificationSubject = version.NotificationSubject,
                 NotificationBody = version.NotificationBody,
+                NotificationCarriedToRangeGuid = version.NotificationCarriedToRangeGuid,
                 CoderRuleScript = version.CoderRuleScript,
                 RuleScriptTypeId = version.RuleScriptTypeId,
                 EnableResponseElevation = version.EnableResponseElevation,
@@ -140,7 +144,9 @@ namespace Jube.Data.Repository
                 Shadow = version.Shadow,
                 Description = version.Description,
                 EnableProcess = version.EnableProcess,
-                ProcessDefinitionKey = version.ProcessDefinitionKey
+                ProcessDefinitionKey = version.ProcessDefinitionKey,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

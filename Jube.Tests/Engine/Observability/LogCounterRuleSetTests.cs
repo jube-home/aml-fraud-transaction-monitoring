@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using FluentAssertions;
 using Jube.Data.Helpers;
 using Xunit;
@@ -22,6 +22,11 @@ namespace Jube.Test.Engine.Observability
     [Trait("Category", "Unit")]
     public sealed class LogCounterRuleSetTests
     {
+        private static LogCounterRuleSet NewSet()
+        {
+            return new LogCounterRuleSet(TimeSpan.FromSeconds(30));
+        }
+
         private static List<string> Run(LogCounterRuleSet set, string text, params string[] skipped)
         {
             var matched = new List<string>();
@@ -33,7 +38,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void EveryMatchingRuleReportsItsNameAndSkippedRulesAreNotEvaluated()
         {
-            var set = new LogCounterRuleSet();
+            var set = NewSet();
             set.Apply([("a", "boom"), ("b", "bo+m"), ("c", "quiet")], _ => { });
 
             Run(set, "boom").Should().Equal("a", "b");
@@ -45,7 +50,7 @@ namespace Jube.Test.Engine.Observability
         public void InvalidAndBlankDefinitionsAreWarnedOrSkippedAndTheRestKept()
         {
             var warnings = new List<string>();
-            var set = new LogCounterRuleSet();
+            var set = NewSet();
 
             set.Apply([("bad", "("), ("", "x"), ("blank", ""), ("good", "ok")], warnings.Add);
 
@@ -56,7 +61,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void NullOrEmptyTextMatchesNothing()
         {
-            var set = new LogCounterRuleSet();
+            var set = NewSet();
             set.Apply([("any", ".*")], _ => { });
 
             Run(set, string.Empty).Should().BeEmpty();
@@ -66,7 +71,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void AnUnchangedDefinitionIsReusedAndAChangedOneReplaced()
         {
-            var set = new LogCounterRuleSet();
+            var set = NewSet();
             set.Apply([("r", "a")], _ => { });
             set.Apply([("r", "a")], _ => { });
             Run(set, "a").Should().Equal("r");

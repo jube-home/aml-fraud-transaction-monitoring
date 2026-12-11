@@ -37,5 +37,14 @@ namespace Jube.Resources
         public const string StatusNotExpected = nameof(StatusNotExpected);
         public const string DefinitionNotFound = nameof(DefinitionNotFound);
         public const string VersionNotFound = nameof(VersionNotFound);
+        public const string ProcessTypeRequired = nameof(ProcessTypeRequired);
+        public const string ProcessTypeInvalid = nameof(ProcessTypeInvalid);
+        public const string ProcessTypeFixed = nameof(ProcessTypeFixed);
+        public const string ProcessTypeStepNotAllowed = nameof(ProcessTypeStepNotAllowed);
+        public const string ProcessTypeFormNotAllowed = nameof(ProcessTypeFormNotAllowed);
+        public const string ProcessTypeNameCase = nameof(ProcessTypeNameCase);
+        public const string ProcessTypeNameApproval = nameof(ProcessTypeNameApproval);
+        public const string ProcessTypeNameAskJooby = nameof(ProcessTypeNameAskJooby);
+        public const string ProcessTypeNameTransaction = nameof(ProcessTypeNameTransaction);
     }
 }

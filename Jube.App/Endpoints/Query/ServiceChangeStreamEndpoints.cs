@@ -25,6 +25,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Query
@@ -47,7 +48,7 @@ namespace Jube.App.Endpoints.Query
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, ServiceChangeStreamRegistry registry,
             IWebHostEnvironment webHostEnvironment, ClientAssetStore clientAssetStore,
-            CancellationToken token)
+            IHostApplicationLifetime lifetime, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -82,7 +83,8 @@ namespace Jube.App.Endpoints.Query
 
             var issuedMilliseconds = httpContext.User.FindFirst(TokenValidity.IssuedMillisecondsClaim)?.Value;
             var connectionId = Guid.NewGuid().ToString("N");
-            using var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+            using var cancellationTokenSource =
+                CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.ApplicationStopping);
 
             var channel = registry.Track(connectionId, user, issuedMilliseconds, tenantRegistryId,
                 cancellationTokenSource);
@@ -116,6 +118,11 @@ namespace Jube.App.Endpoints.Query
                     await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
                 }
 
+                if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                {
+                    return;
+                }
+
                 await AnnounceBuildAsync();
 
                 var heartbeatIntervalSeconds =
@@ -137,6 +144,11 @@ namespace Jube.App.Endpoints.Query
 
                     if (completed == heartbeatTask)
                     {
+                        if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                        {
+                            break;
+                        }
+
                         await httpContext.Response.WriteAsync(": keep-alive\n\n", cancellationTokenSource.Token);
                         await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
                         await AnnounceBuildAsync();

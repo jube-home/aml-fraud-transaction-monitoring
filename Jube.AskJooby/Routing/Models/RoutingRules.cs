@@ -219,15 +219,41 @@ namespace Jube.AskJooby.Routing.Models
                 "processes, instances, tasks or definitions, which belong to case-workflow-admin."),
 
             new(
+                "calculation-desk",
+                [],
+                [
+                    "How many business days between 3 March and 28 March",
+                    "Is GB29NWBK60161331926819 a valid IBAN",
+                    "What is 9,850 as a percentage of the 10,000 threshold",
+                    "How fast would someone have to travel between these two card uses",
+                    "How similar are the names Mohammed Al-Rashid and Muhammad Alrashid",
+                    "What time was 14:05 UTC in Singapore",
+                    "Convert 1999 minor units of KWD to an amount",
+                    "Decode this Base64 string",
+                    "What day of the week was 17 August 2026",
+                    "Which of these names are in both lists"
+                ],
+                "Exact calculation over values the caller has already given or that are already in the conversation: "
+                + "dates and time zones, money and thresholds, percentages and rounding, check digits, distances, name "
+                + "similarity and text transformations. NOT a question that first needs a case, a model, a "
+                + "transaction, a list or any other platform record to be looked up: that belongs to the domain that "
+                + "owns the record, even when it ends in arithmetic. NOT statistics over a series or model evaluation, "
+                + "which belong to case-analyst and model-risk."),
+
+            new(
                 "assistant-admin",
                 [],
                 [
                     "What conversations have I had with you",
                     "Clear what you remember about me",
                     "Re-index the documentation",
-                    "What is in your retrieval corpus"
+                    "What is in your retrieval corpus",
+                    "Can this model run Ask Jooby",
+                    "Which model should we use on a 16 GB card",
+                    "Compare the last two model benchmarks"
                 ],
-                "The assistant's own stored conversations, memories and retrieval corpus. Only when the " +
+                "The assistant's own stored conversations, memories and retrieval corpus, and the compatibility check " +
+                "and benchmark of the models it can run on. Only when the " +
                 "subject is Jooby itself, never ordinary Jube configuration."),
 
             new(

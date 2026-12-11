@@ -16,6 +16,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { definitionLabel } from './definitionName'
+import { caseType } from './editor/processType'
 import { processApi } from './processApi'
 import { queryKeys } from '../api/queryKeys'
 
@@ -37,6 +38,7 @@ const options = computed(() => {
       (definition) =>
         definition.kind === 1 &&
         definition.approvedVersionNumber !== null &&
+        (definition.processTypeId ?? caseType) === caseType &&
         !(props.exclude ?? []).includes(definition.definitionKey),
     )
     .map((definition) => ({

@@ -30,7 +30,9 @@ namespace Jube.Test.Cluster
         private static readonly IReadOnlyList<string> etcdClientSettings =
             ["EtcdClientUsername", "EtcdClientPassword"];
 
-        private static string ComposePath()
+        private const string RemovedManager = "cluster-manager";
+
+        private static string ClusterDirectory()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
@@ -39,12 +41,56 @@ namespace Jube.Test.Cluster
                 directory = directory.Parent;
             }
 
-            return Path.Join(directory.Required().FullName, "Jube.Cluster", "docker-compose.yml");
+            return Path.Join(directory.Required().FullName, "Jube.Cluster");
         }
 
-        private static ComposeFile Compose()
+        private static string[] ClusterFile(params string[] relative)
         {
-            return ComposeFile.Parse(File.ReadAllLines(ComposePath()));
+            return File.ReadAllLines(Path.Join([ClusterDirectory(), .. relative]));
+        }
+
+        private static ComposeFile Compose(string fileName = "docker-compose.yml")
+        {
+            return ComposeFile.Parse(ClusterFile(fileName));
+        }
+
+        [Fact]
+        public void TheClusterDeploymentCarriesNoRespOrchestratorWiring()
+        {
+            ClusterFile("docker-compose.yml").Should()
+                .NotContain(line => line.Contains("RespOrchestrator", StringComparison.OrdinalIgnoreCase)
+                                    || line.Contains("RESP_ORCHESTRATOR", StringComparison.Ordinal),
+                    "Sentinel manages the cache of the shipped cluster and the orchestrator is for Garnet clusters only");
+        }
+
+        [Fact]
+        public void EveryDeclaredSecretIsCreatedBySecretsInit()
+        {
+            var script = ClusterFile("secrets-init.sh");
+
+            foreach (var secret in Compose().DeclaredSecrets)
+            {
+                script.Should().Contain(line => line.StartsWith($"create_secret {secret} ", StringComparison.Ordinal),
+                    $"{secret} is external, so a token naming it resolves only if the script creates it");
+            }
+        }
+
+        [Fact]
+        public void NoClusterManagerServiceRemains()
+        {
+            Compose().Services.Keys.Should()
+                .NotContain(name => name.Contains(RemovedManager, StringComparison.OrdinalIgnoreCase));
+
+            ClusterFile("docker-compose.yml").Should()
+                .NotContain(line => line.Contains(RemovedManager, StringComparison.OrdinalIgnoreCase));
+        }
+
+        [Fact]
+        public void NoClusterManagerFileRemains()
+        {
+            Directory.EnumerateFileSystemEntries(ClusterDirectory(), "*", SearchOption.AllDirectories)
+                .Select(Path.GetFileName)
+                .Should().NotContain(name => name!.Contains(RemovedManager, StringComparison.OrdinalIgnoreCase));
         }
 
         [Fact]

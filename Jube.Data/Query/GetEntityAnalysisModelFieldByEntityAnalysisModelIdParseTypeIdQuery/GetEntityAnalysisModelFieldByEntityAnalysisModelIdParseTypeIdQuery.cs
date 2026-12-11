@@ -15,6 +15,7 @@ using Jube.Svirfd;
 
 namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text.Json;
@@ -294,7 +295,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                         Name = $"Dictionary.{s.Name}",
                         Value = $"Dictionary.{s.Name}",
                         ValueJsonPath = $"kvp.{s.Name}",
-                        ValueSqlPath = $"(\"Json\"-> 'kvp' ->> '{SqlLiteral(s.Name)}')::double precision",
+                        ValueSqlPath = $"(\"Json\" -> 'dictionary' ->> '{SqlLiteral(s.Name)}')::double precision",
                         DataTypeId = 3,
                         JQueryBuilderDataType = "double",
                         Group = "Reference",
@@ -415,7 +416,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                         Name = $"HTTPAdaptation.{s.Name}",
                         Value = $"HTTPAdaptation.{s.Name}",
                         ValueJsonPath = $"HttpAdaptation.{s.Name}",
-                        ValueSqlPath = $"(\"Json\"-> 'httpAdaptation' ->> '{SqlLiteral(s.Name)}')::double precision",
+                        ValueSqlPath = $"(\"Json\" -> 'httpAdaptation' -> '{SqlLiteral(s.Name)}' ->> 'value')::double precision",
                         DataTypeId = 3,
                         JQueryBuilderDataType = "double",
                         Group = "Adaptation",
@@ -445,6 +446,21 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                             ProcessingTypeId = 7
                         })
                 );
+
+                getModelFieldByParserTypeIdDtoList.AddRange(
+                    (await new GetModelMonitoringThresholdsQuery.GetModelMonitoringThresholdsQuery(dbContext)
+                        .ExecuteAsync(tenantRegistryId, entityAnalysisModelId, token).ConfigureAwait(false))
+                    .Select(s => s.ScoreName).Distinct().Select(name =>
+                        new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                        {
+                            Name = $"ThresholdBreach.{name}",
+                            Value = $"ThresholdBreach.{name}",
+                            ValueJsonPath = $"thresholdBreach.{name}",
+                            ValueSqlPath = $"(\"Json\"-> 'thresholdBreach' ->> '{SqlLiteral(name)}')::boolean",
+                            DataTypeId = 5,
+                            JQueryBuilderDataType = "boolean",
+                            Group = "ThresholdBreach"
+                        }));
             }
 
             if (reporting || parserTypeId >= 5)
@@ -506,7 +522,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                         Name = $"Activation.{s.Name}",
                         Value = $"Activation.{s.Name}",
                         ValueJsonPath = $"activation.{s.Name}",
-                        ValueSqlPath = $"(\"Json\"-> 'activation' ->> '{SqlLiteral(s.Name)}')::boolean",
+                        ValueSqlPath = $"coalesce(jsonb_exists(\"Json\" -> 'activation', '{SqlLiteral(s.Name)}'), false)",
                         DataTypeId = 5,
                         JQueryBuilderDataType = "boolean",
                         Group = "Activation"
@@ -559,7 +575,7 @@ namespace Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdPars
                     ValueSqlPath = $"(\"Json\"-> 'list' ->> '{SqlLiteral(s.Name)}')"
                 }));
 
-            return getModelFieldByParserTypeIdDtoList.OrderBy(o => o.Name);
+            return getModelFieldByParserTypeIdDtoList.OrderBy(o => o.Name, StringComparer.InvariantCulture);
         }
 
         public static string SqlLiteral(string value)

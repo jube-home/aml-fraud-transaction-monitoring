@@ -54,7 +54,10 @@ namespace Jube.Data.Repository
                 Cache = source.Cache,
                 CacheIndexId = source.CacheIndexId,
                 EncryptionId = source.EncryptionId,
-                Description = source.Description
+                Description = source.Description,
+                PayloadLocationTypeId = source.PayloadLocationTypeId,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -94,7 +97,10 @@ namespace Jube.Data.Repository
                 Cache = version.Cache,
                 CacheIndexId = version.CacheIndexId,
                 EncryptionId = version.EncryptionId,
-                Description = version.Description
+                Description = version.Description,
+                PayloadLocationTypeId = version.PayloadLocationTypeId,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

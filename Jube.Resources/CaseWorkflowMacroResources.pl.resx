@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>Lokalizacja obrazu musi być nazwą pliku ikony i nie może zawierać separatorów ścieżki.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>Komunikat o powodzeniu nie może przekraczać {0} znaków.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>Komunikat o niepowodzeniu nie może przekraczać {0} znaków.</value>
+  </data>
 </root>

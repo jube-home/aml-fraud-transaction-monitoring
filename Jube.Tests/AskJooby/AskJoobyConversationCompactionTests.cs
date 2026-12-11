@@ -127,7 +127,7 @@ namespace Jube.Test.AskJooby
 
             await foreach (var _ in service.SendMessageAsync(
                                conversationId, "please look up what the Pasture says about this",
-                               null, null, CancellationToken.None))
+                               token: CancellationToken.None))
             {
             }
 

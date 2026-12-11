@@ -35,6 +35,7 @@ namespace Jube.Data.Repository.Models
         BuildArchivePayload = 18,
         AdvancedAnalyticsAdaptation = 19,
         Graph = 20,
-        Svirfd = 21
+        Svirfd = 21,
+        Idempotency = 22
     }
 }

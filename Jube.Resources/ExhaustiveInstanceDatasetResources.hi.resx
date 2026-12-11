@@ -108,4 +108,10 @@
     <data name="UploadTooLarge" xml:space="preserve">
         <value>फ़ाइल अनुमत आकार से अधिक है।</value>
     </data>
+    <data name="UploadQueueFull" xml:space="preserve">
+        <value>बहुत सारे अपलोड पहले से पढ़े जाने की प्रतीक्षा में हैं। किसी एक के पूरा होने तक प्रतीक्षा करें और फिर से अपलोड करें।</value>
+    </data>
+  <data name="RowsNotCarried" xml:space="preserve">
+    <value>पैकेज बनाते समय इस डेटासेट की पंक्तियाँ साथ नहीं ली गईं, इसलिए इस डेटासेट में कोई पंक्ति नहीं है और फ़ाइल फिर से अपलोड किए जाने तक इस पर इंस्टेंस को प्रशिक्षित नहीं किया जा सकता।</value>
+  </data>
 </root>

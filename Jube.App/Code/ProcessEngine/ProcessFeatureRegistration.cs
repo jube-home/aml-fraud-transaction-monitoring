@@ -58,7 +58,7 @@ namespace Jube.App.Code.ProcessEngine
                 ? parsed
                 : 30;
 
-            IProcessDefinitionGuard guard = new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default);
+            var guard = new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default);
 
             ProcessStartupVerifier.Verify(guard);
 
@@ -84,21 +84,22 @@ namespace Jube.App.Code.ProcessEngine
             var tenants = new ProcessTenantMapper();
             var engine = new FluxnovaProcessEngine(client, tenants);
 
-            services.AddSingleton(guard);
+            services.AddSingleton<IProcessDefinitionGuard>(guard);
             services.AddSingleton<IProcessTenantMapper>(tenants);
             services.AddSingleton<IProcessEngine>(engine);
             services.AddSingleton<IExternalTaskSource>(new FluxnovaExternalTaskSource(client, options));
             services.AddSingleton<ProcessHealthService>();
+            services.AddSingleton(new ProcessEngineReadyWait(engine, log));
             ProcessServiceRegistry.Register(engine, tenants, guard);
-            services.AddHostedService<ProcessOutboxHostedService>();
-            services.AddHostedService<ProcessCatalogueHostedService>();
-            services.AddHostedService<ProcessTaskNotifierHostedService>();
-            services.AddHostedService<CaseDecisionExpiryHostedService>();
-            services.AddHostedService<ProcessDecisionLogHostedService>();
+            services.AddSingleton<ProcessOutboxJobs>();
+            services.AddSingleton<ProcessCatalogueJobs>();
+            services.AddSingleton<ProcessTaskNotifierJobs>();
+            services.AddSingleton<CaseDecisionExpiryJobs>();
+            services.AddSingleton<ProcessDecisionLogJobs>();
             ProcessEventEmitter.Enable(true);
             ProcessErasureEngineRegistry.Register(
                 new ProcessErasureEngine(engine, tenants));
-            services.AddHostedService<ProcessWorkerHostedService>();
+            services.AddSingleton<ProcessWorkerJobs>();
 
             if (log.IsInfoEnabled)
             {

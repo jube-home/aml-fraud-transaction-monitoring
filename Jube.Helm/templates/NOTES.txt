@@ -9,7 +9,14 @@ Before the first install, make sure of these:
     puts the secrets in your values file and in the release history: prefer an existing Secret);
   - postgres.host and resp.connectionString point at your Postgres (with pgvector and pg_stat_statements preloaded) and your
     Redis-protocol cache;
+{{- if .Values.respOrchestrator.enabled }}
+  - the chart deploys neither the cache nor etcd: set env.common.EtcdEndpoints to your etcd's client endpoints, create
+    there the user {{ .Values.respOrchestrator.etcdUsername }} with readwrite on the prefix /jube/resp-orchestrator/, and put its
+    password in the Secret under RESP_ORCHESTRATOR_ETCD_PASSWORD;
+{{- end }}
   - publicUrl is the address users reach the site at, and passwordAsymmetricEncryptionPublicKey is the public key printed
-    when the password key pair was made.
+    when the password key pair was made;
+  - the application answers only the host of publicUrl, the ingress host, its own service names and localhost, and refuses
+    any other Host header with 400: put every further name it is reached by in allowedHosts.
 
 Check it: kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}

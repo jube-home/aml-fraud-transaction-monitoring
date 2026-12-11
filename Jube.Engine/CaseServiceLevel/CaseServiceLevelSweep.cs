@@ -52,51 +52,73 @@ namespace Jube.Engine.CaseServiceLevel
                 {
                     token.ThrowIfCancellationRequested();
 
-                    if (await breaches.InsertAsync(
-                            new CaseServiceLevelBreach { CaseId = candidate.CaseId, DimensionId = dimension }, token)
-                            .ConfigureAwait(false) == null)
+                    await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+                    try
                     {
-                        continue;
+                        if (await breaches.InsertAsync(
+                                new CaseServiceLevelBreach { CaseId = candidate.CaseId, DimensionId = dimension },
+                                token).ConfigureAwait(false) == null)
+                        {
+                            await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+
+                            continue;
+                        }
+
+                        await NotifyAsync(dbContext, notifications, candidate, dimension, token)
+                            .ConfigureAwait(false);
+
+                        await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+
+                        throw;
                     }
 
                     recorded++;
-
-                    var recipients = new HashSet<string>(StringComparer.Ordinal);
-
-                    if (!string.IsNullOrWhiteSpace(candidate.LockedUser))
-                    {
-                        recipients.Add(candidate.LockedUser);
-                    }
-
-                    foreach (var supervisor in await new GetCaseWorkflowSupervisorUserNamesQuery(dbContext)
-                        .ExecuteAsync(candidate.TenantRegistryId,
-                                     candidate.CaseWorkflowGuid, SupervisionPermission, token)
-                                 .ConfigureAwait(false))
-                    {
-                        recipients.Add(supervisor);
-                    }
-
-                    foreach (var recipient in recipients)
-                    {
-                        await notifications.InsertIfNewAsync(new UserNotification
-                        {
-                            Guid = Guid.NewGuid(),
-                            TenantRegistryId = candidate.TenantRegistryId,
-                            RecipientUser = recipient,
-                            KindId = (short)NotificationKind.CaseServiceLevelBreached,
-                            PriorityId = (short)(dimension == CaseServiceLevelBreachRepository.Resolution
-                                ? NotificationPriority.High
-                                : NotificationPriority.Normal),
-                            CaseId = candidate.CaseId,
-                            ArgumentsJson = $"{{\"dimension\":{dimension}}}",
-                            DedupeKey = $"case-sla:{candidate.CaseId}:{dimension}",
-                            CreatedDate = DateTime.UtcNow
-                        }, token).ConfigureAwait(false);
-                    }
                 }
             }
 
             return recorded;
+        }
+
+        private static async Task NotifyAsync(DbContext dbContext, UserNotificationRepository notifications,
+            GetCaseServiceLevelBreachCandidatesQueryDto candidate, short dimension, CancellationToken token)
+        {
+            var recipients = new HashSet<string>(StringComparer.Ordinal);
+
+            if (!string.IsNullOrWhiteSpace(candidate.LockedUser))
+            {
+                recipients.Add(candidate.LockedUser);
+            }
+
+            foreach (var supervisor in await new GetCaseWorkflowSupervisorUserNamesQuery(dbContext)
+                         .ExecuteAsync(candidate.TenantRegistryId, candidate.CaseWorkflowGuid,
+                             SupervisionPermission, token)
+                         .ConfigureAwait(false))
+            {
+                recipients.Add(supervisor);
+            }
+
+            foreach (var recipient in recipients)
+            {
+                await notifications.InsertIfNewAsync(new UserNotification
+                {
+                    Guid = Guid.NewGuid(),
+                    TenantRegistryId = candidate.TenantRegistryId,
+                    RecipientUser = recipient,
+                    KindId = (short)NotificationKind.CaseServiceLevelBreached,
+                    PriorityId = (short)(dimension == CaseServiceLevelBreachRepository.Resolution
+                        ? NotificationPriority.High
+                        : NotificationPriority.Normal),
+                    CaseId = candidate.CaseId,
+                    ArgumentsJson = $"{{\"dimension\":{dimension}}}",
+                    DedupeKey = $"case-sla:{candidate.CaseId}:{dimension}",
+                    CreatedDate = DateTime.UtcNow
+                }, token).ConfigureAwait(false);
+            }
         }
     }
 }

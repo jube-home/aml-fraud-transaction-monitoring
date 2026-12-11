@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -45,40 +46,48 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelAbstractionRule");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.ListPermissions)
                 .Produces<List<EntityAnalysisModelAbstractionRuleDto>>()
                 .WithName("EntityAnalysisModelAbstractionRuleGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelAbstractionRuleDto>>()
                 .WithName("EntityAnalysisModelAbstractionRuleGetByEntityAnalysisModelId");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.ReadPermissions)
                 .Produces<EntityAnalysisModelAbstractionRuleDto>()
                 .WithName("EntityAnalysisModelAbstractionRuleGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelAbstractionRuleCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelAbstractionRuleUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelAbstractionRuleDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelAbstractionRuleResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelAbstractionRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

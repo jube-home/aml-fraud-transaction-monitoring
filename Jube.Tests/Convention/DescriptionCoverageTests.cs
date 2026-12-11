@@ -22,9 +22,7 @@ namespace Jube.Test.Convention
     [Trait("Category", "Unit")]
     public sealed class DescriptionCoverageTests
     {
-        private static readonly HashSet<string> notYetCovered = new(StringComparer.Ordinal)
-        {
-        };
+        private static readonly HashSet<string> notYetCovered = new(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, string> notConfigurableEntries = new(StringComparer.Ordinal)
         {
@@ -38,6 +36,7 @@ namespace Jube.Test.Convention
             ["EntityAnalysisModelReprocessingRuleInstance"] = "one run of a reprocessing rule, an execution record and not a configured entry",
             ["PermissionSpecification"] = "seeded reference data describing a permission, never authored by a user",
             ["UserRegistry"] = "the account of a person identified by user name, not a configured rule or setting",
+            ["ModelApprovalProcess"] = "the model approval form over a process binding, with no row, name or meaning of its own",
             ["ProcessBinding"] = "a link that binds a case status to a process definition, with no name or meaning of its own"
         };
 

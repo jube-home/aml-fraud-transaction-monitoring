@@ -15,6 +15,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Repository;
 using Jube.DynamicEnvironment.Logging;
 using Jube.DynamicEnvironment.Logging.Models;
 using Jube.Engine.BackgroundTasks.Context;
@@ -32,6 +33,57 @@ namespace Jube.Test.Engine.BackgroundTasks
     [Collection("Database")]
     public sealed class ApplicationLogEntryStarterTests(DatabaseFixture fx)
     {
+        [Fact]
+        public async Task EntriesLongerThanTheirColumnsAreCutToFitAndStillWrittenAsync()
+        {
+            var marker = $"oversize-{Guid.NewGuid():N}";
+            var provider = new CancellationTokenProvider();
+            var context = new Context();
+            context.Services.Log = TestLog.NoOp;
+            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                { ["ConnectionString"] = fx.ConnectionString });
+            context.Services.TaskCoordinator = new TaskCoordinator(provider);
+
+            var starter = new ApplicationLogEntryStarter(context);
+            var running = starter.StartAsync();
+
+            await Task.Delay(TimeSpan.FromSeconds(1));
+
+            ApplicationLogCapture.Enqueue(new ApplicationLogCaptureRecord(DateTime.UtcNow, "ERROR",
+                marker + new string('l', ApplicationLogEntryRepository.LoggerNameLimit),
+                new string('t', ApplicationLogEntryRepository.ThreadContextLimit + 1),
+                new string('m', ApplicationLogEntryRepository.MessageLimit + 1), null));
+
+            provider.Cancel();
+            await running.WaitAsync(TimeSpan.FromSeconds(30));
+
+            await using var dbContext = fx.GetDbContext();
+
+            try
+            {
+                var row = await dbContext.ApplicationLogEntry.SingleAsync(w => w.LoggerName.StartsWith(marker));
+
+                row.LoggerName.Should().HaveLength(ApplicationLogEntryRepository.LoggerNameLimit);
+                row.ThreadContext.Should().HaveLength(ApplicationLogEntryRepository.ThreadContextLimit);
+                row.Message.Should().HaveLength(ApplicationLogEntryRepository.MessageLimit);
+            }
+            finally
+            {
+                await dbContext.ApplicationLogEntry.Where(w => w.LoggerName.StartsWith(marker)).DeleteAsync();
+            }
+        }
+
+        [Theory]
+        [InlineData(null, null)]
+        [InlineData("abc", "abc")]
+        [InlineData("abcd", "abcd")]
+        [InlineData("abcde", "abcd")]
+        [InlineData("abc\U0001F600", "abc")]
+        public void FitCutsToTheLimitWithoutSplittingACharacter(string value, string expected)
+        {
+            ApplicationLogEntryStarter.Fit(value, 4).Should().Be(expected);
+        }
+
         [Fact]
         public async Task EntriesCapturedAfterTheLastFlushAreFlushedWhenTheHostStopsAsync()
         {

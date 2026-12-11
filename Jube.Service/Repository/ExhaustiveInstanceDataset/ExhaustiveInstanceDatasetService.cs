@@ -12,22 +12,24 @@
  */
 
 using System.ComponentModel;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Jube.Analytics.Datasets;
 using Jube.Analytics.Datasets.Models;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
-using Jube.Data.Repository.Interfaces;
 using Jube.Dto.ExhaustiveInstanceDataset;
 using Jube.Resources;
 using Jube.Service.Exceptions.ExhaustiveInstanceDataset;
 using Jube.Service.Exceptions.ExhaustiveSearchInstance;
 using Jube.Service.Observability;
+using Jube.Service.Query.JobAwait;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Service.UploadScan;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using Jube.Validations.ExhaustiveInstanceDataset;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -36,7 +38,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
 {
     public sealed class ExhaustiveInstanceDatasetService
     {
-        private const int RowBatchSize = 1000;
+        private const int ReadBufferBytes = 81920;
         private const int MaxFileNameLength = 200;
         private const int MaxSourceLabelLength = 256;
         private static readonly int[] permissions = [16];
@@ -62,11 +64,14 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
+        private readonly ExhaustiveInstanceDatasetUploadFileRepository uploadFiles;
+        private UploadScanGuard uploadScanGuard;
+        private readonly ExhaustiveInstanceDatasetUploadRepository uploads;
         private readonly string userName;
 
         private ExhaustiveInstanceDatasetService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings, DatasetLimits limits)
+            IStringLocalizer strings, DatasetLimits limits, IStringLocalizerFactory stringLocalizerFactory)
         {
             this.dbContext = dbContext;
             this.log = log;
@@ -77,10 +82,23 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             Limits = limits;
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log);
             repository = new ExhaustiveInstanceDatasetRepository(dbContext, tenantRegistryId, userName);
+            uploads = new ExhaustiveInstanceDatasetUploadRepository(dbContext);
+            uploadFiles = new ExhaustiveInstanceDatasetUploadFileRepository(dbContext);
         }
 
         public DatasetLimits Limits { get; }
+
+        internal ExhaustiveInstanceDatasetService WithUploadScanGate(IUploadScanGate gate,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log, gate);
+
+            return this;
+        }
+
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<ExhaustiveInstanceDatasetService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
@@ -114,7 +132,8 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 .ConfigureAwait(false);
 
             return new ExhaustiveInstanceDatasetService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, strings, limits);
+                permissionValidation, log, auditLog, serviceChangeBus, strings, limits,
+                stringLocalizerFactory);
         }
 
         [Description(
@@ -177,7 +196,14 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
 
                 op.Entity(dataset.Id);
 
-                return ExhaustiveInstanceDatasetMapper.ToDto(dataset, true);
+                var dto = ExhaustiveInstanceDatasetMapper.ToDto(dataset, true);
+
+                if (dataset.RowCount > 0 && await repository.CountRowsAsync(kind, dataset.Id, token).ConfigureAwait(false) == 0)
+                {
+                    dto.Warnings.Add(strings[ExhaustiveInstanceDatasetResources.RowsNotCarried]);
+                }
+
+                return dto;
             }
             catch (ForbiddenException)
             {
@@ -197,11 +223,13 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
             }
         }
 
-        [Description("Step one of the two step upload for a CSV file. Streams a CSV (UTF-8, header row, comma or " +
-                     "semicolon) into a pending dataset of the caller's tenant and returns the validation report: " +
-                     "row count, column types, missing counts, class balance candidates and warnings. Nothing is " +
-                     "usable as training data until the mapping is confirmed. A rejected file is not stored at all.")]
-        public Task<ExhaustiveInstanceDatasetDto> UploadCsvAsync(string? name, string? fileName,
+        [Description("Step one of the two step upload for a CSV file (UTF-8, header row, comma or semicolon). " +
+                     "Stores the file and queues it to be read in the background, and returns the upload with " +
+                     "its Guid and a status of Pending. Follow it with the upload read: when it has succeeded " +
+                     "the dataset exists with its validation report (row count, column types, missing counts, " +
+                     "class balance candidates and warnings) and awaits its mapping; when it is rejected the " +
+                     "upload carries the errors and no dataset is stored at all.")]
+        public Task<ExhaustiveInstanceDatasetUploadDto> UploadCsvAsync(string? name, string? fileName,
             string? contentType, Stream content, CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(content);
@@ -223,59 +251,54 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 }
 
                 return (safeFileName, Path.GetFileNameWithoutExtension(safeFileName));
-            }, content, DatasetCsvParser.ParseAsync, token);
+            }, content, token);
         }
 
         [Description("Step one of the two step upload for JSON supplied directly, without a file. Accepts an array " +
                      "of flat objects or the columnar form {\"columns\":[...],\"rows\":[[...]]} as a stream, " +
-                     "parses it with the same caps, inspection and two step confirmation as a CSV upload and " +
-                     "returns the same validation report. The source label describes where the JSON came from.")]
-        public async Task<ExhaustiveInstanceDatasetDto> UploadJsonAsync(string? name, string? sourceLabel,
+                     "stores and queues it as a CSV upload is, to be read with the same caps, inspection and " +
+                     "two step confirmation, and returns the upload to follow. The source label describes where " +
+                     "the JSON came from.")]
+        public Task<ExhaustiveInstanceDatasetUploadDto> UploadJsonAsync(string? name, string? sourceLabel,
             string? contentType, Stream content, CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(content);
-            using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            var hashing = new HashingStream(content, hasher);
 
-            return await UploadCoreAsync("UploadJson", DatasetKind.Json, name, () =>
+            return UploadCoreAsync("UploadJson", DatasetKind.Json, name, () =>
+            {
+                var label = SanitiseSourceLabel(sourceLabel);
+
+                if (label == null)
                 {
-                    var label = SanitiseSourceLabel(sourceLabel);
+                    throw new UploadRejectedException(
+                        strings[ExhaustiveInstanceDatasetResources.SourceLabelInvalid]);
+                }
 
-                    if (label == null)
-                    {
-                        throw new UploadRejectedException(
-                            strings[ExhaustiveInstanceDatasetResources.SourceLabelInvalid]);
-                    }
+                if (!IsAcceptableJsonContentType(contentType))
+                {
+                    throw new UploadRejectedException(
+                        strings[ExhaustiveInstanceDatasetResources.ContentTypeInvalid]);
+                }
 
-                    if (!IsAcceptableJsonContentType(contentType))
-                    {
-                        throw new UploadRejectedException(
-                            strings[ExhaustiveInstanceDatasetResources.ContentTypeInvalid]);
-                    }
-
-                    return (label, Path.GetFileNameWithoutExtension(label));
-                }, hashing, DatasetJsonParser.ParseAsync, token,
-                () => Convert.ToHexString(hasher.GetCurrentHash()).ToLowerInvariant()).ConfigureAwait(false);
+                return (label, Path.GetFileNameWithoutExtension(label));
+            }, content, token);
         }
 
         [Description("Step one of the two step upload for a JSON file (name ends .json). The file name, reduced to " +
                      "its leaf, becomes the source label. Otherwise identical to the stream form.")]
-        public Task<ExhaustiveInstanceDatasetDto> UploadJsonFileAsync(string? name, string? fileName,
+        public Task<ExhaustiveInstanceDatasetUploadDto> UploadJsonFileAsync(string? name, string? fileName,
             string? contentType, Stream content, CancellationToken token = default)
         {
             var leaf = SanitiseJsonFileName(fileName);
 
-            if (leaf == null)
-            {
-                throw new UploadRejectedException(strings[ExhaustiveInstanceDatasetResources.FileNameInvalid]);
-            }
-
-            return UploadJsonAsync(name, leaf, contentType, content, token);
+            return leaf == null
+                ? throw new UploadRejectedException(strings[ExhaustiveInstanceDatasetResources.FileNameInvalid])
+                : UploadJsonAsync(name, leaf, contentType, content, token);
         }
 
         [Description("Step one of the two step upload for JSON supplied as text in hand rather than a stream. " +
                      "Identical to the stream form: the same shapes, caps, inspection and confirmation.")]
-        public async Task<ExhaustiveInstanceDatasetDto> UploadJsonAsync(string? name, string? sourceLabel,
+        public async Task<ExhaustiveInstanceDatasetUploadDto> UploadJsonAsync(string? name, string? sourceLabel,
             string? json, CancellationToken token = default)
         {
             if (string.IsNullOrEmpty(json))
@@ -285,7 +308,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
 
             if (json.Length > Limits.MaxBytes)
             {
-                throw new UploadRejectedException(strings[ExhaustiveInstanceDatasetResources.UploadTooLarge]);
+                throw new UploadTooLargeException(strings[ExhaustiveInstanceDatasetResources.UploadTooLarge]);
             }
 
             byte[] bytes;
@@ -304,10 +327,59 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
             return await UploadJsonAsync(name, sourceLabel, "application/json", stream, token).ConfigureAwait(false);
         }
 
-        private async Task<ExhaustiveInstanceDatasetDto> UploadCoreAsync(string operation, DatasetKind kind,
-            string? name, Func<(string Source, string NameBase)> validate, Stream content,
-            Func<Stream, DatasetLimits, Func<DatasetRow, CancellationToken, ValueTask>, CancellationToken,
-                Task<DatasetParseReport>> parse, CancellationToken token, Func<string>? contentHash = null)
+        [Description("Reads one upload of an Exhaustive training dataset by its Guid, scoped to the caller's " +
+                     "tenant: its status, the dataset it was read into once it has succeeded, and the errors " +
+                     "and warnings of a rejection. Returns null when it does not exist or is not visible. With " +
+                     "waitSeconds above 0 the call answers when the upload has reached a final status or the " +
+                     "wait is over, whichever is first.")]
+        public async Task<ExhaustiveInstanceDatasetUploadDto?> GetUploadAsync(
+            [Description("The Guid the upload was given when it was queued.")]
+            Guid guid,
+            [Description("Seconds to wait for a final status, 0 to 150. 0 answers at once.")]
+            int waitSeconds = 0,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("ExhaustiveInstanceDataset", "GetUpload", userName,
+                tenantRegistryId, auditLog, log, serviceChangeBus);
+
+            try
+            {
+                EnsurePermitted("ExhaustiveInstanceDataset.GetUpload");
+
+                var upload = await JobAwaiter.WaitAsync(
+                    ct => uploads.GetByGuidAsync(guid, tenantRegistryId, ct),
+                    current => current is null || ExhaustiveInstanceDatasetUploadMapper.IsFinal(current.StatusId),
+                    waitSeconds, token).ConfigureAwait(false);
+
+                if (upload == null)
+                {
+                    return null;
+                }
+
+                op.Entity(upload.Id);
+
+                return ExhaustiveInstanceDatasetUploadMapper.ToDto(upload);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+                log.Error($"ExhaustiveInstanceDataset.GetUpload: unexpected failure guid={guid} user={userName}", ex);
+                throw;
+            }
+        }
+
+        private async Task<ExhaustiveInstanceDatasetUploadDto> UploadCoreAsync(string operation, DatasetKind kind,
+            string? name, Func<(string Source, string NameBase)> validate, Stream content, CancellationToken token)
         {
             using var op = OperationScope.Start("ExhaustiveInstanceDataset", operation, userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -321,92 +393,68 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 var (source, nameBase) = validate();
                 var displayName = await ResolveNameAsync(name, nameBase, token).ConfigureAwait(false);
 
+                if (await uploads.CountPendingOrRunningAsync(tenantRegistryId, token).ConfigureAwait(false)
+                    >= Limits.MaxQueuedUploads)
+                {
+                    throw new UploadQueueFullException(strings[ExhaustiveInstanceDatasetResources.UploadQueueFull]);
+                }
+
+                var bytes = await ReadBoundedAsync(content, token).ConfigureAwait(false);
+
+                await EnsureScannedAsync(kind, bytes, token).ConfigureAwait(false);
+
                 await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
                 transactionOpen = true;
 
-                var datasetId = kind == DatasetKind.Csv
-                    ? (await repository.InsertAsync(new ExhaustiveInstanceCsv
-                    {
-                        Name = displayName, FileName = source,
-                        StatusId = ExhaustiveInstanceDatasetRepository.StatusPending
-                    }, token).ConfigureAwait(false)).Id
-                    : (await repository.InsertAsync(new ExhaustiveInstanceJson
-                    {
-                        Name = displayName, SourceLabel = source,
-                        StatusId = ExhaustiveInstanceDatasetRepository.StatusPending
-                    }, token).ConfigureAwait(false)).Id;
-
-                var batch = new List<IDatasetRow>(RowBatchSize);
-
-                var report = await parse(content, Limits, async (row, ct) =>
+                var upload = await uploads.InsertAsync(new ExhaustiveInstanceDatasetUpload
                 {
-                    batch.Add(ExhaustiveInstanceDatasetRepository.NewRow(kind, datasetId, Guid.NewGuid(),
-                        DatasetRowJson.Serialise(row.Cells)));
-
-                    if (batch.Count >= RowBatchSize)
-                    {
-                        await repository.InsertRowsAsync(kind, batch, ct).ConfigureAwait(false);
-                        batch.Clear();
-                    }
+                    TenantRegistryId = tenantRegistryId,
+                    DatasetKindId = kind,
+                    Name = displayName,
+                    Source = source,
+                    SizeBytes = bytes.Length,
+                    CreatedUser = userName
                 }, token).ConfigureAwait(false);
 
-                if (!report.Success)
+                await uploadFiles.InsertAsync(new ExhaustiveInstanceDatasetUploadFile
                 {
-                    await dbContext.RollbackTransactionAsync(token).ConfigureAwait(false);
-                    transactionOpen = false;
-                    op.Outcome("invalid");
-
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn(
-                            $"ExhaustiveInstanceDataset.{operation}: rejected kind={kind} user={userName} code={report.Errors.FirstOrDefault()?.Code}");
-                    }
-
-                    throw new DatasetRejectedException(report);
-                }
-
-                if (batch.Count > 0)
-                {
-                    await repository.InsertRowsAsync(kind, batch, token).ConfigureAwait(false);
-                }
-
-                await repository.UpdateInspectionAsync(kind, datasetId, JsonSerializer.Serialize(report.Columns),
-                        JsonSerializer.Serialize(new ExhaustiveInstanceDatasetMapper.DatasetStoredReport
-                        {
-                            Warnings = report.Warnings, BlankLineCount = report.BlankLineCount
-                        }), report.RowCount, report.BytesRead,
-                        contentHash != null ? contentHash() : report.Delimiter.ToString(), token)
-                    .ConfigureAwait(false);
+                    ExhaustiveInstanceDatasetUploadId = upload.Id, Content = bytes
+                }, token).ConfigureAwait(false);
 
                 await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
                 transactionOpen = false;
 
-                op.Entity(datasetId);
+                JobWakeSignal.Signal(JobWakeNames.ExhaustiveInstanceDatasetUpload);
+
+                op.Entity(upload.Id);
                 op.Created();
-                op.Rows((int)Math.Min(report.RowCount, int.MaxValue));
 
                 if (log.IsInfoEnabled)
                 {
                     log.Info(
-                        $"ExhaustiveInstanceDataset.{operation}: created kind={kind} Id={datasetId} rows={report.RowCount} columns={report.Columns.Count} user={userName}");
+                        $"ExhaustiveInstanceDataset.{operation}: queued kind={kind} upload={upload.Guid} bytes={bytes.Length} user={userName}");
                 }
 
-                var stored = await repository.GetByIdAsync(kind, datasetId, token).ConfigureAwait(false);
-
-                return ExhaustiveInstanceDatasetMapper.ToDto(stored, true);
+                return ExhaustiveInstanceDatasetUploadMapper.ToDto(upload);
             }
             catch (ForbiddenException)
             {
                 op.Outcome("forbidden");
                 throw;
             }
-            catch (DatasetRejectedException)
-            {
-                throw;
-            }
             catch (UploadRejectedException)
             {
                 op.Outcome("invalid");
+                throw;
+            }
+            catch (UploadTooLargeException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (UploadQueueFullException)
+            {
+                op.Outcome("conflict");
                 throw;
             }
             catch (DtoValidationException)
@@ -427,6 +475,41 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 await RollbackQuietlyAsync(transactionOpen).ConfigureAwait(false);
                 throw;
             }
+        }
+
+        private async Task EnsureScannedAsync(DatasetKind kind, byte[] bytes, CancellationToken token)
+        {
+            var subject = new UploadScanSubject(UploadScanSource.ExhaustiveDataset, tenantRegistryId, userName,
+                kind == DatasetKind.Csv ? ".csv" : ".json");
+            var refusal = await uploadScanGuard.InspectAsync(subject, bytes, token).ConfigureAwait(false);
+
+            if (refusal is null)
+            {
+                return;
+            }
+
+            throw refusal.Outcome == UploadScanOutcome.TooLarge
+                ? new UploadTooLargeException(refusal.Message)
+                : new UploadRejectedException(refusal.Message);
+        }
+
+        private async Task<byte[]> ReadBoundedAsync(Stream content, CancellationToken token)
+        {
+            using var buffered = new MemoryStream();
+            var buffer = new byte[ReadBufferBytes];
+            int read;
+
+            while ((read = await content.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
+            {
+                if (buffered.Length + read > Limits.MaxBytes)
+                {
+                    throw new UploadTooLargeException(strings[ExhaustiveInstanceDatasetResources.UploadTooLarge]);
+                }
+
+                buffered.Write(buffer, 0, read);
+            }
+
+            return buffered.ToArray();
         }
 
         [Description("Step two of the upload. Validates and saves the column mapping (dependent column, included " +
@@ -475,11 +558,13 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                     var column = columns.First(f => f.Index == supplied.Index);
                     column.Include = supplied.Include;
 
-                    if (column.Include)
+                    if (!column.Include)
                     {
-                        column.Name = supplied.Name!;
-                        column.ProcessingTypeId = supplied.ProcessingTypeId;
+                        continue;
                     }
+
+                    column.Name = supplied.Name!;
+                    column.ProcessingTypeId = supplied.ProcessingTypeId;
                 }
 
                 var name = string.IsNullOrWhiteSpace(mapping.Name) ? dataset.Name : mapping.Name.Trim();
@@ -674,18 +759,9 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 return false;
             }
 
-            foreach (var parameter in parts.Skip(1))
-            {
-                var pair = parameter.Split('=', 2);
-
-                if (pair.Length == 2 && pair[0].Trim().Equals("charset", StringComparison.OrdinalIgnoreCase)
-                                     && !pair[1].Trim().Trim('"').Equals("utf-8", StringComparison.OrdinalIgnoreCase))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return !parts.Skip(1).Select(parameter => parameter.Split('=', 2)).Any(pair =>
+                pair.Length == 2 && pair[0].Trim().Equals("charset", StringComparison.OrdinalIgnoreCase)
+                                 && !pair[1].Trim().Trim('"').Equals("utf-8", StringComparison.OrdinalIgnoreCase));
         }
 
         private async Task<string> ResolveNameAsync(string? name, string baseName, CancellationToken token)
@@ -700,7 +776,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                     throw new UploadRejectedException(strings[ExhaustiveInstanceDatasetResources.NameRequired]);
                 }
 
-                if (await repository.NameExistsAsync(supplied, null, null, token).ConfigureAwait(false))
+                if (await NameTakenAsync(supplied, token).ConfigureAwait(false))
                 {
                     throw new UploadRejectedException(
                         strings[ExhaustiveInstanceDatasetResources.NameAlreadyExists]);
@@ -722,13 +798,20 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
             var candidate = baseName;
 
             for (var suffix = 2;
-                 await repository.NameExistsAsync(candidate, null, null, token).ConfigureAwait(false);
+                 await NameTakenAsync(candidate, token).ConfigureAwait(false);
                  suffix++)
             {
                 candidate = $"{baseName} ({suffix})";
             }
 
             return candidate;
+        }
+
+        private async Task<bool> NameTakenAsync(string name, CancellationToken token)
+        {
+            return await repository.NameExistsAsync(name, null, null, token).ConfigureAwait(false)
+                   || await uploads.NameExistsPendingOrRunningAsync(tenantRegistryId, name, token)
+                       .ConfigureAwait(false);
         }
 
         private async Task RollbackQuietlyAsync(bool transactionOpen)

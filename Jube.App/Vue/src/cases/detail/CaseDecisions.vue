@@ -65,7 +65,7 @@ function toggle(id: number): void {
     class="mt-3 flex min-w-0 flex-col gap-2"
     data-testid="case-decisions"
   >
-    <h3 class="flex items-center gap-2 text-sm font-semibold">
+    <h3 class="flex items-center gap-2 text-sm heading-title">
       <Scale class="size-4" aria-hidden="true" />
       {{ t('caseDetail.decision.historyTitle') }}
     </h3>

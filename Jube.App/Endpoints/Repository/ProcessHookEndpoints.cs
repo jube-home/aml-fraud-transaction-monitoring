@@ -11,14 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
 using Jube.Data.Context;
+using Jube.Dto.Repository.ProcessBinding;
 using Jube.Dto.Repository.ProcessHook;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Exceptions.Repository.Process;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessHookService.RequiredPermissions)
                 .WithTags("ProcessHook");
 
             group.MapGet("", ListAsync)
@@ -55,6 +57,12 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessHookListEvents");
+
+            group.MapGet("Processes", ProcessesAsync)
+                .Produces<List<ProcessBindingProcessDto>>()
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .WithName("ProcessHookProcesses");
 
             group.MapGet("ByScopeId/{scopeId:int}", ListByScopeIdAsync)
                 .Produces<List<ProcessHookDto>>()
@@ -110,13 +118,20 @@ namespace Jube.App.Endpoints.Repository
                 async service => TypedResults.Ok(await service.ListEventsAsync(token)), token);
         }
 
+        private static Task<IResult> ProcessesAsync(HttpContext context, ILog log,
+            DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
+            IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
+        {
+            return ExecuteAsync("GET", $"{Base}/Processes", context, log, environment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(await service.ProcessesAsync(token)), token);
+        }
+
         private static Task<IResult> ListByScopeIdAsync(int scopeId, HttpContext context, ILog log,
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
             return ExecuteAsync("GET", $"{Base}/ByScopeId/{scopeId}", context, log, environment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok((await service.ListAsync(token))
-                    .Where(hook => hook.ScopeId == scopeId && !hook.ManagedByBinding).ToList()), token);
+                async service => TypedResults.Ok(await service.ListByCaseWorkflowIdAsync(scopeId, token)), token);
         }
 
         private static Task<IResult> GetAsync(int id, HttpContext context, ILog log,

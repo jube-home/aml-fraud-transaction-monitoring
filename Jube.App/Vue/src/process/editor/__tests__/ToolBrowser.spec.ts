@@ -99,3 +99,32 @@ describe('ToolBrowser', () => {
     expect(harness.byTestId('editor-tool-failed')).not.toBeNull()
   })
 })
+
+describe('ToolBrowser language model group', () => {
+  it('shows the groups in the order the server sends them', async () => {
+    const group = (name: string, groupName: string): ProcessTool => ({
+      name,
+      group: groupName,
+      title: name,
+      description: 'Does something.',
+      kindId: 2,
+      requiredPermissions: [],
+      parameters: [],
+      output: '',
+    })
+
+    harness = await mountWith(ToolBrowser, {
+      tools: [group('NotifyEmail', 'Notifications'), group('LlmPrompt', 'Language model')],
+      current: null,
+    })
+
+    const order = [...harness.byTestId('editor-tool-groups')!.querySelectorAll('details')].map(
+      (details) => details.getAttribute('data-testid'),
+    )
+
+    expect(order.slice(0, 2)).toEqual([
+      'editor-tool-group-Notifications',
+      'editor-tool-group-Language model',
+    ])
+  })
+})

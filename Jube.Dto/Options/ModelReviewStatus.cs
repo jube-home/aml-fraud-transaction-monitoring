@@ -20,6 +20,7 @@ namespace Jube.Dto.Options
         [Description("Not recorded")] NotRecorded = 1,
         [Description("Current")] Current = 2,
         [Description("Due soon")] DueSoon = 3,
-        [Description("Overdue")] Overdue = 4
+        [Description("Overdue")] Overdue = 4,
+        [Description("Review triggered")] ReviewTriggered = 5
     }
 }

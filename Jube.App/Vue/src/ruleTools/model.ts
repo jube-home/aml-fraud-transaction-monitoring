@@ -166,32 +166,11 @@ export function figures(result: BacktestResult): Figures {
 
 export interface ChartBody {
   dark: boolean
-  scanned: number
-  evaluated: number
-  fired: number
-  positives: number
-  truePositives: number
-  falsePositives: number
-  falseNegatives: number
-  trueNegatives: number
-  classDefined: boolean
-  tags: { name: string; count: number }[]
+  entityAnalysisModelBacktestInstanceId: number
 }
 
-export function chartBody(result: BacktestResult, dark: boolean): ChartBody {
-  return {
-    dark,
-    scanned: result.scanned,
-    evaluated: result.evaluated,
-    fired: result.fired,
-    positives: result.positives,
-    truePositives: result.truePositives,
-    falsePositives: result.falsePositives,
-    falseNegatives: result.falseNegatives,
-    trueNegatives: result.trueNegatives,
-    classDefined: result.classDefined,
-    tags: result.tagsInSample.map((tag) => ({ name: tag.name, count: tag.count })),
-  }
+export function chartBody(instanceId: number, dark: boolean): ChartBody {
+  return { dark, entityAnalysisModelBacktestInstanceId: instanceId }
 }
 
 export interface DependencyUseRow {

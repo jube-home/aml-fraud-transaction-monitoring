@@ -12,24 +12,46 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { queryKeys } from '../api/queryKeys'
+import type { ApiDownload } from '../api/useApi'
+import type { Me } from '../auth/me'
 import DownloadButton from '../components/DownloadButton.vue'
 import { useFormat, intlTag } from '../composables/useFormat'
+import { saveBlob, filenameFromDisposition } from '../download/file'
 import { useToasts } from '../stores/toasts'
+import PreservationProgress from './PreservationProgress.vue'
 import { preservationApi } from './api'
-import { formatBytes, sectionOf, selectedBytes } from './state'
-import type { MoveOptions, OptionKey } from './types'
+import {
+  defaultMinimumPasswordLength,
+  exportRefusalOf,
+  exportedOptions,
+  formatBytes,
+  largeOptionAvailable,
+  passwordAcceptable,
+  phaseOf,
+  sectionOf,
+  selectedBytes,
+  transferring,
+  type TransferPhase,
+} from './state'
+import { downloadPackage, exportKinds, followOperation, resumable } from './transfer'
+import {
+  operationKind,
+  operationStatus,
+  type MoveOptions,
+  type Operation,
+  type OptionKey,
+} from './types'
 
 const options = defineModel<MoveOptions>({ required: true })
-
-defineProps<{ acceptable: boolean }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
+const passwordHintId = useId()
 
 const summaryQuery = useQuery({
   queryKey: queryKeys.preservationSummary(),
@@ -38,6 +60,13 @@ const summaryQuery = useQuery({
 })
 
 const tag = computed(() => intlTag(locale.value))
+
+const acceptable = computed(() =>
+  passwordAcceptable(options.value.password, summaryQuery.data.value),
+)
+const minimum = computed(
+  () => summaryQuery.data.value?.minimumPasswordLength ?? defaultMinimumPasswordLength,
+)
 
 const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => [
   {
@@ -56,6 +85,21 @@ const flags = computed<{ key: OptionKey; label: string; hint: string }[]>(() => 
     key: 'exhaustive',
     label: t('preservation.flag.exhaustive'),
     hint: t('preservation.flag.exhaustiveHint'),
+  },
+  {
+    key: 'exhaustiveTrainingDetail',
+    label: t('preservation.flag.exhaustiveTrainingDetail'),
+    hint: t('preservation.flag.exhaustiveTrainingDetailHint'),
+  },
+  {
+    key: 'exhaustiveDatasetRows',
+    label: t('preservation.flag.exhaustiveDatasetRows'),
+    hint: t('preservation.flag.exhaustiveDatasetRowsHint'),
+  },
+  {
+    key: 'datasetUploadContent',
+    label: t('preservation.flag.datasetUploadContent'),
+    hint: t('preservation.flag.datasetUploadContentHint'),
   },
   {
     key: 'advancedAnalytics',
@@ -96,13 +140,122 @@ function setFlag(key: OptionKey, event: Event): void {
   options.value = { ...options.value, [key]: (event.target as HTMLInputElement).checked }
 }
 
-function download() {
-  return preservationApi.exportPackage(options.value)
+function setPassword(event: Event): void {
+  options.value = { ...options.value, password: (event.target as HTMLInputElement).value }
 }
 
-function failed(): void {
-  toasts.error(t('preservation.export.failed'))
+function available(key: OptionKey): boolean {
+  return largeOptionAvailable(key, options.value)
 }
+
+const queryClient = useQueryClient()
+const phase = ref<TransferPhase>('idle')
+const fraction = ref(0)
+
+let controller = new AbortController()
+let operation: Operation | null = null
+let cancelled = false
+
+async function collect(started: Operation, signal: AbortSignal): Promise<ApiDownload> {
+  const done = await followOperation(started, {
+    signal,
+    changed: (current) => {
+      operation = current
+      phase.value = phaseOf(current)
+    },
+  })
+
+  if (done.statusId === operationStatus.cancelled) cancelled = true
+
+  if (done.statusId !== operationStatus.succeeded || !done.packageGuid)
+    throw Object.assign(new Error(done.errorMessage ?? 'export'), {
+      body: done.refusal ?? undefined,
+      sentence: done.errorMessage,
+    })
+
+  phase.value = 'downloading'
+  fraction.value = 0
+
+  const collected = await downloadPackage(done.packageGuid, {
+    signal,
+    progress: (value) => (fraction.value = value),
+  })
+
+  preservationApi.deletePackage(done.packageGuid)?.catch(() => undefined)
+
+  return collected
+}
+
+async function download(): Promise<ApiDownload> {
+  const { password, ...switches } = exportedOptions(options.value)
+
+  controller = new AbortController()
+  cancelled = false
+  operation = null
+  phase.value = 'waiting'
+
+  try {
+    const started = await preservationApi.startOperation({
+      preservationOperationKindId: operationKind.export,
+      password,
+      export: switches,
+    })
+
+    return await collect(started, controller.signal)
+  } finally {
+    phase.value = 'idle'
+  }
+}
+
+function failed(error: unknown): void {
+  if (controller.signal.aborted || cancelled) {
+    toasts.error(t('preservation.transfer.cancelled'))
+
+    return
+  }
+
+  const sentence = (error as { sentence?: string | null } | null)?.sentence
+  const body = (error as { body?: { message?: string } } | null)?.body
+
+  toasts.error(
+    exportRefusalOf(error) ?? sentence ?? body?.message ?? t('preservation.export.failed'),
+  )
+}
+
+async function cancel(): Promise<void> {
+  if (phase.value === 'downloading' || !operation) {
+    cancelled = true
+    controller.abort()
+
+    return
+  }
+
+  await preservationApi.cancelOperation(operation.guid)?.catch(() => undefined)
+}
+
+async function resume(): Promise<void> {
+  const operations = await preservationApi.operations()?.catch(() => undefined)
+  const me = queryClient.getQueryData<Me>(queryKeys.me())
+  const found = resumable(operations, me?.userName, exportKinds)
+
+  if (!found || transferring(phase.value)) return
+
+  controller = new AbortController()
+  cancelled = false
+
+  try {
+    const { blob, disposition } = await collect(found, controller.signal)
+
+    saveBlob(blob, filenameFromDisposition(disposition, 'export.jemp'))
+  } catch (error) {
+    failed(error)
+  } finally {
+    phase.value = 'idle'
+  }
+}
+
+onMounted(resume)
+onBeforeUnmount(() => controller.abort())
 </script>
 
 <template>
@@ -152,7 +305,8 @@ function failed(): void {
           <input
             type="checkbox"
             class="toggle toggle-sm toggle-primary"
-            :checked="options[flag.key]"
+            :checked="options[flag.key] && available(flag.key)"
+            :disabled="!available(flag.key)"
             :data-testid="`flag-${flag.key}-toggle`"
             @change="setFlag(flag.key, $event)"
           />
@@ -170,17 +324,74 @@ function failed(): void {
       </li>
     </ul>
 
+    <p
+      v-for="warning in summaryQuery.data.value?.warnings ?? []"
+      :key="warning.code"
+      role="status"
+      class="alert alert-warning text-sm"
+      :data-testid="`export-warning-${warning.code}`"
+    >
+      {{ warning.message }}
+    </p>
+
+    <p
+      v-if="summaryQuery.data.value && summaryQuery.data.value.maximumExportBytes > 0"
+      class="text-xs text-secondary"
+      data-testid="export-limit"
+    >
+      {{
+        t('preservation.export.limit', {
+          size: formatBytes(summaryQuery.data.value.maximumExportBytes, tag),
+        })
+      }}
+    </p>
+
+    <div class="flex flex-col gap-1">
+      <label class="flex flex-col gap-1">
+        <span class="label text-xs">{{ t('preservation.export.password') }}</span>
+        <input
+          type="password"
+          autocomplete="off"
+          class="input input-sm w-full max-w-sm"
+          :value="options.password"
+          :aria-describedby="passwordHintId"
+          data-testid="export-password"
+          @input="setPassword"
+        />
+      </label>
+      <p :id="passwordHintId" class="text-xs text-secondary">
+        {{ t('preservation.export.passwordHint') }}
+      </p>
+    </div>
+
+    <p
+      v-if="!acceptable"
+      key="short"
+      role="status"
+      class="alert alert-warning text-sm"
+      data-testid="export-password-short"
+    >
+      {{ t('preservation.export.passwordShort', { count: minimum }) }}
+    </p>
+
     <div class="flex flex-wrap items-center gap-3">
       <DownloadButton
         :label="t('preservation.export.download')"
         :fetcher="download"
         fallback-name="export.jemp"
-        :disabled="summaryQuery.isPending.value || !acceptable"
+        :disabled="summaryQuery.isPending.value || !acceptable || transferring(phase)"
         @failed="failed"
       />
       <span class="text-sm text-secondary" data-testid="export-total">
         {{ t('preservation.export.total', { size: total }) }}
       </span>
     </div>
+
+    <PreservationProgress
+      :phase="phase"
+      :fraction="fraction"
+      testid="export-progress"
+      @cancel="cancel"
+    />
   </div>
 </template>

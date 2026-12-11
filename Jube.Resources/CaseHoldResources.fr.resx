@@ -64,7 +64,7 @@
     <value>Le dossier est verrouillé par un autre utilisateur.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>Aucun crochet de libération actif du flux de travail de dossiers ne traite ce paiement ; il ne peut donc pas être libéré.</value>
+    <value>Aucun crochet de libération approuvé et actif du modèle ne prend en charge ce paiement : il ne peut pas être libéré.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>Le crochet de libération n'a pas été appelé car son adresse a été refusée : {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>Le crochet de libération a répondu avec le statut {0} au lieu de 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>La notification est désactivée sur cette plateforme : rien n’a été envoyé.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>La destination n’a donné ni adresse ni numéro : rien n’a été envoyé.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>Le message n’a pas pu être envoyé. La décision reste acquise.</value>
   </data>
 </root>

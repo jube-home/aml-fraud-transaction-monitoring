@@ -20,6 +20,7 @@ import { ruleToolsApi } from './api'
 import { findPlaceholder, maximumCandidates, parseCandidates } from './model'
 import type { BacktestRequest, TuneVariant } from './types'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import TablePort from '../components/TablePort.vue'
 
 const props = defineProps<{
   ruleId: number | null
@@ -86,7 +87,7 @@ const shadow = useMutation({
 
 <template>
   <section class="flex min-w-0 flex-col gap-2" data-testid="backtest-tuning">
-    <h3 class="text-sm font-semibold">{{ t('ruleTools.tune.title') }}</h3>
+    <h3 class="text-sm heading-title">{{ t('ruleTools.tune.title') }}</h3>
     <p class="text-secondary text-sm">{{ t('ruleTools.tune.hint', { example }) }}</p>
 
     <p v-if="!placeholder" class="text-sm" data-testid="tune-no-placeholder">
@@ -117,8 +118,8 @@ const shadow = useMutation({
 
     <ProblemAlert v-if="problems.length > 0" :reasons="problems" data-testid="tune-problems" />
 
-    <div v-if="variants.length > 0" class="min-w-0 overflow-auto">
-      <table class="table table-sm" data-testid="tune-table">
+    <TablePort v-if="variants.length > 0">
+      <table class="table table-sm table-zebra table-pin-rows jube-table" data-testid="tune-table">
         <thead>
           <tr>
             <th>{{ t('ruleTools.tune.value') }}</th>
@@ -163,7 +164,7 @@ const shadow = useMutation({
           </tr>
         </tbody>
       </table>
-    </div>
+    </TablePort>
 
     <p v-for="name in saved" :key="name" class="text-sm" role="status" data-testid="tune-saved">
       {{ t('ruleTools.tune.saved', { name }) }}

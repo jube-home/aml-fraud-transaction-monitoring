@@ -51,4 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>میڈین</value>
     </data>
+  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <value>چوتھائیاں، وسکرز اور غیر معمولی قدریں</value>
+  </data>
 </root>

@@ -43,7 +43,7 @@ namespace Jube.Service.Charts
 
             try
             {
-                return Chart.Combo()
+                return Chart.Combo().ExternalStyles()
                     .Title(ChartText.Of(strings, WatcherSummaryChartResources.Title, "Activations by rule"))
                     .Subtitle(ChartText.Of(strings, WatcherSummaryChartResources.Subtitle, "How often each activation rule fired, and the response elevation it added"))
                     .XAxisTitle(ChartText.Of(strings, WatcherSummaryChartResources.ActivationRule, "Activation rule"))

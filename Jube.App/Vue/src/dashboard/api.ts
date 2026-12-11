@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../api/useApi'
+import { useApi, useApiOrNull } from '../api/useApi'
 import { cardRequest, datasourceApi } from '../datasource/api'
 import { knownStylesheetVersion } from '../datasource/chartStylesheet'
 import type { CardParameter } from '../datasource/types'
 import type {
   DirectoryEntry,
+  Layout,
   DirectorySummary,
   ParameterDefinition,
   TileDefinition,
@@ -26,10 +27,12 @@ import type {
 export const dashboardApi = {
   directory: () => useApi<DirectoryEntry[]>('/api/VisualisationRegistry/GetByShowInDirectory'),
 
-  registry: async (guid: string) =>
-    (await useApi<VisualisationRegistry | undefined>(
+  registry: (guid: string) =>
+    useApiOrNull<VisualisationRegistry>(
       `/api/VisualisationRegistry/GetByGuidActiveOnly/${encodeURIComponent(guid)}`,
-    )) ?? null,
+    ),
+
+  all: () => useApi<(DirectoryEntry & { active: boolean })[]>('/api/VisualisationRegistry'),
 
   summary: () => useApi<DirectorySummary[]>('/api/VisualisationRegistry/Summary'),
 
@@ -42,6 +45,33 @@ export const dashboardApi = {
     useApi<TileDefinition[]>(
       `/api/VisualisationRegistryDatasource/ByVisualisationRegistryIdActiveOnly/${registryId}`,
     ),
+
+  readTile: (id: number) =>
+    useApi<Record<string, unknown>>(`/api/VisualisationRegistryDatasource/${id}`),
+
+  createParameter: (body: Record<string, unknown>) =>
+    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', { method: 'POST', body }),
+
+  updateParameter: (body: Record<string, unknown>) =>
+    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', { method: 'PUT', body }),
+
+  deleteParameter: (id: number) =>
+    useApi<unknown>(`/api/VisualisationRegistryParameter/${id}`, { method: 'DELETE' }),
+
+  updateTile: (body: Record<string, unknown>) =>
+    useApi<TileDefinition>('/api/VisualisationRegistryDatasource', { method: 'PUT', body }),
+
+  createTile: (body: Record<string, unknown>) =>
+    useApi<TileDefinition & { guid: string }>('/api/VisualisationRegistryDatasource', {
+      method: 'POST',
+      body,
+    }),
+
+  saveLayout: (layout: Layout) =>
+    useApi<Layout>('/api/VisualisationRegistryDatasource/Layout', { method: 'PUT', body: layout }),
+
+  deleteTile: (id: number) =>
+    useApi<void>(`/api/VisualisationRegistryDatasource/${id}`, { method: 'DELETE' }),
 
   card: (
     id: number,

@@ -1,97 +1,121 @@
 ---
 layout: default
-title: Working Case Lightboxes
+title: Working Decide
 nav_order: 47
 parent: Case Management
 grand_parent: Configuration
 ---
 
-# Working Case Lightboxes
+# Working Decide: the case actions and their lightboxes
 
-Having read a case, an analyst must do something about it: write down what was found, move it to another status, set a reminder, ask for a rule to be silenced, or close it. Everything that is done to a case is done from the Decide pane of the case page, and nowhere else, for the purposes of keeping the story of the case, described in [Working Case Story Points](../WorkingCaseStoryPoints/index.html), a place that can be read without consequence.
+Having read a case, an analyst must do something about it: write down what was found, move it to another status, set a reminder, ask for a rule to be silenced, or close it. Everything that changes a case is done in a lightbox, a dialog drawn over the case page, and the story of the case, described in [Working Case Story Points](../WorkingCaseStoryPoints/index.html), holds no field to type into and is a place that can be read without consequence.
 
-The Decide pane is small, being a column at the right of the page, and what an analyst does varies a great deal in size. Marking a note as a finding is one button, whereas asking for a model override is five steps and a grid. The pane therefore presents each thing that can be done in one of two forms, and this page describes both, with every lightbox in turn.
+Every lightbox is opened by the same button wherever it is offered. The Decide pane, a column at the right of the page, lists each thing that can be done as a tile in a small number of titled cards, and the block of the story that an action concerns carries the same button in its heading, so that a note may be written from the Notes block as well as from the Note tile. This page describes how a lightbox is opened and behaves, and then each lightbox in turn. If you only want to see it done, go to [A worked example](#a-worked-example).
 
 ## Terms
 
 | Term      | Meaning                                                                                                                                                                                                                                              |
 |-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Decide    | The pane on the right of the case page, titled Decide, in which everything that changes the case is done.                                                                                                                                            |
-| Tile      | A button of the pane, listed under the heading Actions, having an icon, a name and, for some, a line beneath stating the present position, for example the status of the case. A tile opens a lightbox.                                              |
-| Card      | A panel of the pane, listed under the heading On this case, which holds its own controls and is acted upon where it stands, without anything being opened.                                                                                           |
-| Lightbox  | A dialog drawn over the centre of the case page, with the page dimmed behind it, which holds the fields and controls of one tile and is dismissed upon the work being committed or abandoned. The word does not appear on the page, each lightbox being known by its own title. |
+| Decide    | The pane on the right of the case page, titled Decide, in which every action that changes the case is listed as a tile.                                                                                                                              |
+| Tile      | A button within a card of the pane, having an icon and a name and, for some, a line beneath stating the present position, for example the status of the case, and a number where something waits for you. A tile opens a lightbox, or, for Take, Release and Reopen, acts at once. |
+| Launcher  | The button that opens a lightbox. In the Decide pane it is a tile, and in the heading of a block of the story it is a small button with the same icon, name and number. It is one and the same control in both places, opening the same lightbox with the same permission and the same reason where it is unavailable. |
+| Card      | A titled panel of the pane, such as Next steps or Your view. Everything in a card is a tile, with a line stating its present position.
+| Lightbox  | A dialog drawn over the centre of the case page, with the page dimmed behind it, which holds the fields and controls of one action and is dismissed upon the work being committed or abandoned. The word does not appear on the page, each lightbox being known by its own title. |
 | Holder    | The user to whom the case is locked, shown at the head of the pane as Held by you or Held by followed by the user.                                                                                                                                   |
 | Message   | A short notice drawn at the foot of the page for a few moments, in green where something was done and in red where it was not.                                                                                                                       |
 
 ## Where it lives
 
-Navigate through the menu to Cases and open a case, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Decide pane is the right hand column of the case page. Upon Hide the decide panel being selected the pane is presented instead as the first card of the story, with the same tiles, cards and lightboxes.
+Navigate through the menu to Cases and open a case, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Decide pane is the right hand column of the case page, and on a narrower screen a row beneath the story. Hiding it (Hide the decide panel) removes it until it is shown again, and `g` then `d` shows it and moves to it. Hiding the pane takes away only the tiles: the lightboxes, the keys and the commands of the palette all work with the pane hidden, and the launchers in the story remain.
 
-The pane is arranged, from top to bottom, as the holder of the case with Take or Release, the tiles under Actions, the cards under On this case and, at its foot beneath a rule, Close or Reopen. The help mark beside its title reads "Everything you can do to this case. Taking a case locks it to you, so nobody else can change it. A supervisor can break the lock. Release the case if you stop working on it so it returns to the queue. Close and reopen sit lower down."
+The pane is arranged, from top to bottom, as the holder of the case with Take, Release or Take over, then the cards Next steps, Record, Decide, Start and Your view, and More on the record. The help mark beside its title reads "Everything you can do to this case. Taking a case locks it to you, so nobody else can change it. A supervisor can break the lock. Release the case if you stop working on it so it returns to the queue. Close and reopen sit lower down."
 
-## Why cards and tiles
+## Why a lightbox
 
-A card is used wherever the whole of an interaction fits within the width of the pane: a choice of three, a line of text and a button. The analyst acts upon it in place, with the story still in view beside it, and so can tag a case or record a view of it while reading the evidence for doing so.
+Reading and acting are kept apart. The story is read at length, with sections folded and unfolded, and nothing in it can be changed by a stray key or click. An action is taken in a lightbox, which gives it the whole attention of the analyst, states at its head the case it concerns, offers only the fields of that one action, and commits it or abandons it as a whole. Every lightbox is built the same way, so that what has been learnt of one holds for all, as described under [Behaviour common to every lightbox](#behaviour-common-to-every-lightbox).
 
-A tile is used where the interaction does not fit in a card, which is to say where it needs room (a note of several paragraphs, a list of sources, a form laid out by an administrator, a grid of rules) or where it deserves the whole attention of the analyst before it is committed (a change of status, the release of a held payment, the closing of the case). Such an interaction is given a lightbox.
+The lightbox is used as the manner of working only on the case page. Elsewhere in Jube a record is edited in the page on which it is listed, as described in [Child Objects](../../../Navigation/ChildObjects/index.html). The case page is the exception as it is the one page upon which a great many unrelated things may be done to one record, none of which should displace the story being read.
 
-The lightbox is used as the manner of working only on the case page. Elsewhere in Jube a record is edited in the page on which it is listed, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), and a dialog is met only where a confirmation or a single entry is asked for. The case page is the exception as it is the one page upon which a great many unrelated things may be done to one record, none of which should displace the story being read.
+## Opening a lightbox
+
+A lightbox is opened in any of five ways, and each opens the same lightbox.
+
+| From | How |
+|---|---|
+| The pane | Select the tile. The tile states beneath its name the present position (the status, the checklist progress, the number of findings, whether the case is on legal hold), and the number of things waiting for you where there are any. |
+| The story | Select the small button at the end of the heading of the block concerned. It names the same action and carries the same number, and it is placed only where the action belongs to what the block shows, as the table below states. |
+| A key | Press the key of the action, shown as a key cap on its tile, as listed in [Keyboard Shortcuts](../../../Navigation/KeyboardShortcuts/index.html). The keys act whenever the case page is open, whether or not the Decide pane is showing. |
+| The command palette | Press Control and K and type a few letters of the action, for example Add a note, Status, a form, a macro or Start the process followed by its name, and Enter. |
+| A link | An address of the form `/cases/` followed by the number of the case, then `?action=` followed by the action and, for one record, `&ref=` followed by the number or guid of that record, opens the case and the lightbox at once. The Approvals panel and the Needs your action list of the Cases page open the case in this way, so that the request or the step to be decided is in front of the analyst on arrival, and an address of the earlier form, `?suppression=` followed by the number of a request, opens the same lightbox for that request. Where the record is no longer there, or may not be seen by the user, the lightbox does not open and a message says that it is no longer there. The address is cleaned as the lightbox closes, so that Back does not open it again. |
+
+The launchers in the story are as follows.
+
+| Block of the story | Launcher |
+|---|---|
+| Processes, a step waiting for you | Next step, opening that step. |
+| Your assessment, in the summary | Your assessment. |
+| Notes | Note. |
+| Research | Research. |
+| Status history, in Events | Status. |
+| Checklist history, in Events | Checklist. |
+| Forms | Form. |
+| Model overrides, beneath the Journal | Overrides, with the number awaiting you. |
+| The Journal, with transactions selected | Tag transactions, Tag all matching and Saved views, described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html). |
+| The panel of a transaction that is held, in the Journal | Held payment, opened on that payment. The panel stays open beneath the lightbox. |
+
+A launcher is not drawn where the user lacks the permission or the feature is absent, and is drawn disabled, with the reason in its tooltip, where the action cannot be taken yet, for example while the case is held by someone else or is closed. Where the case is held by someone else the action offers to take the case over first, as described under [Taking the case over first](#taking-the-case-over-first).
 
 ## The whole pane
 
-The tiles under Actions, in the order of the pane, are as follows. A tile is drawn only where its condition is met, hence the pane of one case may differ from that of another.
+At the head of the pane is the holder of the case: Not held with **Take**, Held by you with **Release**, or Held by another user with **Take over**, which asks for a reason, makes you the holder at once and tells the other user. Taking over needs permission 18, Read Write Case Workflow. Beneath it a banner appears where a process is deciding an action on the case. Then, in order:
 
-| Tile               | Line beneath the name                      | Shown                                                                                             | Opens                                                                  |
-|--------------------|--------------------------------------------|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| Note               |                                            | Always.                                                                                           | [Add a note](#note)                                                    |
-| Research           |                                            | Always.                                                                                           | [Add research](#research)                                              |
-| Model override     |                                            | To a user having permission 2, Read Write Suppression.                                            | [Model override](#model-override)                                      |
-| Override approvals | The number of requests, for example 2 requests. | Where the case has model override requests that the user can decide, retract or resubmit.    | [Model override request](#override-approvals)                          |
-| Status             | The present status of the case.            | Always.                                                                                           | [Status](#status)                                                      |
-| Checklist          | The progress, for example 0 of 1 done, 1 overdue. The tile is red where an item is overdue. | Where the case has at least one required checklist item showing. | [Checklist](#checklist)                                                |
-| Diary              |                                            | Once the summary of the case has been read.                                                       | [Diary](#diary)                                                        |
-| Held payment       | The number held, for example 1 held.       | Where the case has at least one payment in the Held state.                                        | [Held payments](#held-payment)                                         |
-| A form             |                                            | One tile for each active form of the Case Workflow, bearing the name of the form.                 | [The form](#forms)                                                     |
-| A macro            | The description of the macro.              | One tile for each active macro of the Case Workflow, bearing the name of the macro.               | Nothing. See [Macros](#macros).                                        |
-| Close              |                                            | At the foot of the pane, in red, on a case that is not closed.                                    | [The confirmation of the close](#close)                                |
-| Reopen             |                                            | At the foot of the pane, in place of Close, on a case that is closed.                             | Nothing. See [Close](#close).                                          |
+| Card | What is in it | Shown | Described in |
+|---|---|---|---|
+| Next steps | A tile for each process step waiting for you on this case, Next step followed by its name. Where none waits it reads "Nothing is waiting for you on this case". A step that arrives while the page is open appears without a refresh. | Always. | [Processes](../../Models/Processes/AnalystsGuide/index.html) |
+| Record | The Note, Research and Diary tiles. | Always; Diary once the summary of the case has been read. | [Note](#note), [Research](#research), [Diary](#diary) |
+| Decide | The Status, Checklist, Overrides and Held payment tiles, and set apart at its end, Close or Reopen. | Overrides to a user with permission 2 or with requests to decide; Held payment where the case has a Held payment. | [Status](#status), [Checklist](#checklist), [Overrides](#overrides), [Held payments](#held-payment), [Close](#close) |
+| Start | The tiles Form, Start a process and Run a macro. The choice of which form, process or macro is the first thing asked in the lightbox. | Where the Case Workflow has a form or macro, or a process may be started. | [Forms, processes and macros](#forms-processes-and-macros) |
+| Your view | What you and the platform think of the case, a tile each for the Triage recommendation, Your assessment, Your findings, Entity rating, Tags, Quality review and Legal hold, each stating its present position beneath its name, for example High, 2 findings or On hold. | As each is permitted and has something to show. | [The lightboxes of Your view](#the-lightboxes-of-your-view) |
+| More on the record | The Linked cases and Regulatory reports tiles. It can be collapsed, and that is remembered. | Reports with a report permission. | [The lightboxes of Your view](#the-lightboxes-of-your-view) |
 
-Resting the pointer upon a tile presents a sentence stating what the tile does, which is quoted under each tile below.
+Each tile states where its subject stands: the number of notes and the date of the last, the number of research entries, the type and date of the diary (in red once past), the overrides on the case, the status, the checklist progress, and on Close the number of checklist items still open or Ready to close. Each card heading has a help button, and a disabled tile gives the reason in its tooltip.
 
-The cards under On this case, in the order of the pane, are as follows:
+Resting the pointer upon a tile presents a sentence stating what the tile does, which is quoted under each tile below. Where the case is held by somebody else, the actions that change it (Status, Checklist, Held payment, a new override, a form, a process, a macro and Close) offer to take the case over first, and are disabled where you may not. Take, Release, Reopen, withdrawing a request for a decision, dismissing an outcome and Refresh have no data to enter and so are buttons that act at once, with no lightbox and no confirmation.
 
-| Card                  | What is done in it                                                                                                                                                             | Shown                                                                                              | Described in                                                                                          |
-|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| Triage recommendation | The outcome recommended by the triage agent is read with its rationale, and is accepted with Accept or overridden with Override and a reason of up to 500 characters.         | Where the triage agent has made a recommendation for the case.                                     | [Working the Triage Recommendation](../WorkingTriageRecommendation/index.html)                        |
-| Your assessment       | The view of the analyst as to the likelihood is recorded as Low, Medium or High with a reason, by Record assessment, and withdrawn with Withdraw.                              | Once the assessments of the case have been read.                                                   | [Working Analyst Assessment](../WorkingAnalystAssessment/index.html)                                  |
-| Findings              | Each note written by the user on the key is marked with Mark as finding, or unmarked with Clear finding. The number marked is shown beside the title.                         | Where the user has written at least one note on the key.                                           | [Working Case Note](../WorkingCaseNote/index.html)                                                    |
-| Tags                  | Tags are added to the case from the vocabulary of the model, and removed, the change being committed with Save tags.                                                           | Always.                                                                                            | [Tags](../../Models/Tags/index.html) and [Graph on a Case](../../Graph/GraphOnACase/index.html)      |
-| Quality review        | A reviewer records Pass, Fail or Not applicable upon the handling of the case and upon the recommendation of the triage agent, with a comment, by Record review.              | Where the case was picked for the quality review sample and may be reviewed, or has been reviewed. | [Working Quality Review Samples](../WorkingQualityReviewSamples/index.html)                           |
-| Legal hold            | The case is placed under legal hold with a reason of up to 500 characters, by Place legal hold, and the hold is removed by Lift legal hold.                                    | To a user having permission 18, Read Write Case Workflow.                                          | [Data Retention and Legal Hold](../../../Concepts/Retention/index.html)                               |
-| Journal               | The transactions selected in the Journal are tagged, the progress of a tag job is followed, and the saved views of the journal are loaded, saved and removed.                 | For as long as the Journal story point is expanded and has a key to read.                          | [Working Case Key Journal](../WorkingCaseKeyJournal/index.html)                                       |
-| Linked cases          | Another case is linked by its Case number with an optional reason, by Link, and a link is removed with the cross beside it.                                                    | Always.                                                                                            | [Working Linked Cases](../WorkingLinkedCases/index.html)                                              |
-| Regulatory reports    | A report to a financial intelligence unit is started, edited, validated, sent for approval, approved or rejected, downloaded and recorded as filed.                            | To a user having one of permissions 75, File Case Reports, 76, Approve Case Reports, or 77, View Case Reports. | [Working Regulatory Reports](../WorkingRegulatoryReports/index.html)                      |
+### The lightboxes of Your view
 
-The last three, Journal, Linked cases and Regulatory reports, sit together beneath a single line, More on the record, which is closed in the side pane and open where the Decide pane has been given the width of the page.
+Each of these tiles opens a lightbox of its own, the whole of the work being done in it, and the tile then states the new position.
 
-Take and Release, at the head of the pane, are neither tiles nor cards. They act at once, being confirmed by the message Case updated, as described in [Working Lock, Allocation and Unlock](../WorkingLockAllocationUnlock/index.html).
+| Lightbox | What is done in it | Shown | Described in |
+|---|---|---|---|
+| Triage recommendation | The outcome recommended by the triage agent is read with its rationale, and is accepted with Accept or overridden with Override and a reason of up to 500 characters. | Where the triage agent has made a recommendation. | [Working the Triage Recommendation](../WorkingTriageRecommendation/index.html) |
+| Your assessment | Your view of the likelihood, Low, Medium or High with a reason, by Record assessment, withdrawn with Withdraw. | Once the assessments of the case have been read. | [Working Analyst Assessment](../WorkingAnalystAssessment/index.html) |
+| Your findings | The second tab of the Note lightbox. Each note you have written on the key is marked with Mark as finding, or unmarked with Clear finding. A finding is one of your own notes that you have flagged; findings are counted for the case narrative and for reports as facts you have checked. | Always. Where you have written no notes it says so. | [Working Case Note](../WorkingCaseNote/index.html) |
+| Entity rating | The risk rating of the case's key, and a proposal of a new tier, a review date and a reason that waits for a second person. | With the rating permission and a case key. | [Working Entity Ratings](../WorkingEntityRatings/index.html) |
+| Tags | Tags are added from the vocabulary of the model and removed, committed with Save tags. | Always. | [Tags](../../Models/Tags/index.html) |
+| Quality review | A reviewer records Pass, Fail or Not applicable on the handling of the case and on the triage recommendation, with a comment. | Where the case was picked for the quality review sample and may be reviewed. | [Working Quality Review Samples](../WorkingQualityReviewSamples/index.html) |
+| Legal hold | The case is placed under legal hold with a reason, and the hold removed by Lift legal hold. | With permission 18. | [Data Retention and Legal Hold](../../../Concepts/Retention/index.html) |
+| Linked cases | Another case is linked by its Case number with an optional reason, and a link removed with the cross. | Always. | [Working Linked Cases](../WorkingLinkedCases/index.html) |
+| Regulatory reports | A report to a financial intelligence unit is started, edited, validated, sent for approval, approved or rejected with a note, downloaded and recorded as filed. | With one of permissions 75, 76 or 77. | [Working Regulatory Reports](../WorkingRegulatoryReports/index.html) |
 
-Three controls of the Journal card open a small dialog of their own, being Tag, which opens Tag followed by the number of transactions, Tag all matching, which opens Tag every matching transaction, and Save view, which opens Save this view. These belong to the journal and are described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html).
+Take, Release and Take over act on the case itself and are described in [Working Lock, Allocation and Unlock](../WorkingLockAllocationUnlock/index.html). **Next case**, in the header, takes the next case of the queue in view; it stays disabled while this case is still one that would be handed back to you, so close, suspend or release it first.
+
+Tagging transactions, tagging all that match and saved views of the journal open lightboxes from the heading of the Journal, and not from the pane, as described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html).
 
 ## Behaviour common to every lightbox
 
-Every lightbox opened by a tile behaves in the same manner, as follows:
+Every lightbox, from whichever launcher it was opened, behaves in the same manner, as follows:
 
 | Matter                | Behaviour                                                                                                                                                                                                                                                                                                                                 |
 |-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Opening               | Selecting the tile opens the lightbox at once, in the centre of the page. Only one lightbox is open at a time, and where one lightbox leads to another, as the Status lightbox does to the Checklist, the first gives way to the second.                                                                                                |
-| Appearance            | A panel having a heading with the icon of the tile, the title of the lightbox and a cross, and beneath it the fields. The Model override and Model override request lightboxes are wide, taking most of the width of the page, the remainder being narrow.                                                                              |
+| Opening               | Selecting the launcher opens the lightbox at once, in the centre of the page, and while what it needs is read, it is shown with a Loading line and its main button disabled. Only one lightbox is open at a time, and where one lightbox leads to another, as the Status lightbox does to the Checklist, the first gives way to the second. Opening another action by a link while a lightbox holds unsaved work first asks whether to discard it, and the keys of the Decide actions do nothing while a lightbox is open.                                                                                                |
+| Appearance            | A panel of one of three widths, small for one field and a button, medium for a short form and large where there is a list, a grid, files or an approval, with a heading holding the icon, the title, the case beneath it and a cross, then titled sections, which scroll while the heading and the foot do not, and a foot holding Cancel and the committing button, the one that destroys something last and apart. Where one subject has sibling tasks, up to three tabs sit under the heading, as the Note lightbox has New note and Your findings and the Overrides lightbox has Requests and New request. A refusal that belongs to the whole lightbox is shown at its head, and one that belongs to a field is shown under that field. Where the committing button is disabled, resting the pointer on it says what is missing. |
 | The case behind       | The page is dimmed and cannot be scrolled, selected or typed into for as long as the lightbox is open. What was in view behind the lightbox remains in view, dimmed, yet the story cannot be consulted, hence whatever is to be referred to should be read, or copied, beforehand.                                                       |
-| Focus                 | Focus moves into the lightbox upon it being opened and is kept within it, the Tab key moving between its controls only. Upon being closed, focus returns to the tile.                                                                                                                                                                    |
-| Closing without committing | Cancel closes the lightbox at once. The cross, the Escape key and a click upon the dimmed page outside the panel close it likewise, save that where text has been typed confirmation is first sought under Discard unsaved changes?.                                                                                                                                                                 |
-| Unsaved input         | Whatever was typed and not committed is discarded upon the lightbox being closed by any of those means, and the lightbox starts afresh upon being opened again. It is to be kept in mind that a click outside the panel is sufficient to lose a long note. The confirmation of the close is the exception, as stated under [Close](#close). |
-| Committing            | Upon the work being committed and accepted, a message in green states as much, the lightbox closes of its own accord and the case is read again, so that the story and the pane reflect the change. The Checklist, Diary and Held payments lightboxes remain open, as more than one thing may be done in each.                          |
-| Double submission     | The committing button is disabled from the moment it is selected until the server has answered.                                                                                                                                                                                                                                          |
+| Focus                 | Focus moves to the first field of the lightbox upon it being opened, or to its main button where there is no field, and is kept within it, the Tab key moving between its controls only. Upon being closed, focus returns to the launcher that opened it, wherever that stood, and where it is no longer on the page, to the title of the case. The lightbox is named for a screen reader by its title and its case.                                                                                                                                                                    |
+| Closing without committing | Cancel closes the lightbox at once. The cross, the Escape key and a click upon the dimmed page outside the panel close it likewise, save that where anything has been entered, whether text, a choice, a file or a step beyond the first, confirmation is first sought under Discard unsaved changes?.                                                                                                                                                                 |
+| Unsaved input         | Whatever was entered and not committed is discarded upon the lightbox being closed by any of those means, after the question above, and the lightbox starts afresh upon being opened again. The Close lightbox is the exception, as stated under [Close](#close). The case being read again while a lightbox is open, because someone else changed it or the page refreshed itself, does not disturb what has been entered. Where the case has meanwhile been taken by someone else, or closed, the lightbox says so at its head and its main button is disabled. |
+| Committing            | Upon the work being committed and accepted, a message in green states as much, the lightbox closes of its own accord and the case is read again, so that the story and the pane reflect the change. The Checklist, Diary, Held payments, Overrides and Regulatory reports lightboxes remain open on their lists, as more than one thing may be done in each, save that one opened on a single record by a link closes.                          |
+| Double submission     | The committing button is disabled from the moment it is selected until the server has answered. Control and Enter does what the committing button does, from whichever field has the focus.                                                                                                                                                                                                                                          |
 | Refusal               | Where the server refuses, the lightbox stays open with everything that was typed, such that nothing is lost and the matter can be corrected or abandoned.                                                                                                                                                                                |
 
 A refusal is presented in one of two ways. Several lightboxes state the reason given by the server within the lightbox itself, against the field or item concerned, and these are stated under each below. The remainder present a message in red, worded by the status of the refusal and not by its reason, as follows:
@@ -108,9 +132,25 @@ Where the server gives a reason of its own with a conflict, as it does for a not
 
 It is not necessary to hold a case to use most lightboxes. The server requires only that nobody else holds it, with the exception of the Checklist, which only the holder may tick, and of a model override, which is not subject to the lock at all.
 
+## Taking the case over first
+
+Where a case is held by another user and an action needs it to be yours, selecting the action, or pressing its key, opens the Take over lightbox first. It states who holds the case, takes a Reason, which is kept in the case journal and sent to the holder, and Take over makes you the holder at once. Where the action was asked for, it then opens of its own accord, with no second selection. Taking over needs permission 18, Read Write Case Workflow, and a user without it sees the action disabled with the holder named in its tooltip.
+
+## What stays in place
+
+Not everything is a lightbox. These are done where they stand.
+
+| What | Why |
+|---|---|
+| Take, Release and Reopen, withdrawing a request for a decision and dismissing an outcome, Refresh, refreshing or fixing the narrative | A single action with nothing to enter, for which a lightbox would add only a question. |
+| Next case, the sections index, the pane buttons | Navigation. |
+| The way the Journal is looked at: lens, window, filters, pins, columns, lanes and pivot | These are how the journal is viewed, kept in the address or as a saved layout, and are not data of the case. |
+| Viewing and downloading a file, reading a payload | Reading. |
+| Approving or rejecting on the Approvals panel of the Cases list | The panel lists; the decision is taken on the case, in the Overrides lightbox, which the Review button opens. |
+
 ## Note
 
-The Note tile, described as "Write a note on this case. It is kept on the case timeline and can carry evidence files.", opens the lightbox Add a note. It is the means by which an analyst records what was done and found, and a note, once added, can be neither changed nor removed.
+The Note tile, or the Note button in the heading of Notes, described as "Write a note on this case. It is kept on the case timeline and can carry evidence files.", opens the lightbox Add a note, the tab New note of the Note lightbox. Its second tab, Your findings, is described under [The lightboxes of Your view](#the-lightboxes-of-your-view). It is the means by which an analyst records what was done and found, and a note, once added, can be neither changed nor removed.
 
 {% comment %}SHOT id=case-lightbox-note
      route=/cases
@@ -127,17 +167,19 @@ The Note tile, described as "Write a note on this case. It is kept on the case t
 | Action       | The [Case Workflow Action](../CreatingCaseWorkflowAction/index.html) the note is recorded under.                                                         | Required. Reads Choose, with nothing selected, upon opening.         |
 | Priority     | The priority of the note.                                                                                                                                | Required. The first priority of the Case Workflow upon opening.      |
 | Note         | The text of the note, as plain text.                                                                                                                     | Required. 4,000 characters, which the box will not exceed, with a count beneath in the form 0 of 4000. |
-| Attach files | One or more files to be kept with the note as evidence, with the reminder Optional. Each file is kept with this note as evidence.                        | Optional.                                                            |
+| Attach files | One or more files to be kept with the note as evidence, listed with their size and a button to remove each, with the reminder Each file is kept with this note as evidence. | Optional. |
 | Cancel       | Closes the lightbox, saving nothing.                                                                                                                     |                                                                      |
-| Add note     | Commits the note.                                                                                                                                        | Disabled until an Action is chosen, a Priority is selected and the Note is not blank. |
+| Add note     | Commits the note.                                                                                                                                        | Disabled until an Action and a Priority are chosen and the Note is not blank, the pointer naming what is missing. |
 
-Upon Add note the note is saved, then each file is attached to it in turn. The message Note added is shown, the lightbox closes, the note is presented at the head of Notes in the Notes and research story point, and it joins the Findings card of the user. Where a file could not be attached the note stays and the message reads, in red, for example Note added, but 1 file(s) could not be attached. Where the Action has a Notification or HTTP Endpoint configured they are dispatched, and are thereafter listed in the Messages story point. No user is notified by the note itself.
+Upon Add note the note is saved, then each file is attached to it in turn. Where all succeed the message Note added is shown, the lightbox closes and the note appears at the head of Notes in the Notes and research story point and in the Your findings tab. Where a file could not be attached, the note is already saved and the lightbox stays open stating Note added; 1 of 2 file(s) attached, listing each failed file with the reason, with **Retry**, which attaches the failed files to the same note without writing it again, and **Done**. Where the Action has a Notification or HTTP Endpoint configured they are dispatched, and listed in the Messages story point. No user is notified by the note itself.
 
-A refusal is presented as the message of its status, as tabulated above: 409 where the case is held by another user, and otherwise The server could not complete the request. The rules applied in the server, and the sanitising of the text, are described in [Working Case Note](../WorkingCaseNote/index.html), and the limits upon files in [Working Uploading and Recalling Files](../WorkingUploadingRecallingFiles/index.html). The lightbox requires permission 1, Read Write Case.
+Each file under a note has View, where its type can be shown in the page (a PNG, JPEG, GIF or WebP image, plain text or a PDF), and Download. The type shown is the one the server declares, never the name of the file, and a file that cannot be shown says so. A PDF can also be opened in a new tab.
+
+A refusal keeps the lightbox open with what was typed. The rules applied in the server, and the sanitising of the text, are described in [Working Case Note](../WorkingCaseNote/index.html), and the limits upon files in [Working Uploading and Recalling Files](../WorkingUploadingRecallingFiles/index.html). The lightbox requires permission 1, Read Write Case.
 
 ## Research
 
-The Research tile, described as "Record research findings with topic and sources. Addresses are stored as written and never opened by Jube.", opens the lightbox Add research. Research differs from a note in that it records what was found outside the system, and where, such that a reviewer can return to the same sources.
+The Research tile, or the Research button in the heading of Research, described as "Record research findings with topic and sources. Addresses are stored as written and never opened by Jube.", opens the lightbox Add research. Research differs from a note in that it records what was found outside the system, and where, such that a reviewer can return to the same sources.
 
 {% comment %}SHOT id=case-lightbox-research
      route=/cases
@@ -151,24 +193,28 @@ The Research tile, described as "Record research findings with topic and sources
 
 | Value                    | Description                                                                                                                                                   | Limit and default                                                                          |
 |--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| Topic                    | What was researched.                                                                                                                                          | Required. 500 characters.                                                                  |
-| Findings                 | What was found.                                                                                                                                               | Required. 4,000 characters, with a count beneath.                                          |
+| Topic                    | What you looked into.                                                                                                                                         | Required. 500 characters.                                                                  |
+| Findings                 | What you found, in your own words, and how sure you are.                                                                                                      | Required. 100,000 characters, with a count beneath.                                        |
 | Source 1 title           | The title of a source, numbered in the order of the sources.                                                                                                  | Optional. 300 characters.                                                                  |
 | Source 1 address (https://) | The address of the source.                                                                                                                                 | A full http or https address without spaces, of 2,000 characters at most.                  |
 | Source 1 retrieved       | The date upon which the source was read.                                                                                                                      | Today upon the source being added.                                                         |
 | Remove source 1          | Removes that source.                                                                                                                                          |                                                                                            |
-| Add source               | Adds a further source, beside the statement Up to 10 sources. Addresses are kept as written and never opened by Jube.                                        | Disabled once ten sources are in place. One empty source is in place upon opening.         |
-| Attach files             | Files to be kept with the research, with the reminder Optional. Each file is kept with this research as evidence.                                             | Optional.                                                                                  |
+| Add source               | Adds a further source. At the limit the lightbox states Up to 50 sources. Addresses are kept as written and never opened by Jube.                                        | Disabled once fifty sources are in place. One empty source is in place upon opening.         |
+| Attach files             | Files kept with the research, listed with a button to remove each.                                                                                             | Optional.                                                                                  |
 | Cancel                   | Closes the lightbox, saving nothing.                                                                                                                          |                                                                                            |
-| Add research             | Commits the research.                                                                                                                                         | Disabled until a Topic and the Findings are typed and every source that is not blank is acceptable. |
+| Add research             | Commits the research.                                                                                                                                         | Disabled until a Topic and Findings are typed and every source that is not blank is acceptable, the pointer naming what is missing. |
 
-A source of which both the title and the address are blank is disregarded, so the empty source in place upon opening need not be removed. A source having an address that is not acceptable is marked beneath with Enter a full http or https address with no spaces.
+A source of which both the title and the address are blank is disregarded, so the empty source in place upon opening need not be removed. A title with no address is marked Give the address, or clear the title, and an address that does not begin with `http://` or `https://`, or has spaces, credentials or angle brackets, is marked with what is wrong.
 
-Upon Add research the message Research added is shown, the lightbox closes, and the record is presented at the head of Research in the Notes and research story point with its count increased. Nothing is dispatched, no event is written and no user is notified. A refusal is presented as the message of its status. The rules of the server are tabulated in [Working Case Research and Dashboard](../WorkingCaseResearchNetworkAndDashboard/index.html). The lightbox requires permission 1, Read Write Case.
+Upon Add research the message Research added is shown, the lightbox closes, and the record appears at the head of Research in the Notes and research story point, where its sources are listed with title, host and retrieved date. Where a file could not be attached, the research is saved, and the lightbox offers Retry for the files and Done, as for a note. Nothing is dispatched, no event is written and no user is notified. The rules of the server are tabulated in [Working Case Research and Dashboard](../WorkingCaseResearchNetworkAndDashboard/index.html). The lightbox requires permission 1, Read Write Case.
 
-## Model override
+## Overrides
 
-The Model override tile, described as "Ask to suppress or force a model rule for a key value. It applies to every case carrying that value and takes effect once approved.", opens the wide lightbox Model override. It is the means by which an analyst, having concluded that a rule ought not to be acting upon a customer for the time being, asks for that rule to be silenced for the value, the request taking effect only upon a second person approving it.
+The Overrides tile, described as "Model override requests on this case: see them, decide them, or ask for a new one.", opens the wide lightbox Model overrides. A model override suppresses, or forces, a rule for a key value, and takes effect only upon a second person approving it. The tile shows the number of requests you can act on, and the same button stands in the heading of the Model overrides panel beneath the Journal. The lightbox is also opened directly by an address carrying `action=overrides` and `ref=` followed by the identifier of a request, which is how the Approvals panel of the Cases page arrives at it, with that request already expanded.
+
+**Requests** lists every request made from this case with its key and value, its kind, its expiry and its state; where none has been made it says No model override has been requested from this case. Choosing a request expands it in place. For a second person who may decide it, the Decision card comes first, with a note and Approve and Reject, as on the Waiting for you card of the models page, then what will change, with the evidence, the reason and the counts then and now, and last the trail of decisions already recorded, in the same approval panel that models, lists and dictionaries use, in which Retract and Resubmit are offered to the person who made the request, with a note and, on resubmission, a new expiry. A person who may not decide it is shown the sentence saying why, and no card. A decision is recorded, the list updates and the lightbox stays open.
+
+**New request**, with permission 2, Read Write Suppression, is a sequence of steps shown across the top, being Key, Models and rules and Confirm where the case key is chosen, and Key, Values, Transactions, Models and rules and Confirm for any other key. A context strip states the case, and as the steps proceed the key, the value and how widely the value is carried. At the foot are Back, Next (disabled until the step is complete) and, on the last step, Request model override. The Confirm step takes Expires, which must be in the future and is set to thirty days hence, and a Reason, which is drafted from the facts for the analyst to amend. Upon the request being made the lightbox returns to Requests with the new request expanded, listed as Awaiting approval, and the request also appears in the Model overrides panel beneath the Journal story point. Nothing changes in the engine until it is approved.
 
 {% comment %}SHOT id=case-lightbox-model-override
      route=/cases
@@ -180,37 +226,11 @@ The Model override tile, described as "Ask to suppress or force a model rule for
 
 ![The Model override lightbox on its Key step, with the steps across the top, a strip naming the case and its key value, and the list of keys to suppress on](case-lightbox-model-override.png)
 
-The lightbox is a sequence of steps, shown across its top, being Key, Models and rules and Confirm where the case key is chosen, and Key, Values, Transactions, Models and rules and Confirm for any other key, the five being shown until a key has been chosen. Beneath the steps a context strip states the case and, as the steps proceed, the key, the value and how widely the value is carried. At the foot are Cancel, Back on every step but the first, Next, which is disabled until the step is complete, and on the last step Request model override. On the Confirm step the lightbox takes Expires, which is required, must be in the future and is set to thirty days hence, and a Reason, which is required and is drafted from the facts for the analyst to amend.
-
-Upon Request model override the message Model override requested. It takes effect once approved. is shown, the lightbox closes, and the request is listed in the Model overrides panel beneath the Journal story point as Awaiting approval. Nothing changes in the engine until it is approved. A refusal is stated within the lightbox, above its buttons, in the words of the server, and where the server gives none, The suppression could not be requested.
-
-Every step, field, limit and refusal is described in [Working Case Suppression](../WorkingCaseSuppression/index.html). The tile requires permission 2, Read Write Suppression, and Force is offered only to a user having permission 62, Apply Force Override. The lightbox is not subject to the lock.
-
-## Override approvals
-
-The Override approvals tile, described as "Model override requests on this case that are waiting for your decision.", opens the wide lightbox Model override request, in which a request made from the case is decided by a second person, or retracted or resubmitted by the person who made it. The tile is drawn only where there is such a request, and the lightbox is also opened directly by an address carrying `suppression` followed by the identifier of a request, which is how the Approvals panel of the Cases page arrives at it. Upon the lightbox being closed that part of the address is removed.
-
-The lightbox presents the following, from top to bottom:
-
-| Part                  | Description                                                                                                                                                                                                             |
-|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Request               | A choice of request, shown only where more than one awaits the user, each named by its key and value.                                                                                                                   |
-| Summary               | The key and value, the standing of the request, who requested it and when, the number of approvals recorded of those required, and the counts When requested beside those Now.                                         |
-| What will change      | One sentence for each target, for example Suppress Foreign IP for IP 8.8.8.8 until the date of expiry.                                                                                                                  |
-| Reason                | The reason given by the person who asked.                                                                                                                                                                               |
-| Evidence transactions | Up to thirty of the transactions given as evidence, each of which closes the lightbox and opens that transaction in the Journal.                                                                                        |
-| Decisions             | Each decision already recorded, with the user, the date and the note.                                                                                                                                                   |
-| Note (optional)       | A note recorded with the decision, of up to 1,000 characters.                                                                                                                                                           |
-| New expiry            | Shown only where the request may be resubmitted. It is set to thirty days hence and must be in the future, The expiry must be in the future. being stated otherwise and Resubmit disabled.                             |
-| Buttons               | Cancel, and whichever of Retract, Resubmit, Reject and Approve the user may use.                                                                                                                                        |
-
-Approve is confirmed by Approval recorded, Reject by Suppression rejected, Retract by Suppression request retracted and Resubmit by Suppression request resubmitted, upon each of which the lightbox closes. A user who may not decide a request awaiting approval is told "You cannot approve this request: you made it, you have already approved it, or you do not hold the approval permission." While the request is being read a placeholder is drawn, and where it cannot be read, The suppression request could not be loaded. A refusal is stated within the lightbox in the words of the server.
-
-Approval requires permission 70, Approve Case Suppressions, and is described in full in [Working Case Suppression](../WorkingCaseSuppression/index.html).
+A refusal is stated in the lightbox in the words of the server. A person who may not decide a request awaiting approval is told "You cannot approve this request: you made it, you have already approved it, or you do not hold the approval permission." Approval requires permission 70, Approve Case Suppressions, and Force is offered only to a user with permission 62, Apply Force Override. Every step, field, limit and refusal is described in [Working Case Suppression](../WorkingCaseSuppression/index.html). The lightbox is not subject to the lock.
 
 ## Status
 
-The Status tile, described as "Change the workflow status or escalate the case. A move is blocked while required checklist items are open.", opens the lightbox Status. The tile states the present status beneath its name.
+The Status tile, described as "Change the workflow status or escalate the case. A move is blocked while required checklist items are open.", opens the lightbox Status, from the tile or from the Status button in the heading of the status history in Events. The tile states the present status beneath its name.
 
 {% comment %}SHOT id=case-lightbox-status
      route=/cases
@@ -238,7 +258,7 @@ Where the server refuses the move on account of the checklist, with status 409, 
 
 ## Checklist
 
-The Checklist tile, described as "Work through the required checklist items for this status. Required items must be done before the case can move or close.", opens the lightbox Checklist. The tile states the progress beneath its name, and is drawn in red where an item is overdue.
+The Checklist tile, described as "Work through the required checklist items for this status. Required items must be done before the case can move or close.", opens the lightbox Checklist, from the tile or from the Checklist button in the heading of the checklist history in Events. The tile states the progress beneath its name, and is drawn in red where an item is overdue.
 
 {% comment %}SHOT id=case-lightbox-checklist
      route=/cases
@@ -258,13 +278,21 @@ A tick that is refused returns the box to its former state and states the reason
 
 ### Override the checklist
 
-Override the checklist is a lightbox without a tile of its own. It is opened by Override with reason… in the banner of the Status lightbox or of the confirmation of the close, by a user having permission 71, Override Case Checklist Gate, who is not the holder of the case. It states "Allow this case to move or close once, with checklist items still open. It does not tick any item, and the holder makes the move." and takes a Reason, required and limited to 1,000 characters, with the reminder Recorded with your name against the case. and a count. Grant override is disabled until a reason is typed.
+Override the checklist is a lightbox without a tile of its own. It is opened by Override with reason… in the banner of the Status lightbox or of the Close lightbox, by a user having permission 71, Override Case Checklist Gate, who is not the holder of the case. It states "Allow this case to move or close once, with checklist items still open. It does not tick any item, and the holder makes the move." and takes a Reason, required and limited to 1,000 characters, with the reminder Recorded with your name against the case. and a count. Grant override is disabled until a reason is typed.
 
 Upon the override being granted the message Override granted. The holder can now move or close the case. is shown and the lightbox closes. A refusal is stated within the lightbox, in red, in the words of the server. See [Working Case Checklists](../WorkingCaseChecklists/index.html).
 
 ## Diary
 
-The Diary tile, described as "Set a reminder to come back to this case on a date.", opens the lightbox Diary. A diary is the date upon which the case is to be looked at again, and its type decides the lane in which the case is ranked.
+The Diary tile, described as "Set a reminder to come back to this case on a date.", opens the lightbox Diary. A diary is the date upon which the case is to be looked at again, and its type decides the lane in which the case is ranked. The lightbox states the present diary or suspension and asks three things in turn:
+
+| Step | What is asked |
+|---|---|
+| What | Set or change the diary, Suspend the case, Clear the diary (where one is set) or Resume the case (where suspended). |
+| When | For a diary, what it is for (Review, Customer response, Regulatory deadline or Payment hold) and when it falls due, entered and shown in UTC. For a suspension, whether it is Suspended open or Suspended closed on the date, and the date. Skipped for Clear and Resume. |
+| Confirm | One sentence saying what will happen, for example A diary for Review will fall due on that date, with Back and the one button that does it. |
+
+Upon the change being accepted the lightbox closes and the case shows it. On a case that is not open the lightbox says "Only an open case can carry a diary. A suspended case uses its diary to decide when it reopens."
 
 {% comment %}SHOT id=case-lightbox-diary
      route=/cases
@@ -276,23 +304,13 @@ The Diary tile, described as "Set a reminder to come back to this case on a date
 
 ![The Diary lightbox stating that no diary is set, with the What it is for selection reading Review, an empty Falls due date and time in UTC, and a disabled Set diary button](case-lightbox-diary.png)
 
-| Value           | Description                                                                                                                                                 | Limit and default                                                              |
-|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| Present diary   | The diary the case carries, as its type, its date and the time remaining or overdue, or No diary is set.                                                    |                                                                                |
-| What it is for  | The type, being Review, Customer response, Regulatory deadline or Payment hold.                                                                             | Review where no diary is set, otherwise the type of the diary.                 |
-| Falls due (UTC) | The date and time at which the diary falls due, entered and shown in UTC.                                                                                   | Empty where no diary is set, otherwise the date of the diary.                  |
-| Set diary       | Commits a new diary. It reads Update diary where the case already carries one.                                                                              | Disabled until a date and time are entered.                                    |
-| Clear diary     | Removes the diary, at once and without confirmation.                                                                                                        | Offered only where the case carries a diary.                                   |
-
-The Diary lightbox has no Cancel, and does not close upon the diary being saved, being closed with the cross. A diary saved is confirmed by the message Diary saved and one cleared by Diary cleared, the line stating the present diary following. On a case that is not open the fields are replaced by "Only an open case can carry a diary. A suspended case uses its diary to decide when it reopens."
-
-Setting a diary is recorded in the events of the case as Diary entry and Diary date changed, and clearing it as Diary cleared, and the Due column and the lane of the case on the Cases page follow at the next ranking. A refusal is presented as the message of its status. The lightbox requires permission 1, Read Write Case, and is described in [Working Typed Diaries](../WorkingTypedDiaries/index.html).
+Setting a diary is recorded in the events of the case as Diary entry and Diary date changed, and clearing it as Diary cleared, and the Due column and the lane of the case on the Cases page follow at the next ranking. The lightbox requires permission 1, Read Write Case, and is described in [Working Typed Diaries](../WorkingTypedDiaries/index.html).
 
 ## Held payment
 
-The Held payment tile, described as "Review payments held by this case and release or reject them.", opens the lightbox Held payments. A payment is held where the model returned a Response Elevation falling in a range set to Hold, as described in [Response Elevation Ranges](../../Models/ResponseElevationRanges/index.html), and it is from this lightbox that a person decides whether the money is to move. The tile is drawn only while at least one payment of the case is in the Held state, and states their number.
+The Held payment tile, or the Held payment button of a held transaction in the transaction panel of the journal, described as "Review payments held by this case and release or reject them.", opens the lightbox Held payments. A payment is held where the model returned a Response Elevation falling in a range set to Hold, as described in [Response Elevation Ranges](../../Models/ResponseElevationRanges/index.html), and it is from this lightbox that a person decides whether the money is to move. The tile is drawn only while at least one payment of the case is in the Held state, and states their number.
 
-The lightbox opens with "These payments were held when their response elevation fell in a hold range. Releasing one calls the payment system, and only an answer of 200 counts as released." and lists every payment of the case that is, or has been, held, those still Held first and then the most recent first. Each states the following:
+The lightbox is wide, has Close alone in its foot, and where it was opened for one payment, from the transaction panel or by a link, shows that payment first. It opens with "These payments were held when their response elevation fell in a hold range. Releasing one calls the payment system, and only an answer of 200 counts as released." and lists every payment of the case that is, or has been, held, those still Held first and then the most recent first. Each states the following:
 
 | Part           | Description                                                                                                                                                                                                 |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -300,10 +318,10 @@ The lightbox opens with "These payments were held when their response elevation 
 | Range          | The name of the range, the Elevation returned and the bounds of the range, with the key value of the payment at the right.                                                                                  |
 | Held since     | The date and time the payment was held.                                                                                                                                                                     |
 | Due by         | For a payment still Held having a deadline, the deadline, which reads Overdue since, in red, once it has passed and should prompt action.                                                                   |
-| Release hook   | For a payment still Held, the name of the [Case Workflow Release Hook](../CreatingCaseWorkflowReleaseHook/index.html) that would release it, or None handles this payment.                                 |
+| Release hook   | For a payment still Held, the name of the [Release Hook](../../Models/ReleaseHooks/index.html) of the model that would release it, or None handles this payment.                                 |
 | Decision       | For a payment decided, the state, the user and the date, with Reason followed by the reason given.                                                                                                          |
 | Messages       | Each message sent about the payment, with its kind, its outcome and the answer received.                                                                                                                    |
-| Release        | Begins the release. It is disabled where no hook handles the payment, the lightbox stating "No active release hook of the case workflow handles this payment, so it cannot be released. Refusing is still possible." |
+| Release        | Begins the release. It is disabled where no hook handles the payment, the lightbox stating "No approved, active release hook of the model handles this payment, so it cannot be released. Refusing is still possible." |
 | Refuse         | Begins the refusal.                                                                                                                                                                                         |
 
 Release and Refuse are offered only to a user having permission 68, Release Held Payments. Anyone else reads the list and is told Releasing or refusing a payment needs the release permission.
@@ -319,72 +337,116 @@ Upon the decision being accepted the message Payment released. or Payment refuse
 | The case or the payment is not found or not visible                  | 404    |                                                                                                 |
 | The case is held by another user                                     | 409    | The case is locked by another user.                                                             |
 | The payment is no longer Held                                        | 409    | The payment is not held, so it cannot be released or refused.                                   |
-| No active release hook handles the payment, upon release             | 409    | No active release hook of the case workflow handles this payment, so it cannot be released.     |
+| No active release hook handles the payment, upon release             | 409    | No approved, active release hook of the model handles this payment, so it cannot be released.     |
 | The hook was refused, could not be called or answered other than 200 | 502    | The reason for the failure, the payment remaining Held.                                         |
 
 Reading the list requires permission 1, Read Write Case.
 
-## Forms
+## Forms, processes and macros
 
-Each active [Case Workflow Form](../CreatingCaseWorkflowForm/index.html) of the Case Workflow is a tile bearing the name of the form, described as, for example, "Open the ExampleForm form to complete it for this case.", which opens a lightbox titled with the name of the form. A form captures structured data, and its submission may send a Notification or call an HTTP Endpoint.
+The Start card holds three tiles, one for each kind of thing that can be started on the case. Each opens a lightbox whose first field is the choice of which, so that a case with many forms or macros does not fill the pane with them. The choice is made already where the lightbox was opened from the palette by the name of a form, macro or process, or where only one is offered.
+
+* **Form.** The tile Form opens a lightbox in which a [Case Workflow Form](../CreatingCaseWorkflowForm/index.html) is chosen from a list, and the form is then drawn beneath, titled with its name. The Form button in the heading of Forms in the story opens the same lightbox. A form captures structured data, and its submission may send a Notification or call an HTTP Endpoint.
+* **Process.** With the permission to start processes, the tile Start a process opens a lightbox in which a process offered on the case is chosen. A process with a start form shows it to be filled in; otherwise the lightbox says "Starting adds this process to the case. No more information is needed." and Start starts it, and the case shows it.
+* **Macro.** The tile Run a macro opens a lightbox in which an active [Case Workflow Macro](../CreatingCaseWorkflowMacro/index.html) is chosen, with its description, and the lightbox says "Running applies this macro to the case. No more information is needed." Run runs it, without a further confirmation, and it is confirmed by the Success message of the macro, or by the message Macro ran where the macro has none. A run that fails is reported by the Failure message of the macro where it has one. Its Notification and HTTP Endpoint are dispatched and listed in the Messages story point. Because Run acts at once, do not select it merely to see what a macro does.
 
 {% comment %}SHOT id=case-lightbox-form
      route=/cases
-     steps=open-demo-case, open-decide-tile:ExampleForm
+     steps=open-demo-case, open-decide-tile:Form, choose:ExampleForm
      frame=dialog
-     state=the lightbox of the demonstration form ExampleForm on the demonstration case C-2, opened from its tile and not submitted, titled ExampleForm and showing its one field, Example textbox element, empty, above Cancel and Submit form
-     conveys=each form of the workflow is its own tile and opens in a lightbox, laid out as its author designed it
-     alt=The lightbox of the form ExampleForm showing its one field, Example textbox element, above the Cancel and Submit form buttons{% endcomment %}
+     state=the lightbox of the demonstration form ExampleForm on the demonstration case C-2, opened from the Form tile with ExampleForm chosen and not submitted, headed Form with the choice of form and ExampleForm drawn beneath, showing its one field, Example textbox element, empty, above Cancel and Submit form
+     conveys=a form is chosen in a lightbox and then drawn, laid out as its author designed it
+     alt=The Form lightbox with ExampleForm chosen, showing its one field, Example textbox element, above the Cancel and Submit form buttons{% endcomment %}
 
-![The lightbox of the form ExampleForm showing its one field, Example textbox element, above the Cancel and Submit form buttons](case-lightbox-form.png)
+![The Form lightbox with ExampleForm chosen, showing its one field, Example textbox element, above the Cancel and Submit form buttons](case-lightbox-form.png)
 
-The fields are those of the form, as laid out by its author, and are empty upon the lightbox being opened. As values are entered the form is drawn again by the server, a moment after the typing pauses, such that fields which are conditional upon others appear and disappear. Cancel closes the lightbox, saving nothing, and Submit form commits it.
-
-While the form is first being drawn a placeholder is presented. Where it cannot be drawn the lightbox presents, in red, This form could not be drawn. and neither the fields nor the buttons, the lightbox being closed with the cross.
-
-Upon Submit form the message Form submitted is shown, the lightbox closes, and the submission joins the head of the Forms story point, which is collapsed and must be expanded to see it. What was sent as a consequence is listed in the Messages story point. Where the form declares validation of its elements and a value fails it, the lightbox stays open and the message is presented against the element concerned, the messages being cleared upon the next change to any value. Any other refusal, including that of a case held by another user, is presented as the message of its status. The lightbox requires permission 1, Read Write Case, and what is stored is described in [Working Case Form Journal](../WorkingCaseFormJournal/index.html).
-
-## Macros
-
-Each active [Case Workflow Macro](../CreatingCaseWorkflowMacro/index.html) of the Case Workflow is a tile bearing the name of the macro, with its description beneath. A macro is listed among the tiles yet has no lightbox, there being nothing to enter: it is run upon the tile being selected, at once and without confirmation, and is confirmed by the message Macro ran. Every macro tile is disabled for the moment in which one is running. The Notification and HTTP Endpoint of the macro are dispatched for the case and listed in the Messages story point, and a refusal is presented as the message of its status.
-
-It is to be kept in mind that, as a macro tile acts at once, it is the one tile under Actions that should not be selected merely to see what it does.
+The fields of a form are those of its author, empty upon choosing it. As values are entered the form is drawn again by the server, a moment after the typing pauses, such that fields conditional upon others appear and disappear. Submit form commits it, whereupon the message Form submitted is shown, the lightbox closes and the submission joins the head of the Forms story point. Where a value fails the validation of the form the lightbox stays open with the message against the element concerned, and any other refusal, including that of a case held by another user, is shown in the lightbox. Opening a form requires permission 1, Read Write Case, and what is stored is described in [Working Case Form Journal](../WorkingCaseFormJournal/index.html).
 
 ## Close
 
-The Close tile, drawn in red at the foot of the pane and described as "Close the case for everyone and remove it from the queue. It can be reopened.", opens a confirmation titled Close followed by the case, for example Close C-2?. It is a lightbox of a plainer kind, having no cross, and reads "The case closes for everyone and leaves the queue. You can reopen it afterwards."
+The Close tile, drawn in red at the foot of the pane and described as "Close the case for everyone and remove it from the queue. It can be reopened.", opens the lightbox Close, with the case beneath its title, which reads "The case closes for everyone and leaves the queue. You can reopen it afterwards."
 
 {% comment %}SHOT id=case-lightbox-close
      route=/cases
      steps=open-demo-case, open-decide-tile:Close
      frame=dialog
-     state=the confirmation of the close on the demonstration case C-2, opened from the Close tile and not confirmed, titled Close C-2?, with Reason for closing reading No reason, an empty Note (optional), a banner stating 1 checklist item still open, naming Second-person review, with Open checklist and Override with reason, and Cancel beside a disabled Close case
+     state=the Close lightbox on the demonstration case C-2, opened from the Close tile and not confirmed, titled Close with C-2 beneath, with Reason for closing reading No reason, an empty Note (optional), a banner stating 1 checklist item still open, naming Second-person review, with Open checklist and Override with reason, and Cancel beside a disabled Close case
      conveys=closing a case asks for a reason and is withheld while the checklist of the status is incomplete
-     alt=The Close C-2? confirmation with the Reason for closing selection, an optional note, a banner of open checklist items, and the Cancel and Close case buttons{% endcomment %}
+     alt=The Close lightbox with the Reason for closing selection, an optional note, a banner of open checklist items, and the Cancel and Close case buttons{% endcomment %}
 
-![The Close C-2? confirmation with the Reason for closing selection, an optional note, a banner of open checklist items, and the Cancel and Close case buttons](case-lightbox-close.png)
+![The Close lightbox with the Reason for closing selection, an optional note, a banner of open checklist items, and the Cancel and Close case buttons](case-lightbox-close.png)
 
 | Value              | Description                                                                                                                                                                         | Limit and default                                                    |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
 | Reason for closing | One of No reason, False positive: known customer activity, False positive: rule too broad, Duplicate of another case, Insufficient evidence, Suspicion confirmed and reported, Fraud confirmed, loss prevented, Customer contacted and explained, or Other. | No reason.                                                           |
 | Note (optional)    | A note upon the closing.                                                                                                                                                            | 1,000 characters, which the box will not exceed.                     |
 | Banner             | Where required checklist items are open, their number and names with Open checklist and, for a permitted user, Override with reason…, as in the Status lightbox.                    | Absent where nothing stands in the way.                              |
-| Cancel             | Dismisses the confirmation, as do the Escape key and a click outside it.                                                                                                            |                                                                      |
+| Cancel             | Dismisses the lightbox, as do the cross, the Escape key and a click outside it, after the question about unsaved changes where a reason or note has been entered.                                                                                                            |                                                                      |
 | Close case         | Closes the case.                                                                                                                                                                    | Disabled while required checklist items are open and no override stands. |
 
-Unlike the other lightboxes, the confirmation keeps what was chosen and typed should it be dismissed and opened again, for as long as the case page remains open. Accepting a triage recommendation, in the Triage recommendation card, opens this confirmation on an open case with the Note carrying the recommendation where the Note was empty.
+Unlike the other lightboxes, the Close lightbox keeps what was chosen and typed should it be dismissed and opened again, for as long as the case page remains open. Accepting a triage recommendation, in the Triage recommendation lightbox, opens this lightbox on an open case with the Note carrying the recommendation where the Note was empty.
 
-Upon Close case the message Case updated is shown, the Closed badge appears in the header, the Close tile gives way to Reopen, and a Closed event is recorded. Where the server refuses the close on account of the checklist, the confirmation is presented again with the message of the server. Any other refusal is presented as the message of its status. Reopen, on a closed case, has no lightbox and acts at once, being confirmed by Case updated. Both require permission 1, Read Write Case, and are described in [Working Closed, Diary Date and Suspend](../WorkingClosedDiarySuspend/index.html).
+Upon Close case the message Case updated is shown, the Closed badge appears in the header, the Close tile gives way to Reopen, and a Closed event is recorded. Where the server refuses the close on account of the checklist, the lightbox stays open with the message of the server. Any other refusal is presented as the message of its status. Reopen, on a closed case, has no lightbox and acts at once, and is the tile that stands in the place of Close, being confirmed by Case updated. Both require permission 1, Read Write Case, and are described in [Working Closed, Diary Date and Suspend](../WorkingClosedDiarySuspend/index.html).
 
 ## A worked example
 
-By way of illustration, an analyst has read the demonstration case C-2, on AccountId ACC-778 in Supervisor Review, and has spoken to the customer. The case is not held, so the analyst first selects Take, upon which the head of the pane reads Held by you. The analyst then selects the Note tile, chooses an Action, types what the customer said and selects Add note, the lightbox closing and the note appearing at the head of the Notes and research story point. Selecting the Checklist tile, the analyst ticks the item of the status, which is accepted now that the case is held and is recorded beneath the item as Done by the analyst, and closes the lightbox with the cross, the tile now reading 1 of 1 done.
+This is how deciding a case works, told slowly on the demonstration case C-2, on AccountId ACC-778 in the status Supervisor Review. Think of the page as two halves: the **story** in the middle, which you read, and **Decide** on the right, whose tiles open the lightboxes in which you change things. The story carries the same buttons in the headings of its blocks, so that you can act where you are reading. Read first, then act.
 
-In the Your assessment card, without opening anything, the analyst selects Low, types a reason and selects Record assessment. Finally the analyst selects Close, chooses Customer contacted and explained, and selects Close case, which is now available as the checklist is complete. Three lightboxes and one card have been used, the story has not been left, and each step is to be found in the Events story point of the case.
+**1. Open the case.** From Cases, search ACC-778 and select Open case.
+*What you see:* the story on one side and Decide on the other, with Not held at the head of Decide.
+*What it means:* nobody is working this case.
+
+**2. Take it.** Select **Take** at the head of Decide.
+*What you see:* Held by you.
+*What it means:* the case is locked to you. Others can read it and cannot change it.
+
+**3. Look at Next steps.** Read the first card.
+*What you see:* a tile for each process step waiting for you, or "Nothing is waiting for you on this case".
+*What it means:* this is your to do list for the case. Do a step by choosing its tile.
+
+**4. Write what you found.** In Record, select **Note**, choose an Action and a Priority, type what the customer said, attach a screenshot if you have one, and select **Add note**.
+*What you see:* the message Note added, and the note at the head of Notes and research.
+*What it means:* it is now part of the permanent record of the account. Select View under the file to look at it.
+
+**5. Record your research.** In Record, select **Research**, give a topic, what you found, and two sources with their web addresses, and select **Add research**.
+*What you see:* the research in Notes and research with its sources.
+*What it means:* a reviewer can go back to the same pages you read. Jube stores the addresses and never opens them.
+
+**6. Mark the finding.** In Your view, select **Your findings**, which opens the second tab of the Note lightbox, and select **Mark as finding** on your note.
+*What you see:* the count beneath the Your findings tile goes up.
+*What it means:* you are saying you checked this fact.
+
+**7. Start a process if one is needed.** In Start, select **Start a process**, choose the process in the lightbox and select **Start**.
+*What you see:* the case shows the process, and a Next step tile appears when it waits for you.
+*What it means:* the process now chases the work for you.
+
+**8. Silence a rule only if you must.** In Decide, select **Overrides**, then New request, and follow the steps.
+*What you see:* your request listed as Awaiting approval.
+*What it means:* nothing has changed yet. A second person has to agree.
+
+**9. The second person approves.** Another user with permission 70, `Reviewer` on the demonstration data, opens the case, selects **Overrides**, expands the request and selects **Approve**. While there, the second person also selects **Note** under Record and adds a note of their own.
+*What you see:* the request marked approved in the same lightbox.
+*What it means:* the rule is now silenced for that value until the expiry.
+
+**10. Set yourself a reminder.** In Record, select **Diary**, choose Set or change the diary, then Review and a date, and confirm.
+*What you see:* the Due column of the case follows at the next ranking.
+*What it means:* the case comes back to you on that date.
+
+**11. Move it on.** First finish what Next steps still shows, such as the step of the process started in step 7: choose its tile, do what it asks and select **Done**, because an open step refuses the move as an open checklist item does. Finishing a step of a process gives the case back, so if the head of Decide reads Not held, select **Take** again. Then in Decide, select **Checklist** and tick the items of the status. Then select **Status**, choose the status to move to, and **Save changes**.
+*What you see:* the badge in the header changes. Until the required items are ticked, the move is refused. On this case the item Second-person review is accepted only when the holder of the case and one other person have each added a note, otherwise the item stays unticked and says so; the note added in step 9 is what satisfies it.
+
+**12. Close it.** The status moved to in step 11 has a checklist of its own, so open **Checklist** and tick its items first, as the close is refused while a required one is open. Then at the end of Decide select **Close**, choose a reason such as Customer contacted and explained, and select **Close case**.
+*What you see:* on the demonstration Case Workflow closing is held for review, so a notice says that closing this case is waiting for review and nothing has changed yet. `Reviewer` opens the case, chooses the tile of **Next steps** and selects **Approve**. Then Closed shows in the header, and Reopen in place of Close. Where the Case Workflow has no process deciding a close, this happens at once.
+*What it means:* the case leaves the queue for everyone and can be reopened.
+
+**13. Next case.** In the header, select **Next case**.
+*What you see:* the next free case of your queue, already locked to you. Before the case was closed the button was disabled, because the queue would only have handed you the same case again.
+
+Every one of those steps can be read back in the Events story point of the case.
 
 ## Permissions and security
 
-The Decide pane is part of the case page, and requires permission 1, Read Write Case. The further permissions are as follows:
+The Decide pane and its lightboxes are part of the case page, and require permission 1, Read Write Case. The further permissions are as follows:
 
 | Permission                            | What it changes                                                                                                           |
 |---------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
@@ -392,8 +454,8 @@ The Decide pane is part of the case page, and requires permission 1, Read Write 
 | 62, Apply Force Override              | Force is offered as a Kind in the Model override lightbox.                                                                |
 | 70, Approve Case Suppressions         | A model override request made by another may be approved or rejected in the Model override request lightbox.              |
 | 68, Release Held Payments             | Release and Refuse are offered in the Held payments lightbox. Without it the list is read only and the server answers 403. |
-| 71, Override Case Checklist Gate      | Override with reason… is offered in the banner of the Status lightbox and of the confirmation of the close, other than to the holder. |
-| 75, 76 and 77, the report permissions | The Regulatory reports card is drawn.                                                                                     |
-| 18, Read Write Case Workflow          | The Legal hold card is drawn.                                                                                             |
+| 71, Override Case Checklist Gate      | Override with reason… is offered in the banner of the Status lightbox and of the Close lightbox, other than to the holder. |
+| 75, 76 and 77, the report permissions | The Regulatory reports tile is drawn.                                                                                     |
+| 18, Read Write Case Workflow          | The Legal hold and Entity rating tiles are drawn, and Take over is offered.                                               |
 
-A tile or card that is withheld by the page is refused by the server also, a request made without the permission being answered with status 403. Beyond the permissions, every lightbox acts only upon a case that is visible to the user, which is to say that a role of the user is granted the Case Workflow and the status the case is in, as described in [Case Management Security Policy](../SecurityPolicy/index.html).
+A tile or launcher that is withheld by the page is refused by the server also, a request made without the permission being answered with status 403. Beyond the permissions, every lightbox acts only upon a case that is visible to the user, which is to say that a role of the user is granted the Case Workflow and the status the case is in, as described in [Case Management Security Policy](../SecurityPolicy/index.html).

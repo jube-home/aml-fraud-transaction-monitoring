@@ -12,18 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { GitBranch, ShieldAlert } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import PanelCard from '../components/PanelCard.vue'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useBeatBack } from '../story/beatBack'
 import { useToasts } from '../stores/toasts'
 import BpmnPreview from './BpmnPreview.vue'
 import CaseDecisionLog from '../cases/detail/CaseDecisionLog.vue'
 import { definitionLabel } from './definitionName'
+import { processApi, processListKey } from './processApi'
+import { encodeProcessAddress } from './story/processStoryPath'
 import { useDiagramDetails } from './useDiagramDetails'
 import { searchApi, searchKey, type SearchRow } from './searchApi'
 import { completePermission, taskApi, taskListKey } from './taskApi'
@@ -36,10 +39,22 @@ import {
   instanceKey,
   startPermission,
   stateClass,
-  variableTypeKeys,
 } from './instanceApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import BackLink from '../components/BackLink.vue'
+import DataGrid from '../components/DataGrid.vue'
+import type { GridActionEvent } from '../components/dataGridTypes'
+import { directionFor } from '../i18n'
+import {
+  activityColumns,
+  activityRows,
+  incidentColumns,
+  incidentRows,
+  stepColumns,
+  stepRows,
+  variableColumns,
+  variableRows,
+} from './instanceDetailGrid'
 import EmptyState from '../components/EmptyState.vue'
 
 const props = defineProps<{ instanceId?: number; hosted?: boolean }>()
@@ -48,6 +63,7 @@ const emit = defineEmits<{ back: [] }>()
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 useBeatBack(() =>
   props.hosted
@@ -78,6 +94,35 @@ const markers = computed(() =>
     ? historyMarkers(detail.data.value)
     : { completed: [], active: [], incident: [] },
 )
+
+const definitions = useQuery({
+  queryKey: processListKey,
+  queryFn: () => processApi.list(),
+  enabled: computed(() => !props.hosted && detail.isSuccess.value),
+  staleTime: 10_000,
+  retry: false,
+})
+
+watchEffect(() => {
+  if (props.hosted || !detail.data.value || !Array.isArray(definitions.data.value)) return
+
+  const key = detail.data.value.instance.definitionKey
+  const owner = definitions.data.value.find((candidate) => candidate.definitionKey === key)
+
+  if (owner === undefined) return
+
+  void router.replace({
+    name: 'adminProcesses',
+    query: {
+      path: encodeProcessAddress({
+        definitionId: owner.id,
+        branch: 'instances',
+        versionId: undefined,
+        instanceId: id.value,
+      }),
+    },
+  })
+})
 
 const mayComplete = computed(() => hasPermission(me.data.value, completePermission))
 
@@ -126,6 +171,11 @@ const details = useDiagramDetails(
 const mayCancel = computed(() => hasPermission(me.data.value, incidentPermission))
 const cancelReason = ref('')
 
+useDirtyGuard(
+  computed(() => cancelReason.value.trim() !== ''),
+  () => t('crud.leave'),
+)
+
 const cancel = useMutation({
   mutationFn: () => instanceApi.cancel(id.value, cancelReason.value.trim()),
   onSuccess: () => {
@@ -144,11 +194,38 @@ const retry = useMutation({
   },
   onError: (error) => toasts.apiError(error),
 })
+
+const direction = computed(() => directionFor(locale.value))
+const gridContext = computed(() => ({ t, locale: locale.value }))
+
+const incidentGridRows = computed(() =>
+  incidentRows(detail.data.value?.incidents ?? [], gridContext.value),
+)
+const incidentGridColumns = computed(() =>
+  incidentColumns(gridContext.value, retry.isPending.value),
+)
+const activityGridRows = computed(() =>
+  activityRows(detail.data.value?.activities ?? [], gridContext.value),
+)
+const activityGridColumns = computed(() => activityColumns(gridContext.value))
+const stepGridRows = computed(() => stepRows(detail.data.value?.steps ?? [], gridContext.value))
+const stepGridColumns = computed(() => stepColumns(gridContext.value))
+const variableGridRows = computed(() =>
+  variableRows(detail.data.value?.variables ?? [], gridContext.value),
+)
+const variableGridColumns = computed(() => variableColumns(gridContext.value))
+
+function onIncidentAction(event: GridActionEvent): void {
+  if (event.id === 'retry') retry.mutate((event.row as { id: string }).id)
+}
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcessInstance-page">
-    <h1 v-if="!hosted" class="flex items-center gap-2 text-lg font-semibold">
+  <section
+    class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]"
+    data-testid="adminProcessInstance-page"
+  >
+    <h1 v-if="!hosted" class="flex items-center gap-2 text-lg heading-title">
       <GitBranch class="size-4" aria-hidden="true" />
       {{ t('processInstances.detailTitle') }}
     </h1>
@@ -192,9 +269,12 @@ const retry = useMutation({
           <GitBranch class="size-4" />
         </template>
         <template #actions>
-          <span class="badge badge-sm" :class="stateClass(detail.data.value.instance.state)">{{
-            t(`processInstances.states.${detail.data.value.instance.state}`)
-          }}</span>
+          <span
+            class="badge badge-sm"
+            :class="stateClass(detail.data.value.instance.state)"
+            data-testid="instance-state"
+            >{{ t(`processInstances.states.${detail.data.value.instance.state}`) }}</span
+          >
         </template>
         <dl
           class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm"
@@ -212,12 +292,6 @@ const retry = useMutation({
           </dd>
           <dt class="text-secondary">{{ t('processInstances.businessKey') }}</dt>
           <dd>{{ detail.data.value.instance.businessKey }}</dd>
-          <dt class="text-secondary">{{ t('processInstances.state') }}</dt>
-          <dd>
-            <span class="badge badge-sm" :class="stateClass(detail.data.value.instance.state)">{{
-              t(`processInstances.states.${detail.data.value.instance.state}`)
-            }}</span>
-          </dd>
           <dt class="text-secondary">{{ t('processInstances.startedBy') }}</dt>
           <dd>{{ detail.data.value.instance.startedUser }}</dd>
           <dt class="text-secondary">{{ t('processInstances.started') }}</dt>
@@ -302,48 +376,16 @@ const retry = useMutation({
         <EmptyState v-if="detail.data.value.incidents.length === 0">{{
           t('processInstances.noIncidents')
         }}</EmptyState>
-        <div v-else class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm table-zebra">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processInstances.activity') }}</th>
-                <th>{{ t('processInstances.type') }}</th>
-                <th>{{ t('processInstances.message') }}</th>
-                <th>{{ t('processInstances.raised') }}</th>
-                <th>{{ t('processInstances.status') }}</th>
-                <th>
-                  <span class="sr-only">{{ t('processInstances.retry') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="incident in detail.data.value.incidents" :key="incident.id">
-                <td>{{ incident.activityId }}</td>
-                <td>{{ incident.type }}</td>
-                <td>{{ incident.message }}</td>
-                <td>{{ formatWhen(incident.timestamp, locale) }}</td>
-                <td>
-                  {{
-                    incident.open
-                      ? t('processInstances.incidentOpen')
-                      : t('processInstances.incidentResolved')
-                  }}
-                </td>
-                <td>
-                  <button
-                    v-if="incident.canRetry"
-                    type="button"
-                    class="btn btn-xs btn-warning"
-                    :disabled="retry.isPending.value"
-                    :data-testid="`incident-retry-${incident.id}`"
-                    @click="retry.mutate(incident.id)"
-                  >
-                    {{ t('processInstances.retry') }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else class="min-w-0">
+          <DataGrid
+            :columns="incidentGridColumns"
+            :rows="incidentGridRows"
+            :direction="direction"
+            :empty-text="t('processInstances.noIncidents')"
+            :label="t('processInstances.incidents')"
+            row-key="id"
+            @action="onIncidentAction"
+          />
         </div>
       </PanelCard>
 
@@ -353,29 +395,14 @@ const retry = useMutation({
         :level="2"
         data-testid="instance-timeline"
       >
-        <div class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm table-zebra">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processInstances.activity') }}</th>
-                <th>{{ t('processInstances.type') }}</th>
-                <th>{{ t('processInstances.started') }}</th>
-                <th>{{ t('processInstances.ended') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(activity, index) in detail.data.value.activities" :key="index">
-                <td>{{ activity.name ?? activity.activityId }}</td>
-                <td>
-                  {{ activity.type
-                  }}<span v-if="activity.cancelled"> ({{ t('processInstances.canceled') }})</span>
-                </td>
-                <td>{{ formatWhen(activity.startTime, locale) }}</td>
-                <td>{{ formatWhen(activity.endTime, locale) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataGrid
+          :columns="activityGridColumns"
+          :rows="activityGridRows"
+          :direction="direction"
+          :empty-text="t('processInstances.noActivities')"
+          :label="t('processInstances.timeline')"
+          row-key="index"
+        />
       </PanelCard>
 
       <PanelCard
@@ -387,38 +414,15 @@ const retry = useMutation({
         <EmptyState v-if="detail.data.value.steps.length === 0">{{
           t('processInstances.noSteps')
         }}</EmptyState>
-        <div v-else class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm table-zebra">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processInstances.topic') }}</th>
-                <th>{{ t('processInstances.status') }}</th>
-                <th>{{ t('processInstances.attempts') }}</th>
-                <th>{{ t('processInstances.code') }}</th>
-                <th>{{ t('processInstances.acknowledged') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(step, index) in detail.data.value.steps" :key="index">
-                <td>
-                  {{ step.topic }}
-                  <span v-if="step.correlationId" class="text-base-content/60 block text-xs">
-                    {{ t('processInstances.agentRun', { key: step.correlationId }) }}
-                  </span>
-                </td>
-                <td>{{ t(`processInstances.stepStatuses.${step.status}`) }}</td>
-                <td>{{ step.attempts }}</td>
-                <td>{{ step.errorCode }}</td>
-                <td>
-                  {{
-                    step.acknowledgedDate
-                      ? formatWhen(step.acknowledgedDate, locale)
-                      : t('processInstances.notYet')
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else class="min-w-0">
+          <DataGrid
+            :columns="stepGridColumns"
+            :rows="stepGridRows"
+            :direction="direction"
+            :empty-text="t('processInstances.noSteps')"
+            :label="t('processInstances.steps')"
+            row-key="index"
+          />
         </div>
       </PanelCard>
 
@@ -439,23 +443,15 @@ const retry = useMutation({
         <EmptyState v-if="detail.data.value.variables.length === 0">{{
           t('processInstances.noVariables')
         }}</EmptyState>
-        <div v-else class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm table-zebra">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processInstances.name') }}</th>
-                <th>{{ t('processInstances.type') }}</th>
-                <th>{{ t('processInstances.value') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="variable in detail.data.value.variables" :key="variable.name">
-                <td>{{ variable.name }}</td>
-                <td>{{ t(variableTypeKeys[variable.typeId] ?? variableTypeKeys[1]!) }}</td>
-                <td class="max-w-md break-words">{{ variable.value }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else class="min-w-0">
+          <DataGrid
+            :columns="variableGridColumns"
+            :rows="variableGridRows"
+            :direction="direction"
+            :empty-text="t('processInstances.noVariables')"
+            :label="t('processInstances.variables')"
+            row-key="name"
+          />
         </div>
       </PanelCard>
     </template>

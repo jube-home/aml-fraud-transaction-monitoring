@@ -42,7 +42,7 @@ namespace Jube.Data.Repository
                 return query;
             }
 
-            var owner = (userName ?? string.Empty).ToLower();
+            var owner = (userName ?? string.Empty).ToLowerInvariant();
 
             return query.Where(w => w.CreatedUser != null && w.CreatedUser.ToLower() == owner);
         }
@@ -56,6 +56,16 @@ namespace Jube.Data.Repository
         {
             return dbContext.AskJoobyConversation
                 .FirstOrDefaultAsync(w => w.Id == id && w.TenantRegistryId == tenantRegistryId, token);
+        }
+
+        public Task<DateTime?> GetLastCreatedDateByOriginAsync(AskJoobyConversationOrigin origin,
+            CancellationToken token = default)
+        {
+            var originId = (byte)origin;
+
+            return dbContext.AskJoobyConversation
+                .Where(w => w.TenantRegistryId == tenantRegistryId && w.OriginId == originId)
+                .MaxAsync(m => m.CreatedDate, token);
         }
 
         public async Task<AskJoobyConversation> InsertAsync(AskJoobyConversation model,

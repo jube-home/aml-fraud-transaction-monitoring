@@ -17,13 +17,13 @@ import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
-import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
 import { useFormat } from '../composables/useFormat'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
+import { useConfirmStore } from '../stores/confirm'
 import { useToasts } from '../stores/toasts'
 import { queueApi, queueKey } from './queueApi'
 import { deadColumns } from './queueGrid'
@@ -31,6 +31,7 @@ import { deadColumns } from './queueGrid'
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
 const toasts = useToasts()
+const confirm = useConfirmStore()
 const client = useQueryClient()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -64,8 +65,19 @@ function requeue(id: number): void {
   act.mutate(() => queueApi.requeue(id))
 }
 
+async function askRemove(id: number): Promise<void> {
+  const confirmed = await confirm.ask({
+    title: t('queue.deleteTitle'),
+    body: t('queue.deleteBody'),
+    confirmLabel: t('queue.delete'),
+    cancelLabel: t('queue.cancel'),
+  })
+
+  if (confirmed) act.mutate(() => queueApi.remove(id))
+}
+
 function remove(id: number): void {
-  act.mutate(() => queueApi.remove(id))
+  void askRemove(id)
 }
 
 const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
@@ -73,11 +85,7 @@ const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminQueue-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <Inbox class="size-4" aria-hidden="true" />
-      {{ t('queue.title') }}
-      <FieldHelp :label="t('queue.title')" :text="t('queue.hint')" />
-    </h1>
+    <h1 class="sr-only">{{ t('queue.title') }}</h1>
 
     <div v-if="depth.isError.value" role="alert" class="alert alert-error">
       <TriangleAlert class="size-5" aria-hidden="true" />
@@ -102,7 +110,12 @@ const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
       </StatCard>
     </div>
 
-    <PanelCard :title="t('queue.dead')" :level="2" :flush="(dead.data.value ?? []).length > 0">
+    <PanelCard
+      :title="t('queue.dead')"
+      :hint="t('queue.hint')"
+      :level="2"
+      :flush="(dead.data.value ?? []).length > 0"
+    >
       <template #icon>
         <Inbox class="size-4" />
       </template>
@@ -136,7 +149,6 @@ const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
           :empty-text="t('queue.none')"
           :label="t('queue.dead')"
           :expand-labels="expandLabels"
-          auto-height
           row-key="id"
         />
       </div>

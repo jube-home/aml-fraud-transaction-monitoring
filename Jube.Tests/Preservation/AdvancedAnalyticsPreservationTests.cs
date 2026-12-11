@@ -254,8 +254,8 @@ namespace Jube.Test.Preservation
             t.Instances.Should().OnlyContain(o => o.TenantRegistryId == target.Id && o.Deleted == 0
                 && o.CreatedUser == target.UserName);
 
-            t.Instances.OrderBy(o => o.Name).Select(s => (s.Name, s.Version)).Should()
-                .Equal(before.Instances.OrderBy(o => o.Name).Select(s => (s.Name, Math.Max(s.Version, 1))),
+            t.Instances.OrderBy(o => o.Name, StringComparer.Ordinal).Select(s => (s.Name, s.Version)).Should()
+                .Equal(before.Instances.OrderBy(o => o.Name, StringComparer.Ordinal).Select(s => (s.Name, Math.Max(s.Version, 1))),
                     "the import preserves each instance's version so the carried approval history replays identically");
 
             t.Instances.Select(s => s.Guid).Should().NotIntersectWith(before.Instances.Select(s => s.Guid));
@@ -427,6 +427,24 @@ namespace Jube.Test.Preservation
             importedActive.VersionNumber.Should().Be(2);
             loaded.ResponsePayload.Should().BeTrue();
             loaded.Recall([0.2, 0.3]).Should().Equal(AdvancedAnalyticsSeed.Trained.Recall.Predict([0.2, 0.3]));
+        }
+
+        [Fact]
+        public async Task ATrainedModelNameThatIsNotATokenIsImportedAsItsTokenAsync()
+        {
+            var (source, target, seeded) = await SourceAndTargetAsync("Tk");
+            await using var db = fx.GetDbContext();
+            var raw = seeded.ModelA.Name + " raw-name";
+
+            await db.AskJoobyAnalyticsTrainedModel.Where(w => w.Id == seeded.ModelA.Id)
+                .Set(s => s.Name, raw).UpdateAsync();
+
+            await harness.ImportAsync(target,
+                await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor()));
+
+            var imported = await LoadAsync(db, target.Id);
+            imported.Models.Select(s => s.Name).Should()
+                .BeEquivalentTo(seeded.ModelA.Name + "_raw_name", seeded.ModelB.Name);
         }
 
         [Fact]
@@ -677,10 +695,16 @@ namespace Jube.Test.Preservation
             await using var db = fx.GetDbContext();
             var targetSeed = await AdvancedAnalyticsSeed.SeedAsync(db, target.Id, targetModel, "RbT");
             var targetBefore = await LoadAsync(db, target.Id);
-            var roles = await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor(roles: true));
+            var wrapper = PreservationHarness.Decrypt(
+                await harness.ExportAsync(source, PreservationHarness.ExportOptionsFor(roles: true)));
 
-            await Assert.ThrowsAsync<UserRegistryRecordsExistOnRoleRegistryRekeyImportException>(() =>
-                harness.ImportAsync(target, roles));
+            wrapper.Payload!.RoleRegistry!.First().Description = new string('d', 5000);
+
+            await Assert.ThrowsAnyAsync<Exception>(() =>
+                harness.ImportAsync(target, PreservationHarness.Encrypt(wrapper)));
+
+            (await db.Import.SingleAsync(w => w.TenantRegistryId == target.Id)).ErrorStack.Should()
+                .Contain("22001", "the failure must be the late role row, after the analytics rows were written");
 
             var after = await LoadAsync(db, target.Id, false);
             Total(after).Should().Be(Total(targetBefore));
@@ -703,7 +727,7 @@ namespace Jube.Test.Preservation
             await cts.CancelAsync();
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                harness.ImportAsync(target, bytes, cts.Token));
+                harness.ImportAsync(target, bytes, token: cts.Token));
 
             Total(await LoadAsync(db, target.Id, false)).Should().Be(0);
         }

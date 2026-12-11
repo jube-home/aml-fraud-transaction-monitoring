@@ -12,8 +12,6 @@
  */
 
 using Jube.Data.Helpers.Exceptions;
-using LinqToDB;
-using LinqToDB.Async;
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
@@ -211,7 +209,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 EnsurePermitted(readPermissions, "EntityAnalysisModelInlineScript.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelInlineScriptMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -779,8 +777,8 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                     .GetByIdAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false))?.EntryPayloadLocationTypeId;
 
                 var run = await InlineScriptRunner.RunAsync(script.Code, script.LanguageId ?? 1, script.Dependency,
-                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log, token,
-                        modelFormat == 2)
+                        binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log,
+                        modelFormat == 2, token)
                     .ConfigureAwait(false);
 
                 op.Rows(run.Properties.Count);
@@ -798,22 +796,25 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                             }
                         ],
                     Succeeded = run.Succeeded,
-                    Properties = run.Properties.Select(p => new InvocationContextValueDto
-                    {
-                        Name = "Payload." + p.Key,
-                        Group = "Payload",
-                        DataType = p.Value switch
+                    Properties =
+                    [
+                        .. run.Properties.Select(p => new InvocationContextValueDto
                         {
-                            int => "integer", double => "double", DateTime => "datetime", bool => "boolean",
-                            _ => "string"
-                        },
-                        Value = InvocationContextBuilder.FormatValue(p.Value),
-                        Origin = "Computed"
-                    }).ToList(),
+                            Name = "Payload." + p.Key,
+                            Group = "Payload",
+                            DataType = p.Value switch
+                            {
+                                int => "integer", double => "double", DateTime => "datetime", bool => "boolean",
+                                _ => "string"
+                            },
+                            Value = InvocationContextBuilder.FormatValue(p.Value),
+                            Origin = "Computed"
+                        })
+                    ],
                     RuntimeError = run.Error == null ? null : $"{run.Error.GetType().Name}: {run.Error.Message}",
                     TimedOut = run.TimedOut,
                     DurationMicroseconds = run.DurationMicroseconds,
-                    EngineBehaviour = run.Error != null || (run.Compiled && !run.Succeeded)
+                    EngineBehaviour = run.Error != null || run is { Compiled: true, Succeeded: false }
                         ? "The engine catches this, logs it and adds none of the script's properties to the payload."
                         : run.ResponseRejectedReason != null
                             ? $"The engine would not use the response of a Response Inline Script, and would send the platform response, because {run.ResponseRejectedReason}."

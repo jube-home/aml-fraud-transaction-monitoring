@@ -18,11 +18,12 @@ using Jube.Data.Query.GetIndexValidByNameQuery;
 using Jube.Data.Query.ReleaseAdvisoryLockByKeyQuery;
 using Jube.Data.Query.TryAcquireAdvisoryLockByKeyQuery;
 using Jube.Service.Query.Graph.Jobs.Models;
+using Jube.Service.Repository.ArchiveKeyStatistics;
 using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphArchiveKeyIndexJob(string connectionString, string? migrationConnectionString, ILog log,
+    public sealed class GraphArchiveKeyIndexJob(ConnectionStringSource connectionString, string? migrationConnectionString, ILog log,
         int commandTimeoutSeconds = 3600, string indexName = GraphBuildJob.ArchiveKeyIndexName,
         string tableName = "ArchiveKey")
     {
@@ -33,11 +34,13 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<GraphIndexResult> RunOnceAsync(CancellationToken token = default)
         {
             await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(
-                string.IsNullOrWhiteSpace(migrationConnectionString) ? connectionString : migrationConnectionString);
+                string.IsNullOrWhiteSpace(migrationConnectionString) ? (string)connectionString : migrationConnectionString);
 
             var validity = new GetIndexValidByNameQuery(dbContext);
 
-            if (await validity.ExecuteAsync(indexName, token).ConfigureAwait(false))
+            if (await validity.ExecuteAsync(indexName, token).ConfigureAwait(false)
+                || await validity.ExecuteAsync(indexName + ArchiveKeyStatisticsService.LiveRowsIndexSuffix, token)
+                    .ConfigureAwait(false))
             {
                 return new GraphIndexResult(true, false, null);
             }

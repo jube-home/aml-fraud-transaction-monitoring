@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { Bell, CheckCheck } from 'lucide-vue-next'
 import { formatTimestamp } from '../askjooby/format'
 import { useRouter } from 'vue-router'
+import { caseActionLocation } from '../cases/detail/caseLink'
 import { notificationApi } from '../notifications/api'
 import { useNotificationStore } from '../notifications/notifications'
 
@@ -24,13 +25,19 @@ const { t } = useI18n()
 const notifications = useNotificationStore()
 const router = useRouter()
 
-function open(id: string, caseId: number | undefined, route: string | undefined): void {
+function open(
+  id: string,
+  caseId: number | undefined,
+  route: string | undefined,
+  caseAction?: string,
+  caseRef?: string,
+): void {
   notifications.markRead(id)
 
   void notificationApi.markRead(id).catch(() => undefined)
 
   if (route !== undefined) void router.push(route)
-  else if (caseId !== undefined) void router.push(`/cases/${caseId}`)
+  else if (caseId !== undefined) void router.push(caseActionLocation(caseId, caseAction, caseRef))
 }
 
 function readAll(): void {
@@ -55,9 +62,8 @@ const severityLabels = computed(() => ({
     >
     <button
       type="button"
-      class="btn btn-ghost btn-sm btn-square"
+      class="btn btn-ghost btn-sm btn-square [anchor-name:--notifications-menu]"
       popovertarget="notifications-menu"
-      style="anchor-name: --notifications-menu"
       :aria-label="
         notifications.unread > 0
           ? t('notifications.labelUnread', { count: notifications.unread }, notifications.unread)
@@ -71,16 +77,15 @@ const severityLabels = computed(() => ({
   <div
     id="notifications-menu"
     popover
-    class="dropdown dropdown-end card card-sm z-50 mt-2 w-80 bg-base-100 shadow-md"
-    style="position-anchor: --notifications-menu"
+    class="dropdown dropdown-end card card-sm z-50 mt-2 max-h-[min(40rem,80dvh)] w-96 max-w-[90vw] overflow-hidden bg-base-100 shadow-md [position-anchor:--notifications-menu]"
   >
-    <div class="card-body gap-2">
+    <div class="card-body min-h-0 gap-2">
       <div class="flex items-center justify-between">
         <h2 class="font-semibold">{{ t('notifications.title') }}</h2>
         <button
-          v-if="notifications.unread > 0"
           type="button"
           class="btn btn-ghost btn-xs"
+          :disabled="notifications.unread === 0"
           @click="readAll()"
         >
           <CheckCheck aria-hidden="true" class="size-4" />
@@ -90,7 +95,7 @@ const severityLabels = computed(() => ({
       <p v-if="notifications.items.length === 0" class="text-sm" data-testid="notifications-empty">
         {{ t('notifications.empty') }}
       </p>
-      <ul v-else class="flex max-h-80 flex-col gap-2 overflow-y-auto">
+      <ul v-else class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         <li
           v-for="notification in notifications.items"
           :key="notification.id"
@@ -99,7 +104,15 @@ const severityLabels = computed(() => ({
           <button
             type="button"
             class="w-full text-start"
-            @click="open(notification.id, notification.caseId, notification.route)"
+            @click="
+              open(
+                notification.id,
+                notification.caseId,
+                notification.route,
+                notification.caseAction,
+                notification.caseRef,
+              )
+            "
           >
             <span class="flex items-center justify-between gap-2">
               <strong :class="{ 'font-normal': notification.read }">{{

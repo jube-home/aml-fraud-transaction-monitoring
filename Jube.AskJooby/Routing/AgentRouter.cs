@@ -14,6 +14,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using Jube.AskJooby.Prompts;
 using Jube.AskJooby.Agents.Basic.Models;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Routing.Interfaces;
@@ -28,31 +29,17 @@ namespace Jube.AskJooby.Routing
         private const string DefaultAgentType = "general";
         private const int EmbeddingTimeoutSeconds = 5;
         private const int ReplyExcerptCharacters = 300;
-        public static async Task<string> RouteAsync(
-            string task, IChatClient chatClient, IEmbeddingGenerator<string, Embedding<float>>? embedder,
-            IReadOnlyDictionary<string, AgentDefinition> availableAgents, CancellationToken token = default,
+        public static async Task<string> RouteAsync(string task, IChatClient chatClient,
+            IEmbeddingGenerator<string, Embedding<float>>? embedder,
+            IReadOnlyDictionary<string, AgentDefinition> availableAgents,
             string? recentContext = null, ChatOptions? chatOptions = null,
             IAgentRoutingLedger? ledger = null, IRoutingContinuityClient? continuity = null,
             ConversationRoutingContext? conversation = null, ExemplarEmbeddingCache? exemplarCache = null,
-            string? pinnedAgentType = null)
+            string? pinnedAgentType = null, CancellationToken token = default)
         {
             var cache = exemplarCache ?? ExemplarEmbeddingCache.Shared;
             var stopwatch = Stopwatch.StartNew();
             var observed = new RoutingObservation();
-
-            async Task<string> RecordAsync(AgentRoutingStage stage, string agentType)
-            {
-                stopwatch.Stop();
-
-                if (ledger is not null)
-                {
-                    await ledger.RecordAsync(new AgentRoutingDecision(stage, agentType, observed.Score,
-                        observed.EmbeddingRequests, observed.EmbeddingValues, stopwatch.ElapsedMilliseconds,
-                        observed.Error), token).ConfigureAwait(false);
-                }
-
-                return agentType;
-            }
 
             if (!string.IsNullOrWhiteSpace(pinnedAgentType)
                 && availableAgents.TryGetValue(pinnedAgentType, out var pinned) && !pinned.IsInternal)
@@ -119,9 +106,7 @@ namespace Jube.AskJooby.Routing
                 return await RecordAsync(AgentRoutingStage.Conversation, conversational).ConfigureAwait(false);
             }
 
-            if (scores is not null
-                && scores.Best() is ({ } embeddingMatch, var bestScore)
-                && bestScore >= RoutingRules.EmbeddingConfidenceThreshold
+            if (scores?.Best() is ({ } embeddingMatch, >= RoutingRules.EmbeddingConfidenceThreshold)
                 && !RoutingSafeguard.IsAmbiguous(scores))
             {
                 return await RecordAsync(AgentRoutingStage.Embedding, embeddingMatch).ConfigureAwait(false);
@@ -131,23 +116,36 @@ namespace Jube.AskJooby.Routing
                     conversation, token)
                 .ConfigureAwait(false);
 
-            if (llmMatch is not null && availableAgents.ContainsKey(llmMatch))
+            if (llmMatch is null || !availableAgents.ContainsKey(llmMatch))
             {
-                if (RoutingSafeguard.ReviewModelPick(llmMatch, scores) is { } corrected
-                    && availableAgents.ContainsKey(corrected))
-                {
-                    return await RecordAsync(AgentRoutingStage.Safeguard, corrected).ConfigureAwait(false);
-                }
-
-                return await RecordAsync(AgentRoutingStage.Model, llmMatch).ConfigureAwait(false);
+                return await RecordAsync(AgentRoutingStage.Default, DefaultAgentType).ConfigureAwait(false);
             }
 
-            return await RecordAsync(AgentRoutingStage.Default, DefaultAgentType).ConfigureAwait(false);
+            if (RoutingSafeguard.ReviewModelPick(llmMatch, scores) is { } corrected
+                && availableAgents.ContainsKey(corrected))
+            {
+                return await RecordAsync(AgentRoutingStage.Safeguard, corrected).ConfigureAwait(false);
+            }
+
+            return await RecordAsync(AgentRoutingStage.Model, llmMatch).ConfigureAwait(false);
+
+            async Task<string> RecordAsync(AgentRoutingStage stage, string agentType)
+            {
+                stopwatch.Stop();
+
+                if (ledger is not null)
+                {
+                    await ledger.RecordAsync(new AgentRoutingDecision(stage, agentType, observed.Score,
+                        observed.EmbeddingRequests, observed.EmbeddingValues, stopwatch.ElapsedMilliseconds,
+                        observed.Error), token).ConfigureAwait(false);
+                }
+
+                return agentType;
+            }
         }
 
-        public static async Task<int> WarmExemplarCacheAsync(
-            IEmbeddingGenerator<string, Embedding<float>> embedder, CancellationToken token = default,
-            ExemplarEmbeddingCache? exemplarCache = null)
+        public static async Task<int> WarmExemplarCacheAsync(IEmbeddingGenerator<string, Embedding<float>> embedder,
+            ExemplarEmbeddingCache? exemplarCache = null, CancellationToken token = default)
         {
             var exemplarEmbeddingsCache = (exemplarCache ?? ExemplarEmbeddingCache.Shared).Vectors;
 
@@ -279,10 +277,7 @@ namespace Jube.AskJooby.Routing
 
             var previous = DescribePreviousTurn(conversation);
 
-            var prompt =
-                "You are routing a task to the right specialist. Reply with ONLY the specialist's name " +
-                $"below, or the word \"general\" if none of them genuinely fit -- no other text.\n\n{options}" +
-                $"{preceding}{previous}\n\nTask: {task}";
+            var prompt = UtilityPrompts.Router(options, preceding, previous, task);
 
             var response = await chatClient
                 .GetResponseAsync([new ChatMessage(ChatRole.User, prompt)], chatOptions, token)

@@ -63,4 +63,31 @@
     <data name="TenantNotFound" xml:space="preserve">
     <value>هذا المستأجر غير موجود.</value>
   </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>هذا التشغيل غير موجود.</value>
+  </data>
+    <data name="TurnStateInvalid" xml:space="preserve">
+    <value>معرّف الحالة ليس واحدًا من 1 (Live) أو 2 (Completed) أو 3 (WrappedUp) أو 4 (Stopped) أو 5 (Failed) أو 6 (Abandoned).</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>معرّف سبب التوقف غير معروف.</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>معرّف شارة الحالة غير معروف.</value>
+  </data>
+    <data name="TextNotPermitted" xml:space="preserve">
+    <value>البحث في كلمات المحادثات يتطلب صلاحية قراءة محادثات Ask Jooby.</value>
+  </data>
+    <data name="TurnsNotPermitted" xml:space="preserve">
+    <value>التصفية حسب الدور تتطلب صلاحية قراءة تشغيلات Ask Jooby.</value>
+  </data>
+    <data name="AgentMaxLength" xml:space="preserve">
+    <value>اسم الوكيل طويل جدًا.</value>
+  </data>
+    <data name="HealthLevelInvalid" xml:space="preserve">
+    <value>معرّف مستوى صحة التشغيل ليس أحد القيم 1 (OnTrack) أو 2 (Watching) أو 3 (OffTrack).</value>
+  </data>
+    <data name="HealthEffortInvalid" xml:space="preserve">
+    <value>معرّف الجهد ليس أحد القيم 1 (Proportionate) أو 2 (Heavy) أو 3 (Extreme).</value>
+  </data>
 </root>

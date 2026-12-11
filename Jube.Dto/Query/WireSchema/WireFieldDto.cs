@@ -35,7 +35,7 @@ namespace Jube.Dto.Query.WireSchema
         public string Name { get; set; } = string.Empty;
 
         [Description("Shape of the value: a primitive tag (string, char, int, double, bool, guid, date, any), a wire type " +
-                     "name, or either of those followed by [] for a list or {} for a string-keyed dictionary, or {}# for a list of such dictionaries sent column by column as [rowCount, columnNames, columns, sparse, nullRows], where sparse lists [column, missingRows] pairs. A trailing ? marks a nullable value type; a value type without it has no null on the wire and takes its default when the client omits it.")]
+                     "name, or either of those followed by [] for a list or {} for a string-keyed dictionary, or {}# for a list of such dictionaries sent column by column as [rowCount, columnNames, columns, sparse, nullRows], where sparse lists [column, missingRows] pairs. A trailing ? marks a nullable value type; a value type without it has no null on the wire. A member the client omits takes the value in Defaults, or failing that the default of its type.")]
         [Key(2)]
         public string Type { get; set; } = string.Empty;
     }

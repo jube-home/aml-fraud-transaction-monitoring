@@ -12,7 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref, watch } from 'vue'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 
@@ -39,6 +41,17 @@ watch(
 function confirm(): void {
   emit('confirm', reasonId.value, note.value.trim() === '' ? null : note.value.trim())
 }
+
+const dirty = computed(() => props.open && (reasonId.value !== 0 || note.value.trim() !== ''))
+const discard = useDiscardAsk()
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+async function cancel(): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('cancel')
+}
 </script>
 
 <template>
@@ -51,7 +64,7 @@ function confirm(): void {
     :cancel-label="t('cases.bulk.cancel')"
     :confirm-disabled="busy"
     @confirm="confirm()"
-    @cancel="emit('cancel')"
+    @cancel="cancel"
   >
     <div class="flex flex-col gap-2 pb-2">
       <label class="flex flex-col gap-1">

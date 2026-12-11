@@ -15,20 +15,21 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code;
 using Jube.App.Middlewares;
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Cache;
 using log4net;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace Jube.Test.Code;
 
 [Trait("Category", "Unit")]
+[Collection("PlatformHoldGate")]
 public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetime
 {
     private readonly string oldRoot = Path.Combine(Path.GetTempPath(), "jube-mw-old-" + Guid.NewGuid().ToString("N"));
@@ -60,6 +61,7 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetim
 
     public void Dispose()
     {
+        PlatformHoldGate.Reset();
         Directory.Delete(oldRoot, true);
         Directory.Delete(newRoot, true);
     }
@@ -77,11 +79,11 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetim
     private async Task<(DefaultHttpContext Context, bool NextCalled, string Body)> RunAsync(string path, string? cookie,
         string method = "GET")
     {
-        var context = new DefaultHttpContext();
-
-        context.Request.Method = method;
-        context.Request.Path = path;
-        context.Response.Body = new MemoryStream();
+        var context = new DefaultHttpContext
+        {
+            Request = { Method = method, Path = path },
+            Response = { Body = new MemoryStream() }
+        };
 
         if (cookie != null)
         {
@@ -144,5 +146,19 @@ public sealed class ClientBuildAssetMiddlewareTests : IDisposable, IAsyncLifetim
     public async Task ABadCookieIsIgnoredAsync()
     {
         (await RunAsync("/images/jooby.png", "1x0")).NextCalled.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task WhileThePlatformIsHeldAnOlderBuildIsLeftToTheNormalStaticFilesAndTheStoreIsNotReadAsync()
+    {
+        var before = Volatile.Read(ref shared.Calls[0]);
+
+        PlatformHoldGate.Set(true);
+
+        var result = await RunAsync("/images/jooby.png", "100");
+
+        result.NextCalled.Should().BeTrue();
+        result.Body.Should().BeEmpty();
+        Volatile.Read(ref shared.Calls[0]).Should().Be(before);
     }
 }

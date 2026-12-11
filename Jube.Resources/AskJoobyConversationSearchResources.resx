@@ -63,4 +63,31 @@
     <data name="TenantNotFound" xml:space="preserve">
     <value>That tenant does not exist.</value>
   </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>That run does not exist.</value>
+  </data>
+    <data name="TurnStateInvalid" xml:space="preserve">
+    <value>The state identifier is not one of 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) or 6 (Abandoned).</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>The stop reason identifier is not recognised.</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>The health badge identifier is not recognised.</value>
+  </data>
+    <data name="TextNotPermitted" xml:space="preserve">
+    <value>Searching the words of conversations needs the permission to read Ask Jooby conversations.</value>
+  </data>
+    <data name="TurnsNotPermitted" xml:space="preserve">
+    <value>Filtering by turn needs the permission to read Ask Jooby runs.</value>
+  </data>
+    <data name="AgentMaxLength" xml:space="preserve">
+    <value>The agent name is too long.</value>
+  </data>
+    <data name="HealthLevelInvalid" xml:space="preserve">
+    <value>The run health level identifier is not one of 1 (OnTrack), 2 (Watching) or 3 (OffTrack).</value>
+  </data>
+    <data name="HealthEffortInvalid" xml:space="preserve">
+    <value>The effort identifier is not one of 1 (Proportionate), 2 (Heavy) or 3 (Extreme).</value>
+  </data>
 </root>

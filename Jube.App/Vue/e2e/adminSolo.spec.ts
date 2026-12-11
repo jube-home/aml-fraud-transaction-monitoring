@@ -90,7 +90,7 @@ test.describe('Tenants page', () => {
     await expect(page.getByTestId('grid-action-open')).toBeVisible()
     await expect(page.getByTestId('adminTenants-denied')).toHaveCount(0)
     await page.getByTestId('grid-action-open').click()
-    await expect(page).toHaveURL(/path=adminTenants:1/)
+    await expect(page).toHaveURL(/path=section:tenants~adminTenants:1/)
   })
 
   test('is denied to anyone but the landlord', async ({ page }) => {
@@ -100,31 +100,10 @@ test.describe('Tenants page', () => {
   })
 })
 
-test.describe('Visualisation setup page', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
-
-  test('lists dashboards and opens one with its child cards', async ({ page }) => {
-    await stub(page)
-    await page.goto('/administration/visualisations')
-    await expect(page.getByTestId('grid-action-open')).toBeVisible()
-    await page.getByTestId('grid-action-open').click()
-    await expect(page).toHaveURL(/path=adminVisualisations:5/)
-    await expect(page.getByTestId('hub-open-VisualisationRegistryParameter')).toContainText(
-      'Parameters',
-    )
-  })
-
-  test('is denied without any visualisation permission', async ({ page }) => {
-    await stub(page, { permissions: [] })
-    await page.goto('/administration/visualisations')
-    await expect(page.getByTestId('adminVisualisations-denied')).toBeVisible()
-  })
-})
-
 test.describe('Solo story pages accessibility', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  for (const path of ['/administration/tenants', '/administration/visualisations']) {
+  for (const path of ['/administration/tenants']) {
     test(`has no violations on ${path} in light, dark and Arabic`, async ({ page }) => {
       await stub(page)
       await page.goto(path)
@@ -151,10 +130,7 @@ test.describe('Solo story pages accessibility', () => {
 test.describe('Solo story pages when the list cannot be read', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  for (const [path, api] of [
-    ['/administration/tenants', '**/api/TenantRegistry'],
-    ['/administration/visualisations', '**/api/VisualisationRegistry'],
-  ] as const) {
+  for (const [path, api] of [['/administration/tenants', '**/api/TenantRegistry']] as const) {
     for (const status of [500, 403]) {
       test(`${path} says the records failed on a ${status} and offers nothing to open`, async ({
         page,
@@ -171,9 +147,7 @@ test.describe('Solo story pages when the list cannot be read', () => {
       await stub(page)
       await page.route(api, (route) => route.fulfill({ json: [] }))
       await page.goto(path)
-      await expect(
-        page.getByTestId('adminTenants-page').or(page.getByTestId('adminVisualisations-page')),
-      ).toBeVisible()
+      await expect(page.getByTestId('adminTenants-page')).toBeVisible()
       await expect(page.getByTestId('grid-action-open')).toHaveCount(0)
       await expect(page.getByTestId(/-denied$/)).toHaveCount(0)
     })

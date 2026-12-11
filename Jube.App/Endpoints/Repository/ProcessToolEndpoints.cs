@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.ProcessTool;
 using Jube.Service.Exceptions.Repository.Process;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessToolService.RequiredPermissions)
                 .WithTags("ProcessTool");
 
             group.MapGet("", ListAsync)

@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { ref } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
 import { FlaskConical, Plus } from 'lucide-vue-next'
@@ -20,19 +20,42 @@ import { useToasts } from '../../stores/toasts'
 import PanelCard from '../../components/PanelCard.vue'
 import { valuesOf, workflowTestApi, type SqlTestResult } from './api'
 import CaseTestResult from './CaseTestResult.vue'
+import CaseKeyFields from './CaseKeyFields.vue'
+import { useFormTemplate } from './useFormTemplate'
 
-const props = defineProps<{ validatorId: number; fieldName: string }>()
+const props = defineProps<{
+  validatorId: number
+  fieldName: string
+  formGuid: string
+  caseWorkflowId: number
+}>()
 
 const { t } = useI18n()
 const toasts = useToasts()
 
-const caseId = ref('0')
+const { names } = useFormTemplate(toRef(() => props.formGuid))
+
+const caseKey = ref('')
+const caseKeyValue = ref('')
 const rows = ref([{ name: props.fieldName, value: '' }])
 const result = ref<SqlTestResult | null>(null)
 
+const choices = computed(() => {
+  const current = props.fieldName.toLowerCase()
+
+  return names.value.some((name) => name.toLowerCase() === current)
+    ? names.value.map((name) => (name.toLowerCase() === current ? props.fieldName : name))
+    : [props.fieldName, ...names.value]
+})
+
 const test = useMutation({
   mutationFn: () =>
-    workflowTestApi.validator(props.validatorId, Number(caseId.value) || 0, valuesOf(rows.value)),
+    workflowTestApi.validator(
+      props.validatorId,
+      caseKey.value.trim(),
+      caseKeyValue.value,
+      valuesOf(rows.value),
+    ),
   onSuccess: (outcome) => {
     result.value = outcome
   },
@@ -50,7 +73,19 @@ const test = useMutation({
       <div v-for="(row, index) in rows" :key="index" class="flex flex-wrap items-end gap-2">
         <label class="flex flex-col gap-1 text-sm">
           <span class="label">{{ t('caseTest.name') }}</span>
+          <select
+            v-if="names.length > 0"
+            :key="`select-${choices.join('|')}`"
+            v-model="row.name"
+            class="select select-sm w-48"
+            :data-testid="`validator-test-name-${index}`"
+          >
+            <option value="" disabled>{{ t('caseTest.chooseField') }}</option>
+            <option v-for="name in choices" :key="name" :value="name">{{ name }}</option>
+          </select>
           <input
+            v-else
+            key="text"
             v-model="row.name"
             class="input input-sm w-48"
             :data-testid="`validator-test-name-${index}`"
@@ -75,16 +110,12 @@ const test = useMutation({
           <Plus aria-hidden="true" class="size-4" />
           {{ t('caseTest.addValue') }}
         </button>
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="label">{{ t('caseTest.caseId') }}</span>
-          <input
-            v-model="caseId"
-            type="number"
-            min="0"
-            class="input input-sm w-32"
-            data-testid="validator-test-case"
-          />
-        </label>
+        <CaseKeyFields
+          v-model:case-key="caseKey"
+          v-model:case-key-value="caseKeyValue"
+          :case-workflow-id="caseWorkflowId"
+          testid-prefix="validator-test"
+        />
         <button
           type="button"
           class="btn btn-sm btn-primary"

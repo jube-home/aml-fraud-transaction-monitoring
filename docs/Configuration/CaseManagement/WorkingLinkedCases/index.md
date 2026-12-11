@@ -12,21 +12,21 @@ Two cases are often one story: two accounts having received money from the same 
 
 ## Where it lives
 
-Navigate to a case record from the Cases page. Links are maintained in the card titled Linked cases in the Decide pane, under On this case, beneath the Tags card. As the card acts in place, there is nothing further to open.
+Navigate to a case record from the Cases page. Links are maintained in the lightbox titled Linked cases, opened from the Linked cases tile of the Decide pane, under More on the record. The tile states how many cases are linked, as 1 linked case or, for example, 2 linked cases, or no linked cases. The lightbox can also be opened from the command palette, and by the address of the case followed by `?action=links`.
 
 {% comment %}SHOT id=case-linked-cases-card
      route=/cases
-     steps=open-demo-case, scroll-to:Linked cases
-     frame=section:Linked cases
-     state=the Decide pane of a demonstration case with the Linked cases card listing two linked cases, each with its case number, key value and reason, one of them marked Closed
+     steps=open-demo-case, open-decide-tile:Linked cases
+     frame=dialog:Linked cases
+     state=the Linked cases lightbox of a demonstration case listing two linked cases, each with its case number, key value and reason, one of them marked Closed
      conveys=linked cases are listed in the Decide pane with the reason for the link, and each opens the other case
-     alt=The Linked cases card in the Decide pane listing two linked cases with their key values and reasons, one marked Closed, above the boxes for linking a further case{% endcomment %}
+     alt=The Linked cases lightbox listing two linked cases with their key values and reasons, one marked Closed, above the boxes for linking a further case{% endcomment %}
 
-![The Linked cases card in the Decide pane listing two linked cases with their key values and reasons, one marked Closed, above the boxes for linking a further case](case-linked-cases-card.png)
+![The Linked cases lightbox listing two linked cases with their key values and reasons, one marked Closed, above the boxes for linking a further case](case-linked-cases-card.png)
 
 ## Linking and unlinking
 
-The card lists the cases linked to the case in view, each with its case number, which opens that case, its Case Key Value, the reason given, and the word Closed where the case is closed. Where there are none, No linked cases is stated.
+The lightbox lists the cases linked to the case in view, each with its case number, which opens that case, its Case Key Value, the reason given, and the word Closed where the case is closed. Where there are none, No linked cases is stated.
 
 To link a case, the following is taken:
 
@@ -35,15 +35,15 @@ To link a case, the following is taken:
 | Case number    | The number of the other case. Required.                                 | 1042                        |
 | Why (optional) | The reason for the link, limited to 500 characters.                     | Both paid by the same payer |
 
-Link commits the link, and the cross beside a linked case removes it. A link is symmetrical, which is to say that it appears on both cases, and removing it from either side removes it from both.
+Link commits the link and closes the lightbox, and the cross beside a linked case removes it, the lightbox remaining open. A link is symmetrical, which is to say that it appears on both cases, and removing it from either side removes it from both.
 
 The Case number is typed as the digits alone, for example 1042, or in the form in which a case is referred to elsewhere, C-1042, a leading # being tolerated likewise. Link remains disabled while the box holds anything other than a whole number above zero of up to nine digits, or holds the number of the case in view. The reason will not accept more than 500 characters.
 
-Upon a link being made the message Cases linked is shown, the two boxes are cleared, and the other case joins the list. The cross acts at once without asking for confirmation, and is confirmed by Link removed. It is not necessary to hold either case, and a closed case can be linked as readily as an open one. While the links are being read a placeholder is drawn, and where they cannot be read the card states Could not load the linked cases.
+Upon a link being made the message Cases linked is shown, the lightbox closes, and the tile states the new count. A refusal, such as that the cases are already linked, is stated at the head of the lightbox, which stays open with what was typed. The cross acts at once without asking for confirmation, and is confirmed by Link removed. Cancel, the cross at the head, the Escape key and a click outside the panel close the lightbox, asking first where a case number or reason has been typed. It is not necessary to hold either case, and a closed case can be linked as readily as an open one. While the links are being read a placeholder is drawn, and where they cannot be read the lightbox states Could not load the linked cases.
 
 The help mark beside the title reads "Cases you link are shown together on each of them, for example two accounts of one scam. Anyone who can see a case sees its links to cases they can also see."
 
-The demonstration data carries an example. The cases on ACC-441 and ACC-778 are linked with the reason Both accounts were used from device DEV-8831A, so the Linked cases card of either lists the other, with that reason, and selecting the case number moves from one to the other.
+The demonstration data carries an example. The cases on ACC-441 and ACC-778 are linked with the reason Both accounts were used from device DEV-8831A, so the Linked cases lightbox of either lists the other, with that reason, and selecting the case number moves from one to the other.
 
 ## Validation
 
@@ -79,7 +79,7 @@ A link is a statement for the reader of the case and nothing more:
 
 ## Example
 
-The API underlying the card is as follows, each POST taking the two case numbers:
+The API underlying the lightbox is as follows, each POST taking the two case numbers:
 
 ```http
 GET /api/CaseLink/ByCaseId/{caseId}

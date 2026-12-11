@@ -107,7 +107,7 @@ const bandClass = computed(() => {
 
     <template v-else>
       <div class="flex flex-wrap items-center gap-2 px-1 pt-1">
-        <h4 dir="auto" class="text-sm font-semibold">{{ card.name }}</h4>
+        <h4 dir="auto" class="text-sm heading-title">{{ card.name }}</h4>
         <span class="badge badge-soft badge-sm">{{ t('journal.activations.rule') }}</span>
       </div>
       <dl

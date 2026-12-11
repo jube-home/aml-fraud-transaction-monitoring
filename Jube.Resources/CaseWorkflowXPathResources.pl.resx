@@ -105,4 +105,31 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Opis może mieć co najwyżej {0} znaków.</value>
   </data>
+    <data name="PreviewLimitInvalid" xml:space="preserve">
+    <value>Liczba wierszy podglądu musi mieścić się w zakresie od 1 do {0}.</value>
+  </data>
+  <data name="CompositionKindInvalid" xml:space="preserve">
+    <value>Rodzaj złożenia nie jest rozpoznawany.</value>
+  </data>
+  <data name="CompositionRequired" xml:space="preserve">
+    <value>Złożona ekstrakcja wymaga złożenia.</value>
+  </data>
+  <data name="CompositionInvalid" xml:space="preserve">
+    <value>Złożenie nie jest prawidłowym JSON o oczekiwanym kształcie.</value>
+  </data>
+  <data name="CompositionInputsInvalid" xml:space="preserve">
+    <value>Liczba danych wejściowych jest niedozwolona dla tego rodzaju złożenia: Obliczenie przyjmuje jedną, Przypadki żadnej, pozostałe od 1 do 8.</value>
+  </data>
+  <data name="CompositionStepInvalid" xml:space="preserve">
+    <value>Krok {0} jest tu niedozwolony, nie pasuje do typu wartości lub nie ma użytecznego operandu (0 oznacza liczbę kroków).</value>
+  </data>
+  <data name="CompositionCaseInvalid" xml:space="preserve">
+    <value>Przypadek {0} nie ma użytecznego warunku (0 oznacza liczbę przypadków).</value>
+  </data>
+  <data name="CompositionFieldUnknown" xml:space="preserve">
+    <value>Pozycja {0} wskazuje pole, które nie jest polem modelu tego przepływu pracy.</value>
+  </data>
+  <data name="CompositionTextInvalid" xml:space="preserve">
+    <value>Etykieta, wartość w przeciwnym razie lub separator jest pusty, zbyt długi, zawiera znaki sterujące lub jest niedozwolony dla tego rodzaju (pozycja {0}).</value>
+  </data>
 </root>

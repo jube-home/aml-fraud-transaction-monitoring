@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.QueryBuilder;
@@ -25,8 +26,11 @@ using Jube.Engine.EntityAnalysisModelInvoke.Simulation;
 using Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models;
 using Jube.Resources;
 using Jube.Service.Agent.Models;
+using Jube.Service.Charts;
+using Jube.Service.Charts.Models;
 using Jube.Service.Exceptions.Query.EntityAnalysisModelBacktest;
 using Jube.Service.Observability;
+using Jube.Service.Query.JobAwait;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
@@ -40,6 +44,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         private const int MaximumTuneCandidates = 12;
         private static readonly int[] permissions = [61];
         private readonly ILog auditLog;
+        private readonly IStringLocalizer chartStrings;
         private readonly DbContext dbContext;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -51,9 +56,11 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
         private EntityAnalysisModelBacktestService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log,
-            ILog auditLog, IServiceChangeBus serviceChangeBus, IStringLocalizer strings, string? reportConnectionString)
+            ILog auditLog, IServiceChangeBus serviceChangeBus, IStringLocalizer strings, IStringLocalizer chartStrings,
+            string? reportConnectionString)
         {
             this.dbContext = dbContext;
+            this.chartStrings = chartStrings;
             this.reportConnectionString = reportConnectionString;
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
@@ -120,7 +127,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
             return new EntityAnalysisModelBacktestService(dbContext, userName,
                 resolvedTenantRegistryId.Value, permissionValidation, log, auditLog, serviceChangeBus, strings,
-                reportConnectionString);
+                stringLocalizerFactory.Create(typeof(BacktestChartResources)), reportConnectionString);
         }
 
         [Description("Lists the fields a backtest's filter and class may use: FilterFields for FilterJson (the " +
@@ -264,8 +271,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         }
 
         [Description("Submits a backtest to run in the background on the engine's backtest threads and returns at " +
-                     "once with the instance, which starts Pending; poll it with EntityAnalysisModelBacktestStatus and " +
-                     "read the counts with EntityAnalysisModelBacktestResult when it has Succeeded. Takes the same " +
+                     "once with the instance, which starts Pending; read it once with " +
+                     "EntityAnalysisModelBacktestResult, which waits for it to finish and returns the counts, so " +
+                     "there is no need to poll EntityAnalysisModelBacktestStatus. Takes the same " +
                      "request as EntityAnalysisModelBacktestRunRule, with Limit up to BacktestMaxRows (millions " +
                      "are practical). The request is checked and compiled first; an invalid one is refused with " +
                      "Errors and nothing is submitted.")]
@@ -297,7 +305,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 {
                     return new BacktestSubmitResultDto
                     {
-                        Errors = errors.Select(e => ToDto(e, request.RuleType)).ToList()
+                        Errors = [..errors.Select(e => ToDto(e, request.RuleType))]
                     };
                 }
 
@@ -312,6 +320,8 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                             Status = (short)BacktestInstanceStatus.Pending,
                             CreatedUser = userName
                         }, token).ConfigureAwait(false);
+
+                JobWakeSignal.Signal(JobWakeNames.Backtest);
 
                 return new BacktestSubmitResultDto { Valid = true, Instance = ToDto(instance, request.RuleId) };
             }, token);
@@ -353,16 +363,24 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         }
 
         [Description("Returns a finished backtest's full result: every count and the examples of each outcome. " +
-                     "A backtest that has not finished, or finished without a result, comes back with Valid false " +
-                     "and says why.")]
+                     "It waits for the backtest to finish before answering, up to waitSeconds, so call it straight " +
+                     "after submitting and there is no need to read the status again and again. A backtest still " +
+                     "unfinished after the wait, or finished without a result, comes back with Valid false and " +
+                     "says why; one that is still Pending or Running is not a failure.")]
         [ServiceOperation("EntityAnalysisModelBacktestResult", OperationKind.Read, Idempotent = true)]
         public Task<BacktestResultDto> ResultAsync(
             [Description("The instance's id.")] int id,
+            [Description("How many seconds to wait for the backtest to finish before answering; 0 answers at once. " +
+                         "Defaults to 120 and is at most 150.")]
+            int waitSeconds = JobAwaiter.DefaultWaitSeconds,
             CancellationToken token = default)
         {
             return RunAsync("Result", async () =>
             {
-                var instance = await RequireInstanceAsync(id, token).ConfigureAwait(false);
+                var instance = await JobAwaiter.WaitAsync(read => RequireInstanceAsync(id, read),
+                    waited => (BacktestInstanceStatus)waited.Status is BacktestInstanceStatus.Succeeded
+                        or BacktestInstanceStatus.Failed or BacktestInstanceStatus.Cancelled, waitSeconds, token)
+                    .ConfigureAwait(false);
 
                 if (instance.Result == null)
                 {
@@ -379,6 +397,37 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 }
 
                 return ToDto(JsonConvert.DeserializeObject<BacktestResult>(instance.Result)!);
+            }, token);
+        }
+
+        public Task<string> ChartAsync(int id, BacktestChart chart, bool dark, CancellationToken token = default)
+        {
+            return RunAsync("Chart", async () =>
+            {
+                var instance = await RequireInstanceAsync(id, token).ConfigureAwait(false);
+
+                if (instance.Result == null)
+                {
+                    throw new NotFoundException(strings[EntityAnalysisModelBacktestResources.ResultUnavailable,
+                        (BacktestInstanceStatus)instance.Status]);
+                }
+
+                var figures = ToFigures(JsonConvert.DeserializeObject<BacktestResult>(instance.Result)!, dark);
+
+                if ((chart == BacktestChart.Confusion && !figures.ClassDefined) ||
+                    (chart == BacktestChart.Tags && figures.Tags.Count == 0))
+                {
+                    throw new NotFoundException(strings[EntityAnalysisModelBacktestResources.ChartUnavailable]);
+                }
+
+                return chart switch
+                {
+                    BacktestChart.Funnel => BacktestChartRenderer.Funnel(figures, chartStrings),
+                    BacktestChart.Confusion => BacktestChartRenderer.Confusion(figures, chartStrings),
+                    BacktestChart.Rates => BacktestChartRenderer.Rates(figures, chartStrings),
+                    BacktestChart.Tags => BacktestChartRenderer.Tags(figures, chartStrings),
+                    _ => throw new NotFoundException(strings[EntityAnalysisModelBacktestResources.ChartUnavailable])
+                };
             }, token);
         }
 
@@ -419,14 +468,14 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 await using var archive = ReportDbContext();
 
                 var (explanation, errors) = await BacktestExecutor.ExplainAsync(dbContext, tenantRegistryId,
-                        ToSpecification(request, model.Id, 1), entityAnalysisModelInstanceEntryGuid, token, archive)
+                        ToSpecification(request, model.Id, 1), entityAnalysisModelInstanceEntryGuid, archive, token)
                     .ConfigureAwait(false);
 
                 if (explanation == null)
                 {
                     return new BacktestExplanationDto
                     {
-                        Errors = errors.Select(e => ToDto(e, request.RuleType)).ToList()
+                        Errors = [..errors.Select(e => ToDto(e, request.RuleType))]
                     };
                 }
 
@@ -436,14 +485,16 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                     EntityAnalysisModelInstanceEntryGuid = explanation.EntityAnalysisModelInstanceEntryGuid,
                     EntryKeyValue = explanation.EntryKeyValue,
                     ReferenceDate = explanation.ReferenceDate,
-                    Tags = explanation.Tags.ToList(),
+                    Tags = [..explanation.Tags],
                     PassedFilter = explanation.PassedFilter,
                     FilterError = explanation.FilterError,
                     Fired = explanation.Fired,
                     RuleError = explanation.RuleError,
                     Positive = explanation.Positive,
-                    Values = explanation.Values.Select(v => new BacktestValueDto { Name = v.Name, Value = v.Value })
-                        .ToList()
+                    Values =
+                    [
+                        ..explanation.Values.Select(v => new BacktestValueDto { Name = v.Name, Value = v.Value })
+                    ]
                 };
             }, token);
         }
@@ -478,7 +529,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             {
                 execution = await BacktestExecutor.ExecuteAsync(dbContext, tenantRegistryId,
                     ToSpecification(request, model.Id, request.Limit), (int)Setting("BacktestPageSize", 5000),
-                    null, timeLimit.Token, archive).ConfigureAwait(false);
+                    null, archive, timeLimit.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
@@ -496,7 +547,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 ? ToDto(execution.Result)
                 : new BacktestResultDto
                 {
-                    Errors = execution.Errors.Select(e => ToDto(e, request.RuleType)).ToList()
+                    Errors = [..execution.Errors.Select(e => ToDto(e, request.RuleType))]
                 };
         }
 
@@ -577,13 +628,19 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
         private static List<FilterFieldDto> ToFieldDtos(BuilderTarget target, IEnumerable<BacktestField> fields)
         {
-            return fields.Select(f => new FilterFieldDto
-            {
-                Name = f.Name, DataType = f.Type.ToString(),
-                Operators = (target == BuilderTarget.RuleText
-                    ? BuilderProfile.RuleTextOperators
-                    : BuilderProfile.Operators)[f.Type].ToList()
-            }).ToList();
+            return
+            [
+                ..fields.Select(f => new FilterFieldDto
+                {
+                    Name = f.Name, DataType = f.Type.ToString(),
+                    Operators =
+                    [
+                        ..(target == BuilderTarget.RuleText
+                            ? BuilderProfile.RuleTextOperators
+                            : BuilderProfile.Operators)[f.Type]
+                    ]
+                })
+            ];
         }
 
         private static BacktestResultDto ToDto(BacktestResult backtest)
@@ -610,14 +667,26 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 FalseNegatives = backtest.FalseNegatives,
                 TrueNegatives = backtest.TrueNegatives,
                 DurationMicroseconds = backtest.DurationMicroseconds,
-                TagsInSample = backtest.TagsInSample.OrderByDescending(t => t.Value)
+                TagsInSample = [..backtest.TagsInSample.OrderByDescending(t => t.Value)
                     .ThenBy(t => t.Key, StringComparer.Ordinal)
-                    .Select(t => new BacktestTagCountDto { Name = t.Key, Count = t.Value }).ToList(),
-                TruePositiveSamples = backtest.TruePositiveSamples.Select(ToDto).ToList(),
-                FalsePositiveSamples = backtest.FalsePositiveSamples.Select(ToDto).ToList(),
-                FalseNegativeSamples = backtest.FalseNegativeSamples.Select(ToDto).ToList(),
-                ErrorSamples = backtest.ErrorSamples.Select(ToDto).ToList()
+                    .Select(t => new BacktestTagCountDto { Name = t.Key, Count = t.Value })],
+                TruePositiveSamples = [..backtest.TruePositiveSamples.Select(ToDto)],
+                FalsePositiveSamples = [..backtest.FalsePositiveSamples.Select(ToDto)],
+                FalseNegativeSamples = [..backtest.FalseNegativeSamples.Select(ToDto)],
+                ErrorSamples = [..backtest.ErrorSamples.Select(ToDto)]
             };
+        }
+
+        private static BacktestChartFigures ToFigures(BacktestResult backtest, bool dark)
+        {
+            return new BacktestChartFigures(dark, backtest.Scanned, backtest.Evaluated, backtest.Fired,
+                backtest.Positives, backtest.TruePositives, backtest.FalsePositives, backtest.FalseNegatives,
+                backtest.TrueNegatives, backtest.ClassDefined,
+                [
+                    ..backtest.TagsInSample.OrderByDescending(t => t.Value)
+                        .ThenBy(t => t.Key, StringComparer.Ordinal)
+                        .Select(t => new BacktestChartTag(t.Key, t.Value))
+                ]);
         }
 
         private static BacktestSampleDto ToDto(BacktestSample sample)

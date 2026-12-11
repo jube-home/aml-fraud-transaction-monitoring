@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -45,53 +46,64 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelRequestXPath");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.ListPermissions)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.ReadByEntityAnalysisModelPermissions)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByEntityAnalysisModelId");
 
             group.MapGet("ByCasesWorkflowId/{casesWorkflowId:int}", GetByCasesWorkflowIdAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByCasesWorkflowId");
 
             group.MapGet("ByOverrideKey", GetByOverrideKeyAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.OverridePermissions)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByOverrideKey");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}/ByStringIntegerFloatDataType",
                     GetByEntityAnalysisModelIdByDataTypeAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.ReadByDataTypePermissions)
                 .Produces<List<EntityAnalysisModelRequestXPathDto>>()
                 .WithName("EntityAnalysisModelRequestXPathGetByEntityAnalysisModelIdByDataType");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.ReadPermissions)
                 .Produces<EntityAnalysisModelRequestXPathDto>()
                 .WithName("EntityAnalysisModelRequestXPathGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelRequestXPathCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelRequestXPathUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelRequestXPathDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelRequestXPathResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelRequestXPathService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

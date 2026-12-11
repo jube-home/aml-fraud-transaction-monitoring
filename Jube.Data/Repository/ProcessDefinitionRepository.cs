@@ -17,11 +17,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
+using Jube.Data.Seeding;
 using Jube.Process.Abstractions.Models;
 using LinqToDB;
 using LinqToDB.Async;
+using LinqToDB.Data;
 
 namespace Jube.Data.Repository
 {
@@ -104,6 +107,16 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task<int> UpdateProcessTypeIdWhereNullAsync(int id, short processTypeId,
+            CancellationToken token = default)
+        {
+            return dbContext.ProcessDefinition
+                .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.Deleted == 0
+                            && w.ProcessTypeId == null)
+                .Set(s => s.ProcessTypeId, processTypeId)
+                .UpdateAsync(token);
+        }
+
         public Task<List<ProcessDefinition>> GetByDefinitionKeysAsync(IReadOnlyCollection<string> definitionKeys,
             CancellationToken token = default)
         {
@@ -117,6 +130,32 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessDefinition.Where(w => w.Deleted == 0).Select(s => s.TenantRegistryId).Distinct()
                 .ToListAsync(token);
+        }
+
+        public Task<DefaultProvisionOutcome> InsertDefaultsAsync(string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_process_provision(@tenant, @user, @names::jsonb, @generation)::text",
+                namesJson, generation, token);
+        }
+
+        public Task<DefaultProvisionOutcome> ResetDefaultsAsync(string namesJson, int generation,
+            CancellationToken token = default)
+        {
+            return CopyDefaultsAsync(
+                "SELECT pg_temp.default_process_reset(@tenant, @user, @names::jsonb, @generation)::text",
+                namesJson, generation, token);
+        }
+
+        private Task<DefaultProvisionOutcome> CopyDefaultsAsync(string statement, string namesJson,
+            int generation, CancellationToken token)
+        {
+            return DefaultProvisionCopy.CopyAsync(dbContext, DefaultProvisionSql.Process, statement, token,
+                new DataParameter("tenant", tenantRegistryId, DataType.Int32),
+                new DataParameter("user", userName, DataType.NVarChar),
+                new DataParameter("names", namesJson, DataType.NVarChar),
+                new DataParameter("generation", generation, DataType.Int32));
         }
     }
 }

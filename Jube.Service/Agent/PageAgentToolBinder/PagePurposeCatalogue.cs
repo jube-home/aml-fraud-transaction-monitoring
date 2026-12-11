@@ -173,10 +173,6 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 "Replay administration: re-processing historical transactions against a model.",
                 "what a replay will do, its progress and whether it is safe to run."),
 
-            ["adminResolution"] = new Entry(
-                "Entity resolution administration: how records are matched into single entities.",
-                "why two records were or were not merged and how to adjust the rules."),
-
             ["adminEntityRisk"] = new Entry(
                 "Entity risk administration: scoring settings for entities over time.",
                 "how entity risk is computed and which inputs move it."),
@@ -190,8 +186,9 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 "which visualisations are registered, who can see them and how to add one."),
 
             ["adminGraphs"] = new Entry(
-                "Administration of the registry of network graphs.",
-                "which graphs are registered and how to add or change one."),
+                "The Graph page: graph registries, their edges, and entity resolution, the review of graph nodes that " +
+                "may be one real-world entity.",
+                "how to add a graph or an edge, and why two nodes were or were not merged."),
 
             ["adminTelemetry"] = new Entry(
                 "Telemetry administration: what the platform reports about its own operation.",

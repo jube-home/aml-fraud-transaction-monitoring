@@ -37,14 +37,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Parser.Compiler;
     using Parser.Models;
     using Reprocessing;
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
     using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using Jube.Data.Query.GetArchiveCountsByReferenceDateQuery;
     using Jube.Data.Query.GetArchiveRangeAndCountsQuery;
     using Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery;
+    using Jube.Data.Repository.Models;
+    using Jube.Dto.Options;
 
     public class ReprocessingTaskStarter(Context context)
     {
+        private static readonly TimeSpan idleDelay = TimeSpan.FromSeconds(5);
         private readonly Random random = new(Environment.TickCount ^ Guid.NewGuid().GetHashCode());
         public TimeSpan ProgressInterval { get; init; } = TimeSpan.FromSeconds(10);
         public Action<ReprocessingPageTiming> PageCompleted { get; init; }
@@ -57,6 +61,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("EntityReprocessingTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -84,13 +91,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                                     if (result.Outcome == ReprocessingRunOutcome.Failed)
                                     {
-                                        run.Failed(new InvalidOperationException(result.Failure));
+                                        run.Failed(new InvalidOperationException(
+                                            result.Failure ?? ReprocessingFailureSentences.Unexpected));
                                     }
                                 }
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
-                                run.Failed(ex);
+                                run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
                                 context.Services.Log.Error($"Entity Reprocessing: {ex}");
                             }
                         }
@@ -111,8 +119,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                         run.Dispose();
 
-                        await Task.Delay(20000, context.Services.TaskCoordinator.CancellationToken)
-                            .ConfigureAwait(false);
+                        await JobWakeSignal.WaitAsync(JobWakeNames.Reprocessing, idleDelay,
+                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                     catch (OperationCanceledException)
                     {
@@ -138,7 +146,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             await dbContext.DisposeAsync().ConfigureAwait(false);
                         }
 
-                        run.Failed(ex);
+                        run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
                         run.Dispose();
 
                         context.Services.Log.Error($"Entity Reprocessing: {ex}. Waiting.");
@@ -188,10 +196,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 context.Services.Log.Error(
                     $"Entity Reprocessing: Reprocessing instance {instanceId} has failed as {ex}.");
 
-                await repository.UpdateFailedAsync(instanceId, CancellationToken.None).ConfigureAwait(false);
+                await repository.UpdateFailedAsync(instanceId, (byte)ReprocessingFailureCategory.Unexpected,
+                    CancellationToken.None).ConfigureAwait(false);
 
                 return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Failed, 0, 0, 0, 0, 0,
-                    ex.Message);
+                    ReprocessingFailureSentences.Unexpected,
+                    FailureCategory: ReprocessingFailureCategory.Unexpected);
             }
         }
 
@@ -203,13 +213,22 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             if (!found)
             {
-                var failure = instance.Failure ?? "The reprocessing rule could not be loaded.";
-                await repository.UpdateFailedAsync(instanceId, token).ConfigureAwait(false);
+                var category = instance.FailureCategory ?? ReprocessingFailureCategory.RuleNotLoaded;
+                var failure = instance.Failure ?? ReprocessingFailureSentences.For(category);
+
+                if (instance.RuleText != null)
+                {
+                    await WriteRunRecordAsync(repository, instance, null, null, DateTime.UtcNow, token)
+                        .ConfigureAwait(false);
+                }
+
+                await repository.UpdateFailedAsync(instanceId, (byte)category, token).ConfigureAwait(false);
 
                 context.Services.Log.Error(
                     $"Entity Reprocessing: Reprocessing instance {instanceId} has failed as {failure}");
 
-                return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Failed, 0, 0, 0, 0, 0, failure);
+                return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Failed, 0, 0, 0, 0, 0, failure,
+                    FailureCategory: category);
             }
 
             var model = modelKvp.Value;
@@ -219,6 +238,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             if (ranges?.Max == null)
             {
+                await WriteRunRecordAsync(repository, instance, null, null, DateTime.UtcNow, token)
+                    .ConfigureAwait(false);
+
                 await repository.UpdateReferenceDateCountAsync(instanceId, 0, DateTime.UtcNow, token)
                     .ConfigureAwait(false);
 
@@ -235,16 +257,23 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             if (startDate == null)
             {
-                var failure =
-                    $"The interval {instance.ReprocessingIntervalValue}{instance.ReprocessingIntervalType} is not valid.";
+                const string failure = ReprocessingFailureSentences.IntervalNotValid;
 
-                await repository.UpdateFailedAsync(instanceId, token).ConfigureAwait(false);
+                await WriteRunRecordAsync(repository, instance, null, null, snapshotDate, token)
+                    .ConfigureAwait(false);
+
+                await repository.UpdateFailedAsync(instanceId, (byte)ReprocessingFailureCategory.IntervalNotValid,
+                    token).ConfigureAwait(false);
 
                 context.Services.Log.Error(
                     $"Entity Reprocessing: Reprocessing instance {instanceId} has failed as {failure}");
 
-                return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Failed, 0, 0, 0, 0, 0, failure);
+                return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Failed, 0, 0, 0, 0, 0, failure,
+                    FailureCategory: ReprocessingFailureCategory.IntervalNotValid);
             }
+
+            await WriteRunRecordAsync(repository, instance, startDate.Value, lastReferenceDate, snapshotDate, token)
+                .ConfigureAwait(false);
 
             var availableCount = await new GetArchiveCountsByReferenceDateQuery(dbContext)
                 .ExecuteAsync(model.Instance.Guid, startDate.Value, token).ConfigureAwait(false);
@@ -261,17 +290,21 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     $"Entity Reprocessing: Reprocessing instance {instanceId} will process {availableCount} documents between {startDate} and {lastReferenceDate} created before {snapshotDate}, {limit} at a time.");
             }
 
-            var sampled = 0;
-            var matched = 0;
-            var processed = 0;
-            var errors = 0;
+            var sampled = 0L;
+            var rewritten = 0L;
+            var unchanged = 0L;
+            var untouched = 0L;
+            var partialHistory = 0L;
+            var matched = 0L;
+            var processed = 0L;
+            var errors = 0L;
             var pages = 0;
             var stopped = false;
             var progressDate = startDate.Value;
             var afterReferenceDate = startDate.Value;
             var afterGuid = Guid.Empty;
             var lastProgress = DateTime.UtcNow;
-            var sql = model.References.ArchivePayloadSqlSelect + " " + model.References.ArchivePayloadSqlBody;
+            var sql = ReprocessingArchiveSelect.Statement + " " + model.References.ArchivePayloadSqlBody;
 
             using var archiveDatabase = new Postgres(
                 context.Services.ReportConnectionString ?? dbContext.ConnectionString,
@@ -279,9 +312,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
             while (!stopped)
             {
+                await PlatformHoldGate.WaitWithinRunAsync("Reprocessing", token).ConfigureAwait(false);
+
                 var fetchStarted = Stopwatch.GetTimestamp();
 
-                var documents = await archiveDatabase.ExecuteReturnPayloadFromArchiveAfterAsync(sql,
+                var documents = await archiveDatabase.ExecuteReturnArchivedTransactionsAfterAsync(sql,
                     startDate.Value, lastReferenceDate, snapshotDate, afterReferenceDate, afterGuid, limit,
                     token).ConfigureAwait(false);
 
@@ -295,10 +330,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 pages += 1;
                 var processStarted = Stopwatch.GetTimestamp();
                 var batch = new ReprocessingArchiveBatch(instanceId);
+                var payloadBuilder = new ReplayPayloadBuilder(model.Snapshot, model.References);
 
                 foreach (var entry in documents)
                 {
                     token.ThrowIfCancellationRequested();
+
+                    await PlatformHoldGate.WaitWithinRunAsync("Reprocessing", token).ConfigureAwait(false);
 
                     try
                     {
@@ -306,12 +344,22 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         {
                             sampled += 1;
 
-                            if (instance.ReprocessingRuleCompileDelegate(entry,
-                                    model.Snapshot.EntityAnalysisModelLists,
-                                    new PooledDictionary<string, DictionaryNoBoxing<string>>(),
-                                    context.Services.Log))
+                            var built = payloadBuilder.Build(entry);
+
+                            if (built.Error != ReplayRowError.None)
                             {
-                                await EntityAnalysisModelInvoke.InvokeAsync(model, entry, instanceId, batch)
+                                errors += 1;
+
+                                context.Services.Log.Error(
+                                    $"Entity Reprocessing: Reprocessing instance {instanceId} left record {entry.EntityAnalysisModelInstanceEntryGuid} as it was: {built.Error}{(built.Field == null ? string.Empty : $" on field {built.Field}")}.");
+                            }
+                            else if (instance.ReprocessingRuleCompileDelegate(built.Payload,
+                                         model.Snapshot.EntityAnalysisModelLists,
+                                         new PooledDictionary<string, DictionaryNoBoxing<string>>(),
+                                         context.Services.Log))
+                            {
+                                await EntityAnalysisModelInvoke.InvokeAsync(model, built.Payload, instanceId, batch,
+                                        built.Archived)
                                     .ConfigureAwait(false);
 
                                 matched += 1;
@@ -327,15 +375,16 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     }
 
                     processed += 1;
-                    progressDate = entry[model.References.ReferenceDateName];
+                    progressDate = entry.ReferenceDate;
 
                     if (DateTime.UtcNow - lastProgress < ProgressInterval)
                     {
                         continue;
                     }
 
-                    stopped = await ReportProgressAsync(repository, instanceId, processed, sampled, matched, errors,
-                        progressDate, token).ConfigureAwait(false);
+                    stopped = await ReportProgressAsync(repository, instanceId,
+                        new ReprocessingRunCounts(sampled, matched, processed, errors, rewritten, unchanged,
+                            untouched, partialHistory), progressDate, token).ConfigureAwait(false);
 
                     lastProgress = DateTime.UtcNow;
 
@@ -349,9 +398,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 try
                 {
-                    var missing = await batch.FlushAsync(dbContext, token).ConfigureAwait(false);
-                    matched -= missing;
-                    errors += missing;
+                    var flush = await batch.FlushAsync(dbContext, token).ConfigureAwait(false);
+                    matched -= flush.Missing;
+                    errors += flush.Missing;
+                    rewritten += flush.Rewritten;
+                    unchanged += flush.Unchanged;
+                    untouched += batch.Untouched;
+                    partialHistory += batch.PartialHistory;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -366,14 +419,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     Stopwatch.GetElapsedTime(processStarted)));
 
                 var last = documents[^1];
-                afterReferenceDate = last[model.References.ReferenceDateName];
-                afterGuid = last["EntityAnalysisModelInstanceEntryGuid"];
+                afterReferenceDate = last.ReferenceDate;
+                afterGuid = last.EntityAnalysisModelInstanceEntryGuid;
             }
 
             if (!stopped)
             {
-                stopped = await ReportProgressAsync(repository, instanceId, processed, sampled, matched, errors,
-                    progressDate, token).ConfigureAwait(false);
+                stopped = await ReportProgressAsync(repository, instanceId,
+                    new ReprocessingRunCounts(sampled, matched, processed, errors, rewritten, unchanged, untouched,
+                        partialHistory), progressDate, token).ConfigureAwait(false);
             }
 
             if (stopped)
@@ -385,7 +439,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 }
 
                 return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Stopped, processed, sampled,
-                    matched, errors, pages, null);
+                    matched, errors, pages, null, rewritten, unchanged, untouched, partialHistory);
             }
 
             await repository.UpdateCompletedAsync(instanceId, token).ConfigureAwait(false);
@@ -393,21 +447,28 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             if (context.Services.Log.IsInfoEnabled)
             {
                 context.Services.Log.Info(
-                    $"Entity Reprocessing: Reprocessing instance {instanceId} has completed with processed {processed}, sampled {sampled}, matched {matched} and errors {errors}.");
+                    $"Entity Reprocessing: Reprocessing instance {instanceId} has completed with processed {processed}, sampled {sampled}, matched {matched}, rewritten {rewritten}, unchanged {unchanged}, left as they were for matching no Gateway Rule {untouched}, kept archived abstraction values or computed over partial history for {partialHistory} and errors {errors}.");
             }
 
             return new ReprocessingRunResult(instanceId, ReprocessingRunOutcome.Completed, processed, sampled,
-                matched, errors, pages, null);
+                matched, errors, pages, null, rewritten, unchanged, untouched, partialHistory);
+        }
+
+        private static Task WriteRunRecordAsync(EntityAnalysisModelReprocessingRuleInstanceRepository repository,
+            EntityAnalysisModelRuleReprocessingInstance instance, DateTime? windowFromDate, DateTime? windowToDate,
+            DateTime snapshotDate, CancellationToken token)
+        {
+            return repository.UpdateRunRecordAsync(instance.EntityAnalysisModelsReprocessingRuleInstanceId,
+                new ReprocessingRunRecord(windowFromDate, windowToDate, snapshotDate,
+                    (byte)instance.RuleScriptTypeId, instance.RuleText, instance.ReprocessingSample), token);
         }
 
         private async Task<bool> ReportProgressAsync(EntityAnalysisModelReprocessingRuleInstanceRepository repository,
-            int instanceId, int processed, int sampled, int matched, int errors, DateTime referenceDate,
-            CancellationToken token)
+            int instanceId, ReprocessingRunCounts counts, DateTime referenceDate, CancellationToken token)
         {
             try
             {
-                await repository.UpdateCountsAsync(instanceId, sampled, matched, processed, errors, referenceDate,
-                    token).ConfigureAwait(false);
+                await repository.UpdateCountsAsync(instanceId, counts, referenceDate, token).ConfigureAwait(false);
 
                 return false;
             }
@@ -451,7 +512,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         $"Entity Reprocessing:  Has found model id {key}.  Has executed the reader to find reprocessing instances.");
                 }
 
-                var record = await query.ExecuteAsync(key, token).ConfigureAwait(false);
+                var record = await query.ExecuteAsync(key, token: token).ConfigureAwait(false);
 
                 if (record != null)
                 {
@@ -600,6 +661,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             $"Entity Reprocessing:  Has found model id {key}.  Has loaded the rule parser and tokens.");
                     }
 
+                    returnTuple.EntityAnalysisModelRuleReprocessingInstance.RuleText =
+                        returnTuple.EntityAnalysisModelRuleReprocessingInstance.RuleScriptTypeId switch
+                        {
+                            1 => record.BuilderRuleScript,
+                            2 => record.CoderRuleScript,
+                            _ => null
+                        };
+
                     if (record.BuilderRuleScript != null &&
                         returnTuple.EntityAnalysisModelRuleReprocessingInstance.RuleScriptTypeId == 1)
                     {
@@ -652,7 +721,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     if (returnTuple.EntityAnalysisModelRuleReprocessingInstance.ReprocessingRuleScript == null)
                     {
                         returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure =
-                            "The reprocessing rule is empty or does not parse.";
+                            ReprocessingFailureSentences.RuleEmptyOrUnparsed;
+                        returnTuple.EntityAnalysisModelRuleReprocessingInstance.FailureCategory =
+                            ReprocessingFailureCategory.RuleEmptyOrUnparsed;
 
                         return returnTuple;
                     }
@@ -737,7 +808,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         [
                             Path.Combine(strPathBinary ?? throw new InvalidOperationException(), "log4net.dll"),
                             Path.Combine(strPathBinary, "Jube.Dictionary.dll"),
-                            Path.Combine(strPathBinary, "Svirfd.dll"),
                             Path.Combine(strPathBinary, "Jube.Svirfd.dll")
                         ], Compile.Language.Vb);
 
@@ -789,16 +859,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                         else
                         {
                             returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure =
-                                "The reprocessing rule does not compile: " + string.Join("; ",
-                                    compile.Errors.Select(e => e.GetMessage()));
+                                ReprocessingFailureSentences.RuleNotCompiled;
+                            returnTuple.EntityAnalysisModelRuleReprocessingInstance.FailureCategory =
+                                ReprocessingFailureCategory.RuleNotCompiled;
 
                             foreach (var compileError in compile.Errors)
                             {
-                                if (context.Services.Log.IsInfoEnabled)
-                                {
-                                    context.Services.Log.Debug(
-                                        $"Entity Reprocessing: Model {key} and Reprocessing Rule Model {returnTuple.EntityAnalysisModelRuleReprocessingInstance.EntityAnalysisModelsReprocessingRuleInstanceId} compile error {compileError.GetMessage()}.");
-                                }
+                                context.Services.Log.Error(
+                                    $"Entity Reprocessing: Model {key} and Reprocessing Rule Model {returnTuple.EntityAnalysisModelRuleReprocessingInstance.EntityAnalysisModelsReprocessingRuleInstanceId} compile error {compileError.GetMessage()}.");
                             }
 
                             if (context.Services.Log.IsDebugEnabled)
@@ -819,18 +887,26 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 returnTuple.FoundInstance = false;
-                returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure = ex.Message;
+                returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure =
+                    ReprocessingFailureSentences.RuleNotLoaded;
+                returnTuple.EntityAnalysisModelRuleReprocessingInstance.FailureCategory =
+                    ReprocessingFailureCategory.RuleNotLoaded;
+
                 context.Services.Log.Error($"EntityAnalysisModelRuleReprocessingInstance: has produced an error {ex}");
             }
 
-            if (returnTuple.FoundInstance &&
-                returnTuple.EntityAnalysisModelRuleReprocessingInstance.ReprocessingRuleCompileDelegate == null)
+            if (!returnTuple.FoundInstance ||
+                returnTuple.EntityAnalysisModelRuleReprocessingInstance.ReprocessingRuleCompileDelegate != null)
             {
-                returnTuple.FoundInstance = false;
-
-                returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure =
-                    "The compiled reprocessing rule does not expose a Match function.";
+                return returnTuple;
             }
+
+            returnTuple.FoundInstance = false;
+
+            returnTuple.EntityAnalysisModelRuleReprocessingInstance.Failure =
+                ReprocessingFailureSentences.RuleHasNoMatch;
+            returnTuple.EntityAnalysisModelRuleReprocessingInstance.FailureCategory =
+                ReprocessingFailureCategory.RuleHasNoMatch;
 
             return returnTuple;
         }

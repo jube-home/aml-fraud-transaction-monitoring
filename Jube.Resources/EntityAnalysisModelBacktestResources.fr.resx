@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>Le test rétrospectif est {0} et n'a aucun résultat.</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>Le résultat du test rétrospectif n'a rien à représenter dans ce graphique.</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>Un test rétrospectif immédiat s'arrête après {0} secondes ; réduisez la plage ou abaissez la limite, ou soumettez-le comme test rétrospectif en arrière-plan.</value>
   </data>

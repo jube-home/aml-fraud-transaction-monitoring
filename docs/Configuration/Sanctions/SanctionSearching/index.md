@@ -30,7 +30,7 @@ In the default installation of Jube there is only a single Sanction record, by n
 
 Manual Sanction invocation is available from the top level of the menu, at Sanctions. The page presents a form headed Sanctions search, with the results beneath it once a search has been made.
 
-The search made is held in the address of the browser, such that a search can be bookmarked or shared, taking the form `/sanctions?q=Robert+Mugabe&d=1`. The distance (`d`), the max distance ratio (`r`) and the max coverage ratio (`c`) are held in the address only where they differ from their defaults.
+The search made is held in the address of the browser, such that a search can be bookmarked or shared, taking the form `/sanctions?q=Robert+Mugabe&d=1`. The distance (`d`), the max distance ratio (`r`), the max coverage ratio (`c`), the match algorithm (`a`), the minimum similarity (`s`) and transliteration (`t`) are held in the address only where they differ from their defaults.
 
 {% comment %}SHOT id=sanctions-searching-results
      route=/sanctions?q=Robert+Mugaby&d=1
@@ -38,9 +38,9 @@ The search made is held in the address of the browser, such that a search can be
      frame=page
      state=the Sanctions page with the Multipart string Robert Mugaby and a Distance of 1 having been checked, the Matches grid showing the robert mugabe entry at a distance of 1 with its source and reference, and the Total aggregation and Aggregation by source grids beneath
      conveys=a search returns the matching entries with their distance, alongside every aggregation in total and by source
-     alt=The Sanctions page showing the search form with a multipart string and three sliders, a Matches grid with one entry at distance 1, and two aggregation grids listing sum, average, count, max, min, first, last and confidence{% endcomment %}
+     alt=The Sanctions page showing the search form with a multipart string and its matching options, a Matches grid with one entry at distance 1, and two aggregation grids listing sum, average, count, max, min, first, last and confidence{% endcomment %}
 
-![The Sanctions page showing the search form with a multipart string and three sliders, a Matches grid with one entry at distance 1, and two aggregation grids listing sum, average, count, max, min, first, last and confidence](sanctions-searching-results.png)
+![The Sanctions page showing the search form with a multipart string and its matching options, a Matches grid with one entry at distance 1, and two aggregation grids listing sum, average, count, max, min, first, last and confidence](sanctions-searching-results.png)
 
 ## Multipart strings and distance
 
@@ -62,7 +62,7 @@ A distance is henceforth read as follows: 0 is an exact match, 1 or 2 is a near 
 
 ## How a match is decided
 
-Three terms are needed before the sliders of the form can be understood. A token is one part of a multipart string, once cleaned as described under Splitting and cleaning, such that Robert Mugabe is two tokens. The distance ratio limits how many changes a single token may bear in proportion to its length. The coverage ratio is the number of tokens in the searched string divided by the number of tokens in the listed entry, and guards against a short name being matched to a much longer one, or the reverse.
+Three terms are needed before the sliders of the form can be understood. The steps below describe the default match algorithm, Levenshtein distance; the other two are described in [Sanction Model Invocation](../SanctionModelInvocation/index.html#match-algorithm-and-transliteration). A token is one part of a multipart string, once cleaned as described under Splitting and cleaning, such that Robert Mugabe is two tokens. The distance ratio limits how many changes a single token may bear in proportion to its length. The coverage ratio is the number of tokens in the searched string divided by the number of tokens in the listed entry, and guards against a short name being matched to a much longer one, or the reverse.
 
 For each listed entry the comparison proceeds as follows:
 
@@ -75,7 +75,7 @@ It follows that the three examples of the table above do not all return a result
 
 ## Fields
 
-The Sanctions search form takes the parameters described in the following table, the latter three being sliders:
+The Sanctions search form takes the parameters described in the following table:
 
 | Value              | Description                                                                                                                                                                                                                                                                                           | Example       |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
@@ -83,8 +83,11 @@ The Sanctions search form takes the parameters described in the following table,
 | Distance           | The maximum distance to be checked for and returned by the Levenshtein distance algorithm. Results will not be returned where this threshold, being the number of characters required to be changed for a match, has been exceeded. The slider runs from 0 to 5, and is 2 by default.                | 1             |
 | Max distance ratio | Scales down the allowed distance in proportion to the shorter token being compared, such that short tokens cannot match too loosely. The slider runs from 0 to 1, and is 0.3 by default, being the default of the SanctionsLevenshteinMaxDistanceRatio Environment Variable.                          | 0.3           |
 | Max coverage ratio | Rejects a candidate whose token count differs too greatly from the token count of the searched string. The slider runs from 0 to 5, and is 2 by default, being the default of the SanctionsLevenshteinMaxCoverageRatio Environment Variable.                                                         | 2             |
+| Match algorithm    | How the searched name is compared with a list entry, being Levenshtein distance (the default), Jaro-Winkler similarity or Token set, as for a sanction check in model invocation.                                                                                                                        | Token set     |
+| Minimum similarity | For Jaro-Winkler similarity and Token set only, the least similarity from 0 to 1 that counts as a match. The slider is 0.9 by default and is not available under Levenshtein distance, which ignores it.                                                                                               | 0.85          |
+| Transliterate Cyrillic and Greek | When switched on, Cyrillic and Greek script is transliterated to Latin in both the searched name and the list entries before they are compared. It is off by default.                                                                                                      | Off           |
 
-The Distance and Max coverage ratio sliders move in steps of 1 and the Max distance ratio slider in steps of 0.1, with the value presently chosen written beside each. Beneath the Multipart string the form states: A name or phrase; each part is matched against the sanctions lists.
+The Distance and Max coverage ratio sliders move in steps of 1, the Max distance ratio slider in steps of 0.1 and the Minimum similarity slider in steps of 0.05, with the value presently chosen written beside each. Beneath the Multipart string the form states: A name or phrase; each part is matched against the sanctions lists.
 
 The search is made upon clicking Check, or pressing Enter in the Multipart string, neither of which is available until a multipart string of something other than spaces has been entered. Moving a slider does not of itself repeat the search. While the search is under way the button reads Checking and cannot be pressed again. Until a search has been made the page states, beneath the form: Enter a name or phrase to search for.
 
@@ -118,8 +121,11 @@ The values are validated in the server, and a failure is a 400 with the standard
 * Distance, where given, is not a whole number from 0 to 50.
 * Max Distance Ratio, where given, is not a number from 0 to 1.
 * Max Coverage Ratio, where given, is not a number from 0 to 100.
+* Match Algorithm Id, where given, is not 1 (Levenshtein distance), 2 (Jaro-Winkler similarity) or 3 (Token set).
+* Minimum Similarity, where given, is not a number from 0 to 1.
+* Transliterate, where given, is not true or false.
 
-Not a number, infinity and negative values are refused. Through the API, an absent Distance is taken as 0 and an absent ratio takes its server wide default, whereas the page always sends all four values. It can be seen that the API accepts a wider range of Distance and Max Coverage Ratio than the sliders of the page offer.
+Not a number, infinity and negative values are refused. Through the API, an absent Distance is taken as 0 an absent ratio takes its server wide default, an absent `matchAlgorithmId` is 1, an absent `minimumSimilarity` is 0.9 and an absent `transliterate` is false. The page always sends the multipart string, Distance and the two ratios, and sends the other three only where they differ from these defaults. It can be seen that the API accepts a wider range of Distance and Max Coverage Ratio than the sliders of the page offer.
 
 ## Example
 
@@ -129,7 +135,13 @@ The Sanction functionality is exposed in the Invoke API, the user interface bein
 GET https://localhost:5001/api/Invoke/Sanction?multiPartString=Robert+Mugabe&distance=2&maxDistanceRatio=0.3&maxCoverageRatio=2
 ```
 
-Returning the following response payload, being a grand total and an aggregation breakdown by source alongside the raw matches, rather than a bare array of matches as in earlier versions:
+The match algorithm, minimum similarity and transliteration are the optional query string parameters `matchAlgorithmId`, `minimumSimilarity` and `transliterate`:
+
+```http
+GET https://localhost:5001/api/Invoke/Sanction?multiPartString=Robert+Mugabe&distance=2&matchAlgorithmId=3&minimumSimilarity=0.85&transliterate=true
+```
+
+Returning the following response payload, being a grand total and an aggregation breakdown by source alongside the raw matches:
 
 ```json
 {
@@ -199,7 +211,7 @@ The first step in the sanctions processing is to break the Multipart string pass
 
 Accented characters are also normalised (diacritics stripped) and everything is lower-cased before comparison, such that "Müller" and "Muller" tokenise identically.
 
-After splitting and cleaning, any token that is a single character, or that matches an entry in the server wide Stop Token list, is dropped from both the searched string and every sanction entry before matching. Stop tokens are common honorific and religious or cultural titles (for example, titles equivalent to "Sheikh" or "Imam" that are common in some naming conventions), so that a name written with such a title compares correctly against a list entry that omits it, and vice versa, without the extra token itself counting against the match. Stop tokens are seeded via a database migration rather than being administrable from this page, as described in [Sanctions Loader](../SanctionsLoader/index.html#stop-tokens).
+After splitting and cleaning, any token that is a single character, or that matches an entry in the server wide Stop Token list, is dropped from both the searched string and every sanction entry before matching. Stop tokens are common honorific and religious or cultural titles (for example, titles equivalent to "Sheikh" or "Imam" that are common in some naming conventions), so that a name written with such a title compares correctly against a list entry that omits it, and vice versa, without the extra token itself counting against the match. Stop tokens are supplied by a database migration rather than being administrable from this page, as described in [Sanctions Loader](../SanctionsLoader/index.html#stop-tokens).
 
 ### Stepping through the entries
 
@@ -217,7 +229,7 @@ Before comparison both the searched string and every entry are folded in the sam
 
 Lookalike letters are folded identically when the list is loaded and when a search or model lookup is made. Within a word, if every letter is either Latin or a Cyrillic or Greek letter that looks like a Latin one (for example Cyrillic a, e, o, p, c, x, y or Greek alpha, omicron, nu), the lookalikes are replaced by their Latin letters, such that a Cyrillic or Greek lookalike spelling of a listed Latin name is found at the same distance as the Latin spelling. A word containing any letter that has no Latin lookalike (for example Cyrillic g, d, l or Greek final sigma), and every Arabic, Urdu, Georgian and Devanagari word, is left exactly as written. Digits that resemble letters (0 and O, 1 and l) are not folded.
 
-Transliteration between scripts (Arabic or Cyrillic to Latin) is a separate feature and is not performed by the search, henceforth a Cyrillic or Arabic spelling will not match a Latin list entry. Transliteration of Cyrillic and Greek is available to a sanction check in model invocation, as described in [Sanction Model Invocation](../SanctionModelInvocation/index.html#match-algorithm-and-transliteration).
+Transliteration between scripts is a separate option. With Transliterate switched on, Cyrillic and Greek are transliterated to Latin, such that a Cyrillic spelling can match a Latin list entry; Arabic and other scripts are not transliterated. It is described in [Sanction Model Invocation](../SanctionModelInvocation/index.html#match-algorithm-and-transliteration).
 
 ## Limits
 

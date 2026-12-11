@@ -20,8 +20,18 @@ import { integrityApi } from '../integrity/api'
 import { analyticsApi } from '../askJoobyAnalytics/api'
 import { verdictOf } from '../integrity/model'
 import type { Operate } from '../story/path'
-import { BrainCircuit, Download, HeartPulse } from 'lucide-vue-next'
+import {
+  Banknote,
+  BrainCircuit,
+  ClipboardCheck,
+  Download,
+  HeartPulse,
+  KeyRound,
+  UserCheck,
+} from 'lucide-vue-next'
 import HubTile from '../components/HubTile.vue'
+import { archiveKeyModelKey, archiveKeysApi, summaryPill } from '../archiveKeys/archiveKeysApi'
+import { useFormat } from '../composables/useFormat'
 
 const props = withDefaults(
   defineProps<{
@@ -29,14 +39,77 @@ const props = withDefaults(
     canSample: boolean
     canIntegrity: boolean
     canAnalytics: boolean
+    canHolds?: boolean
+    canGovern?: boolean
+    canApprovals?: boolean
     pipeline?: boolean
+    modelGuid?: string
+    landlord?: boolean
+    holdsAwaiting?: number
+    analyticsAwaiting?: number
   }>(),
-  { pipeline: false },
+  {
+    canHolds: false,
+    canGovern: false,
+    canApprovals: false,
+    pipeline: false,
+    modelGuid: undefined,
+    landlord: false,
+    holdsAwaiting: undefined,
+    analyticsAwaiting: undefined,
+  },
 )
 
-const emit = defineEmits<{ operate: [which: Operate] }>()
+const emit = defineEmits<{
+  operate: [which: Operate]
+  archiveKeys: [modelGuid: string]
+}>()
 
 const { t } = useI18n()
+const format = useFormat()
+
+const archiveKeys = useQuery({
+  queryKey: computed(() => archiveKeyModelKey(props.modelGuid ?? '')),
+  queryFn: () => archiveKeysApi.byModel(props.modelGuid ?? ''),
+  enabled: computed(() => !props.pipeline && props.modelGuid !== undefined),
+  retry: false,
+  staleTime: 30_000,
+})
+
+const archiveKeysShown = computed(() => !props.pipeline && (archiveKeys.data.value?.total ?? 0) > 0)
+
+const archiveKeysPill = computed(() => {
+  const found = archiveKeys.data.value
+
+  if (!found) return undefined
+
+  const pill = summaryPill(found)
+
+  return t(`archiveKeys.tile.${pill.key}`, { count: format.number(pill.count) })
+})
+
+const archiveKeysTone = computed(() => {
+  const found = archiveKeys.data.value
+
+  return found === undefined
+    ? 'neutral'
+    : found.failed > 0
+      ? 'error'
+      : found.indexing > 0
+        ? 'warning'
+        : 'success'
+})
+
+const archiveKeysMeta = computed(() => {
+  const found = archiveKeys.data.value
+
+  return found === undefined
+    ? undefined
+    : t('archiveKeys.tile.meta', {
+        written: format.number(found.indexed),
+        total: format.number(found.total),
+      })
+})
 
 const report = useQuery({
   queryKey: computed(() => queryKeys.integrityReport(props.modelId)),
@@ -67,11 +140,17 @@ const analyticsCount = computed(() =>
   instances.isSuccess.value ? analyticsScoped.value.length : undefined,
 )
 
-const analyticsPill = computed(() =>
-  analyticsScoped.value.some((instance) => instance.active)
-    ? t('analytics.instances.active')
+const analyticsMeta = computed(() =>
+  instances.isSuccess.value
+    ? t('hierarchy.active', {
+        count: analyticsScoped.value.filter((instance) => instance.active).length,
+      })
     : undefined,
 )
+
+function awaitingPill(count: number | undefined): string | undefined {
+  return count === undefined || count === 0 ? undefined : t('hierarchy.awaiting', { count })
+}
 
 const verdict = computed(() => (report.data.value ? verdictOf(report.data.value) : undefined))
 
@@ -102,11 +181,11 @@ const integrityTone = computed(() => {
       id="analytics"
       :label="t('models.analytics.title')"
       :icon="BrainCircuit"
-      :meta="t('models.analytics.hint')"
+      :meta="analyticsMeta"
       :count="analyticsCount"
+      :pill="awaitingPill(analyticsAwaiting)"
+      tone="warning"
       :pending="instances.isPending.value"
-      :pill="analyticsPill"
-      tone="success"
       :order="135"
       @open="emit('operate', 'analytics')"
     />
@@ -129,6 +208,48 @@ const integrityTone = computed(() => {
       :pill="integrityPill"
       :tone="integrityTone"
       @open="emit('operate', 'integrity')"
+    />
+    <HubTile
+      v-if="!pipeline && canHolds"
+      key="holds"
+      id="holds"
+      :label="t('models.holds.title')"
+      :icon="Banknote"
+      :meta="t('models.holds.hint')"
+      :pill="awaitingPill(holdsAwaiting)"
+      tone="warning"
+      @open="emit('operate', 'holds')"
+    />
+    <HubTile
+      v-if="!pipeline && canGovern"
+      key="governance"
+      id="governance"
+      :label="t('models.governance.title')"
+      :icon="ClipboardCheck"
+      :meta="t('models.governance.hint')"
+      @open="emit('operate', 'governance')"
+    />
+    <HubTile
+      v-if="!pipeline && canApprovals"
+      key="approvals"
+      id="approvals"
+      :label="t('models.approvals.title')"
+      :icon="UserCheck"
+      :meta="t('models.approvals.hint')"
+      @open="emit('operate', 'approvals')"
+    />
+    <HubTile
+      v-if="archiveKeysShown"
+      key="archiveKeys"
+      id="archive-keys"
+      :label="t('archiveKeys.title')"
+      :icon="KeyRound"
+      :meta="archiveKeysMeta"
+      :count="archiveKeys.data.value?.total"
+      :pill="archiveKeysPill"
+      :tone="archiveKeysTone"
+      :openable="landlord"
+      @open="emit('archiveKeys', modelGuid ?? '')"
     />
   </div>
 </template>

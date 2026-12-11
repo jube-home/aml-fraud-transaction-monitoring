@@ -17,22 +17,17 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
-using Jube.Dto.Options;
-using Jube.Dto.Repository.Case;
 using Jube.Process;
-using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;
-using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.Service.Repository.Case;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -45,13 +40,13 @@ namespace Jube.Test.Process
 
         private static ProcessChangeAnnouncer Announcer(RecordingServiceChangeBus bus)
         {
-            return new ProcessChangeAnnouncer(bus, TimeSpan.Zero);
+            return new ProcessChangeAnnouncer(bus, TimeSpan.Zero, settle: TimeSpan.Zero);
         }
 
         private ProcessStepWorker Worker(
             FakeExternalTaskSource source, ScriptedStepExecutor executor, ProcessChangeAnnouncer announcer)
         {
-            Func<DbContext> factory = () => Fixture.GetApplicationDbContext();
+            var factory = () => Fixture.GetApplicationDbContext();
 
             return new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp), [executor], new ProcessWorkerOptions(),

@@ -63,4 +63,31 @@
     <data name="TenantNotFound" xml:space="preserve">
     <value>ეს ტენანტი არ არსებობს.</value>
   </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>ეს გაშვება არ არსებობს.</value>
+  </data>
+    <data name="TurnStateInvalid" xml:space="preserve">
+    <value>მდგომარეობის იდენტიფიკატორი არ არის 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) ან 6 (Abandoned)-დან ერთ-ერთი.</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>შეჩერების მიზეზის იდენტიფიკატორი უცნობია.</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>მდგომარეობის ნიშნის იდენტიფიკატორი უცნობია.</value>
+  </data>
+    <data name="TextNotPermitted" xml:space="preserve">
+    <value>საუბრების სიტყვებში ძიებას Ask Jooby-ის საუბრების წაკითხვის უფლება სჭირდება.</value>
+  </data>
+    <data name="TurnsNotPermitted" xml:space="preserve">
+    <value>სვლის მიხედვით გაფილტვრას Ask Jooby-ის გაშვებების წაკითხვის უფლება სჭირდება.</value>
+  </data>
+    <data name="AgentMaxLength" xml:space="preserve">
+    <value>აგენტის სახელი ძალიან გრძელია.</value>
+  </data>
+    <data name="HealthLevelInvalid" xml:space="preserve">
+    <value>გაშვების ჯანმრთელობის დონის იდენტიფიკატორი არ არის 1 (OnTrack), 2 (Watching) ან 3 (OffTrack).</value>
+  </data>
+    <data name="HealthEffortInvalid" xml:space="preserve">
+    <value>ძალისხმევის იდენტიფიკატორი არ არის 1 (Proportionate), 2 (Heavy) ან 3 (Extreme).</value>
+  </data>
 </root>

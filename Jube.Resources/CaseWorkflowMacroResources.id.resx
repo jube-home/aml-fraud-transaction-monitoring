@@ -81,4 +81,10 @@
     <data name="ImageLocationInvalid" xml:space="preserve">
     <value>Lokasi gambar harus berupa nama berkas ikon dan tidak boleh berisi pemisah jalur.</value>
   </data>
+    <data name="SuccessMessageMaxLength" xml:space="preserve">
+    <value>Pesan keberhasilan tidak boleh melebihi {0} karakter.</value>
+  </data>
+    <data name="FailureMessageMaxLength" xml:space="preserve">
+    <value>Pesan kegagalan tidak boleh melebihi {0} karakter.</value>
+  </data>
 </root>

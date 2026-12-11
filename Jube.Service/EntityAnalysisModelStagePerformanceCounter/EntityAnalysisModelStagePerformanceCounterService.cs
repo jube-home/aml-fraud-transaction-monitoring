@@ -130,7 +130,7 @@ namespace Jube.Service.EntityAnalysisModelStagePerformanceCounter
                 "Only include rows with CreatedDate on or before this UTC timestamp; defaults to the current time when omitted.")]
             DateTime? to = null,
             [Description(
-                "Exact match against StageId (1=Parse, 2=CheckIntegrityAndUpsert, 3=InlineFunctions, 4=InlineScripts, 5=Gateway, 6=CacheDbStorage, 7=Sanctions, 8=TtlCounters, 9=AbstractionRulesWithSearchKeys, 10=JoinReadTasks, 11=AbstractionRulesWithoutSearchKeys, 12=AbstractionCalculations, 13=ExhaustiveAdaptation, 14=HttpAdaptation, 15=Activation, 16=JoinWriteTasks, 17=WriteResponse, 18=BuildArchivePayload); null matches every row.")]
+                "Exact match against StageId (1=Parse, 2=CheckIntegrityAndUpsert, 3=InlineFunctions, 4=InlineScripts, 5=Gateway, 6=CacheDbStorage, 7=Sanctions, 8=TtlCounters, 9=AbstractionRulesWithSearchKeys, 10=JoinReadTasks, 11=AbstractionRulesWithoutSearchKeys, 12=AbstractionCalculations, 13=ExhaustiveAdaptation, 14=HttpAdaptation, 15=Activation, 16=JoinWriteTasks, 17=WriteResponse, 18=BuildArchivePayload, 19=AdvancedAnalyticsAdaptation, 20=Graph, 21=Svirfd, 22=Idempotency); null matches every row.")]
             int? stageId = null,
             [Description(
                 "Percentage (0-100) chance of including each row that already matches every other filter, evaluated independently per row -- e.g. 10 returns roughly a random one-tenth of matching rows, not the newest tenth. Omit for the normal most-recent-first behaviour. Not surfaced in any admin UI; intended for an agent building an unbiased baseline sample of activity to compare against later, rather than for browsing.")]

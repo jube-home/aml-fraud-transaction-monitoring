@@ -118,7 +118,7 @@ public sealed class AuthenticationSecretsInLogsTests(DatabaseFixture fx) : Authe
                 await using (var db = Fx.GetDbContext())
                 {
                     await Service(db).ChangePasswordAsync(new ChangePasswordRequestDto(Pw, NewPw),
-                        new NegotiateIdentity(true, user.Name));
+                        new AuthenticationRequestContext(new NegotiateIdentity(true, user.Name), null, null));
                 }
 
                 break;
@@ -126,7 +126,7 @@ public sealed class AuthenticationSecretsInLogsTests(DatabaseFixture fx) : Authe
                 await using (var db = Fx.GetDbContext())
                 {
                     await Service(db).ChangePasswordAsync(new ChangePasswordRequestDto(Wrong, NewPw),
-                        new NegotiateIdentity(true, user.Name));
+                        new AuthenticationRequestContext(new NegotiateIdentity(true, user.Name), null, null));
                 }
 
                 break;
@@ -230,7 +230,7 @@ public sealed class AuthenticationSecretsInLogsTests(DatabaseFixture fx) : Authe
         }
     }
 
-    private (string, string)[] Encrypted() =>
+    private static (string, string)[] Encrypted() =>
     [
         ("PasswordAsymmetricEncryption", "True"),
         ("PasswordAsymmetricEncryptionPrivateKey", TestRsa.PrivateKeyEnv()),
@@ -245,7 +245,7 @@ public sealed class AuthenticationSecretsInLogsTests(DatabaseFixture fx) : Authe
 
         var text = AllLogText();
 
-        foreach (var secret in secrets.Where(s => !String.IsNullOrEmpty(s)).Distinct())
+        foreach (var secret in secrets.Where(s => !string.IsNullOrEmpty(s)).Distinct())
         {
             text.Should().NotContain(secret, $"scenario '{scenario}' must not log a secret");
         }

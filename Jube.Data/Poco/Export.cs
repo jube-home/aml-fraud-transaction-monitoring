@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,23 +20,79 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("One configuration export, holding the exported bytes and their encrypted form, with the error if it failed.")]
+    [PrimaryKeyConstraint("PK_Export")]
+    [ForeignKeyConstraint("FK_Export_TenantRegistryId_TenantRegistry_Id", ["TenantRegistryId"], "TenantRegistry", ["Id"])]
+    [TableIndex("IX_Export_Guid", ["Guid"])]
     public class Export
     {
-        [Column("Id")]
+        [Column("Id", Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(2)] public int TenantRegistryId { get; set; }
-        [Column] [Nullable] [Key(3)] public byte[] Bytes { get; set; }
-        [Column] [Nullable] [Key(4)] public byte[] EncryptedBytes { get; set; }
-        [Column] [Nullable] [Key(5)] public byte? InError { get; set; }
-        [Column] [Nullable] [Key(6)] public string ErrorStack { get; set; }
-        [Column] [Nullable] [Key(7)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(8)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? CompletedDate { get; set; }
-        [Column] [Nullable] [Key(10)] public int? Version { get; set; }
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(1)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int TenantRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bytea")]
+        [Nullable]
+        [Key(3)]
+        public byte[] Bytes { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("bytea")]
+        [Nullable]
+        [Key(4)]
+        public byte[] EncryptedBytes { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(5)]
+        public byte? InError { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(6)]
+        public string ErrorStack { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(7)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(8)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? CompletedDate { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(10)]
+        public int? Version { get; set; }
     }
 }

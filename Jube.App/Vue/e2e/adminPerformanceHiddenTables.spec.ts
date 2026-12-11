@@ -1062,25 +1062,32 @@ const open = (grid: Grid) =>
 test.describe('Performance hub: the tables that were written but shown nowhere', () => {
   test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('the Engine family holds seventeen counters including the three new ones', async ({
+  test('the Engine family holds eighteen counters including the three new ones', async ({
     page,
   }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:Engine')
 
-    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(17)
+    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(18)
 
     for (const grid of grids.filter((g) => g.family === 'Engine'))
       await expect(page.getByTestId(`hub-open-${grid.area}`)).toContainText(grid.title)
   })
 
-  test('the RESP family holds thirteen counters including the six cache tables', async ({
+  test('the RESP family holds sixteen counters including the orchestrator and six cache tables', async ({
     page,
   }) => {
     await stub(page)
     await page.goto('/administration/performance?path=family:RESP')
 
-    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(13)
+    await expect(page.getByTestId('perf-areas').getByTestId(/^hub-open-/)).toHaveCount(16)
+
+    for (const area of [
+      'RespOrchestratorQuorum',
+      'RespOrchestratorStatus',
+      'RespOrchestratorEvent',
+    ])
+      await expect(page.getByTestId(`hub-open-${area}`)).toBeVisible()
 
     for (const grid of grids.filter((g) => g.family === 'RESP'))
       await expect(page.getByTestId(`hub-open-${grid.area}`)).toContainText(grid.title)
@@ -1090,8 +1097,8 @@ test.describe('Performance hub: the tables that were written but shown nowhere',
     await stub(page)
     await page.goto('/administration/performance')
 
-    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('17 counters')
-    await expect(page.getByTestId('hub-pill-RESP')).toHaveText('13 counters')
+    await expect(page.getByTestId('hub-pill-Engine')).toHaveText('18 counters')
+    await expect(page.getByTestId('hub-pill-RESP')).toHaveText('16 counters')
   })
 
   for (const grid of grids) {
@@ -1102,7 +1109,9 @@ test.describe('Performance hub: the tables that were written but shown nowhere',
 
         await page.getByTestId(`hub-open-${grid.area}`).click()
 
-        await expect(page).toHaveURL(new RegExp(`path=family:${grid.family},area:${grid.area}$`))
+        await expect(page).toHaveURL(
+          new RegExp(`path=section:performance~family:${grid.family},area:${grid.area}$`),
+        )
         const table = page.getByTestId(`payload-grid-${grid.area}`)
         await expect(table).toBeVisible()
         await expect(page.getByTestId('payload-count')).toContainText('1')

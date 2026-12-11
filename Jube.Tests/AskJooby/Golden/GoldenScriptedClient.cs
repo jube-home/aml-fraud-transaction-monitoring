@@ -19,7 +19,7 @@ using Jube.Test.AskJooby.Planning;
 using Jube.Test.AskJooby.Scenario;
 using Microsoft.Extensions.AI;
 using Newtonsoft.Json.Linq;
-using Jube.Test.AskJooby.Golden.Models;
+using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {
@@ -44,16 +44,19 @@ namespace Jube.Test.AskJooby.Golden
 
                 if (call.Saw(ChildMarker))
                 {
-                    foreach (var spawn in spawns.Where(spawn => call.Saw(spawn["task"]!.Value<string>()!)))
-                    {
-                        var childSteps = spawn["childSteps"]!.Children<JObject>().ToList();
+                    var candidates = spawns.Where(spawn => call.Saw(spawn["task"]!.Value<string>()!)).ToList();
+                    var matched = candidates.FirstOrDefault(spawn => CanRun(spawn, call)) ?? candidates.FirstOrDefault();
 
-                        return seen < childSteps.Count
-                            ? ToStep(childSteps[seen], call)
-                            : new ScriptStep.Text(Fill(spawn["childFinal"]!.Value<string>()!, call));
+                    if (matched is null)
+                    {
+                        return new ScriptStep.Text("The specialist has nothing to add.");
                     }
 
-                    return new ScriptStep.Text("The specialist has nothing to add.");
+                    var childSteps = matched["childSteps"]!.Children<JObject>().ToList();
+
+                    return seen < childSteps.Count
+                        ? ToStep(childSteps[seen], call)
+                        : new ScriptStep.Text(Fill(matched["childFinal"]!.Value<string>()!, call));
                 }
 
                 return seen < rootSteps.Count
@@ -104,6 +107,19 @@ namespace Jube.Test.AskJooby.Golden
                     yield return inner;
                 }
             }
+        }
+
+        private static bool CanRun(JObject spawn, ModelCallRecord call)
+        {
+            if (call.ToolNames is null)
+            {
+                return true;
+            }
+
+            return spawn["childSteps"]!.Children<JObject>()
+                .Select(step => step["spawn"] is not null ? "SpawnAgent" : step["tool"]?.Value<string>())
+                .Where(name => name is not null)
+                .All(name => call.ToolNames.Contains(name!));
         }
 
         private static int Depth(JObject spawn)

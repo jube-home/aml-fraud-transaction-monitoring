@@ -20,7 +20,6 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 
@@ -56,7 +55,7 @@ namespace Jube.Data.Repository
             var rows = await BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -85,7 +84,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.Target != null && w.Target.ToLower().Contains(lowerSearch)) ||

@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Svirfd
+title: Svirfd on a Model
 nav_order: 2.5
 parent: Models
 grand_parent: Configuration
@@ -39,18 +39,18 @@ A Request XPath has the data type IP. It is held as text and behaves as a String
 
 | Value               | Description                                                                                                                                                                                        | Example  |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
-| Name                | The name rules read the record by, as `Svirfd.{Name}.{Member}`. Letters and digits only, starting with a letter, and unique within the model.                                                      | Customer |
+| Name                | The name rules read the record by, as `Svirfd.{Name}.{Member}`, unique within the model. It is saved as its token: every character other than a letter, a digit or `_` becomes `_`, so `Customer device` is saved as `Customer_device`, and the form says so beneath the field. | Customer |
 | Description         | An optional free text description of what the Svirfd entry is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                          | The record found for the IP address |
 | Active              | Whether the address is looked up on every invocation. On by default.                                                                                                                               | True     |
 | Locked              | Whether the entry is protected from change.                                                                                                                                                        | False    |
 | Request x path name | A Request XPath of the model with data type IP, whose value is the address looked up, selected from the fields of the model. Required.                                                             | IP       |
 | Response payload    | Whether the whole record is returned in the response JSON under `Svirfd`. Off by default.                                                                                                          | False    |
-| Archive             | Whether the record is written into the archive JSON under `svirfd`, which reporting, training and the case journal read. On by default.                                                            | True     |
-| Narrative           | Whether the plain English narrative is rendered onto the record, such that it is returned in the response and archived with it. On by default, and switched off to keep the record to data alone.  | True     |
+| Archive             | Whether the record is written into the archive JSON under `svirfd`, which reporting, training and the case journal read. Off by default.                                                           | True     |
+| Narrative           | Whether the plain English narrative is rendered onto the record, such that it is returned in the response and archived with it. Off by default, the record otherwise being data alone.            | True     |
 
 The server makes the label from the name of the property, which is why the form reads Request x path name.
 
-The form is arranged in the groups Identity, Field, Output and Audit (collapsed), and the list of entries shows, beside the Name, whether each is Active and its Field. A new entry is presented with Active, Archive and Narrative on and Response payload off, Active being on for a new record being the reverse of most child objects. Unlike a Graph Recall entity, Response payload and Archive are not exclusive, and both may be on.
+The form is arranged in the groups Identity, Field, Output and Audit, and the list of entries shows, beside the Name, whether each is Active and its Field. A new entry is presented with Active on and Archive, Narrative and Response payload off, Active being on for a new record being the reverse of most child objects. Unlike a Graph Recall entity, Response payload and Archive are not exclusive, and both may be on.
 
 A value that is not an address, or a lookup that cannot be answered, leaves the entry absent, in which case every member reads as `Nothing` and a rule never fails because of it.
 
@@ -58,14 +58,14 @@ A value that is not an address, or a lookup that cannot be answered, leaves the 
 
 An entry is validated in the server, and is rejected where:
 
-* The Name is empty, is not letters and digits starting with a letter, or already exists in the model.
+* The Name is empty, or its saved form already exists in the model.
 * The request field is not selected, or is not a Request XPath of the model having the data type IP.
 
 Each failure is written beneath the field it relates to and counted in the summary at the head of the form, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the messages as follows:
 
 | Field               | Message                                                                                                                                                   |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Name                | A name is required. The name must start with a letter and contain only letters and digits, because rules read it as Svirfd.{Name}.{Member}. An entry with this name already exists on the model. A limit upon its length is stated in the form The name may be at most, followed by the number of characters. |
+| Name                | A name is required. An entry with this name already exists on the model. A limit upon its length is stated in the form The name may be at most, followed by the number of characters. |
 | Description         | The description must be 500 characters or fewer.                                                                                                                                                                                                                                                              |
 | Request x path name | The request field whose value identifies the entry is required. The field must be a request XPath of this model with data type IP.                        |
 
@@ -122,6 +122,10 @@ var other = await context.EntityAnalysisModel.Services.Svirfd.LookupAsync("203.0
 ## The case journal
 
 For a transaction that has an archived record, the [Case Key Journal](../../CaseManagement/WorkingCaseKeyJournal/index.html) shows the members of the record as the `svirfd` columns, and on an IP key of the transaction card opens the Svirfd panel: a fresh lookup of the same address beside the archived record, with every member that has changed since, marked.
+
+## Reprocessing
+
+A transaction replayed by [Reprocessing](../../Reprocessing/index.html) is looked up again from the local database, so the record is replaced with today's lookup. The remote lookup is not made on a replay, so a run does not spend any of the lookups the open tier allows. Where no lookup is made, the record the transaction was given is carried over unchanged.
 
 ## Modes and limits
 

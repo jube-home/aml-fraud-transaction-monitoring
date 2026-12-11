@@ -14,7 +14,7 @@ The terms used on this page are introduced in [Graph Concepts](../Concepts/index
 
 ## Where it lives
 
-Navigate through the menu to Graph, which presents the directory of graphs at `/graph`. Opening a graph presents the explorer for that graph at `/graph/{guid}`, where the guid is that of the Graph Registry.
+Navigate through the menu to Graph, which presents the directory of graphs at `/graph`. Opening a graph presents that graph at `/graph/{guid}`, where the guid is that of the Graph Registry. The page is told as a story of up to three cards, one beneath the other: Graphs, which is the directory; Graph, which is the findings of the graph opened, being what is waiting on the network; and Pattern, Community or Entity, which is the investigation, being the explorer drawn around one entity. Only the last card is open. Each card before it is folded to a single line stating its name and its facts, and clicking that line returns to it. The back button of the browser steps back through the same cards.
 
 ## The directory
 
@@ -53,23 +53,107 @@ On a clean installation the directory lists one graph, Demonstration payments ne
 
 ![The Graphs directory listing one graph, Demonstration payments network, with its default layout, hops, window and render cap, and an Open action](graph-exploring-directory.png)
 
+## The findings
+
+A graph opens on its findings: what the background jobs have found on the network, in the order in which it wants attention. The card is headed Graph, with the name of the graph, the number of Patterns to review and the number of Communities at risk, and these facts remain on its line once an investigation is opened beneath it. Refresh reads the lists again. The line Graphs above the card returns to the directory.
+
+Beneath are four tiles, each a count with a line stating what is counted and a button that opens the tab holding it:
+
+| Tile                 | What it counts                                                                                                                        |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| Patterns to review   | The patterns in the state New, which is to say those waiting for a decision.                                                          |
+| Communities at risk  | The communities confirmed at twice the confirmed rate of the tenant or above.                                                         |
+| Hubs                 | The entities with so many neighbours that traversal stops at them.                                                                    |
+| Saved explorations   | The views of this graph the user has kept.                                                                                            |
+
+A count that has reached the limit of its list is shown with a plus, as in 50+, and Communities at risk then states that it is counted among the 50 most confirmed. A count of nothing is shown as 0.
+
+Beneath the tiles is the card Start from an entity, described under Drawing a network below, and beneath that the four tabs Patterns, Communities, Hubs and Explorations, each bearing its count. Patterns is open to begin with. Patterns, communities and hubs belong to the tenant and are the same whichever graph is open. Explorations belong to the graph.
+
+### Patterns
+
+The patterns found by the background jobs, the 50 most recently detected to begin with, those in the state New first and, among those, the highest score first. Where there are more than are shown, Show more beneath the cards doubles the number read, to a limit of 500. Each is a card:
+
+| Element       | Description                                                                                                                                                                         |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The name      | The kind of pattern in words, as in Smurfing, type two or Scatter-gather, with its icon.                                                                                            |
+| The anchor    | The key and the value of the node the pattern is anchored on.                                                                                                                       |
+| The state     | New, Seen, Dismissed or Cased.                                                                                                                                                      |
+| Score         | The score of the pattern, comparable only between patterns of one kind.                                                                                                             |
+| Members       | The number of nodes in the pattern.                                                                                                                                                 |
+| Window        | The period over which the pattern was detected.                                                                                                                                     |
+| The meaning   | One line stating what the kind of pattern is, as in One source splits an amount across several intermediaries, which each pass it on to one destination.                            |
+| The sentence  | Shown only for a kind of pattern the page has no name for: the sentence written for the pattern in place of the meaning.                                                       |
+| Investigate   | Opens the investigation on the anchor of the pattern, with the members and edges of the pattern outlined.                                                                           |
+| Decide        | Opens Decide this pattern, described under Deciding a pattern below. Presented only to a user holding permission 51, and not for a pattern in the state Cased.                       |
+| In case {id}  | A link to the case, where the pattern is attached to one.                                                                                                                           |
+
+Above the cards are the filters. State is All states, New, Seen, Dismissed or Cased, and is New to begin with, such that the tab opens on the patterns waiting for a decision. Kind is All kinds or one of the ten kinds of pattern. Detected is offered for every state other than New, and is Last 7 days, Last 30 days, Last 90 days, Last 365 days or Any time, Last 30 days to begin with: it keeps to the patterns last detected within the period, such that the patterns already decided do not accumulate in the list. The patterns in the state New are never limited by a period. Where the filters match nothing the tab reads No patterns match the state and kind chosen. and offers Clear the filters, which returns to New, All kinds and Last 30 days. Where there are no patterns at all it reads No patterns detected., and where they cannot be read Patterns could not be loaded. with Try again.
+
+In the demonstration network the tab lists, among others, a Scatter-gather, a Fan-out and a Smurfing, type two anchored on ACC-300, a Fan-in anchored on ACC-310, a Temporal cycle anchored on ACC-400 and a Pass-through anchored on ACC-77. Investigate on the Scatter-gather draws ACC-300 with its five intermediaries and ACC-310 outlined. No Structuring window is listed for the cash deposits into ACC-441, for the reason given under Motifs, or patterns in [Graph Concepts](../Concepts/index.html), where the meaning of each kind and of its score is also set out. The score is comparable only between patterns of one kind: a Fan-out of score 5 pays five accounts, whereas a Pass-through of score 0.98 passed on 98% of what it received.
+
+### Communities
+
+The communities of the tenant, to a limit of 50, those with the most confirmed cases first and then the largest, in a grid:
+
+| Column       | Description                                                                                                                                             |
+|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Community    | The number of the community.                                                                                                                            |
+| Label        | The commonest kinds of node among its members, with counts, as in AccountId x12, FingerprintHash x9, MAC x8.                                            |
+| Members      | The number of nodes in the community.                                                                                                                   |
+| Density      | How closely the members are linked to one another.                                                                                                      |
+| Confirmed    | The number of confirmed cases among its members.                                                                                                        |
+| Closed       | The number of closed cases among its members.                                                                                                           |
+| Tenant rate  | The ratio to the confirmed rate of the tenant, as in 1.0×. At 2.0× or above it reads, for example, 3.0× · at risk. Not measured where there is no ratio. |
+| Actions      | Open, which opens the investigation on the most central member of the community, with up to 50 of its members outlined.                                 |
+
+Where there are none the tab reads No communities computed yet., and where they cannot be read Communities could not be loaded.
+
+The ratio is read as described under Communities in [Graph Concepts](../Concepts/index.html): 3.0× is three times the confirmed rate of the tenant, 1.0× is the same as the tenant, and no ratio means no closed case to judge by. The number of a community changes each time the communities are found afresh, each minute by default, hence a community is to be recognised by its members and not by its number, and a link holding a community outlined does not outlast the cycle.
+
+In the demonstration network a single community shows a ratio, of 1.0×, being that which holds ACC-915, the one closed case of the tenant.
+
+### Hubs
+
+The nodes marked as hubs, together with every node that carries a hub policy whether or not it is a hub at present, to a limit of 500, those with the most neighbours first, in a grid of Key, Value, Neighbours and Policy. Open opens the investigation on the hub. Where there are none the tab reads No hubs detected., and where they cannot be read Hubs could not be loaded. In the demonstration network the tab lists one hub, MAC-PUBLIC-WIFI-CAFE-01 of the kind MAC with 59 neighbours, once the hubs job has run upon the built network, and reads No hubs detected. before then.
+
+A user holding permission 51 is also presented, against each hub, with Set policy, which opens Set the hub policy, stating the value of the hub and the number of its neighbours, with three choices:
+
+| Choice       | Meaning                                                                                 |
+|--------------|-----------------------------------------------------------------------------------------|
+| Automatic    | The node is a hub or not as the calculation decides.                                    |
+| Never a hub  | The node is not to be treated as a hub, whatever its number of neighbours.              |
+| Always a hub | The node is to be treated as a hub, whatever its number of neighbours.                  |
+
+Save policy records the choice for everyone in the tenant and confirms with Hub policy saved., and Cancel leaves the policy as it was. The node is changed at once, and the edges leading to it at the next cycle of the hubs job, hourly by default, from which point the neighbourhoods drawn reflect it.
+
+Never a hub is for a node that looks like a hub and is in truth of interest, such as a device shared by sixty accounts that turns out to be a mule farm. Always a hub is for a node beneath the threshold that is known to mean nothing, such as the address of a small branch.
+
+A node set to Never a hub remains in the list, with its policy shown, such that it can be set back to Automatic. Upon being set back to Automatic it leaves the list where it is not a hub at that moment, and returns to it at the next cycle of the hubs job where the calculation finds it to be one. The tab holds no control by which a node that is neither a hub nor under a policy can be set to Always a hub.
+
+### Explorations
+
+An exploration is a saved view: a name under which the present state of the investigation is kept, to be returned to later. Each is a card bearing its name, with Open, which restores the view, and Delete, which asks under Delete this exploration? with {name} is deleted for you. The graph is not changed., and confirms with Exploration deleted.
+
+An exploration is saved from the investigation, with Save exploration in the decide panel, as described under The decide panel below. An exploration holds what is kept in the address, as listed under What is kept in the address below. It does not hold the window, Show hubs or Min amount. Explorations are private to the user who saved them, are listed in order of name, and where there are none the tab reads No saved explorations for this graph. Draw a network, then use Save exploration in the decide panel to keep the view. An exploration records where to look and not what was seen: restoring it draws the network as it now stands, under the permissions of the user.
+
 ## Drawing a network
 
-At the head of the explorer are All graphs, which returns to the directory, the name of the graph, and the three controls that set the seed:
+Where the entity to start from is already known, the card Start from an entity on the findings draws its network without regard to any finding. It holds the three controls that set the seed:
 
-| Control | Description                                                                                                                                                                                             |
-|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Key     | The kind of node to start from, chosen from the node keys of the edges of the graph, in order of name, the first being selected. Where the edges cannot be read, a text box reading e.g. AccountId is presented instead. |
-| Value   | The value to start from, typed exactly as it is stored. Leading and trailing spaces are removed.                                                                                                        |
-| Draw    | Draws the network around the key and value. Nothing happens where either is empty.                                                                                                                      |
+| Control       | Description                                                                                                                                                                                             |
+|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Key           | The kind of node to start from, chosen from the node keys of the edges of the graph, in order of name, the first being selected. Where the edges cannot be read, a text box reading e.g. AccountId is presented instead. |
+| Value         | The value to start from, typed exactly as it is stored. Leading and trailing spaces are removed.                                                                                                        |
+| Draw network  | Draws the network around the key and value. Nothing happens where either is empty.                                                                                                                      |
 
-Until a seed is drawn the page reads Enter a key and value above to draw its network.
+Drawing a network, like Investigate on a pattern and Open on a community, a hub or an exploration, leaves the findings for the investigation. The line Graph, above the investigation, returns to the findings on the tab and with the filters that were left, as does the back button of the browser.
 
-To follow the example, choose the Key AccountId, enter the Value ACC-441 and click Draw. The network of ACC-441 is drawn at the Default hops of the graph, which is two in the demonstration, in the default layout of the graph, over the default window of the graph, with hubs hidden.
+To follow the example, choose the Key AccountId, enter the Value ACC-441 and click Draw network. The network of ACC-441 is drawn at the Default hops of the graph, which is two in the demonstration, in the default layout of the graph, over the default window of the graph, with hubs hidden.
 
-On a new installation nobody has to prepare the demonstration data. The seeded transactions are read into the graph by the build job (`WaitGraphBuild`, a cycle a minute) from the start of the retention period, so the network of ACC-441 is complete a few minutes after the application starts; before that the page draws what has been read so far. The hubs are marked by a separate job (`WaitGraphHubs`, once an hour). Its first cycle does not wait for the hour and does not run on a graph that is still empty: it runs once the build job has completed a cycle, without failing, that took up everything the archive held at the cycle before, and in any case no sooner than a minute after the application starts. The hourly schedule follows from that cycle. On a new installation the build is a cycle a minute and the first cycle only notes where the archive has reached, so the hubs are marked about two minutes after the application starts, once the build has been through the seeded transactions; until then the café network address MAC-PUBLIC-WIFI-CAFE-01 is an ordinary node, the hubs badge reads no hubs hidden and the network shows one node more than the figures on this page (22 at one hop, 78 at two, 248 at three). Every figure on this page is the one read after that cycle.
+On a new installation nobody has to prepare the demonstration data. The demonstration transactions are read into the graph by the build job (`WaitGraphBuild`, a cycle a minute) from the start of the retention period, so the network of ACC-441 is complete a few minutes after the application starts; before that the page draws what has been read so far. The hubs are marked by a separate job (`WaitGraphHubs`, once an hour). Its first cycle does not wait for the hour and does not run on a graph that is still empty: it runs once the build job has completed a cycle, without failing, that took up everything the archive held at the cycle before, and in any case no sooner than a minute after the application starts. The hourly schedule follows from that cycle. On a new installation the build is a cycle a minute and the first cycle only notes where the archive has reached, so the hubs are marked about two minutes after the application starts, once the build has been through the demonstration transactions; until then the café network address MAC-PUBLIC-WIFI-CAFE-01 is an ordinary node, the hubs badge reads no hubs hidden and the network shows one node more than the figures on this page (22 at one hop, 78 at two, 248 at three). Every figure on this page is the one read after that cycle.
 
-Drawing a new seed starts afresh: the selection, the expanded nodes, the cursor of the time strip, any paths and any highlighted pattern or community are cleared. The view, the hops, the layout and the edge kinds chosen are kept.
+Drawing a new seed, which within the investigation is done with Explore from here on a selected node, starts afresh: the selection, the expanded nodes, the cursor of the time strip, any paths and any highlighted pattern or community are cleared. The view, the hops, the layout and the edge kinds chosen are kept.
 
 For the demonstration network the Key list offers AccountId, CreditCardHash, Email, FingerprintHash and MAC, being the kinds of node of its five edges, and also Case, which arises from the In case edge added to every graph. Case, with the number of a case as the Value, draws the network around that case.
 
@@ -77,8 +161,8 @@ For the demonstration network the Key list offers AccountId, CreditCardHash, Ema
      route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=AccountId&gq=ACC-441
      steps=wait-for:Legend
      frame=page
-     state=the explorer for the Demonstration payments network seeded on AccountId ACC-441: the seed controls at the head, the toolbar with 2 hops and Force active and the hubs badge reading 1 hub hidden, the canvas with ACC-441 at the centre joined to DEV-8831A and through it to three accounts, the time strip with its sliders, and the legend
-     conveys=the explorer is a toolbar, a canvas, a time strip and a legend, all answering to one seed
+     state=the explorer for the Demonstration payments network seeded on AccountId ACC-441: the context band at the head naming the entity, the toolbar with 2 hops and Force active and the hubs badge reading 1 hub hidden, the canvas with ACC-441 at the centre joined to DEV-8831A and through it to three accounts, the time strip with its sliders, the legend, and the decide panel beside the explorer
+     conveys=the investigation is a context band, an explorer of toolbar, canvas, time strip and legend, and a decide panel, all answering to one seed
      alt=The Graph page showing the network around account ACC-441 with a toolbar of view, layout, edge and hub controls above the canvas, and a time strip and legend beneath{% endcomment %}
 
 ![The Graph page showing the network around account ACC-441 with a toolbar of view, layout, edge and hub controls above the canvas, and a time strip and legend beneath](graph-exploring-canvas.png)
@@ -121,14 +205,14 @@ A label is written on a line only where the picture holds 40 edges or fewer, as 
 
 Resting the pointer on a node presents, in this order: its value; its kind; a line giving the kind again, degree and its number of neighbours, and where they apply hub, its hops from a confirmed case, its open cases and its confirmed cases; Edges in and out, being the lines drawn to and from it in this picture; First seen; and its badges. Resting the pointer on a line presents the two ends, joined by to where the line has an arrow and by and where it has none; Weight; the name of the edge definition; Events, where there is more than one transaction in the window; and First and Last, being the earliest and the latest transaction in the window. The dates so shown are in UTC.
 
-For ACC-441 the icons fall out as follows, from the Icons group of the seeded edge definitions: accounts, including the beneficiaries, bear a landmark; devices a smartphone; network addresses a router; email addresses an envelope; cards a credit card; and cases a briefcase. The colours tell the kinds apart as well.
+For ACC-441 the icons fall out as follows, from the Icons group of the supplied edge definitions: accounts, including the beneficiaries, bear a landmark; devices a smartphone; network addresses a router; email addresses an envelope; cards a credit card; and cases a briefcase. The colours tell the kinds apart as well.
 
 
 Above the canvas, to the right, are Zoom out, Fit and Zoom in. The canvas is moved by dragging, and is fitted to the space each time it is drawn afresh. While a change is being fetched the previous picture remains, with a small spinner, such that the canvas does not flash empty between changes, and the nodes already on screen keep their positions where the layout allows.
 
 ### Selecting
 
-* **A node** is selected by clicking it, or by moving to it with the keyboard and pressing Enter or Space. It is outlined, and the Selected node panel opens beside the canvas.
+* **A node** is selected by clicking it, or by moving to it with the keyboard and pressing Enter or Space. It is outlined, and its facts are shown in the Selected node panel.
 * **An edge** is selected by clicking its line. It is outlined. On a case, the Journal is narrowed to the transactions behind the edge.
 * **Nothing** is selected by clicking an empty part of the canvas, or by pressing Escape.
 
@@ -167,7 +251,7 @@ For ACC-441, switching off Pays leaves the ring of four accounts around the devi
 
 ### Show hubs
 
-A switch, off to begin with, beside a badge stating how many hubs next to the seed were left out, as in no hubs hidden, 1 hub hidden or 3 hubs hidden. Switching it on walks through hubs, drawing each as a hexagon, and the badge then reads no hubs hidden, nothing being left out. The count is of the hubs one hop from the seed only, under the Edges chosen and without regard to the window. A hub further out is left out likewise and is not counted, hence no hubs hidden does not mean that the neighbourhood is free of them, and the Hubs tab of the rail is the place to see them all. For ACC-441 the badge reads 1 hub hidden, being the public wifi address, and switching Show hubs on brings in the wifi address and, at two hops, up to 25 of the accounts that used it.
+A switch, off to begin with, beside a badge stating how many hubs next to the seed were left out, as in no hubs hidden, 1 hub hidden or 3 hubs hidden. Switching it on walks through hubs, drawing each as a hexagon, and the badge then reads no hubs hidden, nothing being left out. The count is of the hubs one hop from the seed only, under the Edges chosen and without regard to the window. A hub further out is left out likewise and is not counted, hence no hubs hidden does not mean that the neighbourhood is free of them, and the Hubs tab of the findings is the place to see them all. For ACC-441 the badge reads 1 hub hidden, being the public wifi address, and switching Show hubs on brings in the wifi address and, at two hops, up to 25 of the accounts that used it.
 
 Show hubs is not kept in the address and is off again when the page is opened afresh.
 
@@ -224,7 +308,7 @@ A seed that is a node yet has no link within the window is a different matter: i
 
 ## The Selected node panel
 
-Selecting a node opens the panel, titled Selected node, beside the canvas (beneath it on a narrow screen). While the facts are fetched the panel shows a placeholder, and where they cannot be fetched it reads The node could not be loaded.
+Selecting a node shows its facts in the panel titled Selected node. On the Graph page the panel is a card of the decide panel, which reads Select a node on the canvas, or a lane in Explode, to see its facts. until a node is selected, and where the decide panel is hidden it is beside the canvas. On a case it is beside the canvas (beneath it on a narrow screen). While the facts are fetched the panel shows a placeholder, and where they cannot be fetched it reads The node could not be loaded.
 
 ### What the panel states
 
@@ -274,7 +358,7 @@ Three points of reading deserve care:
      route=/graph/6f1a3c2e-9b7d-4e2a-8c3f-2d9e1b7a5c41?gk=FingerprintHash&gq=DEV-8831A
      steps=click:Explode, click:Select, click:Explode
      frame=page
-     state=the explorer seeded on the device DEV-8831A with one of the four accounts that share it selected on the canvas and outlined, and the Selected node panel open beside the canvas showing the key and value, Neighbours, Open cases, Closed cases, Hops to confirmed, First seen, Last seen, the edge definitions with their counterparts, Why it matters and the row of actions
+     state=the explorer seeded on the device DEV-8831A with one of the four accounts that share it selected on the canvas and outlined, and the Selected node card of the decide panel showing the key and value, Neighbours, Open cases, Closed cases, Hops to confirmed, First seen, Last seen, the edge definitions with their counterparts, Why it matters and the row of actions
      conveys=selecting a node opens its facts beside the picture, with the reasons it matters in plain sentences and the actions that start from it
      alt=The network around device DEV-8831A with one account selected and a panel beside the canvas listing its neighbours, cases, hops to a confirmed case, first and last seen dates, reasons it matters and buttons to expand, find paths, follow the money and pivot{% endcomment %}
 
@@ -427,73 +511,55 @@ To follow the example, with ACC-441 drawn at two hops, click Play. The deposits 
 
 Beneath the time strip the legend, which is the key to the icons of the canvas, states what the icons, shapes and lines mean: the icon of each kind of node drawn, the kind of the seed first and the others in order of name, Hub, Cluster, Confirmed true positive, Open case, Soft link, Money or ownership, and Tagged, with hops to the nearest tagged transaction or case. It then lists each edge definition of the graph with its kind (Identity, Money, Ownership, Resolution or Case), and Restricted where it applies.
 
-## The rail
+## The context band
 
-The rail is the part of the Graph page concerned with the network of the tenant as a whole, in place of one seed. On a very wide screen it is beside the explorer. Otherwise it is opened with the Rail button above the explorer, which bears the number of patterns, and is closed with Escape or by clicking outside it. It has four tabs, the second of which is open to begin with.
+Above the explorer, the investigation states what is under review and what is asked of the user:
 
-Patterns, communities and hubs belong to the tenant and are the same whichever graph is open. Explorations belong to the graph.
+| Element             | Description                                                                                                                                                           |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The subject         | Pattern, Community or Entity, with the name of the pattern or Community {number}, and the key and value of the seed.                                                  |
+| The facts           | For a pattern, its state, Score, Members and Window.                                                                                                                  |
+| The demand          | One sentence stating what is wanted, as set out below.                                                                                                                |
+| {position} of {total} | The place of the pattern in the list of patterns as filtered on the findings.                                                                                       |
+| Previous and Next   | Move to the pattern before and after in that list, without returning to the findings.                                                                                 |
 
-### Explorations
+| Under review                       | The demand                                                                                                         |
+|------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| A New pattern                      | This pattern is waiting for a decision. Review the network, then attach it to a case, mark it seen or dismiss it. |
+| A Seen pattern                     | Seen, not yet resolved. Attach it to a case or dismiss it.                                                         |
+| A Dismissed pattern                | Dismissed. Nothing more is demanded; it can still be attached to a case.                                           |
+| A Cased pattern                    | Attached to case {id}. Nothing more is demanded.                                                                   |
+| A community                        | A community needs no decision. Review its members and open the entities that matter.                               |
+| An entity                          | Exploring one entity. Select a node to see its facts.                                                              |
 
-An exploration is a saved view: a name under which the present state of the explorer is kept, to be returned to later.
+Upon a decision the band reads Decided. Another finding is waiting. and offers Next finding, which moves to the next pattern not yet decided, or reads Decided. Nothing else is waiting in this queue. and offers Back to findings.
 
-| Element          | Description                                                                                                                                              |
-|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Name this view   | The name, of up to 80 characters. Disabled until a seed is drawn.                                                                                        |
-| Save             | Saves the exploration, confirming with Exploration saved. Saving under a name already used on the same graph replaces that exploration.                  |
-| An exploration   | Clicking the name restores the view.                                                                                                                     |
-| Delete {name}    | Removes the exploration, at once and without confirmation.                                                                                               |
+## The decide panel
 
-An exploration holds what is kept in the address, as listed under What is kept in the address below. It does not hold the window, Show hubs or Min amount. Explorations are private to the user who saved them, are listed in order of name, and where there are none the tab reads No saved explorations for this graph. An exploration records where to look and not what was seen: restoring it draws the network as it now stands, under the permissions of the user.
+Beside the explorer is the decide panel, which holds everything that can be done about what is under review. It is hidden and shown with the control above it, in which case the facts of a selected node are shown beside the canvas instead. On a narrow screen it is beneath the explorer.
 
-### Patterns
+| Card           | Presented                    | Holds                                                                                                                                                 |
+|----------------|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| This pattern   | Where a pattern is outlined  | The state of the pattern and, for a user holding permission 51, Attach to case, Mark seen and Dismiss. In case {id} where it is attached to a case.   |
+| This community | Where a community is outlined | Members, Density, Confirmed and Closed, and the sentence of the community.                                                                           |
+| Selected node  | Always                       | The facts and actions of the selected node, as described under The Selected node panel above, and Hub policy for a hub, for a user holding permission 51.    |
+| Keep           | Always                       | Save exploration.                                                                                                                                     |
 
-The patterns found by the background jobs, to a limit of 50, the most recently detected first and, among those, the highest score first.
+### Deciding a pattern
 
-| Element             | Description                                                                                                                                                                       |
-|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| The state filter    | All states, New, Seen, Dismissed or Cased. All states to begin with.                                                                                                              |
-| A pattern           | Its kind, its state, the value of the node it is anchored on, score {score} and {count} members, with a sentence beneath giving the kind, the anchor, the members, the score and the period. |
-| Clicking a pattern  | Draws the network afresh with the anchor of the pattern as the seed and selected, and the members and edges of the pattern outlined.                                              |
-| Mark seen           | Offered for a New pattern. Records that it has been looked at.                                                                                                                    |
-| Dismiss             | Offered unless the pattern is Dismissed or Cased. Records that it is of no interest.                                                                                              |
-| Attach to case      | Offered unless the pattern is Cased. Attaches the pattern to an existing case.                                                                                                    |
-| Case {id}           | A badge, where the pattern is attached to a case.                                                                                                                                 |
+Attach to case, Mark seen and Dismiss in the decide panel, and Decide on a pattern of the findings, open Decide this pattern, which states the pattern, its anchor and its present state, and offers the decisions the state allows:
 
-Mark seen, Dismiss and Attach to case are presented only to a user holding permission 51, and each asks first:
+| Decision        | Offered                                           | Effect                                                                                           |
+|-----------------|---------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| Attach to case  | Unless the pattern is Cased.                      | Records the pattern against an existing case, the Case id of which is entered. It does not create a case. |
+| Mark seen       | For a New pattern.                                | Takes it out of the new list and leaves it open.                                                 |
+| Dismiss         | Unless the pattern is Dismissed or Cased.         | Closes it as not of interest.                                                                    |
 
-* Mark seen and Dismiss ask under Decide this pattern?, with Mark {name} as seen? or Dismiss {name}? It leaves the new list., and the choices Confirm and Keep it.
-* Attach to case asks under Attach to a case, with Enter the case id that {name} belongs to., a Case id, and the choices Attach and Cancel. The case must be one the user may open, failing which the decision is refused with The case was not found or is not open to you. Attach to case does not create a case.
+Confirm decision records the decision and confirms with Pattern updated., and Cancel leaves the pattern as it was. A decision that is not offered is shown in the decide panel disabled, with the reason, as in Only a new pattern can be marked seen. The case must be one the user may open, failing which the decision is refused with The case was not found or is not open to you. A pattern in the state Cased cannot be decided again.
 
-Upon a decision the rail confirms with Pattern updated. Where there are none the tab reads No patterns detected., and where they cannot be read Patterns could not be loaded.
+### Saving an exploration
 
-In the demonstration network the tab lists, among others, ScatterGather, FanOut and SmurfTypeTwo anchored on ACC-300, FanIn anchored on ACC-310, TemporalCycle anchored on ACC-400 and PassThrough anchored on ACC-77. Clicking the ScatterGather draws ACC-300 with its five intermediaries and ACC-310 outlined. No StructuringWindow is listed for the cash deposits into ACC-441, for the reason given under Motifs, or patterns in [Graph Concepts](../Concepts/index.html), where the meaning of each kind and of its score is also set out. The score is comparable only between patterns of one kind: a FanOut of score 5 pays five accounts, whereas a PassThrough of score 0.98 passed on 98% of what it received.
-
-### Communities
-
-The communities of the tenant, to a limit of 50, those with the most confirmed cases first and then the largest, each with its number, its label (the commonest kinds of node among its members, with counts), {count} members and, where it has closed cases, its ratio to the confirmed rate of the tenant, as in 3.0×. Clicking a community draws the network afresh from its most central member, with up to 50 of its members outlined. Where there are none the tab reads No communities computed yet., and where they cannot be read Communities could not be loaded.
-
-The label is written as the kind and the count, as in AccountId x12, FingerprintHash x9, MAC x8, for the three commonest kinds. The ratio is read as described under Communities in [Graph Concepts](../Concepts/index.html): 3.0× is three times the confirmed rate of the tenant, 1.0× is the same as the tenant, and no ratio means no closed case to judge by. The number of a community changes each time the communities are found afresh, each minute by default, hence a community is to be recognised by its members and not by its number, and a link holding a community outlined does not outlast the cycle.
-
-In the demonstration network a single community shows a ratio, of 1.0×, being that which holds ACC-915, the one closed case of the tenant.
-
-### Hubs
-
-The nodes marked as hubs, together with every node that carries a Hub override whether or not it is a hub at present, to a limit of 500, those with the most neighbours first, each with its kind, its value and {count} neighbours. Where there are none the tab reads No hubs detected., and where they cannot be read Hubs could not be loaded. In the demonstration network the tab lists one hub, MAC-PUBLIC-WIFI-CAFE-01 of the kind MAC with 59 neighbours, once the hubs job has run upon the built network, and reads No hubs detected. before then.
-
-A user holding permission 51 is also presented, against each hub, with the Hub override:
-
-| Choice       | Meaning                                                                                 |
-|--------------|-----------------------------------------------------------------------------------------|
-| Automatic    | The node is a hub or not as the calculation decides.                                    |
-| Never a hub  | The node is not to be treated as a hub, whatever its number of neighbours.              |
-| Always a hub | The node is to be treated as a hub, whatever its number of neighbours.                  |
-
-Changing it asks first, under Change the hub override?, with This changes how traversal treats {value} for everyone in the tenant. and the choices Change it and Keep it, and confirms with Hub override saved. The node is changed at once, and the edges leading to it at the next cycle of the hubs job, hourly by default, from which point the neighbourhoods drawn reflect it.
-
-Never a hub is for a node that looks like a hub and is in truth of interest, such as a device shared by sixty accounts that turns out to be a mule farm. Always a hub is for a node beneath the threshold that is known to mean nothing, such as the address of a small branch.
-
-A node set to Never a hub remains in the list, with its override shown, such that it can be set back to Automatic. Upon being set back to Automatic it leaves the list where it is not a hub at that moment, and returns to it at the next cycle of the hubs job where the calculation finds it to be one. The tab holds no control by which a node that is neither a hub nor overridden can be set to Always a hub.
+Save exploration opens Save this exploration, with a Name of up to 80 characters. Save exploration within it keeps the view, confirming with Exploration saved., and the exploration is then listed on the Explorations tab of the findings. Saving under a name already used on the same graph replaces that exploration.
 
 ## What is kept in the address
 
@@ -518,8 +584,12 @@ The state of the explorer is kept in the address of the page, such that a view c
 | `gc` | The community outlined.                                                  | None.                     |
 | `gt` | The cursor of the time strip.                                            | None.                     |
 | `gd` | Explode, as `1`.                                                         | Off.                      |
+| `gb` | The tab of the findings.                                                 | Patterns.                 |
+| `gs` | The state filter of the patterns, `0` being All states.                  | New.                      |
+| `gi` | The kind filter of the patterns.                                         | All kinds.                |
+| `gm` | The period of the Detected filter in days, `0` being Any time.           | 30.                       |
 
-Not kept in the address, and hence not restored by a link or an exploration: the window, Show hubs, Min amount, the selected edge, the path or the tranche picked out in a list, the tab of the rail and the state filter of the patterns.
+Not kept in the address, and hence not restored by a link or an exploration: the window, Show hubs, Min amount, the selected edge and the path or the tranche picked out in a list.
 
 ## Limits
 
@@ -538,8 +608,8 @@ Not kept in the address, and hence not restored by a link or an exploration: the
 | Lanes in Explode                                                 | 200                     |
 | Transactions shown for a lane                                    | 500                     |
 | Bars in the time strip, and transactions counted                 | 40 bars, 20,000 transactions |
-| Patterns and communities listed in the rail                      | 50 of each              |
-| Hubs listed in the rail                                          | 500                     |
+| Patterns and communities listed on the findings                  | 50 of each              |
+| Hubs listed on the findings                                      | 500                     |
 | Length of the name of an exploration                             | 80 characters           |
 | Time allowed for any one request                                 | 30 seconds              |
 
@@ -547,9 +617,9 @@ Not kept in the address, and hence not restored by a link or an exploration: the
 
 | Permission                                         | What it allows                                                                                                                                                                                         |
 |----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 49, View Graph                                     | Presents the Graph menu item, and allows everything on this page that only reads: drawing, selecting, expanding, paths, following the money, Explode, the time strip and the lists of the rail. It also allows the saving and deleting of the explorations of the user. |
+| 49, View Graph                                     | Presents the Graph menu item, and allows everything on this page that only reads: drawing, selecting, expanding, paths, following the money, Explode, the time strip and the lists of the findings. It also allows the saving and deleting of the explorations of the user. |
 | 1, Read Write Case                                 | Allows the same reading as 49, such that the Network section of a case works for a case analyst who does not hold 49. It does not present the Graph menu item.                                         |
-| 51, Resolve Graph Entities and Patterns            | Presents Mark seen, Dismiss, Attach to case and the Hub override. Without it they are not shown, and the server refuses the request with 403.                                                            |
+| 51, Resolve Graph Entities and Patterns            | Presents Decide, Attach to case, Mark seen, Dismiss, Set policy and Hub policy. Without it they are not shown, and the server refuses the request with 403.                                                            |
 | 50, Author Graph                                   | Allows the configuration described in [Graph Registry](../GraphRegistry/index.html).                                                                                                                  |
 
 A user holding neither 49 nor 1 is refused by the server with 403, and an unauthenticated request receives 401. What a permitted user sees is further limited as follows:

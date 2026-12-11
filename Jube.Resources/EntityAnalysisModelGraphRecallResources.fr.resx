@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>Le nom ne peut dépasser {0} caractères.</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>Le nom doit commencer par une lettre et ne contenir que des lettres et des chiffres, car les règles le lisent comme Graph.{Name}.</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>Une entité portant ce nom existe déjà sur le modèle.</value>
   </data>

@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>The addition was changed by someone else. Reload it and try again.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>That tenant does not exist.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>An addition is required.</value>
   </data>

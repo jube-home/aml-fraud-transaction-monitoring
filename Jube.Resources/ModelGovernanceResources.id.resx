@@ -46,7 +46,7 @@
     <value>Model tidak dapat ditemukan.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>Jenis model harus berupa Model Analisis Entitas atau adaptasi Exhaustive.</value>
+    <value>Jenis model harus berupa Model Analisis Entitas, adaptasi Exhaustive, model terlatih Analitik Lanjutan, atau Adaptasi HTTP.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>Pemilik wajib diisi.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>Pernyataan telah diubah oleh orang lain. Periksa dan coba lagi.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>Tidak ada yang terpicu pada periode ini.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>Transaksi</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>Diaktifkan</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>Ambang terlampaui</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>Semua transaksi per bulan</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} per bulan</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>Transaksi yang terpicu, dan berapa di antaranya yang membawa tiap tag</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>Bulan</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>Pemilik harus pengguna aktif yang memiliki Read Write Model.</value>
   </data>
 </root>

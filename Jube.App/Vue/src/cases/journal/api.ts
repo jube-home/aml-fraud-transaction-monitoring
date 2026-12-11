@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { useApi } from '../../api/useApi'
+import { useApi, useApiOrNull } from '../../api/useApi'
 import type {
   JournalActivations,
   JournalAnalytics,
@@ -129,10 +129,8 @@ export interface SavedLayout {
 }
 
 export const journalApi = {
-  layout: async (workflow: string): Promise<SavedLayout | null> =>
-    (await useApi<SavedLayout | undefined>(
-      `/api/SessionCaseJournal/ByCasesWorkflowGuid/${workflow}`,
-    )) ?? null,
+  layout: (workflow: string): Promise<SavedLayout | null> =>
+    useApiOrNull<SavedLayout>(`/api/SessionCaseJournal/ByCasesWorkflowGuid/${workflow}`),
   saveLayout: (workflow: string, json: string) =>
     useApi<SavedLayout>('/api/SessionCaseJournal', {
       method: 'POST',

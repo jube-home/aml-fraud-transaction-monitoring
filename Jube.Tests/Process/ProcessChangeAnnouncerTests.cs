@@ -82,6 +82,97 @@ namespace Jube.Test.Process
             bus.Of("ProcessTask").Should().ContainSingle();
         }
 
+        private static readonly TimeSpan settle = TimeSpan.FromMilliseconds(200);
+
+        private static ProcessChangeAnnouncer Settling(RecordingServiceChangeBus bus)
+        {
+            return new ProcessChangeAnnouncer(bus, TimeSpan.Zero, settle: settle);
+        }
+
+        [Fact]
+        public async Task AProcessAnnouncementIsFollowedByExactlyOneMoreSetAfterItHasSettledAsync()
+        {
+            var bus = new RecordingServiceChangeBus();
+
+            Settling(bus).AnnounceProcess(1, 10);
+
+            bus.Events.Should().HaveCount(3);
+
+            await Task.Delay(900);
+
+            bus.Events.Should().HaveCount(6, "the trailing set does not schedule another");
+            bus.Events.Skip(3).Select(e => e.Area).Should().BeEquivalentTo("ProcessTask", "ProcessInstance",
+                "ProcessSearch");
+            bus.Events.Should().OnlyContain(e => e.TenantRegistryId == 1 && e.EntityId == 10);
+        }
+
+        [Fact]
+        public async Task ABurstOfProcessAnnouncementsHasOneSettledSetAsync()
+        {
+            var bus = new RecordingServiceChangeBus();
+            var announcer = Settling(bus);
+
+            for (var i = 0; i < 5; i++)
+            {
+                announcer.AnnounceProcess(1, 10);
+            }
+
+            await Task.Delay(900);
+
+            bus.Of("ProcessTask").Should().HaveCount(6);
+        }
+
+        [Fact]
+        public async Task AZeroSettleTimeSendsNothingLaterAsync()
+        {
+            var bus = new RecordingServiceChangeBus();
+
+            new ProcessChangeAnnouncer(bus, TimeSpan.Zero, settle: TimeSpan.Zero).AnnounceProcess(1, 10);
+
+            await Task.Delay(500);
+
+            bus.Events.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public async Task ADecisionAnnouncementHasNoSettledSetAsync()
+        {
+            var bus = new RecordingServiceChangeBus();
+
+            Settling(bus).AnnounceDecision(1, 10);
+
+            await Task.Delay(900);
+
+            bus.Events.Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task EachTenantSettlesOnItsOwnAndNamesTheCaseOnlyWhenEveryCallAgreedAsync()
+        {
+            var bus = new RecordingServiceChangeBus();
+            var announcer = Settling(bus);
+
+            announcer.AnnounceProcess(1, 10);
+            announcer.AnnounceProcess(1, 10);
+            announcer.AnnounceProcess(2, 20);
+            announcer.AnnounceProcess(2, 21);
+
+            await Task.Delay(900);
+
+            var tasks = bus.Of("ProcessTask");
+
+            tasks.Where(e => e.TenantRegistryId == 1).Should().HaveCount(3);
+            tasks.Last(e => e.TenantRegistryId == 1).EntityId.Should().Be(10);
+            tasks.Where(e => e.TenantRegistryId == 2).Should().HaveCount(3);
+            tasks.Last(e => e.TenantRegistryId == 2).EntityId.Should().BeNull();
+        }
+
+        [Fact]
+        public void TheDefaultSettleTimeIsThreeSeconds()
+        {
+            ProcessChangeAnnouncer.DefaultSettle.Should().Be(TimeSpan.FromSeconds(3));
+        }
+
         [Theory]
         [InlineData("4812", 4812)]
         [InlineData("approval:3:7", null)]

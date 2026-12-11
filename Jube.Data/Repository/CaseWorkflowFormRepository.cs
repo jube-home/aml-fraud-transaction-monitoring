@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
@@ -166,64 +167,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowForm> UpdateAsync(CaseWorkflowForm model, CancellationToken token = default)
+        public Task<CaseWorkflowForm> UpdateAsync(CaseWorkflowForm model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowForm
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-            model.InheritedId = existing.InheritedId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new CaseWorkflowFormVersion
-            {
-                CaseWorkflowFormId = existing.Id,
-                CaseWorkflowId = existing.CaseWorkflowId,
-                Name = existing.Name,
-                Description = existing.Description,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                Html = existing.Html,
-                EnableHttpEndpoint = existing.EnableHttpEndpoint,
-                HttpEndpoint = existing.HttpEndpoint,
-                HttpEndpointTypeId = existing.HttpEndpointTypeId,
-                EnableNotification = existing.EnableNotification,
-                NotificationTypeId = existing.NotificationTypeId,
-                NotificationDestination = existing.NotificationDestination,
-                NotificationSubject = existing.NotificationSubject,
-                NotificationBody = existing.NotificationBody,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version,
-                Sql = existing.Sql,
-                Guid = existing.Guid
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -274,6 +220,72 @@ namespace Jube.Data.Repository
                                            && w.Active == 1)
                 .OrderByDescending(o => o.Id)
                 .FirstOrDefaultAsync(token);
+        }
+
+        private async Task<CaseWorkflowForm> UpdateVersionedAsync(CaseWorkflowForm model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowForm
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowForm>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.InheritedId = existing.InheritedId;
+            model.TemplateDialectId = string.Equals(model.Html?.ReplaceLineEndings("\n"),
+                existing.Html?.ReplaceLineEndings("\n"), StringComparison.Ordinal)
+                ? existing.TemplateDialectId
+                : null;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new CaseWorkflowFormVersion
+            {
+                CaseWorkflowFormId = existing.Id,
+                CaseWorkflowId = existing.CaseWorkflowId,
+                Name = existing.Name,
+                Description = existing.Description,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                Html = existing.Html,
+                EnableHttpEndpoint = existing.EnableHttpEndpoint,
+                HttpEndpoint = existing.HttpEndpoint,
+                HttpEndpointTypeId = existing.HttpEndpointTypeId,
+                EnableNotification = existing.EnableNotification,
+                NotificationTypeId = existing.NotificationTypeId,
+                NotificationDestination = existing.NotificationDestination,
+                NotificationSubject = existing.NotificationSubject,
+                NotificationBody = existing.NotificationBody,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version,
+                Sql = existing.Sql,
+                TemplateDialectId = existing.TemplateDialectId,
+                Guid = existing.Guid
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

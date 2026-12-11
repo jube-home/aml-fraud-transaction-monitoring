@@ -64,7 +64,7 @@
     <value>The case is locked by another user.</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>No active release hook of the case workflow handles this payment, so it cannot be released.</value>
+    <value>No approved, active release hook of the model handles this payment, so it cannot be released.</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>The release hook was not called because its address was refused: {0}.</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>The release hook answered with status {0} rather than 200.</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>Notification is switched off on this platform, so nothing was sent.</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>The destination did not resolve to an address or number, so nothing was sent.</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>The message could not be sent. The decision stands.</value>
   </data>
 </root>

@@ -227,12 +227,12 @@ export const stopReasonIds: Record<StopReason, number> = {
   Abandoned: 17,
 }
 
+export type RunVerdict = 'Yes' | 'Partial' | 'No'
+
 export type Alignment = 'None' | 'OnPlan' | 'OffPlan' | 'Repeat'
 
 export interface RunRow {
   rootRunId: number
-  tenantRegistryId: number | null
-  tenantName: string | null
   createdUser: string | null
   createdDate: string | null
   lastActivityDate: string | null
@@ -262,15 +262,20 @@ export interface RunRow {
   peakHealthLevel: HealthLevel
   peakHealthEffort: EffortGrade
   processInstanceId: number | null
-}
-
-export interface RunList {
-  canControl: boolean
-  landlord: boolean
-  liveCount: number
-  hasMore: boolean
-  nextAfterId: number | null
-  rows: RunRow[]
+  conversationId: number | null
+  modelMs: number
+  toolMs: number
+  firstChunkMs: number | null
+  slowestTool: string | null
+  slowestToolMs: number | null
+  failedToolCalls: number
+  repeatedToolCalls: number
+  guardRejections: number
+  verdict: RunVerdict | null
+  flagged: boolean
+  resumeFromRunId: number | null
+  compacted: boolean
+  settingsChanged: boolean
 }
 
 export interface RunNode {
@@ -408,78 +413,12 @@ export interface RunDetail {
   turnHealth: TurnHealth
 }
 
-export interface RunFilter {
-  state: number | ''
-  stopReason: number | ''
-  agent: string
-  user: string
-  health: number | ''
-  minDurationSeconds: string
-  minTokens: string
-  tenant: string
-  from: string
-  to: string
-}
-
-export const emptyFilter: RunFilter = {
-  state: '',
-  stopReason: '',
-  agent: '',
-  user: '',
-  health: '',
-  minDurationSeconds: '',
-  minTokens: '',
-  tenant: '',
-  from: '',
-  to: '',
-}
-
 const base = '/api/AskJoobyRunMonitor'
-
-export const runsKey = (filter: RunFilter, after: number | null) =>
-  ['service', 'AskJoobyRunMonitor', 'list', filter, after] as const
 
 export const runKey = (rootRunId: number) =>
   ['service', 'AskJoobyRunMonitor', 'run', rootRunId] as const
 
-export function filterQuery(
-  filter: RunFilter,
-  afterId: number | null,
-): Record<string, string | number> {
-  const query: Record<string, string | number> = {}
-
-  if (filter.state !== '') query.stateId = filter.state
-
-  if (filter.stopReason !== '') query.stopReasonId = filter.stopReason
-
-  if (filter.health !== '') query.healthFlagId = filter.health
-
-  for (const key of ['agent', 'user'] as const) {
-    if (filter[key].trim() !== '') query[key] = filter[key].trim()
-  }
-
-  for (const key of ['minDurationSeconds', 'minTokens'] as const) {
-    const parsed = Number.parseInt(filter[key], 10)
-
-    if (Number.isInteger(parsed) && parsed > 0) query[key] = parsed
-  }
-
-  const tenant = Number.parseInt(filter.tenant, 10)
-
-  if (Number.isInteger(tenant) && tenant > 0) query.tenantRegistryId = tenant
-
-  if (filter.from !== '') query.from = new Date(filter.from).toISOString()
-
-  if (filter.to !== '') query.to = new Date(filter.to).toISOString()
-
-  if (afterId !== null) query.afterId = afterId
-
-  return query
-}
-
 export const runMonitorApi = {
-  list: (filter: RunFilter, afterId: number | null) =>
-    useApi<RunList>(base, { method: 'POST', body: filterQuery(filter, afterId) }),
   get: (rootRunId: number) => useApi<RunDetail>(`${base}/${rootRunId}`),
   toolCall: (rootRunId: number, toolCallId: number) =>
     useApi<RunToolCall>(`${base}/${rootRunId}/ToolCalls/${toolCallId}`),
@@ -490,14 +429,6 @@ export const runMonitorApi = {
 }
 
 export const livePollMilliseconds = 3000
-
-export function pollInterval(list: RunList | undefined, filter: RunFilter): number | false {
-  const wantsLive =
-    filter.state === runStateIds.Live ||
-    (list?.rows.some((row) => row.stateId === runStateIds.Live) ?? false)
-
-  return wantsLive ? livePollMilliseconds : false
-}
 
 export function stateClass(stateId: number): string {
   return (
@@ -636,7 +567,7 @@ export function layoutPath(path: RunPath, minimumWidth = 900): PathLayout {
     return { item, lane, x, row }
   })
 
-  const planRows = Math.max(0, ...[...rows.values()])
+  const planRows = Math.max(0, ...rows.values())
   const flowY = planTop + planRows * rowHeight + 36
   const offY = offCount > 0 ? flowY + 52 : null
 

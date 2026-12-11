@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -27,6 +28,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
+using Jube.App.Middlewares.Extensions;
 
 namespace Jube.App.Endpoints.Query
 {
@@ -38,6 +40,7 @@ namespace Jube.App.Endpoints.Query
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .AllowDuringPlatformHold()
                 .WithTags("GridModel");
 
             group.MapGet("", GetAreasAsync)
@@ -45,6 +48,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GridModelGetAreas");
 
             group.MapGet("{area}", GetByAreaAsync)
+                .RequirePermission(GridModelAccess.AnyAreaPermissions)
                 .Produces<GridModelDto>()
                 .Produces(StatusCodes.Status403Forbidden)
                 .Produces(StatusCodes.Status404NotFound)

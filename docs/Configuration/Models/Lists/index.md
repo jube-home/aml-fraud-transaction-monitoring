@@ -16,13 +16,13 @@ Lists might for example be used to maintain large Deny and Accept lists, without
 
 Navigate through the menu to Models, open the model, then the Lists hub card. Creating, changing, approving and deleting a List follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html).
 
-Lists are no longer an item in the main menu. The purpose that positioning served, the delegating of this otherwise administrative function to customer service orientated roles, is retained by permission instead: a role granted only permission 3, Read Write List, is presented with the Models menu item and can maintain Lists.
+Lists are not an item in the main menu. The delegating of this otherwise administrative function to customer service orientated roles is by permission: a role granted only permission 3, Read Write List, is presented with the Models menu item and can maintain Lists.
 
 ## Fields
 
 | Value  | Description                                                                                                                                                                     | Example      |
 |--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| Name   | The name of the List, by which rules refer to it. Required, limited to 256 characters, and unique within the Model without regard to case.                                      | BadCustomers |
+| Name   | The name of the List, by which rules refer to it. Required, limited to 256 characters, and unique within the Model without regard to case. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Bad Customers` is saved as `Bad_Customers` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)).                                      | BadCustomers |
 | Description | An optional free text description of what the List is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                               | Account numbers known to be mule accounts |
 | Active | Whether the List is taken up by the engine and offered to rules. Active is off for a new List and must be switched on.                                                          | True         |
 | Locked | Whether the List is protected from change.                                                                                                                                      | False        |
@@ -54,9 +54,9 @@ The panel has a box to find a value, matching any part of the value without rega
 | Made by             | The user having made the change.                                                                          |
 | Checker note        | The note given by the checker upon approving or rejecting.                                                |
 | Return note         | The note given by the maker upon resubmitting or retracting.                                              |
-| Actions             | Edit and Delete, and for the purposes of approval, Approve, Reject, Resubmit and Retract.                 |
+| Actions             | Edit and Delete, or Approve and Reject alone on a value awaiting the decision of the user, and Resubmit and Retract on a rejected value. |
 
-Values are added and edited in the row itself, committing with Save or abandoning with Cancel. Deleting a value seeks confirmation under the heading Delete this value?, and the value thereafter stays listed as a pending deletion until a checker approves it.
+Values are added and edited in the row itself, committing with Save or abandoning with Cancel. A value awaiting a decision that the user may make offers Approve and Reject only, Edit and Delete returning once it has been decided. Deleting a value seeks confirmation under the heading Delete this value?, which states: Nothing is removed yet: the deletion is sent to a checker, a second person, for approval. Until it is approved, the value keeps its present effect and is listed as Deletion awaiting approval. The Delete button of the row is plain, as Edit is, the red Delete being the one in the confirmation.
 
 The clean installation carries three Lists in the default model, of which two are those by which the panel may be followed, the third being HighRiskCountries, which holds the country codes IR, KP and MM as Approved and is read by the Abstraction Rule HighRiskCountry. IPDenyList holds five values: 192.0.2.10, 192.0.2.44 and 198.51.100.23 are Approved and never expire, 198.51.100.90 is Approved with a Delete expiry ninety days after installation, and 203.0.113.77 is Awaiting approval and so plays no part in processing. WatchedAccounts likewise holds ACC-441, ACC-02 and ACC-77 as Approved, ACC-88 as Approved with a Delete expiry thirty days after installation, and ACC-300 as Awaiting approval. It follows that a rule testing `List.IPDenyList.contains(Payload.IP)` matches a transaction from 192.0.2.10 and does not match one from 203.0.113.77 until that value has been approved by a second user.
 

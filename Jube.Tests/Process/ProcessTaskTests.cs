@@ -23,7 +23,6 @@ using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessInstance;
-using Jube.Dto.Repository.ProcessTask;
 using Jube.Process;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Models;
@@ -170,13 +169,6 @@ namespace Jube.Test.Process
             var service = await TaskServiceAsync(world.Worker, engine);
             var submissions = new List<CaseWorkflowFormEntryDto>();
 
-            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
-            {
-                submissions.Add(entry);
-
-                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 777 });
-            }
-
             var result = await service.CompleteAsync("t1", Entry(world), SubmitAsync);
 
             result.AlreadyCompleted.Should().BeFalse();
@@ -194,6 +186,13 @@ namespace Jube.Test.Process
             again.FormEntryId.Should().Be(777);
             submissions.Should().ContainSingle("a retry never saves the entry twice");
             engine.CompletedTasks.Should().ContainSingle();
+
+            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
+            {
+                submissions.Add(entry);
+
+                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 777 });
+            }
         }
 
         [Fact]
@@ -244,13 +243,6 @@ namespace Jube.Test.Process
             var service = await TaskServiceAsync(world.Worker, engine);
             var submissions = 0;
 
-            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
-            {
-                submissions++;
-
-                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 5 });
-            }
-
             (await Record.ExceptionAsync(() => service.CompleteAsync("t1", Entry(world), SubmitAsync)))
                 .Should().BeOfType<ProcessEngineUnavailableException>();
 
@@ -258,6 +250,13 @@ namespace Jube.Test.Process
 
             submissions.Should().Be(1);
             engine.CompletedTasks.Should().ContainSingle();
+
+            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
+            {
+                submissions++;
+
+                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 5 });
+            }
         }
 
         [Fact]
@@ -322,13 +321,6 @@ namespace Jube.Test.Process
             var service = await TaskServiceAsync(world.Worker, engine);
             var saved = false;
 
-            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
-            {
-                saved = true;
-
-                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 1 });
-            }
-
             var wrongCase = Entry(world);
 
             wrongCase.CaseId = int.MaxValue;
@@ -337,7 +329,7 @@ namespace Jube.Test.Process
 
             wrongForm.CaseWorkflowFormId = world.FormId + 1;
 
-            foreach (var entry in new CaseWorkflowFormEntryDto?[] { wrongCase, wrongForm, null })
+            foreach (var entry in new[] { wrongCase, wrongForm, null })
             {
                 (await Record.ExceptionAsync(() => service.CompleteAsync("t1", entry, SubmitAsync)))
                     .Should().BeOfType<DtoValidationException>();
@@ -345,6 +337,13 @@ namespace Jube.Test.Process
 
             saved.Should().BeFalse();
             engine.CompletedTasks.Should().BeEmpty();
+
+            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
+            {
+                saved = true;
+
+                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 1 });
+            }
         }
 
         [Fact]
@@ -383,7 +382,7 @@ namespace Jube.Test.Process
             diagram.VersionNumber.Should().Be(1);
             diagram.ActivityId.Should().Be("Task_review");
 
-            (await Record.ExceptionAsync(async () => await (await (TaskServiceAsync(world.WorkerWithoutAuthority, engine))).GetDiagramAsync("t1")))
+            (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(world.WorkerWithoutAuthority, engine)).GetDiagramAsync("t1")))
                 .Should().BeOfType<NotFoundException>("another role's task is not theirs to see");
 
             var outsider = await TaskServiceAsync(world.Outsider, engine);
@@ -528,10 +527,10 @@ namespace Jube.Test.Process
 
             var (calls, setLock) = LockRecorder();
 
-            (await Record.ExceptionAsync(async () => await (await (TaskServiceAsync(world.Worker, engine))).ClaimAsync("t1", setLock)))
+            (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock)))
                 .Should().BeOfType<ProcessEngineUnavailableException>();
 
-            calls.Should().Equal((world.CaseId, world.Worker), (world.CaseId, (string?)null));
+            calls.Should().Equal((world.CaseId, world.Worker), (world.CaseId, null));
         }
 
         [Fact]
@@ -544,15 +543,8 @@ namespace Jube.Test.Process
             AddTask(engine, world, instance, "t1", world.Role, FormKey(world));
 
             var colleague = await SeedColleagueAsync(world);
-            var (calls, setLock) = LockRecorder();
+            var (_, setLock) = LockRecorder();
             var submissions = 0;
-
-            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
-            {
-                submissions++;
-
-                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 5 });
-            }
 
             await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock);
 
@@ -577,10 +569,17 @@ namespace Jube.Test.Process
             var (otherCalls, otherLock) = LockRecorder();
 
             await (await TaskServiceAsync(other.Worker, otherEngine)).CompleteAsync("t2", Entry(other),
-                e => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 6 }), otherLock);
+                _ => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 6 }), otherLock);
 
-            otherCalls.Should().Equal((other.CaseId, other.Worker), (other.CaseId, (string?)null));
+            otherCalls.Should().Equal((other.CaseId, other.Worker), (other.CaseId, null));
             otherEngine.Claims.Should().Equal(("t2", other.Worker));
+
+            Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
+            {
+                submissions++;
+
+                return Task.FromResult(new CaseWorkflowFormEntryDto { Id = 5 });
+            }
         }
 
         [Fact]
@@ -603,8 +602,8 @@ namespace Jube.Test.Process
             var released = await (await TaskServiceAsync(world.Worker, engine)).ReleaseAsync("t1", setLock);
 
             released.Assignee.Should().BeNull();
-            calls.Last().Should().Be((world.CaseId, (string?)null));
-            engine.Claims.Last().Should().Be(("t1", (string?)null));
+            calls.Last().Should().Be((world.CaseId, null));
+            engine.Claims.Last().Should().Be(("t1", null));
 
             (await (await TaskServiceAsync(colleague, engine)).ClaimAsync("t1", setLock)).ClaimedByMe.Should().BeTrue();
 
@@ -708,12 +707,11 @@ namespace Jube.Test.Process
         {
             var service = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), world.WorkerWithAuthority,
                 TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(),
-                System.Threading.CancellationToken.None,
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
                     ["ConnectionString"] = fx.ConnectionString,
                     ["ProcessOfferAnyWhenNoneConfigured"] = "True"
-                }));
+                }), System.Threading.CancellationToken.None);
 
             return await service.StartAsync(new ProcessStartRequestDto
             {

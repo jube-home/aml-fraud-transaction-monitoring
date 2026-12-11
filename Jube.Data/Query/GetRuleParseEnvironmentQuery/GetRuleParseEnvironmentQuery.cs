@@ -58,82 +58,91 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
                 [
                     .. (await new EntityAnalysisModelTtlCounterRepository(dbContext,
                             tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];
                 environment.AbstractionRules =
                 [
                     .. (await new EntityAnalysisModelAbstractionRuleRepository(dbContext,
                             tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
                         .ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];
                 environment.Sanctions =
                 [
                     .. (await new EntityAnalysisModelSanctionRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
                     .Select(s => s.Name)
                 ];
             }
 
-            if (ruleParseType > 4)
+            if (ruleParseType <= 4)
             {
-                environment.AbstractionCalculations =
-                [
-                    .. (await new EntityAnalysisModelAbstractionCalculationRepository(
-                            dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
-                        .ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-                environment.HttpAdaptations =
-                [
-                    .. (await new EntityAnalysisModelHttpAdaptationRepository(dbContext,
-                            tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-                environment.ExhaustiveAdaptations =
-                [
-                    .. (await new ExhaustiveSearchInstanceRepository(dbContext,
-                            tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-
-                environment.AdvancedAnalyticsAdaptations =
-                [
-                    .. (await new AskJoobyAnalyticsTrainedModelRepository(
-                            dbContext, tenantRegistryId, string.Empty)
-                        .GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(entityAnalysisModelId, token)
-                        .ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-
-                environment.ActivationRules =
-                [
-                    .. (await new EntityAnalysisModelActivationRuleRepository(dbContext,
-                            tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
-                        .ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-
-                environment.Graph =
-                [
-                    .. (await new EntityAnalysisModelGraphRecallRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
-
-                environment.Svirfd =
-                [
-                    .. (await new EntityAnalysisModelSvirfdRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                    .Select(s => s.Name)
-                ];
+                return environment;
             }
+
+            environment.AbstractionCalculations =
+            [
+                .. (await new EntityAnalysisModelAbstractionCalculationRepository(
+                        dbContext, tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+            environment.HttpAdaptations =
+            [
+                .. (await new EntityAnalysisModelHttpAdaptationRepository(dbContext,
+                        tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+            environment.ExhaustiveAdaptations =
+            [
+                .. (await new ExhaustiveSearchInstanceRepository(dbContext,
+                        tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+
+            environment.AdvancedAnalyticsAdaptations =
+            [
+                .. (await new AskJoobyAnalyticsTrainedModelRepository(
+                        dbContext, tenantRegistryId, string.Empty)
+                    .GetByEntityAnalysisModelIdOrderByIdActiveOnlyAsync(entityAnalysisModelId, token)
+                    .ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+
+            environment.ThresholdBreaches =
+            [
+                .. (await new GetModelMonitoringThresholdsQuery.GetModelMonitoringThresholdsQuery(dbContext)
+                    .ExecuteAsync(tenantRegistryId, entityAnalysisModelId, token).ConfigureAwait(false))
+                .Select(s => s.ScoreName).Distinct()
+            ];
+
+            environment.ActivationRules =
+            [
+                .. (await new EntityAnalysisModelActivationRuleRepository(dbContext,
+                        tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(entityAnalysisModelId, token)
+                    .ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+
+            environment.Graph =
+            [
+                .. (await new EntityAnalysisModelGraphRecallRepository(dbContext, tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
+
+            environment.Svirfd =
+            [
+                .. (await new EntityAnalysisModelSvirfdRepository(dbContext, tenantRegistryId)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                .Select(s => s.Name)
+            ];
 
             return environment;
         }
@@ -145,7 +154,7 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
             var values = new Dictionary<string, RuleParseEnvironmentRequestXPathDto>();
 
             foreach (var xPath in await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                         .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
                          .ConfigureAwait(false))
             {
                 values.TryAdd(xPath.Name, new RuleParseEnvironmentRequestXPathDto
@@ -165,7 +174,7 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
             var values = new Dictionary<string, int>();
 
             var modelInlineScripts = await new EntityAnalysisModelInlineScriptRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false);
+                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false);
 
             var inlineScriptRepository = new EntityAnalysisInlineScriptRepository(dbContext);
 
@@ -196,7 +205,7 @@ namespace Jube.Data.Query.GetRuleParseEnvironmentQuery
             var values = new Dictionary<string, int>();
 
             var functions = await new EntityAnalysisModelInlineFunctionRepository(dbContext, tenantRegistryId)
-                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false);
+                .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false);
 
             foreach (var function in functions)
             {

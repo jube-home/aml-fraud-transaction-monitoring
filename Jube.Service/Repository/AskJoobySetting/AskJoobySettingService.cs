@@ -17,7 +17,6 @@ using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.AskJooby.Settings.Models;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.AskJoobySetting;
@@ -25,8 +24,6 @@ using Jube.Resources;
 using Jube.Service.Exceptions.Repository.AskJoobySetting;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -77,6 +74,11 @@ namespace Jube.Service.Repository.AskJoobySetting
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
+        public static IReadOnlyList<int> WritePermissions => writePermissions;
+
+        internal static IEnumerable<AskJoobySettingDefinition> ListedDefinitions =>
+            AskJoobySettingCatalogue.All.Where(d => d.Mode != AskJoobyOverrideMode.EnvironmentOnly);
+
         public static Task<AskJoobySettingService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IAskJoobySettingEnvironment environment, IAskJoobySettings settings,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
@@ -125,7 +127,7 @@ namespace Jube.Service.Repository.AskJoobySetting
                 auditLog);
         }
 
-        public async Task<AskJoobySettingListDto> ListAsync(int? requestedTenant, CancellationToken token = default)
+        public async Task<AskJoobySettingListDto> ListAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobySetting", "List", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -135,9 +137,7 @@ namespace Jube.Service.Repository.AskJoobySetting
                 EnsurePermitted("AskJoobySetting.List", readPermissions,
                     AskJoobySettingServiceResources.ReadPermissionDenied);
 
-                var scope = await ScopeAsync(requestedTenant, token).ConfigureAwait(false);
-
-                return await BuildAsync(scope, token).ConfigureAwait(false);
+                return await BuildAsync(token).ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -162,7 +162,7 @@ namespace Jube.Service.Repository.AskJoobySetting
             }
         }
 
-        public async Task<AskJoobySettingViewDto> SetAsync(string key, int? requestedTenant,
+        public async Task<AskJoobySettingViewDto> SetAsync(string key,
             AskJoobySettingChangeDto? request, CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobySetting", "Set", userName, tenantRegistryId, auditLog, log,
@@ -174,16 +174,14 @@ namespace Jube.Service.Repository.AskJoobySetting
                     AskJoobySettingServiceResources.WritePermissionDenied);
 
                 var definition = Definition(key);
-                var scope = await ScopeAsync(requestedTenant, token).ConfigureAwait(false);
 
-                var normalised = await ValidateForWriteAsync(definition, scope, request?.Value, token)
-                    .ConfigureAwait(false);
+                var normalised = ValidateForWrite(definition, request?.Value);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(scope, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId, definition.Key,
                     normalised, Note(request?.ChangeNote), AskJoobySettingAction.Set, null, request?.ExpectedVersion,
                     token).ConfigureAwait(false);
 
-                return await FinishAsync(definition.Key, scope, outcome, token).ConfigureAwait(false);
+                return await FinishAsync(definition.Key, outcome, token).ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -218,7 +216,7 @@ namespace Jube.Service.Repository.AskJoobySetting
             }
         }
 
-        public async Task<AskJoobySettingViewDto> ResetAsync(string key, int? requestedTenant,
+        public async Task<AskJoobySettingViewDto> ResetAsync(string key,
             AskJoobySettingChangeDto? request, CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobySetting", "Reset", userName, tenantRegistryId, auditLog, log,
@@ -230,14 +228,13 @@ namespace Jube.Service.Repository.AskJoobySetting
                     AskJoobySettingServiceResources.WritePermissionDenied);
 
                 var definition = Definition(key);
-                var scope = await ScopeAsync(requestedTenant, token).ConfigureAwait(false);
 
-                EnsureMayOverride(definition, scope);
+                EnsureMayOverride(definition);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).ResetAsync(scope, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).ResetAsync(tenantRegistryId, definition.Key,
                     Note(request?.ChangeNote), request?.ExpectedVersion, token).ConfigureAwait(false);
 
-                return await FinishAsync(definition.Key, scope, outcome, token).ConfigureAwait(false);
+                return await FinishAsync(definition.Key, outcome, token).ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -272,7 +269,7 @@ namespace Jube.Service.Repository.AskJoobySetting
             }
         }
 
-        public async Task<AskJoobySettingViewDto> RevertAsync(string key, int? requestedTenant,
+        public async Task<AskJoobySettingViewDto> RevertAsync(string key,
             AskJoobySettingRevertDto? request, CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobySetting", "Revert", userName, tenantRegistryId, auditLog, log,
@@ -289,10 +286,9 @@ namespace Jube.Service.Repository.AskJoobySetting
                 }
 
                 var definition = Definition(key);
-                var scope = await ScopeAsync(requestedTenant, token).ConfigureAwait(false);
 
                 var source = await new AskJoobySettingVersionRepository(dbContext)
-                    .GetByTenantRegistryIdKeyVersionAsync(scope, definition.Key, request.Version, token).ConfigureAwait(false)
+                    .GetByTenantRegistryIdKeyVersionAsync(tenantRegistryId, definition.Key, request.Version, token).ConfigureAwait(false)
                     ?? throw new NotFoundException(strings[AskJoobySettingServiceResources.VersionNotFound]);
 
                 if (source.Value is null)
@@ -301,14 +297,13 @@ namespace Jube.Service.Repository.AskJoobySetting
                         "VersionWasReset");
                 }
 
-                var normalised = await ValidateForWriteAsync(definition, scope, source.Value, token)
-                    .ConfigureAwait(false);
+                var normalised = ValidateForWrite(definition, source.Value);
 
-                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(scope, definition.Key,
+                var outcome = await new AskJoobySettingRepository(dbContext, userName).SetAsync(tenantRegistryId, definition.Key,
                     normalised, Note(request.ChangeNote), AskJoobySettingAction.Revert, source.Version,
                     request.ExpectedVersion, token).ConfigureAwait(false);
 
-                return await FinishAsync(definition.Key, scope, outcome, token).ConfigureAwait(false);
+                return await FinishAsync(definition.Key, outcome, token).ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -343,7 +338,7 @@ namespace Jube.Service.Repository.AskJoobySetting
             }
         }
 
-        public async Task<List<AskJoobySettingVersionDto>> VersionsAsync(string key, int? requestedTenant,
+        public async Task<List<AskJoobySettingVersionDto>> VersionsAsync(string key,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("AskJoobySetting", "Versions", userName, tenantRegistryId, auditLog, log,
@@ -355,10 +350,9 @@ namespace Jube.Service.Repository.AskJoobySetting
                     AskJoobySettingServiceResources.ReadPermissionDenied);
 
                 var definition = Definition(key);
-                var scope = await ScopeAsync(requestedTenant, token).ConfigureAwait(false);
 
                 var rows = await new AskJoobySettingVersionRepository(dbContext)
-                    .GetByTenantRegistryIdKeyOrderByVersionDescAsync(scope, definition.Key, MaximumHistory, token).ConfigureAwait(false);
+                    .GetByTenantRegistryIdKeyOrderByVersionDescAsync(tenantRegistryId, definition.Key, MaximumHistory, token).ConfigureAwait(false);
 
                 return [.. rows.Select(r => new AskJoobySettingVersionDto
                 {
@@ -434,14 +428,7 @@ namespace Jube.Service.Repository.AskJoobySetting
 
         private static string? Beneath(ResolvedAskJoobySetting resolved, AskJoobySettingDefinition definition)
         {
-            var global = definition.Editable
-                         && resolved.GlobalValue is not null
-                         && AskJoobySettingValues.Validate(definition, resolved.GlobalValue, out var normalised)
-                         == AskJoobySettingProblem.None
-                ? normalised
-                : null;
-
-            return global ?? resolved.EnvironmentValue ?? definition.Default;
+            return resolved.EnvironmentValue ?? definition.Default;
         }
 
         private void EnsurePermitted(string op, int[] required, string resourceKey)
@@ -476,45 +463,29 @@ namespace Jube.Service.Repository.AskJoobySetting
             ]));
         }
 
-        private async Task<int?> ScopeAsync(int? requested, CancellationToken token)
+        private bool MayOverride(AskJoobySettingDefinition definition)
         {
-            if (!permissionValidation.Landlord)
-            {
-                return requested is null || requested == tenantRegistryId
-                    ? tenantRegistryId
-                    : throw new NotFoundException(strings[AskJoobySettingServiceResources.TenantNotFound]);
-            }
-
-            if (requested is null)
-            {
-                return null;
-            }
-
-            var exists = await new TenantRegistryRepository(dbContext, userName)
-                .GetByIdAsync(requested.Value, token).ConfigureAwait(false) is not null;
-
-            return exists ? requested : throw new NotFoundException(strings[AskJoobySettingServiceResources.TenantNotFound]);
+            return definition.Editable && (permissionValidation.Landlord || definition.TenantMayOverride);
         }
 
-        private void EnsureMayOverride(AskJoobySettingDefinition definition, int? scope)
+        private void EnsureMayOverride(AskJoobySettingDefinition definition)
         {
-            if (definition.Secret || definition.Mode == AskJoobyOverrideMode.EnvironmentOnly)
+            if (!definition.Editable)
             {
                 throw Invalid("AskJoobySetting.Validate", nameof(AskJoobySettingChangeDto.Value),
                     AskJoobySettingServiceResources.EnvironmentOnly, "EnvironmentOnly");
             }
 
-            if (scope is not null && !definition.TenantMayOverride)
+            if (!MayOverride(definition))
             {
                 throw Invalid("AskJoobySetting.Validate", nameof(AskJoobySettingChangeDto.Value),
                     AskJoobySettingServiceResources.LandlordOnly, "LandlordOnly");
             }
         }
 
-        private async Task<string> ValidateForWriteAsync(AskJoobySettingDefinition definition, int? scope,
-            string? value, CancellationToken token)
+        private string ValidateForWrite(AskJoobySettingDefinition definition, string? value)
         {
-            EnsureMayOverride(definition, scope);
+            EnsureMayOverride(definition);
 
             var problem = AskJoobySettingValues.Validate(definition, value, out var normalised);
 
@@ -523,26 +494,20 @@ namespace Jube.Service.Repository.AskJoobySetting
                 throw Problem(definition, problem);
             }
 
-            if (scope is not null && definition.IsLimit && definition.IsNumeric)
+            if (definition is not { IsLimit: true, IsNumeric: true })
             {
-                var globalRow = await new AskJoobySettingRepository(dbContext, userName)
-                    .GetByTenantRegistryIdKeyAsync(null, definition.Key, token).ConfigureAwait(false);
+                return normalised;
+            }
 
-                var resolved = AskJoobySettingResolver.Resolve(
-                    globalRow is null
-                        ? []
-                        : [new AskJoobySettingOverride(null, globalRow.Key, globalRow.Value, globalRow.Version)],
-                    environment.Explicit).Get(definition.Key);
+            var resolved = AskJoobySettingResolver.Resolve([], environment.Explicit).Get(definition.Key);
+            var ceiling = Beneath(resolved, definition);
 
-                var ceiling = Beneath(resolved, definition);
-
-                if (AskJoobySettingValues.TryNumber(normalised, out var number)
-                    && AskJoobySettingValues.TryNumber(ceiling, out var limit) && number > limit)
-                {
-                    throw Invalid("AskJoobySetting.Validate", nameof(AskJoobySettingChangeDto.Value),
-                        AskJoobySettingServiceResources.TenantMayOnlyTighten, "ValueAboveCeiling", ceiling!,
-                        SourceName(resolved));
-                }
+            if (AskJoobySettingValues.TryNumber(normalised, out var number)
+                && AskJoobySettingValues.TryNumber(ceiling, out var limit) && number > limit)
+            {
+                throw Invalid("AskJoobySetting.Validate", nameof(AskJoobySettingChangeDto.Value),
+                    AskJoobySettingServiceResources.TenantMayOnlyTighten, "ValueAboveCeiling", ceiling!,
+                    SourceName(resolved));
             }
 
             return normalised;
@@ -550,15 +515,12 @@ namespace Jube.Service.Repository.AskJoobySetting
 
         private string SourceName(ResolvedAskJoobySetting resolved)
         {
-            return resolved.Source switch
-            {
-                AskJoobySettingSource.Global => strings[AskJoobySettingServiceResources.SourceGlobal],
-                AskJoobySettingSource.Environment => strings[AskJoobySettingServiceResources.SourceEnvironment],
-                _ => strings[AskJoobySettingServiceResources.SourceDefault]
-            };
+            return resolved.Source == AskJoobySettingSource.Environment
+                ? strings[AskJoobySettingServiceResources.SourceEnvironment]
+                : strings[AskJoobySettingServiceResources.SourceDefault];
         }
 
-        private async Task<AskJoobySettingViewDto> FinishAsync(string key, int? scope,
+        private async Task<AskJoobySettingViewDto> FinishAsync(string key,
             AskJoobySettingWriteOutcome outcome, CancellationToken token)
         {
             switch (outcome)
@@ -567,51 +529,50 @@ namespace Jube.Service.Repository.AskJoobySetting
                     throw new ConflictException(strings[AskJoobySettingServiceResources.ChangedBySomeoneElse]);
                 case AskJoobySettingWriteOutcome.NothingToReset:
                     throw new NotFoundException(strings[AskJoobySettingServiceResources.NothingToReset]);
+                case AskJoobySettingWriteOutcome.Written:
+                default:
+                    break;
             }
 
             settings.Invalidate();
 
-            await AnnounceChangeAsync(scope, token).ConfigureAwait(false);
+            await AnnounceChangeAsync(token).ConfigureAwait(false);
 
-            var list = await BuildAsync(scope, token).ConfigureAwait(false);
+            var list = await BuildAsync(token).ConfigureAwait(false);
 
             return list.Settings.First(f => f.Key == key);
         }
 
-        private async Task<AskJoobySettingListDto> BuildAsync(int? scope, CancellationToken token)
+        private async Task<AskJoobySettingListDto> BuildAsync(CancellationToken token)
         {
-            var repository = new AskJoobySettingRepository(dbContext, userName);
+            var rows = await new AskJoobySettingRepository(dbContext, userName)
+                .GetByTenantRegistryIdAsync(tenantRegistryId, token).ConfigureAwait(false);
 
-            var rows = scope is null
-                ? await repository.GetByTenantRegistryIdAsync(null, token).ConfigureAwait(false)
-                : await repository.GetByTenantRegistryIdOrPlatformAsync(scope.Value, token).ConfigureAwait(false);
-
-            var latest = await new AskJoobySettingVersionRepository(dbContext).GetLastVersionsByTenantRegistryIdAsync(scope, token)
+            var latest = await new AskJoobySettingVersionRepository(dbContext).GetLastVersionsByTenantRegistryIdAsync(tenantRegistryId, token)
                 .ConfigureAwait(false);
 
             var snapshot = AskJoobySettingResolver.Resolve(
-                rows.Select(r => new AskJoobySettingOverride(r.TenantRegistryId, r.Key, r.Value, r.Version)),
+                rows.Select(r => new AskJoobySettingOverride(r.Key, r.Value, r.Version)),
                 environment.Explicit);
 
             var canWrite = permissionValidation.Validate(writePermissions);
 
             return new AskJoobySettingListDto
             {
-                Scope = scope is null ? "Global" : "Tenant",
-                TenantRegistryId = scope,
+                TenantRegistryId = tenantRegistryId,
                 CanWrite = canWrite,
                 Landlord = permissionValidation.Landlord,
                 CacheSeconds = CacheSeconds,
-                Settings = [.. AskJoobySettingCatalogue.All.Select(d =>
-                    View(d, snapshot.Get(d.Key), scope, canWrite, latest.GetValueOrDefault(d.Key)))]
+                Settings = [.. ListedDefinitions.Select(d =>
+                    View(d, snapshot.Get(d.Key), canWrite, latest.GetValueOrDefault(d.Key)))]
             };
         }
 
-        private async Task AnnounceChangeAsync(int? scope, CancellationToken token)
+        private async Task AnnounceChangeAsync(CancellationToken token)
         {
             try
             {
-                await AskJoobySettingInvalidation.AnnounceAsync(serviceChangeBus, userName, scope, token)
+                await AskJoobySettingInvalidation.AnnounceAsync(serviceChangeBus, userName, tenantRegistryId, token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -631,7 +592,7 @@ namespace Jube.Service.Repository.AskJoobySetting
         }
 
         private AskJoobySettingViewDto View(AskJoobySettingDefinition definition,
-            ResolvedAskJoobySetting resolved, int? scope, bool canWrite, int latestVersion)
+            ResolvedAskJoobySetting resolved, bool canWrite, int latestVersion)
         {
             var secret = definition.Secret;
 
@@ -650,19 +611,18 @@ namespace Jube.Service.Repository.AskJoobySetting
                 EffectiveValue = secret ? null : resolved.Value,
                 Source = resolved.Source.ToString(),
                 TenantValue = secret ? null : resolved.TenantValue,
-                GlobalValue = secret ? null : resolved.GlobalValue,
                 EnvironmentValue = secret ? null : resolved.EnvironmentValue,
                 OverrideModeId = (int)definition.Mode,
                 RestartRequired = definition.RestartRequired,
                 Secret = secret,
                 IsSet = secret && resolved.Source == AskJoobySettingSource.Environment,
-                Version = resolved.Source is AskJoobySettingSource.Tenant or AskJoobySettingSource.Global
+                Version = resolved.Source == AskJoobySettingSource.Tenant
                     ? resolved.Version
                     : 0,
                 LatestVersion = latestVersion,
                 Note = resolved.Note.ToString(),
-                Editable = canWrite && definition.Editable && (scope is null || definition.TenantMayOverride),
-                Ceiling = scope is not null && definition.IsLimit && definition.IsNumeric
+                Editable = canWrite && MayOverride(definition),
+                Ceiling = definition is { IsLimit: true, IsNumeric: true }
                     ? Beneath(resolved, definition)
                     : null
             };

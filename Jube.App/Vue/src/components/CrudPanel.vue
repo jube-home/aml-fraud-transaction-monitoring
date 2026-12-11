@@ -39,13 +39,14 @@ import { onServiceChange } from '../events/appEvents'
 import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 import { changedFieldsKey } from '../formModel/changedKey'
 import { areaFieldControls } from '../formModel/areaFieldControls'
-import { fieldControlsKey, type FieldControls } from '../formModel/fieldControlsKey'
+import { fieldAreaKey, fieldControlsKey, type FieldControls } from '../formModel/fieldControlsKey'
 import { editorSettleKey, editorValidityKey } from '../formModel/editorValidityKey'
 import { recordName, type OpenedRecord } from '../formModel/hierarchy'
 import { extraFor } from '../formModel/recordExtras'
 import { modelIdOf, ruleToolsHost } from '../formModel/ruleTools'
 import { useFormat } from '../composables/useFormat'
 import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDirtyScope } from '../composables/useDirtyScope'
 import { areaName } from '../formModel/areaName'
 import { useBeatBack } from '../story/beatBack'
 import type { StoryStep } from '../story/path'
@@ -56,6 +57,8 @@ import { useRecordForm } from '../formModel/useRecordForm'
 import { useConfirmStore } from '../stores/confirm'
 import { useToasts } from '../stores/toasts'
 import { valueConfigOf } from '../valueGrid/model'
+import { awaitingByRecord } from '../integrity/model'
+import type { PendingRow } from '../integrity/types'
 import ApiAlert from './ApiAlert.vue'
 import ApprovalPanel from './ApprovalPanel.vue'
 import PanelCard from './PanelCard.vue'
@@ -66,6 +69,9 @@ import ProblemAlert from './ProblemAlert.vue'
 import SchemaForm from './SchemaForm.vue'
 import SchemaList from './SchemaList.vue'
 import ValueGrid from './ValueGrid.vue'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+
+const cards = useCollapsedCards()
 
 const props = defineProps<{
   area: string
@@ -79,6 +85,8 @@ const props = defineProps<{
   fieldControls?: FieldControls
   rowFilter?: (row: RecordValues) => boolean
   newDefaults?: RecordValues
+  pending?: PendingRow[]
+  level?: 2 | 3
 }>()
 
 const emit = defineEmits<{
@@ -114,9 +122,13 @@ function refreshArea(): void {
 const records = useQuery({
   queryKey: computed(() => queryKeys.formRecords(props.area, props.parentId)),
   queryFn: () => formModelApi.records(modelValue.value!, props.parentId, props.listRoute),
-  enabled: computed(() => modelValue.value !== undefined),
+  enabled: computed(() => modelValue.value !== undefined && !props.formOnly),
   retry: false,
 })
+
+const ready = computed(() =>
+  props.formOnly ? modelValue.value !== undefined : records.isSuccess.value,
+)
 
 const form = useRecordForm({
   model: modelValue as never,
@@ -136,12 +148,23 @@ const form = useRecordForm({
 })
 
 useDirtyGuard(form.dirty, () => t('crud.leave'))
-watch(form.dirty, (dirty) => emit('dirty', dirty))
+const childDirty = useDirtyScope()
+const unsaved = computed(() => form.dirty.value || childDirty.value)
+
+watch(unsaved, (dirty) => emit('dirty', dirty))
 
 const rows = computed<RecordValues[]>(() => {
   const all = records.data.value ?? []
 
   return props.rowFilter ? all.filter(props.rowFilter) : all
+})
+
+const awaiting = computed(() => {
+  const kind = modelValue.value?.approval?.kind
+
+  return kind === undefined || props.pending === undefined
+    ? undefined
+    : awaitingByRecord(props.pending, kind)
 })
 
 function onNew(): void {
@@ -160,9 +183,9 @@ let openedOnStart = false
 let startedNew = false
 
 watch(
-  () => [modelValue.value, records.isSuccess.value] as const,
-  ([model, ready]) => {
-    if (!model || !ready || startedNew || !props.startNew || !model.operations.includes('create'))
+  () => [modelValue.value, ready.value] as const,
+  ([model, settled]) => {
+    if (!model || !settled || startedNew || !props.startNew || !model.operations.includes('create'))
       return
 
     startedNew = true
@@ -172,9 +195,9 @@ watch(
 )
 
 watch(
-  () => records.isSuccess.value,
-  (ready) => {
-    if (!ready || openedOnStart || props.initialId === undefined) return
+  ready,
+  (settled) => {
+    if (!settled || openedOnStart || props.initialId === undefined) return
 
     openedOnStart = true
     void form.open(props.initialId)
@@ -237,6 +260,7 @@ useJoobyPageContext(() => {
 const me = useQuery(meQueryOptions)
 
 provide(fieldControlsKey, props.fieldControls ?? areaFieldControls(props.area) ?? {})
+provide(fieldAreaKey, props.area)
 provide(editorValidityKey, (editor, valid) => form.reportEditor(editor, valid))
 provide(editorSettleKey, (changes) => form.settleValues(changes))
 
@@ -254,6 +278,10 @@ const stopListening = onServiceChange((change) => {
 
 onBeforeUnmount(stopListening)
 
+onBeforeUnmount(() => {
+  if (unsaved.value) emit('dirty', false)
+})
+
 const externalTitle = computed(() => {
   const external = form.external.value
 
@@ -262,7 +290,8 @@ const externalTitle = computed(() => {
   const actor = external.actor || t('crud.someone')
 
   if (external.kind === 'deleted') return t('crud.externalDeleted', { actor })
-  if (external.kind === 'conflict') return t('crud.externalConflict')
+  if (external.kind === 'conflict')
+    return external.pending ? t('crud.externalConflict') : t('crud.externalConflictReloaded')
   if (external.pending) return t('crud.externalPending', { actor })
 
   return external.at
@@ -273,7 +302,7 @@ const externalTitle = computed(() => {
 const externalDetail = computed(() => {
   const external = form.external.value
 
-  if (!external || external.pending || external.kind !== 'updated') return ''
+  if (!external || external.pending || external.kind === 'deleted') return ''
 
   const versions =
     external.from !== null && external.to !== null
@@ -294,18 +323,10 @@ watch(search, (text) => {
 const visible = ref<number>()
 
 const extra = computed(() => extraFor(props.area))
-const foldOpen = ref(false)
 const folded = computed(
   () => form.mode.value === 'edit' && extra.value?.folds?.(form.values.value) === true,
 )
 const foldSummary = computed(() => extra.value?.summary?.(form.values.value, t) ?? '')
-
-watch(
-  () => form.id.value,
-  () => {
-    foldOpen.value = false
-  },
-)
 
 const can = (operation: FormOperation): boolean =>
   (modelValue.value?.operations.includes(operation) ?? false) &&
@@ -374,7 +395,7 @@ function onGlimpse(steps: StoryStep[]): void {
 }
 
 async function mayLeaveForm(): Promise<boolean> {
-  if (!form.dirty.value) return true
+  if (!unsaved.value) return true
 
   return confirm.ask({
     title: t('story.discard.title'),
@@ -426,7 +447,13 @@ function confirmDelete(): void {
           {{ t('story.backTo', { label: backLabel }) }}
         </button>
       </div>
-      <PanelCard v-if="!formOnly" :title="areaName(area)" flush data-testid="crud-list">
+      <PanelCard
+        v-if="!formOnly"
+        :title="areaName(area)"
+        :level="level"
+        flush
+        data-testid="crud-list"
+      >
         <template #icon>
           <List class="size-4" />
         </template>
@@ -447,6 +474,7 @@ function confirmDelete(): void {
               data-testid="crud-search"
             />
           </label>
+          <slot name="toolbar" />
           <button
             v-if="can('create')"
             type="button"
@@ -477,6 +505,7 @@ function confirmDelete(): void {
           :model="modelValue"
           :rows="rows"
           :filter-text="search"
+          :awaiting="awaiting"
           :state-key="`crud:${area}:${parentId ?? ''}`"
           @open="(id) => void openRecord(id)"
           @glimpse="onGlimpse"
@@ -534,7 +563,8 @@ function confirmDelete(): void {
           <div
             v-if="form.external.value"
             role="status"
-            class="alert alert-info items-start"
+            class="alert items-start"
+            :class="form.external.value.kind === 'conflict' ? 'alert-warning' : 'alert-info'"
             data-testid="crud-external"
           >
             <Info aria-hidden="true" class="size-5 shrink-0" />
@@ -610,12 +640,12 @@ function confirmDelete(): void {
             v-if="folded"
             key="folded"
             class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
-            :open="foldOpen"
             data-testid="crud-form-fold"
-            @toggle="foldOpen = ($event.target as HTMLDetailsElement).open"
+            :open="problems.length > 0 || cards.isOpen(`form:${area}:fold`)"
+            @toggle="cards.toggled(`form:${area}:fold`, $event, problems.length > 0)"
           >
             <summary class="collapse-title flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
-              <span class="text-sm font-semibold text-primary">{{ t('crud.fold.title') }}</span>
+              <span class="heading-title text-sm">{{ t('crud.fold.title') }}</span>
               <span class="text-xs font-normal text-secondary" data-testid="crud-form-summary">{{
                 foldSummary
               }}</span>
@@ -656,6 +686,7 @@ function confirmDelete(): void {
           <PanelCard
             v-if="ruleTools && ruleToolsModelId !== undefined"
             :title="t('ruleTools.title')"
+            :level="level"
             data-testid="crud-rule-tools"
           >
             <template #icon>
@@ -684,11 +715,19 @@ function confirmDelete(): void {
           <PanelCard
             v-if="form.mode.value === 'edit' && modelValue.roles && recordGuid"
             :title="t('crud.roles')"
+            :level="level"
             data-testid="crud-roles"
           >
             <template #icon>
               <ShieldCheck class="size-4" />
             </template>
+            <p
+              v-if="modelValue.roles.hint"
+              class="mb-2 text-sm text-base-content/70"
+              data-testid="crud-roles-hint"
+            >
+              {{ modelValue.roles.hint }}
+            </p>
             <RoleAllocation
               :key="recordGuid"
               :base-endpoint="modelValue.roles.endpoint"
@@ -700,6 +739,7 @@ function confirmDelete(): void {
           <PanelCard
             v-if="form.mode.value === 'edit' && modelValue.values && form.id.value !== undefined"
             :title="t('crud.values')"
+            :level="level"
             data-testid="crud-values"
           >
             <template #icon>

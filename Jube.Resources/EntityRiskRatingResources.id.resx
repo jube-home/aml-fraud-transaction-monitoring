@@ -96,4 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>Peringkat diubah oleh orang lain; kirim lagi.</value>
   </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>Kasus tidak ditemukan, atau tidak memiliki kunci untuk diberi peringkat.</value>
+  </data>
 </root>

@@ -11,19 +11,31 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { createRouter, createWebHistory, type LocationQuery, type RouterHistory } from 'vue-router'
+import { joinHubPath } from '../composables/hubStoryKey'
 import type { QueryClient } from '@tanstack/vue-query'
 import { ApiError } from '../api/useApi'
 import { queryClient } from '../api/queryClient'
 import { meQueryOptions } from '../auth/me'
+import { conversationRunAddress } from '../askjooby/conversationRunAddress'
 import { adminHubs, hubMeta } from '../layout/adminHubs'
 import { canReload, newVersionAvailable, noteReload, targetBuild } from '../events/clientVersion'
+import { heldDestination, onHoldRoute, platformHeld } from '../platformHold/platformHoldState'
+
+function foldInto(hub: string, section: string) {
+  return (to: { query: LocationQuery }) => ({
+    name: hub,
+    query: {
+      ...to.query,
+      path: joinHubPath(section, typeof to.query.path === 'string' ? to.query.path : undefined),
+    },
+  })
+}
 
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     titleKey?: string
-    spine?: boolean
     menuRoute?: string
     hub?: string
   }
@@ -42,11 +54,21 @@ export function createAppRouter(
       { path: '/home', redirect: { name: 'askJooby' } },
       {
         path: '/preservation/snapshots',
-        redirect: { name: 'adminPreservation', query: { tab: 'snapshots' } },
+        redirect: {
+          name: 'adminHubGovernance',
+          query: { path: 'section:preservation', tab: 'snapshots' },
+        },
       },
       {
         path: '/preservation/move',
-        redirect: (to) => ({ name: 'adminPreservation', query: { ...to.query, tab: 'move' } }),
+        redirect: (to) => ({
+          name: 'adminHubGovernance',
+          query: { ...to.query, path: 'section:preservation', tab: 'move' },
+        }),
+      },
+      {
+        path: '/override',
+        redirect: (to) => ({ name: 'models', query: { ...to.query, tab: 'overrides' } }),
       },
       {
         path: '/app',
@@ -59,12 +81,6 @@ export function createAppRouter(
             name: 'models',
             component: () => import('../pages/ModelsPage.vue'),
             meta: { titleKey: 'nav.models' },
-          },
-          {
-            path: '/override',
-            name: 'override',
-            component: () => import('../pages/OverridePage.vue'),
-            meta: { titleKey: 'nav.override' },
           },
           {
             path: '/cases',
@@ -96,6 +112,12 @@ export function createAppRouter(
           {
             path: '/cases/supervision',
             redirect: (to) => ({ path: '/cases', query: { ...to.query, tab: 'supervision' } }),
+          },
+          {
+            path: '/account/password',
+            name: 'changePassword',
+            component: () => import('../pages/ChangePasswordPage.vue'),
+            meta: { titleKey: 'changePassword.title' },
           },
           {
             path: '/sanctions',
@@ -139,70 +161,69 @@ export function createAppRouter(
             component: () => import('../pages/GraphPage.vue'),
             meta: { titleKey: 'nav.graph' },
           },
-          ...adminHubs.map((hub) => ({
-            path: `/administration/hubs/${hub.key}`,
-            name: hub.routeName,
-            component: () => import('../pages/AdminHubPage.vue'),
-            meta: { titleKey: hub.labelKey, hub: hub.key, menuRoute: hub.routeName },
-          })),
+          ...adminHubs.map((hub) =>
+            hub.key === 'processes'
+              ? {
+                  path: `/administration/hubs/${hub.key}`,
+                  name: hub.routeName,
+                  redirect: { name: 'adminProcesses' },
+                }
+              : {
+                  path: `/administration/hubs/${hub.key}`,
+                  name: hub.routeName,
+                  component: () => import('../pages/AdminHubPage.vue'),
+                  meta: { titleKey: hub.labelKey, hub: hub.key, menuRoute: hub.routeName },
+                },
+          ),
           {
             path: '/administration/tenants',
             name: 'adminTenants',
-            component: () => import('../pages/AdminTenantsPage.vue'),
-            meta: { titleKey: 'nav.adminTenants', ...hubMeta('adminTenants') },
+            redirect: foldInto('adminHubPlatform', 'tenants'),
           },
           {
             path: '/administration/security',
             name: 'adminSecurity',
-            component: () => import('../pages/AdminSecurityPage.vue'),
-            meta: { titleKey: 'nav.adminSecurity', ...hubMeta('adminSecurity') },
+            redirect: foldInto('adminHubPlatform', 'security'),
           },
           {
             path: '/administration/erasure',
             name: 'adminErasure',
-            component: () => import('../erasure/ErasurePage.vue'),
-            meta: { titleKey: 'nav.adminErasure', ...hubMeta('adminErasure') },
-          },
-          {
-            path: '/administration/governance',
-            name: 'adminGovernance',
-            component: () => import('../governance/GovernancePage.vue'),
-            meta: { titleKey: 'nav.adminGovernance', ...hubMeta('adminGovernance') },
+            redirect: foldInto('adminHubGovernance', 'erasure'),
           },
           {
             path: '/administration/processes',
             name: 'adminProcesses',
             component: () => import('../process/ProcessEngineGate.vue'),
             props: { page: () => import('../process/ProcessDefinitionsPage.vue') },
-            meta: { titleKey: 'nav.adminProcesses', spine: true, ...hubMeta('adminProcesses') },
+            meta: { titleKey: 'nav.adminProcesses', ...hubMeta('adminProcesses') },
           },
           {
             path: '/administration/processes/hooks',
-            name: 'adminProcessHooks',
-            component: () => import('../process/ProcessEngineGate.vue'),
-            props: { page: () => import('../process/ProcessHooksPage.vue') },
-            meta: { titleKey: 'nav.adminProcessHooks', ...hubMeta('adminProcessHooks') },
+            redirect: { name: 'adminProcesses', query: { path: 'section:definitions' } },
           },
           {
             path: '/administration/processes/status',
             name: 'adminProcessStatus',
-            component: () => import('../process/ProcessEngineGate.vue'),
-            props: { page: () => import('../process/ProcessStatusPage.vue') },
-            meta: { titleKey: 'nav.adminProcessStatus', ...hubMeta('adminProcessStatus') },
+            redirect: (to) => ({
+              name: 'adminProcesses',
+              query: { ...to.query, path: 'section:status' },
+            }),
           },
           {
             path: '/administration/processes/map',
             name: 'adminProcessMap',
-            component: () => import('../process/ProcessEngineGate.vue'),
-            props: { page: () => import('../process/ProcessMapPage.vue') },
-            meta: { titleKey: 'nav.adminProcessMap', ...hubMeta('adminProcessMap') },
+            redirect: (to) => ({
+              name: 'adminProcesses',
+              query: { ...to.query, path: 'section:map' },
+            }),
           },
           {
             path: '/administration/processes/instances',
             name: 'adminProcessInstances',
-            component: () => import('../process/ProcessEngineGate.vue'),
-            props: { page: () => import('../process/ProcessInstancesPage.vue') },
-            meta: { titleKey: 'nav.adminProcessInstances', ...hubMeta('adminProcessInstances') },
+            redirect: (to) => ({
+              name: 'adminProcesses',
+              query: { ...to.query, path: 'section:search' },
+            }),
           },
           {
             path: '/administration/processes/instances/:id',
@@ -214,100 +235,106 @@ export function createAppRouter(
           {
             path: '/administration/queue',
             name: 'adminQueue',
-            component: () => import('../queue/QueuePage.vue'),
-            meta: { titleKey: 'nav.adminQueue', ...hubMeta('adminQueue') },
+            redirect: foldInto('adminHubData', 'queue'),
           },
           {
             path: '/administration/replay',
             name: 'adminReplay',
-            component: () => import('../replay/ReplayPage.vue'),
-            meta: { titleKey: 'nav.adminReplay', spine: true, ...hubMeta('adminReplay') },
+            redirect: foldInto('adminHubGovernance', 'replay'),
           },
           {
             path: '/administration/resolution',
-            name: 'adminResolution',
-            component: () => import('../resolution/ResolutionPage.vue'),
-            meta: { titleKey: 'nav.adminResolution', ...hubMeta('adminResolution') },
+            redirect: { name: 'adminGraphs', query: { path: 'resolution' } },
           },
           {
             path: '/administration/entity-risk',
             name: 'adminEntityRisk',
-            component: () => import('../entityRisk/EntityRiskPage.vue'),
-            meta: { titleKey: 'nav.adminEntityRisk', ...hubMeta('adminEntityRisk') },
+            redirect: foldInto('adminHubGovernance', 'entityRisk'),
+          },
+          {
+            path: '/administration/first-responder',
+            name: 'adminFirstResponder',
+            redirect: foldInto('adminHubPlatform', 'firstResponder'),
+          },
+          {
+            path: '/administration/archive-keys',
+            redirect: { name: 'models' },
+          },
+          {
+            path: '/administration/platform-hold',
+            name: 'adminPlatformHold',
+            redirect: foldInto('adminHubPlatform', 'platformHold'),
+          },
+          {
+            path: '/administration/environment-settings',
+            name: 'adminEnvironmentSettings',
+            redirect: foldInto('adminHubPlatform', 'environmentSettings'),
           },
           {
             path: '/administration/performance',
             name: 'adminPerformance',
-            component: () => import('../pages/AdminPerformancePage.vue'),
-            meta: { titleKey: 'nav.adminPerformance', ...hubMeta('adminPerformance') },
-          },
-          {
-            path: '/administration/visualisations',
-            name: 'adminVisualisations',
-            component: () => import('../pages/AdminVisualisationsPage.vue'),
-            meta: { titleKey: 'nav.adminVisualisations', ...hubMeta('adminVisualisations') },
+            redirect: foldInto('adminHubPlatform', 'performance'),
           },
           {
             path: '/administration/graphs',
             name: 'adminGraphs',
-            component: () => import('../pages/AdminGraphsPage.vue'),
-            meta: { titleKey: 'nav.adminGraphs', ...hubMeta('adminGraphs') },
+            redirect: foldInto('adminHubData', 'graphs'),
           },
           {
             path: '/administration/telemetry',
             name: 'adminTelemetry',
-            component: () => import('../pages/AdminTelemetryPage.vue'),
-            meta: { titleKey: 'nav.adminTelemetry', ...hubMeta('adminTelemetry') },
+            redirect: foldInto('adminHubPlatform', 'telemetry'),
           },
           {
             path: '/administration/working-hours',
             name: 'adminWorkingHours',
-            component: () => import('../process/WorkingHoursPage.vue'),
-            meta: { titleKey: 'nav.adminWorkingHours', ...hubMeta('adminWorkingHours') },
+            redirect: (to) => ({
+              name: 'adminProcesses',
+              query: { ...to.query, path: 'section:hours' },
+            }),
           },
           {
             path: '/administration/ask-jooby-settings',
             name: 'adminAskJoobySettings',
-            component: () => import('../askjooby/AskJoobySettingsPage.vue'),
-            meta: { titleKey: 'nav.adminAskJoobySettings', ...hubMeta('adminAskJoobySettings') },
+            redirect: foldInto('adminHubAskJooby', 'askJoobySettings'),
           },
           {
             path: '/administration/ask-jooby/runs',
-            name: 'adminAskJoobyRuns',
-            component: () => import('../askjooby/RunMonitorPage.vue'),
-            meta: {
-              titleKey: 'nav.adminAskJoobyRuns',
-              spine: true,
-              ...hubMeta('adminAskJoobyRuns'),
-            },
+            redirect: { name: 'adminAskJoobyConversations' },
           },
           {
             path: '/administration/ask-jooby/conversations',
             name: 'adminAskJoobyConversations',
-            component: () => import('../askjooby/ConversationSearchPage.vue'),
-            meta: {
-              titleKey: 'nav.adminAskJoobyConversations',
-              spine: true,
-              ...hubMeta('adminAskJoobyConversations'),
-            },
+            redirect: foldInto('adminHubAskJooby', 'askJoobyConversations'),
           },
           {
-            path: '/administration/ask-jooby/runs/:rootRunId',
+            path: '/administration/ask-jooby/model-benchmark',
+            name: 'adminAskJoobyModelBenchmark',
+            redirect: foldInto('adminHubAskJooby', 'askJoobyModelBenchmark'),
+          },
+          {
+            path: '/administration/ask-jooby/runs/:rootRunId(\\d+)',
             name: 'adminAskJoobyRun',
-            component: () => import('../askjooby/RunDetailPage.vue'),
-            meta: { titleKey: 'nav.adminAskJoobyRuns', ...hubMeta('adminAskJoobyRun') },
+            component: () => import('../askjooby/ConversationSearchPage.vue'),
+            beforeEnter: async (to) => ({
+              name: 'adminAskJoobyConversations',
+              query: { path: await conversationRunAddress(Number(to.params.rootRunId)) },
+              replace: true,
+            }),
+            meta: {
+              titleKey: 'nav.adminAskJoobyConversations',
+              ...hubMeta('adminAskJoobyRun'),
+            },
           },
           {
             path: '/administration/sanctions-loader',
             name: 'adminSanctionsLoader',
-            component: () => import('../pages/AdminSanctionsLoaderPage.vue'),
-            meta: { titleKey: 'nav.adminSanctionsLoader', ...hubMeta('adminSanctionsLoader') },
+            redirect: foldInto('adminHubData', 'sanctionsLoader'),
           },
           {
             path: '/administration/preservation',
             name: 'adminPreservation',
-            component: () => import('../pages/AdminPreservationPage.vue'),
-            meta: { titleKey: 'nav.adminPreservation', ...hubMeta('adminPreservation') },
+            redirect: foldInto('adminHubGovernance', 'preservation'),
           },
           {
             path: '/ask-jooby',
@@ -318,6 +345,11 @@ export function createAppRouter(
         ],
       },
       {
+        path: '/maintenance',
+        name: 'maintenance',
+        component: () => import('../pages/MaintenancePage.vue'),
+      },
+      {
         path: '/:pathMatch(.*)*',
         name: 'notFound',
         component: () => import('../pages/NotFoundPage.vue'),
@@ -325,13 +357,20 @@ export function createAppRouter(
     ],
   })
 
+  router.beforeEach((to) => {
+    const approvals =
+      to.name === 'models' &&
+      to.query.section === 'pending' &&
+      String(to.query.path).includes('~integrity')
+
+    return approvals ? { name: 'models' } : true
+  })
+
   router.beforeEach(async (to) => {
     if (!to.matched.some((record) => record.meta.requiresAuth)) return true
 
     try {
       await client.fetchQuery(meQueryOptions)
-
-      return true
     } catch (error) {
       if (error instanceof ApiError && error.kind === 'unauthorized') {
         return { name: 'login', query: { redirect: to.fullPath } }
@@ -339,6 +378,10 @@ export function createAppRouter(
 
       throw error
     }
+
+    if (!platformHeld.value || onHoldRoute(to.name)) return true
+
+    return heldDestination(client, to.fullPath)
   })
 
   router.beforeResolve((to, from) => {

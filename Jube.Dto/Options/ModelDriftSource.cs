@@ -18,6 +18,9 @@ namespace Jube.Dto.Options
     public enum ModelDriftSource
     {
         [Description("Exhaustive adaptation score")] Exhaustive = 1,
-        [Description("Advanced Analytics adaptation score")] AdvancedAnalytics = 2
+        [Description("Advanced Analytics adaptation score")] AdvancedAnalytics = 2,
+        [Description("HTTP Adaptation score")] HttpAdaptation = 3,
+        [Description("Response elevation")] ResponseElevation = 4,
+        [Description("Activation rule fired")] ActivationRule = 5
     }
 }

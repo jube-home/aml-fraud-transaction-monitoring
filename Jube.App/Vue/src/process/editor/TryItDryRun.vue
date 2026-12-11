@@ -24,13 +24,18 @@ import {
   tryItApi,
   type DryRunResult,
   type Pair,
+  type TryItTarget,
 } from './tryItApi'
 import { toolKind } from '../toolApi'
 import type { TryItMarkers } from './tryItMarkers'
 import TryItVariables from './TryItVariables.vue'
 import type { ModelerHandle } from './useBpmnModeler'
 
-const props = defineProps<{ handle: ModelerHandle; markers: TryItMarkers }>()
+const props = defineProps<{
+  handle: ModelerHandle
+  markers: TryItMarkers
+  target: TryItTarget
+}>()
 
 const { t } = useI18n()
 const toasts = useToasts()
@@ -41,14 +46,23 @@ const results = ref<Record<string, string>>({})
 const failing = ref<string[]>([])
 const result = ref<DryRunResult | null>(null)
 
+const needsSave = computed(() => props.target.dirty || props.target.versionId === null)
+
 const run = useMutation({
-  mutationFn: async () => {
-    const xml = await props.handle.exportXml()
+  mutationFn: async (): Promise<DryRunResult | null> => {
+    let versionId = needsSave.value ? null : props.target.versionId
 
-    if (xml === null) return null
+    if (versionId === null) {
+      const saved = await props.target.save()
 
-    return tryItApi.dryRun({
-      content: xml,
+      if (saved === null) return null
+
+      if (saved.versionId === null) return refused(saved.findings)
+
+      versionId = saved.versionId
+    }
+
+    return tryItApi.dryRunVersion(versionId, {
       variables: cleanPairs(variables.value),
       choices: toPairs(choices.value),
       results: toPairs(results.value).filter((pair) => pair.value.trim() !== ''),
@@ -70,12 +84,29 @@ const run = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
+function refused(found: DryRunResult['findings']): DryRunResult {
+  return {
+    ran: false,
+    findings: found,
+    completed: false,
+    outcome: null,
+    outcomeElementId: null,
+    problem: null,
+    steps: [],
+    flowsTaken: [],
+    variables: [],
+    decisions: [],
+    simulated: [],
+    unreached: [],
+  }
+}
+
 const findings = computed(() =>
   result.value === null ? [] : mapFindings(result.value.findings, props.handle.exists),
 )
 
 function again(): void {
-  if (result.value !== null) run.mutate()
+  if (result.value !== null && !needsSave.value) run.mutate()
 }
 
 function choose(id: string, event: Event): void {
@@ -120,16 +151,25 @@ function accessText(accessId: number): string {
       <button
         type="button"
         class="btn btn-sm btn-primary"
-        :disabled="run.isPending.value"
+        :disabled="run.isPending.value || (needsSave && target.blocked !== null)"
+        :title="
+          run.isPending.value
+            ? t('editor.tryIt.running')
+            : needsSave
+              ? (target.blocked ?? undefined)
+              : undefined
+        "
         data-testid="try-dry-run"
         @click="run.mutate()"
       >
         {{
           run.isPending.value
             ? t('editor.tryIt.running')
-            : result === null
-              ? t('editor.tryIt.run')
-              : t('editor.tryIt.runAgain')
+            : needsSave
+              ? t('editor.tryIt.saveAndRun')
+              : result === null
+                ? t('editor.tryIt.run')
+                : t('editor.tryIt.runAgain')
         }}
       </button>
     </div>
@@ -200,7 +240,7 @@ function accessText(accessId: number): string {
           class="flex flex-col gap-1"
           data-testid="try-dry-decisions"
         >
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.decisions') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.decisions') }}</h3>
           <label
             v-for="decision in result.decisions"
             :key="decision.elementId"
@@ -229,7 +269,7 @@ function accessText(accessId: number): string {
           class="flex flex-col gap-2"
           data-testid="try-dry-simulated"
         >
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.simulated') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.simulated') }}</h3>
           <p class="text-base-content/70 text-xs">{{ t('editor.tryIt.simulatedHint') }}</p>
           <div
             v-for="step in result.simulated"
@@ -278,7 +318,7 @@ function accessText(accessId: number): string {
         </section>
 
         <section class="flex flex-col gap-1" data-testid="try-dry-path">
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.path') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.path') }}</h3>
           <ol class="flex list-decimal flex-col gap-1 ps-5 text-sm">
             <li v-for="step in result.steps" :key="step.sequence">
               <button
@@ -298,7 +338,7 @@ function accessText(accessId: number): string {
           class="flex flex-col gap-1"
           data-testid="try-dry-variables-end"
         >
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.finalVariables') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.finalVariables') }}</h3>
           <ul class="text-xs">
             <li v-for="variable in result.variables" :key="variable.name">
               <code>{{ variable.name }}</code> {{ '=' }} {{ variable.value }}
@@ -307,7 +347,7 @@ function accessText(accessId: number): string {
         </section>
 
         <section class="flex flex-col gap-1" data-testid="try-dry-unreached">
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.unreached') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.unreached') }}</h3>
           <p v-if="result.unreached.length === 0" class="text-sm">
             {{ t('editor.tryIt.unreachedNone') }}
           </p>

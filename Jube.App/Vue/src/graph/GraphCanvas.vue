@@ -28,8 +28,9 @@ const props = withDefaults(
     skeleton?: boolean
     refreshing?: boolean
     picking?: boolean
+    tall?: boolean
   }>(),
-  { skeleton: false, refreshing: false, picking: false },
+  { skeleton: false, refreshing: false, picking: false, tall: false },
 )
 
 const emit = defineEmits<{ pick: [id: string | null]; pickEdge: [id: string | null] }>()
@@ -128,8 +129,11 @@ function onPickEdge(id: string | null): void {
       v-else
       ref="scroller"
       key="chart"
-      class="h-[clamp(20rem,calc(100dvh-24rem),44rem)] min-w-0 touch-pan-x touch-pan-y overflow-auto rounded-box border border-base-300 bg-base-100 [user-select:none]"
+      class="min-w-0 touch-pan-x touch-pan-y overflow-auto rounded-box border border-base-300 bg-base-100 [user-select:none]"
       :class="[
+        tall
+          ? 'h-[clamp(24rem,calc(100dvh-20rem),56rem)]'
+          : 'h-[clamp(20rem,calc(100dvh-24rem),44rem)]',
         viewport.dragging.value ? 'cursor-grabbing' : 'cursor-grab',
         picking ? 'ring-2 ring-info' : '',
       ]"

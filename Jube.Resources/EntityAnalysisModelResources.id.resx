@@ -142,4 +142,16 @@
   <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>Format payload tidak dapat diubah selama {0} jalur permintaan aktif tidak valid untuk format baru: {1}. Nonaktifkan atau tulis ulang terlebih dahulu.</value>
   </data>
+  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <value>Jenis catatan {0} tidak memerlukan persetujuan.</value>
+  </data>
+  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <value>Jumlah persetujuan harus antara {0} dan {1}.</value>
+  </data>
+  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <value>Setiap jenis catatan hanya dapat diberi jumlah persetujuan satu kali.</value>
+  </data>
+  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <value>Jumlah persetujuan untuk {0} tidak dapat diturunkan selama {1} perubahan jenis tersebut menunggu persetujuan pada model ini. Setujui atau tolak terlebih dahulu.</value>
+  </data>
 </root>

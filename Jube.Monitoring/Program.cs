@@ -90,7 +90,7 @@ var allowedProxyPaths = new[]
     new Regex(@"^/events(\?.*)?$", RegexOptions.Compiled)
 };
 
-Jube.Data.Context.UtcTimestampStorage.Apply();
+UtcTimestampStorage.Apply();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddSimpleConsole();
@@ -123,10 +123,19 @@ app.MapGet("/health", () => Results.Ok());
 Console.WriteLine(
     $"Jube.Monitoring starting: socket={dockerSocketPath}, intervalSeconds={sampleIntervalSeconds}, instance={instance}.");
 
+var platformHoldProbe = PlatformHoldProbe.ForConnectionString(connectionString, Console.WriteLine);
+
 var samplingLoop = Task.Run(async () =>
 {
     while (true)
     {
+        if (await platformHoldProbe.IsHeldAsync(CancellationToken.None).ConfigureAwait(false))
+        {
+            await Task.Delay(TimeSpan.FromSeconds(sampleIntervalSeconds)).ConfigureAwait(false);
+
+            continue;
+        }
+
         try
         {
             var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
@@ -226,6 +235,8 @@ var samplingLoop = Task.Run(async () =>
 
 await app.RunAsync().ConfigureAwait(false);
 await samplingLoop.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+
+return;
 
 static string SubstituteSecrets(string value)
 {

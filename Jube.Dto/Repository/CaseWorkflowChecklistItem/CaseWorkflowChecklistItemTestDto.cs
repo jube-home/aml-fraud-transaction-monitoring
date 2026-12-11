@@ -33,8 +33,14 @@ namespace Jube.Dto.Repository.CaseWorkflowChecklistItem
         [Key(1)]
         public int ConditionId { get; set; }
 
-        [Description("Integer Id of the case supplying @Id and @CaseKeyValue; 0 for none.")]
+        [Description("Name of the case key, for example AccountId, used with CaseKeyValue to find the case " +
+                     "supplying @Id.")]
         [Key(2)]
-        public int CaseId { get; set; }
+        public string? CaseKey { get; set; }
+
+        [Description("The case key value, supplied as @CaseKeyValue. The latest case of the workflow with this " +
+                     "key and value supplies @Id, which is 0 when there is none.")]
+        [Key(3)]
+        public string? CaseKeyValue { get; set; }
     }
 }

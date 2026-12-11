@@ -27,7 +27,7 @@ namespace Jube.Service.Charts
         public const int MaximumBuckets = 200;
         public const int MaximumTitleLength = 120;
 
-        public static string Render(StatisticsHistogramChartRequest request, IStringLocalizer? strings = null)
+        public static string Render(StatisticsChartRequest request, IStringLocalizer? strings = null)
         {
             var statistics = request?.Statistics;
             var buckets = statistics?.Histogram;
@@ -49,7 +49,7 @@ namespace Jube.Service.Charts
 
             try
             {
-                return Chart.Histogram()
+                return Chart.Histogram().ExternalStyles()
                     .Title(title)
                     .Subtitle(Text(strings, StatisticsChartResources.HistogramSubtitle, "Distribution of the values in the rows shown"))
                     .XAxisTitle(Text(strings, StatisticsChartResources.ValueAxis, "Value") + unit)

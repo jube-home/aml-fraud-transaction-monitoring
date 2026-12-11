@@ -18,20 +18,32 @@
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement
 {
+    using MessagePack;
     using System;
     using Newtonsoft.Json;
 
+    [MessagePackObject]
     public class CreateCase
     {
+        [Key(0)]
         [JsonIgnore] public int TenantRegistryId { get; init; }
+        [Key(1)]
         [JsonIgnore] public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(2)]
         public Guid CaseWorkflowGuid { get; init; }
+        [Key(3)]
         public Guid CaseWorkflowStatusGuid { get; init; }
+        [Key(4)]
         public Guid? EntityAnalysisModelActivationRuleGuid { get; init; }
+        [Key(5)]
         public string CaseKeyValue { get; set; }
+        [Key(6)]
         public string CaseKey { get; set; }
+        [Key(7)]
         public bool SuspendBypass { get; set; }
+        [Key(8)]
         public DateTime SuspendBypassDate { get; set; }
+        [Key(9)]
         [JsonIgnore] public string Json { get; set; }
     }
 }

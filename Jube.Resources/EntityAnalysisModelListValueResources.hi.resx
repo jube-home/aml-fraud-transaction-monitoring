@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>यह मान सूची में पहले से मौजूद है।</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>मान में अल्पविराम नहीं हो सकता, क्योंकि अल्पविराम सूची के मानों को अलग करता है।</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>एक मान्य सूची आवश्यक है।</value>
   </data>

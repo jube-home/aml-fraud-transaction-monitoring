@@ -12,13 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CaseActionLauncher from './CaseActionLauncher.vue'
 import DataGrid from '../../components/DataGrid.vue'
 import type { GridColumn } from '../../components/dataGridTypes'
 import { useFormat } from '../../composables/useFormat'
 import { usePagerLabels } from '../../composables/usePagerLabels'
 import { caseLabel } from '../labels'
+import { collapseEvents } from './collapseEvents'
 import { eventTypeKey, formatEventValue } from './eventValue'
 import type { CaseEventEntry, CaseKeyCase } from './types'
 
@@ -34,8 +36,10 @@ const { t } = useI18n()
 const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
+const showViews = ref(false)
+
 const eventRows = computed(() =>
-  props.events.map((event) => {
+  collapseEvents(props.events, showViews.value).map(({ event, repeats }) => {
     const context = {
       t,
       dateTime,
@@ -43,9 +47,11 @@ const eventRows = computed(() =>
     }
     const key = eventTypeKey(event.caseEventTypeId)
 
+    const label = key ? t(key) : (event.caseEventType ?? '')
+
     return {
       ...event,
-      eventLabel: key ? t(key) : (event.caseEventType ?? ''),
+      eventLabel: repeats > 1 ? `${label} ×${repeats}` : label,
       beforeText: formatEventValue(event.caseEventTypeId, 'before', event.before, context),
       afterText: formatEventValue(event.caseEventTypeId, 'after', event.after, context),
     }
@@ -97,7 +103,7 @@ const eventColumns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-4" data-testid="case-history">
+  <section class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]" data-testid="case-history">
     <div v-if="loading" key="loading" class="skeleton h-32 w-full" role="status">
       <span class="sr-only">{{ t('cases.loading') }}</span>
     </div>
@@ -106,7 +112,7 @@ const eventColumns = computed<GridColumn[]>(() => [
     </div>
     <template v-else>
       <div class="flex min-w-0 flex-col gap-2" data-testid="case-history-cases">
-        <h3 class="text-sm font-semibold">{{ t('caseDetail.history.casesTitle') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('caseDetail.history.casesTitle') }}</h3>
         <DataGrid
           :columns="caseColumns"
           :rows="cases"
@@ -118,7 +124,21 @@ const eventColumns = computed<GridColumn[]>(() => [
         />
       </div>
       <div class="flex min-w-0 flex-col gap-2" data-testid="case-history-events">
-        <h3 class="text-sm font-semibold">{{ t('caseDetail.history.eventsTitle') }}</h3>
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <h3 class="text-sm heading-title">{{ t('caseDetail.history.eventsTitle') }}</h3>
+          <div class="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <label class="label cursor-pointer gap-2 text-xs">
+              <input
+                v-model="showViews"
+                type="checkbox"
+                class="toggle toggle-xs"
+                data-testid="case-history-views"
+              />
+              {{ t('caseDetail.statusBand.showViews') }}
+            </label>
+            <CaseActionLauncher action="status" density="button" place="history" />
+          </div>
+        </div>
         <DataGrid
           :columns="eventColumns"
           :rows="eventRows"

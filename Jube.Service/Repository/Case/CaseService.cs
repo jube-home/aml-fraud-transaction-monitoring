@@ -20,7 +20,6 @@ using FluentValidation.Results;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseEligibleAnalystsQuery;
-using Jube.Data.Query.MarkCaseRiskRecheckQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.Case;
@@ -42,8 +41,6 @@ using Jube.Service.Repository.CaseWorkflowFormValidator;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using Jube.Validations.Repository.Case;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -60,8 +57,6 @@ namespace Jube.Service.Repository.Case
     using Jube.Data.Query.GetExistingCasePriorityQuery;
     using Jube.Data.Query.GetLastArchiveJsonByEntityAnalysisModelIdAndCaseKeyValueQuery;
     using EntryPayload = EntityAnalysisModelInstanceEntryPayload;
-    using EntryPayloadExtensions =
-        EntityAnalysisModelInstanceEntryPayloadExtensions;
 
     public sealed class CaseService
     {
@@ -405,6 +400,7 @@ namespace Jube.Service.Repository.Case
                     saved.CreatedDate ?? DateTime.UtcNow, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
+                op.Subject(saved.Id);
                 op.Created();
 
                 if (log.IsInfoEnabled)
@@ -530,7 +526,7 @@ namespace Jube.Service.Repository.Case
 
                 var caseKey = await new ArchiveKeyFieldResolver(dbContext,
                         ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment))
-                    .ResolveAsync(modelId, model.CaseKey, model.CaseKeyValue, token).ConfigureAwait(false);
+                    .ResolveAsync(modelId, model.CaseKey, model.CaseKeyValue, token: token).ConfigureAwait(false);
 
                 if (!caseKey.Resolved)
                 {
@@ -593,6 +589,7 @@ namespace Jube.Service.Repository.Case
                 if (saved is not null)
                 {
                     op.Entity(saved.Id);
+                    op.Subject(saved.Id);
                     op.Created();
                 }
 
@@ -832,7 +829,7 @@ namespace Jube.Service.Repository.Case
 
                             throw new ChecklistIncompleteException(
                                 RefusalMessage(open, stepGate.Steps),
-                                open.Select(s => s.Name).ToList(), stepGate.Steps);
+                                [.. open.Select(s => s.Name)], stepGate.Steps);
                         }
                     }
                 }
@@ -978,24 +975,25 @@ namespace Jube.Service.Repository.Case
 
                 var wasLocked = existing.Locked == 1;
 
-                if (!wasLocked && model.Locked)
+                switch (wasLocked)
                 {
-                    caseEvents.Add(new CaseEvent
-                    {
-                        CaseEventTypeId = 6,
-                        CaseId = existing.Id,
-                        CaseKey = existing.CaseKey,
-                        CaseKeyValue = existing.CaseKeyValue,
-                        CreatedDate = DateTime.UtcNow,
-                        CreatedUser = userName
-                    });
+                    case false when model.Locked:
+                        caseEvents.Add(new CaseEvent
+                        {
+                            CaseEventTypeId = 6,
+                            CaseId = existing.Id,
+                            CaseKey = existing.CaseKey,
+                            CaseKeyValue = existing.CaseKeyValue,
+                            CreatedDate = DateTime.UtcNow,
+                            CreatedUser = userName
+                        });
 
-                    existing.LockedDate = DateTime.UtcNow;
-                    existing.LockedUser = userName;
-                }
-                else if (wasLocked && !model.Locked)
-                {
-                    existing.LockedDate = null;
+                        existing.LockedDate = DateTime.UtcNow;
+                        existing.LockedUser = userName;
+                        break;
+                    case true when !model.Locked:
+                        existing.LockedDate = null;
+                        break;
                 }
 
                 existing.Locked = (byte)(model.Locked ? 1 : 0);
@@ -1106,7 +1104,7 @@ namespace Jube.Service.Repository.Case
                                 new DispatchCase(movedCase.Id, movedCase.CaseKey, movedCase.CaseKeyValue), null,
                                 payload is null
                                     ? null
-                                    : new LegacyRender(text => EntryPayloadExtensions.ReplaceTokens(payload, text),
+                                    : new LegacyRender(text => payload.ReplaceTokens(text),
                                         () => PreparePostBodyString(movedCase, payload, movedStatus)), null, token)
                                 .ConfigureAwait(false);
                         };
@@ -1200,6 +1198,7 @@ namespace Jube.Service.Repository.Case
                 }
 
                 op.Entity(saved.Id);
+                op.Subject(saved.Id);
                 op.Updated();
 
                 if (pendingDispatch != null)
@@ -1374,7 +1373,7 @@ namespace Jube.Service.Repository.Case
             return caseJObject.ToString();
         }
 
-        private async Task MarkKeyForRiskRecheckAsync(Jube.Data.Poco.Case closed, CancellationToken token)
+        private async Task MarkKeyForRiskRecheckAsync(RulePoco closed, CancellationToken token)
         {
             try
             {

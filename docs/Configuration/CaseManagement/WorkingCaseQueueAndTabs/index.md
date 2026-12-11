@@ -67,6 +67,8 @@ In addition, the Workflow, the filter and the Order last used are kept in the br
 | Take next finds nothing                           | Nothing left to take in this queue.                                                               |
 | Take next fails                                   | The next case could not be taken.                                                                 |
 
+Create case, above the list, raises a case by hand, as described in [Manually Creating a Case](../WorkingNavigatingCaseRecord/index.html#manually-creating-a-case).
+
 ### Finding a case by its case key
 
 Above the list on the Results tab is a box, Find a case. Typing part of a case key, such as `PRC-SAR-1`, lists the cases of the Workflow whose case key contains the text, ignoring capitals, once typing has paused for a moment. Wildcard characters are treated as ordinary text.
@@ -110,7 +112,7 @@ The pulse panel sits above the list of cases in the Results tab and is made of f
 | Overdue      | The number of open cases having passed a service level deadline.                | The number at risk, being open cases with 80 percent or more of a target elapsed and none yet passed, and Median first look, the median time from a case being created to anyone first looking at it.      | Anything other than zero overdue warrants the Overdue filter. A lengthening first look shows that work is being picked up more slowly.                  |
 | My day       | A ring holding the number of cases the user has closed today.                   | Described below.                                                                                                                                                                                           |                                                                                                                                                        |
 
-Today, and each day of the small lines, is a calendar day in UTC rather than in the time zone of the user. Median first look is taken over the cases created in the last 30 days, and is omitted where none of them has yet been looked at. The service level targets, and the meaning of at risk and overdue, are described in [Working Case Risk and Service Levels](../WorkingCaseRiskAndServiceLevels/index.html).
+Today, and each day of the small lines, is a calendar day in UTC rather than in the time zone of the user. Median first look is taken over the cases created in the last 30 days, and is omitted where none of them has yet been looked at. The service level targets, and the meaning of at risk and overdue, are described in [Working Service Levels](../WorkingServiceLevels/index.html).
 
 The help mark of the card describes the urgent figure as the number in the most pressing lanes: live money, mandatory action or a deadline near, which is the figure counted, being the open cases in the lanes Live money, Mandatory and Deadline near.
 
@@ -120,7 +122,7 @@ My day is the day of the user alone, set against the Daily goal of the Case Work
 
 | Element    | Description                                                                                                                                                                                                                                                              |
 |------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Ring       | The cases closed today as a share of the goal, to a maximum of a full ring, which turns to the success colour once the goal is met. With no goal set, the ring is empty until a case is closed and full thereafter.                                                      |
+| Ring       | The cases closed today as a share of the goal, to a maximum of a full ring, which runs to the success colour once the goal is met. With no goal set, the ring is empty until a case is closed and full thereafter.                                                      |
 | Message    | Take next to start the day, where nothing has been closed. Thereafter the number remaining as, for example, 7 to go, and Goal met. Anything more is a bonus, once the goal is reached. With no goal set and at least one case closed, Streak is alive. Keep going.       |
 | Progress   | With a goal, the number closed of the goal, for example 18 of 25 closed. With no goal, the number closed today.                                                                                                                                                          |
 | Streak     | A badge, for example 4-day streak, counting the consecutive days upon which the goal was met, or with no goal, upon which at least one case was closed. Today is counted once the goal is met, and until then the streak stands as it was at the end of yesterday.       |
@@ -135,7 +137,7 @@ To follow the example, Robert, having closed 18 of a goal of 25, sees a ring nea
 
 ## Queue health and Quality
 
-The two analytics tabs share an arrangement. At the top is the Period, being Last 7 days, Last 30 days or Last 90 days, with Last 30 days the default. Beneath are four headline figures for the period, then an index of sections on the left and the sections themselves on the right, each of which can be collapsed and expanded, and to each of which the index moves upon being clicked. All sections are open upon arrival, with the exception of Rhythm, which is collapsed.
+The two analytics tabs share an arrangement. At the top is the Period, being Last 7 days, Last 30 days or Last 90 days, with Last 30 days the default. Beneath are four headline figures for the period, then an index of sections on the left and the sections themselves on the right, each of which can be collapsed and expanded, and to each of which the index moves upon being clicked. All sections are open unless the user has collapsed them, which is remembered for that user.
 
 The period begins at midnight UTC the chosen number of days ago and runs to the present. Only the cases the roles of the user may see are counted, and the figures are read again at most once a minute. Where a Workflow holds more than 50,000 cases in scope, the most recent 50,000 are analysed and the oldest are left out.
 
@@ -164,7 +166,7 @@ The sections are as follows:
 
 The hours of the Rhythm charts are in UTC. A change of hands is counted from the lock being taken manually or allocated to another user, and the chart of changes of hands also states how many cases were reopened after closing.
 
-In the example, the supervisor, upon selecting Last 7 days, finds the backlog line of Flow rising through the week and, under Bottlenecks, one status having a median of 30 hours where the others are under two. The conclusion is that the queue is not short of analysts so much as waiting upon whatever that status awaits, and the maximum dwell of the status, described in [Working Case Risk and Service Levels](../WorkingCaseRiskAndServiceLevels/index.html), is the means to have such cases surfaced.
+In the example, the supervisor, upon selecting Last 7 days, finds the backlog line of Flow rising through the week and, under Bottlenecks, one status having a median of 30 hours where the others are under two. The conclusion is that the queue is not short of analysts so much as waiting upon whatever that status awaits, and the maximum dwell of the status, described in [Working Service Levels](../WorkingServiceLevels/index.html), is the means to have such cases surfaced.
 
 {% comment %}SHOT id=case-management-cases-page-queue-health
      route=/cases
@@ -331,7 +333,7 @@ A filter private to the user, returning open cases, is created thus, where `filt
 
 ### Seeing it in the demonstration data
 
-A new installation carries two filters belonging to Administrator on the example Case Workflow, named Account ACC-S0019 and Account ACC-441, so that the rail under My filters is not empty on first opening the page. Each finds the cases of one account, ordered by case key value. They were saved through the API the editor itself calls, on a copy of the demonstration data, and captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). The following may be tried with them:
+The demonstration data carries two filters belonging to Administrator on the example Case Workflow, named Account ACC-S0019 and Account ACC-441, so that the rail under My filters is not empty on first opening the page. Each finds the cases of one account, ordered by case key value. The following may be tried with them:
 
 * **Run one.** Signed in as Administrator, select Account ACC-S0019 in the rail, upon which the list shows the cases of that account, one of them open.
 * **Change one.** Open it in the editor, add a condition or change the order, and save, upon which its version rises.

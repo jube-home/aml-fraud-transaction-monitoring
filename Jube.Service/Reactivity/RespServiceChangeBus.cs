@@ -13,6 +13,7 @@
 
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;
+using Jube.ResilientRespConnection;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 
@@ -25,7 +26,7 @@ namespace Jube.Service.Reactivity
     using StackExchange.Redis;
 
     public sealed class RespServiceChangeBus(
-        IConnectionMultiplexer connectionMultiplexer,
+        RespConnectionHolder connectionHolder,
         IBackgroundJobRegistry? backgroundJobs = null) : IServiceChangeBus
     {
         public IBackgroundJobRegistry BackgroundJobs { get; } = backgroundJobs ?? new BackgroundJobRegistry();
@@ -34,7 +35,7 @@ namespace Jube.Service.Reactivity
 
         public Task PublishAsync(ServiceChangeEvent change, CancellationToken token = default)
         {
-            var subscriber = connectionMultiplexer.GetSubscriber();
+            var subscriber = connectionHolder.Current.Multiplexer.GetSubscriber();
             var channel = RedisChannel.Literal(ChannelPrefix + change.TenantRegistryId);
             var json = JsonSerializer.Serialize(change);
 
@@ -43,13 +44,12 @@ namespace Jube.Service.Reactivity
 
         public IDisposable Subscribe(Func<ServiceChangeEvent, Task> handler)
         {
-            var subscriber = connectionMultiplexer.GetSubscriber();
             var pattern = RedisChannel.Pattern(ChannelPrefix + "*");
 
 #pragma warning disable VSTHRD101
 #pragma warning disable AsyncFixer03
 
-            subscriber.Subscribe(pattern, (receivedOnChannel, value) =>
+            var subscription = connectionHolder.Subscribe(pattern, (receivedOnChannel, value) =>
             {
                 var json = (string?)value;
                 var change = json is null ? null : JsonSerializer.Deserialize<ServiceChangeEvent>(json);
@@ -62,7 +62,7 @@ namespace Jube.Service.Reactivity
 #pragma warning restore AsyncFixer03
 #pragma warning restore VSTHRD101
 
-            return new RespServiceChangeSubscription(() => subscriber.Unsubscribe(pattern));
+            return new RespServiceChangeSubscription(subscription.Dispose);
         }
     }
 }

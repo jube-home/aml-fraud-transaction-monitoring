@@ -32,7 +32,7 @@ namespace Jube.Test.Migrations
         private const string ConfigurationCapturePath = "Jube.Migrations/SeedTools/captures/execution-configuration-2026-11-23.json";
         private const string EngineCapturePath = "Jube.Migrations/SeedTools/captures/execution-engine-2026-11-23.json";
         private const string ReplayCapturePath = "Jube.Migrations/SeedTools/captures/execution-agent-replay-2026-11-23.json";
-        private const string CataloguePath = "docs/Testing/ExecutedSeedData.md";
+        private const string CataloguePath = "docs/Developers/Testing/ExecutedSeedData.md";
 
         private DbContext? context;
         private bool seeded;
@@ -179,8 +179,9 @@ namespace Jube.Test.Migrations
                 (await CountAsync("\"EntityAnalysisModelResponseElevationRange\" g join \"EntityAnalysisModel\" m on m.\"Id\" = g.\"EntityAnalysisModelId\" " +
                                   $"where g.\"Guid\" = {Quoted(range["Guid"]!)} and m.\"Guid\" = '90c425fd-101a-420b-91d1-cb7a24a969cc' " +
                                   "and not exists (select 1 from \"EntityAnalysisModelActivationRule\" r where r.\"EntityAnalysisModelId\" = m.\"Id\" " +
-                                  "and coalesce(r.\"Deleted\", 0) = 0 and r.\"ResponseElevation\" >= g.\"Minimum\")"))
-                    .Should().Be(1, "a seeded range that holds or declines sits above every rule of the demonstration model, so behaviour is unchanged");
+                                  "and coalesce(r.\"Deleted\", 0) = 0 and r.\"ResponseElevation\" >= g.\"Minimum\" " +
+                                  "and r.\"Name\" not in ('HoldDemonstrationPayments', 'DeclineDemonstrationPayments'))"))
+                    .Should().Be(1, "only the two rules for the mock payment channels reach a seeded range that holds or declines, so other behaviour is unchanged");
             }
         }
 

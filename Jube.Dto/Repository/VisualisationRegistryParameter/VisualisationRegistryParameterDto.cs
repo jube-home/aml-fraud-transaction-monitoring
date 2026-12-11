@@ -25,12 +25,11 @@ using MessagePack;
 namespace Jube.Dto.Repository.VisualisationRegistryParameter
 {
     [FormEndpoint("VisualisationRegistryParameter")]
-    [FormRoles]
     [FormKeys(Id = nameof(Id), Parent = nameof(VisualisationRegistryId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Value", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class VisualisationRegistryParameterDto : IUpdated, IActivatable, ILockable
     {
@@ -74,8 +73,11 @@ namespace Jube.Dto.Repository.VisualisationRegistryParameter
 
         [Description("The default value offered by the collection control, and the value used to parameterise the " +
                      "report when the Visualisation is embedded in a Case, where there is no control to collect " +
-                     "it. For a Date data type, this is an offset expressed as a number of days.")]
+                     "it. For a Date data type, this is an offset expressed as a number of days. Optional for the " +
+                     "String data type, where an empty default runs as an empty string; required for every other " +
+                     "data type.")]
         [FormField(Group = "Value", Order = 20, Widget = "typed:dataTypeId")]
+        [RequiredWhen(nameof(DataTypeId), 1, Op = ConditionOp.NotEquals)]
         [Key(5)]
         public string? DefaultValue { get; set; }
 

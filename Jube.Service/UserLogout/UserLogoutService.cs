@@ -51,7 +51,7 @@ namespace Jube.Service.UserLogout
             this.userName = userName;
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
-            repository = new UserLogoutRepository(dbContext, permissionValidation.Landlord ? null : tenantRegistryId);
+            repository = new UserLogoutRepository(dbContext, tenantRegistryId, permissionValidation.Landlord);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;

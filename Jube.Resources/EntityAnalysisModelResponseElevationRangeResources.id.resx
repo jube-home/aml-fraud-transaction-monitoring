@@ -120,4 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <value>Periode penahanan harus antara 1 dan {0} jam, atau kosong.</value>
+  </data>
 </root>

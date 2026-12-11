@@ -124,6 +124,25 @@ test.describe('Working hours page', () => {
     await expect(page.getByTestId('toasts')).toContainText('The working hours were saved.')
   })
 
+  test('stacks the periods of a day and warns before unsaved changes are left', async ({
+    page,
+  }) => {
+    await stub(page)
+    await page.route('**/api/WorkingCalendar', (route) => route.fulfill({ json: calendar() }))
+    await page.goto('/administration/working-hours')
+    await page.getByTestId('hours-add-1').click()
+
+    const starts = page.getByTestId('hours-day-1').getByTestId('hours-start')
+    const first = (await starts.nth(0).boundingBox())!
+    const second = (await starts.nth(1).boundingBox())!
+    expect(second.y).toBeGreaterThan(first.y)
+    expect(second.x).toBe(first.x)
+
+    await page.locator('a[href="/ask-jooby"]').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page).toHaveURL(/section:hours/)
+  })
+
   test('removes a holiday', async ({ page }) => {
     await stub(page)
     await page.route('**/api/WorkingCalendar', (route) => route.fulfill({ json: calendar() }))

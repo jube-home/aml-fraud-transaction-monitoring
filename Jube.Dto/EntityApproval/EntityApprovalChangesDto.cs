@@ -24,6 +24,7 @@ namespace Jube.Dto.EntityApproval
 
     [MessagePackObject]
     public sealed record EntityApprovalChangesDto(
-        [property: Key(0)] bool HasEarlierVersion,
-        [property: Key(1)] IReadOnlyList<EntityApprovalChangeDto> Changes);
+        [property: Key(0)] string Outcome,
+        [property: Key(1)] int? Against,
+        [property: Key(2)] IReadOnlyList<EntityApprovalChangeDto> Changes);
 }

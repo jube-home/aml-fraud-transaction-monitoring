@@ -12,23 +12,35 @@
  */
 import { nextTick, ref, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 import { scrollToSection } from './scroll'
 
 export function useCanvasSections<T extends string>(
+  canvas: string,
   ids: readonly T[],
-  initial: Record<T, boolean>,
   ready: Ref<boolean>,
 ) {
   const route = useRoute()
   const router = useRouter()
-  const opened = ref({ ...initial }) as Ref<Record<T, boolean>>
+  const cards = useCollapsedCards()
+  const sections = {} as Record<T, boolean>
+
+  for (const id of ids) {
+    Object.defineProperty(sections, id, {
+      enumerable: true,
+      get: () => cards.isOpen(`${canvas}:${id}`),
+      set: (open: boolean) => void cards.remember(`${canvas}:${id}`, open),
+    })
+  }
+
+  const opened = ref(sections) as Ref<Record<T, boolean>>
 
   function isSection(value: unknown): value is T {
     return typeof value === 'string' && (ids as readonly string[]).includes(value)
   }
 
   async function reveal(id: T): Promise<void> {
-    opened.value = { ...opened.value, [id]: true }
+    opened.value[id] = true
     await nextTick()
     scrollToSection(id)
   }

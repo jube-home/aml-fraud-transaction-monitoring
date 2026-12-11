@@ -572,6 +572,10 @@
         <value>Mapowanie wskazuje kolumnę „{0}”, której polecenie SQL nie zwraca.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>Siatka ukrywa kolumnę „{0}”, której polecenie SQL nie zwraca.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>Wpis mapowania jest pusty.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>Wynik przekracza limit {0} bajtów. Zagreguj lub przefiltruj go w SQL.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>Ten szablon został zapisany w znacznikach wersji 1. Nadal jest odczytywany tak jak dawniej i można go zapisać bez zmian, ale zmianę trzeba zapisać w obecnym języku szablonów: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

@@ -38,7 +38,7 @@ A Cases Workflow Status cannot be moved to another Case Workflow by an update.
 
 ## Fields
 
-The fields are arranged in groups, of which Identity and Display are open at first, the groups for the SQL for the case, the HTTP endpoint, the Notification, Outcome, Service level, Escalation and Audit being collapsed. For a new status every switch is off, Active included, the Outcome is Not an outcome, and the Priority and the two colours are not yet given, all three being required before the status can be saved.
+The fields are arranged in groups, being Identity and Display, together with the groups for the SQL for the case, the HTTP endpoint, the Notification, Outcome, Service level, Escalation and Audit. For a new status every switch is off, Active included, the Outcome is Not an outcome, and the Priority and the two colours are not yet given, all three being required before the status can be saved.
 
 | Value          | Description                                                                                                                                                                                                                | Example           |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------|
@@ -49,8 +49,8 @@ The fields are arranged in groups, of which Identity and Display are open at fir
 | Priority       | The priority of the status, being one of Ultra high, High, Medium, Low or Ultra low. A status can be upwardly classified, such that if a case record already exists, the priority can be raised for that record, yet the priority of a case record may never decrease. | High              |
 | Fore color     | The colour of the text for this status. The colour is used in the status bar of the case.                                                                                                                                 | #0000FF           |
 | Back color     | The colour of the background for this status, in the status bar of the case.                                                                                                                                               | #880808           |
-| Outcome        | What closing a case in this status says about the alert: Not an outcome, Confirmed (a true positive) or Not confirmed (a false positive). The likelihood of the case ranking is calibrated against closed cases in Confirmed and Not confirmed statuses, and closures by Suspend Bypass are never counted. | Not an outcome    |
-| Max dwell minutes | The most minutes a case may stay in this status before it counts as overdue there. Empty for no target.                                                                                                                 | 240               |
+| Outcome        | What closing a case in this status says about the alert: Not an outcome, Confirmed (a true positive) or Not confirmed (a false positive). Case risk learns the likelihood from this alone, so a workflow needs both a Confirmed and a Not confirmed status. Closures by Suspend Bypass are never counted. | Not an outcome    |
+| Longest stay | The longest a case may stay in this status before it counts as overdue there: a unit (minutes, hours or days) and a value, as described under [Durations](../CreatingCaseWorkflows/index.html#durations). Empty value for no target. | 4 hours |
 
 The fields of the Escalation group (Escalation trigger, Escalation threshold, Escalation target case workflow status and Escalation release lock) are described in [Creating Automatic Escalation](../CreatingAutomaticEscalation/index.html), and the manner in which Priority raises the status of an existing case in [Creating Status Elevation](../CreatingStatusElevation/index.html). The Outcome is put to use by the case ranking described in [Creating Case Workflows](../CreatingCaseWorkflows/index.html).
 
@@ -97,7 +97,7 @@ Every problem is reported at once, against the field to which it belongs, and no
 | Fore color empty or not six hexadecimal digits        | A valid status text colour (e.g. #0000FF) is required.         |
 | Back color empty or not six hexadecimal digits        | A valid status background colour (e.g. #880808) is required.   |
 | Parent Case Workflow missing                          | The referenced case workflow was not found in your tenant.     |
-| Max dwell minutes given and not from 1 to 525600      | The max dwell minutes must be between 1 and 525600, or left empty for no target. |
+| Longest stay given and not from 1 minute to 365 days  | The longest stay must be from 1 minute to 365 days, or left empty for no target. |
 
 Keep in mind that the colours of a status are stricter than those of a [Case Workflow XPath](../CreatingCaseWorkflowXPath/index.html): only the six digit form is accepted, and neither a colour name, the three digit form nor rgb() will do. The Max dwell minutes, where given, is limited to between 1 and 525600, which is a year, and is left empty where time in the status is not to be measured.
 

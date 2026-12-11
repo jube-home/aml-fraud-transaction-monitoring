@@ -75,4 +75,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>Ambang pemantauan harus berupa angka.</value>
+  </data>
 </root>

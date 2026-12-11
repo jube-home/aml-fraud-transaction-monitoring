@@ -30,8 +30,8 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Decrement", Order = 20)]
-    [FormGroup("Output", Order = 30, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Output", Order = 30)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelTtlCounterDto : IUpdated, IActivatable, ILockable, ITreeChild, IGuidIdentified
     {
@@ -40,8 +40,10 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this TTL Counter. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines in 24 hours")]
+        [Description("Name of this TTL Counter. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines_in_24_hours", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -53,7 +55,7 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
 
         [Description("The key extracted from the invocation payload used to group counter entries (e.g. " +
                      "AccountId). Required regardless of whether the counter lives forever.")]
-        [FormField(Group = "Identity", Order = 40)]
+        [FormField(Group = "Identity", Order = 40, Token = true)]
         [Lookup("/api/GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQuery",
             TextField = "name", ValueField = "name", ParentField = nameof(EntityAnalysisModelId))]
         [Key(2)]
@@ -104,7 +106,7 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
 
         [Description("The Integer or Float field in the invocation payload to increment the counter by. Required " +
                      "when EnableSum is true.")]
-        [FormField(Group = "Decrement", Order = 60)]
+        [FormField(Group = "Decrement", Order = 60, Token = true)]
         [VisibleWhen(nameof(EnableLiveForever), false)]
         [VisibleWhen(nameof(EnableSum), true)]
         [RequiredWhen(nameof(EnableSum), true)]
@@ -128,13 +130,13 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
 
         [Description("Whether counter entries are aggregated in real time on every event (more expensive, less " +
                      "latent) rather than via the pre-aggregated cache summary (cheaper, can be slightly stale).")]
-        [FormField(Group = "Output", Order = 30, Widget = "switch")]
+        [FormField(Group = "Decrement", Order = 70, Widget = "switch")]
         [NewDefault(false)]
         [Key(11)]
         public bool OnlineAggregation { get; set; }
 
         [Description("When true, this TTL Counter participates in evaluation on transaction invocation.")]
-        [FormField(Group = "Identity", Order = 30, Widget = "switch")]
+        [FormField(Group = "Identity", Order = 20, Widget = "switch")]
         [NewDefault(false)]
         [Key(12)]
         public bool Active { get; set; }
@@ -145,7 +147,7 @@ namespace Jube.Dto.EntityAnalysisModelTtlCounter
         public Guid Guid { get; set; }
 
         [Description("When true, this TTL Counter is locked and cannot be edited or deleted.")]
-        [FormField(Group = "Identity", Order = 20, Widget = "switch")]
+        [FormField(Group = "Identity", Order = 30, Widget = "switch")]
         [NewDefault(false)]
         [Key(14)]
         public bool Locked { get; set; }

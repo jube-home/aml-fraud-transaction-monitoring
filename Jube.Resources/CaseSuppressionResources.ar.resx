@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>انتهت صلاحية الطلب دون قرار. اطلب من مقدّمه سحبه وإعادة تقديمه.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>لم يعد الشخص الذي قدّم الطلب يملك الإذن اللازم لتطبيقه.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>قدّم {0} هذا الطلب لكنه ليس مستخدمًا هنا، لذا لا يمكن تطبيقه. ارفضه واطلب تقديمه من جديد من الحالة.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>قدّم {0} هذا الطلب لكنه مقفل أو معطّل، لذا لا يمكن تطبيقه. أعد المستخدم ثم اعتمد مجددًا، أو ارفض الطلب.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>قدّم {0} هذا الطلب لكنه يعمل في مستأجر آخر، لذا لا يمكن تطبيقه. اعتمد مجددًا عندما يعود {0} إلى هذا المستأجر، أو ارفض الطلب.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>قدّم {0} هذا الطلب لكنه لم يعد يملك {1} (الإذن {2}) اللازم لتطبيقه. أعد الإذن ثم اعتمد مجددًا، أو ارفض الطلب.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>يوجد تجاوز مختلف ساري المفعول بالفعل لـ ⁨{0}⁩؛ أزله أولًا.</value>

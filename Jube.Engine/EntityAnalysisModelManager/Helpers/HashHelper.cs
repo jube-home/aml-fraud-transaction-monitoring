@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.Helpers
 {
+    using System;
     using System.Security.Cryptography;
     using System.Text;
 
@@ -20,16 +21,12 @@ namespace Jube.Engine.EntityAnalysisModelManager.Helpers
     {
         public static string GetHash(string theInput)
         {
-            var bytes = MD5.HashData(Encoding.UTF8.GetBytes(theInput));
+            return GetHash(Encoding.UTF8.GetBytes(theInput));
+        }
 
-            var sBuilder = new StringBuilder();
-
-            foreach (var t in bytes)
-            {
-                sBuilder.Append(t.ToString("X2"));
-            }
-
-            return sBuilder.ToString();
+        public static string GetHash(ReadOnlySpan<byte> theInput)
+        {
+            return Convert.ToHexString(SHA256.HashData(theInput));
         }
     }
 }

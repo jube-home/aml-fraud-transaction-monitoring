@@ -21,7 +21,7 @@ import { useFormat } from '../composables/useFormat'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
 import GraphExplodeLane from './GraphExplodeLane.vue'
-import { byInterest, nearestTagOf } from './state'
+import { byInterest as orderByInterest, nearestTagOf } from './state'
 import type { GraphExplode, GraphExplodeLane as Lane, GraphWindow } from './types'
 
 const props = withDefaults(
@@ -65,7 +65,7 @@ interface Row {
 }
 
 const rows = computed<Row[]>(() =>
-  (props.byInterest ? byInterest(props.data?.lanes ?? []) : (props.data?.lanes ?? [])).map(
+  (props.byInterest ? orderByInterest(props.data?.lanes ?? []) : (props.data?.lanes ?? [])).map(
     (lane) => ({
       id: String(lane.node.id),
       counterpart: lane.node.value ?? '',
@@ -191,7 +191,7 @@ function onAction(event: GridActionEvent): void {
 
 <template>
   <section class="flex min-w-0 flex-col gap-2" data-testid="graph-explode">
-    <h3 class="text-sm font-semibold">
+    <h3 class="text-sm heading-title">
       {{ t('graph.explode.title') }}
       <span
         v-if="data?.node"

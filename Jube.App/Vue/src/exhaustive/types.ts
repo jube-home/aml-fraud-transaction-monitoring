@@ -29,6 +29,7 @@ export interface ExhaustiveInstance {
   anomaly: boolean
   bootstrap: boolean
   active: boolean
+  monitoringThreshold: number | null
 }
 
 export interface NarrativeResult {

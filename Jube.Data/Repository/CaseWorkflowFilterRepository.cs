@@ -1,3 +1,4 @@
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
@@ -169,58 +170,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflowFilter> UpdateAsync(CaseWorkflowFilter model, CancellationToken token = default)
+        public Task<CaseWorkflowFilter> UpdateAsync(CaseWorkflowFilter model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflowFilter
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-            model.CaseWorkflowId = existing.CaseWorkflowId;
-            model.InheritedId = existing.InheritedId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = new CaseWorkflowFilterVersion
-            {
-                CaseWorkflowFilterId = existing.Id,
-                CaseWorkflowId = existing.CaseWorkflowId,
-                Name = existing.Name,
-                Description = existing.Description,
-                FilterJson = existing.FilterJson,
-                FilterSql = existing.FilterSql,
-                SelectJson = existing.SelectJson,
-                FilterTokens = existing.FilterTokens,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version,
-                Guid = existing.Guid,
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -251,6 +203,61 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token: token);
+        }
+
+        private async Task<CaseWorkflowFilter> UpdateVersionedAsync(CaseWorkflowFilter model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflowFilter
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflowFilter>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.CaseWorkflowId = existing.CaseWorkflowId;
+            model.InheritedId = existing.InheritedId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = new CaseWorkflowFilterVersion
+            {
+                CaseWorkflowFilterId = existing.Id,
+                CaseWorkflowId = existing.CaseWorkflowId,
+                Name = existing.Name,
+                Description = existing.Description,
+                FilterJson = existing.FilterJson,
+                FilterSql = existing.FilterSql,
+                SelectJson = existing.SelectJson,
+                FilterTokens = existing.FilterTokens,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version,
+                Guid = existing.Guid
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

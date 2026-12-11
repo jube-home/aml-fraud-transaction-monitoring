@@ -14,110 +14,46 @@
 namespace Jube.Engine.Helpers
 {
     using System;
+    using System.Threading;
     using System.Threading.Tasks;
     using BackgroundTasks.Context;
-    using Data.Context;
-    using Data.Repository;
+    using BackgroundTasks.TaskStarters.Models;
     using Dto.Hold;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using RespMessageQueue.Models;
 
     public static class HoldLegRecorder
     {
-        private static readonly TimeSpan[] backoff =
-        [
-            TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(16),
-            TimeSpan.FromSeconds(32)
-        ];
-
-        public static void Record(Context context, Guid entityAnalysisModelInstanceEntryGuid, ResponseHoldLeg leg)
+        public static async Task RecordAsync(Context context, RespMessageQueueOwner owner,
+            Guid entityAnalysisModelInstanceEntryGuid, ResponseHoldLeg leg, CancellationToken token = default)
         {
-            _ = Task.Run(() => RecordAsync(context, entityAnalysisModelInstanceEntryGuid, leg));
-        }
-
-        private static async Task RecordAsync(Context context, Guid entityAnalysisModelInstanceEntryGuid,
-            ResponseHoldLeg leg)
-        {
-            var token = context.Services.TaskCoordinator.CancellationToken;
-
-            using var run = context.Services.BackgroundJobs.Register("HoldLegRecorder", oneShot: true).Start();
-
-            try
+            var message = new HoldLegMessage
             {
-                for (var attempt = 0;; attempt++)
-                {
-                    if (await TryRecordAsync(context, entityAnalysisModelInstanceEntryGuid, leg, token)
-                            .ConfigureAwait(false))
-                    {
-                        run.Items(1);
+                EntityAnalysisModelInstanceEntryGuid = entityAnalysisModelInstanceEntryGuid,
+                Leg = leg,
+                EnqueuedDate = DateTime.UtcNow
+            };
+            var backoff = RespMessageQueueRelay.DefaultInitialBackoff;
 
-                        return;
-                    }
-
-                    if (attempt >= backoff.Length)
-                    {
-                        run.Failed(new TimeoutException("The archive did not appear in time, so the leg outcome was not recorded."));
-
-                        context.Services.Log.Warn(
-                            $"Hold Leg: the archive for {entityAnalysisModelInstanceEntryGuid} did not appear in time, so the {leg.KindId} leg outcome was not recorded.");
-
-                        return;
-                    }
-
-                    await Task.Delay(backoff[attempt], token).ConfigureAwait(false);
-                }
-            }
-            catch (OperationCanceledException ex)
-            {
-                context.Services.Log.Info($"Graceful Cancellation HoldLegRecorder: {ex.Message}");
-            }
-            catch (Exception ex)
-            {
-                run.Failed(ex);
-
-                context.Services.Log.Error(
-                    $"Hold Leg: failed to record the {leg.KindId} leg for {entityAnalysisModelInstanceEntryGuid} as {ex}");
-            }
-        }
-
-        private static async Task<bool> TryRecordAsync(Context context, Guid entityAnalysisModelInstanceEntryGuid,
-            ResponseHoldLeg leg, System.Threading.CancellationToken token)
-        {
-            var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
-
-            try
-            {
-                var update = await new ArchiveRepository(dbContext).UpdateHoldAsync(
-                    entityAnalysisModelInstanceEntryGuid, hold =>
-                    {
-                        hold.Legs.Add(leg);
-
-                        return Task.FromResult(hold);
-                    }, token).ConfigureAwait(false);
-
-                if (update.Archive == null)
-                {
-                    return false;
-                }
-
-                if (update.Hold != null)
-                {
-                    await new CaseRepository(dbContext).UpdateArchiveJsonAsync(entityAnalysisModelInstanceEntryGuid,
-                        update.Archive.Json, token).ConfigureAwait(false);
-                }
-
-                return true;
-            }
-            finally
+            while (true)
             {
                 try
                 {
-                    await dbContext.CloseAsync().ConfigureAwait(false);
+                    await context.ConcurrentQueues.PendingHoldLegs.EnqueueAsync(owner, message, token)
+                        .ConfigureAwait(false);
+
+                    return;
                 }
-                finally
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    await dbContext.DisposeAsync().ConfigureAwait(false);
+                    context.Services.Log.Error(
+                        $"Hold Leg: the {leg.KindId} leg for {entityAnalysisModelInstanceEntryGuid} could not be queued ({ex.GetType().Name}); trying again.");
+
+                    await Task.Delay(backoff, token).ConfigureAwait(false);
+
+                    var doubled = backoff + backoff;
+                    backoff = doubled < RespMessageQueueRelay.DefaultMaximumBackoff
+                        ? doubled
+                        : RespMessageQueueRelay.DefaultMaximumBackoff;
                 }
             }
         }

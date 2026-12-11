@@ -20,8 +20,6 @@ namespace Jube.Data.Query.GetDockerHostMetricStatisticsQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
-    using LinqToDB.Async;
     using Poco;
     using Dto.Payload;
 
@@ -33,7 +31,7 @@ namespace Jube.Data.Query.GetDockerHostMetricStatisticsQuery
             var rows = await BuildFilteredQuery(from, to, search, samplePercentage)
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
-                .ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -118,7 +116,7 @@ namespace Jube.Data.Query.GetDockerHostMetricStatisticsQuery
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.Instance != null && w.Instance.ToLower().Contains(lowerSearch)) ||

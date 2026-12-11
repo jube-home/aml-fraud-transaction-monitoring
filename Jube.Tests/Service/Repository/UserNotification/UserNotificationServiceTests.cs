@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -200,11 +199,26 @@ namespace Jube.Test.Service.Repository.UserNotification
             var theirs = await InsertAsync(dbContext, tenant, fx.Seed.UserWithoutPermission, "theirs");
             var service = await BuildAsync(dbContext, user);
 
-            await service.MarkAllReadAsync();
+            var changed = await service.MarkAllReadAsync();
+            var again = await service.MarkAllReadAsync();
 
+            changed.Should().BeGreaterThanOrEqualTo(2);
+            again.Should().Be(0);
             (await dbContext.UserNotification.Where(w => w.Id == first.Id || w.Id == second.Id).ToListAsync())
                 .Should().OnlyContain(w => w.ReadDate != null);
             (await dbContext.UserNotification.SingleAsync(w => w.Id == theirs.Id)).ReadDate.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task AUserOfAnotherTenantCannotMarkAllTheCallersRowsReadAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var tenant = await TenantAsync(dbContext, fx.Seed.UserWithPermission);
+            var row = await InsertAsync(dbContext, tenant, fx.Seed.UserWithPermission, "foreign-all");
+
+            await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).MarkAllReadAsync();
+
+            (await dbContext.UserNotification.SingleAsync(w => w.Id == row.Id)).ReadDate.Should().BeNull();
         }
 
         [Fact]

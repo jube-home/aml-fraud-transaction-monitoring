@@ -34,6 +34,7 @@ namespace Jube.Test.Infrastructure
         public ConcurrentQueue<(RedisKey Key, TimeSpan? Expiry)> KeyExpirations { get; } = new();
         public string? ThrowOnMethod { get; set; }
         public Exception? ThrowOnMethodException { get; set; }
+        public Action<string?>? OnCall { get; set; }
 
         public bool KeyExists(RedisKey key, CommandFlags flags = CommandFlags.None)
         {
@@ -103,6 +104,12 @@ namespace Jube.Test.Infrastructure
         {
             MaybeThrow();
             var hash = hashes.GetOrAdd(key, _ => new ConcurrentDictionary<RedisValue, RedisValue>());
+
+            if (when == When.NotExists)
+            {
+                return Task.FromResult(hash.TryAdd(field, value));
+            }
+
             var existed = hash.ContainsKey(field);
 
             switch (when)
@@ -244,10 +251,72 @@ namespace Jube.Test.Infrastructure
             return Task.FromResult(hashes.TryGetValue(key, out var hash) ? hash.Count : 0L);
         }
 
+        public Task<bool> KeyFieldSetAsync(RedisKey key, RedisValue field, RedisValue value, When when = When.Always,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+            RedisKey fieldKey = $"{key}:{field}";
+
+            if (when == When.NotExists)
+            {
+                return Task.FromResult(strings.TryAdd(fieldKey, value));
+            }
+
+            if (when == When.Exists && !strings.ContainsKey(fieldKey))
+            {
+                return Task.FromResult(false);
+            }
+
+            strings[fieldKey] = value;
+
+            return Task.FromResult(true);
+        }
+
+        public Task<RedisValue> KeyFieldGetAsync(RedisKey key, RedisValue field,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            return Task.FromResult(strings.TryGetValue($"{key}:{field}", out var value) ? value : RedisValue.Null);
+        }
+
+        public Task<RedisValue[]> KeyFieldGetAsync(RedisKey key, RedisValue[] fields,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            var result = fields
+                .Select(field => strings.TryGetValue($"{key}:{field}", out var value) ? value : RedisValue.Null)
+                .ToArray();
+
+            return Task.FromResult(result);
+        }
+
+        public Task<long> KeyFieldLengthAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            return Task.FromResult(strings.TryGetValue($"{key}:{field}", out var value) ? value.Length() : 0L);
+        }
+
+        public Task<long> KeyFieldDeleteAsync(RedisKey key, RedisValue[] fields,
+            CommandFlags flags = CommandFlags.None)
+        {
+            MaybeThrow();
+
+            var count = fields.Count(field => strings.TryRemove($"{key}:{field}", out _));
+
+            return Task.FromResult((long)count);
+        }
+
+        public ConcurrentQueue<(string Key, int PageSize, CommandFlags Flags)> HashScanRequests { get; } = new();
+
         public async IAsyncEnumerable<HashEntry> HashScanAsync(RedisKey key, RedisValue pattern = default,
             int pageSize = 250, long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
         {
             MaybeThrow();
+
+            HashScanRequests.Enqueue((key.ToString(), pageSize, flags));
 
             foreach (var entry in HashScan(key, pattern, pageSize, cursor, pageOffset, flags))
             {
@@ -524,6 +593,8 @@ namespace Jube.Test.Infrastructure
 
         private void MaybeThrow([CallerMemberName] string? method = null)
         {
+            OnCall?.Invoke(method);
+
             if (ThrowOnMethod == null || ThrowOnMethod != method)
             {
                 return;

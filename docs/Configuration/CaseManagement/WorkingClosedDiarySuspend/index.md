@@ -22,13 +22,13 @@ Only Closed is closed, which is to say that a case in any of the other dispositi
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Closed Status drop down, the Diary Date picker and the Diary toggle of earlier versions, which were presented in the status bar, are replaced by tiles in the Decide pane:
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Closed Status, the diary and suspension are changed from tiles in the Decide pane:
 
 | Tile   | Description                                                                                                                                                                              |
 |--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Close  | At the foot of the Decide pane for a case that is not Closed. Asks for confirmation, with a reason and a note, then closes the case for everyone, upon which it leaves the queue.        |
+| Close  | At the foot of the Decide pane for a case that is not Closed. Opens the Close case lightbox, with a reason and a note, then closes the case for everyone, upon which it leaves the queue.        |
 | Reopen | Takes the place of Close for a case that is Closed.                                                                                                                                      |
-| Diary  | Under Actions. Opens a lightbox titled Diary, showing the diary the case has, if any, and taking What it is for and when it Falls due (UTC). See [Working Typed Diaries](../WorkingTypedDiaries/index.html). |
+| Diary  | In the Record card. Opens a lightbox titled Diary, which sets, changes or clears the diary and suspends or resumes the case. See [Working Typed Diaries](../WorkingTypedDiaries/index.html). |
 
 The header of the case page shows a Closed badge where the Closed Status is other than Open. The diary can also be set from the Peek on the Cases page, and a diary falling due is shown in the Due column of the queue.
 
@@ -44,26 +44,26 @@ The header of the case page shows a Closed badge where the Closed Status is othe
 
 ## Closing a case
 
-Close presents a confirmation titled for the case, for example Close C-1234?, stating that the case closes for everyone and leaves the queue, and that it can be reopened afterwards. It takes the Close Reason described below. Upon confirmation the Closed Status becomes Closed, a Closed event is recorded, and as the built in filters of the queue return only cases that are Open or Suspend Open, the case no longer qualifies for them, nor for Take next.
+Close opens a lightbox titled Close case, the case being named beneath the title, for example C-1234, stating that the case closes for everyone and leaves the queue, and that it can be reopened afterwards. It takes the Close Reason described below. Upon Close case being selected, or Control and Enter pressed, the Closed Status becomes Closed, a Closed event is recorded, and as the built in filters of the queue return only cases that are Open or Suspend Open, the case no longer qualifies for them, nor for Take next.
 
 The close is refused in the following circumstances:
 
 * The case is locked to another user.
-* Required items of the checklist for the status of the case are still open, in which case the confirmation names them and Close case is not available, unless an override has been granted by a role having permission 71, Override Case Checklist Gate.
+* Required items of the checklist for the status of the case are still open, in which case the lightbox names them and Close case is not available, unless an override has been granted by a role having permission 71, Override Case Checklist Gate.
 * A regulatory report for the case is awaiting approval or filing, unless the user has permission 76, Approve Case Reports.
 
-The confirmation reads "The case closes for everyone and leaves the queue. You can reopen it afterwards.", and offers the following:
+The lightbox reads "The case closes for everyone and leaves the queue. You can reopen it afterwards.", and offers the following:
 
 | Value              | Description                                                                                              | Example                   |
 |--------------------|----------------------------------------------------------------------------------------------------------|---------------------------|
 | Reason for closing | One of the fixed reasons described under Close Reason, beginning at No reason.                           | Duplicate of another case |
 | Note (optional)    | A note of up to 1,000 characters, which the box will not exceed.                                         | Covered by C-1201         |
 | Close case         | Closes the case. It is disabled while required items of the checklist are open and no override stands.   |                           |
-| Cancel             | Dismisses the confirmation and leaves the case as it was. What was typed is kept should it be opened again. |                        |
+| Cancel             | Dismisses the lightbox and leaves the case as it was. What was typed is discarded, the Escape key and a click outside the panel asking first where something has been typed. |                        |
 
 Upon the case being closed the message Case updated is shown, the Closed badge appears in the header, the Close tile gives way to Reopen, Take is no longer available, and the fields of the Diary are replaced by a sentence stating that only an open case can carry a diary. It is not necessary to hold the case to close it, only that nobody else holds it, and closing does not release the lock, so a case closed while held continues to read Held by you.
 
-Where the checklist stands in the way, the confirmation lists the items still open with Open checklist beside them, and, for a role holding permission 71, Override with reason. Where the close is refused by the server on account of the checklist notwithstanding, the confirmation is presented again with the message The checklist is not complete, so the case cannot move yet. A close refused on account of the lock is answered with The case is locked to another user.
+Where the checklist stands in the way, the lightbox lists the items still open with Open checklist beside them, and, for a role holding permission 71, Override with reason. Where the close is refused by the server on account of the checklist notwithstanding, the lightbox stays open, with what was typed, and the message The checklist is not complete, so the case cannot move yet is stated at its head. A close refused on account of the lock is answered with The case is locked to another user, likewise at its head. Where an analyst accepts a triage recommendation, the lightbox is opened with the note already filled in.
 
 By way of illustration, the demonstration case on ACC-778, in Supervisor Review, is closed by selecting Close, choosing Customer contacted and explained, typing a note and selecting Close case. It then leaves the All cases filter and every other built in filter, and is no longer offered by Take next.
 
@@ -77,7 +77,7 @@ Reopen is presented for a case that is Closed, and acts at once without asking f
 
 To place a case into a Suspend Open status is to hide it from view for a period of time, after which (subject to EnableCasesAutomation being True as an Environment Variable) it will return to an Open status upon Diary Date expiry. Suspend Closed is the same, except that the case moves on to Closed upon expiry.
 
-A case is suspended from the Diary tile of the Decide pane, and from the peek of the case in the queue, in the Suspend the case part beneath the diary form. Set the Falls due date in the form above it, choose Suspended, open or Suspended, closed under On the diary date, and press Suspend: the Closed Status, the Diary flag and the Diary Date are saved together. Suspend is offered for a case that is Open, and is disabled until a date has been given. A case that is suspended shows its Closed Status and the date it returns, in place of the form, with Resume now, which makes it Open again at once. Suspend Bypass is set by the engine alone and is not offered. The same change is made through the API, by updating the case record with the Closed Status, the Diary flag and the Diary Date together, or by Ask Jooby through the operation CaseUpdate:
+A case is suspended from the Diary tile of the Decide pane, choosing Suspend the case, whether it is to be Suspended open or Suspended closed on the diary date, and the date, and confirming; and from the Peek of the case in the queue. The Closed Status, the Diary flag and the Diary Date are saved together. Suspend is offered for a case that is Open. A suspended case shows its Closed Status and the date it returns, and Resume the case makes it Open again at once. Suspend Bypass is set by the engine alone and is not offered. The same change is made through the API, by updating the case record with the Closed Status, the Diary flag and the Diary Date together, or by Ask Jooby through the operation CaseUpdate:
 
 ```http
 PUT /api/Case
@@ -111,7 +111,7 @@ Upon expiry the Diary flag is left true and only the Closed Status changes, such
 
 ## Close Reason
 
-When a case is closed the confirmation asks for an optional Reason for closing and an optional Note of up to 1000 characters. The reason is one of a fixed list:
+When a case is closed the lightbox asks for an optional Reason for closing and an optional Note of up to 1000 characters. The reason is one of a fixed list:
 
 | Reason                                  | Typical use                                                           |
 |-----------------------------------------|-----------------------------------------------------------------------|
@@ -124,7 +124,7 @@ When a case is closed the confirmation asks for an optional Reason for closing a
 | Customer contacted and explained        | The customer confirmed or explained the activity.                     |
 | Other                                   | Anything else; use the Note.                                          |
 
-The reason is optional, and where none is chosen the confirmation reads No reason. The reason and note are stored on the case (Case.ClosedReasonId and Case.ClosedReasonNote) when the update that closes it is made. A case that is already closed keeps the reason it was closed with, and the reason is cleared when the case is reopened. The reason complements the Outcome of the closing status (Confirmed, Not confirmed or Not an outcome), which remains what the analytics read, and makes the rule effectiveness figures explainable: a rule whose closed cases are mostly "False positive: rule too broad" is a different problem from one whose cases are mostly "Duplicate of another case".
+The reason is optional, and where none is chosen the lightbox reads No reason. The reason and note are stored on the case (Case.ClosedReasonId and Case.ClosedReasonNote) when the update that closes it is made. A case that is already closed keeps the reason it was closed with, and the reason is cleared when the case is reopened. The reason complements the Outcome of the closing status (Confirmed, Not confirmed or Not an outcome), which remains what the analytics read, and makes the rule effectiveness figures explainable: a rule whose closed cases are mostly "False positive: rule too broad" is a different problem from one whose cases are mostly "Duplicate of another case".
 
 To count closed cases by rule and reason, query the Case table with the AskJooby SQL tool or a Visualisation datasource, grouping on EntityAnalysisModelActivationRuleGuid and ClosedReasonId for rows where ClosedStatusId is 3:
 

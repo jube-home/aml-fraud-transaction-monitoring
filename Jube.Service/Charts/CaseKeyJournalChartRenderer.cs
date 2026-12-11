@@ -87,7 +87,7 @@ namespace Jube.Service.Charts
 
             var format = report.Progression!.Bucket == "hour" ? "d MMM HH:mm" : "d MMM";
 
-            return Chart.Combo()
+            return Chart.Combo().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.ProgressionTitle, "{0} over time", series!.Field))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.ProgressionSubtitle, "Median per {0}, latest {1}",
                     Bucket(strings, report.Progression.Bucket), Number(series.Latest)))
@@ -105,7 +105,7 @@ namespace Jube.Service.Charts
 
             Require(distribution is { Count: > 0 }, "distribution");
 
-            return Chart.Column()
+            return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.DistributionTitle, "{0} distribution", distribution!.Field))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.DistributionSubtitle,
                     "The latest value, {0}, is at the {1}th percentile of {2} transactions",
@@ -125,7 +125,7 @@ namespace Jube.Service.Charts
             Require(report.Velocity is not null && report.Velocity.HourByWeekday.Sum(day => day.Sum()) > 0,
                 "transaction");
 
-            return Chart.Heatmap()
+            return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.VelocityTitle, "When transactions happen"))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.VelocitySubtitle, "By weekday and hour (UTC)"))
                 .XAxisTitle(T(strings, CaseKeyJournalChartResources.Hour, "Hour"))
@@ -144,7 +144,7 @@ namespace Jube.Service.Charts
         {
             Require(report.Gaps is not null && report.Gaps.Bins.Sum(b => b.Count) > 0, "gap");
 
-            return Chart.Column()
+            return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.GapsTitle, "Time between transactions"))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.GapsSubtitle, "How long the key was quiet before each transaction"))
                 .Size(720, 320)
@@ -164,7 +164,7 @@ namespace Jube.Service.Charts
 
             Require(profile is { Top.Count: > 0 }, "counterparty");
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.CounterpartiesTitle, "{0} counterparties", profile!.Field))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.CounterpartiesSubtitle, "{0} distinct, {1} new in the last 30 days",
                     profile.Distinct, profile.NewCount))
@@ -184,7 +184,7 @@ namespace Jube.Service.Charts
 
             Require(correlation is { Fields.Count: > 1 }, "correlated field");
 
-            return Chart.Heatmap()
+            return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.CorrelationTitle, "How the measures move together"))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.CorrelationSubtitle, "Pearson correlation, from -1 to 1"))
                 .Size(640, 460)
@@ -204,7 +204,7 @@ namespace Jube.Service.Charts
 
             Require(fields.Count > 0, "drift");
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.DriftTitle, "Drift between earlier and recent history"))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.DriftSubtitle,
                     "Distance between the two halves; above the critical value has drifted"))

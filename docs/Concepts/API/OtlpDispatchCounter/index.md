@@ -1,8 +1,8 @@
 ---
 layout: default
 title: OTLP Dispatch Counter
-nav_order: 11
-parent: API
+nav_order: 10
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

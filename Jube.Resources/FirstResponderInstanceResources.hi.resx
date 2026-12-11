@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>आप प्रमाणित नहीं हैं।</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>केवल प्लेटफ़ॉर्म स्वामी ही प्रथम प्रतिक्रिया रिपोर्ट का उपयोग कर सकता है।</value>
+  </data>
+    <data name="InstanceNotFound" xml:space="preserve">
+    <value>रिपोर्ट नहीं मिली।</value>
+  </data>
+    <data name="InstanceAlreadyActive" xml:space="preserve">
+    <value>एक रिपोर्ट पहले से लंबित है या चल रही है। उसके पूरा होने की प्रतीक्षा करें।</value>
+  </data>
+    <data name="InstanceStillActive" xml:space="preserve">
+    <value>लंबित या चल रही रिपोर्ट को हटाया नहीं जा सकता।</value>
+  </data>
+    <data name="WindowToBeforeFrom" xml:space="preserve">
+    <value>विंडो का अंत उसके आरंभ से कम से कम एक मिनट बाद होना चाहिए।</value>
+  </data>
+    <data name="WindowMaxHours" xml:space="preserve">
+    <value>विंडो {0} घंटे से अधिक लंबी नहीं होनी चाहिए।</value>
+  </data>
+    <data name="WindowTooOld" xml:space="preserve">
+    <value>विंडो पिछले {0} दिनों के भीतर शुरू होनी चाहिए।</value>
+  </data>
+    <data name="WindowInFuture" xml:space="preserve">
+    <value>विंडो भविष्य में समाप्त नहीं होनी चाहिए।</value>
+  </data>
+    <data name="ContrastToBeforeFrom" xml:space="preserve">
+    <value>तुलना विंडो का अंत उसके आरंभ से कम से कम एक मिनट बाद होना चाहिए, और दोनों दिए जाने चाहिए।</value>
+  </data>
+    <data name="ContrastMaxHours" xml:space="preserve">
+    <value>तुलना विंडो {0} घंटे से अधिक लंबी नहीं होनी चाहिए।</value>
+  </data>
+    <data name="ContrastInFuture" xml:space="preserve">
+    <value>तुलना विंडो भविष्य में समाप्त नहीं होनी चाहिए।</value>
+  </data>
+</root>

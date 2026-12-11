@@ -109,7 +109,7 @@ describe('BacktestResult', () => {
     ])
   })
 
-  it('draws the funnel, confusion matrix, rates and tags charts from the result figures', async () => {
+  it('draws the funnel, confusion matrix, rates and tags charts from the stored result on the server', async () => {
     await mount(result())
 
     const chart = (label: string) => harness!.byTestId(`chart-${label}`)!
@@ -118,12 +118,9 @@ describe('BacktestResult', () => {
     expect(chart('Confusion matrix').dataset.url).toBe('/api/Chart/Backtest/Confusion')
     expect(chart('Rates').dataset.url).toBe('/api/Chart/Backtest/Rates')
     expect(chart('Tags on the evaluated transactions').dataset.url).toBe('/api/Chart/Backtest/Tags')
-    expect(JSON.parse(chart('Rates').dataset.body!)).toMatchObject({
-      scanned: 1000,
-      evaluated: 900,
-      fired: 50,
-      truePositives: 40,
-      classDefined: true,
+    expect(JSON.parse(chart('Rates').dataset.body!)).toEqual({
+      dark: false,
+      entityAnalysisModelBacktestInstanceId: 7,
     })
   })
 

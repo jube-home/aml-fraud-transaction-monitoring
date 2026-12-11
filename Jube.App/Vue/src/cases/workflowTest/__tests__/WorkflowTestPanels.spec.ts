@@ -31,9 +31,35 @@ function type(id: string, value: string): void {
   input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'))
 }
 
+const props = { validatorId: 12, fieldName: 'last', formGuid: 'abc', caseWorkflowId: 4 }
+
+const lookups: Parameters<typeof stubApi>[0] = [
+  [
+    'GET',
+    /\/api\/CaseWorkflowForm$/,
+    () => ({
+      status: 200,
+      body: [
+        {
+          guid: 'ABC',
+          caseWorkflowId: 4,
+          html: '<input name="first"><input name="last"><input type="submit" name="go">',
+        },
+      ],
+    }),
+  ],
+  ['GET', /\/api\/CaseWorkflow\/4$/, () => ({ status: 200, body: { entityAnalysisModelId: 7 } })],
+  [
+    'GET',
+    /\/api\/GetEntityAnalysisPotentialMultiPartStringNames\/7$/,
+    () => ({ status: 200, body: ['AccountId'] }),
+  ],
+]
+
 describe('FormValidatorTest', () => {
   it('starts with a row named for the field the validator checks and shows the verdict it gets', async () => {
     stub = stubApi([
+      ...lookups,
       [
         'POST',
         /\/api\/CaseWorkflowFormValidator\/Test$/,
@@ -48,15 +74,28 @@ describe('FormValidatorTest', () => {
         }),
       ],
     ])
-    harness = await mountWith(FormValidatorTest, { validatorId: 12, fieldName: 'last' })
+    harness = await mountWith(FormValidatorTest, props)
 
-    expect((harness.byTestId('validator-test-name-0') as HTMLInputElement).value).toBe('last')
+    await harness.settle()
+
+    const name = harness.byTestId('validator-test-name-0') as HTMLSelectElement
+
+    expect(name.value).toBe('last')
+    expect([...name.options].map((option) => option.value)).toEqual(['', 'first', 'last'])
+
+    type('validator-test-key', 'AccountId')
+    type('validator-test-key-value', 'A1')
 
     type('validator-test-value-0', '2024-03-03')
     ;(harness.byTestId('validator-test-run') as HTMLElement).click()
     await harness.settle()
 
-    expect(stub.calls.at(-1)!.body).toEqual({ id: 12, caseId: 0, values: { last: '2024-03-03' } })
+    expect(stub.calls.at(-1)!.body).toEqual({
+      id: 12,
+      caseKey: 'AccountId',
+      caseKeyValue: 'A1',
+      values: { last: '2024-03-03' },
+    })
     expect(harness.byTestId('case-test-outcome')!.textContent).toContain('Failed')
     expect(harness.byTestId('case-test-code')!.textContent).toContain('compare')
     expect(harness.byTestId('case-test-message')!.textContent).toContain(
@@ -66,7 +105,7 @@ describe('FormValidatorTest', () => {
 
   it('adds a row for another value the rule reads', async () => {
     stub = stubApi([])
-    harness = await mountWith(FormValidatorTest, { validatorId: 12, fieldName: 'last' })
+    harness = await mountWith(FormValidatorTest, props)
 
     ;(harness.byTestId('validator-test-add') as HTMLElement).click()
     await harness.settle()
@@ -78,20 +117,28 @@ describe('FormValidatorTest', () => {
 describe('ChecklistItemTest', () => {
   it('tries the chosen condition against the case and shows a pass', async () => {
     stub = stubApi([
+      ...lookups,
       [
         'POST',
         /\/api\/CaseWorkflowChecklistItem\/Test$/,
         () => ({ status: 200, body: { passed: true, code: null, message: null, milliseconds: 4 } }),
       ],
     ])
-    harness = await mountWith(ChecklistItemTest, { itemId: 3 })
+    harness = await mountWith(ChecklistItemTest, { itemId: 3, caseWorkflowId: 4 })
 
     type('item-test-condition', '2')
-    type('item-test-case', '1234')
+    await harness.settle()
+    type('item-test-key', 'AccountId')
+    type('item-test-key-value', 'A1')
     ;(harness.byTestId('item-test-run') as HTMLElement).click()
     await harness.settle()
 
-    expect(stub.calls.at(-1)!.body).toEqual({ id: 3, conditionId: 2, caseId: 1234 })
+    expect(stub.calls.at(-1)!.body).toEqual({
+      id: 3,
+      conditionId: 2,
+      caseKey: 'AccountId',
+      caseKeyValue: 'A1',
+    })
     expect(harness.byTestId('case-test-outcome')!.textContent).toContain('Passed')
   })
 })

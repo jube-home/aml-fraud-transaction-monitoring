@@ -35,5 +35,6 @@ namespace Jube.Service.Reactivity.Models
         int? Version,
         string Actor,
         DateTimeOffset At,
-        string CorrelationId);
+        string CorrelationId,
+        int? SubjectId = null);
 }

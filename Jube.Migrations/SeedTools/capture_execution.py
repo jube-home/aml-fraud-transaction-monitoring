@@ -894,7 +894,7 @@ export_parser = commands.add_parser("export")
 export_parser.add_argument("--capture", required=True)
 export_parser.add_argument("--version", required=True)
 export_parser.add_argument("--class-name", required=True)
-export_parser.add_argument("--namespace", default="Jube.Migrations.Branches.DemonstrationSeed")
+export_parser.add_argument("--namespace", default="Jube.Migrations.Branches.VueVapor")
 export_parser.add_argument("--out", required=True)
 export_parser.set_defaults(handler=export)
 

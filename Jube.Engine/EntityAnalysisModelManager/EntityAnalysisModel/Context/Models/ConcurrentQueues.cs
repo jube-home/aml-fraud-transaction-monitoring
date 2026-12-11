@@ -23,23 +23,24 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Mod
     using System.Threading.Tasks;
     using Cache.Resp.Callback;
     using Data.Poco;
-    using EntityAnalysisModelInvoke.Context;
     using EntityAnalysisModelInvoke.Models;
+    using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
     using Jube.Engine.BackgroundTasks.TaskStarters.Models;
+    using Jube.RespMessageQueue;
 
     public class ConcurrentQueues
     {
-        public ConcurrentQueue<Context> PendingEntityInvoke = new ConcurrentQueue<Context>();
+        public RespMessageQueue<AsyncInvokeMessage> PendingEntityInvoke { get; set; }
 
-        public ConcurrentQueue<ActivationWatcher> PersistToActivationWatcherAsync { get; set; } =
-            new ConcurrentQueue<ActivationWatcher>();
+        public RespMessageQueue<ActivationWatcher> PersistToActivationWatcherAsync { get; set; }
 
-        public ConcurrentQueue<TagMessage> PendingTagging { get; } = new ConcurrentQueue<TagMessage>();
-        public ConcurrentQueue<Notification> PendingNotifications { get; set; } = new ConcurrentQueue<Notification>();
-        public ConcurrentQueue<Webhook> PendingWebhooks { get; set; } = new ConcurrentQueue<Webhook>();
-        public ConcurrentQueue<ActivationProcess> PendingProcesses { get; set; } = new ConcurrentQueue<ActivationProcess>();
+        public RespMessageQueue<EntityAnalysisModelInstanceEntryPayload> PersistToDatabaseAsync { get; set; }
 
-        public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks { get; set; } =
-            new ConcurrentDictionary<Guid, TaskCompletionSource<Callback>>();
+        public RespMessageQueue<TagMessage> PendingTagging { get; set; }
+        public RespMessageQueue<Notification> PendingNotifications { get; set; }
+        public RespMessageQueue<Webhook> PendingWebhooks { get; set; }
+        public RespMessageQueue<ActivationProcess> PendingProcesses { get; set; }
+
+        public ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> Callbacks { get; set; } = new();
     }
 }

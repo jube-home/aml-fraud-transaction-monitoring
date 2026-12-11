@@ -132,7 +132,7 @@ async function stub(page: Page, puts: Put[] = [], putStatus = 200) {
 }
 
 async function toModels(page: Page) {
-  await page.goto('/override?key=AccountId&value=ACC-1')
+  await page.goto('/models?tab=overrides&key=AccountId&value=ACC-1')
   await expect(page.getByText('Payments').first()).toBeVisible()
 }
 

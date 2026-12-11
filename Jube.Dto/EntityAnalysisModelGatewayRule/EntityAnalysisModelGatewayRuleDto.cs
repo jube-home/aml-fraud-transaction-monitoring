@@ -32,8 +32,8 @@ namespace Jube.Dto.EntityAnalysisModelGatewayRule
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Rule", Order = 20)]
     [FormGroup("Gateway", Order = 30)]
-    [FormGroup("Counters", Order = 40, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Counters", Order = 40)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelGatewayRuleDto : IUpdated, IActivatable, ILockable, ITreeChild, IRuleBuilderJson
     {

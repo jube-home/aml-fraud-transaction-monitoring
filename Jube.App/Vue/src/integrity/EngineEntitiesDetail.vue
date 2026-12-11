@@ -49,6 +49,5 @@ const columns = computed<GridColumn[]>(() => [
     :empty-text="t('integrity.none')"
     :label="t('integrity.engine.entities')"
     row-key="key"
-    auto-height
   />
 </template>

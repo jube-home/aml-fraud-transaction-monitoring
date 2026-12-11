@@ -11,16 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions.Models;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery
@@ -30,17 +27,17 @@ namespace Jube.Data.Query.GetApprovedBpmnProcessDefinitionNamesQuery
         public async Task<List<ProcessDefinitionName>> ExecuteAsync(
             CancellationToken token = default)
         {
-            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
-            var bpmn = (byte)ProcessDefinitionKind.Bpmn;
+            const byte approved = (byte)ProcessDefinitionVersionStatus.Approved;
+            const byte bpmn = (byte)ProcessDefinitionKind.Bpmn;
 
             var rows = await (from d in dbContext.ProcessDefinition
                               where d.TenantRegistryId == tenantRegistryId && d.Deleted == 0 && d.KindId == bpmn
                                     && dbContext.ProcessDefinitionVersion.Any(v =>
                                         v.ProcessDefinitionId == d.Id && v.Deleted == 0 && v.StatusId == approved)
                               orderby d.Name, d.DefinitionKey
-                              select new { d.DefinitionKey, d.Name }).ToListAsync(token);
+                              select new { d.DefinitionKey, d.Name, d.ProcessTypeId }).ToListAsync(token);
 
-            return [.. rows.Select(r => new ProcessDefinitionName(r.DefinitionKey, r.Name))];
+            return [.. rows.Select(r => new ProcessDefinitionName(r.DefinitionKey, r.Name, r.ProcessTypeId))];
         }
     }
 }

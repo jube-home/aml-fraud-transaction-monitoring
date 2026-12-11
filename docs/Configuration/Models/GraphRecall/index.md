@@ -29,7 +29,7 @@ The terms needed to read this page are as follows, each being described at great
 | Entity      | One value of the transaction to be looked up in the graph, which is what is configured in this page.                                                            |
 | Counterpart | A second entity of the same transaction, joined to the first so that the edge between the two can be read, such as the payee to the payer.                      |
 
-To build from the simple case: a single entity named Payer, reading the request field AccountId, is enough for a rule to ask whether the paying account is known to the graph and how far it stands from confirmed fraud. A second entity named Payee, reading ToAccountId and filed under the Node key AccountId, allows the same to be asked of the receiving account. Naming Payee as the Counterpart name of Payer then allows the edge between the two to be read: whether this payer has paid this payee before, how many times and how much.
+To build from the simple case: a single entity named Payer, reading the request field AccountId, is enough for a rule to ask whether the paying account is known to the graph and how far it stands from confirmed fraud. A second entity named Payee, reading ToAccountId, which the Pays edge of the graph files under the AccountId node, allows the same to be asked of the receiving account. Pairing Payer with Payee then allows the edge between the two to be read: whether this payer has paid this payee before, how many times and how much.
 
 The demonstration payments network of the clean installation may be taken as the worked scenario. In it the account ACC-441 pays 9,500 to ACC-02, which passes the money to ACC-77, which passes it to ACC-88, from where it leaves to an exchange, and ACC-441 has used the device DEV-8831A, as have ACC-102, ACC-778 and ACC-915, the last of which is the subject of a case closed as Fraudulent. Supposing the device to be filed as a node, a transaction from ACC-441 to ACC-02 processed with the two entities above would present a rule with values of the following kind:
 
@@ -54,60 +54,59 @@ Navigate through the menu to Models, open the model, then the Graph Recall hub c
      route=/models
      steps=open-default-model, open-hub:Graph Recall
      frame=section:Entity Analysis Model Graph Recall
-     state=the Graph Recall list of the default model, showing its six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, its Field and its Counterpart, and an Open action
+     state=the Graph Recall list of the default model, showing its six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, its Field and what it is Paired with, and an Open action
      conveys=a model keeps one Graph Recall entity for each kind of thing it remembers in the graph, listed under the model
-     alt=The Graph Recall list of the default model with six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, Field and Counterpart{% endcomment %}
+     alt=The Graph Recall list of the default model with six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, Field and Paired with{% endcomment %}
 
-![The Graph Recall list of the default model with six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, Field and Counterpart](models-graph-recall-list.png)
+![The Graph Recall list of the default model with six entities, AccountId, Payee, Device, Network, Email and Card, each on a row with its Active state, Field and Paired with](models-graph-recall-list.png)
 
 {% comment %}SHOT id=models-graph-recall-entity
      route=/models
      steps=open-default-model, open-hub:Graph Recall, open-first-row
      frame=record
-     state=a Graph Recall entity of the default model opened, named for the account, with its request field selected and a counterpart entity for the beneficiary chosen
-     conveys=an entity names a request field to be looked up in the graph, and is explicitly joined to a counterpart for edge facts
-     alt=A Graph Recall entity opened beneath its model, showing its name, the request field carrying the value, the node key, the counterpart entity and the graph registry{% endcomment %}
+     state=a Graph Recall entity of the default model opened, named for the account, showing the Node group with its Graph and Field and the Pair group with the beneficiary entity chosen
+     conveys=an entity names a request field to be looked up in the graph, and is explicitly paired with another entity for edge facts
+     alt=A Graph Recall entity opened beneath its model, showing its name, the graph, the field carrying the value and the entity it is paired with{% endcomment %}
 
-![A Graph Recall entity opened beneath its model, showing its name, the request field carrying the value, the node key, the counterpart entity and the graph registry](models-graph-recall-entity.png)
+![A Graph Recall entity opened beneath its model, showing its name, the graph, the field carrying the value and the entity it is paired with](models-graph-recall-entity.png)
 
 ## Fields
 
 | Value               | Description                                                                                                                                                                                                                                     | Example     |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
-| Name                | The name rules read the entity by. Letters and digits only, starting with a letter, at most 64 characters, and unique within the model.                                                                                                         | Payer       |
+| Name                | The name rules read the entity by, at most 64 characters and unique within the model. It is saved as its token: every character other than a letter, a digit or `_` becomes `_`, so `Pay er` is saved as `Pay_er`, and the form says so beneath the field. | Payer       |
 | Description         | An optional free text description of what the Graph Recall is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                                                                                                       | What the network knows of the payer |
 | Active              | Whether the entity is recalled from the graph on every invocation of the model. On by default.                                                                                                                                                  | True        |
 | Locked              | Whether the entity is protected from change.                                                                                                                                                                                                    | False       |
-| Request x path name | The request field of the model that carries the value identifying the entity in the graph, selected from the fields of the model flagged Archive Key. Required, at most 128 characters.                                                         | AccountId   |
-| Node key            | The graph node key the value is filed under when it differs from the field name, in the manner of the To Node Key of an edge definition, whereby a ToAccountId value is filed as an AccountId node. Left empty, the field name is used.         | AccountId   |
-| Counterpart name    | Another entity of the same model that this one is joined to for edge facts and bridge detection, such as a Payer entity joined to its Payee. Never itself. Joins are explicit and never guessed, and it is left empty for none.                 | Payee       |
-| Graph registry      | Restricts the edge facts to the edge definitions of one Graph Registry. Left empty, every active definition of the tenant is used.                                                                                                              |             |
+| Graph               | In the Node group. The graph whose edges name the node and give the edge facts. Left empty, every active edge of the tenant is used.                                                                                                             |             |
+| Field               | In the Node group. The request field of the model that carries the value identifying the entity, selected from the fields of the model. Where the edges file it under another name the list says so, as in `ToAccountId, filed as AccountId`. Required, at most 128 characters. | AccountId   |
+| Paired with         | In the Pair group. The other end of the edge whose facts are wanted: another entity of the same model, such as a Payer paired with its Payee. Never itself, never guessed, and left empty for none. Saved as the token of that entity's name.   | Payee       |
 | Response payload    | Whether the entity is returned in the response JSON under `Graph`. Off by default.                                                                                                                                                              | False       |
 | Archive Key         | Whether the entity is written into the archive JSON for reporting and training. On by default. It is exclusive with Response payload, in that an entity is returned or stored, not both.                                                        | True        |
 
-The server makes these labels from the names of the properties of the entity, which is why the form reads Request x path name, Node key, Counterpart name and Graph registry.
+The node a value is filed under is not a field of the form. It is read from the edges of the graph: where the field is the From or To of an edge of this model, the node of that end is used, and where there is no such edge, or the edges give more than one answer, the name of the field is used. An edge change is taken up at the next synchronisation of the model, which is scheduled with it. A caller of the API may state the node outright in Node Key, which then prevails.
 
-The form is arranged in the groups Identity, Entity, Output and Audit (collapsed), and the list of entities shows, beside the Name, whether each is Active, its Field and its Counterpart. A new entity is presented with Active on, Archive Key on and Response payload off, and it is to be noted that Active being on for a new record is the reverse of most child objects. Since Archive Key and Response payload are exclusive, Archive Key must be switched off before Response payload is switched on, which is what is wanted when a new entity is to be inspected in the response while it is being tested.
+The form is arranged in the groups Identity, Node, Pair, Output and Audit, and the list of entities shows, beside the Name, whether each is Active, its Field and what it is Paired with. A new entity is presented with Active on, Archive Key on and Response payload off, and it is to be noted that Active being on for a new record is the reverse of most child objects. Since Archive Key and Response payload are exclusive, Archive Key must be switched off before Response payload is switched on, which is what is wanted when a new entity is to be inspected in the response while it is being tested.
 
-Request x path name and Node key are each chosen from a list of the active request fields of the model. A field that has not been flagged Archive Key is offered also, with the words (not flagged Archive Key) after its name, as a reminder that the graph is built from the Archive Key table and that a field absent from it has nothing filed under it. Counterpart name is chosen from the other entities of the model, with an empty choice for none, and Graph registry from the Graph Registries of the tenant.
+Field is chosen from a list of the active request fields of the model. A field that has not been flagged Archive Key is offered also, with the words (not flagged Archive Key) after its name, as a reminder that the graph is built from the Archive Key table and that a field absent from it has nothing filed under it. Paired with is chosen from the other entities of the model, with an empty choice for none, and Graph from the Graph Registries of the tenant.
 
 ## Validation
 
 An entity is validated in the server, and is rejected where:
 
-* The Name is empty, is not letters and digits starting with a letter, or already exists in the model.
+* The Name is empty, or its saved form already exists in the model.
 * The request field is not selected.
-* The Counterpart name is the entity itself, or is not an entity of the same model.
+* Paired with is the entity itself, or is not an entity of the same model.
 * Response payload and Archive Key are both on.
 
 Each failure is written beneath the field it relates to and counted in the summary at the head of the form, as described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the messages as follows:
 
 | Field               | Message                                                                                                                                       |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| Name                | A name is required. The name may be at most 64 characters. The name must start with a letter and contain only letters and digits, because rules read it as Graph.{Name}. An entity with this name already exists on the model. |
+| Name                | A name is required. The name may be at most 64 characters. An entity with this name already exists on the model. |
 | Description         | The description must be 500 characters or fewer.                                                                                                                                                                               |
-| Request x path name | The request field whose value identifies the entity is required. A key may be at most 128 characters.                                         |
-| Counterpart name    | An entity cannot be its own counterpart. The counterpart must name another entity of this model.                                              |
+| Field               | The request field whose value identifies the entity is required. A key may be at most 128 characters.                                         |
+| Paired with         | An entity cannot be its own counterpart. The counterpart must name another entity of this model.                                              |
 | Archive Key         | Archive Key and Response Payload are exclusive: an entity is either stored with the archived transaction or returned in the response, not both. |
 
 ## Members

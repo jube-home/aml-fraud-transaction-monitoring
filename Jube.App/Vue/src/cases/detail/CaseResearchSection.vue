@@ -12,15 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
+import { onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
 import { Telescope } from 'lucide-vue-next'
+import { queryKeys } from '../../api/queryKeys'
+import CaseActionLauncher from './CaseActionLauncher.vue'
 import TallySection from '../../components/TallySection.vue'
+import { onServiceChange } from '../../events/appEvents'
 import CaseResearchItem from './CaseResearchItem.vue'
 import type { CaseResearchEntry } from './types'
 
 defineProps<{ research: CaseResearchEntry[]; loading: boolean; failed: boolean }>()
 
 const { t } = useI18n()
+const client = useQueryClient()
+
+const stopListening = onServiceChange((change) => {
+  if (change.area !== 'CaseResearch') return
+
+  void client.invalidateQueries({ queryKey: [...queryKeys.service('Case'), 'research'] })
+})
+
+onBeforeUnmount(stopListening)
 </script>
 
 <template>
@@ -34,6 +48,9 @@ const { t } = useI18n()
   >
     <template #icon>
       <Telescope class="size-4" />
+    </template>
+    <template #actions>
+      <CaseActionLauncher action="research" density="button" place="research" />
     </template>
     <ul class="list rounded-box border border-base-300 bg-base-100">
       <CaseResearchItem v-for="entry in research" :key="entry.id" :research="entry" />

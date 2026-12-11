@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using Jube.Service.Exceptions.Repository.EntityRiskRating;
 using System;
@@ -40,23 +41,43 @@ namespace Jube.App.Endpoints.Repository
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("EntityRiskRating");
 
             group.MapPost("ByKey", GetAsync)
+                .RequirePermission(EntityRiskRatingService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingHistoryDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("EntityRiskRatingByKey");
 
+            group.MapPost("Evidence", EvidenceAsync)
+                .RequirePermission(EntityRiskRatingService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<EntityRiskEvidenceDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("EntityRiskRatingEvidence");
+
+            group.MapPost("Search", SearchAsync)
+                .RequirePermission(EntityRiskRatingService.RequiredPermissions)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<List<EntityRiskRatingDto>>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .WithName("EntityRiskRatingSearch");
+
             group.MapGet("Due", DueAsync)
+                .RequirePermission(EntityRiskRatingService.RequiredPermissions)
                 .Produces<List<EntityRiskRatingDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("EntityRiskRatingDue");
 
             group.MapGet("Requests", RequestsAsync)
+                .RequirePermission(EntityRiskRatingService.RequiredPermissions)
                 .Produces<List<EntityRiskRatingRequestDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("EntityRiskRatingRequests");
 
             group.MapPost("Approve", ApproveAsync)
+                .RequirePermission(EntityRiskRatingService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -66,6 +87,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityRiskRatingApprove");
 
             group.MapPost("Reject", RejectAsync)
+                .RequirePermission(EntityRiskRatingService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -75,6 +97,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityRiskRatingReject");
 
             group.MapPost("Retract/{guid:guid}", RetractAsync)
+                .RequirePermission(EntityRiskRatingService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingRequestDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -83,6 +106,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityRiskRatingRetract");
 
             group.MapPost("Set", SetAsync)
+                .RequirePermission(EntityRiskRatingService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -91,6 +115,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityRiskRatingSet");
 
             group.MapPost("Import", ImportAsync)
+                .RequirePermission(EntityRiskRatingService.WritePermissions)
+                .RequirePermission(EntityRiskRatingService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityRiskRatingImportResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -105,6 +131,26 @@ namespace Jube.App.Endpoints.Repository
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.GetAsync(request.KeyName, request.KeyValue, token)), token);
+        }
+
+        private static Task<IResult> EvidenceAsync([FromBody] EntityRiskRatingByKeyRequestDto request,
+            HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(
+                    await service.GetEvidenceAsync(request.KeyName, request.KeyValue, token)), token);
+        }
+
+        private static Task<IResult> SearchAsync([FromBody] EntityRiskRatingByKeyRequestDto request,
+            HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus bus, CancellationToken token)
+        {
+            return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
+                async service => TypedResults.Ok(
+                    await service.ListAsync(request.KeyName, request.KeyValue, token)), token);
         }
 
         private static Task<IResult> RequestsAsync(HttpContext httpContext, ILog log,

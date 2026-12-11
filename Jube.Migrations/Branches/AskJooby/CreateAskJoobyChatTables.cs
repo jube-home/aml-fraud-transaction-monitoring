@@ -12,17 +12,18 @@
  */
 
 using System;
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20260916092500)]
-    public class CreateAskJoobyChatTables : Migration
+    public class CreateAskJoobyChatTables : AnnouncedMigration
     {
         public override void Up()
         {
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector;");
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;");
 
             CreateAskJoobyConversation();
             CreateAskJoobyMessage();

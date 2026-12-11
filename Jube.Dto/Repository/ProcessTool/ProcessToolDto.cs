@@ -34,7 +34,11 @@ namespace Jube.Dto.Repository.ProcessTool
         [property: Key(3)] [property: Description("True when the input must be given.")]
         bool Required,
         [property: Key(4)] [property: Description("The values the input may take. Empty when it is not limited to a list.")]
-        IReadOnlyList<string> Values);
+        IReadOnlyList<string> Values,
+        [property: Key(5)] [property: Description("True when the input holds several lines of text.")]
+        bool Multiline = false,
+        [property: Key(6)] [property: Description("An example shown in the empty input. Null when there is none.")]
+        string? Placeholder = null);
 
     [MessagePackObject]
     public sealed record ProcessToolDto(

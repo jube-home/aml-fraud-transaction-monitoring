@@ -24,7 +24,7 @@ namespace Jube.Test.ModelDrift
     {
         private static double[] Uniform(int count, double scale = 1, double shift = 0)
         {
-            return Enumerable.Range(0, count).Select(i => shift + scale * i / count).ToArray();
+            return [.. Enumerable.Range(0, count).Select(i => shift + scale * i / count)];
         }
 
         [Fact]
@@ -50,6 +50,46 @@ namespace Jube.Test.ModelDrift
             PopulationStability.Status(psi).Should().BeLessThan(3);
         }
 
+        private static double[] Binary(int count, int fired) =>
+            [.. Enumerable.Range(0, count).Select(i => i < fired ? 1d : 0d)];
+
+        [Fact]
+        public void BinaryScoresOfTheSameMatchRateHaveNoDrift()
+        {
+            PopulationStability.ComputeBinary(Binary(1000, 50), Binary(400, 20)).Should().BeApproximately(0, 1e-9);
+        }
+
+        [Fact]
+        public void ARuleThatStartsMatchingWhereItNeverDidIsSignificant()
+        {
+            var psi = PopulationStability.ComputeBinary(Binary(1000, 0), Binary(1000, 100));
+
+            psi.Should().BeGreaterThan(PopulationStability.SignificantThreshold);
+            double.IsFinite(psi).Should().BeTrue();
+        }
+
+        [Fact]
+        public void ARuleThatStopsMatchingIsSignificant()
+        {
+            PopulationStability.ComputeBinary(Binary(1000, 300), Binary(1000, 0))
+                .Should().BeGreaterThan(PopulationStability.SignificantThreshold);
+        }
+
+        [Fact]
+        public void ABinaryScoreThatMatchesNearlyAlwaysIsNotLostInOneBin()
+        {
+            PopulationStability.ComputeBinary(Binary(1000, 950), Binary(1000, 500))
+                .Should().BeGreaterThan(PopulationStability.SignificantThreshold);
+        }
+
+        [Fact]
+        public void AMatchRateRisingFromATenthToAQuarterIsModerate()
+        {
+            var psi = PopulationStability.ComputeBinary(Binary(1000, 100), Binary(1000, 250));
+
+            PopulationStability.Status(psi).Should().Be(2);
+        }
+
         [Fact]
         public void PsiIsNeverNegativeAndIsFinite()
         {
@@ -62,7 +102,7 @@ namespace Jube.Test.ModelDrift
         [Fact]
         public void ConstantBaselineDoesNotThrow()
         {
-            var psi = PopulationStability.Compute(Enumerable.Repeat(1d, 100).ToArray(), Uniform(100, 2));
+            var psi = PopulationStability.Compute([.. Enumerable.Repeat(1d, 100)], Uniform(100, 2));
 
             double.IsFinite(psi).Should().BeTrue();
         }

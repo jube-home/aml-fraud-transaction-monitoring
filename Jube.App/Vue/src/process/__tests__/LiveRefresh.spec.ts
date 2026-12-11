@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mountWith, settle, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import CaseProcesses from '../../cases/detail/CaseProcesses.vue'
-import { startAppEvents, stopAppEvents } from '../../events/appEvents'
+import { eventStreamStatus, startAppEvents, stopAppEvents } from '../../events/appEvents'
 import { FakeEventSource, serviceChange } from '../../test-support/fakeEventSource'
 
 const me = vi.fn()
@@ -145,11 +145,13 @@ describe('case Processes panel stays current without a refresh', () => {
     expect(harness!.byTestId('case-process-next')).not.toBeNull()
   })
 
-  it('catches up when the window regains focus', async () => {
+  it('catches up when the event stream reopens', async () => {
     await mount()
 
+    eventStreamStatus.value = 'connecting'
+    await nextTick()
     waiting = [task]
-    window.dispatchEvent(new Event('focus'))
+    eventStreamStatus.value = 'open'
     await settle()
 
     expect(harness!.byTestId('case-process-next')).not.toBeNull()

@@ -22,6 +22,7 @@ defineProps<{
   models: FormModel[]
   awaiting?: Map<number, number>
   hidden?: string[]
+  references?: string[]
   operate?: boolean
   extra?: boolean
 }>()
@@ -39,6 +40,7 @@ const extraText = 'extra'
     :models="models"
     :awaiting="awaiting"
     :hidden="hidden"
+    :references="references"
     @open="emit('open', $event)"
     @add="emit('add', $event)"
   >

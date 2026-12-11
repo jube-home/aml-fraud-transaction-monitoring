@@ -56,6 +56,9 @@ namespace Jube.Engine.Observability
         public static readonly Counter<long> InvokeTaskFaultedCount =
             Meter.CreateCounter<long>("jube.engine.invoke.task.faulted.count");
 
+        public static readonly Counter<long> InvokeIdempotencyCount =
+            Meter.CreateCounter<long>("jube.engine.invoke.idempotency.count", "{outcome}");
+
         public static readonly Counter<long> SamplerCount =
             Meter.CreateCounter<long>("jube.engine.sampler.count", "{operation}");
 

@@ -12,13 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  defaultMinPercent,
-  layoutStays,
-  orderStays,
-  sharePercents,
-  type StayInput,
-} from '../stayBar'
+import { layoutStays, orderStays, type StayInput } from '../stayBar'
 
 function stay(minutes: number, over: Partial<StayInput> = {}): StayInput {
   return {
@@ -30,43 +24,6 @@ function stay(minutes: number, over: Partial<StayInput> = {}): StayInput {
     ...over,
   }
 }
-
-describe('sharePercents', () => {
-  it('is proportional to minutes and sums to one hundred', () => {
-    const result = sharePercents([100, 300, 600])
-
-    expect(result[0]).toBeCloseTo(10)
-    expect(result[2]! / result[1]!).toBeCloseTo(2)
-    expect(result.reduce((a, b) => a + b, 0)).toBeCloseTo(100)
-  })
-
-  it('never hides a tiny stay and keeps the rest proportional', () => {
-    const result = sharePercents([1, 1000, 2000])
-
-    expect(result[0]).toBe(defaultMinPercent)
-    expect(result[2]! / result[1]!).toBeCloseTo(2)
-    expect(result.reduce((a, b) => a + b, 0)).toBeCloseTo(100)
-  })
-
-  it('cascades the minimum when raising one pushes another under', () => {
-    const result = sharePercents([1, 6, 1000], 5)
-
-    expect(Math.min(...result)).toBeGreaterThanOrEqual(5)
-    expect(result.reduce((a, b) => a + b, 0)).toBeCloseTo(100)
-  })
-
-  it('splits evenly with no time or too many stays', () => {
-    expect(sharePercents([0, 0])).toEqual([50, 50])
-    expect(sharePercents(Array.from({ length: 30 }, () => 5)).every((p) => p === 100 / 30)).toBe(
-      true,
-    )
-  })
-
-  it('treats negative and invalid minutes as zero and handles none', () => {
-    expect(sharePercents([])).toEqual([])
-    expect(sharePercents([-5, Number.NaN, 100])[2]).toBeCloseTo(100 - 2 * defaultMinPercent)
-  })
-})
 
 describe('layoutStays', () => {
   it('flags a breach with the minutes over and caps used at the limit', () => {

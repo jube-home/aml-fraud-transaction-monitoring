@@ -30,8 +30,6 @@ namespace Jube.Data.Repository
         VersionedApprovalRepository<EntityAnalysisModelActivationRuleOverride,
             EntityAnalysisModelActivationRuleOverrideVersion>
     {
-        private const byte ForceKind = 1;
-
         private readonly DbContext dbContext;
         private readonly int? tenantRegistryId;
         private readonly string userName;
@@ -73,7 +71,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelActivationRuleOverride>>
             GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(Guid entityAnalysisModelGuid,
-                int approvalsRequired = 1, CancellationToken token = default)
+                CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelActivationRuleOverride
                 .Where(w =>
@@ -84,22 +82,17 @@ namespace Jube.Data.Repository
 
             var now = DateTime.UtcNow;
 
-            var suppress = current.Where(w => w.OverrideKind != ForceKind
-                                              && (w.Deleted == 0 || w.Deleted == null)
-                                              && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > now));
+            var approved = await new GetApprovedEntityQuery<EntityAnalysisModelActivationRuleOverride,
+                    EntityAnalysisModelActivationRuleOverrideVersion>(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
+                    nameof(EntityAnalysisModelActivationRuleOverrideVersion.EntityAnalysisModelActivationRuleOverrideId), tenantRegistryId)
+                .ExecuteAsync(current, token).ConfigureAwait(false);
 
-            var approvedForce = await new GetApprovedEntityQuery<EntityAnalysisModelActivationRuleOverride,
-                    EntityAnalysisModelActivationRuleOverrideVersion>(dbContext,
-                    EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
-                    nameof(EntityAnalysisModelActivationRuleOverrideVersion
-                        .EntityAnalysisModelActivationRuleOverrideId), tenantRegistryId)
-                .ExecuteAsync(current.Where(w => w.OverrideKind == ForceKind).ToList(), approvalsRequired, token)
-                .ConfigureAwait(false);
-
-            return suppress
-                .Concat(approvedForce.Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > now))
-                .OrderBy(o => o.Id)
-                .ToList();
+            return
+            [
+                .. approved
+                    .Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > now)
+                    .OrderBy(o => o.Id)
+            ];
         }
 
         public async Task<IEnumerable<EntityAnalysisModelActivationRuleOverride>> GetAsync(
@@ -133,8 +126,8 @@ namespace Jube.Data.Repository
                 && (w.DeleteExpiryDate == null || w.DeleteExpiryDate > DateTime.UtcNow), token);
         }
 
-        public async Task<List<EntityAnalysisModelActivationRuleOverride>> GetForcePendingRemovalAsync(
-            Guid entityAnalysisModelGuid, string overrideKey, string overrideKeyValue, int approvalsRequired = 1,
+        public async Task<List<EntityAnalysisModelActivationRuleOverride>> GetPendingRemovalAsync(
+            Guid entityAnalysisModelGuid, string overrideKey, string overrideKeyValue,
             CancellationToken token = default)
         {
             var removed = await dbContext.EntityAnalysisModelActivationRuleOverride
@@ -143,7 +136,6 @@ namespace Jube.Data.Repository
                     && w.EntityAnalysisModelGuid == entityAnalysisModelGuid
                     && w.OverrideKey == overrideKey
                     && w.OverrideKeyValue == overrideKeyValue
-                    && w.OverrideKind == ForceKind
                     && w.Deleted == 1)
                 .ToListAsync(token).ConfigureAwait(false);
 
@@ -154,9 +146,18 @@ namespace Jube.Data.Repository
                     EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
                     nameof(EntityAnalysisModelActivationRuleOverrideVersion
                         .EntityAnalysisModelActivationRuleOverrideId), tenantRegistryId)
-                .ExecuteAsync(removed, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(removed, token).ConfigureAwait(false);
 
-            return stillLive.Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > now).ToList();
+            return [.. stillLive.Where(w => w.DeleteExpiryDate == null || w.DeleteExpiryDate > now)];
+        }
+
+        public async Task<bool> ExistsUnresolvedDeletionAsync(Guid entityAnalysisModelGuid, string overrideKey,
+            string overrideKeyValue, string entityAnalysisModelActivationRuleName, CancellationToken token = default)
+        {
+            var pending = await GetPendingRemovalAsync(entityAnalysisModelGuid, overrideKey, overrideKeyValue, token)
+                .ConfigureAwait(false);
+
+            return pending.Any(a => a.EntityAnalysisModelActivationRuleName == entityAnalysisModelActivationRuleName);
         }
 
         public Task<EntityAnalysisModelActivationRuleOverride> GetByIdIncludingRemovedAsync(int id,
@@ -212,6 +213,7 @@ namespace Jube.Data.Repository
             if (existing != null)
             {
                 await DeleteAsync(existing.Id, token);
+                model.Id = existing.Id;
             }
             else
             {
@@ -239,32 +241,18 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            if (existing.OverrideKind == ForceKind)
+            await dbContext.InTransactionAsync(async () =>
             {
-                await dbContext.InTransactionAsync(async () =>
-                {
-                    await InsertVersionAsync(existing, token);
+                await InsertVersionAsync(existing, token);
 
-                    await dbContext.EntityAnalysisModelActivationRuleOverride
-                        .Where(d => d.Id == id)
-                        .Set(s => s.Deleted, Convert.ToByte(1))
-                        .Set(s => s.DeletedDate, DateTime.UtcNow)
-                        .Set(s => s.DeletedUser, userName)
-                        .Set(s => s.Version, (existing.Version ?? 1) + 1)
-                        .UpdateAsync(token);
-                }, token);
-
-                return;
-            }
-
-            await dbContext.EntityAnalysisModelActivationRuleOverride
-                .Where(d => d.Id == id)
-                .Set(s => s.Deleted, Convert.ToByte(1))
-                .Set(s => s.DeletedDate, DateTime.UtcNow)
-                .Set(s => s.DeletedUser, userName)
-                .UpdateAsync(token);
-
-            await InsertVersionAsync(existing, token);
+                await dbContext.EntityAnalysisModelActivationRuleOverride
+                    .Where(d => d.Id == id)
+                    .Set(s => s.Deleted, Convert.ToByte(1))
+                    .Set(s => s.DeletedDate, DateTime.UtcNow)
+                    .Set(s => s.DeletedUser, userName)
+                    .Set(s => s.Version, (existing.Version ?? 1) + 1)
+                    .UpdateAsync(token);
+            }, token);
         }
 
         public Task<bool> IsActiveForceAsync(Guid entityAnalysisModelGuid, string overrideKey,
@@ -310,22 +298,15 @@ namespace Jube.Data.Repository
                 .Set(s => s.DeleteExpiryDate, deleteExpiryDate)
                 .Set(s => s.Version, version);
 
-            if (existing.OverrideKind == ForceKind)
-            {
-                var createdDate = DateTime.UtcNow;
+            var createdDate = DateTime.UtcNow;
 
-                await update
-                    .Set(s => s.CreatedUser, userName)
-                    .Set(s => s.CreatedDate, createdDate)
-                    .UpdateAsync(token);
+            await update
+                .Set(s => s.CreatedUser, userName)
+                .Set(s => s.CreatedDate, createdDate)
+                .UpdateAsync(token);
 
-                existing.CreatedUser = userName;
-                existing.CreatedDate = createdDate;
-            }
-            else
-            {
-                await update.UpdateAsync(token);
-            }
+            existing.CreatedUser = userName;
+            existing.CreatedDate = createdDate;
 
             existing.DeleteExpiryDate = deleteExpiryDate;
             existing.Version = version;
@@ -361,22 +342,15 @@ namespace Jube.Data.Repository
                 .Set(s => s.OverrideKind, overrideKind)
                 .Set(s => s.Version, version);
 
-            if (overrideKind == ForceKind || existing.OverrideKind == ForceKind)
-            {
-                var createdDate = DateTime.UtcNow;
+            var createdDate = DateTime.UtcNow;
 
-                await update
-                    .Set(s => s.CreatedUser, userName)
-                    .Set(s => s.CreatedDate, createdDate)
-                    .UpdateAsync(token);
+            await update
+                .Set(s => s.CreatedUser, userName)
+                .Set(s => s.CreatedDate, createdDate)
+                .UpdateAsync(token);
 
-                existing.CreatedUser = userName;
-                existing.CreatedDate = createdDate;
-            }
-            else
-            {
-                await update.UpdateAsync(token);
-            }
+            existing.CreatedUser = userName;
+            existing.CreatedDate = createdDate;
 
             existing.OverrideKind = overrideKind;
             existing.Version = version;

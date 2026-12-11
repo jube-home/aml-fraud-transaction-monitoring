@@ -14,7 +14,7 @@ Roles belong to a tenant, and it follows that a tenant administrator sees and ch
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Platform, then Security, then the Roles card. The Security page is arranged as a story, in the same manner as Models, and there is no longer a tree of roles. The Roles card presents the list of Roles in the tenant, with the columns Name and Active. Creating, changing and deleting a Role follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Roles are not subject to approval, which is to say that a change takes effect upon being saved.
+Navigate through the menu to Administration, then Platform, then Security, then the Roles card. The Security page is arranged as a story, in the same manner as Models. The Roles card presents the list of Roles in the tenant, with the columns Name and Active. Creating, changing and deleting a Role follows the common manner described in [Child Objects](../../../Navigation/ChildObjects/index.html), with the exception that Roles are not subject to approval, which is to say that a change takes effect upon being saved.
 
 Upon opening a Role, two cards are presented above the Properties form: Permissions, which opens the allocation of permissions for the Role and is presented only to a holder of permission 36, and Users, which opens the list of the users holding the Role and from which a user can be created directly in that Role.
 
@@ -28,6 +28,35 @@ Upon opening a Role, two cards are presented above the Properties form: Permissi
 
 ![The Administrator Role opened on the Security page, with cards for its Users and Permissions and the Properties form showing Name, Active and Locked](administration-roles-role-record.png)
 
+## Default roles
+
+A tenant can be given a standard set of fourteen Roles with the **Provision default roles** button above the Roles list, which is shown only to a holder of permission 95. It can be pressed once for a tenant, after which the button becomes **Reset default roles**. A Role that already has the same name, without regard to case, is adopted as it stands and is not duplicated. Roles of any other name are never touched.
+
+The button is refused unless the person pressing it holds every permission that the default Roles carry, because provisioning creates Roles that carry permissions and must not be a way to hand out more than one holds. The landlord is exempt. Permissions 93 to 96 are granted to the Administrator Role alone.
+
+Resetting puts the permissions of each default Role back to the default and gives a renamed default Role its default name back. The users of a Role stay in it, a Role that has been locked is left as it is, a default Role that has been deleted is created again, and Roles that you created are never touched. The names of the default Roles are the same in every language, because the process library routes tasks to Roles by name.
+
+| Role | What it is for | Permissions |
+|------|----------------|-------------|
+| Administrator | Holds every permission, now and as the platform adds them, including provisioning the default content. Allocate it sparingly. | Every permission, present and future |
+| Process Reviewer | Reviews process tasks and the cases behind them. Holds every permission except provisioning the default content. Process tasks are routed to it by its name. | All permissions except 93 to 96 |
+| Process Supervisor | Supervises process tasks and escalations. Holds every permission except authoring process definitions, administering process hooks, process monitoring, Ask Jooby administration and provisioning. Process tasks are routed to it by its name. | All permissions except 81, 85 to 96 |
+| Process Analyst | First line of a process: works cases and tags, releases held payments, views case reports and completes process tasks. Process tasks are routed to it by its name. | 1, 37, 68, 77, 83 |
+| Case Analyst | First line investigator: works cases, requests suppressions, tags and files case reports, views dashboards, sanctions and the graph, starts and completes processes and uses Ask Jooby. Cannot approve or administer. | 1 to 2, 28 to 29, 37, 49, 65, 75, 77, 82 to 83 |
+| Case Supervisor | Supervises case analysts: approves suppressions, case reports and entity risk ratings, releases held payments, overrides the checklist gate, applies force overrides, decides payment holds and approves under maker and checker. | 1 to 2, 28 to 30, 37, 44 to 45, 49, 62, 65, 68, 70 to 71, 75 to 77, 80, 82 to 83, 86, 92 |
+| Compliance Officer | Money laundering reporting officer: works cases, files and approves case reports, approves suppressions, risk ratings and erasure, requests subject data export, resolves graph entities and approves under maker and checker. | 1 to 2, 28 to 29, 37, 44 to 45, 49, 51, 65, 70, 75 to 80, 86 |
+| Fraud Analyst | Transaction fraud investigator: works cases, requests suppressions, watches activations, views the graph and IP intelligence, releases held payments, decides payment holds and completes process tasks. | 1 to 2, 28, 30, 37, 49, 65, 68, 72, 77, 82 to 83, 92 |
+| Sanctions Officer | Screening specialist: maintains sanction entries and sources, views sanctions, works the resulting cases, files case reports and completes process tasks. | 1, 11, 28 to 29, 37, 65, 75, 77, 82 to 83 |
+| Model Designer | Designs the detection models: models, request and inline definitions, HTTP adaptations, exhaustive search, advanced analytics, reprocessing, lists, dictionaries, counters and tags. Synchronises the engine. | 3 to 9, 12, 15 to 16, 26, 28, 37, 40, 46 to 48, 60, 66, 73 to 74 |
+| Rules and Strategy Manager | Owns the detection strategy: gateway, abstraction and activation rules, calculations, lists, dictionaries, counters and tags, backtests and reprocessing. Synchronises the engine. | 3 to 5, 10, 12 to 14, 17, 26, 28, 37, 40, 60 to 61, 73 to 74 |
+| Read-only Auditor | Looks and never changes: views dashboards, sanctions, the watcher, counters, pending approvals, the graph, model integrity, case reports and process monitoring. Holds no read and write permission. | 28 to 30, 39 to 40, 45, 49, 60, 77, 86 to 87, 89, 91 |
+| Dashboard Viewer | Views the dashboards the role is granted, and nothing else. | 28 |
+| Platform Operator | Keeps the platform running: synchronises the engine, views the watcher, counters, Svirfd and model integrity, administers process incidents and monitoring, and imports and exports through preservation. | 5, 28, 30, 38 to 39, 60, 72, 84, 86 |
+
+### Which dashboards each default Role can read
+
+A dashboard tile reads from tables, and where the allow list of tables is switched on in the platform settings a Role can run a tile only when it holds the permission of every table the tile reads. Case tables need permission 1, which is a read and write permission, so the Read-only Auditor can open the dashboards that read counters, models, rules and the platform, and cannot run tiles that read case tables. The Dashboard Viewer holds permission 28 alone and so reads only tiles over tables that need no other permission. Granting the Role permission 1 opens the case tiles, together with the ability to change cases.
+
 ## Fields
 
 | Value  | Description                                                                                                                                             | Example       |
@@ -37,7 +66,7 @@ Upon opening a Role, two cards are presented above the Properties form: Permissi
 | Active | Whether the Role grants anything. Where it is off, every user holding the Role loses all permissions, as described below.                               | True          |
 | Locked | Whether the Role is protected from change. Where it is on, the Role cannot be edited or deleted, as described below.                                    | False         |
 
-The collapsed Audit group shows the date and user of creation and of the last update, alongside the version.
+The Audit group shows the date and user of creation and of the last update, alongside the version.
 
 ## Validation
 
@@ -87,7 +116,7 @@ Beyond the permissions of the user interface, the allocation of a Role to a [Mod
 
 The Role of a User determines the set of Models they may invoke. The engine continuously resolves, in the background, which Users fall under each Role allocated to a Model, and keeps that resolved list synchronised as Users, Roles and Role allocations change, henceforth there is no need to restart the engine or to explicitly synchronise a Model for a change of Role to take effect. A request made with a valid identity (JWT or API key) for a User outside the resolved list is rejected in the same manner as an unauthenticated request, irrespective of whether the calling User otherwise holds every relevant permission.
 
-This is the mechanism that makes it practical to share a single Model Guid across multiple tenants while still routing the traffic of each tenant only to the Models that their Role is entitled to invoke, as described in [Multi Tenancy](../../../Concepts/MultiTenancy/index.html).
+This is the mechanism that makes it practical to share a single Model Guid across multiple tenants while still routing the traffic of each tenant only to the Models that their Role is entitled to invoke, as described in [Multi Tenancy](../../../Concepts/MultiTenancy/MultiTenancyConcepts/index.html).
 
 ## Permissions and security
 

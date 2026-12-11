@@ -1,0 +1,21 @@
+[
+  {
+    "pluginid": "43",
+    "uri": "^https?://[^/]+/api/(AntiforgeryToken|AskJoobyConversation|Invoke/EntityAnalysisModel/[0-9a-fA-F-]{36}(/true)?|EntityApproval/ApproveOverrides|EntityAnalysisModelOverride)/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the rule sends the page's own file name as a parameter value and reports source disclosure when the answer differs from the answer to a random value; on these endpoints the answer differs from one call to the next whatever the value. GET /api/AntiforgeryToken: the antiforgery protection issues a fresh request token on every call (security feature: antiforgery tokens). POST /api/AskJoobyConversation: every POST creates a new conversation with its own server-assigned identifier (security feature: identifiers are issued by the server, never chosen by the caller). Not security features, and flagged for the owner: POST /api/Invoke/EntityAnalysisModel/{guid} answers every transaction with its own response identifier and timings, and POST /api/EntityApproval/ApproveOverrides and PUT /api/EntityAnalysisModelOverride report the rows the scan itself is approving and writing between the two requests. Proven by Jube.Test.Security.Surface.PenTestSourceDisclosureParity: with a source file name, a path to one or an assembly name as the value, the antiforgery token and the conversation identifier differ on every call and no answer holds source, configuration or an assembly, and on ApproveOverrides, the override PUT and the invoke with a fixed request the file name is answered with the same status and body as a random value. The published container holds compiled assemblies only, no source file to include.",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "10099",
+    "uri": "^https?://[^/]+/api/VisualisationRegistryDatasource(/([0-9]+|ByVisualisationRegistryId/[0-9]+))?/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: The endpoint is the editor of visualisation datasources: the SQL it returns is the datasource the administrator wrote and is editing, returned only to a holder of permission 33 (Read Write Visualisation Datasource) and only for rows of the caller's own tenant, which the repository filters on. Checked on 2026-12-08: the list by parent (ByVisualisationRegistryId) returned the SQL to a holder of the viewing permissions 28 or 1 as well; it now withholds it as the live dashboard list does (VisualisationRegistryDatasourceServiceTests).",
+    "review_by": "2027-06-07"
+  },
+  {
+    "pluginid": "40018",
+    "param": "^(authentication-jwt|jube-build|\\.AspNetCore\\.Antiforgery\\..*|Priority|Sec-Fetch-(Dest|Mode|Site|User)|Origin|Referer|Accept|Accept-Language|User-Agent)$",
+    "uri": "^https?://[^/]+/api/(EntityAnalysisModel|CaseWorkflow|AskJoobyConversation|EntityApproval/(Pending|Approve|Reject)|ProcessInstance/Search)/?(\\?.*)?$",
+    "reason": "FALSE POSITIVE: the boolean check on a cookie or a browser header, raised by the ui pass on lists and approvals the scan is itself changing between its two requests. Proven by Jube.Test.Security.Surface.PenTestBooleanHeaderParity against fixed seeded data with no concurrent writes: on /api/EntityAnalysisModel, /api/CaseWorkflow, /api/AskJoobyConversation, /api/EntityApproval Pending, Approve and Reject, and /api/ProcessInstance/Search, ZAP's true and false boolean conditions (AND, quoted, double quoted, commented and OR forms) in Priority, Sec-Fetch-Dest, Mode, Site and User, Origin, Referer, Accept, Accept-Language, User-Agent and the jube-build and antiforgery cookies are answered with the same status and byte-identical body, never 5xx, and the authentication-jwt cookie with either condition appended is 401 both ways, so an instance on it can only come from ZAP signing in again and resending with a fresh cookie. None of these values reaches a query. Only these cookies and headers on these endpoints are explained: the alert on a query, path or body parameter, or on any other endpoint, fails.",
+    "review_by": "2027-06-07"
+  }
+]

@@ -71,6 +71,10 @@ describe('lookup choices', () => {
     expect(lookupChoices({ error: true }, lookup())).toEqual([])
   })
 
+  it('lists nothing for a single record, which is what a get-by-id answers', () => {
+    expect(lookupChoices({ guid, name: 'Fraud' }, lookup())).toEqual([])
+  })
+
   it('falls back to the value when the text is missing', () => {
     expect(lookupChoices([{ guid }], lookup())).toEqual([{ value: guid, text: guid }])
   })
@@ -126,6 +130,10 @@ describe('lookup of ranges', () => {
   it('selects the range a stored value in the middle of it falls inside', () => {
     expect(lookupSelected(choices, 150)).toBe('100')
     expect(lookupSelected(choices, 199)).toBe('100')
+  })
+
+  it('selects the choice that differs from the stored value only by case', () => {
+    expect(lookupSelected([{ value: 'Amount', text: 'Amount' }], 'amount')).toBe('Amount')
   })
 
   it('selects nothing for a value inside no range and for an empty one', () => {

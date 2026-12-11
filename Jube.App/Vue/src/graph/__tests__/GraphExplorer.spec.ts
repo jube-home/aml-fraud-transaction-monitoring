@@ -18,21 +18,21 @@ import { ApiError } from '../../api/useApi'
 import GraphExplorer from '../GraphExplorer.vue'
 
 const graphApi = vi.hoisted(() => ({
-  registry: vi.fn(),
-  render: vi.fn(),
-  flow: vi.fn(),
-  timeStripSvg: vi.fn(),
-  node: vi.fn(),
-  paths: vi.fn(),
-  pattern: vi.fn(),
-  community: vi.fn(),
-  explode: vi.fn(),
-  patterns: vi.fn(),
-  communities: vi.fn(),
-  hubs: vi.fn(),
+  registry: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  render: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  flow: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  timeStripSvg: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  node: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  paths: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  pattern: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  community: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  explode: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  patterns: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  communities: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  hubs: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }))
 
-const me = vi.hoisted(() => vi.fn())
+const me = vi.hoisted(() => vi.fn<() => unknown>())
 
 vi.mock('../api', () => ({ graphApi }))
 
@@ -45,7 +45,11 @@ vi.mock('vue-router', () => ({
         h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
   useRoute: () => ({ query: {} }),
-  useRouter: () => ({ resolve: () => ({ href: '/graph' }), push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({
+    resolve: () => ({ href: '/graph' }),
+    push: vi.fn<() => void>(),
+    replace: vi.fn<() => void>(),
+  }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({

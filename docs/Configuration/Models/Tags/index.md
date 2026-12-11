@@ -34,12 +34,12 @@ There are no parameters beyond the common parameters, as the Tag is taken to be 
 
 | Value  | Description                                                                                                                              | Example |
 |--------|------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| Name   | The Tag, as it is to be merged into the Archive payload. Required, limited to 256 characters, and unique within the Model without regard to case. | Fraud   |
+| Name   | The Tag, as it is to be merged into the Archive payload. Required, limited to 256 characters, and unique within the Model without regard to case. Stored as a token: each character other than a letter, a digit or `_` becomes `_`, so `Reviewed by compliance` is saved as `Reviewed_by_compliance` (see [Names as Tokens](../../../Developers/NamesAsTokens/index.md)). | Fraud   |
 | Description | An optional free text description of what the Tag is for, of up to 500 characters, shown to investigators and read by Ask Jooby.                  | Applied to a transaction confirmed as fraud |
 | Active | Whether the Tag is eligible to be applied to the Archive payload. Active is off for a new Tag and must be switched on.                    | True    |
 | Locked | Whether the Tag is protected from change.                                                                                                | False   |
 
-The form has the Identity group alone, followed by the collapsed Audit group, and the Name is refused upon Create or Save changes with A name is required., The name must be 256 characters or fewer. or This name already exists.
+The form has the Identity group alone, followed by the Audit group, and the Name is refused upon Create or Save changes with A name is required., The name must be 256 characters or fewer. or This name already exists.
 
 The clean installation registers the Tags Fraud, ConfirmedFraud, FalsePositive, CustomerVerified and MoneyMule against the default model, and these are the Tags offered wherever a Tag is chosen for that model, in the tagging of a case and in the filters of a backtest among them. It is in a backtest that a Tag is most readily seen at work: a Tag such as ConfirmedFraud, chosen as what counts as positive, is what allows the backtest to say how many of the transactions a rule fired upon were in truth fraud, as described in [Backtest](../Backtest/index.html).
 

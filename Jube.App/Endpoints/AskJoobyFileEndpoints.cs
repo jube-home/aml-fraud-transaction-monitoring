@@ -13,19 +13,26 @@
 
 using System;
 using System.Collections.Generic;
+using FluentValidation.Results;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.App.Code;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.AskJoobyConversation;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Service.AskJoobyConversation;
+using Jube.Service.AskJoobyConversation.Models;
 using Jube.Service.Exceptions.AskJoobyConversation;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.UploadScan.Interfaces;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints
@@ -34,10 +41,13 @@ namespace Jube.App.Endpoints
     {
         private const string Base = "/api/AskJoobyConversation";
 
+        private const long UploadBodyLimit = AskJoobyAttachmentLimits.TextFileBytes / 3 * 4 + 65536;
+
         public static void MapAskJoobyFileEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(AskJoobyFileService.RequiredPermissions)
                 .WithTags("AskJoobyFile");
 
             group.MapGet("{id:int}/Files", ListAsync)
@@ -46,7 +56,9 @@ namespace Jube.App.Endpoints
 
             group.MapPost("{id:int}/Files", UploadAsync)
                 .Produces<AskJoobyFileDto>()
+                .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .ValidateAntiforgeryForCookieSessions()
+                .WithMetadata(new RequestSizeLimitAttribute(UploadBodyLimit))
                 .WithName("AskJoobyFileUpload");
 
             group.MapGet("Files/{fileId:int}", DownloadAsync)
@@ -99,7 +111,7 @@ namespace Jube.App.Endpoints
         }
 
         private static async Task<IResult> UploadAsync(
-            int id, IFormFile files, HttpContext httpContext, ILog log,
+            int id, [FromBody] AskJoobyFileUploadRequestDto request, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -111,10 +123,10 @@ namespace Jube.App.Endpoints
             try
             {
                 var service = await AskJoobyFileService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
-                    serviceChangeBus, token);
+                    serviceChangeBus, httpContext.RequestServices.GetService<IAskJoobySettings>(),
+                    httpContext.RequestServices.GetService<IUploadScanGate>(), token);
 
-                await using var stream = files.OpenReadStream();
-                var result = await service.UploadAsync(id, stream, files.FileName, files.ContentType, token);
+                var result = await service.UploadAsync(id, request, token);
 
                 return TypedResults.Ok(result);
             }
@@ -132,7 +144,7 @@ namespace Jube.App.Endpoints
             }
             catch (DtoValidationException ex)
             {
-                return TypedResults.BadRequest(ex.Message);
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (OperationCanceledException)
             {
@@ -163,7 +175,12 @@ namespace Jube.App.Endpoints
 
                 var (content, contentType, name) = await service.DownloadAsync(fileId, token);
 
-                return TypedResults.File(content, contentType, name);
+                httpContext.Response.Headers.XContentTypeOptions = "nosniff";
+                httpContext.Response.Headers.ContentSecurityPolicy = AskJoobyFileDisposition.ContentSecurityPolicy;
+
+                return AskJoobyFileDisposition.IsInline(contentType)
+                    ? TypedResults.File(content, contentType)
+                    : TypedResults.File(content, AskJoobyFileDisposition.Download, name);
             }
             catch (NotAuthenticatedException)
             {
@@ -175,7 +192,7 @@ namespace Jube.App.Endpoints
             }
             catch (NotFoundException)
             {
-                return TypedResults.StatusCode((int)HttpStatusCode.NoContent);
+                return TypedResults.NotFound();
             }
             catch (OperationCanceledException)
             {

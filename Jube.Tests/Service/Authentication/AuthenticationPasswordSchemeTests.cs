@@ -31,7 +31,7 @@ namespace Jube.Test.Service.Authentication;
 [Collection("Database")]
 public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : AuthenticationTestBase(fx)
 {
-    private (string, string)[] Encrypted(bool enabled = true) =>
+    private static (string, string)[] Encrypted(bool enabled = true) =>
     [
         ("PasswordAsymmetricEncryption", enabled ? "True" : "False"),
         ("PasswordAsymmetricEncryptionPrivateKey", TestRsa.PrivateKeyEnv()),
@@ -521,16 +521,14 @@ public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : Auth
     }
 
     [Fact]
-    public async Task Weakness_WirePasswordHashUsers_HaveNoStrengthRulesApplied_BecauseTheServerOnlySeesAHashAsync()
+    public async Task WirePasswordHashUsers_AClearWeakNewPassword_IsRefusedAsync()
     {
         var user = await AddUserAsync("WireWeak", u => u.WirePasswordHash = 1);
 
         var outcome = await LoginAsync(user.Name, user.Password, d => d.NewPassword = "a");
 
-        outcome.Kind.Should().Be(AuthenticationOutcomeKind.Ok);
-        var reloaded = await ReloadAsync(user);
-        reloaded.Password.Should().Be(FastHashScheme.Stored("a", HashKey));
-        reloaded.WirePasswordHash.Should().Be(1);
+        outcome.Kind.Should().Be(AuthenticationOutcomeKind.PasswordStrength);
+        (await ReloadAsync(user)).Password.Should().Be(user.StoredHash);
     }
 
     [Fact]
@@ -587,7 +585,8 @@ public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : Auth
         await using var db = Fx.GetDbContext();
 
         return await Service(db, env).ChangePasswordAsync(new ChangePasswordRequestDto(current, next),
-            new NegotiateIdentity(identityName != null, identityName));
+            new AuthenticationRequestContext(new NegotiateIdentity(identityName != null, identityName), Marker,
+                null));
     }
 
     [Fact]
@@ -606,21 +605,36 @@ public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : Auth
     }
 
     [Fact]
-    public async Task ChangePassword_WrongCurrent_IsUnauthorised_ChangesNothing_AndIsNotCountedAsync()
+    public async Task ChangePassword_WrongCurrent_IsCounted_AuditedAndLocksLikeSignInAsync()
     {
         var user = await AddUserAsync("CpWrong");
 
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < 4; i++)
         {
             AssertPlainOutcome(await ChangeAsync(user.Name, $"guess{i}", "Brand#NewPassword12"),
                 AuthenticationOutcomeKind.Unauthorized);
         }
 
+        AssertPlainOutcome(await ChangeAsync(user.Name, user.Password, "Brand#NewPassword12"),
+            AuthenticationOutcomeKind.Unauthorized);
+
         var reloaded = await ReloadAsync(user);
         reloaded.Password.Should().Be(user.StoredHash);
-        reloaded.FailedPasswordCount.Should().Be(0);
-        reloaded.PasswordLocked.Should().Be(0);
-        (await HistoryAsync()).Should().BeEmpty();
+        reloaded.PasswordLocked.Should().Be(1);
+        reloaded.FailedPasswordCount.Should().Be(3);
+        (await HistoryAsync()).Select(h => h.FailureTypeId).Should().BeEquivalentTo(new int?[] { 5, 5, 5, 3, 3 });
+        Hash.RealVerifyCalls.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task ChangePassword_CorrectCurrentWithAWeakNew_ClearsTheCounterAsync()
+    {
+        var user = await AddUserAsync("CpCounter", u => u.FailedPasswordCount = 2);
+
+        var outcome = await ChangeAsync(user.Name, user.Password, "short");
+
+        outcome.Kind.Should().Be(AuthenticationOutcomeKind.PasswordStrength);
+        (await ReloadAsync(user)).FailedPasswordCount.Should().Be(0);
     }
 
     [Theory]
@@ -693,7 +707,7 @@ public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : Auth
     }
 
     [Fact]
-    public async Task Weakness_ChangePassword_UnlocksALockedAccount_BecauseSetPasswordClearsTheLockAsync()
+    public async Task ChangePassword_ALockedAccount_IsRefusedAsAWrongPasswordIs_AndStaysLockedAsync()
     {
         var user = await AddUserAsync("CpUnlock", u =>
         {
@@ -701,11 +715,13 @@ public sealed class AuthenticationPasswordSchemeTests(DatabaseFixture fx) : Auth
             u.FailedPasswordCount = 9;
         });
 
-        await ChangeAsync(user.Name, user.Password, "Brand#NewPassword12");
+        AssertPlainOutcome(await ChangeAsync(user.Name, user.Password, "Brand#NewPassword12"),
+            AuthenticationOutcomeKind.Unauthorized);
 
         var reloaded = await ReloadAsync(user);
-        reloaded.PasswordLocked.Should().Be(0);
-        reloaded.FailedPasswordCount.Should().Be(0);
+        reloaded.Password.Should().Be(user.StoredHash);
+        reloaded.PasswordLocked.Should().Be(1);
+        Hash.RealVerifyCalls.Should().Be(0);
     }
 
     [Fact]

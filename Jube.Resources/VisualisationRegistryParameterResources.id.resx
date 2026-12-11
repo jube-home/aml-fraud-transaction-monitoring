@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Deskripsi tidak boleh lebih dari {0} karakter.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>Nama ini tidak dapat digunakan sebagai parameter dalam SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>Nama tidak dapat diubah karena ubin terkunci "{0}" menggunakannya.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>Ubin "{0}" sudah menggunakan @{1} tanpa mendeklarasikannya, sehingga mengganti nama menjadi itu akan mengubah apa yang dibaca ubin tersebut.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>SQL dari ubin "{0}" tidak dapat diperbarui untuk nama baru.</value>
+  </data>
 </root>

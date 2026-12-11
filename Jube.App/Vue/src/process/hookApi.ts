@@ -55,6 +55,7 @@ export const eventsKey = [...hookKey, 'events'] as const
 
 export const hookApi = {
   list: () => useApi<Hook[]>(base),
+  caseWorkflows: () => useApi<{ id: number; name: string }[]>('/api/CaseWorkflow'),
   events: () => useApi<EventKind[]>(`${base}/Events`),
 }
 

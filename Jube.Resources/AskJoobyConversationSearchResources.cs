@@ -24,5 +24,14 @@ namespace Jube.Resources
         public const string OriginInvalid = nameof(OriginInvalid);
         public const string StateInvalid = nameof(StateInvalid);
         public const string TenantNotFound = nameof(TenantNotFound);
+        public const string TurnNotFound = nameof(TurnNotFound);
+        public const string TextNotPermitted = nameof(TextNotPermitted);
+        public const string TurnsNotPermitted = nameof(TurnsNotPermitted);
+        public const string AgentMaxLength = nameof(AgentMaxLength);
+        public const string TurnStateInvalid = nameof(TurnStateInvalid);
+        public const string StopReasonInvalid = nameof(StopReasonInvalid);
+        public const string HealthInvalid = nameof(HealthInvalid);
+        public const string HealthLevelInvalid = nameof(HealthLevelInvalid);
+        public const string HealthEffortInvalid = nameof(HealthEffortInvalid);
     }
 }

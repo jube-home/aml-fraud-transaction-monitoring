@@ -155,18 +155,30 @@ namespace Jube.Service.EntityApproval
                     (rows, id, version) => rows
                         .Where(r => r.EntityAnalysisModelActivationRuleId == id && r.Version < version)
                         .OrderByDescending(r => r.Version)),
-                [EntityApprovalKind.EntityAnalysisModelOverride] = Source<Data.Poco.EntityAnalysisModelOverride,
+                [EntityApprovalKind.EntityAnalysisModelOverride] = Source<EntityAnalysisModelOverride,
                     EntityAnalysisModelOverrideVersion>(
                     (rows, id) => rows.Where(r => r.Id == id),
                     (rows, id, version) => rows
                         .Where(r => r.EntityAnalysisModelOverrideId == id && r.Version < version)
                         .OrderByDescending(r => r.Version)),
                 [EntityApprovalKind.EntityAnalysisModelActivationRuleOverride] =
-                    Source<Data.Poco.EntityAnalysisModelActivationRuleOverride,
+                    Source<EntityAnalysisModelActivationRuleOverride,
                         EntityAnalysisModelActivationRuleOverrideVersion>(
                         (rows, id) => rows.Where(r => r.Id == id),
                         (rows, id, version) => rows
                             .Where(r => r.EntityAnalysisModelActivationRuleOverrideId == id && r.Version < version)
+                            .OrderByDescending(r => r.Version)),
+                [EntityApprovalKind.EntityAnalysisModelReleaseHook] =
+                    Source<EntityAnalysisModelReleaseHook, EntityAnalysisModelReleaseHookVersion>(
+                        (rows, id) => rows.Where(r => r.Id == id),
+                        (rows, id, version) => rows
+                            .Where(r => r.EntityAnalysisModelReleaseHookId == id && r.Version < version)
+                            .OrderByDescending(r => r.Version)),
+                [EntityApprovalKind.EntityAnalysisModelHoldDecision] =
+                    Source<EntityAnalysisModelHoldDecision, EntityAnalysisModelHoldDecisionVersion>(
+                        (rows, id) => rows.Where(r => r.Id == id),
+                        (rows, id, version) => rows
+                            .Where(r => r.EntityAnalysisModelHoldDecisionId == id && r.Version < version)
                             .OrderByDescending(r => r.Version)),
                 [EntityApprovalKind.EntityAnalysisModelTag] =
                     Source<EntityAnalysisModelTag, EntityAnalysisModelTagVersion>(
@@ -190,9 +202,25 @@ namespace Jube.Service.EntityApproval
         public static IReadOnlySet<EntityApprovalKind> Kinds => sources.Keys.ToHashSet();
 
         public static Task<(object? Current, object? Earlier)> LoadAsync(DbContext dbContext, EntityApprovalKind kind,
-            int entityId, int version, CancellationToken token)
+            int entityId, int atOrBefore, CancellationToken token)
         {
-            return sources[kind](dbContext, entityId, version, token);
+            return sources[kind](dbContext, entityId, atOrBefore, token);
+        }
+
+        public static int? VersionOf(object? row)
+        {
+            return row?.GetType().GetProperty("Version")?.GetValue(row) is int version ? version : null;
+        }
+
+        public static bool IsDeleted(object? row)
+        {
+            return row?.GetType().GetProperty("Deleted")?.GetValue(row) switch
+            {
+                bool flag => flag,
+                byte flag => flag != 0,
+                int flag => flag != 0,
+                _ => false
+            };
         }
 
         private static Func<DbContext, int, int, CancellationToken, Task<(object? Current, object? Earlier)>> Source<
@@ -202,12 +230,12 @@ namespace Jube.Service.EntityApproval
             where TEntity : class
             where TVersion : class
         {
-            return async (dbContext, entityId, version, token) =>
+            return async (dbContext, entityId, atOrBefore, token) =>
             {
                 var currentRow = await current(dbContext.GetTable<TEntity>(), entityId)
                     .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
-                var earlierRow = await earlier(dbContext.GetTable<TVersion>(), entityId, version)
+                var earlierRow = await earlier(dbContext.GetTable<TVersion>(), entityId, atOrBefore + 1)
                     .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                 return (currentRow, earlierRow);

@@ -14,6 +14,7 @@
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.PlatformHold;
 using log4net;
 
 namespace Jube.Service.Observability
@@ -22,12 +23,22 @@ namespace Jube.Service.Observability
     {
         public static void FireAndForget(IServiceChangeBus bus, ServiceChangeEvent change, ILog? log, string source)
         {
+            if (PlatformHoldGate.IsHeld())
+            {
+                return;
+            }
+
             FireAndForget(bus.BackgroundJobs.Register("ServiceChangePublish", oneShot: true), bus, change, log, source);
         }
 
         public static void FireAndForget(BackgroundJob job, IServiceChangeBus bus, ServiceChangeEvent change, ILog? log,
             string source)
         {
+            if (PlatformHoldGate.IsHeld())
+            {
+                return;
+            }
+
             var run = job.Start();
 
             try

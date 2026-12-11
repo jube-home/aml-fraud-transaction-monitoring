@@ -18,9 +18,9 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Context;
-    using Extensions;
     using LinqToDB;
     using LinqToDB.Async;
     using Models;
@@ -65,7 +65,7 @@ namespace Jube.Data.Repository
             int entityAnalysisModelId, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelSvirfd.FirstOrDefaultAsync(f =>
-                (f.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                f.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                 && f.EntityAnalysisModelId == entityAnalysisModelId
                 && (f.Deleted == 0 || f.Deleted == null)
                 && f.Name.ToLower() == name.ToLower(), token);
@@ -75,7 +75,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelSvirfd
-                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                             && (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
@@ -97,17 +97,17 @@ namespace Jube.Data.Repository
             int entityAnalysisModelId, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelSvirfd
-                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                             && w.EntityAnalysisModelId == entityAnalysisModelId
                             && (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
         public async Task<IEnumerable<EntityAnalysisModelSvirfd>> GetApprovedByEntityAnalysisModelIdAsync(
-            int entityAnalysisModelId, int approvalsRequired = 1, CancellationToken token = default)
+            int entityAnalysisModelId, CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelSvirfd
-                .Where(w => (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                .Where(w => w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                             && w.EntityAnalysisModelId == entityAnalysisModelId)
                 .OrderBy(o => o.Id)
                 .ToListAsync(token).ConfigureAwait(false);
@@ -117,19 +117,19 @@ namespace Jube.Data.Repository
                     EntityApprovalKind.EntityAnalysisModelSvirfd,
                     nameof(EntityAnalysisModelSvirfdVersion.EntityAnalysisModelSvirfdId),
                     tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
         }
 
         public Task<EntityAnalysisModelSvirfd> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelSvirfd.FirstOrDefaultAsync(w => w.Id == id
-                && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue), token);
+                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue, token);
         }
 
         public Task<EntityAnalysisModelSvirfd> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelSvirfd.FirstOrDefaultAsync(w => w.Guid == guid
-                && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                 && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
@@ -137,7 +137,7 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModelRequestXpath.AnyAsync(w => w.EntityAnalysisModelId == entityAnalysisModelId
-                && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                 && (w.Deleted == 0 || w.Deleted == null)
                 && w.Active == 1
                 && w.DataTypeId == 8
@@ -147,8 +147,8 @@ namespace Jube.Data.Repository
         public Task<bool> ExistsEntityAnalysisModelAsync(int entityAnalysisModelId, CancellationToken token = default)
         {
             return dbContext.EntityAnalysisModel.AnyAsync(w => w.Id == entityAnalysisModelId
-                                                               && (w.TenantRegistryId == tenantRegistryId &&
-                                                                   tenantRegistryId.HasValue)
+                                                               && w.TenantRegistryId == tenantRegistryId
+                                                               && tenantRegistryId.HasValue
                                                                && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
@@ -164,11 +164,22 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelSvirfd> UpdateAsync(EntityAnalysisModelSvirfd model,
+        public Task<EntityAnalysisModelSvirfd> UpdateAsync(EntityAnalysisModelSvirfd model,
             CancellationToken token = default)
         {
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
+        }
+
+        public Task DeleteAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
+        }
+
+        private async Task<EntityAnalysisModelSvirfd> UpdateVersionedAsync(EntityAnalysisModelSvirfd model,
+            CancellationToken token)
+        {
             var existing = await dbContext.EntityAnalysisModelSvirfd.FirstOrDefaultAsync(w => w.Id == model.Id
-                && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                 && (w.Locked == 0 || w.Locked == null), token);
 
             if (existing == null)
@@ -176,9 +187,10 @@ namespace Jube.Data.Repository
                 throw new KeyNotFoundException();
             }
 
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelSvirfd>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
 
-            model.Version = existing.Version + 1;
+            model.Version = existing.Version.GetValueOrDefault() + 1;
             model.EntityAnalysisModelId = existing.EntityAnalysisModelId;
             model.Deleted = 0;
             model.DeletedDate = null;
@@ -202,16 +214,11 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task DeleteAsync(int id, CancellationToken token = default)
-        {
-            return dbContext.InTransactionAsync(() => DeleteVersionedAsync(id, token), token);
-        }
-
         private async Task DeleteVersionedAsync(int id, CancellationToken token)
         {
             var existing = await dbContext.EntityAnalysisModelSvirfd
                 .FirstOrDefaultAsync(w =>
-                    (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                    w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                     && w.Id == id
                     && (w.Locked == 0 || w.Locked == null)
                     && (w.Deleted == 0 || w.Deleted == null), token);
@@ -228,7 +235,7 @@ namespace Jube.Data.Repository
 
             var records = await dbContext.EntityAnalysisModelSvirfd
                 .Where(d =>
-                    (d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue)
+                    d.EntityAnalysisModel.TenantRegistryId == tenantRegistryId && tenantRegistryId.HasValue
                     && d.Id == id
                     && (d.Locked == 0 || d.Locked == null)
                     && (d.Deleted == 0 || d.Deleted == null))

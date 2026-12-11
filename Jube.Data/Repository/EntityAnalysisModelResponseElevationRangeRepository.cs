@@ -62,6 +62,15 @@ namespace Jube.Data.Repository
             this.userName = userName;
         }
 
+        public Task<List<EntityAnalysisModelResponseElevationRange>> GetNamedByEntityAnalysisModelIdAsync(
+            int entityAnalysisModelId, CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelResponseElevationRange
+                .Where(w => w.EntityAnalysisModelId == entityAnalysisModelId && (w.Deleted == 0 || w.Deleted == null))
+                .OrderBy(o => o.Name)
+                .ToListAsync(token);
+        }
+
         protected override Task<EntityAnalysisModelResponseElevationRange> LoadForMutationAsync(int id,
             CancellationToken token)
         {
@@ -116,8 +125,8 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelResponseElevationRange>>
-            GetByEntityAnalysisModelIdOrderByIdAsync(
-                int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            GetByEntityAnalysisModelIdOrderByIdAsync(int entityAnalysisModelId, bool includeDeleted = false,
+                CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelResponseElevationRange
                 .Where(w =>
@@ -186,42 +195,11 @@ namespace Jube.Data.Repository
                 token);
         }
 
-        public async Task<EntityAnalysisModelResponseElevationRange> UpdateAsync(
+        public Task<EntityAnalysisModelResponseElevationRange> UpdateAsync(
             EntityAnalysisModelResponseElevationRange model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelResponseElevationRange
-                .FirstOrDefaultAsync(w => w.Id == model.Id
-                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.EntityAnalysisModelId = existing.EntityAnalysisModelId;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelResponseElevationRangeVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelResponseElevationRangeId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -244,7 +222,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelResponseElevationRange>>
             GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-                int entityAnalysisModelId, int approvalsRequired = 1,
+                int entityAnalysisModelId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelResponseElevationRange
@@ -259,7 +237,46 @@ namespace Jube.Data.Repository
                     EntityApprovalKind.EntityAnalysisModelResponseElevationRange,
                     nameof(EntityAnalysisModelResponseElevationRangeVersion
                         .EntityAnalysisModelResponseElevationRangeId), tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelResponseElevationRange> UpdateVersionedAsync(
+            EntityAnalysisModelResponseElevationRange model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelResponseElevationRange
+                .FirstOrDefaultAsync(w => w.Id == model.Id
+                                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelResponseElevationRange>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.EntityAnalysisModelId = existing.EntityAnalysisModelId;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelResponseElevationRangeVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelResponseElevationRangeId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

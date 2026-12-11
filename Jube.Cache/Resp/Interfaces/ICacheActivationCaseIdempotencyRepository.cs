@@ -18,5 +18,9 @@ namespace Jube.Cache.Resp.Interfaces
         Task<bool> CheckAndClaimIdempotencyAsync(int tenantRegistryId,
             Guid entityAnalysisModelGuid,
             Guid entityAnalysisActivationRuleGuid, Guid entityAnalysisModelInstanceEntryGuid);
+
+        Task ReleaseAsync(int tenantRegistryId,
+            Guid entityAnalysisModelGuid,
+            Guid entityAnalysisActivationRuleGuid, Guid entityAnalysisModelInstanceEntryGuid);
     }
 }

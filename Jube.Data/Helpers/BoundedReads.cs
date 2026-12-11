@@ -26,7 +26,8 @@ namespace Jube.Data.Helpers
     public static class BoundedReads
     {
         public static async Task<List<T>> ToBoundedListAsync<T>(this IQueryable<T> query, DbContext dbContext,
-            CancellationToken token = default, int timeoutSeconds = SummaryStatistics.StatementTimeoutSeconds)
+            int timeoutSeconds = SummaryStatistics.StatementTimeoutSeconds,
+            CancellationToken token = default)
         {
             var previous = dbContext.CommandTimeout;
             dbContext.CommandTimeout = timeoutSeconds;
@@ -53,9 +54,10 @@ namespace Jube.Data.Helpers
         }
 
         public static async Task<double[]> ToBoundedArrayAsync(this IQueryable<double> query, DbContext dbContext,
-            CancellationToken token = default, int timeoutSeconds = SummaryStatistics.StatementTimeoutSeconds)
+            int timeoutSeconds = SummaryStatistics.StatementTimeoutSeconds,
+            CancellationToken token = default)
         {
-            return [.. await query.ToBoundedListAsync(dbContext, token, timeoutSeconds).ConfigureAwait(false)];
+            return [.. await query.ToBoundedListAsync(dbContext, timeoutSeconds: timeoutSeconds, token: token).ConfigureAwait(false)];
         }
 
         private static bool IsTimeout(Exception exception)

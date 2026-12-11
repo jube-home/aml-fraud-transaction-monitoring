@@ -146,6 +146,19 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
             return saved.Id;
         }
 
+        private async Task<int> CreateInlineScriptWithCodeAsync(DbContext dbContext, string code)
+        {
+            var saved = await new EntityAnalysisInlineScriptRepository(dbContext).InsertAsync(
+                new Data.Poco.EntityAnalysisInlineScript
+                {
+                    Name = $"{DatabaseFixture.Prefix}Script{Guid.NewGuid():N}"[..40], Code = code, LanguageId = 2
+                }).ConfigureAwait(false);
+
+            createdInlineScriptIds.Add(saved.Id);
+
+            return saved.Id;
+        }
+
         private static EntityAnalysisModelInlineScriptDto NewDto(int entityAnalysisModelId,
             int entityAnalysisInlineScriptId, string name)
         {
@@ -483,6 +496,61 @@ namespace Jube.Test.Service.EntityAnalysisModelInlineScript
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
             ex.Result.Errors.Should().Contain(e => e.ErrorCode == "EntityAnalysisInlineScriptIdInvalid");
+        }
+
+        [Theory]
+        [InlineData("public class Example { public string Joined\u203Fname { get; set; } }", "Joined\u203Fname")]
+        [InlineData("public class Example { public string \u2167 { get; set; } }", "\u2167")]
+        [InlineData("public class Example { public string @class { get; set; } }", "@class")]
+        public async Task AnInlineScriptWithAPropertyNameThatIsNotATokenIsRefusedNamingThePropertyAsync(string code,
+            string property)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptWithCodeAsync(dbContext, code);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var ex = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("NotToken"))));
+
+            ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "InlineScriptPropertyNameNotToken")
+                .Which.ErrorMessage.Should().Contain(property);
+        }
+
+        [Fact]
+        public async Task AnInlineScriptWhosePropertyNamesAreTokensIsAcceptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptWithCodeAsync(dbContext,
+                "public class Example { public string Customer_Ref { get; set; } public int Caf\u00e9 { get; set; } }");
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("Token")));
+            createdIds.Add(saved.Id);
+
+            saved.Id.Should().BeGreaterThan(0);
+        }
+
+        [Fact]
+        public async Task ARegistrationAlreadyHoldingAScriptWithAnUnusualPropertyNameCanStillBeEditedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
+            var inlineScriptId = await CreateInlineScriptAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var saved = await service.InsertAsync(NewDto(modelId, inlineScriptId, UniqueName("Legacy")));
+            createdIds.Add(saved.Id);
+
+            await dbContext.GetTable<Data.Poco.EntityAnalysisInlineScript>().Where(w => w.Id == inlineScriptId)
+                .Set(s => s.Code, "public class Example { public string Joined\u203Fname { get; set; } }")
+                .UpdateAsync();
+
+            saved.Description = "Edited";
+
+            var updated = await service.UpdateAsync(saved);
+
+            updated.Description.Should().Be("Edited");
         }
 
         [Fact]

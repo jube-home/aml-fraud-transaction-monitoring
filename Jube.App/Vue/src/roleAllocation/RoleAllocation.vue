@@ -14,6 +14,7 @@
 <script setup vapor lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Save, Undo2 } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
@@ -61,6 +62,8 @@ const items = computed(() =>
 const changes = computed(() => planRoleChanges(assignments.data.value ?? [], desired.value))
 const pending = computed(() => changeCount(changes.value))
 const dirty = computed(() => pending.value > 0)
+
+useDirtyGuard(dirty, () => t('crud.leave'))
 
 function discard(): void {
   desired.value = new Set((assignments.data.value ?? []).map((row) => row.roleRegistryGuid))

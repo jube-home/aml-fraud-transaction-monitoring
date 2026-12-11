@@ -1,4 +1,4 @@
--- ExampleModelDefinition.Sql: executed after SeedAnchors.Sql, only by the EnsureExampleModel migration (and by any later
+-- ExampleModelDefinition.Sql: executed after SeedAnchors.Sql, only by the SeedDemonstration migration (and by any later
 -- migration that must re-ensure the anchors). pg_temp.seed_definition() is created by C# from the embedded JSON document:
 --   CREATE OR REPLACE FUNCTION pg_temp.seed_definition() RETURNS jsonb LANGUAGE sql IMMUTABLE AS
 --   $jubeseedfunction$ SELECT $jubeseeddefinition$<ExampleModelDefinition.json>$jubeseeddefinition$::jsonb $jubeseedfunction$;
@@ -92,7 +92,7 @@ BEGIN
     SELECT string_agg(quote_ident(k.key), ', ' ORDER BY k.key) INTO v_columns
     FROM jsonb_object_keys(p_row) k(key)
     WHERE EXISTS (SELECT 1 FROM pg_attribute a
-                  WHERE a.attrelid = to_regclass(format('public.%I', p_table)) AND a.attname = k.key AND NOT a.attisdropped);
+                  WHERE a.attrelid = to_regclass(format('%I', p_table)) AND a.attname = k.key AND NOT a.attisdropped);
 
     EXECUTE format('INSERT INTO %1$I (%2$s) SELECT %2$s FROM jsonb_populate_record(NULL::%1$I, $1) RETURNING "Id"', p_table, v_columns)
         INTO v_id USING p_row;
@@ -210,7 +210,7 @@ BEGIN
             PERFORM pg_temp.seed_approval(p_tenant, pg_temp.seed_table_kind(v_table), v_id);
         END IF;
 
-        IF v_role IS NOT NULL AND to_regclass(format('public.%I', v_table || 'Role')) IS NOT NULL
+        IF v_role IS NOT NULL AND to_regclass(format('%I', v_table || 'Role')) IS NOT NULL
            AND NOT pg_temp.seed_linked(v_table, v_guid, v_role) THEN
             PERFORM pg_temp.seed_insert(v_table || 'Role', jsonb_build_object(
                 'Guid', pg_temp.seed_guid(v_table || 'Role', v_guid::text || '/Administrator'), v_table || 'Guid', v_guid,
@@ -236,6 +236,7 @@ DECLARE
     v_id integer;
     v_touched integer := 0;
     v_first text;
+    v_in_use boolean := pg_temp.seed_in_use();
 BEGIN
     IF EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Target' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0) THEN
         RETURN;
@@ -246,8 +247,12 @@ BEGIN
         RETURN;
     END IF;
 
-    IF EXISTS (SELECT 1 FROM "VersionInfo" v WHERE v."Version" = 20263107770000) THEN
-        PERFORM pg_temp.seed_unit('jube-seed:Target', 1, 'Seeds ran on this database before provenance existed; their rows are treated as touched.');
+    SELECT m."Id" INTO v_model_id FROM "EntityAnalysisModel" m
+    WHERE m."Guid" = pg_temp.seed_example_guid() AND coalesce(m."Deleted", 0) = 0 ORDER BY m."Id" LIMIT 1;
+
+    IF v_in_use AND (v_model_id IS NULL OR pg_temp.seed_role_id() IS NULL) THEN
+        PERFORM pg_temp.seed_not_applied('jube-seed:Target',
+            'The database is in use and the example model or its Administrator role is gone, so nothing is recreated.');
         RETURN;
     END IF;
 
@@ -256,9 +261,6 @@ BEGIN
         VALUES ('Administrator', now() at time zone 'utc', 'Administrator', 1, 0, 0, 1, v_tenant,
             pg_temp.seed_guid('RoleRegistry', 'Administrator'));
     END IF;
-
-    SELECT m."Id" INTO v_model_id FROM "EntityAnalysisModel" m
-    WHERE m."Guid" = pg_temp.seed_example_guid() AND coalesce(m."Deleted", 0) = 0 ORDER BY m."Id" LIMIT 1;
 
     SELECT e.value INTO v_model_entry FROM jsonb_array_elements(pg_temp.seed_definition()) e
     WHERE e.value ->> 't' = 'EntityAnalysisModel' LIMIT 1;
@@ -280,7 +282,7 @@ BEGIN
         v_id := pg_temp.seed_find(v_entry, v_model_id, pg_temp.seed_example_guid(), v_workflow_id);
 
         IF v_id IS NOT NULL AND pg_temp.seed_matches(
-               (v_entry -> 'c') - CASE WHEN v_entry ->> 't' = 'CaseWorkflow' THEN ARRAY['Name']::text[] ELSE ARRAY[]::text[] END,
+               (v_entry -> 'c') - CASE WHEN v_entry ->> 't' = 'CaseWorkflow' THEN ARRAY['Name', 'EnableVisualisation']::text[] ELSE ARRAY[]::text[] END,
                pg_temp.seed_content(v_entry ->> 't', v_id)) THEN
             PERFORM pg_temp.seed_record('jube-seed:Baseline', v_entry ->> 't', v_id);
         ELSIF v_entry ->> 't' IN ('EntityAnalysisModel', 'EntityAnalysisModelRequestXpath', 'EntityAnalysisModelActivationRule',
@@ -292,6 +294,13 @@ BEGIN
 
     IF v_touched = 0 THEN
         PERFORM pg_temp.seed_unit('jube-seed:Target', 1, NULL);
+        RETURN;
+    END IF;
+
+    IF v_in_use THEN
+        PERFORM pg_temp.seed_not_applied('jube-seed:Target',
+            v_touched || ' row(s) of the example model the seeds change have been changed or removed by a person, the first being '
+            || v_first || ', and the database is in use, so no demonstration copy is made.');
         RETURN;
     END IF;
 

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.AskJooby.Control;
 using Jube.AskJooby.Governance.Models;
 using Jube.Data.Context;
@@ -22,7 +23,9 @@ namespace Jube.Service.AskJoobyTurnControl
     {
         public static Task<int> RunAsync(DbContext dbContext, CancellationToken token = default)
         {
-            return new AskJoobyRunRepository(dbContext).AbandonStaleAsync(TurnLiveness.StaleSeconds * 2,
+            return new AskJoobyRunRepository(dbContext).AbandonStaleAsync(
+                (int)PlatformHoldStale.Window(DateTime.UtcNow, TimeSpan.FromSeconds(TurnLiveness.StaleSeconds * 2))
+                    .TotalSeconds,
                 (byte)TurnStopReason.Abandoned, token);
         }
     }

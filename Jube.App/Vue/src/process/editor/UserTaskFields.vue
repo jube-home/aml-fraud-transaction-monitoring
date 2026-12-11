@@ -44,13 +44,17 @@ import {
   type Services,
 } from './moddleAccess'
 
-const props = defineProps<{
-  services: Services
-  element: ElementLike
-  revision: number
-  roles: string[]
-  forms?: ProcessCaseForm[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    services: Services
+    element: ElementLike
+    revision: number
+    roles: string[]
+    forms?: ProcessCaseForm[]
+    allowForms?: boolean
+  }>(),
+  { forms: undefined, allowForms: true },
+)
 
 const { t } = useI18n()
 
@@ -373,7 +377,7 @@ function changeVariables(next: FormVariable[]): void {
       </div>
     </fieldset>
 
-    <fieldset class="fieldset" data-testid="editor-form">
+    <fieldset v-if="allowForms" class="fieldset" data-testid="editor-form">
       <legend class="fieldset-legend">{{ t('editor.form') }}</legend>
       <FormPicker
         :forms="formChoices"

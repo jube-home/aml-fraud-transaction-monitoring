@@ -12,8 +12,6 @@
  */
 
 export interface ExhaustiveFilterValue {
-  filterSql: string
   filterJson: string
-  filterTokens: string
   valid: boolean
 }

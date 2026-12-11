@@ -58,19 +58,19 @@
     <value>RequiredApprovers musi mieścić się w zakresie od 1 do 10.</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>Zatwierdzenie nie wygasa: ExpireAfterHours musi być puste.</value>
+    <value>Zatwierdzenie nie wygasa: pozostaw wartość wygaśnięcia pustą.</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>Tylko zatwierdzanie zmian modelu może odrzucić zwykłe przyciski Approve i Reject.</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours musi mieścić się w zakresie od 1 do 8760 (jeden rok) albo być puste.</value>
+    <value>Wygaśnięcie musi mieścić się w zakresie od 1 godziny do 365 dni albo pozostać puste.</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>Tylko proces, który decyduje, potrzebuje zatwierdzających: RequiredApprovers musi mieć wartość 1.</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>Tylko proces, który decyduje, może wygasnąć: ExpireAfterHours musi być puste.</value>
+    <value>Tylko proces, który decyduje, może wygasnąć: pozostaw wartość wygaśnięcia pustą.</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy musi mieć wartość 0 (nic) lub 1 (sprawy nie można zamknąć, dopóki trwa proces); powiązanie statusu może też użyć 2 (sprawa nie może opuścić statusu).</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>Mode 1 to jedyny tryb dla procesu, który startuje, gdy encja jest używana.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Wybierz jedną z oferowanych jednostek.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Podaj liczbę całkowitą od {0} do {1}.</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>Proces {0} ma typ, którego nie można tu użyć.</value>
   </data>
 </root>

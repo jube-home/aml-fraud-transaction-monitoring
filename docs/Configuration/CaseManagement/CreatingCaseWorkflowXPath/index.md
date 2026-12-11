@@ -34,19 +34,49 @@ Navigate through the menu to Models, open the model, then the Cases Workflows hu
 
 ## Fields
 
-The fields are arranged in the groups Identity, Extraction, Analytics, Bold Line Matching and Conditional Formatting, the latter two being collapsed at first, with a further Audit group, also collapsed, showing who created and last changed the entry, when, and its version. The fields of Bold Line Matching and of Conditional Formatting are presented only once the switch of the group is on. For a new entry every switch is off, Active included, the Role is Inferred from the values, and nothing else is completed, so that an entry must be switched to Active before it shows in the case page.
+The fields are arranged in the groups Identity, Extraction, Analytics, Bold Line Matching and Conditional Formatting, with a further Audit group showing who created and last changed the entry, when, and its version. The fields of Bold Line Matching and of Conditional Formatting are presented only once the switch of the group is on. For a new entry every switch is off, Active included, the Role is Inferred from the values, and nothing else is completed, so that an entry must be switched to Active before it shows in the case page.
 
 ### Identity and Extraction
 
 | Value  | Description                                                                                                                                                                 | Example                      |
 |--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
-| Name   | The name to be allocated to this entry, shown as the heading of the column in the Case Key Journal. Required, limited to 256 characters, and unique within the Case Workflow without regard to case. | AmountUSD                    |
+| Name   | The name to be allocated to this entry, shown as the heading of the column in the Case Key Journal. It is also the key of the field in the rows of the journal and the word a case search uses before `:` or `=`, so it is saved as a token: each character other than a letter, a digit or `_` becomes `_`, surrounding spaces are dropped and a leading digit gains a `_`, so that Merchant name is saved as Merchant_name. The form shows the saved form under the field when it differs from what was typed. Required, limited to 256 characters, and unique within the Case Workflow without regard to case, compared in its saved form. | AmountUSD                    |
 | Description | Optional free text on what the entry is for, limited to 500 characters. | The amount of the payment in US dollars |
 | Active | Whether the entry takes part in the presentation of the case page and the Case Key Journal.                                                                                 | True                         |
 | Locked | Whether the entry is protected from change.                                                                                                                                 | False                        |
-| Source | The field of the model that is to be extracted for presentation. Required.                                                                                                  | AmountUSD (Request XPath)    |
+| Composition | How the value is made: Single field, First present, Join, Calculate, Cases, Count or List, described under Derived values. | Single field |
+| Source | The field of the model that is to be extracted for presentation. Required for a Single field.                                                                               | AmountUSD (Request XPath)    |
 
-The Source is chosen rather than typed. The fields offered are the Request XPath, Inline Functions, Abstraction Rules, Abstraction Calculations, TTL Counters, HTTP Adaptations and Activation Rules of the model to which the Case Workflow belongs, with the model itself standing for its entry key. Each is listed by its name and its kind, and where the field is not flagged as Archive Key this is stated alongside. The JSONPath used to extract the value (for example Payload.AmountUSD), the archive key and the data type are all derived from the field chosen, and it follows that the JSONPath is validated where it is written, on the [Request XPath](../../Models/RequestXPath/index.html) of the model, and not here.
+The Source is chosen rather than typed, from a searchable selection arranged by group, then entity, then member. The fields offered are those of the model to which the Case Workflow belongs: the Request XPaths, Inline Functions, Abstraction Rules, Abstraction Calculations, TTL Counters, HTTP and Exhaustive Adaptations, Activation Rules, Dictionaries, Sanctions, Tags, threshold breaches, graph and IP intelligence members and model facts, with the model itself standing for its entry key. Each is shown with its data type, and a field flagged as Archive Key carries a badge saying so. The JSONPath used to extract the value (for example payload.AmountUSD), the archive key and the data type are all derived from the field chosen, and the path is shown beneath the selection, read only.
+
+Once a Source is chosen, a preview reads the newest archived transactions of the model, at most 50, and shows for each member of the chosen entity its path, its data type, how many of the transactions read carry a value, and up to five distinct sample values. The values of an encrypted field are not shown. A model granted to Roles is previewed only by a user holding one of those Roles.
+
+### Derived values
+
+A Composition other than Single field makes a value from the fields of the model each time the case is read. Nothing is stored in the archive, and a derived value can never be drilled upon. The fields are named in the same manner as in the rule builder, for example Payload.AmountEUR or Activation.RapidVelocity, and there may be at most 8 inputs, 8 steps and 8 cases, without nesting.
+
+| Composition   | Value | Takes |
+|---------------|-------|-------|
+| First present | The first input that has a value. | 1 to 8 inputs, and steps |
+| Join          | The inputs that have a value, joined as text with the separator, a comma and space unless changed. | 1 to 8 inputs, and steps |
+| Calculate     | One input put through the steps in order. Empty where the input, or the other field of a step, has no value. | 1 input and 1 to 8 steps |
+| Cases         | The label of the first case whose condition holds, otherwise the value of Otherwise. | 1 to 8 cases |
+| Count         | How many of the inputs have a value that is not false. | 1 to 8 inputs |
+| List          | The inputs that have a value, a true flag such as a raised Activation Rule being listed by its name and a false one left out. | 1 to 8 inputs |
+
+The steps offered follow the type of the value reaching them:
+
+| Type    | Steps |
+|---------|-------|
+| Number  | Add, Subtract, Multiply by, Divide by, Percent of, Absolute value, Round to places, At most, At least, Keep between, From minor units |
+| Text    | Upper case, Lower case, Trim, First characters, Last characters, Mask all but last, Replace text, Length |
+| Date    | Start of day, Start of month, Start of year, Hour of day, Day of week (Sunday being 0), Days until, Hours until |
+
+Add, Subtract, Multiply by, Divide by, Percent of, At most, At least, Days until and Hours until take either a fixed value or another field. Dates are read as UTC. Division by zero, a value that does not suit its type, and a number of 1,000,000,000,000,000,000 or more in magnitude all give an empty value, and numbers are kept to 10 decimal places.
+
+The condition of a case is built with the rule builder. Text is compared with equal, not equal, in, contains, begins with and ends with, having regard to case; numbers and dates also with less, greater and between; and any field may be tested for being null or not null. A field with no value satisfies no condition other than is null. Where a field named by a composition is no longer part of the model, it is treated as having no value.
+
+The preview shows each field read and the result of the composition. Where any of the fields is encrypted, no values of the result are shown.
 
 ### Analytics
 
@@ -100,7 +130,7 @@ The regular expression is tested for each row of the journal, and a test that ha
 
 When a case record is returned, the contents of the Case Key Journal is all records matching the case key value combination (for example AccountId = Test1). The Case Key Journal supports wider fetching via a concept called Drill, whereby a field and a value are taken as the criteria to fetch the journal afresh, which is useful functionality for identifying links in data and creates link analysis functionality directly in the case page.
 
-Drilling can and must only exist on fields that are properly indexed. For the reason of thought about indexing, drilling is not available on each field by default, and it is no longer a switch of the Cases Workflow XPath: an entry can be drilled exactly when the field chosen as its Source is flagged as Archive Key, a switch in the Behaviour group of the [Request XPath](../../Models/RequestXPath/index.html) of the model. A Source that is not so flagged is marked as not an Archive Key in the selection.
+Drilling can and must only exist on fields that are properly indexed. For the reason of thought about indexing, drilling is not available on each field by default, and it is not a switch of the Cases Workflow XPath: an entry can be drilled exactly when the field chosen as its Source is flagged as Archive Key, a switch in the Behaviour group of the [Request XPath](../../Models/RequestXPath/index.html) of the model. A Source that is so flagged carries the Archive Key badge in the selection.
 
 The drill fields of the Case Workflow are put to use in the Case Key Journal as follows, each being described in [Working Case Key Journal](../WorkingCaseKeyJournal/index.html):
 
@@ -114,9 +144,10 @@ Where no entry of the Case Workflow can be drilled, the journal states that no d
 
 Validation takes place in the server, every problem being reported at once against the field to which it belongs, and nothing is saved while any remains. A Cases Workflow XPath is refused where:
 
-* The Name is empty, longer than 256 characters, or already in use among the entries belonging to the same Case Workflow, without regard to case.
+* The Name is empty, or nothing but spaces, longer than 256 characters, or already in use among the entries belonging to the same Case Workflow, without regard to case, once saved as a token. Merchant name and Merchant-name are the same name.
 * The Description is longer than 500 characters.
-* The Source is not chosen, or is not a field of the model of the Case Workflow.
+* The Composition is Single field and the Source is not chosen, or is not a field of the model of the Case Workflow.
+* The Composition is any other and it is incomplete, names a field that is not of the model, has a step or condition that does not suit the type of its field, or has a label, otherwise or separator that is too long or contains control characters.
 * The Role is not one of the seven values offered.
 * Bold line matched is on, and Bold line format fore color or Bold line format back color is empty or longer than 32 characters.
 * Conditional regular expression formatting is on, and the Regular expression is empty or longer than 1,024 characters, or Conditional format fore color or Conditional format back color is empty or longer than 32 characters.
@@ -134,6 +165,14 @@ The messages returned are as follows:
 | The Description is longer than 500 characters | The description must be 500 characters or fewer. |
 | Source not chosen                                                      | A source field is required: choose the model field the extraction reads.                          |
 | Source not a field of the model                                        | The source field is not a field of the workflow's model.                                          |
+| Kind of composition not recognised                                     | The kind of composition is not recognised.                                                        |
+| Composition absent                                                     | A composed extraction needs a composition.                                                        |
+| Composition not of the expected shape                                  | The composition is not valid JSON of the expected shape.                                          |
+| Wrong number of inputs                                                 | The number of inputs is not allowed for this kind of composition: Calculate takes one, Cases takes none, the others take 1 to 8. |
+| Unsuitable step                                                        | Step {number} is not allowed here, does not suit the type of the value, or has no usable operand (0 means the number of steps). |
+| Unusable case                                                          | Case {number} has no usable condition (0 means the number of cases).                              |
+| Field not of the model                                                 | Item {number} names a field that is not a field of the workflow's model.                          |
+| Unsuitable label, otherwise or separator                               | A label, otherwise or separator is empty, too long, contains control characters or is not allowed for this kind (item {number}). |
 | Role outside the values offered                                        | The field role must be between 0 and 6.                                                           |
 | Bold line matched on, Bold line format fore color empty                | The bold line format fore colour is required when Bold Line Matched is enabled.                   |
 | Bold line matched on, Bold line format back color empty                | The bold line format back colour is required when Bold Line Matched is enabled.                   |

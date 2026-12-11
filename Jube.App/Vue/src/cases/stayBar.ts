@@ -21,7 +21,6 @@ export interface StayInput {
 
 export interface StaySegment {
   minutes: number
-  percent: number
   current: boolean
   breach: boolean
   overMinutes: number
@@ -29,8 +28,6 @@ export interface StaySegment {
   visits: number
   totalMinutes: number
 }
-
-export const defaultMinPercent = 5
 
 export function orderStays<T extends { enteredDate: string }>(stays: T[]): T[] {
   return stays
@@ -42,44 +39,7 @@ export function orderStays<T extends { enteredDate: string }>(stays: T[]): T[] {
     .map((entry) => entry.stay)
 }
 
-export function sharePercents(minutes: number[], minPercent: number = defaultMinPercent): number[] {
-  const count = minutes.length
-
-  if (count === 0) return []
-
-  const weights = minutes.map((m) => Math.max(0, Number.isFinite(m) ? m : 0))
-  const total = weights.reduce((sum, w) => sum + w, 0)
-
-  if (total === 0 || count * minPercent >= 100) return weights.map(() => 100 / count)
-
-  const fixed = new Set<number>()
-  let result = weights.map(() => 0)
-
-  for (;;) {
-    const free = weights.map((_, i) => i).filter((i) => !fixed.has(i))
-    const freeTotal = free.reduce((sum, i) => sum + weights[i]!, 0)
-    const room = 100 - fixed.size * minPercent
-    const scale = freeTotal === 0 ? 0 : room / freeTotal
-
-    result = weights.map((w, i) => (fixed.has(i) ? minPercent : w * scale))
-
-    const under = free.filter((i) => result[i]! < minPercent)
-
-    if (under.length === 0) return result
-
-    under.forEach((i) => fixed.add(i))
-  }
-}
-
-export function layoutStays(
-  stays: StayInput[],
-  minPercent: number = defaultMinPercent,
-): StaySegment[] {
-  const percents = sharePercents(
-    stays.map((stay) => stay.minutes),
-    minPercent,
-  )
-
+export function layoutStays(stays: StayInput[]): StaySegment[] {
   let currentAt = -1
 
   stays.forEach((stay, index) => {
@@ -103,7 +63,6 @@ export function layoutStays(
 
     return {
       minutes: stay.minutes,
-      percent: percents[index]!,
       current: index === currentAt,
       breach: overMinutes > 0,
       overMinutes,

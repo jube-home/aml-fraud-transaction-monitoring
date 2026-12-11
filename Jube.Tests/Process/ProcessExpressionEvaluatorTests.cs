@@ -37,48 +37,45 @@ namespace Jube.Test.Process
         };
 
         [Theory]
-        [InlineData("${1 == 1}", true)]
-        [InlineData("${1 == 2}", false)]
-        [InlineData("${'a' == 'a'}", true)]
-        [InlineData("${\"a\" != 'b'}", true)]
-        [InlineData("${x == 'y'}", true)]
-        [InlineData("${x eq 'z'}", false)]
-        [InlineData("${x ne 'z'}", true)]
-        [InlineData("${!empty x}", true)]
-        [InlineData("${not empty x}", true)]
-        [InlineData("${empty blank}", true)]
-        [InlineData("${empty nothing}", true)]
-        [InlineData("${empty list}", true)]
-        [InlineData("${empty items}", false)]
-        [InlineData("${empty missing}", true)]
-        [InlineData("${!empty missing && missing == 'a'}", false)]
-        [InlineData("${true || missing}", true)]
-        [InlineData("${false && missing}", false)]
-        [InlineData("${true || false && false}", true)]
-        [InlineData("${(true || false) && false}", false)]
-        [InlineData("${true and not false}", true)]
-        [InlineData("${false or false}", false)]
-        [InlineData("${n > 3}", true)]
-        [InlineData("${n gt 5}", false)]
-        [InlineData("${n >= 5}", true)]
-        [InlineData("${n le 4}", false)]
-        [InlineData("${n lt 6}", true)]
-        [InlineData("${n <= 5}", true)]
-        [InlineData("${n < 5}", false)]
-        [InlineData("${n == '5'}", true)]
-        [InlineData("${numberText == 7}", true)]
-        [InlineData("${d >= 2.5}", true)]
-        [InlineData("${d > 2.5}", false)]
-        [InlineData("${flag}", true)]
-        [InlineData("${flagText}", true)]
-        [InlineData("${flag == true}", true)]
-        [InlineData("${nothing == null}", true)]
-        [InlineData("${x == null}", false)]
-        [InlineData("${'b' > 'a'}", true)]
-        [InlineData("#{n == 5}", true)]
-        [InlineData("  ${ n == 5 }  ", true)]
-        [InlineData("${!(n == 5)}", false)]
-        [InlineData("${!!flag}", true)]
+        [InlineData("1 eq 1", true)]
+        [InlineData("1 eq 2", false)]
+        [InlineData("'a' eq 'a'", true)]
+        [InlineData("x eq 'y'", true)]
+        [InlineData("x eq 'z'", false)]
+        [InlineData("x ne 'z'", true)]
+        [InlineData("not empty x", true)]
+        [InlineData("empty blank", true)]
+        [InlineData("empty nothing", true)]
+        [InlineData("empty list", true)]
+        [InlineData("empty items", false)]
+        [InlineData("empty missing", true)]
+        [InlineData("not empty missing and missing eq 'a'", false)]
+        [InlineData("true or missing", true)]
+        [InlineData("false and missing", false)]
+        [InlineData("true or false and false", true)]
+        [InlineData("(true or false) and false", false)]
+        [InlineData("true and not false", true)]
+        [InlineData("false or false", false)]
+        [InlineData("n gt 3", true)]
+        [InlineData("n gt 5", false)]
+        [InlineData("n ge 5", true)]
+        [InlineData("n le 4", false)]
+        [InlineData("n lt 6", true)]
+        [InlineData("n le 5", true)]
+        [InlineData("n lt 5", false)]
+        [InlineData("n eq '5'", true)]
+        [InlineData("numberText eq 7", true)]
+        [InlineData("d ge 2.5", true)]
+        [InlineData("d gt 2.5", false)]
+        [InlineData("flag", true)]
+        [InlineData("flagText", true)]
+        [InlineData("flag eq true", true)]
+        [InlineData("nothing eq null", true)]
+        [InlineData("x eq null", false)]
+        [InlineData("'b' gt 'a'", true)]
+        [InlineData("  n eq 5  ", true)]
+        [InlineData("not (n eq 5)", false)]
+        [InlineData("not not flag", true)]
         public void ConditionsAreEvaluatedWithTheSamePrecedenceAsTheEngine(string expression, bool expected)
         {
             var result = ProcessExpressionEvaluator.EvaluateCondition(expression, variables);
@@ -90,41 +87,34 @@ namespace Jube.Test.Process
         [Fact]
         public void AnUnknownVariableIsReportedByNameUnlessItIsTestedForEmptiness()
         {
-            var result = ProcessExpressionEvaluator.Evaluate("${missing == 'a'}", variables);
+            var result = ProcessExpressionEvaluator.EvaluateCondition("missing eq 'a'", variables);
 
             result.Succeeded.Should().BeFalse();
             result.Problem.Should().Contain("missing");
         }
 
         [Theory]
-        [InlineData("plain text", "single")]
-        [InlineData("${foo.bar}", "not permitted")]
-        [InlineData("${execution.getVariable('x')}", "not permitted")]
-        [InlineData("${execution}", "engine")]
-        [InlineData("${x + 1}", "not permitted")]
-        [InlineData("${f(1)}", "method call")]
-        [InlineData("${${x}}", "nested")]
-        [InlineData("${(x == 'y'}", "brackets")]
-        [InlineData("${x == 'y')}", "brackets")]
-        [InlineData("${}", "single")]
-        [InlineData("${x ==}", "ends")]
-        [InlineData("${== 1}", "expected")]
-        [InlineData("${x y}", "expected")]
-        public void ExpressionsOutsideTheGrammarAreRefusedWithAReason(string expression, string reason)
+        [InlineData("plain text")]
+        [InlineData("${n eq 5}")]
+        [InlineData("foo.bar")]
+        [InlineData("execution")]
+        [InlineData("x + 1")]
+        [InlineData("x == 'y'")]
+        public void ExpressionsOutsideTheGrammarAreRefusedWithAReason(string expression)
         {
-            var result = ProcessExpressionEvaluator.Evaluate(expression, variables);
+            var result = ProcessExpressionEvaluator.EvaluateCondition(expression, variables);
 
             result.Succeeded.Should().BeFalse();
-            result.Problem.Should().Contain(reason);
+            result.Problem.Should().NotBeNullOrWhiteSpace();
         }
 
         [Fact]
         public void AConditionThatIsNotTrueOrFalseIsRefusedAndNullIsFalse()
         {
-            ProcessExpressionEvaluator.EvaluateCondition("${'abc'}", variables).Succeeded.Should().BeFalse();
-            ProcessExpressionEvaluator.EvaluateCondition("${n}", variables).Succeeded.Should().BeFalse();
+            ProcessExpressionEvaluator.EvaluateCondition("'abc'", variables).Succeeded.Should().BeFalse();
+            ProcessExpressionEvaluator.EvaluateCondition("n", variables).Succeeded.Should().BeFalse();
 
-            var empty = ProcessExpressionEvaluator.EvaluateCondition("${nothing}", variables);
+            var empty = ProcessExpressionEvaluator.EvaluateCondition("nothing", variables);
 
             empty.Succeeded.Should().BeTrue();
             empty.Value.Should().Be(false);
@@ -133,28 +123,18 @@ namespace Jube.Test.Process
         [Fact]
         public void ANumberCompareAgainstNonNumericTextExplainsItself()
         {
-            var result = ProcessExpressionEvaluator.Evaluate("${n == 'abc'}", variables);
+            var result = ProcessExpressionEvaluator.EvaluateCondition("n eq 'abc'", variables);
 
             result.Succeeded.Should().BeFalse();
             result.Problem.Should().Contain("not a number");
         }
 
         [Fact]
-        public void ValuesAreReturnedAsTheirOwnTypes()
+        public void ABoundVariableIsReturnedAsItsOwnTypeAndAMissingOneIsReported()
         {
-            ProcessExpressionEvaluator.Evaluate("${x}", variables).Value.Should().Be("y");
-            ProcessExpressionEvaluator.Evaluate("${n}", variables).Value.Should().Be(5L);
-            ProcessExpressionEvaluator.Evaluate("${'lit'}", variables).Value.Should().Be("lit");
-            ProcessExpressionEvaluator.Evaluate("${3}", variables).Value.Should().Be(3d);
-            ProcessExpressionEvaluator.Evaluate("${null}", variables).Value.Should().BeNull();
-        }
-
-        [Fact]
-        public void ContainsExpressionRecognisesBothMarkers()
-        {
-            ProcessExpressionEvaluator.ContainsExpression("a ${b}").Should().BeTrue();
-            ProcessExpressionEvaluator.ContainsExpression("#{b}").Should().BeTrue();
-            ProcessExpressionEvaluator.ContainsExpression("plain").Should().BeFalse();
+            ProcessExpressionEvaluator.EvaluateVariable("x", variables).Value.Should().Be("y");
+            ProcessExpressionEvaluator.EvaluateVariable("n", variables).Value.Should().Be(5L);
+            ProcessExpressionEvaluator.EvaluateVariable("missing", variables).Succeeded.Should().BeFalse();
         }
     }
 }

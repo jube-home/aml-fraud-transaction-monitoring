@@ -469,7 +469,9 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                      "EntityAnalysisModelGatewayRuleFilterFields), ordered by id and capped at " +
                      "'take' rows (max 200). If 'more' is true, call again with 'afterId' set " +
                      "to the last returned Id to continue. Invalid JSON is not an error: Valid " +
-                     "is false and Errors gives each problem with its JSON path.")]
+                     "is false and Errors gives each problem with its JSON path. " +
+                     "Rules whose name starts with Example on the demonstration model are worked " +
+                     "examples of the rule language; filter Description for the construct wanted.")]
         [ServiceOperation("EntityAnalysisModelGatewayRuleFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<EntityAnalysisModelGatewayRuleDto>> FilterAsync(
             [Description(

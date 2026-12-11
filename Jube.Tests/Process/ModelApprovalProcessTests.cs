@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Query;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.ProcessBinding;
 using Jube.Process;
@@ -25,7 +26,6 @@ using Jube.Process.Abstractions.Models;
 using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Process;
-using Jube.Service.Process.Library;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessTask;
 using Jube.Test.Infrastructure;
@@ -54,7 +54,7 @@ namespace Jube.Test.Process
         {
             await using (var dbContext = Fixture.GetDbContext())
             {
-                var kind = (int)Kind;
+                const int kind = (int)Kind;
 
                 await dbContext.EntityApproval.Where(w => w.EntityApprovalKindId == kind
                                                           && xpathIds.Contains(w.EntityId ?? 0)).DeleteAsync();
@@ -70,20 +70,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var modelGuid = await ModelGuidAsync(world);
             var service = await BindingServiceAsync(world.Administrator);
-            var model = (int)ProcessBindingEntityKind.Model;
-
-            ProcessBindingDto Dto(string key = ProcessKey, int decision = 9, bool outside = true, int? hours = null) =>
-                new()
-                {
-                    EntityKind = model,
-                    EntityGuid = modelGuid,
-                    DefinitionKey = key,
-                    DecisionKindId = decision,
-                    Mode = 2,
-                    AllowOutside = outside,
-                    ExpireAfterHours = hours,
-                    Enabled = true
-                };
+            const int model = (int)ProcessBindingEntityKind.Model;
 
             (await Record.ExceptionAsync(() => service.SaveAsync(Dto())))
                 .Should().BeOfType<DtoValidationException>("the seeded test process has no approval step");
@@ -105,6 +92,19 @@ namespace Jube.Test.Process
                 Mode = 2,
                 AllowOutside = false
             }))).Should().BeOfType<DtoValidationException>("only an approval can refuse the buttons");
+
+            ProcessBindingDto Dto(string key = ProcessKey, int decision = 9, bool outside = true, int? hours = null) =>
+                new()
+                {
+                    EntityKind = model,
+                    EntityGuid = modelGuid,
+                    DefinitionKey = key,
+                    DecisionKindId = decision,
+                    Mode = 2,
+                    AllowOutside = outside,
+                    ExpireAfterHours = hours,
+                    Enabled = true
+                };
         }
 
         [Fact]
@@ -135,7 +135,7 @@ namespace Jube.Test.Process
             var id = await AddXPathAsync(world);
 
             var starter = await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
-                TestLog.NoOp, 1);
+                TestLog.NoOp, ApprovalRequirements.Defaults);
 
             (await Record.ExceptionAsync(() => starter.StartAsync(Kind, id, 1)))
                 .Should().BeOfType<ConflictException>("no approval process is switched on for the model");
@@ -146,7 +146,7 @@ namespace Jube.Test.Process
                 .Should().BeOfType<ConflictException>("version 7 is not the current version");
 
             var none = await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.NoPermission,
-                TestLog.NoOp, 1);
+                TestLog.NoOp, ApprovalRequirements.Defaults);
 
             (await Record.ExceptionAsync(() => none.StartAsync(Kind, id, 1))).Should().BeOfType<ForbiddenException>();
 
@@ -174,7 +174,8 @@ namespace Jube.Test.Process
             await BindModelAsync(world, outside: false);
 
             var approver = await EntityApprovalService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
-                TestLog.NoOp, 1);
+                TestLog.NoOp, ApprovalRequirements.Defaults,
+                new NullServiceChangeBus());
 
             (await Record.ExceptionAsync(() => approver.ApproveAsync(Kind, id, 1)))
                 .Should().BeOfType<ApprovalRefusedException>().Which.Reasons.Single().Should().Contain("approve-model");
@@ -203,7 +204,7 @@ namespace Jube.Test.Process
 
             await using var dbContext = Fixture.GetDbContext();
 
-            var kind = (int)Kind;
+            const int kind = (int)Kind;
             var rows = await dbContext.EntityApproval.Where(w => w.EntityApprovalKindId == kind && w.EntityId == id)
                 .ToListAsync();
 
@@ -335,7 +336,7 @@ namespace Jube.Test.Process
                               where u.Name == world.Approver
                               select r.Name).FirstAsync();
 
-            engine.Tasks.Add((new Jube.Process.Abstractions.Models.ProcessTask("approve-1", "Review the change", null,
+            engine.Tasks.Add((new ProcessTask("approve-1", "Review the change", null,
                 "review", "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
                 DateTimeOffset.UtcNow), role));
 
@@ -355,14 +356,6 @@ namespace Jube.Test.Process
             var service = await BindingServiceAsync(world.Administrator);
 
             await SeedProcessAsync(world.Tenant, "approve-model", [ProcessTopicCatalogue.ApprovalApprove]);
-
-            ProcessBindingDto Dto(Guid guid, int id = 0) => new()
-            {
-                Id = id,
-                EntityGuid = guid,
-                DefinitionKey = "approve-model",
-                Enabled = true
-            };
 
             var created = await service.SaveAsync(Dto(modelGuid), createOnly: true);
 
@@ -391,6 +384,14 @@ namespace Jube.Test.Process
 
             (await service.ListByEntityGuidAsync(modelGuid)).Should().BeEmpty();
             (await Record.ExceptionAsync(() => service.GetByIdAsync(created.Id))).Should().BeOfType<NotFoundException>();
+
+            ProcessBindingDto Dto(Guid guid, int id = 0) => new()
+            {
+                Id = id,
+                EntityGuid = guid,
+                DefinitionKey = "approve-model",
+                Enabled = true
+            };
         }
 
         private async Task<Guid> ModelGuidAsync(GovernedDecisionWorld world)
@@ -405,7 +406,7 @@ namespace Jube.Test.Process
         {
             await using var dbContext = Fixture.GetDbContext();
 
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.EntityAnalysisModelRequestXpath
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
             {
                 EntityAnalysisModelId = world.ModelId,
                 Name = "approve-model-change",
@@ -451,7 +452,7 @@ namespace Jube.Test.Process
 
         private async Task StartAsync(GovernedDecisionWorld world, int id)
         {
-            await (await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver, TestLog.NoOp, 1))
+            await (await ApprovalProcessService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver, TestLog.NoOp, ApprovalRequirements.Defaults))
                 .StartAsync(Kind, id, 1);
         }
 
@@ -459,7 +460,7 @@ namespace Jube.Test.Process
         {
             await using var dbContext = Fixture.GetDbContext();
 
-            await dbContext.InsertAsync(new Jube.Data.Poco.ProcessTaskCompletion
+            await dbContext.InsertAsync(new Data.Poco.ProcessTaskCompletion
             {
                 TenantRegistryId = world.Tenant,
                 EngineTaskId = $"task-{Guid.NewGuid():N}",
@@ -493,10 +494,10 @@ namespace Jube.Test.Process
 
             var executor = new ApprovalStepExecutor(() => Fixture.GetDbContext(),
                 new Jube.Service.Agent.PageAgentToolBinder.ServiceAgentServiceProvider(TestLog.NoOp,
-                    new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
-                        Microsoft.Extensions.Options.Options.Create(
-                            new Microsoft.Extensions.Localization.LocalizationOptions()),
-                        Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance),
+                    new ResourceManagerStringLocalizerFactory(
+                        Options.Create(
+                            new LocalizationOptions()),
+                        NullLoggerFactory.Instance),
                     new NullServiceChangeBus(), null,
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {

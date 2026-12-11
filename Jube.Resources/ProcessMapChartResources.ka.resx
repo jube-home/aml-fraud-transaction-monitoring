@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Title" xml:space="preserve">
+        <value>პროცესების რუკა</value>
+    </data>
+    <data name="Subtitle" xml:space="preserve">
+        <value>მარცხნიდან მარჯვნივ: მოდელი, საქმის სამუშაო პროცესი, ელემენტი, პროცესი. წყვეტილი ხაზები და ჩარჩოები გამორთულია.</value>
+    </data>
+    <data name="Nothing" xml:space="preserve">
+        <value>ჯერ არაფერზეა პროცესი მიმაგრებული.</value>
+    </data>
+    <data name="Runs" xml:space="preserve">
+        <value>{0} მიმდინარე, {1} 24 საათში</value>
+    </data>
+    <data name="Model" xml:space="preserve">
+        <value>მოდელი</value>
+    </data>
+    <data name="Workflow" xml:space="preserve">
+        <value>საქმის სამუშაო პროცესი</value>
+    </data>
+    <data name="Status" xml:space="preserve">
+        <value>სტატუსი</value>
+    </data>
+    <data name="Form" xml:space="preserve">
+        <value>ფორმა</value>
+    </data>
+    <data name="Macro" xml:space="preserve">
+        <value>მაკრო</value>
+    </data>
+    <data name="Action" xml:space="preserve">
+        <value>მოქმედება</value>
+    </data>
+    <data name="Hook" xml:space="preserve">
+        <value>საქმის მოვლენა</value>
+    </data>
+    <data name="Process" xml:space="preserve">
+        <value>პროცესი</value>
+    </data>
+    <data name="ReleaseHook" xml:space="preserve">
+        <value>გათავისუფლების ჰუკი</value>
+    </data>
+</root>

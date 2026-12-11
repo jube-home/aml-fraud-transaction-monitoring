@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>बैकटेस्ट की स्थिति {0} है और उसका कोई परिणाम नहीं है।</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>बैकटेस्ट के परिणाम में इस चार्ट में दिखाने के लिए कुछ नहीं है।</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>तत्काल बैकटेस्ट {0} सेकंड के बाद रुक जाता है; सीमा या अवधि घटाएँ, या इसे बैकग्राउंड बैकटेस्ट के रूप में सबमिट करें।</value>
   </data>

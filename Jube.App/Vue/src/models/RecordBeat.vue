@@ -12,22 +12,32 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, useSlots } from 'vue'
+import { computed, onBeforeUnmount, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ArrowLeft, LockOpen } from 'lucide-vue-next'
+import { ArrowLeft, LockOpen, Workflow } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
+import { useDirtyScope } from '../composables/useDirtyScope'
 import { describeApiError } from '../api/problems'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import type { OpenedRecord } from '../formModel/hierarchy'
 import type { FormChild, FormModel } from '../formModel/types'
 import { integrityApi } from '../integrity/api'
+import { awaitingByKind } from '../integrity/model'
 import { useBeatBack } from '../story/beatBack'
 import { modelArea } from '../story/path'
 import { modelUnlockPermission, storyApi } from '../story/api'
-import { hiddenProcessChildren, recordProcessHost } from '../process/recordProcessHost'
-import RecordProcessTiles from '../process/RecordProcessTiles.vue'
-import RecordProcessView from '../process/RecordProcessView.vue'
+import {
+  hiddenProcessChildren,
+  referenceRecordChildren,
+  operateProcessChildren,
+  recordProcessHost,
+} from '../process/recordProcessHost'
+import { bindingPermission } from '../process/bindingApi'
+import { mapPermission } from '../process/mapApi'
+import ProcessOfferPanel from '../process/ProcessOfferPanel.vue'
+import { useProcessEngine } from '../process/useProcessEngine'
+import HubTile from '../components/HubTile.vue'
 import ChildHubs from '../components/ChildHubs.vue'
 import CrudPanel from '../components/CrudPanel.vue'
 
@@ -47,6 +57,7 @@ const emit = defineEmits<{
   back: []
   opened: [record: OpenedRecord]
   dirty: [dirty: boolean]
+  processes: []
 }>()
 
 defineSlots<{ operate?(): unknown; extra?(): unknown }>()
@@ -70,8 +81,37 @@ const canUnlock = computed(
 
 const reloads = ref(0)
 
+const childDirty = useDirtyScope()
+const panelDirty = ref(false)
+const unsaved = computed(() => panelDirty.value || childDirty.value)
+
+watch(unsaved, (dirty) => emit('dirty', dirty))
+onBeforeUnmount(() => {
+  if (unsaved.value) emit('dirty', false)
+})
+
+const engine = useProcessEngine()
 const processHost = computed(() => recordProcessHost(props.model?.area))
-const processOpen = ref(false)
+const mayBind = computed(() => hasPermission(me.data.value, bindingPermission))
+const offered = computed(() =>
+  engine.on.value && mayBind.value && props.record.guid !== undefined
+    ? processHost.value
+    : undefined,
+)
+const processTile = computed(
+  () =>
+    props.model?.area === 'CaseWorkflow' &&
+    props.record.guid !== undefined &&
+    engine.on.value &&
+    hasPermission(me.data.value, mapPermission),
+)
+const pipelineTitle = computed(() =>
+  props.model?.area === 'EntityAnalysisModel'
+    ? t('models.pipeline')
+    : props.model?.area === 'CaseWorkflow'
+      ? t('caseWorkflow.cards')
+      : undefined,
+)
 
 const unlock = useMutation({
   mutationFn: () => storyApi.unlock(props.record.id),
@@ -101,13 +141,7 @@ const ownPending = computed(() =>
   (pending.data.value ?? []).filter((row) => props.root || row.parentId === props.record.id),
 )
 
-const awaitingByKind = computed(() => {
-  const counts = new Map<number, number>()
-
-  for (const row of ownPending.value) counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1)
-
-  return counts
-})
+const awaiting = computed(() => awaitingByKind(ownPending.value))
 </script>
 
 <template>
@@ -150,33 +184,32 @@ const awaitingByKind = computed(() => {
       :model="model"
       :record="record"
       :models="models"
-      :awaiting="awaitingByKind"
-      :hidden="hiddenProcessChildren(model?.area)"
+      :awaiting="awaiting"
+      :hidden="hiddenProcessChildren(model?.area, engine.off.value || !mayBind)"
+      :operate="operateProcessChildren(model?.area)"
+      :references="referenceRecordChildren(model?.area)"
+      :pipeline-title="pipelineTitle"
       @open="(child) => emit('child', child, false)"
       @add="(child) => emit('child', child, true)"
     >
-      <template v-if="slots.operate" #operate>
+      <template v-if="slots.operate || processTile" #operate>
         <slot name="operate" />
-      </template>
-      <template v-if="slots.extra || processHost" #extra>
-        <slot name="extra" />
-        <RecordProcessTiles
-          v-if="processHost"
-          :host="processHost"
-          :guid="record.guid ?? ''"
-          :open="processOpen"
-          @toggle="processOpen = !processOpen"
+        <HubTile
+          v-if="processTile"
+          id="recordProcesses"
+          key="processes"
+          :label="t('caseWorkflow.processes')"
+          :icon="Workflow"
+          :meta="t('caseWorkflow.processesMeta')"
+          tone="warning"
+          :order="950"
+          @open="emit('processes')"
         />
       </template>
+      <template v-if="slots.extra" #extra>
+        <slot name="extra" />
+      </template>
     </ChildHubs>
-
-    <RecordProcessView
-      v-if="processHost && processOpen"
-      :host="processHost"
-      :guid="record.guid ?? ''"
-      :record-id="record.id"
-      @close="processOpen = false"
-    />
 
     <section data-testid="record-properties">
       <CrudPanel
@@ -190,9 +223,11 @@ const awaitingByKind = computed(() => {
         @opened="(opened) => emit('opened', opened)"
         @closed="emit('back')"
         @deleted="emit('back')"
-        @dirty="(value) => emit('dirty', value)"
+        @dirty="(value) => (panelDirty = value)"
       >
       </CrudPanel>
     </section>
+
+    <ProcessOfferPanel v-if="offered" key="offers" :kind="offered.kind" :guid="record.guid ?? ''" />
   </div>
 </template>

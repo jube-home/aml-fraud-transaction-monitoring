@@ -13,7 +13,6 @@
 
 using System.ComponentModel;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Query.GetPendingEntityApprovalEntityIdsQuery;
 using Jube.Data.Query.GetRejectedEntityApprovalEntityIdsQuery;
 using Jube.Data.Query.GetRoleRegistryPermissionByRoleRegistryIdQuery;
@@ -26,7 +25,6 @@ using Jube.Service.Observability;
 using Jube.Service.Query.TreeChildren.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -39,7 +37,6 @@ namespace Jube.Service.Query.TreeChildren
         private const string RejectedColour = "purple";
         private static readonly int[] viewPendingApprovalsPermissions = [45];
         private static readonly int[] viewApprovalStatePermissions = [45, 44];
-        private readonly int approvalsRequired;
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
         private readonly ILog log;
@@ -51,9 +48,8 @@ namespace Jube.Service.Query.TreeChildren
 
         private TreeChildrenService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings, int approvalsRequired)
+            IStringLocalizer strings)
         {
-            this.approvalsRequired = approvalsRequired;
             this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
@@ -66,16 +62,15 @@ namespace Jube.Service.Query.TreeChildren
 
         public static Task<TreeChildrenService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token = default, int approvalsRequired = ApprovalsRequiredResolver.Default)
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, approvalsRequired);
+                LogManager.GetLogger("Jube.Audit"), token);
         }
 
         internal static async Task<TreeChildrenService> CreateAsync(DbContext dbContext,
             string? userName, ILog log, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default,
-            int approvalsRequired = ApprovalsRequiredResolver.Default)
+            IServiceChangeBus serviceChangeBus, ILog auditLog, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(TreeChildrenResources));
 
@@ -106,7 +101,7 @@ namespace Jube.Service.Query.TreeChildren
                 .ConfigureAwait(false);
 
             return new TreeChildrenService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, strings, approvalsRequired);
+                permissionValidation, log, auditLog, serviceChangeBus, strings);
         }
 
         private async Task<List<TDto>> RunAsync<TRow, TDto>(TreeChildrenNode node,
@@ -128,7 +123,7 @@ namespace Jube.Service.Query.TreeChildren
                 var dtos = (await load(token).ConfigureAwait(false)).Select(map).ToList();
                 await MarkPendingAsync(node, dtos, token).ConfigureAwait(false);
 
-                dtos.RemoveAll(d => d is EntityAnalysisModelTreeChildDto child && child.Deleted
+                dtos.RemoveAll(d => d is EntityAnalysisModelTreeChildDto { Deleted: true } child
                                                                                && child.Color != PendingColour &&
                                                                                child.Color != RejectedColour);
 
@@ -181,9 +176,9 @@ namespace Jube.Service.Query.TreeChildren
             var canSeePending = permissionValidation.Validate(viewPendingApprovalsPermissions);
 
             var pending = canSeePending
-                ? await pendingQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, approvalsRequired, token)
+                ? await pendingQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, token)
                     .ConfigureAwait(false)
-                : new HashSet<int>();
+                : [];
 
             var rejected = await rejectedQuery.ExecuteAsync(node.ApprovalKind.Value, modelId.Value, token)
                 .ConfigureAwait(false);
@@ -256,7 +251,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.RequestXPath,
                 t => new EntityAnalysisModelRequestXpathRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -324,7 +319,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.InlineFunction,
                 t => new EntityAnalysisModelInlineFunctionRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -338,7 +333,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.Tag,
                 t => new EntityAnalysisModelTagRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -352,7 +347,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.GatewayRule,
                 t => new EntityAnalysisModelGatewayRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByPriorityAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByPriorityAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -366,7 +361,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.Exhaustive,
                 t => new ExhaustiveSearchInstanceRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -393,7 +388,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.Adaptation,
                 t => new EntityAnalysisModelHttpAdaptationRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -419,7 +414,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.AbstractionCalculation,
                 t => new EntityAnalysisModelAbstractionCalculationRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -433,7 +428,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.AbstractionRule,
                 t => new EntityAnalysisModelAbstractionRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -447,7 +442,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.ActivationRule,
                 t => new EntityAnalysisModelActivationRuleRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByPriorityDescAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByPriorityDescAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -461,7 +456,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.TtlCounter,
                 t => new EntityAnalysisModelTtlCounterRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -475,7 +470,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.InlineScript,
                 t => new EntityAnalysisModelInlineScriptRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -489,7 +484,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.Sanctions,
                 t => new EntityAnalysisModelSanctionRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(id, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelId, e.Deleted == 1),
                 token);
         }
@@ -502,8 +497,7 @@ namespace Jube.Service.Query.TreeChildren
             Guid guid = default, CancellationToken token = default)
         {
             return RunAsync(TreeChildrenNodes.List,
-                t => new EntityAnalysisModelListRepository(dbContext, userName).GetByEntityAnalysisModelGuidAsync(guid,
-                    t, includeDeleted: true),
+                t => new EntityAnalysisModelListRepository(dbContext, userName).GetByEntityAnalysisModelGuidAsync(guid, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelGuidChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelGuid,
                     e.Deleted == 1), token);
         }
@@ -517,7 +511,7 @@ namespace Jube.Service.Query.TreeChildren
         {
             return RunAsync(TreeChildrenNodes.Dictionary,
                 t => new EntityAnalysisModelDictionaryRepository(dbContext, userName)
-                    .GetByEntityAnalysisModelGuidAsync(guid, t, includeDeleted: true),
+                    .GetByEntityAnalysisModelGuidAsync(guid, includeDeleted: true, token: t),
                 e => TreeChildrenMapper.ToModelGuidChild(e.Id, e.Name, e.Active, e.EntityAnalysisModelGuid,
                     e.Deleted == 1), token);
         }

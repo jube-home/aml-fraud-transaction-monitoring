@@ -13,20 +13,17 @@
 using Jube.Service.Agent.Models;
 using System.ComponentModel;
 using Jube.Validations.Repository.CaseAnalystAssessment;
-using FluentValidation.Results;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
 using Jube.Service.Exceptions.Repository.CaseAnalystAssessment;
 using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Repository;
-using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseAnalystAssessment;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using LinqToDB.Async;
 
 namespace Jube.Service.Repository.CaseAnalystAssessment
 {
@@ -227,6 +224,7 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                 }, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
+                op.Subject(model.CaseId);
                 op.Created();
 
                 return CaseAnalystAssessmentMapper.ToDto(row, userName);
@@ -318,6 +316,7 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
                 }
 
                 op.Entity(target.CaseId);
+                op.Subject(target.CaseId);
                 op.Updated();
             }
             catch (ForbiddenException)
@@ -366,23 +365,6 @@ namespace Jube.Service.Repository.CaseAnalystAssessment
             }
 
             throw new ForbiddenException(strings[CaseAnalystAssessmentResources.PermissionDenied], permissions);
-        }
-
-        private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,
-            params object[] arguments)
-        {
-            if (log.IsWarnEnabled)
-            {
-                log.Warn($"{op}: validation failed user={userName} props=[{propertyName}] code={errorCode}");
-            }
-
-            return new DtoValidationException(new ValidationResult(
-            [
-                new ValidationFailure(propertyName, string.Format(strings[resourceKey], arguments))
-                {
-                    ErrorCode = errorCode
-                }
-            ]));
         }
 
         private async Task EnsureVisibleAsync(string op, int caseId, CancellationToken token)

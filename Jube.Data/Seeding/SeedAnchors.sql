@@ -125,11 +125,12 @@ CREATE OR REPLACE FUNCTION pg_temp.seed_kind_table(p_kind integer) RETURNS text 
         'EntityAnalysisModelAbstractionRule', 'EntityAnalysisModelAbstractionCalculation', 'EntityAnalysisModelTtlCounter',
         'EntityAnalysisModelHttpAdaptation', 'ExhaustiveSearchInstance', 'EntityAnalysisModelActivationRule', 'EntityAnalysisModelTag',
         'AskJoobyAnalyticsInstance', 'EntityAnalysisModelResponseElevationRange', 'EntityAnalysisModelGraphRecall',
-        'EntityAnalysisModelSvirfd', 'EntityAnalysisModelOverride', 'EntityAnalysisModelActivationRuleOverride'])[p_kind]
+        'EntityAnalysisModelSvirfd', 'EntityAnalysisModelOverride', 'EntityAnalysisModelActivationRuleOverride', 'EntityAnalysisModelHoldDecision',
+        'EntityAnalysisModelReleaseHook'])[p_kind]
 $f$;
 
 CREATE OR REPLACE FUNCTION pg_temp.seed_table_kind(p_table text) RETURNS integer LANGUAGE sql IMMUTABLE AS $f$
-    SELECT k FROM generate_series(1, 23) k WHERE pg_temp.seed_kind_table(k) = p_table
+    SELECT k FROM generate_series(1, 25) k WHERE pg_temp.seed_kind_table(k) = p_table
 $f$;
 
 CREATE OR REPLACE FUNCTION pg_temp.seed_approval(p_tenant integer, p_kind integer, p_entity integer) RETURNS void LANGUAGE plpgsql AS $f$
@@ -153,7 +154,7 @@ $f$;
 CREATE OR REPLACE FUNCTION pg_temp.seed_strip(p_row jsonb) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $f$
     SELECT p_row - ARRAY['Id', 'Guid', 'TenantRegistryId', 'InheritedId', 'ImportId', 'Version', 'Deleted', 'DeletedDate', 'DeletedUser',
         'CreatedDate', 'CreatedUser', 'UpdatedDate', 'UpdatedUser', 'ActivationCounter', 'ActivationCounterDate', 'EvaluationCounter',
-        'ForcedActivationCounter']
+        'ForcedActivationCounter', 'Compiled', 'CompileError']
 $f$;
 
 CREATE OR REPLACE FUNCTION pg_temp.seed_content(p_table text, p_id integer) RETURNS jsonb LANGUAGE plpgsql STABLE AS $f$
@@ -233,6 +234,16 @@ $f$;
 
 CREATE OR REPLACE FUNCTION pg_temp.seed_not_applied(p_seed_key text, p_reason text) RETURNS void LANGUAGE plpgsql AS $f$
 BEGIN
+    IF to_regclass('pg_temp.seed_not_applied_run') IS NULL THEN
+        CREATE TEMP TABLE seed_not_applied_run (seed_key text PRIMARY KEY);
+    END IF;
+
+    INSERT INTO seed_not_applied_run (seed_key) VALUES (p_seed_key) ON CONFLICT DO NOTHING;
+
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+
     RAISE NOTICE 'Seed % was not applied: %', p_seed_key, p_reason;
     PERFORM pg_temp.seed_unit(p_seed_key, 3, p_reason);
 
@@ -258,10 +269,71 @@ BEGIN
 END
 $f$;
 
+CREATE OR REPLACE FUNCTION pg_temp.seed_in_use_reason() RETURNS text LANGUAGE sql STABLE AS $f$
+    SELECT coalesce(
+        (SELECT 'The database holds archived transactions.' WHERE EXISTS (SELECT 1 FROM "Archive")),
+        (SELECT 'The database holds cases.' WHERE EXISTS (SELECT 1 FROM "Case")),
+        (SELECT 'The database holds a model other than the example model.' WHERE EXISTS (
+            SELECT 1 FROM "EntityAnalysisModel" m
+            WHERE m."Guid" IS DISTINCT FROM pg_temp.seed_example_guid() AND m."Guid" IS DISTINCT FROM pg_temp.seed_copy_guid())),
+        (SELECT 'The database holds a second tenant.' WHERE (SELECT count(*) FROM "TenantRegistry") > 1),
+        (SELECT 'The database holds a user other than Administrator.' WHERE EXISTS (
+            SELECT 1 FROM "UserRegistry" u WHERE u."Name" IS DISTINCT FROM 'Administrator')))
+$f$;
+
+CREATE OR REPLACE FUNCTION pg_temp.seed_in_use() RETURNS boolean LANGUAGE plpgsql AS $f$
+DECLARE
+    v_target integer;
+    v_reason text;
+BEGIN
+    SELECT p."TargetId" INTO v_target FROM "SeedProvenance" p
+    WHERE p."SeedKey" = 'jube-seed:Install' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0
+    ORDER BY p."Id" DESC LIMIT 1;
+
+    IF v_target IS NOT NULL THEN
+        RETURN v_target = 3;
+    END IF;
+
+    IF pg_temp.seed_tenant() IS NULL THEN
+        RETURN false;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM "SeedProvenance" p WHERE p."SeedKey" = 'jube-seed:Target' AND p."TableName" = 'SeedUnit' AND p."Deleted" = 0) THEN
+        PERFORM pg_temp.seed_unit('jube-seed:Install', 1, 'The demonstration was seeded before the database was assessed for use.');
+        RETURN false;
+    END IF;
+
+    v_reason := pg_temp.seed_in_use_reason();
+
+    IF v_reason IS NULL THEN
+        PERFORM pg_temp.seed_unit('jube-seed:Install', 1, NULL);
+        RETURN false;
+    END IF;
+
+    PERFORM pg_temp.seed_unit('jube-seed:Install', 3, v_reason || ' Nothing of the demonstration that is work rather than configuration is seeded.');
+    RETURN true;
+END
+$f$;
+
+CREATE OR REPLACE FUNCTION pg_temp.seed_skip_work(p_seed_key text) RETURNS boolean LANGUAGE plpgsql AS $f$
+BEGIN
+    IF pg_temp.seed_skip(p_seed_key) THEN
+        RETURN true;
+    END IF;
+
+    IF pg_temp.seed_in_use() THEN
+        PERFORM pg_temp.seed_not_applied(p_seed_key, 'The database is in use, so demonstration work (transactions, cases, users, conversations, queue history, further models) is not seeded.');
+        RETURN true;
+    END IF;
+
+    RETURN false;
+END
+$f$;
+
 CREATE OR REPLACE FUNCTION pg_temp.seed_tables() RETURNS SETOF text LANGUAGE sql STABLE AS $f$
     SELECT c.relname::text
     FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
+    JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = current_schema()
     WHERE c.relkind = 'r'
       AND c.relname ~ '^(EntityAnalysisModel|EntityAnalysisInlineScript|CaseWorkflow|VisualisationRegistry|RoleRegistry|GraphRegistry|ExhaustiveSearchInstance)'
       AND c.relname !~ '(Version|History|Log|Snapshot|Schedule|Entry|EntryValue)$'
@@ -346,4 +418,65 @@ BEGIN
 END
 $f$;
 
+CREATE OR REPLACE FUNCTION pg_temp.seed_supervisor() RETURNS text LANGUAGE sql STABLE AS $f$
+    SELECT ur."Name"
+    FROM "UserRegistry" ur
+    JOIN "RoleRegistry" rr ON rr."Guid" = ur."RoleRegistryGuid"
+    JOIN "TenantRegistry" tr ON tr."Id" = rr."TenantRegistryId"
+    JOIN "UserInTenant" uit ON uit."User" = ur."Name"
+    WHERE ur."Name" = 'Supervisor' AND ur."Active" = 1 AND coalesce(ur."PasswordLocked", 0) = 0 AND coalesce(ur."Deleted", 0) = 0
+      AND rr."Active" = 1 AND coalesce(rr."Deleted", 0) = 0 AND rr."TenantRegistryId" = pg_temp.seed_tenant()
+      AND tr."Active" = 1 AND coalesce(tr."Deleted", 0) = 0 AND uit."TenantRegistryId" = pg_temp.seed_tenant()
+      AND (tr."Landlord" = 1 OR EXISTS (SELECT 1 FROM "RoleRegistryPermission" p
+                                        WHERE p."RoleRegistryId" = rr."Id" AND p."PermissionSpecificationId" = 2
+                                          AND p."Active" = 1 AND coalesce(p."Deleted", 0) = 0))
+    ORDER BY ur."Id" LIMIT 1
+$f$;
+
+CREATE OR REPLACE FUNCTION pg_temp.seed_override_rule() RETURNS text LANGUAGE sql STABLE AS $f$
+    SELECT r."Name"
+    FROM "EntityAnalysisModelActivationRule" r
+    WHERE r."EntityAnalysisModelId" = pg_temp.seed_model_id() AND r."EnableOverride" = 1
+      AND coalesce(r."Active", 0) = 1 AND coalesce(r."Deleted", 0) = 0
+    ORDER BY r."Id" LIMIT 1
+$f$;
+
 SELECT pg_temp.seed_begin();
+
+CREATE OR REPLACE FUNCTION pg_temp.seed_turns_conversation(p_title text, p_roots integer[]) RETURNS integer LANGUAGE plpgsql AS $f$
+DECLARE
+    v_conversation integer;
+    v_root record;
+BEGIN
+    INSERT INTO "AskJoobyConversation" ("TenantRegistryId","Guid","Title","CreatedDate","CreatedUser","UpdatedDate","UpdatedUser","Deleted","Version")
+    SELECT min(r."TenantRegistryId"), pg_temp.seed_guid('AskJoobyConversation', p_title), p_title, min(r."CreatedDate"), min(r."CreatedUser"),
+           max(r."CreatedDate" + coalesce(r."DurationMs", 0) * interval '1 millisecond'), min(r."CreatedUser"), 0, 1
+    FROM "AskJoobyRun" r
+    WHERE r."Id" = ANY (p_roots)
+    RETURNING "Id" INTO v_conversation;
+
+    WITH RECURSIVE tree AS (
+        SELECT r."Id" FROM "AskJoobyRun" r WHERE r."Id" = ANY (p_roots)
+        UNION ALL
+        SELECT c."Id" FROM "AskJoobyRun" c JOIN tree t ON c."ParentAskJoobyRunId" = t."Id")
+    UPDATE "AskJoobyRun" r SET "AskJoobyConversationId" = v_conversation FROM tree t WHERE r."Id" = t."Id";
+
+    UPDATE "AskJoobyRouting" g SET "AskJoobyConversationId" = v_conversation
+    FROM "AskJoobyRun" r
+    WHERE r."Id" = ANY (p_roots) AND g."Id" = r."AskJoobyRoutingId";
+
+    FOR v_root IN SELECT r."Id", r."Task", r."Result", r."CreatedDate", r."DurationMs" FROM "AskJoobyRun" r
+                  WHERE r."Id" = ANY (p_roots) ORDER BY r."CreatedDate", r."Id" LOOP
+        INSERT INTO "AskJoobyMessage" ("AskJoobyConversationId","RoleId","Content","CreatedDate","EntryTypeId")
+        VALUES (v_conversation, 1, v_root."Task", v_root."CreatedDate", 1);
+
+        IF v_root."Result" IS NOT NULL THEN
+            INSERT INTO "AskJoobyMessage" ("AskJoobyConversationId","RoleId","Content","CreatedDate","EntryTypeId","AskJoobyRunId")
+            VALUES (v_conversation, 2, v_root."Result",
+                    v_root."CreatedDate" + coalesce(v_root."DurationMs", 0) * interval '1 millisecond', 1, v_root."Id");
+        END IF;
+    END LOOP;
+
+    RETURN v_conversation;
+END
+$f$;

@@ -19,8 +19,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Jube.Data.Query.GetEntityAnalysisModelsSearchKeyCalculationInstancesLastSearchKeyDates;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class AbstractionRuleCachingTaskStarter(Context context)
     {
@@ -32,6 +31,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("AbstractionRuleCachingTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -89,7 +90,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                                             if (record.DistinctFetchToDate.HasValue)
                                             {
                                                 value.Dependencies.LastAbstractionRuleCache.Add(
-                                                    record.SearchKey ?? String.Empty, record.DistinctFetchToDate.Value);
+                                                    record.SearchKey ?? string.Empty, record.DistinctFetchToDate.Value);
 
                                                 if (context.Services.Log.IsDebugEnabled)
                                                 {
@@ -226,13 +227,13 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             var value = context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalType") switch
             {
                 "n" => currentDate.AddMinutes(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "h" => currentDate.AddHours(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "d" => currentDate.AddDays(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 "m" => currentDate.AddMonths(
-                    Int32.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
+                    int.Parse(context.Services.DynamicEnvironment.AppSettings("SearchKeyCacheServerIntervalValue"))),
                 _ => currentDate.AddHours(1)
             };
 

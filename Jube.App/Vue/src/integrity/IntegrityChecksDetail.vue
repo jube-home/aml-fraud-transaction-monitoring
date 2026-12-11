@@ -71,6 +71,5 @@ const columns = computed<GridColumn[]>(() => [
     :direction="direction"
     :empty-text="t('integrity.none')"
     :label="t('integrity.findings.detail')"
-    auto-height
   />
 </template>

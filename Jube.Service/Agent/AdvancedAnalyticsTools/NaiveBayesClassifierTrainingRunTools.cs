@@ -41,9 +41,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "to be poorly calibrated in practice, since the independence assumption is rarely exactly true and errors " +
             "in it compound multiplicatively across predictors, so this training run recalibrates the raw score into " +
             "a probability by fitting a logistic (Platt) curve on a held-out validation split whenever both classes " +
-            "are present there; otherwise the native posterior is reported and a warning explains why. To follow the " +
-            "run, call GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, " +
-            "Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting " +
+            "are present there; otherwise the native posterior is reported and a warning explains why. To get the " +
+            "outcome, call GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to " +
+            "finish and returns the result in one call, so there is no need to poll " +
+            "GetAdvancedAnalyticsTrainingRunStatus. Training never makes the resulting " +
             "version live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitNaiveBayesClassifierTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]

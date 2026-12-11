@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description must be {0} characters or fewer.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>This name cannot be used as a parameter in SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>The name cannot be changed because the locked tile "{0}" uses it.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>The tile "{0}" already uses @{1} without declaring it, so renaming to it would change what that tile reads.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>The SQL of the tile "{0}" could not be updated for the new name.</value>
+  </data>
 </root>

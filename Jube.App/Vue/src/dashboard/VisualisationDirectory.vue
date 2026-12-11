@@ -15,32 +15,42 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw, Search } from 'lucide-vue-next'
+import { Plus, RefreshCw, Search } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import { ApiError } from '../api/useApi'
 import { queryKeys } from '../api/queryKeys'
-import DataGrid from '../components/DataGrid.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import { directionFor } from '../i18n'
-import { usePagerLabels } from '../composables/usePagerLabels'
-import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import DataGrid from '../components/DataGrid.vue'
+import DefaultProvisionButton from '../defaults/DefaultProvisionButton.vue'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
 import { dashboardApi } from './api'
-import VisualisationDirectoryDetail from './VisualisationDirectoryDetail.vue'
-import { listedEntries } from './url'
-import type { DirectoryEntry } from './types'
+import { listedEntries, type EditTarget } from './url'
 
-const emit = defineEmits<{ open: [guid: string] }>()
+const emit = defineEmits<{ open: [guid: string, inactive: boolean]; edit: [target: EditTarget] }>()
 
 const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const search = ref('')
-const { dateTime } = useFormat()
-const expandLabels = useGridExpandLabels()
+const includeInactive = ref(false)
+
+const me = useQuery(meQueryOptions)
+const canCreate = computed(() => hasPermission(me.data.value, 31))
+const direction = computed(() => directionFor(locale.value))
 
 const directory = useQuery({
   queryKey: queryKeys.visualisationDirectory(),
   queryFn: () => dashboardApi.directory(),
+  retry: false,
+})
+
+const everything = useQuery({
+  queryKey: queryKeys.visualisationAll(),
+  queryFn: () => dashboardApi.all(),
+  enabled: includeInactive,
   retry: false,
 })
 
@@ -53,7 +63,12 @@ const summary = useQuery({
 const windowDays = computed(() => summary.data.value?.[0]?.windowDays ?? 30)
 
 const rows = computed(() =>
-  listedEntries(directory.data.value ?? []).map((entry) => {
+  [
+    ...listedEntries(directory.data.value ?? []).map((entry) => ({ ...entry, active: true })),
+    ...(includeInactive.value
+      ? listedEntries(everything.data.value ?? []).filter((entry) => !entry.active)
+      : []),
+  ].map((entry) => {
     const found = summary.data.value?.find((candidate) => candidate.registryId === entry.id)
 
     return {
@@ -61,15 +76,14 @@ const rows = computed(() =>
       tiles: found?.datasourceCount,
       parameters: found?.parameterCount,
       lastRun: found?.lastExecutionDate ?? null,
-      runBy: found?.lastExecutionUser ?? null,
-      runs: found?.executionsInWindow,
       failed: found?.failuresInWindow,
-      average: found?.averageResponseMilliseconds ?? null,
     }
   }),
 )
 
-const unavailable = computed(() => t('visualisation.directory.unavailable'))
+const forbidden = computed(
+  () => directory.error.value instanceof ApiError && directory.error.value.kind === 'forbidden',
+)
 
 const shown = computed(() => {
   const needle = search.value.trim().toLowerCase()
@@ -79,11 +93,17 @@ const shown = computed(() => {
     : rows.value.filter((row) => (row.name ?? '').toLowerCase().includes(needle)).length
 })
 
-const forbidden = computed(
-  () => directory.error.value instanceof ApiError && directory.error.value.kind === 'forbidden',
-)
+function failedCell(row: object): Element {
+  const failed = (row as { failed?: number }).failed ?? 0
+  const element = document.createElement('span')
 
-const direction = computed(() => directionFor(locale.value))
+  if (failed > 0) {
+    element.className = 'badge badge-sm badge-error'
+    element.textContent = String(failed)
+  }
+
+  return element
+}
 
 const columns = computed<GridColumn[]>(() => [
   { field: 'name', title: t('visualisation.directory.col.name'), minWidth: 220 },
@@ -92,66 +112,40 @@ const columns = computed<GridColumn[]>(() => [
     title: t('visualisation.directory.col.tiles'),
     mono: true,
     align: 'end',
-    width: 90,
-    format: (value) => (typeof value === 'number' ? String(value) : unavailable.value),
+    width: 100,
+    type: 'number',
   },
   {
     field: 'parameters',
     title: t('visualisation.directory.col.parameters'),
     mono: true,
     align: 'end',
-    width: 120,
-    format: (value) => (typeof value === 'number' ? String(value) : unavailable.value),
+    width: 130,
+    type: 'number',
   },
   {
     field: 'lastRun',
     title: t('visualisation.directory.col.lastRun'),
     mono: true,
-    width: 190,
-    format: (value) =>
-      value
-        ? dateTime(String(value))
-        : summary.isSuccess.value
-          ? t('visualisation.directory.neverRun')
-          : unavailable.value,
+    width: 180,
+    type: 'date',
+    format: (value) => (value ? dateTime(String(value)) : ''),
   },
   {
-    field: 'runBy',
-    title: t('visualisation.directory.col.runBy'),
+    field: 'active',
+    title: t('models.col.status'),
     width: 130,
-    format: (value) => (typeof value === 'string' && value !== '' ? value : ''),
-  },
-  {
-    field: 'runs',
-    title: t('visualisation.directory.col.runs', { days: windowDays.value }),
-    mono: true,
-    align: 'end',
-    width: 120,
-    format: (value) => (typeof value === 'number' ? String(value) : unavailable.value),
+    badge: (value) =>
+      value === false
+        ? { label: t('models.inactive'), tone: 'warning' }
+        : { label: t('models.active'), tone: 'success' },
   },
   {
     field: 'failed',
-    title: t('visualisation.directory.col.failed', { days: windowDays.value }),
-    width: 130,
-    badge: (value) =>
-      typeof value !== 'number'
-        ? { label: unavailable.value, tone: 'neutral' }
-        : value > 0
-          ? { label: String(value), tone: 'error' }
-          : { label: '0', tone: 'neutral' },
-  },
-  {
-    field: 'average',
-    title: t('visualisation.directory.col.average'),
-    mono: true,
+    title: t('visualisation.directory.col.failed'),
     align: 'end',
-    width: 120,
-    format: (value) =>
-      typeof value === 'number'
-        ? t('visualisation.directory.ms', { count: Math.round(value) })
-        : summary.isSuccess.value
-          ? ''
-          : unavailable.value,
+    width: 110,
+    draw: failedCell,
   },
   {
     field: '',
@@ -163,12 +157,16 @@ const columns = computed<GridColumn[]>(() => [
 ])
 
 function onAction(event: GridActionEvent): void {
-  if (event.id === 'open') emit('open', (event.row as DirectoryEntry).guid)
+  if (event.id !== 'open') return
+
+  const row = event.row as { guid: string; active: boolean }
+
+  emit('open', row.guid, !row.active)
 }
 </script>
 
 <template>
-  <div class="flex flex-col gap-3" data-testid="visualisation-directory">
+  <div class="flex min-w-0 flex-col gap-3" data-testid="visualisation-directory">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
         <Search class="size-4 opacity-60" aria-hidden="true" />
@@ -180,9 +178,22 @@ function onAction(event: GridActionEvent): void {
           data-testid="directory-search"
         />
       </label>
-      <span class="badge badge-sm badge-neutral font-mono" data-testid="directory-count">{{
-        t('visualisation.directory.count', { count: shown })
-      }}</span>
+      <span
+        v-if="directory.isSuccess.value && search.trim() !== ''"
+        key="count"
+        class="badge badge-sm badge-neutral font-mono"
+        data-testid="directory-count"
+        >{{ t('visualisation.directory.count', { count: shown }) }}</span
+      >
+      <label v-if="canCreate" class="label cursor-pointer gap-2 text-sm">
+        <input
+          v-model="includeInactive"
+          type="checkbox"
+          class="toggle toggle-sm"
+          data-testid="directory-include-inactive"
+        />
+        {{ t('visualisation.directory.includeInactive') }}
+      </label>
       <button
         type="button"
         class="btn btn-sm ms-auto"
@@ -192,6 +203,17 @@ function onAction(event: GridActionEvent): void {
       >
         <RefreshCw aria-hidden="true" class="size-4" />
         {{ t('visualisation.refresh') }}
+      </button>
+      <DefaultProvisionButton :area-id="1" />
+      <button
+        v-if="canCreate"
+        type="button"
+        class="btn btn-sm btn-primary"
+        data-testid="directory-new"
+        @click="emit('edit', { kind: 'new' })"
+      >
+        <Plus aria-hidden="true" class="size-4" />
+        {{ t('visualisation.directory.new') }}
       </button>
     </div>
 
@@ -226,26 +248,23 @@ function onAction(event: GridActionEvent): void {
       {{ t('visualisation.directory.empty') }}
     </p>
 
-    <div v-else key="list" data-testid="directory-list">
+    <div v-else key="list" class="flex min-w-0 flex-col gap-3" data-testid="directory-list">
       <DataGrid
         :columns="columns"
         :rows="rows"
         :direction="direction"
         filter-field="name"
         :filter-text="search"
+        :sort="{ field: 'name', dir: 'asc' }"
         :page-size="25"
         :pager-labels="pagerLabels"
         :empty-text="t('visualisation.directory.noMatch')"
         :label="t('visualisation.directory.list')"
         row-key="guid"
-        :expand-labels="expandLabels"
+        state-key="visualisation-directory"
         @action="onAction"
-      >
-        <template #summary="{ row }">
-          <VisualisationDirectoryDetail :registry-id="(row as DirectoryEntry).id" />
-        </template>
-      </DataGrid>
-      <p class="mt-2 text-xs text-secondary" data-testid="directory-window-note">
+      />
+      <p class="text-xs text-secondary" data-testid="directory-window-note">
         {{ t('visualisation.directory.windowNote', { days: windowDays }) }}
       </p>
     </div>

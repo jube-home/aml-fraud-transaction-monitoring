@@ -37,19 +37,21 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
         public Task<VisualisationRegistryDatasource> ExecuteAsync(VisualisationRegistryDatasource model,
             bool isUpdate, ILog log, string interpolationConnectionString,
             IReadOnlyDictionary<string, string> allowedTables = null,
-            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns = null, CancellationToken token = default)
+            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns = null,
+            IReadOnlyCollection<string> gridHidden = null, CancellationToken token = default)
         {
             return isUpdate
                 ? UpdateWithValidationAsync(model, log, interpolationConnectionString, allowedTables, roleColumns,
-                    token)
+                    gridHidden, token)
                 : InsertWithValidationAsync(model, log, interpolationConnectionString, allowedTables, roleColumns,
-                    token);
+                    gridHidden, token);
         }
 
         private async Task<VisualisationRegistryDatasource> InsertWithValidationAsync(
             VisualisationRegistryDatasource model, ILog log, string interpolationConnectionString,
             IReadOnlyDictionary<string, string> allowedTables,
-            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, CancellationToken token)
+            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, IReadOnlyCollection<string> gridHidden,
+            CancellationToken token)
         {
             if (model.VisualisationRegistryId == null)
             {
@@ -71,7 +73,7 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
             {
                 model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
 
-                await FillSeriesAsync(model.Id, columns, roleColumns, token).ConfigureAwait(false);
+                await FillSeriesAsync(model.Id, columns, roleColumns, gridHidden, token).ConfigureAwait(false);
 
                 await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
             }
@@ -87,7 +89,8 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
         private async Task<VisualisationRegistryDatasource> UpdateWithValidationAsync(
             VisualisationRegistryDatasource model, ILog log, string interpolationConnectionString,
             IReadOnlyDictionary<string, string> allowedTables,
-            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, CancellationToken token)
+            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, IReadOnlyCollection<string> gridHidden,
+            CancellationToken token)
         {
             var existing = await dbContext.VisualisationRegistryDatasource
                 .FirstOrDefaultAsync(w => w.VisualisationRegistry.TenantRegistryId == tenantRegistryId
@@ -111,7 +114,7 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
                 .ExecuteAsync(model.VisualisationRegistryId.Value, model.Command, interpolationConnectionString,
                     log, allowedTables, token).ConfigureAwait(false);
 
-            model.Version = existing.Version + 1;
+            model.Version = existing.Version.GetValueOrDefault() + 1;
             model.Guid = existing.Guid;
             model.CreatedUser = existing.CreatedUser;
             model.CreatedDate = existing.CreatedDate;
@@ -130,7 +133,7 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
 
                 await dbContext.InsertAsync(audit, token: token).ConfigureAwait(false);
 
-                await FillSeriesAsync(model.Id, columns, roleColumns, token).ConfigureAwait(false);
+                await FillSeriesAsync(model.Id, columns, roleColumns, gridHidden, token).ConfigureAwait(false);
 
                 await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
             }
@@ -144,8 +147,11 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
         }
 
         private async Task FillSeriesAsync(int id, List<IntrospectColumn> columns,
-            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, CancellationToken token)
+            IReadOnlyDictionary<int, IReadOnlyList<string>> roleColumns, IReadOnlyCollection<string> gridHidden,
+            CancellationToken token)
         {
+            var hidden = new HashSet<string>(gridHidden ?? [], StringComparer.Ordinal);
+
             await new VisualisationRegistryDatasourceSeriesRepository(dbContext)
                 .DeleteByVisualisationRegistryDatasourceIdAsync(id, userName).ConfigureAwait(false);
 
@@ -175,7 +181,8 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
                     DataTypeId = (int)column.DataType,
                     Ordinal = column.Ordinal,
                     RoleId = roleId,
-                    RoleOrder = roleOrder
+                    RoleOrder = roleOrder,
+                    GridHidden = hidden.Contains(column.Name) ? 1 : null
                 }, token: token).ConfigureAwait(false);
             }
         }

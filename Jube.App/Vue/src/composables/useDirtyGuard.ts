@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { inject, onBeforeUnmount, onMounted, type Ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { inject, onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
-import { useConfirmStore } from '../stores/confirm'
+import { dirtyScopeKey } from './dirtyScopeKey'
 import { storyPathOwnerKey } from './storyPathOwnerKey'
+import { useDiscardAsk } from './useDiscardAsk'
 
-export function useDirtyGuard(dirty: Ref<boolean>, message: () => string): void {
-  const confirm = useConfirmStore()
-  const { t } = useI18n()
+export function useDirtyGuard(dirty: { readonly value: boolean }, message: () => string): void {
+  const discard = useDiscardAsk()
   const ownsPath = inject(storyPathOwnerKey, undefined)
+  const leaveScope = inject(dirtyScopeKey, undefined)?.add(dirty)
 
   const beforeUnload = (event: BeforeUnloadEvent): void => {
     if (!dirty.value) return
@@ -29,25 +29,20 @@ export function useDirtyGuard(dirty: Ref<boolean>, message: () => string): void 
   }
 
   onMounted(() => window.addEventListener('beforeunload', beforeUnload))
-  onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
+  onBeforeUnmount(() => {
+    window.removeEventListener('beforeunload', beforeUnload)
+    leaveScope?.()
+  })
 
-  const ask = (): Promise<boolean> =>
-    confirm.ask({
-      title: t('story.discard.title'),
-      body: message(),
-      confirmLabel: t('story.discard.confirm'),
-      cancelLabel: t('story.discard.cancel'),
-    })
-
-  onBeforeRouteLeave(() => {
+  onBeforeRouteLeave((to) => {
     if (!dirty.value) return true
 
-    return ask()
+    return discard(message(), to)
   })
 
   onBeforeRouteUpdate((to, from) => {
     if (!dirty.value || to.query.path === from.query.path || ownsPath?.(to)) return true
 
-    return ask()
+    return discard(message(), to)
   })
 }

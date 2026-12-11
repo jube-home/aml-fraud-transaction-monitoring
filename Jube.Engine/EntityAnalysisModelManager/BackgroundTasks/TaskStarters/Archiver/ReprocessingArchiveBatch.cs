@@ -27,8 +27,22 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
         private readonly List<(Archive Archive, IReadOnlyList<ArchiveKey> Keys)> entries = [];
         public int Count => entries.Count;
 
+        public int Untouched { get; private set; }
+
+        public int PartialHistory { get; private set; }
+
+        public void LeaveUntouched()
+        {
+            Untouched += 1;
+        }
+
         public void Add(EntityAnalysisModelInstanceEntryPayload payload, string json)
         {
+            if (payload.PartialHistory)
+            {
+                PartialHistory += 1;
+            }
+
             entries.Add((new Archive
             {
                 Json = json,
@@ -41,11 +55,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
             }, payload.ArchiveKeys ?? []));
         }
 
-        public async Task<int> FlushAsync(DbContext dbContext, CancellationToken token = default)
+        public async Task<ReprocessingFlushResult> FlushAsync(DbContext dbContext, CancellationToken token = default)
         {
             if (entries.Count == 0)
             {
-                return 0;
+                return new ReprocessingFlushResult(0, 0, 0);
             }
 
             try
@@ -54,12 +68,23 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
 
                 try
                 {
-                    var updated = (await new ArchiveRepository(dbContext)
-                            .UpdateBatchAsync([.. entries.Select(e => e.Archive)], token).ConfigureAwait(false))
+                    var archiveRepository = new ArchiveRepository(dbContext);
+
+                    var unchanged = (await archiveRepository
+                            .GetUnchangedBatchAsync([.. entries.Select(e => e.Archive)], token)
+                            .ConfigureAwait(false))
+                        .ToHashSet();
+
+                    var changed = entries
+                        .Where(e => !unchanged.Contains(e.Archive.EntityAnalysisModelInstanceEntryGuid))
+                        .ToList();
+
+                    var updated = (await archiveRepository
+                            .UpdateBatchAsync([.. changed.Select(e => e.Archive)], token).ConfigureAwait(false))
                         .ToHashSet();
 
                     await new ArchiveKeyRepository(dbContext).ReplaceBatchAsync([
-                            .. entries
+                            .. changed
                                 .Where(e => updated.Contains(e.Archive.EntityAnalysisModelInstanceEntryGuid))
                                 .Select(e => (e.Archive.EntityAnalysisModelInstanceEntryGuid, e.Keys))
                         ],
@@ -67,7 +92,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
 
                     await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
 
-                    return entries.Count(e => !updated.Contains(e.Archive.EntityAnalysisModelInstanceEntryGuid));
+                    return new ReprocessingFlushResult(updated.Count, unchanged.Count, changed.Count - updated.Count);
                 }
                 catch
                 {

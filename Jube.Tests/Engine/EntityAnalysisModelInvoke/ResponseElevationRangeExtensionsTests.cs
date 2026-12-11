@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
+using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.RespMessageQueue.Models;
 using System;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -34,11 +36,25 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
     [Trait("Category", "Unit")]
     public sealed class ResponseElevationRangeExtensionsTests
     {
+        private static Task<List<Notification>> NotificationsAsync(Context context)
+        {
+            return TestRespMessageQueues.TakeAllAsync(
+                context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications, context.QueueOwner());
+        }
+
+        private static Task<List<Webhook>> WebhooksAsync(Context context)
+        {
+            return TestRespMessageQueues.TakeAllAsync(context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks,
+                context.QueueOwner());
+        }
+
         private static Context NewContext(int? reprocessingRuleInstanceId)
         {
             var model = new EntityAnalysisModel { Instance = { TenantRegistryId = 7, Guid = Guid.NewGuid() } };
-            model.ConcurrentQueues.PendingNotifications = new ConcurrentQueue<Notification>();
-            model.ConcurrentQueues.PendingWebhooks = new ConcurrentQueue<Webhook>();
+            model.ConcurrentQueues.PendingNotifications = TestRespMessageQueues.Queue<Notification>(
+                RespMessageQueueName.Notification, new RespMessageQueueOwner(7, model.Instance.Guid));
+            model.ConcurrentQueues.PendingWebhooks = TestRespMessageQueues.Queue<Webhook>(
+                RespMessageQueueName.Webhook, new RespMessageQueueOwner(7, model.Instance.Guid));
             var snapshot = new ModelSnapshotBuilder(model.Snapshot).Build();
 
             snapshot.EntityAnalysisModelResponseElevationRanges.Add(new EntityAnalysisModelResponseElevationRange
@@ -79,7 +95,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             };
         }
 
-        [Fact]
+        [RespFact]
         public async Task AReplayNamesTheElevationButStampsNoHoldAndDispatchesNothingAsync()
         {
             var context = NewContext(4);
@@ -89,11 +105,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             payload.ResponseElevation.Name.Should().Be("Review hold");
             payload.Hold.Should().BeNull();
-            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
-            context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks.Should().BeEmpty();
+            (await NotificationsAsync(context)).Should().BeEmpty();
+            (await WebhooksAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanVetoTheActionsOfAResponseElevationRangeAsync()
         {
             var context = NewContext(null);
@@ -108,11 +124,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             payload.ResponseElevation.Name.Should().Be("Review hold");
             payload.Hold.Should().BeNull();
-            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
-            context.EntityAnalysisModel.ConcurrentQueues.PendingWebhooks.Should().BeEmpty();
+            (await NotificationsAsync(context)).Should().BeEmpty();
+            (await WebhooksAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanVetoAHoldWhileItsNotificationIsStillSentAsync()
         {
             var context = NewContext(null);
@@ -126,11 +142,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             context.EntityAnalysisModelInstanceEntryPayload.Hold.Should().BeNull();
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().ContainSingle()
+            (await NotificationsAsync(context)).Should().ContainSingle()
                 .Which.EntityAnalysisModelInstanceEntryGuid.Should().BeNull();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanRerouteANotificationAsync()
         {
             var context = NewContext(null);
@@ -154,14 +170,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ApplyResponseElevationRangeAsync();
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().ContainSingle()
+            (await NotificationsAsync(context)).Should().ContainSingle()
                 .Which.NotificationDestination.Should().Be("manager@example.com");
 
             context.EntityAnalysisModelInstanceEntryPayload.Hold.Legs.Should()
                 .Contain(leg => leg.Destination == "manager@example.com");
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanVetoANotificationAsync()
         {
             var context = NewContext(null);
@@ -173,8 +189,43 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await context.ApplyResponseElevationRangeAsync();
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingNotifications.Should().BeEmpty();
+            (await NotificationsAsync(context)).Should().BeEmpty();
             context.EntityAnalysisModelInstanceEntryPayload.Hold.Should().NotBeNull();
         }
+
+        [RespTheory]
+        [InlineData(true, true, 2)]
+        [InlineData(false, true, 2)]
+        [InlineData(true, false, 1)]
+        [InlineData(false, false, 0)]
+        public async Task TheOutcomeIsExclusiveAndARangeWithBothFlagsIsADeclineAsync(bool hold, bool decline,
+            int outcome)
+        {
+            var context = NewContext(null);
+            var range = context.Snapshot.EntityAnalysisModelResponseElevationRanges[0];
+            range.Hold = hold;
+            range.Decline = decline;
+
+            await context.ApplyResponseElevationRangeAsync();
+
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationOutcomeId.Should().Be(outcome);
+        }
+
+        [RespFact]
+        public async Task AReplayAndAVetoedHoldLeaveTheOutcomeNoneAsync()
+        {
+            var replay = NewContext(4);
+            await replay.ApplyResponseElevationRangeAsync();
+            replay.EntityAnalysisModelInstanceEntryPayload.ResponseElevationOutcomeId.Should().Be(0);
+
+            var vetoed = NewContext(null);
+            vetoed.Snapshot.EntityAnalysisModelInlineScripts.Add(InlineScriptEventTestHost.Script("Release", """
+                    [HoldEvent]
+                    public Task<bool> Run(Context context, InlineScriptEvent<Jube.Dto.Hold.ResponseHold> e) { e.Cancel = true; return Task.FromResult(true); }
+                """));
+            await vetoed.ApplyResponseElevationRangeAsync();
+            vetoed.EntityAnalysisModelInstanceEntryPayload.ResponseElevationOutcomeId.Should().Be(0);
+        }
+
     }
 }

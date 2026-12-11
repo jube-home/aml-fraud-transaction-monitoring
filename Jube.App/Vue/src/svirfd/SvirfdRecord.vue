@@ -12,6 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
+import DataGrid from '../components/DataGrid.vue'
+import GridSection from '../components/GridSection.vue'
+import type { GridColumn } from '../components/dataGridTypes'
+import { directionFor } from '../i18n'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '../composables/useFormat'
@@ -42,7 +46,7 @@ const props = withDefaults(
   { showMap: true, narrative: () => [] },
 )
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { dateTime } = useFormat()
 
 const risHost = 'ripe.net/ris'
@@ -79,6 +83,14 @@ const chipClass: Record<string, string> = {
   prior: 'badge-accent badge-soft',
   plain: 'badge-ghost',
 }
+
+const direction = computed(() => directionFor(locale.value))
+const dash = (value: unknown) => String(value ?? '–')
+const driftColumns = computed<GridColumn[]>(() => [
+  { field: 'path', title: t('svirfd.driftPath'), mono: true },
+  { field: 'stored', title: t('svirfd.driftStored'), format: dash },
+  { field: 'fresh', title: t('svirfd.driftFresh'), format: dash },
+])
 </script>
 
 <template>
@@ -111,35 +123,30 @@ const chipClass: Record<string, string> = {
       </p>
     </header>
 
-    <PanelCard v-if="drift" key="drift" :title="t('svirfd.driftTitle')" :level="2" compact>
+    <GridSection v-if="drift" key="drift" :title="t('svirfd.driftTitle')">
       <template #actions>
         <span class="badge ms-auto" data-testid="svirfd-drift-count">{{
           t('svirfd.driftCount', { n: drift.length })
         }}</span>
       </template>
-      <p v-if="storedAt" class="mb-2 text-xs text-secondary">
+      <p v-if="storedAt" class="text-xs text-secondary">
         {{ t('svirfd.storedAt', { date: dateTime(storedAt) }) }}
       </p>
       <p v-if="drift.length === 0" class="text-sm" data-testid="svirfd-drift-none">
         {{ t('svirfd.driftNone') }}
       </p>
-      <table v-else class="table table-sm" data-testid="svirfd-drift">
-        <thead>
-          <tr>
-            <th>{{ t('svirfd.driftPath') }}</th>
-            <th>{{ t('svirfd.driftStored') }}</th>
-            <th>{{ t('svirfd.driftFresh') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="entry in drift" :key="entry.path">
-            <td class="font-mono">{{ entry.path }}</td>
-            <td>{{ entry.stored ?? '–' }}</td>
-            <td>{{ entry.fresh ?? '–' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </PanelCard>
+      <div v-else class="min-w-0" data-testid="svirfd-drift">
+        <DataGrid
+          auto-height
+          :columns="driftColumns"
+          :rows="drift"
+          :direction="direction"
+          :empty-text="t('svirfd.driftNone')"
+          :label="t('svirfd.driftTitle')"
+          row-key="path"
+        />
+      </div>
+    </GridSection>
 
     <PanelCard v-if="showMap" key="map" :title="t('svirfd.map')" :level="2" compact>
       <SvirfdMap :record="record" :stored="stored ?? null" />

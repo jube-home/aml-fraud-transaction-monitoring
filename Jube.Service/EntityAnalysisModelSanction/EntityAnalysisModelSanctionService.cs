@@ -14,6 +14,7 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.EntityAnalysisModelSanction;
 using Jube.Dto.Filter;
@@ -197,7 +198,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
                 EnsurePermitted(readPermissions, "EntityAnalysisModelSanction.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelSanctionMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -589,6 +590,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelSanction.Create");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -670,6 +672,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelSanction.Validate");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
@@ -715,6 +718,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "EntityAnalysisModelSanction.Update");
+                EscapeTokens(model);
 
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -1055,6 +1059,12 @@ namespace Jube.Service.EntityAnalysisModelSanction
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelSanctionDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+            model.MultipartStringDataName = TokenName.Escape(model.MultipartStringDataName);
         }
 
         private void EnsurePermitted(int[] specs, string op)

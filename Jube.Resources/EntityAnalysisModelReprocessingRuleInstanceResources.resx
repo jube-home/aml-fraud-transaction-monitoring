@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>This Reprocessing Rule already has an uncompleted reprocessing instance.</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>The Reprocessing Rule is not active. Make it active and save it before requesting a run.</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>The Model of this Reprocessing Rule is not active.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>A reprocessing run of the rule '{0}' on this Model has not finished. Only one run may be unfinished on a Model at a time.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>A reprocessing run of another rule on this Model has not finished. Only one run may be unfinished on a Model at a time.</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>The reprocessing run stopped on an unexpected error. See the engine log.</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>The reprocessing rule could not be loaded.</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>The reprocessing rule is empty or does not parse.</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>The reprocessing rule does not compile.</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>The compiled reprocessing rule does not expose a Match function.</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>The reprocessing interval is not valid.</value>
+  </data>
 </root>

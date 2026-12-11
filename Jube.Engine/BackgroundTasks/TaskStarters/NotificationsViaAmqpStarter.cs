@@ -20,7 +20,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using EntityAnalysisModelInvoke.Models;
     using Helpers;
     using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
     using Newtonsoft.Json;
     using RabbitMQ.Client;
     using RabbitMQ.Client.Events;
@@ -33,6 +33,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log);
         private readonly BackgroundJob job = context.Services.BackgroundJobs.Register("NotificationsViaAmqpTask", oneShot: true);
         private EventingBasicConsumer consumer;
+        private string consumerTag;
 
         public Task StartAsync()
         {
@@ -51,57 +52,12 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     context.Services.Log.Debug("Notification Dispatch: Starting the Notification Dispatch Routine.");
                 }
 
-                consumer = new EventingBasicConsumer(channel);
-
                 job.Started();
 
-                consumer.Shutdown += (_, e) =>
-                {
-                    if (e.Initiator == ShutdownInitiator.Application)
-                    {
-                        job.Ended(null, true);
-                    }
-                    else
-                    {
-                        job.Ended(new InvalidOperationException($"The AMQP channel shut down: {e.ReplyText}"));
-                    }
-                };
+                var consumption = new PlatformHoldConsumption(Consume, Cancel,
+                    ex => context.Services.Log.Error("Notification Dispatch: Error changing the RabbitMQ consumer for the platform hold: " + ex));
 
-                consumer.Received += (o, ea) =>
-                {
-                    if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
-                    {
-                        return;
-                    }
-
-                    _ = Task.Run(() => limiter.RunAsync(async () =>
-                    {
-                        using var run = job.Start();
-
-                        try
-                        {
-                            var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
-                            var notification = JsonConvert.DeserializeObject<Notification>(bodyString);
-
-                            await DispatchNotificationHelpers.DispatchNotificationAsync(
-                                context,
-                                notification,
-                                context.Services.TaskCoordinator.CancellationToken,
-                                run.Failed
-                            ).ConfigureAwait(false);
-
-                            run.Items(1);
-                        }
-                        catch (Exception ex)
-                        {
-                            run.Failed(ex);
-                            context.Services.Log.Error(
-                                $"Notification Dispatch: Exception during async processing: {ex}");
-                        }
-                    }, context.Services.TaskCoordinator.CancellationToken));
-                };
-
-                var basicConsume = channel.BasicConsume("jubeNotifications", true, consumer);
+                consumption.Start();
 
                 context.Services.TaskCoordinator.CancellationToken.Register(() =>
                 {
@@ -109,7 +65,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     {
                         context.Services.Log.Info("Cancellation StartNotificationsViaAmqp.");
 
-                        channel.BasicCancel(basicConsume);
+                        consumption.Stop();
                         channel.Close();
 
                         context.Services.Log.Info("Graceful Cancellation StartNotificationsViaAmqp.");
@@ -131,6 +87,74 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
 
             return Task.CompletedTask;
+        }
+
+        private void Cancel()
+        {
+            channel.BasicCancel(consumerTag);
+        }
+
+        private void Consume()
+        {
+            consumer = new EventingBasicConsumer(channel);
+
+            consumer.Shutdown += (_, e) =>
+            {
+                if (e.Initiator == ShutdownInitiator.Application)
+                {
+                    job.Ended(null, true);
+                }
+                else
+                {
+                    job.Ended(new InvalidOperationException($"The AMQP channel shut down: {e.ReplyText}"));
+                }
+            };
+
+            consumer.Received += (o, ea) =>
+            {
+                if (context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                _ = Task.Run(() => limiter.RunAsync(async () =>
+                {
+                    using var run = job.Start();
+
+                    try
+                    {
+                        await PlatformHoldGate.WaitWithinRunAsync("NotificationsViaAmqpTask",
+                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        run.Skipped();
+
+                        return;
+                    }
+
+                    try
+                    {
+                        var bodyString = Encoding.UTF8.GetString(ea.Body.ToArray());
+                        var notification = JsonConvert.DeserializeObject<Notification>(bodyString);
+
+                        await DispatchNotificationHelpers.DispatchNotificationAsync(
+                            context,
+                            notification,
+                            run.Failed, token: context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                        run.Items(1);
+                    }
+                    catch (Exception ex)
+                    {
+                        run.Failed(ex);
+                        context.Services.Log.Error(
+                            $"Notification Dispatch: Exception during async processing: {ex}");
+                    }
+                }, context.Services.TaskCoordinator.CancellationToken));
+            };
+
+            consumerTag = channel.BasicConsume("jubeNotifications", true, consumer);
         }
     }
 }

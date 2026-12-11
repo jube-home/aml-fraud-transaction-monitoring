@@ -15,12 +15,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using FluentAssertions;
-using Jube.App.Code;
+using Jube.BackgroundJobs;
 using Jube.Test.Security.PenTest;
-using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace Jube.Test.Convention
@@ -34,25 +32,34 @@ namespace Jube.Test.Convention
             + "longer runningWarnAfter for a job that legitimately runs long); "
             + "2) around each cycle or item, using var run = job.Start(); then run.Items(n), run.Skipped() and "
             + "run.Failed(ex) wherever an exception is caught and swallowed; "
-            + "3) when the loop or service ends, job.Ended(ex) (a periodic hosted service can instead derive from "
-            + "HostedJobService, which does all three). "
+            + "3) when the loop or service ends, job.Ended(ex); a periodic job is instead a plain class that calls "
+            + "BackgroundJobLoop.RunAsync from a Start method and is listed in one of the ComposeJobs lists in Startup, where "
+            + "the task coordinator records that it is alive. "
             + "Only if a job genuinely cannot be instrumented, add it to the allow-list in this test with a reason.";
 
-        private static readonly Regex RegisterCall = new(@"[bB]ackgroundJobs\.Register\(", RegexOptions.Compiled);
+        private const string LoopCall = "BackgroundJobLoop.RunAsync(";
+        private const string HeldLoopCall = "BackgroundJobLoop.RunThroughPlatformHoldAsync(";
 
-        private static readonly Dictionary<string, string> hostedServiceAllowList = new(StringComparer.Ordinal);
+        private static readonly HashSet<string> plainJobsWithoutALoop = new(StringComparer.Ordinal)
+        {
+            "CaseNarrativeRefreshJobs", "ClientAssetPublisher", "RoutingExemplarWarmupJobs", "SvirfdStartup"
+        };
 
         private static readonly Dictionary<string, string> taskStarterAllowList = new(StringComparer.Ordinal);
 
-        private static readonly Dictionary<string, (int Count, string Reason)> FireAndForgetAllowList =
+        private static readonly Dictionary<string, (int Count, string Reason)> fireAndForgetAllowList =
             new(StringComparer.Ordinal)
             {
                 ["Jube.App/Code/ClientAssetCompressor.cs"] =
                     (2, "Awaited CPU offload of two compressions inside one method; the caller observes the result."),
-                ["Jube.App/Code/ClientAssetPublisher.cs"] =
-                    (2, "Instrumented: jobs ClientAssetPublisher:Publish and ClientAssetPublisher:Compress, one shot."),
+                ["Jube.App/Code/ShutdownSequence.cs"] =
+                    (3, "The phases of shutdown, each awaited against a budget; whatever does not finish is logged by name before the process exits."),
+                ["Jube.App/Code/RespConnectionStringChangeReaction.cs"] =
+                    (1, "A one-off reaction to a settings change: the task is kept in Pending, every failure and the final give-up are logged, and the loop ends on its own after a bounded number of attempts."),
                 ["Jube.App/Middlewares/HybridAuthorisationHandler.cs"] =
                     (1, "Awaited CPU offload inside a request; the caller observes the result."),
+                ["Jube.Cache/CacheService.cs"] =
+                    (1, "Awaited offload of the blocking connect inside ReconnectAsync; the caller observes the result."),
                 ["Jube.App/Startup.cs"] =
                     (1, "Instrumented: job Startup:WireSchemaWarmup, one shot."),
                 ["Jube.Cache/Resp/CachePayloadRepository.cs"] =
@@ -75,8 +82,6 @@ namespace Jube.Test.Convention
                     (1, "Instrumented: job EntityBacktestHeartbeat, one run per heartbeat."),
                 ["Jube.Engine/Exhaustive/Stages/AnomalyDetectionStage.cs"] =
                     (1, "Awaited CPU offload of one anomaly run; the caller observes the result."),
-                ["Jube.Engine/Helpers/HoldLegRecorder.cs"] =
-                    (1, "Instrumented: job HoldLegRecorder, one shot, one run per launch."),
                 ["Jube.Engine/InboundQueue/AmqpInboundConsumer.cs"] =
                     (1, "Instrumented: job AmqpTask, one run per message handled."),
                 ["Jube.Monitoring/Program.cs"] =
@@ -87,8 +92,22 @@ namespace Jube.Test.Convention
                     (1, "Awaited CPU offload with a timeout; the caller observes the result."),
                 ["Jube.Service/AskJoobyConversation/AskJoobyConversationService.cs"] =
                     (2, "One is instrumented (job AskJoobyCompaction, one shot); the other is a stream pump that is awaited and reports errors through its channel."),
+                ["Jube.Service/AskJoobyConversation/Pdf/AskJoobyPdfExtractionGate.cs"] =
+                    (1, "Awaited CPU offload of one extraction under a deadline; the caller observes the result and an abandoned extraction releases its slot when it ends."),
+                ["Jube.Svirfd/Library/SvirfdClient.cs"] =
+                    (6, "Vendored library: the start, follow and stream loops of the IP intelligence index log their failures and report state, staleness and next retry through the IP lookup status."),
                 ["Jube.Service/AskJoobyTurnControl/AskJoobyTurnSupervisor.cs"] =
                     (1, "Instrumented: job AskJoobyTurnSupervisor, one worker per live turn."),
+                ["Jube.Service/Query/RagCorpusSync/RagCorpusSyncJob.cs"] =
+                    (3, "Awaited CPU offload of the corpus digest, the corpus read and the chunk file read of a batch inside the instrumented job RagCorpusSyncJobs:Sync; the caller observes every result."),
+                ["Jube.RespMessageQueue/RespMessageQueueConnection.cs"] =
+                    (1, "The heartbeat and orphan sweep timer of a plain library that references no background job registry; it logs each failure and runs again at the next interval."),
+                ["Jube.Rag/Embedding/RagEmbeddingDelayTimeProvider.cs"] =
+                    (1, "The timer a test hands the embedding client so that its Polly waits run on an injected delay; a production client never creates one, and the wait it stands for is awaited by the retry."),
+                ["Jube.Service/Query/RagCorpusSync/RagCorpusSyncRun.cs"] =
+                    (1, "The progress ticker of one run of the instrumented job RagCorpusSyncJobs:Sync; it ends with the run, is awaited when the run ends and logs its own failure."),
+                ["Jube.Rag/Embedding/RagEmbeddingClient.cs"] =
+                    (1, "Awaited inside the embedding request loop run by the corpus embedding of the build (-p:RagEmbed=true), a separate process with no background job registry; the caller observes the result."),
                 ["Jube.Service/Process/ProcessStepWorker.cs"] =
                     (1, "Instrumented: job ProcessWorker:LockExtender, one run per lock extension."),
                 ["Jube.TaskCancellation/TaskCoordinator.cs"] =
@@ -96,9 +115,6 @@ namespace Jube.Test.Convention
                 ["Jube.TaskCancellation/TaskHelper/TaskHelper.cs"] =
                     (1, "Awaited helper that measures a task; the caller observes the result.")
             };
-
-        private static readonly Regex fireAndForget = new(
-            @"Task\.Run\(|Task\.Factory\.StartNew\(|new Thread\(|new Timer\(", RegexOptions.Compiled);
 
         private static readonly HashSet<string> excludedDirectories = new(StringComparer.Ordinal)
         {
@@ -109,20 +125,9 @@ namespace Jube.Test.Convention
 
         private static IEnumerable<string> ProductionSources()
         {
-            foreach (var project in Directory.EnumerateDirectories(Root, "Jube.*", SearchOption.TopDirectoryOnly))
-            {
-                var name = Path.GetFileName(project);
-
-                if (name is "Jube.Tests" or "Jube.LoadTest")
-                {
-                    continue;
-                }
-
-                foreach (var file in Walk(project))
-                {
-                    yield return file;
-                }
-            }
+            return Directory.EnumerateDirectories(Root, "Jube.*", SearchOption.TopDirectoryOnly)
+                .Where(project => Path.GetFileName(project) is not ("Jube.Tests" or "Jube.LoadTest"))
+                .SelectMany(Walk);
         }
 
         private static IEnumerable<string> Walk(string directory)
@@ -150,7 +155,7 @@ namespace Jube.Test.Convention
         {
             return string.Join('\n', File.ReadAllLines(path)
                 .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
-                            && !l.TrimStart().StartsWith("*", StringComparison.Ordinal)));
+                            && !l.TrimStart().StartsWith('*')));
         }
 
         private static string Relative(string path)
@@ -158,85 +163,113 @@ namespace Jube.Test.Convention
             return Path.GetRelativePath(Root, path).Replace('\\', '/');
         }
 
-        private static IEnumerable<Assembly> JubeAssemblies()
+        private static string JobName(string expression)
         {
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var dll in Directory.EnumerateFiles(AppContext.BaseDirectory, "Jube.*.dll"))
+            if (expression.StartsWith('"'))
             {
-                var name = Path.GetFileNameWithoutExtension(dll);
-
-                if (name.StartsWith("Jube.Test", StringComparison.Ordinal) || !seen.Add(name))
-                {
-                    continue;
-                }
-
-                Assembly assembly;
-
-                try
-                {
-                    assembly = Assembly.LoadFrom(dll);
-                }
-                catch (Exception ex) when (ex is BadImageFormatException or FileLoadException or FileNotFoundException)
-                {
-                    continue;
-                }
-
-                yield return assembly;
+                return expression.Trim('"');
             }
-        }
 
-        private static IEnumerable<Type> LoadableTypes(Assembly assembly)
-        {
-            try
-            {
-                return assembly.GetTypes();
-            }
-            catch (ReflectionTypeLoadException ex)
-            {
-                return ex.Types.Where(t => t != null)!;
-            }
+            var field = typeof(JobWakeNames).GetField(expression.Split('.')[1]);
+
+            return (string)field!.GetRawConstantValue()!;
         }
 
         [Fact]
-        public void EveryHostedServiceIsInstrumentedAsABackgroundJob()
+        public void EveryPlainBackgroundJobIsRegisteredAndStartedFromTheStartList()
         {
-            var sources = ProductionSources().ToList();
+            var startup = Code(Path.Combine(Root, "Jube.App", "Startup.cs"));
 
-            var hostedServices = JubeAssemblies()
-                .SelectMany(LoadableTypes)
-                .Where(t => t is { IsClass: true, IsAbstract: false }
-                            && typeof(IHostedService).IsAssignableFrom(t))
-                .OrderBy(t => t.FullName, StringComparer.Ordinal)
+            var entries = startListEntry.Matches(startup)
+                .Select(m => (Type: m.Groups["type"].Value, Method: m.Groups["method"].Value,
+                    Name: JobName(m.Groups["name"].Value), Token: m.Groups["token"].Value))
                 .ToList();
 
-            hostedServices.Should().NotBeEmpty("the product hosts services and the scan must find them");
-            hostedServices.Should().Contain(t => t.Name == "GraphJobs");
+            var registrations = startup + Code(Path.Combine(Root, "Jube.App", "Code", "ProcessEngine",
+                "ProcessFeatureRegistration.cs"));
 
-            var offenders = new List<string>();
+            var plain = ProductionSources()
+                .Where(IsPlainBackgroundJob)
+                .ToDictionary(p => Path.GetFileNameWithoutExtension(p), Code, StringComparer.Ordinal);
 
-            foreach (var type in hostedServices)
-            {
-                if (hostedServiceAllowList.ContainsKey(type.FullName!) || typeof(HostedJobService).IsAssignableFrom(type))
-                {
-                    continue;
-                }
+            plain.Should().NotBeEmpty("the product has plain background jobs and the scan must find them");
 
-                var simpleName = Regex.Escape(type.Name.Split('`')[0]);
-                var declaration = new Regex($@"\b(class|record)\s+{simpleName}\b");
+            startAllOnceStarted.IsMatch(startup)
+                .Should().BeTrue("every job not needed before the server listens starts once the application has started");
 
-                var file = sources.FirstOrDefault(p => declaration.IsMatch(File.ReadAllText(p)));
+            entries.Where(w => w.Token == "drained").Select(s => s.Name).Should().Equal(
+                ["DynamicEnvironmentRefreshService:Refresh", "PlatformHoldMonitor:Poll", "WafAttackFlush:Flush"],
+                "only a job that must keep working while requests drain, or whose last write must follow the last "
+                + "request, outlives the stopping signal");
 
-                if (file == null || !RegisterCall.IsMatch(Code(file)))
-                {
-                    offenders.Add($"{type.FullName} ({(file == null ? "source not found" : Relative(file))})");
-                }
-            }
+            ProductionSources()
+                .Where(w => !Relative(w).StartsWith("Jube.BackgroundJobs/", StringComparison.Ordinal)
+                            && Code(w).Contains(HeldLoopCall, StringComparison.Ordinal))
+                .Select(s => Path.GetFileNameWithoutExtension(s))
+                .Should().BeEquivalentTo(["DynamicEnvironmentRefreshService", "PlatformHoldMonitor"],
+                    "only the jobs that serve a platform hold run through it");
 
-            offenders.Should().BeEmpty(
-                "every hosted service must appear on the Performance page so that a service that is dead, stuck, "
-                + "failing or idle is visible. Not instrumented: " + string.Join("; ", offenders) + ". "
+            entries.Select(s => s.Type).Distinct().Should().BeEquivalentTo(plain.Keys,
+                "a class that runs a background job must be started from a ComposeJobs list in Startup, and only those. "
                 + HowToInstrument);
+
+            startListShape.Count(startup).Should()
+                .Be(entries.Count, "every entry of the start list must be in the shape this test reads");
+
+            entries.Select(s => s.Name).Should().OnlyHaveUniqueItems("a job started twice is counted twice");
+
+            foreach (var (type, code) in plain)
+            {
+                var registered = loopRegistration.Matches(code).Select(m => JobName(m.Groups["name"].Value))
+                    .Distinct().ToList();
+
+                var listed = entries.Where(w => w.Type == type).ToList();
+
+                listed.Select(s => s.Name).Should().BeEquivalentTo(registered,
+                    $"every job {type} registers must be started under that name, which is the name the coordinator records");
+                var shortName = jobSuffix.Replace(type, string.Empty);
+
+                registered.Should().OnlyContain(n => n.StartsWith($"{type}:", StringComparison.Ordinal)
+                                                     || n.StartsWith($"{shortName}:", StringComparison.Ordinal)
+                                                     || n == shortName,
+                    "the job keeps the name of its class");
+
+                foreach (var (_, method, name, _) in listed)
+                {
+                    var body = Regex.Match(code,
+                        $@"public (async )?Task {method}\(CancellationToken token\)(?<body>.*?)(?=\n        (public|private) |\z)",
+                        RegexOptions.Singleline).Groups["body"].Value;
+
+                    JobName(loopRegistration.Match(body).Groups["name"].Value).Should()
+                        .Be(name, $"{type}.{method} must run under the name it is started under");
+                }
+
+                registrations.Should().Contain($"services.AddSingleton<{type}>();");
+            }
+        }
+
+        private static bool IsPlainBackgroundJob(string path)
+        {
+            var code = Code(path);
+
+            return code.Contains(LoopCall, StringComparison.Ordinal)
+                   || code.Contains(HeldLoopCall, StringComparison.Ordinal)
+                   || (path.EndsWith("Jobs.cs", StringComparison.Ordinal) && oneShotRegistration.IsMatch(code))
+                   || plainJobsWithoutALoop.Contains(Path.GetFileNameWithoutExtension(path));
+        }
+
+        [Fact]
+        public void TheLoopLeavesStartedAndEndedToWhoeverStartedTheJob()
+        {
+            var loop = Code(Path.Combine(Root, "Jube.BackgroundJobs", "BackgroundJobLoop.cs"));
+
+            loop.Should().NotContain("job.Started(").And.NotContain("job.Ended(");
+
+            foreach (var path in ProductionSources().Where(IsPlainBackgroundJob))
+            {
+                Code(path).Should().NotContain(".Started(").And.NotContain(".Ended(",
+                    "the task coordinator already records the worker, and a second call would count it twice");
+            }
         }
 
         [Fact]
@@ -248,9 +281,6 @@ namespace Jube.Test.Convention
                 Path.Combine(Root, "Jube.Engine", "EntityAnalysisModelManager", "BackgroundTasks", "TaskStarters")
             };
 
-            var loop = new Regex(@"\bwhile\s*\(", RegexOptions.Compiled);
-            var run = new Regex(@"\.Start\(\)", RegexOptions.Compiled);
-
             var starters = directories
                 .SelectMany(d => Directory.EnumerateFiles(d, "*Starter.cs", SearchOption.TopDirectoryOnly))
                 .OrderBy(p => p, StringComparer.Ordinal)
@@ -258,22 +288,13 @@ namespace Jube.Test.Convention
 
             starters.Should().NotBeEmpty("the task starter directories must be found");
 
-            var offenders = new List<string>();
-
-            foreach (var path in starters)
-            {
-                var code = Code(path);
-
-                if (!loop.IsMatch(code) || taskStarterAllowList.ContainsKey(Path.GetFileName(path)))
-                {
-                    continue;
-                }
-
-                if (!RegisterCall.IsMatch(code) || !run.IsMatch(code))
-                {
-                    offenders.Add(Relative(path));
-                }
-            }
+            var offenders = starters
+                .Select(path => (Source: path, Text: Code(path)))
+                .Where(w => whileStatement.IsMatch(w.Text)
+                            && !taskStarterAllowList.ContainsKey(Path.GetFileName(w.Source)))
+                .Where(w => !registerCall.IsMatch(w.Text) || !runStarted.IsMatch(w.Text))
+                .Select(s => Relative(s.Source))
+                .ToList();
 
             offenders.Should().BeEmpty(
                 "a task starter that loops is started through TaskCoordinator.RunAsync, which only records that the "
@@ -289,7 +310,7 @@ namespace Jube.Test.Convention
 
             foreach (var path in ProductionSources())
             {
-                var count = fireAndForget.Matches(Code(path)).Count;
+                var count = fireAndForget.Count(Code(path));
 
                 if (count > 0)
                 {
@@ -298,18 +319,18 @@ namespace Jube.Test.Convention
             }
 
             var unreviewed = found
-                .Where(f => !FireAndForgetAllowList.TryGetValue(f.Key, out var allowed) || allowed.Count != f.Value)
+                .Where(f => !fireAndForgetAllowList.TryGetValue(f.Key, out var allowed) || allowed.Count != f.Value)
                 .Select(f => $"{f.Key} has {f.Value} (reviewed: " +
-                             $"{(FireAndForgetAllowList.TryGetValue(f.Key, out var a) ? a.Count : 0)})")
+                             $"{(fireAndForgetAllowList.TryGetValue(f.Key, out var a) ? a.Count : 0)})")
                 .ToList();
 
             unreviewed.Should().BeEmpty(
                 "a Task.Run, Task.Factory.StartNew, new Thread or new Timer that nobody awaits is a job that can die "
                 + "or fail without a trace. Unreviewed: " + string.Join("; ", unreviewed) + ". "
                 + "Instrument it so that it shows on the Performance page, then add its file and count to the "
-                + "FireAndForgetAllowList in this test with the reason. " + HowToInstrument);
+                + "fireAndForgetAllowList in this test with the reason. " + HowToInstrument);
 
-            var stale = FireAndForgetAllowList
+            var stale = fireAndForgetAllowList
                 .Where(a => !found.TryGetValue(a.Key, out var count) || count != a.Value.Count)
                 .Select(a => a.Key)
                 .ToList();
@@ -318,5 +339,25 @@ namespace Jube.Test.Convention
                 "these allow-list entries no longer match the source, so remove them or correct the count: "
                 + string.Join(", ", stale));
         }
+
+        private static readonly Regex registerCall = new(@"[bB]ackgroundJobs\.Register\(");
+
+        private static readonly Regex startListEntry = new("""BackgroundJob\(taskCoordinator, dynamicEnvironment, log, (?<enable>"\w+"|null),\s*(?<name>JobWakeNames\.\w+|"[^"]+"),\s*services\.GetRequiredService<(?<type>\w+)>\(\)\.(?<method>Start\w*Async),\s*(?<token>stopping|drained)(,\s*services\.GetRequiredService<\k<type>>\(\)\.Prepare)?\)""");
+
+        private static readonly Regex loopRegistration = new("""backgroundJobs\.Register\((?<name>JobWakeNames\.\w+|"[^"]+")""");
+
+        private static readonly Regex oneShotRegistration = new(@"backgroundJobs\.Register\([^;]*,\s*true\);");
+
+        private static readonly Regex fireAndForget = new(@"Task\.Run\(|Task\.Factory\.StartNew\(|new Thread\(|new Timer\(");
+
+        private static readonly Regex startAllOnceStarted = new(@"ApplicationStarted\s*\.Register\(\(\) => StartAll\(jobsStartedOnceListening\)\)");
+
+        private static readonly Regex startListShape = new(@"BackgroundJob\(taskCoordinator, dynamicEnvironment, log,");
+
+        private static readonly Regex jobSuffix = new("(Service|Jobs)$");
+
+        private static readonly Regex whileStatement = new(@"\bwhile\s*\(");
+
+        private static readonly Regex runStarted = new(@"\.Start\(\)");
     }
 }

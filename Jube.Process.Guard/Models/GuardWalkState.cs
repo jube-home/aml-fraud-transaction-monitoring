@@ -11,12 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Globalization;
-using System.Security.Cryptography;
-using System.Xml;
-using Jube.Process.Abstractions;
-using Jube.Process.Abstractions.Interfaces;
-using Jube.Process.Abstractions.Models;
 
 namespace Jube.Process.Guard.Models
 {
@@ -35,6 +29,9 @@ namespace Jube.Process.Guard.Models
         public GuardUserTaskState? CurrentUserTask { get; set; }
         public List<GuardUserTaskState> UserTasks { get; } = [];
         public List<GuardFrame> Frames { get; } = [];
+        public string? PendingVariable { get; set; }
+        public HashSet<string> Declared { get; } = new(StringComparer.Ordinal);
+        public List<GuardVariableReference> References { get; } = [];
         public HashSet<string> Topics { get; } = new(StringComparer.Ordinal);
         public HashSet<string> CalledKeys { get; } = new(StringComparer.Ordinal);
         public HashSet<string> DecisionKeys { get; } = new(StringComparer.Ordinal);

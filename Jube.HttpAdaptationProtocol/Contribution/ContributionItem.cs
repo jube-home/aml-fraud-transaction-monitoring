@@ -13,13 +13,21 @@
 
 namespace Jube.HttpAdaptationProtocol.Contribution
 {
+    using MessagePack;
+    [MessagePackObject]
     public sealed record ContributionItem
     {
+        [Key(0)]
         public string Name { get; init; }
+        [Key(1)]
         public double? Weight { get; init; }
+        [Key(2)]
         public double? Direction { get; init; }
+        [Key(3)]
         public double? Significance { get; init; }
+        [Key(4)]
         public string Source { get; init; }
+        [Key(5)]
         public string HumanLabel { get; init; }
     }
 }

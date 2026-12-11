@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>Det här namnet kan inte användas som parameter i SQL.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>Namnet kan inte ändras eftersom den låsta panelen ”{0}” använder det.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>Panelen ”{0}” använder redan @{1} utan att deklarera det, så ett namnbyte till det skulle ändra vad panelen läser.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>SQL-koden för panelen ”{0}” kunde inte uppdateras för det nya namnet.</value>
+  </data>
 </root>

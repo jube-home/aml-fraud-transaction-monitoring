@@ -20,7 +20,9 @@ export interface PaneState {
 
 const prefix = 'jube.panes.'
 
-export function readPanes(key: string): PaneState {
+const shown: PaneState = { left: true, right: true }
+
+export function readPanes(key: string, fallback: PaneState = shown): PaneState {
   try {
     const raw = localStorage.getItem(prefix + key)
     const parsed: unknown = raw ? JSON.parse(raw) : null
@@ -28,17 +30,20 @@ export function readPanes(key: string): PaneState {
     if (parsed && typeof parsed === 'object') {
       const { left, right } = parsed as Record<string, unknown>
 
-      return { left: left !== false, right: right !== false }
+      return {
+        left: typeof left === 'boolean' ? left : fallback.left,
+        right: typeof right === 'boolean' ? right : fallback.right,
+      }
     }
   } catch {
-    return { left: true, right: true }
+    return { ...fallback }
   }
 
-  return { left: true, right: true }
+  return { ...fallback }
 }
 
-export function usePanes(key: string) {
-  const start = readPanes(key)
+export function usePanes(key: string, fallback: PaneState = shown) {
+  const start = readPanes(key, fallback)
   const left = ref(start.left)
   const right = ref(start.right)
 

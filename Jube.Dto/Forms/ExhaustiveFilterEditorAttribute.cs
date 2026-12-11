@@ -14,14 +14,10 @@ namespace Jube.Dto.Forms
 {
     using System;
 
-    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+    [AttributeUsage(AttributeTargets.Class)]
     public sealed class ExhaustiveFilterEditorAttribute : Attribute
     {
         public string? FilterJson { get; init; }
-
-        public string? FilterSql { get; init; }
-
-        public string? FilterTokens { get; init; }
 
         public string? Source { get; init; }
 

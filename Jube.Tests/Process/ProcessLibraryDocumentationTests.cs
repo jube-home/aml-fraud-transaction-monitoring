@@ -41,7 +41,7 @@ namespace Jube.Test.Process
             return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
         }
 
-        private static string Guide => Path.Combine(Root(), "docs", "Process", "DesignersGuide", "index.md");
+        private static string Guide => Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "DesignersGuide", "index.md");
 
         [Fact]
         public void EveryLibraryDiagramPassesTheGuardWithNoFindingsAndNoWarnings()
@@ -109,19 +109,21 @@ namespace Jube.Test.Process
                 var end = guide.IndexOf(LibraryStepsTable.EndMarker, start, StringComparison.Ordinal) + LibraryStepsTable.EndMarker.Length;
                 var actual = guide[start..end];
 
-                if (actual != expected)
+                if (actual == expected)
                 {
-                    if (Environment.GetEnvironmentVariable("JubeWriteProcessDocs") == "1")
-                    {
-                        guide = guide[..start] + expected + guide[end..];
-                        changed = true;
-
-                        continue;
-                    }
-
-                    actual.Should().Be(expected, $"the steps table of {library.Key} in the Designer's Guide is out of date; " +
-                                                 "run this test with JubeWriteProcessDocs=1 to regenerate it");
+                    continue;
                 }
+
+                if (Environment.GetEnvironmentVariable("JubeWriteProcessDocs") == "1")
+                {
+                    guide = guide[..start] + expected + guide[end..];
+                    changed = true;
+
+                    continue;
+                }
+
+                actual.Should().Be(expected, $"the steps table of {library.Key} in the Designer's Guide is out of date; " +
+                                             "run this test with JubeWriteProcessDocs=1 to regenerate it");
             }
 
             if (changed)

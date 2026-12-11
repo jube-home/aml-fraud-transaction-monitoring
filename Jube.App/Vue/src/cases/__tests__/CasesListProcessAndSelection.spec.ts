@@ -83,6 +83,7 @@ async function mountList(): Promise<void> {
   ])
 
   harness = await mountWith(CasesList, {
+    workflow: 'w1',
     page: {
       total: 2,
       take: 2,

@@ -24,7 +24,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
             [
                 new ServiceToolDescriptor(
                     "CaseResearchCreate", OperationKind.Write, false, false,
-                    "Captures research on a case: topic, findings and up to 10 sources (title, http or https " +
+                    "Captures research on a case: topic, findings and up to 50 sources (title, http or https " +
                     "address, when retrieved). Attach only real addresses of sources actually retrieved; never " +
                     "invent one. Flagged as written by AskJooby and authored by the calling user.",
                     CaseResearchService.RequiredPermissions),

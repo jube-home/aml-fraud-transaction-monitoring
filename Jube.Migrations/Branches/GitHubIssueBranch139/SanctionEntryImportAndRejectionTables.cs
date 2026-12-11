@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107130000)]
-    public class SanctionEntryImportAndRejectionTables : Migration
+    public class SanctionEntryImportAndRejectionTables : AnnouncedMigration
     {
         public override void Up()
         {

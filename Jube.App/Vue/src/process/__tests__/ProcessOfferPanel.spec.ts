@@ -19,8 +19,6 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessOfferPanel from '../ProcessOfferPanel.vue'
-import RecordProcessTiles from '../RecordProcessTiles.vue'
-import { recordProcessHost } from '../recordProcessHost'
 import { kindStatus, kindWorkflow } from '../bindingApi'
 
 const me = vi.fn()
@@ -62,6 +60,16 @@ const definitions = [
     latestVersionNumber: 1,
     latestStatus: 1,
     approvedVersionNumber: null,
+  },
+  {
+    id: 5,
+    definitionKey: 'sign-off',
+    kind: 1,
+    name: 'Sign off',
+    latestVersionNumber: 1,
+    latestStatus: 3,
+    approvedVersionNumber: 1,
+    processTypeId: 2,
   },
   {
     id: 4,
@@ -143,6 +151,16 @@ async function click(testId: string): Promise<void> {
 }
 
 describe('ProcessOfferPanel', () => {
+  it('offers a process with no type to a case and never an approval process', async () => {
+    harness = await mount(kindStatus, [])
+    await harness.settle()
+
+    const values = [...harness.root.querySelectorAll('option')].map((option) => option.value)
+
+    expect(values).toContain('escalate')
+    expect(values).not.toContain('sign-off')
+  })
+
   it('is hidden without permission 85 and does not ask for the list', async () => {
     harness = await mount(kindStatus, offers, [82])
 
@@ -156,7 +174,7 @@ describe('ProcessOfferPanel', () => {
     expect(
       api!.calls.some((call) => call.path === `/api/ProcessOffer/ByEntityKindEntityGuid/3/${guid}`),
     ).toBe(true)
-    expect(harness.root.textContent).toContain('Offered processes')
+    expect(harness.root.textContent).toContain('Processes offered to analysts')
     expect(names()).toEqual(['Request information', 'Escalate'])
   })
 
@@ -166,9 +184,7 @@ describe('ProcessOfferPanel', () => {
     expect(
       api!.calls.some((call) => call.path === `/api/ProcessOffer/ByEntityKindEntityGuid/4/${guid}`),
     ).toBe(true)
-    expect(harness.root.textContent).toContain(
-      'Default offered processes (used by statuses that offer none)',
-    )
+    expect(harness.root.textContent).toContain('Processes offered to analysts')
     expect(harness.byTestId('offer-empty')).not.toBeNull()
   })
 
@@ -233,22 +249,32 @@ describe('ProcessOfferPanel', () => {
       definitionKeys: ['escalate', 'request-information'],
     })
   })
+})
 
-  it('offers itself on a status and a case workflow but not on a form', () => {
-    expect(recordProcessHost('CaseWorkflowStatus')?.kind).toBe(kindStatus)
-    expect(recordProcessHost('CaseWorkflow')?.kind).toBe(kindWorkflow)
-    expect(recordProcessHost('CaseWorkflowForm')).toBeUndefined()
-  })
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
 
-  it('shows its tile on a status for someone who may administer processes', async () => {
-    me.mockResolvedValue({ userName: 'x', permissions: [85], landlord: false })
-    api = stubApi([])
-    harness = await mountWith(RecordProcessTiles, {
-      host: recordProcessHost('CaseWorkflowStatus'),
-      guid,
-      open: false,
-    })
+  return event.defaultPrevented
+}
 
-    expect(harness.root.textContent).toContain('Offered processes')
+describe('ProcessOfferPanel unsaved order', () => {
+  it('counts a reorder as unsaved until it is reverted or saved', async () => {
+    harness = await mount(kindStatus, offers)
+
+    expect(unloadBlocked()).toBe(false)
+
+    await click('offer-up-escalate')
+
+    expect(unloadBlocked()).toBe(true)
+
+    await click('offer-down-escalate')
+
+    expect(unloadBlocked()).toBe(false)
+
+    await click('offer-up-escalate')
+    await click('offer-save')
+
+    expect(unloadBlocked()).toBe(false)
   })
 })

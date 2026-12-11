@@ -133,6 +133,24 @@ describe('JubeChart', () => {
     expect(query('set')).toBeNull()
   })
 
+  it('applies custom colour properties through the object model and ignores anything else', async () => {
+    await mount({
+      svg:
+        '<svg xmlns="http://www.w3.org/2000/svg" class="jc" data-custom-properties="--jc-s0:#c0392b;--jc-o0:#fff">' +
+        '<g id="mark" data-custom-properties="--sc:#1e8449;color:red;--bad:url(x)"><rect/></g>' +
+        '</svg>',
+    })
+
+    const root = query('svg') as SVGElement
+    const mark = query('#mark') as SVGElement
+
+    expect(root.style.getPropertyValue('--jc-s0')).toBe('#c0392b')
+    expect(root.style.getPropertyValue('--jc-o0')).toBe('#fff')
+    expect(mark.style.getPropertyValue('--sc')).toBe('#1e8449')
+    expect(mark.style.getPropertyValue('color')).toBe('')
+    expect(mark.style.getPropertyValue('--bad')).toBe('')
+  })
+
   it('does not pick when not interactive', async () => {
     const chart = await mount({ interactive: false })
 

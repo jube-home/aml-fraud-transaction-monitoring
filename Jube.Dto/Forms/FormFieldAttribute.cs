@@ -29,5 +29,7 @@ namespace Jube.Dto.Forms
         public bool ReadOnly { get; init; }
         public string? Placeholder { get; init; }
         public string? Help { get; init; }
+
+        public bool Token { get; init; }
     }
 }

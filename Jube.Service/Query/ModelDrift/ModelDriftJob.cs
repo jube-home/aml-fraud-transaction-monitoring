@@ -19,7 +19,10 @@ using Jube.Service.Query.ModelDrift.Models;
 using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
 using Jube.Data.Query.GetEntityAnalysisModelsWithRecentArchiveQuery;
 using Jube.Data.Query.GetModelDriftScoreNamesQuery;
+using Jube.Data.Query.GetModelDriftRuleNamesQuery;
 using Jube.Data.Query.GetModelDriftScoresQuery;
+using Jube.Data.Query.GetModelDriftScoreIdentityQuery;
+using Jube.Data.Helpers;
 
 namespace Jube.Service.Query.ModelDrift
 {
@@ -33,6 +36,7 @@ namespace Jube.Service.Query.ModelDrift
             var observationRepository = new ModelDriftObservationRepository(dbContext);
             var modelsQuery = new GetEntityAnalysisModelsWithRecentArchiveQuery(dbContext);
             var scoreNamesQuery = new GetModelDriftScoreNamesQuery(dbContext);
+            var ruleNamesQuery = new GetModelDriftRuleNamesQuery(dbContext);
             var scoresQuery = new GetModelDriftScoresQuery(dbContext);
             var permissionHolders = new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext);
             var notifications = new UserNotificationRepository(dbContext);
@@ -42,63 +46,135 @@ namespace Jube.Service.Query.ModelDrift
             var significant = 0;
             var notified = 0;
 
+            var identityQuery = new GetModelDriftScoreIdentityQuery(dbContext);
+
             foreach (var model in await modelsQuery.ExecuteAsync(recentFrom, token)
                          .ConfigureAwait(false))
             {
-                foreach (var source in new[] { (short)ModelDriftSource.Exhaustive,
-                             (short)ModelDriftSource.AdvancedAnalytics })
+                foreach (var source in Enum.GetValues<ModelDriftSource>().Select(s => (short)s))
                 {
-                    foreach (var name in await scoreNamesQuery.ExecuteAsync(model.ModelId, source, recentFrom, token)
-                                 .ConfigureAwait(false))
+                    var binary = source == (short)ModelDriftSource.ActivationRule;
+                    var names = source switch
+                    {
+                        (short)ModelDriftSource.ResponseElevation => [ModelDriftFacet.ResponseElevationName],
+                        (short)ModelDriftSource.ActivationRule => await ruleNamesQuery
+                            .ExecuteAsync(model.ModelId, token).ConfigureAwait(false),
+                        _ => await scoreNamesQuery.ExecuteAsync(model.ModelId, source, recentFrom, token)
+                            .ConfigureAwait(false)
+                    };
+
+                    foreach (var name in names)
                     {
                         token.ThrowIfCancellationRequested();
 
-                        var current = await scoresQuery.ExecuteAsync(model.ModelId, source, name, recentFrom,
-                            now.AddMinutes(1), options.MaximumSamples, token).ConfigureAwait(false);
-                        var baseline = await scoresQuery.ExecuteAsync(model.ModelId, source, name, baselineFrom,
-                            recentFrom, options.MaximumSamples, token).ConfigureAwait(false);
+                        var scoreName = name.Length > 500 ? name[..500] : name;
+                        var identity = await identityQuery.ExecuteAsync(model.ModelId, source, name, token)
+                            .ConfigureAwait(false);
 
-                        if (current.Count < options.MinimumSamples || baseline.Count < options.MinimumSamples)
+                        if (identity == null && await observationRepository
+                                .ExistsByEntityAnalysisModelIdSourceIdScoreNameIdentifiedAsync(model.ModelId, source,
+                                    scoreName, token).ConfigureAwait(false))
                         {
                             continue;
                         }
 
-                        var psi = PopulationStability.Compute(baseline, current, options.Bins);
+                        var series = identity == null || binary
+                            ? []
+                            : await observationRepository.GetScoreNamesByModelGuidSourceIdAsync(identity.ModelGuid,
+                                source, token).ConfigureAwait(false);
+                        series = [.. series.Append(name).Distinct()];
+
+                        var current = await scoresQuery.ExecuteAsync(model.ModelId, source, series, recentFrom,
+                            now.AddMinutes(1), options.MaximumSamples, token).ConfigureAwait(false);
+                        var baseline = await scoresQuery.ExecuteAsync(model.ModelId, source, series, baselineFrom,
+                            recentFrom, options.MaximumSamples, token).ConfigureAwait(false);
+
+                        if (current.Count < options.MinimumSamples
+                            || (source is (short)ModelDriftSource.ResponseElevation
+                                    or (short)ModelDriftSource.ActivationRule
+                                && current.Concat(baseline).All(v => v == 0)))
+                        {
+                            continue;
+                        }
+
+                        var slidingAvailable = baseline.Count >= options.MinimumSamples;
+                        DateTime? fixedFrom = null;
+                        List<double>? fixedBaseline = null;
+
+                        if (identity?.ApprovedDate is { } approved
+                            && approved.AddDays(options.BaselineDays) <= recentFrom)
+                        {
+                            var scores = await scoresQuery.ExecuteAsync(model.ModelId, source, series, approved,
+                                approved.AddDays(options.BaselineDays), options.MaximumSamples, token)
+                                .ConfigureAwait(false);
+
+                            if (scores.Count >= options.MinimumSamples)
+                            {
+                                fixedFrom = approved;
+                                fixedBaseline = scores;
+                            }
+                        }
+
+                        if (!slidingAvailable && fixedBaseline == null)
+                        {
+                            continue;
+                        }
+
+                        var reference = slidingAvailable || fixedBaseline == null ? baseline : fixedBaseline;
+
+                        var psi = Stability(reference);
                         var status = PopulationStability.Status(psi);
-                        var previous = (await observationRepository
-                            .GetLastByEntityAnalysisModelIdSourceIdScoreNameAsync(model.ModelId, source, name, token)
-                            .ConfigureAwait(false))?.StatusId;
+                        double? fixedPsi = fixedBaseline == null
+                            ? null
+                            : Stability(fixedBaseline);
+                        short? fixedStatus = fixedPsi == null ? null : PopulationStability.Status(fixedPsi.Value);
+
+                        var last = identity == null || binary
+                            ? await observationRepository.GetLastByEntityAnalysisModelIdSourceIdScoreNameAsync(
+                                model.ModelId, source, scoreName, token).ConfigureAwait(false)
+                            : await observationRepository.GetLastByModelGuidSourceIdAsync(identity.ModelGuid, source,
+                                token).ConfigureAwait(false);
 
                         await observationRepository.InsertAsync(new ModelDriftObservation
                         {
                             TenantRegistryId = model.TenantRegistryId,
                             EntityAnalysisModelId = model.ModelId,
                             SourceId = source,
-                            ScoreName = name.Length > 500 ? name[..500] : name,
+                            ScoreName = scoreName,
                             ObservedDate = now,
-                            BaselineCount = baseline.Count,
+                            BaselineCount = reference.Count,
                             CurrentCount = current.Count,
                             Psi = psi,
-                            StatusId = status
+                            StatusId = status,
+                            ModelKindId = identity?.ModelKindId,
+                            ModelGuid = identity?.ModelGuid,
+                            ModelVersion = identity?.ModelVersion,
+                            FixedBaselineFromDate = fixedFrom,
+                            FixedBaselineCount = fixedBaseline?.Count,
+                            FixedPsi = fixedPsi,
+                            FixedStatusId = fixedStatus
                         }, token).ConfigureAwait(false);
 
                         observed++;
 
-                        if (status != (short)ModelDriftStatus.Significant)
+                        const short drifted = (short)ModelDriftStatus.Significant;
+
+                        if (status != drifted && fixedStatus != drifted)
                         {
                             continue;
                         }
 
                         significant++;
 
-                        if (previous == (short)ModelDriftStatus.Significant)
+                        if (last != null && (last.StatusId == drifted || last.FixedStatusId == drifted))
                         {
                             continue;
                         }
 
                         var arguments = System.Text.Json.JsonSerializer.Serialize(new
                         {
-                            model = model.Name, source, score = name, psi = Math.Round(psi, 3)
+                            model = model.Name, modelId = model.ModelId, source, score = name,
+                            psi = Math.Round(status == drifted ? psi : fixedPsi.GetValueOrDefault(), 3)
                         });
 
                         foreach (var user in await permissionHolders.ExecuteAsync(model.TenantRegistryId,
@@ -119,6 +195,10 @@ namespace Jube.Service.Query.ModelDrift
                                 notified++;
                             }
                         }
+
+                        double Stability(List<double> against) => binary
+                            ? PopulationStability.ComputeBinary(against, current)
+                            : PopulationStability.Compute(against, current, options.Bins);
                     }
                 }
             }

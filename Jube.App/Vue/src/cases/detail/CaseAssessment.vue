@@ -12,6 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
+import CaseActionLauncher from './CaseActionLauncher.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
@@ -59,12 +60,17 @@ function byline(item: AnalystAssessment): string {
     class="flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100"
     data-testid="case-assessment"
   >
-    <h4
-      class="flex items-center gap-2 border-b border-base-300 bg-base-200/50 px-4 py-2 text-sm font-semibold"
+    <div
+      class="flex min-w-0 flex-wrap items-center gap-2 border-b border-base-300 bg-base-200/50 px-4 py-2"
     >
-      <UserCheck class="size-4" aria-hidden="true" />
-      {{ t('caseDetail.assessment.canvasTitle') }}
-    </h4>
+      <h4 class="flex items-center gap-2 text-sm heading-title">
+        <UserCheck class="size-4" aria-hidden="true" />
+        {{ t('caseDetail.assessment.canvasTitle') }}
+      </h4>
+      <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
+        <CaseActionLauncher action="assessment" density="button" place="assessment" />
+      </div>
+    </div>
 
     <div class="flex min-w-0 flex-col gap-4 p-4">
       <div

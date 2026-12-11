@@ -46,12 +46,17 @@ namespace Jube.Service.Repository.CaseSuppression
                 return CaseSuppressionStanding.Expired;
             }
 
+            if (row.InForce)
+            {
+                return CaseSuppressionStanding.Approved;
+            }
+
             if (row.Deleted)
             {
                 return requestExpiry <= now ? CaseSuppressionStanding.Expired : CaseSuppressionStanding.Removed;
             }
 
-            return CaseSuppressionStanding.Approved;
+            return row.Rejected ? CaseSuppressionStanding.Rejected : CaseSuppressionStanding.Pending;
         }
 
         public static CaseSuppressionStanding Resolve(CaseSuppressionState state,
@@ -65,6 +70,16 @@ namespace Jube.Service.Repository.CaseSuppression
             if (targets.Any(t => t == CaseSuppressionStanding.Removed))
             {
                 return CaseSuppressionStanding.Removed;
+            }
+
+            if (targets.Any(t => t == CaseSuppressionStanding.Rejected))
+            {
+                return CaseSuppressionStanding.Rejected;
+            }
+
+            if (targets.Any(t => t == CaseSuppressionStanding.Pending))
+            {
+                return CaseSuppressionStanding.Pending;
             }
 
             if (targets.Count > 0 && targets.All(t => t == CaseSuppressionStanding.Expired))

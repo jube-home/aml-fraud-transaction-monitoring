@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -46,7 +47,7 @@ namespace Jube.Engine.Exhaustive
             (context, cancellationToken) =>
                 new GetNextExhaustiveSearchInstanceQuery(context).ExecuteAsync(cancellationToken);
 
-        internal TimeSpan pollDelay = TimeSpan.FromMilliseconds(60000);
+        internal TimeSpan pollDelay = TimeSpan.FromMilliseconds(5000);
 
         internal TimeSpan? maxRunOverride;
 
@@ -61,6 +62,8 @@ namespace Jube.Engine.Exhaustive
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("ExhaustiveTrainingTask", token).ConfigureAwait(false);
+
                     using var jobRun = job.Start();
 
                     var dbContext =
@@ -88,8 +91,8 @@ namespace Jube.Engine.Exhaustive
                         {
                             jobRun.Items(1);
 
-                            if (!await RunOneInstanceWithinLimitAsync(exhaustiveSearchInstance, dbContext, token,
-                                        jobRun)
+                            if (!await RunOneInstanceWithinLimitAsync(exhaustiveSearchInstance, dbContext,
+                                        jobRun, token)
                                     .ConfigureAwait(false))
                             {
                                 if (log.IsInfoEnabled)
@@ -134,7 +137,8 @@ namespace Jube.Engine.Exhaustive
 
                         jobRun.Dispose();
 
-                        await Task.Delay(pollDelay, token).ConfigureAwait(false);
+                        await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
+                            .ConfigureAwait(false);
                     }
                     catch (OperationCanceledException)
                     {
@@ -166,7 +170,8 @@ namespace Jube.Engine.Exhaustive
                         log.Error(
                             $"Exhaustive Training: Has experienced an error as {ex}  waiting to poll again.  Closing database context.");
 
-                        await Task.Delay(pollDelay, token).ConfigureAwait(false);
+                        await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
+                            .ConfigureAwait(false);
                     }
                 }
             }
@@ -197,7 +202,8 @@ namespace Jube.Engine.Exhaustive
 
         internal async Task<bool> RunOneInstanceWithinLimitAsync(
             GetNextExhaustiveSearchInstanceQueryDto exhaustiveSearchInstance, DbContext dbContext,
-            CancellationToken token, BackgroundJobRun jobRun)
+            BackgroundJobRun jobRun,
+            CancellationToken token)
         {
             var limit = MaxRun();
 

@@ -12,12 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useQueryClient } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { safeReturnAddress } from '../auth/returnAddress'
+import { legalNotice } from '../layout/legalNotice'
 import SignInWizard from '../auth/SignInWizard.vue'
+import ApiAlert from '../components/ApiAlert.vue'
+import { platformHoldApi, platformHoldStatusKey } from '../platformHold/platformHoldApi'
+import { notePlatformHold } from '../platformHold/platformHoldState'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 import LocaleSwitcher from '../components/LocaleSwitcher.vue'
 
@@ -27,6 +31,22 @@ const router = useRouter()
 const client = useQueryClient()
 
 const returnAddress = computed(() => safeReturnAddress(route.query.redirect))
+
+const status = useQuery({
+  queryKey: platformHoldStatusKey,
+  queryFn: () => platformHoldApi.status(),
+  retry: false,
+  gcTime: 0,
+  staleTime: 0,
+})
+
+watch(
+  () => status.data.value?.held,
+  (held) => {
+    if (held !== undefined) notePlatformHold(held)
+  },
+  { immediate: true },
+)
 
 function onSignedIn(): void {
   client.clear()
@@ -52,6 +72,15 @@ function onSignedIn(): void {
         :aria-label="t('app.name')"
         class="block aspect-[1640/616] h-10 bg-(--color-logo) mask-[url(/jube-wordmark.png)] mask-contain mask-center mask-no-repeat"
       ></span>
+      <ApiAlert
+        v-if="status.data.value?.held"
+        key="held"
+        kind="warning"
+        class="w-full max-w-md text-sm"
+        data-testid="login-platform-hold"
+      >
+        {{ t('maintenance.signInNotice') }}
+      </ApiAlert>
       <div
         class="card w-full max-w-md border border-base-300 border-t-2 border-t-accent bg-base-100"
       >
@@ -59,6 +88,14 @@ function onSignedIn(): void {
           <SignInWizard :return-address="returnAddress" @signed-in="onSignedIn" />
         </div>
       </div>
+      <p
+        class="text-base-content/70 -mt-4 text-center text-xs"
+        dir="ltr"
+        translate="no"
+        data-testid="legal-notice"
+      >
+        {{ legalNotice }}
+      </p>
     </main>
   </div>
 </template>

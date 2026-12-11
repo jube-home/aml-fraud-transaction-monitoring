@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,17 +20,46 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("The pairing of one model with one running engine instance, which is what lets per model, per instance counters be attributed.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelInstance")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisInstanceGuid_Entit", ["EntityAnalysisInstanceGuid"], "EntityAnalysisInstance", ["Guid"])]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelInstance_EntityAnalysisModelId_EntityAnal", ["EntityAnalysisModelId"], "EntityAnalysisModel", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisInstanceGuid", ["EntityAnalysisInstanceGuid"])]
+    [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisModelId", ["EntityAnalysisModelId"])]
+    [TableIndex("IX_EntityAnalysisModelInstance_EntityAnalysisModelInstanceGuid", ["EntityAnalysisModelInstanceGuid"])]
     public class EntityAnalysisModelInstance
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(2)] public int? EntityAnalysisModelId { get; set; }
-        [Column] [Nullable] [Key(3)] public Guid EntityAnalysisInstanceGuid { get; set; }
-        [Column] [Nullable] [Key(4)] public Guid EntityAnalysisModelInstanceGuid { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(1)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? EntityAnalysisModelId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(3)]
+        public Guid EntityAnalysisInstanceGuid { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(4)]
+        public Guid EntityAnalysisModelInstanceGuid { get; set; }
     }
 }

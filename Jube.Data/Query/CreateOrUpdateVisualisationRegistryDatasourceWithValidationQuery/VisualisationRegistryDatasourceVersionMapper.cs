@@ -38,12 +38,17 @@ namespace Jube.Data.Query.CreateOrUpdateVisualisationRegistryDatasourceWithValid
                 Command = source.Command,
                 Priority = source.Priority,
                 IncludeGrid = source.IncludeGrid,
+                IncludeDisplay = source.IncludeDisplay,
+                VisualisationTypeId = source.VisualisationTypeId,
+                VisualisationText = source.VisualisationText,
                 ColumnSpan = source.ColumnSpan,
                 RowSpan = source.RowSpan,
                 Guid = source.Guid,
                 DisplayKindId = source.DisplayKindId,
                 TemplateText = source.TemplateText,
-                Description = source.Description
+                Description = source.Description,
+                ColumnStart = source.ColumnStart,
+                RowStart = source.RowStart
             };
         }
     }

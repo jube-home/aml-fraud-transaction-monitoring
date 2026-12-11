@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>სახელი შეიძლება შეიცავდეს მაქსიმუმ {0} სიმბოლოს.</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>სახელი უნდა იწყებოდეს ასოთი და შეიცავდეს მხოლოდ ასოებსა და ციფრებს, რადგან წესები მას კითხულობენ როგორც Graph.{Name}.</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>ამ სახელის მქონე ერთეული მოდელში უკვე არსებობს.</value>
   </data>

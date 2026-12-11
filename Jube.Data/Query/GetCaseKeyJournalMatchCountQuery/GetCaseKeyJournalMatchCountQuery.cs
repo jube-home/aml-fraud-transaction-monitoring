@@ -15,7 +15,6 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchCountQuery
 {
     using System.Collections.Generic;
     using System.Globalization;
-    using System.Linq;
     using System.Threading.Tasks;
     using System.Threading;
     using System;
@@ -43,7 +42,8 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchCountQuery
 
         public async Task<int> ExecuteAsync(int entityAnalysisModelId, string user, ArchiveKeyPredicate key,
             DateTime from, DateTime to, double responseElevation, int activationRuleCount, int maximum,
-            CancellationToken token = default, Func<List<object>, string> filter = null)
+            Func<List<object>, string> filter = null,
+            CancellationToken token = default)
         {
             var tokens = new List<object>();
             var sql = Statement(entityAnalysisModelId, user, key, from, to, responseElevation,

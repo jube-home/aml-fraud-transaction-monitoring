@@ -20,7 +20,7 @@ End If
 
 `IsGmailEmail` is not a real method here, rather it is a row in the `DictionaryEvalExpression` table. Nothing else about the rule changes: the rule author writes plain VB.NET fluent syntax, with no visible reference to how the value is actually produced.
 
-This example, and every curated name on this page, is illustrative of the mechanism only, and is not a promise that any particular name exists on a given instance. `IsGmailEmail` happens to be one of the rows the migration seeds, yet curated names can be added, renamed or removed by an administrator at any time, and `EnableDynamicEval` may be off. Before relying on a curated name in a rule, the live `DictionaryEvalExpression` table (or the effective `RuleScriptToken` allowlist) should be checked on the target instance, keeping in mind that a rule that references an unregistered curated name fails the soft-parse integrity check exactly as any other unknown token does, with no other warning.
+This example, and every curated name on this page, is illustrative of the mechanism only, and is not a promise that any particular name exists on a given instance. `IsGmailEmail` happens to be one of the rows the migration supplies, yet curated names can be added, renamed or removed by an administrator at any time, and `EnableDynamicEval` may be off. Before relying on a curated name in a rule, the live `DictionaryEvalExpression` table (or the effective `RuleScriptToken` allowlist) should be checked on the target instance, keeping in mind that a rule that references an unregistered curated name fails the soft-parse integrity check exactly as any other unknown token does, with no other warning.
 
 ## Where it lives
 
@@ -47,7 +47,7 @@ The migration that creates this table (`AddImplicitAsyncRecallAndTimeoutFeatures
 | `ParseStringAsDate` | `DateTime.Parse(value)` | 4 |
 | `IsGmailEmail` | `value.EndsWith("gmail.com")` | 5 |
 
-The rows are present while `EnableDynamicEval` is off also, since being off only stops rows being registered as rule tokens, not their existence in the table. This is a fixed set from a single migration, though: nothing stops a later migration, or an administrator, from adding, renaming or removing rows, so even this seeded set should be confirmed against the live table rather than assumed to be there.
+The rows are present while `EnableDynamicEval` is off also, since being off only stops rows being registered as rule tokens, not their existence in the table. This is a fixed set from a single migration, though: nothing stops a later migration, or an administrator, from adding, renaming or removing rows, so even this demonstration set should be confirmed against the live table rather than assumed to be there.
 
 ## Enabling the Feature
 

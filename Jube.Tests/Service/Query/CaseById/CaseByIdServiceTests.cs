@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Repository;
+using Jube.Dto.Options;
 using Jube.Resources;
 using Jube.Service.Agent.ServiceToolCatalogue;
 using Jube.Service.Exceptions.Query.CaseById;
@@ -56,6 +57,7 @@ namespace Jube.Test.Service.Query.CaseById
         private readonly List<int> createdCaseWorkflowStatusIds = [];
         private readonly List<int> createdCaseWorkflowXPathIds = [];
         private readonly List<int> createdModelIds = [];
+        private readonly List<int> createdActivationRuleIds = [];
         public Task InitializeAsync() => Task.CompletedTask;
 
         public async Task DisposeAsync()
@@ -93,6 +95,9 @@ namespace Jube.Test.Service.Query.CaseById
             await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>()
                 .Where(w => createdModelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();
 
+            await dbContext.GetTable<Data.Poco.EntityAnalysisModelActivationRule>()
+                .Where(w => createdActivationRuleIds.Contains(w.Id)).DeleteAsync();
+
             await ArchiveKeySeed.CleanupAsync(dbContext, createdModelIds);
 
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
@@ -117,7 +122,7 @@ namespace Jube.Test.Service.Query.CaseById
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(model.Id);
 
@@ -140,7 +145,7 @@ namespace Jube.Test.Service.Query.CaseById
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -151,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseById
                 RoleRegistryGuid = grantWorkflowRole ? callerRoleGuid : unrelatedRoleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var statusGuid = Guid.NewGuid();
@@ -170,7 +175,7 @@ namespace Jube.Test.Service.Query.CaseById
                 EnableNotification = 0,
                 EnableHttpEndpoint = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -181,7 +186,7 @@ namespace Jube.Test.Service.Query.CaseById
                 RoleRegistryGuid = grantStatusRole ? callerRoleGuid : unrelatedRoleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             if (addXPaths)
@@ -216,7 +221,7 @@ namespace Jube.Test.Service.Query.CaseById
                 ClosedDate = created.AddHours(2),
                 Rating = 7,
                 LastClosedStatus = 3,
-                ClosedStatusMigrationDate = created.AddHours(3),
+                ClosedStatusMigrationDate = created.AddHours(3)
             });
             createdCaseIds.Add(caseId);
 
@@ -224,7 +229,7 @@ namespace Jube.Test.Service.Query.CaseById
         }
 
         private async Task CreateXPathAsync(DbContext dbContext, string userName, int workflowId, string name,
-            string xPath, Guid roleGuid)
+            string xPath, Guid roleGuid, int sourceKindId = 6, Guid? sourceGuid = null)
         {
             var guid = Guid.NewGuid();
 
@@ -233,8 +238,8 @@ namespace Jube.Test.Service.Query.CaseById
                 CaseWorkflowId = workflowId,
                 Guid = guid,
                 Name = name,
-                SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: true),
+                SourceKindId = (byte)sourceKindId,
+                SourceGuid = sourceGuid ?? await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: true),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -245,7 +250,7 @@ namespace Jube.Test.Service.Query.CaseById
                 ForeRowColorScope = 1,
                 BackRowColorScope = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowXPathIds.Add(id);
 
@@ -256,11 +261,11 @@ namespace Jube.Test.Service.Query.CaseById
                 RoleRegistryGuid = roleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private Task<List<Data.Poco.CaseEvent>> EventsForAsync(DbContext dbContext, int caseId) =>
+        private static Task<List<Data.Poco.CaseEvent>> EventsForAsync(DbContext dbContext, int caseId) =>
             dbContext.GetTable<Data.Poco.CaseEvent>().Where(w => w.CaseId == caseId).ToListAsync();
 
         [Theory]
@@ -369,6 +374,41 @@ namespace Jube.Test.Service.Query.CaseById
         }
 
         [Fact]
+        public async Task AnActivationRuleFieldFlaggedAsAnArchiveKeyReadsAsTrueWhereTheRuleActivatedAndIsOmittedWhereItDidNotAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission, addXPaths: false);
+            var callerRoleGuid = await dbContext.UserRegistry.Where(u => u.Name == fx.Seed.UserWithPermission)
+                .Select(u => u.RoleRegistryGuid).FirstAsync();
+            var workflowId = await dbContext.CaseWorkflow.Where(w => w.Guid == scenario.WorkflowGuid)
+                .Select(s => s.Id).FirstAsync();
+
+            foreach (var name in new[] { "RuleA", "RuleNever" })
+            {
+                var ruleGuid = Guid.NewGuid();
+
+                createdActivationRuleIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.EntityAnalysisModelActivationRule
+                    {
+                        Guid = ruleGuid, EntityAnalysisModelId = scenario.ModelId, Name = name, Active = 1,
+                        Deleted = 0, ReportTable = 1, CreatedUser = fx.Seed.UserWithPermission,
+                        CreatedDate = DateTime.UtcNow
+                    }));
+
+                await CreateXPathAsync(dbContext, fx.Seed.UserWithPermission, workflowId, name, $"$.activation.{name}",
+                    callerRoleGuid, (int)ArchiveKeySourceKind.EntityAnalysisModelActivationRule, ruleGuid);
+            }
+
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            var dto = await service.GetAsync(scenario.CaseId);
+
+            var field = dto.FormattedPayload.Should().ContainSingle().Subject;
+            field.Name.Should().Be("RuleA");
+            field.Value.Should().Be(bool.TrueString);
+        }
+
+        [Fact]
         public async Task GetRecordsExactlyOneCaseViewedEventAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -384,6 +424,33 @@ namespace Jube.Test.Service.Query.CaseById
             caseEvent.CaseKeyValue.Should().Be($"{DatabaseFixture.Prefix}Key");
             caseEvent.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             caseEvent.CreatedDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        }
+
+        [Fact]
+        public async Task RefreshAndImmediateRepeatRecordNothingMoreAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await service.GetAsync(scenario.CaseId);
+            await service.GetAsync(scenario.CaseId);
+            await service.GetAsync(scenario.CaseId, true);
+
+            (await EventsForAsync(dbContext, scenario.CaseId)).Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task RefreshCannotHideAFirstLookAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+
+            await service.GetAsync(scenario.CaseId, true);
+
+            (await EventsForAsync(dbContext, scenario.CaseId)).Should().ContainSingle()
+                .Which.CaseEventTypeId.Should().Be(4);
         }
 
         [Fact]
@@ -494,7 +561,7 @@ namespace Jube.Test.Service.Query.CaseById
             using var cts = new CancellationTokenSource();
             await cts.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(scenario.CaseId, cts.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAsync(scenario.CaseId, token: cts.Token));
             (await EventsForAsync(dbContext, scenario.CaseId)).Should().BeEmpty();
         }
 

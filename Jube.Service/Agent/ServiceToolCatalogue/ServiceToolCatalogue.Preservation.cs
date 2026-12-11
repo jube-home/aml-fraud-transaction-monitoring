@@ -23,7 +23,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
             tools.Add(
                 new ServiceToolDescriptor(
                     "PreservationSummary", OperationKind.Read, true, false,
-                    "Describes what an export of the caller's tenant would carry, section by section, with sizes. Nothing is exported.",
+                    "Describes what an export of the caller's tenant would carry, section by section, with sizes, including the three large switches (Exhaustive training detail, Exhaustive dataset rows and dataset upload content, all off by default and needing Exhaustive), the largest package it will export, and a warning naming any Exhaustive instances that are queued or still training. Nothing is exported.",
                     PreservationService.RequiredPermissions));
         }
     }

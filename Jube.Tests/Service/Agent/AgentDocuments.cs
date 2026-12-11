@@ -18,8 +18,10 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Jube.Service.Agent.AdvancedAnalyticsTools;
+using Jube.Service.Agent.FunctionTools;
 using Jube.Service.Agent.Models;
 using Jube.Service.Agent.ServiceToolCatalogue;
+using Jube.Service.Helpers.ClockAndIdentifiers;
 using Jube.Test.Security.PenTest;
 
 namespace Jube.Test.Service.Agent
@@ -75,7 +77,22 @@ namespace Jube.Test.Service.Agent
         ];
 
         internal static IReadOnlyList<ServiceToolDescriptor> KnownTools { get; } =
-            [.. ServiceToolCatalogue.All, .. BuildTrainingToolDescriptors()];
+            
+        [
+            .. ServiceToolCatalogue.All, .. BuildTrainingToolDescriptors(), .. BuildFunctionToolDescriptors()
+        ];
+
+        private static IReadOnlyList<ServiceToolDescriptor> BuildFunctionToolDescriptors()
+        {
+            return
+            [
+                .. FunctionToolCatalogue.All
+                    .Where(tool => !FunctionToolBindingExclusions.Reasons.ContainsKey(tool.ToolName))
+                    .Select(tool => new ServiceToolDescriptor(tool.ToolName, OperationKind.Read,
+                        tool.GroupType != typeof(ClockAndIdentifiersTools), false, tool.Description,
+                        FunctionToolPermissions.Required))
+            ];
+        }
 
         private static IReadOnlyList<ServiceToolDescriptor> BuildTrainingToolDescriptors()
         {
@@ -115,7 +132,7 @@ namespace Jube.Test.Service.Agent
 
         private static readonly Lazy<IReadOnlyList<HierarchyAgent>> agentsLazy = new(ParseHierarchy);
         private static readonly Lazy<IReadOnlyList<InventoryEntry>> inventoryLazy = new(ParseInventory);
-        internal static string Directory => Path.Combine(PenTestPaths.RepositoryRoot, "docs", "AgentHierarchy");
+        internal static string Directory => Path.Combine(PenTestPaths.RepositoryRoot, "docs", "AskJooby", "AgentHierarchy");
         internal static string HierarchyPath => Path.Combine(Directory, "index.md");
         internal static string InventoryPath => Path.Combine(Directory, "tool-inventory.md");
         internal static IReadOnlyList<HierarchyAgent> Agents => agentsLazy.Value;

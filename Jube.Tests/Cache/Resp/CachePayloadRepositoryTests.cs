@@ -31,8 +31,8 @@ namespace Jube.Test.Cache.Resp
     [Collection("JubeCache")]
     public sealed class CachePayloadRepositoryTests
     {
-        private static readonly ConnectionMultiplexer inertMultiplexer =
-            ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+        private static readonly Jube.ResilientRespConnection.RespConnectionHolder inertMultiplexer =
+            new(ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0"));
 
         private static CachePayloadRepository CreateRepository(
             FakeHybridResilientRespDatabase db,
@@ -48,7 +48,7 @@ namespace Jube.Test.Cache.Resp
             return new CachePayloadRepository(
                 inertMultiplexer,
                 db,
-                "unused-postgres-connection-string",
+                () => "unused-postgres-connection-string",
                 log,
                 false,
                 localCache,
@@ -78,7 +78,7 @@ namespace Jube.Test.Cache.Resp
             var log = new TestLog();
             var repository = CreateRepository(db, log);
 
-            var tenantRegistryId = 7;
+            const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
             var referenceDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -86,7 +86,7 @@ namespace Jube.Test.Cache.Resp
             await repository.InsertAsync(tenantRegistryId, modelGuid, SamplePayload(), referenceDate, entryGuid);
 
             var keyPayload = $"Payload:{tenantRegistryId}:{modelGuid:N}";
-            var bytes = await db.HashGetAsync(keyPayload, $"{entryGuid:N}");
+            var bytes = await db.KeyFieldGetAsync(keyPayload, $"{entryGuid:N}");
             ((byte[])bytes)!.Should().NotBeNull();
 
             var unpacked = repository.Unpack((byte[])bytes!);
@@ -116,7 +116,7 @@ namespace Jube.Test.Cache.Resp
         {
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog(), storePayloadCountsAndBytes: true);
-            var tenantRegistryId = 3;
+            const int tenantRegistryId = 3;
             var modelGuid = Guid.NewGuid();
 
             await repository.InsertAsync(tenantRegistryId, modelGuid, SamplePayload(), DateTime.UtcNow,
@@ -134,7 +134,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var log = new TestLog();
             var repository = CreateRepository(db, log);
-            db.ThrowOnMethod = nameof(IHybridResilientRespDatabase.HashSetAsync);
+            db.ThrowOnMethod = nameof(IHybridResilientRespDatabase.KeyFieldSetAsync);
 
             await repository.UpsertAsync(1, Guid.NewGuid(), SamplePayload(), DateTime.UtcNow, Guid.NewGuid());
 
@@ -147,7 +147,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog());
 
-            var tenantRegistryId = 1;
+            const int tenantRegistryId = 1;
             var modelGuid = Guid.NewGuid();
             const string key = "AccountId";
             const string value = "12345";
@@ -176,7 +176,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog());
 
-            var tenantRegistryId = 2;
+            const int tenantRegistryId = 2;
             var modelGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
             const string key = "AccountId";
@@ -201,7 +201,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog());
 
-            var tenantRegistryId = 4;
+            const int tenantRegistryId = 4;
             var modelGuid = Guid.NewGuid();
             var lruJournalKey = $"LruJournal:{tenantRegistryId}:{modelGuid:N}";
 
@@ -266,7 +266,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog());
 
-            var tenantRegistryId = 5;
+            const int tenantRegistryId = 5;
             var modelGuid = Guid.NewGuid();
             var entryGuid = Guid.NewGuid();
             var idempotencySetKey = $"ActivationCaseIdempotency:{tenantRegistryId}:{modelGuid:N}:{Guid.NewGuid():N}";
@@ -289,7 +289,7 @@ namespace Jube.Test.Cache.Resp
             var db = new FakeHybridResilientRespDatabase();
             var repository = CreateRepository(db, new TestLog());
 
-            var tenantRegistryId = 6;
+            const int tenantRegistryId = 6;
             var modelGuid = Guid.NewGuid();
             var entryGuidToRemove = Guid.NewGuid();
             var entryGuidToKeep = Guid.NewGuid();

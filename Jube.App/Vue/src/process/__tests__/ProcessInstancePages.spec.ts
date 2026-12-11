@@ -17,9 +17,13 @@ import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests_
 import ProcessInstancePage from '../ProcessInstancePage.vue'
 
 const me = vi.fn()
+const replace = vi.fn()
 
 vi.mock('vue-router', () => ({
+  onBeforeRouteLeave: () => undefined,
+  onBeforeRouteUpdate: () => undefined,
   useRoute: () => ({ params: { id: '7' } }),
+  useRouter: () => ({ replace }),
   RouterLink: defineComponent({
     props: { to: { type: [Object, String], default: '' } },
     setup:
@@ -40,6 +44,12 @@ vi.mock('../BpmnPreview.vue', () => ({
     setup: (props) => () =>
       h('div', { 'data-testid': 'preview-stub', 'data-markers': JSON.stringify(props.markers) }),
   }),
+}))
+
+vi.mock('../../components/DataGrid.vue', async () => ({
+  default: (await import('../../test-support/gridStub')).gridStub(
+    (action, row) => `incident-${action}-${row.id}`,
+  ),
 }))
 
 let harness: Harness | undefined
@@ -257,5 +267,33 @@ describe('ProcessInstancePage', () => {
     harness = await mountWith(ProcessInstancePage, {})
 
     expect(harness.byTestId('instance-failed')).not.toBeNull()
+  })
+})
+
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+
+  return event.defaultPrevented
+}
+
+describe('ProcessInstancePage unsaved cancel reason', () => {
+  it('guards the tab while a cancel reason is typed', async () => {
+    me.mockResolvedValue({ userName: 'x', permissions: [82, 84], landlord: false })
+    api = stubApi([
+      ['GET', /\/api\/ProcessInstance\/7$/, () => ({ status: 200, body: detail(false) })],
+    ])
+    harness = await mountWith(ProcessInstancePage, {})
+
+    const reason = harness.byTestId('instance-cancel-reason') as HTMLInputElement | null
+
+    expect(reason).not.toBeNull()
+    expect(unloadBlocked()).toBe(false)
+
+    reason!.value = 'Raised in error'
+    reason!.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness.settle()
+
+    expect(unloadBlocked()).toBe(true)
   })
 })

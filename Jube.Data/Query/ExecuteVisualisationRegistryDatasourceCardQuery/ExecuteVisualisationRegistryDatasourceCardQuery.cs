@@ -19,12 +19,12 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Exceptions;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 
@@ -36,11 +36,12 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
 
         public const string StatementTimeoutSecondsDataKey = "Jube.CardQuery.StatementTimeoutSeconds";
 
-        public async Task<ExecuteVisualisationRegistryDatasourceCardQueryDto> ExecuteAsync(
-            int visualisationRegistryId, string sql, IReadOnlyDictionary<int, string> suppliedByParameterId,
+        public async Task<ExecuteVisualisationRegistryDatasourceCardQueryDto> ExecuteAsync(int visualisationRegistryId,
+            string sql, IReadOnlyDictionary<int, string> suppliedByParameterId,
             bool assumeLocalDates, string reportConnectionString, ILog log,
             IReadOnlyDictionary<string, string> allowedTables, int maximumRows, int? contextId = null,
-            CancellationToken token = default, ReportLimits limits = null)
+            ReportLimits limits = null,
+            CancellationToken token = default)
         {
             var registries = await dbContext.VisualisationRegistry
                 .Where(w => w.Id == visualisationRegistryId
@@ -79,7 +80,7 @@ namespace Jube.Data.Query.ExecuteVisualisationRegistryDatasourceCardQuery
 
                 if (value != null)
                 {
-                    values.TryAdd(parameter.Name.Replace(" ", "_"), value);
+                    values.TryAdd(TokenName.Escape(parameter.Name), value);
                 }
             }
 

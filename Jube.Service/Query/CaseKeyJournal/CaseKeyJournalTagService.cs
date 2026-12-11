@@ -22,8 +22,6 @@ using Jube.Service.Observability;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json.Linq;
@@ -186,8 +184,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                 }
 
                 var result = await ApplyAsync(modelId, transactions,
-                    (_, current) => current.Where(name => !remove.Contains(name))
-                        .Concat(add.Where(name => !current.Contains(name))).ToArray(), token)
+                    (_, current) =>
+                    [
+                        .. current.Where(name => !remove.Contains(name))
+                            .Concat(add.Where(name => !current.Contains(name)))
+                    ], token)
                     .ConfigureAwait(false);
 
                 op.Rows(result.Current.Length);
@@ -330,7 +331,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 }
 
                 var updated = await archiveRepository.UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(
-                    archive.EntityAnalysisModelInstanceEntryGuid, after, token).ConfigureAwait(false);
+                    archive.EntityAnalysisModelInstanceEntryGuid, after, tenantRegistryId, token).ConfigureAwait(false);
 
                 await caseRepository.UpdateArchiveJsonAsync(archive.EntityAnalysisModelInstanceEntryGuid,
                     updated.Json, token).ConfigureAwait(false);
@@ -393,7 +394,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 throw Invalid("Tag", CaseKeyJournalResources.TagNameInvalid, "TagNameInvalid");
             }
 
-            return cleaned.Distinct(StringComparer.Ordinal).ToList();
+            return [.. cleaned.Distinct(StringComparer.Ordinal)];
         }
 
         private void Validate(int requested, int distinct, List<string> add, List<string> remove)

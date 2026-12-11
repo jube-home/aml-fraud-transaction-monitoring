@@ -24,8 +24,6 @@ export const actionToneById: Record<string, GridActionTone> = {
   release: 'success',
   reject: 'error',
   revoke: 'error',
-  delete: 'error',
-  remove: 'error',
   stop: 'error',
   requeue: 'primary',
   break: 'error',

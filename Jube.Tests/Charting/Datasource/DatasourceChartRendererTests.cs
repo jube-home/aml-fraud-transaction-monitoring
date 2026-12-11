@@ -33,25 +33,25 @@ namespace Jube.Test.Charting.Datasource
 
         private static readonly DatasourceChartPresentation inline = new(ChartStyleMode.Inline, ThemeMode.Dark);
 
-        private static readonly (string Name, SeriesDataType Type) Day = ("Day", SeriesDataType.Text);
-        private static readonly (string Name, SeriesDataType Type) Alpha = ("Alpha", SeriesDataType.Decimal);
-        private static readonly (string Name, SeriesDataType Type) Beta = ("Beta", SeriesDataType.Integer);
+        private static readonly (string Name, SeriesDataType Type) day = ("Day", SeriesDataType.Text);
+        private static readonly (string Name, SeriesDataType Type) alpha = ("Alpha", SeriesDataType.Decimal);
+        private static readonly (string Name, SeriesDataType Type) beta = ("Beta", SeriesDataType.Integer);
 
         private static DatasourceFrame Frame((string Name, SeriesDataType Type)[] columns, params object?[][] rows)
         {
             return new DatasourceFrame(
-                columns.Select((c, i) => new DatasourceColumn(c.Name, i + 1, c.Type.ToString(), c.Type)).ToList(),
+                [.. columns.Select((c, i) => new DatasourceColumn(c.Name, i + 1, c.Type.ToString(), c.Type))],
                 rows);
         }
 
         private static object?[][] Rows(int count, Func<int, object?[]> row)
         {
-            return Enumerable.Range(0, count).Select(row).ToArray();
+            return [.. Enumerable.Range(0, count).Select(row)];
         }
 
         private static DatasourceFrame Categorical()
         {
-            return Frame([Day, Alpha, Beta], Rows(6, i => [$"D{i}", 1.5 + i, 10 + i * 2]));
+            return Frame([day, alpha, beta], Rows(6, i => [$"D{i}", 1.5 + i, 10 + i * 2]));
         }
 
         private static Dictionary<DatasourceDisplayKind, DatasourceFrame> Samples()
@@ -78,24 +78,24 @@ namespace Jube.Test.Charting.Datasource
             var y = ("Y", SeriesDataType.Decimal);
             all[DatasourceDisplayKind.Scatter] = Frame([x, y], Rows(12, i => [i * 1.0, i * i * 0.5]));
             all[DatasourceDisplayKind.Polar] = Frame([x, y], Rows(12, i => [i * 30.0, 1.0 + i % 4]));
-            all[DatasourceDisplayKind.Histogram] = Frame([Alpha], Rows(40, i => [Math.Sin(i) * 10]));
+            all[DatasourceDisplayKind.Histogram] = Frame([alpha], Rows(40, i => [Math.Sin(i) * 10]));
 
             all[DatasourceDisplayKind.Heatmap] = Frame(
                 [("RowCat", SeriesDataType.Text), ("ColCat", SeriesDataType.Text), ("V", SeriesDataType.Decimal)],
                 Rows(9, i => [$"R{i / 3}", $"C{i % 3}", i * 1.0]));
 
             all[DatasourceDisplayKind.BoxPlot] = Frame(
-                [Day, ("Min", SeriesDataType.Decimal), ("Q1", SeriesDataType.Decimal),
+                [day, ("Min", SeriesDataType.Decimal), ("Q1", SeriesDataType.Decimal),
                     ("Med", SeriesDataType.Decimal), ("Q3", SeriesDataType.Decimal), ("Max", SeriesDataType.Decimal)],
                 Rows(4, i => [$"G{i}", 1.0 + i, 2.0 + i, 3.0 + i, 4.0 + i, 5.0 + i]));
 
             all[DatasourceDisplayKind.Candlestick] = Frame(
-                [Day, ("Open", SeriesDataType.Decimal), ("High", SeriesDataType.Decimal),
+                [day, ("Open", SeriesDataType.Decimal), ("High", SeriesDataType.Decimal),
                     ("Low", SeriesDataType.Decimal), ("Close", SeriesDataType.Decimal)],
                 Rows(6, i => [$"D{i}", 10.0 + i, 14.0 + i, 8.0 + i, 12.0 + i]));
 
             all[DatasourceDisplayKind.Gauge] = Frame([("Score", SeriesDataType.Decimal), ("Goal", SeriesDataType.Decimal)],
-                [[62.0, 80.0]]);
+                [62.0, 80.0]);
 
             all[DatasourceDisplayKind.Map] = Frame(
                 [("Latitude", SeriesDataType.Decimal), ("Longitude", SeriesDataType.Decimal),
@@ -112,7 +112,7 @@ namespace Jube.Test.Charting.Datasource
 
         private static DatasourceDisplayKind[] DrawableKinds()
         {
-            return Enum.GetValues<DatasourceDisplayKind>().Where(k => k != DatasourceDisplayKind.Template).ToArray();
+            return [.. Enum.GetValues<DatasourceDisplayKind>().Where(k => k != DatasourceDisplayKind.Template)];
         }
 
         public static IEnumerable<object[]> Kinds()
@@ -170,7 +170,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void AnExplicitMappingSelectsTheSeriesAndLeavesTheOtherColumnsForTheGrid()
         {
-            var frame = Frame([Day, Alpha, ("Notes", SeriesDataType.Text), Beta],
+            var frame = Frame([day, alpha, ("Notes", SeriesDataType.Text), beta],
                 Rows(4, i => [$"D{i}", 1.0 + i, "note", 5 + i]));
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame,
@@ -198,7 +198,7 @@ namespace Jube.Test.Charting.Datasource
         public void OptionalRolesAreNotTakenByPositionUnlessTheyAreMarkedAutomatic()
         {
             var kind = DatasourceChartKinds.Get(DatasourceDisplayKind.Column);
-            var frame = Frame([Day, Alpha, ("Region", SeriesDataType.Text)], Rows(2, i => [$"D{i}", 1.0 + i, "north"]));
+            var frame = Frame([day, alpha, ("Region", SeriesDataType.Text)], Rows(2, i => [$"D{i}", 1.0 + i, "north"]));
 
             var mapping = DatasourceChartMappingResolver.Resolve(kind, frame, null);
 
@@ -220,8 +220,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ALongFormResultIsPivotedIntoOneSeriesPerDistinctSeriesValue()
         {
-            var frame = Frame([Day, ("Region", SeriesDataType.Text), Alpha],
-                [["Mon", "north", 1.0], ["Mon", "south", 2.0], ["Tue", "north", 3.0], ["Tue", "south", 4.0]]);
+            var frame = Frame([day, ("Region", SeriesDataType.Text), alpha],
+                ["Mon", "north", 1.0], ["Mon", "south", 2.0], ["Tue", "north", 3.0], ["Tue", "south", 4.0]);
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame,
                 new Dictionary<DatasourceChartRole, IReadOnlyList<string>>
@@ -235,8 +235,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void APivotRefusesTwoRowsForTheSameCategoryAndSeries()
         {
-            var frame = Frame([Day, ("Region", SeriesDataType.Text), Alpha],
-                [["Mon", "north", 1.0], ["Mon", "north", 2.0]]);
+            var frame = Frame([day, ("Region", SeriesDataType.Text), alpha],
+                ["Mon", "north", 1.0], ["Mon", "north", 2.0]);
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame,
                 new Dictionary<DatasourceChartRole, IReadOnlyList<string>>
@@ -250,7 +250,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ALineOverATimeColumnDrawsATimeAxis()
         {
-            var frame = Frame([("At", SeriesDataType.DateTime), Alpha],
+            var frame = Frame([("At", SeriesDataType.DateTime), alpha],
                 Rows(5, i => [new DateTime(2026, 1, 1 + i, 0, 0, 0, DateTimeKind.Utc), 1.0 + i]));
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Line, frame, null, external);
@@ -262,7 +262,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ANumericCategoryColumnDrawsALineAgainstTheNumbers()
         {
-            var frame = Frame([("Step", SeriesDataType.Integer), Alpha], Rows(5, i => [i * 10, 1.0 + i]));
+            var frame = Frame([("Step", SeriesDataType.Integer), alpha], Rows(5, i => [i * 10, 1.0 + i]));
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Line, frame, null, external);
 
@@ -298,7 +298,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void AResultWithNoSuitableColumnForARoleSaysWhichRoleIsUnsatisfied()
         {
-            var frame = Frame([Day], Rows(3, i => [$"D{i}"]));
+            var frame = Frame([day], Rows(3, i => [$"D{i}"]));
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame, null, external);
 
@@ -309,7 +309,7 @@ namespace Jube.Test.Charting.Datasource
         public void SplittingBySeriesWithSeveralValueColumnsIsRefused()
         {
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Column,
-                Frame([Day, Alpha, Beta, ("Region", SeriesDataType.Text)], Rows(2, i => [$"D{i}", 1.0, 2, "n"])),
+                Frame([day, alpha, beta, ("Region", SeriesDataType.Text)], Rows(2, i => [$"D{i}", 1.0, 2, "n"])),
                 new Dictionary<DatasourceChartRole, IReadOnlyList<string>>
                 {
                     [DatasourceChartRole.Series] = ["Region"]
@@ -322,7 +322,7 @@ namespace Jube.Test.Charting.Datasource
         public void NoRowsIsExplainedNotThrownAsAnArgumentFault()
         {
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Column,
-                Frame([Day, Alpha], []), null, external);
+                Frame([day, alpha]), null, external);
 
             act.Should().Throw<DatasourceChartException>().WithMessage("*no rows*");
         }
@@ -330,7 +330,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void TooManyCategoriesIsExplainedWithAHintToAggregate()
         {
-            var frame = Frame([Day, Alpha], Rows(2100, i => [$"D{i}", 1.0]));
+            var frame = Frame([day, alpha], Rows(2100, i => [$"D{i}", 1.0]));
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame, null, external);
 
@@ -340,7 +340,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void NullAndNonFiniteValuesBecomeGapsAndNeverReachTheSvg()
         {
-            var frame = Frame([Day, Alpha], [["a", 1.0], ["b", null], ["c", double.NaN], ["d", 4.0]]);
+            var frame = Frame([day, alpha], ["a", 1.0], ["b", null], ["c", double.NaN], ["d", 4.0]);
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Line, frame, null, external);
 
@@ -350,7 +350,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void TextInTheDataCannotInjectMarkup()
         {
-            var frame = Frame([Day, Alpha], [["<script>alert(1)</script>", 1.0], ["\"onload=\"x", 2.0]]);
+            var frame = Frame([day, alpha], ["<script>alert(1)</script>", 1.0], ["\"onload=\"x", 2.0]);
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Column, frame, null, external);
 
@@ -376,7 +376,7 @@ namespace Jube.Test.Charting.Datasource
         public void ACountryMapFindsItsCountryByNameAndColoursByTheNumber()
         {
             var frame = Frame([("CountryCode", SeriesDataType.Text), ("Score", SeriesDataType.Decimal)],
-                [["FRA", 1.0], ["DEU", 5.0], ["BRA", 9.0]]);
+                ["FRA", 1.0], ["DEU", 5.0], ["BRA", 9.0]);
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Map, frame, null, external);
 
@@ -386,7 +386,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ALoneNumericColumnIsNeverMistakenForALatitude()
         {
-            var frame = Frame([("Where", SeriesDataType.Text), ("Score", SeriesDataType.Decimal)], [["FRA", 1.0]]);
+            var frame = Frame([("Where", SeriesDataType.Text), ("Score", SeriesDataType.Decimal)], ["FRA", 1.0]);
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Map, frame, null, external);
 
@@ -396,7 +396,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void AnExplicitMappingMakesAMapOutOfColumnsWithNoObviousNames()
         {
-            var frame = Frame([("A", SeriesDataType.Decimal), ("B", SeriesDataType.Decimal)], [[48.9, 2.4]]);
+            var frame = Frame([("A", SeriesDataType.Decimal), ("B", SeriesDataType.Decimal)], [48.9, 2.4]);
 
             var svg = DatasourceChartRenderer.Render(DatasourceDisplayKind.Map, frame,
                 new Dictionary<DatasourceChartRole, IReadOnlyList<string>>
@@ -413,7 +413,7 @@ namespace Jube.Test.Charting.Datasource
         {
             var frame = Frame(
                 [("Country", SeriesDataType.Text), ("A", SeriesDataType.Decimal), ("B", SeriesDataType.Decimal)],
-                [["FRA", 48.9, 2.4]]);
+                ["FRA", 48.9, 2.4]);
 
             var kind = DatasourceChartKinds.Get(DatasourceDisplayKind.Map);
 
@@ -433,7 +433,7 @@ namespace Jube.Test.Charting.Datasource
             var frame = Frame(
                 [("Where", SeriesDataType.Text), ("Latitude", SeriesDataType.Decimal),
                     ("Longitude", SeriesDataType.Decimal), ("Score", SeriesDataType.Decimal)],
-                [["FRA", 48.9, 2.4, 3.0]]);
+                ["FRA", 48.9, 2.4, 3.0]);
 
             var kind = DatasourceChartKinds.Get(DatasourceDisplayKind.Map);
 
@@ -450,7 +450,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void AnUnsatisfiedRoleIsExplainedInPlainGrammar()
         {
-            var frame = Frame([Day, Alpha], Rows(2, i => [$"D{i}", 1.0 + i]));
+            var frame = Frame([day, alpha], Rows(2, i => [$"D{i}", 1.0 + i]));
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Candlestick, frame, null, external);
 
@@ -461,7 +461,7 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ALatitudeWithoutALongitudeIsRefused()
         {
-            var frame = Frame([("Latitude", SeriesDataType.Decimal), ("Score", SeriesDataType.Decimal)], [[48.9, 2.4]]);
+            var frame = Frame([("Latitude", SeriesDataType.Decimal), ("Score", SeriesDataType.Decimal)], [48.9, 2.4]);
 
             var act = () => DatasourceChartRenderer.Render(DatasourceDisplayKind.Map, frame, null, external);
 
@@ -504,7 +504,7 @@ namespace Jube.Test.Charting.Datasource
 
             var card = DatasourceCardAssembler.Build(
                 new DatasourceCardIdentity(1, Guid.NewGuid(), "Revenue by day", 2, 2, 1), result, 5, null,
-                DatasourceDisplayKind.Column, null, false, new DatasourceCardRequestDto(), null!);
+                DatasourceDisplayKind.Column, null, false, new VisualisationRegistryDatasourceCardRequestDto(), null!);
 
             card.Display!.Markup.Should().Contain("Revenue by day");
         }

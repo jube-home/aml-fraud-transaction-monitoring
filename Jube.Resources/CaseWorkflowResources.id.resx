@@ -112,6 +112,24 @@
     <value>Registri grafik tidak ditemukan.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>Target tingkat layanan harus antara 1 dan 525600 menit, atau dikosongkan bila tidak ada target.</value>
+    <value>Target tingkat layanan harus dari 1 menit hingga 365 hari, atau dikosongkan bila tidak ada target.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>Bidang nilai harus {0} karakter atau kurang.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>Bidang nilai harus menyebut bidang permintaan Integer atau Float yang aktif pada model.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>Tingkat keparahan tipologi harus berupa nilai dari 1 sampai 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>Target penyelesaian tidak boleh lebih singkat daripada target pertama dilihat atau target pengambilan kepemilikan.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Pilih salah satu satuan yang tersedia.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Masukkan bilangan bulat dari {0} sampai {1}.</value>
   </data>
 </root>

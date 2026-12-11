@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>نام زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>نام حرف سے شروع ہونا چاہیے اور صرف حروف اور ہندسوں پر مشتمل ہونا چاہیے، کیونکہ قواعد اسے Graph.{Name} کے طور پر پڑھتے ہیں۔</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>اس نام کی ہستی ماڈل میں پہلے سے موجود ہے۔</value>
   </data>

@@ -61,6 +61,11 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
             return ToView(await service.CancelRunAsync(runId, token).ConfigureAwait(false));
         }
 
+        public Task WaitAsync(int runId, int waitSeconds, CancellationToken token = default)
+        {
+            return service.WaitForRunAsync(runId, waitSeconds, token);
+        }
+
         public async Task<ClustererTrainingRunResultView> GetResultAsync(int runId, CancellationToken token = default)
         {
             var result = await service.GetRunResultAsync(runId, token).ConfigureAwait(false);

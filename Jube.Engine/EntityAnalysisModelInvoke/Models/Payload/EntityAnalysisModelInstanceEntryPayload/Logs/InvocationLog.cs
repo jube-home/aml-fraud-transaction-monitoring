@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using MessagePack;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -18,12 +19,31 @@ using System.Threading;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Logs
 {
+    [MessagePackObject]
     public class InvocationLog
     {
         private readonly Lock entriesLock = new();
         private readonly List<InvocationLogEntry> entries = [];
+
+        public InvocationLog()
+        {
+        }
+
+        [SerializationConstructor]
+        public InvocationLog(DateTime anchorDate, IReadOnlyList<InvocationLogEntry> entries)
+        {
+            AnchorDate = anchorDate;
+
+            if (entries != null)
+            {
+                this.entries.AddRange(entries);
+            }
+        }
+
+        [Key(0)]
         public DateTime AnchorDate { get; set; }
 
+        [Key(1)]
         public IReadOnlyList<InvocationLogEntry> Entries
         {
             get

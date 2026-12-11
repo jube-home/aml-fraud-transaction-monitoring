@@ -19,8 +19,6 @@ using Jube.Service.Exceptions;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Newtonsoft.Json;
 using BindingRow = Jube.Data.Poco.ProcessBinding;
@@ -88,6 +86,19 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             return row is { Enabled: true, ModeId: 2 } ? row : null;
         }
 
+        public async Task<BindingRow?> FindHoldBindingAsync(
+            CaseDecisionKind kind, Guid? releaseHookGuid, Guid caseWorkflowGuid, CancellationToken token = default)
+        {
+            var hookRow = releaseHookGuid is { } guid
+                ? await new ProcessBindingRepository(dbContext, tenantRegistryId, userName)
+                    .GetByEntityAsync((short)ProcessBindingEntityKind.ReleaseHook, guid, (short)kind, token)
+                    .ConfigureAwait(false)
+                : null;
+
+            return HoldBinding.Choose(hookRow,
+                await FindBindingAsync(kind, caseWorkflowGuid, token).ConfigureAwait(false));
+        }
+
         public async Task<ServiceException> RequestAsync(
             CaseDecisionKind kind, RulePoco existing, object model, BindingRow binding,
             IReadOnlyDictionary<string, object?> extra, CancellationToken token = default)
@@ -107,7 +118,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
             if (payload.Length > MaximumPayloadCharacters)
             {
-                return new ConflictException($"The request is too large to be decided by a process.");
+                return new ConflictException("The request is too large to be decided by a process.");
             }
 
             var request = await requests.InsertPendingAsync(new RequestRow
@@ -170,7 +181,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
         private async Task<ServiceException> AlreadyPendingAsync(
             CaseDecisionKind kind, int caseId, CancellationToken token)
         {
-            var pending = (short)CaseDecisionState.Pending;
+            const short pending = (short)CaseDecisionState.Pending;
             var kindId = (short)kind;
 
             var existing = await requests.GetLastByCaseIdKindIdStateIdAsync(caseId, kindId, pending, token)

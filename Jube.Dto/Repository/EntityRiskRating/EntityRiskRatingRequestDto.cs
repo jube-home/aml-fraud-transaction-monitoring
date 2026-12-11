@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.ComponentModel;
 using MessagePack;
 
@@ -42,7 +41,7 @@ namespace Jube.Dto.Repository.EntityRiskRating
         [Key(3)]
         public int TierId { get; set; }
 
-        [Description("The score proposed.")]
+        [Description("Always empty for a proposal: the institution's score arrives by import only.")]
         [Key(4)]
         public double? Score { get; set; }
 
@@ -85,5 +84,13 @@ namespace Jube.Dto.Repository.EntityRiskRating
         [Description("The reason given with the decision.")]
         [Key(14)]
         public string? DecisionNote { get; set; }
+
+        [Description("The tier the evidence suggested when it was proposed: 1 Low, 2 Medium, 3 High. Set by the service.")]
+        [Key(15)]
+        public int? SuggestedTierId { get; set; }
+
+        [Description("The evidence held about the key when it was proposed. Set by the service.")]
+        [Key(16)]
+        public EntityRiskEvidenceDto? Evidence { get; set; }
     }
 }

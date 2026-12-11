@@ -19,8 +19,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     using Context;
     using Data.Context;
     using Jube.Case;
-    using Jube.BackgroundJobs;
-    using Jube.TaskCancellation;
+    using Jube.BackgroundJobs.PlatformHold;
 
     public class CaseDigestStarter(Context context)
     {
@@ -41,6 +40,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!token.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CaseDigestTask", token).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try

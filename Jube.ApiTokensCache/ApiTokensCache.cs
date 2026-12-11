@@ -13,7 +13,8 @@
 
 namespace Jube.ApiTokensCache
 {
-    using Jube.BackgroundJobs;
+using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.PlatformHold;
 using System.Collections.Concurrent;
     using Cache;
     using Cache.Resp.CacheUserRegistryApiKey.Events;
@@ -74,6 +75,8 @@ using System.Collections.Concurrent;
 
                 try
                 {
+                    await PlatformHoldGate.WaitAsync("InstantiateApiTokensCache", taskCoordinator.CancellationToken);
+
                     run = job.Start();
                     await FetchKeysFromDatabaseAsync(taskCoordinator.CancellationToken);
                     run.Dispose();

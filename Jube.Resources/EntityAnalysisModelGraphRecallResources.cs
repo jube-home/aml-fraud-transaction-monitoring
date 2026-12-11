@@ -21,7 +21,6 @@ namespace Jube.Resources
         public const string EntityAnalysisModelNotFound = nameof(EntityAnalysisModelNotFound);
         public const string NameRequired = nameof(NameRequired);
         public const string NameMaxLength = nameof(NameMaxLength);
-        public const string NameNotIdentifier = nameof(NameNotIdentifier);
         public const string NameAlreadyExists = nameof(NameAlreadyExists);
         public const string RequestXPathNameRequired = nameof(RequestXPathNameRequired);
         public const string KeyMaxLength = nameof(KeyMaxLength);

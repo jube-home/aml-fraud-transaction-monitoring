@@ -31,7 +31,7 @@ namespace Jube.Service.Process
     public sealed class ServiceOperationStepExecutor(
         Func<DbContext> contextFactory,
         IServiceProvider services,
-        string? connectionString,
+        ConnectionStringSource? connectionString,
         ILog log,
         IReadOnlyDictionary<string, string>? operations = null) : IStepExecutor
     {
@@ -53,8 +53,8 @@ namespace Jube.Service.Process
 
             await using var dbContext = contextFactory();
 
-            var binding = new ServiceAgentBindingContext(dbContext, context.Identity.UserName, services, token,
-                false, connectionString, 4, null, MaximumResultCharacters, context.TenantRegistryId);
+            var binding = new ServiceAgentBindingContext(dbContext, context.Identity.UserName, services,
+                false, token, connectionString, 4, null, MaximumResultCharacters, context.TenantRegistryId);
 
             var bound = PageAgentToolBinder.Bind(binding, [operation], log);
 

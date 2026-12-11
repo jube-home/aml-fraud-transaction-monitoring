@@ -34,6 +34,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelsSynchronisationSchedulesBy
     {
         private readonly List<int> scheduleIds = [];
         private readonly List<int> nodeIds = [];
+        private readonly List<int> tenantIds = [];
+        private readonly List<int> modelIds = [];
         private string instance = string.Empty;
         private int tenantRegistryId;
         private DateTime now;
@@ -71,6 +73,18 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelsSynchronisationSchedulesBy
                 await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry.Where(w => w.Id == id)
                     .DeleteAsync();
             }
+
+            foreach (var id in modelIds)
+            {
+                await dbContext.EntityAnalysisModel.Where(w => w.Id == id).DeleteAsync();
+            }
+
+            foreach (var id in tenantIds)
+            {
+                await dbContext.EntityAnalysisModelSynchronisationSchedule.Where(w => w.TenantRegistryId == id)
+                    .DeleteAsync();
+                await dbContext.TenantRegistry.Where(w => w.Id == id).DeleteAsync();
+            }
         }
 
         private async Task<int> NewModelAsync()
@@ -99,6 +113,132 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelsSynchronisationSchedulesBy
                 CreatedUser = fx.Seed.UserWithPermission,
                 EntityAnalysisModelId = modelId
             }));
+        }
+
+        private async Task<int> NewTenantAsync(byte active = 1, byte deleted = 0)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var id = await dbContext.InsertWithInt32IdentityAsync(new TenantRegistry
+            {
+                Name = $"{DatabaseFixture.Prefix}Sv{Guid.NewGuid():N}"[..40],
+                Active = active,
+                Locked = 0,
+                Deleted = deleted,
+                Landlord = 0,
+                Version = 1,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            });
+
+            tenantIds.Add(id);
+
+            return id;
+        }
+
+        private async Task AddModelAsync(int tenant, byte deleted = 0)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            modelIds.Add(await dbContext.InsertWithInt32IdentityAsync(new ModelPoco
+            {
+                Name = $"{DatabaseFixture.Prefix}Sv{Guid.NewGuid():N}"[..40],
+                Guid = Guid.NewGuid(),
+                Active = 1,
+                Locked = 0,
+                Deleted = deleted,
+                Version = 1,
+                TenantRegistryId = tenant,
+                CreatedDate = DateTime.UtcNow,
+                CreatedUser = DatabaseFixture.Prefix
+            }));
+        }
+
+        private async Task<List<GetEntityAnalysisModelsSynchronisationSchedulesByInstanceNameQueryDto>> AllAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            return await new GetEntityAnalysisModelsSynchronisationSchedulesByInstanceNameQuery(dbContext)
+                .ExecuteAsync(instance);
+        }
+
+        [Fact]
+        public async Task AnActiveTenantWithAModelAndNoScheduleRowIsListedAndNotPendingAsync()
+        {
+            var tenant = await NewTenantAsync();
+            await AddModelAsync(tenant);
+
+            var listed = (await AllAsync()).Single(s => s.TenantRegistryId == tenant);
+
+            listed.SynchronisationPending.Should().BeFalse();
+            listed.EntityAnalysisModelIds.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task ATenantWithNeitherAModelNorAScheduleRowIsNotListedAsync()
+        {
+            var tenant = await NewTenantAsync();
+
+            (await AllAsync()).Should().NotContain(c => c.TenantRegistryId == tenant);
+        }
+
+        [Fact]
+        public async Task ATenantWhoseOnlyModelIsDeletedIsNotListedAsync()
+        {
+            var tenant = await NewTenantAsync();
+            await AddModelAsync(tenant, 1);
+
+            (await AllAsync()).Should().NotContain(c => c.TenantRegistryId == tenant);
+        }
+
+        [Fact]
+        public async Task AnInactiveTenantIsNotListedEvenWithAModelAndAScheduleRowAsync()
+        {
+            var tenant = await NewTenantAsync(0);
+            await AddModelAsync(tenant);
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                scheduleIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new EntityAnalysisModelSynchronisationSchedule
+                    {
+                        CreatedDate = now,
+                        ScheduleDate = now.AddSeconds(-30),
+                        TenantRegistryId = tenant,
+                        CreatedUser = fx.Seed.UserWithPermission
+                    }));
+            }
+
+            (await AllAsync()).Should().NotContain(c => c.TenantRegistryId == tenant);
+        }
+
+        [Fact]
+        public async Task ADeletedTenantIsNotListedAsync()
+        {
+            var tenant = await NewTenantAsync(1, 1);
+            await AddModelAsync(tenant);
+
+            (await AllAsync()).Should().NotContain(c => c.TenantRegistryId == tenant);
+        }
+
+        [Fact]
+        public async Task ATenantWithAScheduleRowAndNoModelIsStillListedAsync()
+        {
+            var tenant = await NewTenantAsync();
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                scheduleIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                    new EntityAnalysisModelSynchronisationSchedule
+                    {
+                        CreatedDate = now,
+                        ScheduleDate = now.AddSeconds(-30),
+                        TenantRegistryId = tenant,
+                        CreatedUser = fx.Seed.UserWithPermission
+                    }));
+            }
+
+            (await AllAsync()).Single(s => s.TenantRegistryId == tenant).SynchronisationPending.Should().BeTrue();
         }
 
         private async Task<GetEntityAnalysisModelsSynchronisationSchedulesByInstanceNameQueryDto> OursAsync()
@@ -134,7 +274,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelsSynchronisationSchedulesBy
             var result = await OursAsync();
 
             result.SynchronisationPending.Should().BeTrue();
-            result.EntityAnalysisModelIds.Should().BeEquivalentTo(new[] { first, second });
+            result.EntityAnalysisModelIds.Should().BeEquivalentTo([first, second]);
         }
 
         [Fact]

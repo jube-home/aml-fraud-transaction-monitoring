@@ -42,6 +42,34 @@ describe('story address', () => {
     expect(decodeAddress('EntityAnalysisModel:3,~integrity')).toEqual(address)
   })
 
+  it('round trips the approvals required step', () => {
+    const address = { modelId: 3, operate: 'approvals' as const, steps: [] }
+
+    expect(encodeAddress(address)).toBe('EntityAnalysisModel:3,~approvals')
+    expect(decodeAddress('EntityAnalysisModel:3,~approvals')).toEqual(address)
+  })
+
+  it('round trips an archive key field and a governance view over a record', () => {
+    const field = '0a000000-0000-4000-8000-000000000001'
+    const keys = {
+      modelId: 3,
+      operate: 'archive-keys' as const,
+      keyField: field,
+      steps: [],
+    }
+
+    expect(encodeAddress(keys)).toBe(`EntityAnalysisModel:3,~archive-keys,ArchiveKey:${field}`)
+    expect(decodeAddress(encodeAddress(keys))).toEqual(keys)
+
+    const governed = {
+      modelId: 3,
+      operate: 'governance' as const,
+      steps: [{ area: 'ExhaustiveSearchInstance', id: 4 }],
+    }
+
+    expect(decodeAddress(encodeAddress(governed))).toEqual(governed)
+  })
+
   it('refuses an address that does not start with a model', () => {
     expect(decodeAddress('CaseWorkflow:5').modelId).toBeUndefined()
     expect(decodeAddress('EntityAnalysisModel:x').modelId).toBeUndefined()
@@ -59,5 +87,19 @@ describe('story address', () => {
       expect(decodeAddress(`EntityAnalysisModel:${hostile}`).modelId).toBeUndefined()
       expect(decodeAddress(`EntityAnalysisModel:1,Tag:${hostile}`).steps).toEqual([])
     }
+  })
+})
+
+describe('record view addresses', () => {
+  it.each(['EntityAnalysisModel:1,CaseWorkflow:5,~processes', 'EntityAnalysisModel:1,~integrity'])(
+    'round trips %s',
+    (text) => {
+      expect(encodeAddress(decodeAddress(text))).toBe(text)
+    },
+  )
+
+  it('reads the view only after at least one record', () => {
+    expect(decodeAddress('EntityAnalysisModel:1,CaseWorkflow:5,~processes').view).toBe('processes')
+    expect(decodeAddress('EntityAnalysisModel:1,~processes').view).toBeUndefined()
   })
 })

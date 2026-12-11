@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>ეს მნიშვნელობა სიაში უკვე არსებობს.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>მნიშვნელობა არ შეიძლება შეიცავდეს მძიმეს, რადგან მძიმე ჰყოფს სიის მნიშვნელობებს.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>აუცილებელია მოქმედი სია.</value>
   </data>

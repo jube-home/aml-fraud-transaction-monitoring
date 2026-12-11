@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107710000)]
-    public class CreateAskJoobyAgentGuardRejectionTable : Migration
+    public class CreateAskJoobyAgentGuardRejectionTable : AnnouncedMigration
     {
         public override void Up()
         {
@@ -74,8 +75,8 @@ namespace Jube.Migrations.Branches.AskJooby
                          DO $$
                          BEGIN
                            IF EXISTS (SELECT 1 FROM information_schema.tables
-                                      WHERE table_schema = 'public' AND table_name = '{table}') THEN
-                             EXECUTE format('COMMENT ON TABLE public."{table}" IS %L', '{quoted}');
+                                      WHERE table_schema = current_schema() AND table_name = '{table}') THEN
+                             EXECUTE format('COMMENT ON TABLE "{table}" IS %L', '{quoted}');
                            END IF;
                          END $$;
                          """);
@@ -89,9 +90,9 @@ namespace Jube.Migrations.Branches.AskJooby
                          DO $$
                          BEGIN
                            IF EXISTS (SELECT 1 FROM information_schema.columns
-                                      WHERE table_schema = 'public' AND table_name = '{table}'
+                                      WHERE table_schema = current_schema() AND table_name = '{table}'
                                         AND column_name = '{column}') THEN
-                             EXECUTE format('COMMENT ON COLUMN public."{table}"."{column}" IS %L', '{quoted}');
+                             EXECUTE format('COMMENT ON COLUMN "{table}"."{column}" IS %L', '{quoted}');
                            END IF;
                          END $$;
                          """);

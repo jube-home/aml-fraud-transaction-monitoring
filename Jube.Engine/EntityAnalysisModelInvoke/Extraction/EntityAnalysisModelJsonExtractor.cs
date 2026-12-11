@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Text;
 using Jube.Cryptography;
 using Jube.Data.Poco;
 using Jube.Dictionary;
@@ -27,7 +26,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using System.Linq;
 using log4net;
-using Newtonsoft.Json.Linq;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
@@ -48,13 +47,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 availableModels.ToDictionary(kv => kv.Key, kv => kv.Value.Snapshot);
 
         public Context.Context CreateContext(
-            MemoryStream inputStream)
+            MemoryStream inputStream, Guid entityAnalysisModelInstanceEntryGuid = default,
+            DateTime? receivedReferenceDate = null)
         {
             var stopwatch = new Stopwatch();
             stopwatch.Start();
 
             var entityAnalysisModelInstanceEntryPayload =
-                EntityAnalysisModelInstanceEntryPayloadHelpers.Create(entityAnalysisModel, Guid.Empty, snapshot);
+                EntityAnalysisModelInstanceEntryPayloadHelpers.Create(entityAnalysisModel,
+                    entityAnalysisModelInstanceEntryGuid, snapshot);
 
             entityAnalysisModelInstanceEntryPayload.Payload =
                 new DictionaryNoBoxing<string>(snapshot.PayloadInitialSize);
@@ -68,7 +69,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             requestJson.AttachDocument(entityAnalysisModelInstanceEntryPayload);
 
             var (entryId, referenceDate) = ExtractEntryAndReferenceDate(requestJson,
-                entityAnalysisModel, entityAnalysisModelInstanceEntryPayload.Payload);
+                entityAnalysisModel, entityAnalysisModelInstanceEntryPayload.Payload, receivedReferenceDate);
 
             entityAnalysisModelInstanceEntryPayload.EntityInstanceEntryId = entryId;
             entityAnalysisModelInstanceEntryPayload.ReferenceDate = referenceDate;
@@ -77,9 +78,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 entityAnalysisModelInstanceEntryPayload, entityAnalysisModelInstanceEntryPayload.Payload,
                 reportDatabaseValues);
 
+            AllocationMeter.Begin();
+
             return new Context.Context
             {
-                StartBytesUsed = GC.GetAllocatedBytesForCurrentThread(),
+                StartBytesUsed = AllocationMeter.AllocatedBytes(),
                 EntityAnalysisModel = entityAnalysisModel,
                 Snapshot = snapshot,
                 AvailableEntityAnalysisModels = availableModels,
@@ -116,7 +119,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         private (string entryId, DateTime referenceDate) ExtractEntryAndReferenceDate(
             IRequestFieldAccessor json,
             EntityAnalysisModel model,
-            DictionaryNoBoxing<string> payload)
+            DictionaryNoBoxing<string> payload,
+            DateTime? receivedReferenceDate)
         {
             var modelEntryValue = "";
             var referenceDateValue = DateTime.UtcNow;
@@ -135,8 +139,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             }
             catch (Exception ex)
             {
-                log.Error(
-                    $"Json to Context Extractor: Could not extract entry path {model.References.EntryXPath}: {ex.GetType().Name}");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(
+                        $"Json to Context Extractor: Could not extract entry path {model.References.EntryXPath}: {ex.GetType().Name}");
+                }
             }
 
             try
@@ -150,8 +157,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             }
             catch (Exception ex)
             {
-                log.Error($"Json to Context Extractor: Could not extract reference date: {ex.GetType().Name}");
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"Json to Context Extractor: Could not extract reference date: {ex.GetType().Name}");
+                }
             }
+
+            referenceDateValue = receivedReferenceDate ?? referenceDateValue;
 
             payload.TryAdd(model.References.ReferenceDateName, referenceDateValue);
             payload.TryAdd(model.References.EntryName, modelEntryValue);
@@ -203,15 +215,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         continue;
                     }
 
-                    var selection = json.Select(xPath.XPath, xPath.DefaultValue);
-                    var value = selection.Value;
-                    var defaultFallback = selection.DefaultFallback;
+                    var (value, defaultFallback, error) = json.Select(xPath.XPath, xPath.DefaultValue);
 
-                    if (selection.Error != null && log.IsInfoEnabled)
+                    if (error != null && log.IsInfoEnabled)
                     {
                         log.Info(defaultFallback
-                            ? $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {selection.Error.Message}. Using default {xPath.DefaultValue}."
-                            : $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {selection.Error.Message}. Default value is null and will be skipped.");
+                            ? $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {error.Message}. Using default {xPath.DefaultValue}."
+                            : $"Json to Context Extractor: GUID payload {entityInstanceEntryPayloadStore.EntityAnalysisModelInstanceEntryGuid} XPath {xPath.XPath} failed: {error.Message}. Default value is null and will be skipped.");
                     }
 
                     if (value == null)

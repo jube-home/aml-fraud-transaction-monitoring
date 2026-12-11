@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -97,61 +98,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<RoleRegistryPermission> UpdateAsync(RoleRegistryPermission model,
-            CancellationToken token = default)
+        public Task<RoleRegistryPermission> UpdateAsync(RoleRegistryPermission model, CancellationToken token = default)
         {
-            var existing = await dbContext.RoleRegistryPermission
-                .FirstOrDefaultAsync(u => u.RoleRegistry.TenantRegistryId == tenantRegistryId
-                                          && u.Id == model.Id
-                                          && (u.Deleted == 0 || u.Deleted == null)
-                                          && (u.Locked == 0 || u.Locked == null)
-                                          && (u.RoleRegistry.Locked == 0 || u.RoleRegistry.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            var version = (existing.Version ?? 0) + 1;
-            var updatedDate = DateTime.UtcNow;
-
-            await dbContext.RoleRegistryPermission
-                .Where(w => w.Id == model.Id)
-                .Set(s => s.RoleRegistryId, model.RoleRegistryId)
-                .Set(s => s.PermissionSpecificationId, model.PermissionSpecificationId)
-                .Set(s => s.Active, model.Active)
-                .Set(s => s.Locked, model.Locked)
-                .Set(s => s.UpdatedDate, updatedDate)
-                .Set(s => s.UpdatedUser, userName)
-                .Set(s => s.Version, version)
-                .UpdateAsync(token);
-
-            var audit = new RoleRegistryPermissionVersion
-            {
-                RoleRegistryPermissionId = existing.Id,
-                RoleRegistryId = existing.RoleRegistryId,
-                PermissionSpecificationId = existing.PermissionSpecificationId,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                CreatedDate = existing.CreatedDate,
-                CreatedUser = existing.CreatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                Version = existing.Version
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = updatedDate;
-            model.Version = version;
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -195,6 +144,64 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, Convert.ToByte(1))
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
+        }
+
+        private async Task<RoleRegistryPermission> UpdateVersionedAsync(RoleRegistryPermission model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.RoleRegistryPermission
+                .FirstOrDefaultAsync(u => u.RoleRegistry.TenantRegistryId == tenantRegistryId
+                                          && u.Id == model.Id
+                                          && (u.Deleted == 0 || u.Deleted == null)
+                                          && (u.Locked == 0 || u.Locked == null)
+                                          && (u.RoleRegistry.Locked == 0 || u.RoleRegistry.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<RoleRegistryPermission>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            var version = (existing.Version ?? 0) + 1;
+            var updatedDate = DateTime.UtcNow;
+
+            await dbContext.RoleRegistryPermission
+                .Where(w => w.Id == model.Id)
+                .Set(s => s.RoleRegistryId, model.RoleRegistryId)
+                .Set(s => s.PermissionSpecificationId, model.PermissionSpecificationId)
+                .Set(s => s.Active, model.Active)
+                .Set(s => s.Locked, model.Locked)
+                .Set(s => s.UpdatedDate, updatedDate)
+                .Set(s => s.UpdatedUser, userName)
+                .Set(s => s.Version, version)
+                .UpdateAsync(token);
+
+            var audit = new RoleRegistryPermissionVersion
+            {
+                RoleRegistryPermissionId = existing.Id,
+                RoleRegistryId = existing.RoleRegistryId,
+                PermissionSpecificationId = existing.PermissionSpecificationId,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                CreatedDate = existing.CreatedDate,
+                CreatedUser = existing.CreatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                Version = existing.Version
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = updatedDate;
+            model.Version = version;
+
+            return model;
         }
     }
 }

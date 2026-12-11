@@ -23,17 +23,17 @@ Host-level CPU, RAM, and disk metrics are assumed to be collected at the node le
 
 All checks are bare shell commands. Wire them into whatever collection or alerting mechanism you use.
 
-The cache of the cluster is Garnet (`garnet1` to `garnet4`, kept by `garnet-cluster-manager`), as described in the [Deployment Runbook](../DeploymentRunbook/index.html#garnet). The cache checks of this page (sections 3.5, 7 and 9, and the Redis and Sentinel parts of sections 10, 12.2 and 13) were written against the topology that preceded it, Redis master and replicas under Sentinel, which is kept as `Jube.Cluster/docker-compose.redis.yml`. They remain correct for a cluster deployed from that file, and each such section states what takes its place under Garnet. There are no Sentinels in the Garnet topology, hence section 9 has no equivalent there.
+The cache of the cluster is Redis (`redis-master`, `redis-replica1` to `redis-replica3` and `sentinel1` to `sentinel5`), as described in the [Deployment Runbook](../DeploymentRunbook/index.html#redis-and-sentinel).
 
 ---
 
-## Superseded in Large Part by Jube's Own Observability Suite
+## What Jube's Own Observability Suite Already Collects
 
-This page predates Jube's Infrastructure Health Metrics suite and the `Jube.Monitoring` sidecar, both of which now collect most of sections 2, 3.2, 6, 7, 8, 9, 11 and 12 automatically, once a minute, into queryable Postgres tables -- no `docker exec`, no manual `psql`/`redis-cli`/`etcdctl` invocation, no bespoke cron job. Every table is browsable via its own `GET /api/<Table>` endpoint (see [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html) and [HTTP Asynchronous Model Invocation](../../../Concepts/API/HTTPAsynchronousModelInvocation/index.html)), and the same signal is additionally exported as OpenTelemetry metrics (`jube.engine.stage.duration` and friends) whenever `EnableOpenTelemetry` is set, so it lands in whatever Grafana/Prometheus-compatible backend you already point the rest of your stack at rather than requiring a separate collection path just for Jube.
+Jube's Infrastructure Health Metrics suite and the `Jube.Monitoring` sidecar collect most of sections 2, 3.2, 6, 7, 8, 9, 11 and 12 automatically, once a minute, into queryable Postgres tables -- no `docker exec`, no manual `psql`/`redis-cli`/`etcdctl` invocation, no bespoke cron job. Every table is browsable via its own `GET /api/<Table>` endpoint (see [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html) and [HTTP Asynchronous Model Invocation](../../../Concepts/API/HTTPAsynchronousModelInvocation/index.html)), and the same signal is additionally exported as OpenTelemetry metrics (`jube.engine.stage.duration` and friends) whenever `EnableOpenTelemetry` is set, so it lands in whatever Grafana/Prometheus-compatible backend you already point the rest of your stack at rather than requiring a separate collection path just for Jube.
 
-**This page is kept, deliberately, not deprecated.** The shell commands below remain the right tool in two cases this automation doesn't reach: a zero-dependency pre-flight check you can run before trusting Jube's own database-backed instrumentation is even up, and anything Jube's tables don't carry (table bloat, section 6.5, is the one gap of substance below). HAProxy's own frontend/traffic stats (section 5) and frontend port reachability (section 3.3) -- previously the two gaps of substance here -- are now covered too, see the table below.
+The shell commands below remain the right tool in two cases this automation doesn't reach: a zero-dependency pre-flight check you can run before trusting Jube's own database-backed instrumentation is even up, and anything Jube's tables don't carry (table bloat, section 6.5, is the one gap of substance below). HAProxy's own frontend/traffic stats (section 5) and frontend port reachability (section 3.3) are covered too, see the table below.
 
-| Section                                           | Now automated by                                                                                                                                                                                                                                                                             | Still worth running manually for                                                                                       |
+| Section                                           | Automated by                                                                                                                                                                                                                                                                                 | Still worth running manually for                                                                                       |
 |---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
 | §2 Per-container resource checks                  | `DockerContainerMetric` / `DockerHostMetric`, read through the `Jube.Monitoring` sidecar where `DockerMonitoringProxyUrl` is set, which the cluster compose file does not do                                                                                                                                                                                              | An immediate point-in-time number without waiting a minute                                                             |
 | §3.2 etcd deep health (`etcdctl endpoint health`) | `EtcdMemberStatus` (raft/proposal detail `etcdctl` doesn't surface) + `EtcdClusterEvent`                                                                                                                                                                                                     | Pre-flight check before etcd is discoverable by Jube                                                                   |
@@ -42,8 +42,8 @@ This page predates Jube's Infrastructure Health Metrics suite and the `Jube.Moni
 | §6 PostgreSQL internals                           | `PostgresMetric` (connections, cache hit ratio, WAL, longest-running query) + `PostgresReplicationStatus` (per-replica lag)                                                                                                                                                                  | §6.5 table bloat -- not collected anywhere, still a manual weekly job                                                  |
 | §7 Cache internals                                | `RespMetric` (memory, hit rate, evictions) + `RespConnectionMultiplexerMetric`/`RespConnectionEvent` (the application's own connection health)                                                                                                                                               | —                                                                                                                      |
 | §8 Patroni internals                              | `PatroniMemberStatus` (topology, lag, timeline) + `PatroniClusterEvent` (role/state/timeline diffs, plus an authoritative Failover log read from Patroni's own DCS history -- something no polling script can reconstruct after the fact)                                                    | —                                                                                                                      |
-| §9 Sentinel internals (Redis alternative)         | `RespSentinelStatus` (topology, per-replica lag) + `RespSentinelEvent` (every Sentinel pub/sub event captured the instant it happens, not just whatever state polling catches between samples)                                                                                               | —                                                                                                                      |
-| §11 Jube application monitors                     | Already Jube's own counters before this suite existed; now additionally exported as OpenTelemetry metrics, plus finer per-stage/per-task breakdowns (`EntityAnalysisModelStagePerformanceCounter`, `EntityAnalysisModelTaskPerformanceCounter`, `EntityAnalysisModelResponseTimePipelineCounter`) than the five queries below show | —                                                                                                                      |
+| §9 Sentinel internals                                | `RespSentinelStatus` (topology, per-replica lag) + `RespSentinelEvent` (every Sentinel pub/sub event captured the instant it happens, not just whatever state polling catches between samples)                                                                                               | —                                                                                                                      |
+| §11 Jube application monitors                     | Jube's own counters, also exported as OpenTelemetry metrics, plus finer per-stage/per-task breakdowns (`EntityAnalysisModelStagePerformanceCounter`, `EntityAnalysisModelTaskPerformanceCounter`, `EntityAnalysisModelResponseTimePipelineCounter`) than the five queries below show                                               | —                                                                                                                      |
 | §12.1 STDERR, Jube containers                     | `ApplicationLogEntry` -- every WARN/ERROR/FATAL logged anywhere in the process, captured centrally and queryable, not grepped per-container                                                                                                                                                  | —                                                                                                                      |
 | §12.3 Restart detection (Jube/Docker containers)  | `DockerContainerMetric.RestartCount`/`OomKilled`/`ExitCode`                                                                                                                                                                                                                                  | Non-Docker or non-Jube-monitored hosts                                                                                 |
 
@@ -51,10 +51,10 @@ Sections **1, 3.1, 3.4 (as a live check; superseded as data), 3.5 (ports only), 
 
 **New ground with no prior section to supersede:** `OverlayNetworkTaskDrift` checks something this page never covered at all -- whether Docker's embedded DNS (what `server-template`/`tasks.<service>` resolution actually returns) agrees with what the Swarm API says is really running, for every service in the topology. A non-empty `AddressesOnlyInDns`/`AddressesOnlyInSwarm` is a stale DNS answer or a not-yet-caught-up new task, decoupled entirely from whether any health check has noticed yet -- see [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#overlaynetworktaskdrift).
 
-More new ground, added since, with no shell-probe equivalent below either:
+More new ground, with no shell-probe equivalent below either:
 
 - **`PostgresStatementStatistics`** -- per- *query-shape* aggregate statistics (`pg_stat_statements`: calls, total/mean/min/max/stddev execution time, cache-hit vs disk-read bytes, temp-file spill, WAL) accumulated across all history, not just the currently-running queries §6 already covers -- answers "which query shape is worst overall" rather than "what is running right now". See [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#per-query-aggregate-statistics-get-apipostgresstatementstatistics).
-- **`RespCallCounter`** -- per-minute call counts/timings by `Jube.Cache` repository method, pinpointing exactly which area of the system is generating load on the cache, rather than only the cache's own aggregate memory/hit-rate figures in §7. See [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#redis).
+- **`RespCallCounter`** -- per-minute call counts/timings by `Jube.Cache` repository method, pinpointing exactly which area of the system is generating load on the cache, rather than only the cache's own aggregate memory/hit-rate figures in §7. See [Infrastructure Health Metrics](../../../Concepts/API/InfrastructureHealthMetrics/index.html#resp).
 - **`OtlpDispatchCounter`** -- per-minute success/failure/dropped counts for this instance's own outbound OTLP export attempts, so a dead or overwhelmed OpenTelemetry backend is visible from a table rather than only from logs. See [OTLP Dispatch Counter](../../../Concepts/API/OtlpDispatchCounter/index.html).
 - **`ArchiverStagePerformanceCounter`/`ArchiverWarning`, `CaseCreationStagePerformanceCounter`/`CaseCreationWarning`, `ModelInvokeWarning`, `CaptureQueueHealth`** -- finer-grained stage breakdowns and a database-backed warn-threshold record for the two background pipelines §11 only measures in aggregate (Archive/case-creation queue depth), plus a health check on the bounded in-memory queues that capture those warnings. See [Background Processing Performance](../../../Concepts/API/BackgroundProcessingPerformance/index.html).
 
@@ -76,7 +76,7 @@ All of the above are also summarised, with a brief purpose statement each, on [P
 
 ## 2. Per-Container Resource Checks
 
-> Collected every minute by `DockerContainerMetric`/`DockerHostMetric` (through the `Jube.Monitoring` sidecar) wherever `DockerMonitoringProxyUrl` is set, which the compose file of the cluster does not do -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above. `docker stats` remains useful for an immediate point-in-time number without waiting for the next sample.
+> Collected every minute by `DockerContainerMetric`/`DockerHostMetric` (through the `Jube.Monitoring` sidecar) wherever `DockerMonitoringProxyUrl` is set, which the compose file of the cluster does not do -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above. `docker stats` remains useful for an immediate point-in-time number without waiting for the next sample.
 
 Run from the Swarm manager:
 
@@ -100,7 +100,7 @@ Suggested thresholds:
 | Container type                         | CPU alert       | Memory alert   |
 |----------------------------------------|-----------------|----------------|
 | Database (Patroni/PostgreSQL)          | > 75% sustained | > 85% of limit |
-| Cache (Garnet primary or Redis master) | > 60% sustained | > 80% of limit |
+| Cache (Redis master) | > 60% sustained | > 80% of limit |
 | Consensus (etcd)                       | > 50% sustained | > 70% of limit |
 | Application (API / engine)             | > 80% sustained | > 85% of limit |
 | Application (UI / frontend)            | > 60% sustained | > 75% of limit |
@@ -130,7 +130,7 @@ docker exec $(docker ps -qf "name=etcd1") \
   sh -c 'nc -z -w 3 etcd1 2380 && echo "OK:etcd1:2380" || echo "FAIL:etcd1:2380"'
 ```
 
-> Collected automatically, every minute, by `EtcdMemberStatus` (raft/proposal/alarm detail `etcdctl endpoint health` doesn't surface) and `EtcdClusterEvent` -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above. `etcdctl` remains the right pre-flight check before etcd is discoverable by Jube at all.
+> Collected automatically, every minute, by `EtcdMemberStatus` (raft/proposal/alarm detail `etcdctl endpoint health` doesn't surface) and `EtcdClusterEvent` -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above. `etcdctl` remains the right pre-flight check before etcd is discoverable by Jube at all.
 
 Deep cluster health (run from inside any etcd container). Client authentication is mandatory on this cluster, such that an unauthenticated `etcdctl endpoint health` is rejected like anything else, hence the command authenticates as `root` through `ETCDCTL_USER` from the secret mounted in the container, in the manner of the image's own entrypoint:
 
@@ -173,24 +173,7 @@ Expected: `{"state":"running","role":"master"}` for the primary; `{"state":"runn
 
 ### 3.5 Cache Ports
 
-#### Garnet
-
-The Garnet nodes are probed from the `garnet-cluster-manager` container, which carries `redis-cli` and has the `RESP_PASSWORD` secret mounted. The commands are those the cluster manager itself issues every five seconds:
-
-```bash
-# Garnet PING, repeated for garnet1 to garnet4: confirms the node is serving commands, not just accepting TCP
-docker exec $(docker ps -qf "name=garnet-cluster-manager") \
-  sh -c 'redis-cli -h garnet1 -p 6379 -a "$(cat /run/secrets/RESP_PASSWORD)" --no-auth-warning PING'
-# Expected: PONG
-
-# Cluster membership and roles, as any one node sees them
-docker exec $(docker ps -qf "name=garnet-cluster-manager") \
-  sh -c 'redis-cli -h garnet1 -p 6379 -a "$(cat /run/secrets/RESP_PASSWORD)" --no-auth-warning CLUSTER NODES'
-```
-
-Alert if any node fails to answer `PONG`, or if `CLUSTER NODES` does not show exactly one `master` holding the slots with the remaining nodes as its replicas. The cluster manager's own log records each `bootstrap:`, `failover:` and `reconcile:` decision it takes (`docker service logs jube-cluster_garnet-cluster-manager`).
-
-#### Redis and Sentinel (the alternative)
+#### Redis and Sentinel
 
 ```bash
 # Redis master
@@ -385,7 +368,7 @@ rm -f "$SNAP1" "$SNAP2"
 
 ## 6. PostgreSQL Internal Monitors
 
-> Collected automatically, every minute, by `PostgresMetric` and `PostgresReplicationStatus` -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above. Table bloat (§6.5) is the one query below with no automated equivalent.
+> Collected automatically, every minute, by `PostgresMetric` and `PostgresReplicationStatus` -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above. Table bloat (§6.5) is the one query below with no automated equivalent.
 
 Run from inside any Patroni container (which includes `psql`). All queries connect as the `postgres` superuser.
 
@@ -505,20 +488,15 @@ Alert if any table exceeds 20% dead tuples and `last_autovacuum` is more than 24
 
 ## 7. Cache Internal Monitors
 
-> Collected automatically, every minute, by `RespMetric` (plus `RespConnectionMultiplexerMetric`/`RespConnectionEvent` for the application's own connection health) -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above.
+> Collected automatically, every minute, by `RespMetric` (plus `RespConnectionMultiplexerMetric`/`RespConnectionEvent` for the application's own connection health) -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above.
 
 All `redis-cli` commands require the password from the secret store.
 
 The key signals: memory headroom, replication offset divergence, and whether the eviction policy is silently discarding data.
 
-The commands of this section are written for the Redis alternative, where `redis-cli` is run inside the Redis container itself. Under Garnet the same `INFO` commands are issued from the `garnet-cluster-manager` container against a named node, in the form shown in section 3.5, for example `INFO replication`, from which the cluster manager itself reads `master_repl_offset` when choosing the replica to promote:
+The commands of this section are written for Redis, where `redis-cli` is run inside the Redis container itself.
 
-```bash
-docker exec $(docker ps -qf "name=garnet-cluster-manager") \
-  sh -c 'redis-cli -h garnet2 -p 6379 -a "$(cat /run/secrets/RESP_PASSWORD)" --no-auth-warning INFO replication'
-```
-
-The application's own sampler (`RespMetric`) reads the same fields (`used_memory`, `maxmemory`, `mem_fragmentation_ratio`, `keyspace_hits`, `keyspace_misses`, `evicted_keys`, `connected_slaves`, `master_repl_offset` and others) from `INFO` and records zero, or nothing for the fragmentation ratio, for any field the server does not return. The `RespMetric` table is therefore the dependable reading under Garnet, and the alert conditions of sections 7.1 to 7.4 apply to a field only where the node returns it in the `INFO` output above.
+The application's own sampler (`RespMetric`) reads the same fields (`used_memory`, `maxmemory`, `mem_fragmentation_ratio`, `keyspace_hits`, `keyspace_misses`, `evicted_keys`, `connected_slaves`, `master_repl_offset` and others) from `INFO` and records zero, or nothing for the fragmentation ratio, for any field the server does not return.
 
 ### 7.1 Memory Pressure
 
@@ -592,7 +570,7 @@ docker exec $(docker ps -qf "name=redis-master") \
 
 ## 8. Patroni Internal Monitors
 
-> Collected automatically, every minute, by `PatroniMemberStatus` and `PatroniClusterEvent` -- the latter additionally reads Patroni's own DCS `history` key for an authoritative failover log no polling script can reconstruct after the fact. See [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above.
+> Collected automatically, every minute, by `PatroniMemberStatus` and `PatroniClusterEvent` -- the latter additionally reads Patroni's own DCS `history` key for an authoritative failover log no polling script can reconstruct after the fact. See [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above.
 
 Patroni's REST API requires no database credentials and works regardless of whether PostgreSQL itself is up, making it the most reliable interface for cluster state.
 
@@ -674,9 +652,9 @@ done
 
 ## 9. Sentinel Internal Monitors
 
-> Collected automatically by `RespSentinelStatus` (per-minute topology) and `RespSentinelEvent` (every Sentinel pub/sub event captured the instant it fires, not just whatever state a one-minute poll happens to catch). See [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above.
+> Collected automatically by `RespSentinelStatus` (per-minute topology) and `RespSentinelEvent` (every Sentinel pub/sub event captured the instant it fires, not just whatever state a one-minute poll happens to catch). See [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above.
 
-This section applies to the Redis alternative only. The Garnet topology has no Sentinels, and it follows that neither the commands below nor the `RespSentinelStatus` and `RespSentinelEvent` tables have anything to report there; the state of a Garnet cluster is instead read with `CLUSTER NODES` and from the log of `garnet-cluster-manager`, as in section 3.5.
+The state of the cache is read with `SENTINEL` commands and the Sentinel tables.
 
 Sentinel is healthy when all expected nodes are up, they agree on the same master, and that master is reachable.
 
@@ -827,15 +805,6 @@ docker exec "$(docker ps -qf "name=haproxy")" \
       }"'
 ```
 
-Under Garnet, the Redis and Sentinels blocks of the script are replaced by a single block probing each Garnet node from the cluster manager:
-
-```bash
-# --- Garnet ---
-for i in 1 2 3 4; do
-  probe_tcp "garnet${i}" "$(docker ps -qf "name=garnet-cluster-manager")" "garnet${i}" 6379
-done
-```
-
 Cron schedule (30-second approximate interval):
 
 ```cron
@@ -847,7 +816,7 @@ Cron schedule (30-second approximate interval):
 
 ## 11. Jube Application Monitors
 
-> These five queries were already Jube's own counters before the wider Infrastructure Health Metrics suite existed. The same signal, plus a finer per-stage/per-task breakdown, is now also exported as OpenTelemetry metrics (`jube.engine.stage.duration` and friends) whenever `EnableOpenTelemetry` is set -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above. The raw queries below remain valid either way.
+> These five queries read Jube's own counters. The same signal, plus a finer per-stage/per-task breakdown, is also exported as OpenTelemetry metrics (`jube.engine.stage.duration` and friends) whenever `EnableOpenTelemetry` is set -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above. The raw queries below remain valid either way.
 
 Five SQL queries run directly against the Jube application database. Poll on a short interval (30–60 seconds). Run from inside any Patroni container or any host with `psql` access to the primary via HAProxy port 5432.
 
@@ -943,7 +912,7 @@ Pass `--since` to bound the scan to your collection interval and avoid re-readin
 
 ### 12.1 STDERR: Jube Containers
 
-> Collected automatically by `ApplicationLogEntry` -- every WARN/ERROR/FATAL logged anywhere in the process lands there centrally and is queryable, rather than needing a per-container `docker logs` grep. See [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above.
+> Collected automatically by `ApplicationLogEntry` -- every WARN/ERROR/FATAL logged anywhere in the process lands there centrally and is queryable, rather than needing a per-container `docker logs` grep. See [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above.
 
 Under normal operation STDERR should be silent. Any output warrants inspection.
 
@@ -986,11 +955,8 @@ for CONTAINER in $(docker ps -qf "name=patroni"); do
     | sed "s/^/$CONTAINER: /"
 done
 
-# Garnet: the cluster manager's bootstrap, failover and reconcile decisions
-docker logs --since 60s $(docker ps -qf "name=garnet-cluster-manager") 2>/dev/null \
-  | grep -E "bootstrap:|failover:|reconcile:"
 
-# Redis (the alternative): replica disconnections, AOF/RDB errors
+# Redis: replica disconnections, AOF/RDB errors
 for CONTAINER in $(docker ps -qf "name=redis"); do
   docker logs --since 60s "$CONTAINER" 2>/dev/null \
     | grep -iE "replica|replication|error|warning|lost connection" \
@@ -1004,7 +970,7 @@ docker logs --since 60s $(docker ps -qf "name=haproxy") 2>/dev/null \
 
 ### 12.3 Restart Detection
 
-> For Docker-hosted containers, `DockerContainerMetric.RestartCount`/`OomKilled`/`ExitCode` (via the `Jube.Monitoring` sidecar, where `DockerMonitoringProxyUrl` is set) carries this per-minute -- see [Superseded in Large Part by Jube's Own Observability Suite](#superseded-in-large-part-by-jubes-own-observability-suite) above. The commands below remain the only option for non-Docker hosts.
+> For Docker-hosted containers, `DockerContainerMetric.RestartCount`/`OomKilled`/`ExitCode` (via the `Jube.Monitoring` sidecar, where `DockerMonitoringProxyUrl` is set) carries this per-minute -- see [What Jube's Own Observability Suite Already Collects](#what-jubes-own-observability-suite-already-collects) above. The commands below remain the only option for non-Docker hosts.
 
 A container that has restarted recently has likely crashed. Check restart counts across all containers:
 
@@ -1040,11 +1006,9 @@ Alert if `restarts` has increased since the last poll, or if `status` is anythin
 | PostgreSQL replica                  | `haproxy`                | 5433                   | TCP                                   | replication lag query                                |
 | HAProxy                             | `haproxy`                | 7000                   | TCP + CSV byte counters               | frontend status, delta byte check                    |
 | Patroni (×N)                        | `patroni<N>`             | 8008                   | HTTP `/health`, `/leader`, `/cluster` | `/config` for DCS, timeline check                    |
-| Garnet (×N)                         | `garnet<N>`              | 6379                   | TCP + `PING`                          | `CLUSTER NODES`, `INFO replication`                  |
-| Garnet cluster manager              | `garnet-cluster-manager` | —                      | Log lines                             | `bootstrap:`, `failover:`, `reconcile:`              |
-| Redis master (alternative)          | `redis-master`           | 6379                   | TCP + `PING`                          | `INFO memory`, `INFO stats`                          |
-| Redis replicas (×N) (alternative)   | `redis-replica<N>`       | 6379                   | TCP                                   | `INFO replication`                                   |
-| Redis Sentinel (×N) (alternative)   | `sentinel<N>`            | 26379                  | TCP + `SENTINEL ckquorum`             | `SENTINEL masters` flags, address check              |
+| Redis master                        | `redis-master`           | 6379                   | TCP + `PING`                          | `INFO memory`, `INFO stats`                          |
+| Redis replicas (×N)  | `redis-replica<N>`       | 6379                   | TCP                                   | `INFO replication`                                   |
+| Redis Sentinel (×N)  | `sentinel<N>`            | 26379                  | TCP + `SENTINEL ckquorum`             | `SENTINEL masters` flags, address check              |
 | Application (HTTP)                  | per service              | varies                 | `wget /api/ready`                     | —                                                    |
 | Application (no HTTP)               | per service              | —                      | `pgrep`                               | —                                                    |
 | Jube archive queue                  | `patroni<N>`             | 5432 (via HAProxy)     | SQL                                   | `EntityAnalysisModelAsynchronousQueueBalance` > 1000 |

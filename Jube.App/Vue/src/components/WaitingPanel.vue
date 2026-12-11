@@ -15,7 +15,10 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronUp } from 'lucide-vue-next'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import DataGrid from './DataGrid.vue'
 import type { GridActionEvent } from './dataGridTypes'
@@ -42,7 +45,16 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { number } = useFormat()
 const pagerLabels = usePagerLabels()
+const expandLabels = useGridExpandLabels()
 const expanded = ref(true)
+const unsaved = useDirtyScope()
+const discard = useDiscardAsk()
+
+async function toggle(): Promise<void> {
+  if (expanded.value && unsaved.value && !(await discard())) return
+
+  expanded.value = !expanded.value
+}
 
 const context = computed(() => ({
   t,
@@ -60,7 +72,7 @@ function act(event: GridActionEvent): void {
 </script>
 
 <template>
-  <PanelCard :title="title" compact>
+  <PanelCard :title="title" compact :level="2">
     <template #actions>
       <span
         class="badge badge-primary badge-sm"
@@ -82,7 +94,7 @@ function act(event: GridActionEvent): void {
           :aria-expanded="expanded"
           :aria-controls="gridTestid"
           :aria-label="expanded ? t('cases.needsAction.collapse') : t('cases.needsAction.expand')"
-          @click="expanded = !expanded"
+          @click="toggle()"
         >
           <ChevronUp v-if="expanded" class="size-4" aria-hidden="true" />
           <ChevronDown v-else class="size-4" aria-hidden="true" />
@@ -92,7 +104,25 @@ function act(event: GridActionEvent): void {
     <div v-if="expanded" :id="gridTestid" :data-testid="gridTestid" class="flex flex-col gap-2">
       <slot />
       <DataGrid
-        auto-height
+        v-if="mode === 'models'"
+        key="expandable"
+        :columns="columns"
+        :rows="rows"
+        :empty-text="t('cases.needsAction.empty')"
+        :label="title"
+        :page-size="10"
+        :page-sizes="[10, 25, 50]"
+        :pager-labels="pagerLabels"
+        :expand-labels="expandLabels"
+        row-key="rowId"
+      >
+        <template #summary="{ row }">
+          <slot name="summary" :row="row" />
+        </template>
+      </DataGrid>
+      <DataGrid
+        v-else
+        key="plain"
         :columns="columns"
         :rows="rows"
         :empty-text="t('cases.needsAction.empty')"

@@ -118,7 +118,7 @@ describe('useListFacts', () => {
     const facts = mount([level()], () => 4)
 
     await vi.waitFor(() =>
-      expect(facts(level()).at(-1)).toEqual({ text: '4 awaiting', tone: 'warning' }),
+      expect(facts(level()).at(-1)).toEqual({ text: '4 awaiting approval', tone: 'warning' }),
     )
   })
 

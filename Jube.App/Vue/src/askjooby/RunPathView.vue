@@ -95,6 +95,8 @@ function dot(alignment: string): string {
     </p>
 
     <svg
+      v-if="path.hasPlan"
+      key="diagram"
       :viewBox="`0 0 ${layout.width} ${stripTop + 40}`"
       role="img"
       :aria-label="t('askJoobyRuns.path.label')"

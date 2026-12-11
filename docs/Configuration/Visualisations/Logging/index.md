@@ -14,17 +14,17 @@ Given SQL is validated on the creation of a Visualisation Datasource and all par
 
 ## Where it lives
 
-There is no page in the user interface for the inspection of the log in full, and the tables are instead queried directly in the database. A summary of the log is however presented in the Visualisation directory, where the last run, the user having run it, and the runs, failures and average response time of the last 30 days are shown against each Visualisation, as described in [Visualisation Recall](../Recall/index.html).
+There is no page in the user interface for the inspection of the log in full, and the tables are instead queried directly in the database. A summary of the log is however presented in the Visualisation directory, where the last run and the failures of the last 30 days are shown against each Visualisation, as described in [Visualisation Recall](../Recall/index.html).
 
 {% comment %}SHOT id=visualisations-logging-directory-summary
      route=/visualisation
      steps=none
      frame=section:Visualisations
-     state=the Visualisation directory listing ExampleVisualisation on a single row, with 2 tiles and 2 parameters and the columns drawn from the log, the Last run, Run by reading Administrator, 22 runs and 0 failed in the last 30 days, and the explanation of those figures beneath the list
+     state=the Visualisation directory table listing ExampleVisualisation on a single row, with 2 tiles and 2 parameters, the Last run and a blank Failed column, and the explanation of the run figures beneath the table
      conveys=the only view of the log in the user interface is the summary carried against each Visualisation in the directory
-     alt=The Visualisation directory listing ExampleVisualisation with its last run, Administrator as the user who ran it, 22 runs and 0 failed over the last 30 days, and a line beneath explaining the figures{% endcomment %}
+     alt=The Visualisation directory table listing ExampleVisualisation with its last run and no failures, and a line beneath explaining the figures{% endcomment %}
 
-![The Visualisation directory listing ExampleVisualisation with its last run, Administrator as the user who ran it, 22 runs and 0 failed over the last 30 days, and a line beneath explaining the figures](visualisations-logging-directory-summary.png)
+![The Visualisation directory table listing ExampleVisualisation with its last run and no failures, and a line beneath explaining the figures](visualisations-logging-directory-summary.png)
 
 ## What is logged
 

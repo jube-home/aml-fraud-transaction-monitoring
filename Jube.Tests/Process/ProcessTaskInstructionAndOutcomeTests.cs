@@ -19,7 +19,6 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
-using Jube.Dto.Repository.ProcessTask;
 using Jube.Process;
 using Jube.Service.Process;
 using Jube.Service.Reactivity;
@@ -30,9 +29,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Xunit;
 using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
@@ -149,16 +145,13 @@ namespace Jube.Test.Process
 
             var service = await ServiceAsync(world.Approver);
 
-            Func<string?, string?, Task> complete = (outcome, reason) => service.CompleteAsync("t-review", null,
-                _ => throw new InvalidOperationException(), null, default, outcome, reason);
-
-            (await Record.ExceptionAsync(() => complete(null, null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => Complete(null, null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("provided").And.Contain("escalate");
-            (await Record.ExceptionAsync(() => complete("approve", null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => Complete("approve", null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("not one this step offers");
-            (await Record.ExceptionAsync(() => complete("escalate", null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => Complete("escalate", null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("needs a reason");
-            (await Record.ExceptionAsync(() => complete("escalate", "   "))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => Complete("escalate", "   "))).Should().BeOfType<DtoValidationException>();
 
             engine.CompletedTasks.Should().BeEmpty("nothing reaches the engine for a refused outcome");
 
@@ -168,13 +161,16 @@ namespace Jube.Test.Process
                     .Should().Be(0, "a refused outcome must leave no half-finished completion behind");
             }
 
-            await complete("escalate", "Needs a supervisor");
+            await Complete("escalate", "Needs a supervisor");
 
             var sent = engine.CompletedTasks.Should().ContainSingle().Which;
 
             sent.TaskId.Should().Be("t-review");
             sent.Variables!["review_outcome"].Raw.Should().Be("escalate");
             sent.Variables["review_reason"].Raw.Should().Be("Needs a supervisor");
+
+            Task Complete(string? outcome, string? reason) => service.CompleteAsync("t-review", null,
+                _ => throw new InvalidOperationException(), null, outcome, reason);
         }
 
         [Fact]
@@ -186,7 +182,7 @@ namespace Jube.Test.Process
             AddTask(world, "t-review", "review", role);
 
             await (await ServiceAsync(world.Approver)).CompleteAsync("t-review", null,
-                _ => throw new InvalidOperationException(), null, default, "provided", null);
+                _ => throw new InvalidOperationException(), null, "provided");
 
             var sent = engine.CompletedTasks.Single();
 
@@ -205,8 +201,8 @@ namespace Jube.Test.Process
 
             var service = await ServiceAsync(world.Approver);
 
-            await service.CompleteAsync("t-plain", null, _ => throw new InvalidOperationException(), null, default,
-                "approve", null);
+            await service.CompleteAsync("t-plain", null, _ => throw new InvalidOperationException(), null,
+                "approve");
             await service.CompleteAsync("t-bare", null, _ => throw new InvalidOperationException());
 
             engine.CompletedTasks.Single(c => c.TaskId == "t-plain").Variables!["plain_outcome"].Raw.Should().Be("approve");
@@ -226,7 +222,7 @@ namespace Jube.Test.Process
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();
 
-            await dbContext.InsertWithInt64IdentityAsync(new Jube.Data.Poco.ProcessInstance
+            await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
             {
                 Guid = Guid.NewGuid(),
                 TenantRegistryId = world.Tenant,

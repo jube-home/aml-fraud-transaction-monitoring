@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.ZapWarnNewHardening
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260929200000)]
-    public class HardenSiteIsolationAndContentSecurityPolicy : Migration
+    public class HardenSiteIsolationAndContentSecurityPolicy : AnnouncedMigration
     {
         private const string PreviousContentSecurityPolicy =
             "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +

@@ -14,6 +14,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createJoobyController, type ChatSurface, type SurfaceMessage } from '../controller'
 import type { JoobyApi } from '../api'
+import { ApiError } from '../../api/useApi'
 import type { StreamItem } from '../types'
 
 function fakeSurface() {
@@ -174,7 +175,7 @@ describe('the Jooby controller', () => {
       t: (key) => (key === 'askJooby.errorFileType' ? 'tłumaczenie' : key),
     })
 
-    await controller.attachFile(new File(['x'], 'photo.png'))
+    await controller.attachFile(new File(['x'], 'page.html'))
 
     expect(messages[0]!.html).toContain('tłumaczenie')
 
@@ -698,10 +699,61 @@ describe('the Jooby controller', () => {
     const api = fakeApi()
     const { controller, messages } = build(api)
 
-    await controller.attachFile(new File(['x'], 'photo.png'))
+    await controller.attachFile(new File(['x'], 'diagram.svg'))
 
     expect(api.upload).not.toHaveBeenCalled()
-    expect(messages[0]!.html).toContain('Only .txt')
+    expect(messages[0]!.html).toContain('is not a file type that can be attached')
+  })
+
+  it('shows the refusal text the server gave and keeps nothing pending', async () => {
+    const refusal = new ApiError(400, {
+      errors: [{ errorMessage: 'The PDF is password protected.' }],
+    })
+    const api = fakeApi({ upload: vi.fn().mockRejectedValue(refusal) })
+    const { controller, messages } = build(api)
+
+    await controller.attachFile(new File(['x'], 'a.pdf'))
+
+    expect(messages[0]!.html).toContain('The PDF is password protected.')
+    expect(controller.state.pending).toEqual([])
+  })
+
+  it('refuses a sixth attachment before the server is asked', async () => {
+    const api = fakeApi()
+    const { controller } = build(api)
+
+    for (let index = 0; index < 6; index += 1)
+      await controller.attachFile(new File(['x'], `${index}.csv`))
+
+    expect(api.upload).toHaveBeenCalledTimes(5)
+    expect(controller.state.pending).toHaveLength(5)
+  })
+
+  it('releases a thumbnail when its attachment is removed, sent or left behind', async () => {
+    let created = 0
+    const create = vi.fn(() => `blob:${(created += 1)}`)
+    const revoke = vi.fn()
+
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke })
+
+    try {
+      const { controller } = build(fakeApi())
+      const image = (): File => new File(['x'], 'a.png', { type: 'image/png' })
+
+      await controller.newConversation(false)
+      await controller.attachFile(image())
+      expect(controller.state.pending[0]!.previewUrl).toBe('blob:1')
+      controller.removeAttachment(controller.state.pending[0]!.key)
+      await controller.attachFile(image())
+      await controller.send('see', true)
+      await controller.attachFile(image())
+      await controller.openConversation(1, false)
+
+      expect(revoke.mock.calls).toEqual([['blob:1'], ['blob:2'], ['blob:3']])
+    } finally {
+      Reflect.deleteProperty(URL, 'createObjectURL')
+      Reflect.deleteProperty(URL, 'revokeObjectURL')
+    }
   })
 
   it('shows the offline welcome in the transcript for the model-greeting widget', async () => {

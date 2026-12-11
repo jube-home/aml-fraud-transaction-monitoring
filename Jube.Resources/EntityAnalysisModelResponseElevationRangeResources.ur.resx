@@ -120,4 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <value>ہولڈ کی مدت 1 اور {0} گھنٹوں کے درمیان ہونی چاہیے، یا خالی۔</value>
+  </data>
 </root>

@@ -63,9 +63,6 @@
     <data name="ChangedBySomeoneElse" xml:space="preserve">
     <value>დამატება სხვამ შეცვალა. გადატვირთეთ და სცადეთ ხელახლა.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>ეს ტენანტი არ არსებობს.</value>
-  </data>
     <data name="AdditionRequired" xml:space="preserve">
     <value>დამატება სავალდებულოა.</value>
   </data>

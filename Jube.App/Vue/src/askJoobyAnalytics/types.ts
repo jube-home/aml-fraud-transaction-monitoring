@@ -26,6 +26,7 @@ export interface AnalyticsInstance {
 
 export interface TrainedModel {
   id: number
+  guid?: string | null
   askJoobyAnalyticsInstanceId: number
   name: string | null
   kind: number
@@ -97,4 +98,5 @@ export interface AnalyticsNarrative {
 export interface ModelName {
   id: number
   name: string
+  guid?: string | null
 }

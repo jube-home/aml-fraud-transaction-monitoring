@@ -11,8 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
@@ -24,11 +26,17 @@ using log4net;
 namespace Jube.Engine.Observability
 {
     public sealed class OpenTelemetryExcludeCache(
-        string connectionString,
+        Func<string> connectionString,
         ILog log,
         IBackgroundJobRegistry backgroundJobs = null)
     {
         private readonly IBackgroundJobRegistry jobs = backgroundJobs ?? new BackgroundJobRegistry();
+
+        public OpenTelemetryExcludeCache(string connectionString, ILog log,
+            IBackgroundJobRegistry backgroundJobs = null)
+            : this(() => connectionString, log, backgroundJobs)
+        {
+        }
 
         public bool IsExcluded(string name)
         {
@@ -53,20 +61,13 @@ namespace Jube.Engine.Observability
         public async Task RefreshAsync(CancellationToken token)
         {
             await using var dbContext =
-                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
 
             var repository = new OpenTelemetryExcludeRepository(dbContext);
 
             var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
 
-            var names = new List<string>(rows.Count);
-
-            foreach (var row in rows)
-            {
-                names.Add(row.Name);
-            }
-
-            Apply(names);
+            Apply(rows.Select(row => row.Name).ToList());
         }
 
         public async Task StartAsync(CancellationToken token)
@@ -79,6 +80,8 @@ namespace Jube.Engine.Observability
 
                 try
                 {
+                    await PlatformHoldGate.WaitAsync("OpenTelemetryExcludeCacheTask", token).ConfigureAwait(false);
+
                     run = job.Start();
                     await RefreshAsync(token).ConfigureAwait(false);
                     run.Dispose();

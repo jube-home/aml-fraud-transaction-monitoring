@@ -120,4 +120,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
+  <data name="HoldPeriodHoursRange" xml:space="preserve">
+    <value>Spärrperioden måste vara mellan 1 och {0} timmar, eller tom.</value>
+  </data>
 </root>

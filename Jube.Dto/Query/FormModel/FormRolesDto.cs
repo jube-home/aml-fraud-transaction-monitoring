@@ -32,5 +32,9 @@ namespace Jube.Dto.Query.FormModel
         [Description("The property of an assignment that holds the guid of the record the role is assigned to.")]
         [Key(1)]
         public string ParentKey { get; set; } = string.Empty;
+
+        [Description("What allocating a role to a record of this type does.")]
+        [Key(2)]
+        public string Hint { get; set; } = string.Empty;
     }
 }

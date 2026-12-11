@@ -558,7 +558,7 @@ namespace Jube.Test.Exhaustive
 
             using (var run = job.Start())
             {
-                completed = await training.RunOneInstanceWithinLimitAsync(instance, db, CancellationToken.None, run);
+                completed = await training.RunOneInstanceWithinLimitAsync(instance, db, run, CancellationToken.None);
             }
 
             completed.Should().BeFalse();
@@ -580,7 +580,7 @@ namespace Jube.Test.Exhaustive
             await using var db = fx.GetDbContext();
 
             // ReSharper disable once AccessToDisposedClosure
-            var act = async () => await training.RunOneInstanceWithinLimitAsync(instance, db, cts.Token, null!);
+            var act = async () => await training.RunOneInstanceWithinLimitAsync(instance, db, null!, cts.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
             (await ReloadAsync(instance.Id)).StatusId.Should().Be(0, "a shutdown is not a time limit and leaves the status alone");
@@ -594,7 +594,7 @@ namespace Jube.Test.Exhaustive
             training.maxRunOverride = TimeSpan.Zero;
             await using var db = fx.GetDbContext();
 
-            (await training.RunOneInstanceWithinLimitAsync(instance, db, CancellationToken.None, null!)).Should().BeFalse();
+            (await training.RunOneInstanceWithinLimitAsync(instance, db, null!, CancellationToken.None)).Should().BeFalse();
             (await ReloadAsync(instance.Id)).StatusId.Should().Be(19);
         }
 

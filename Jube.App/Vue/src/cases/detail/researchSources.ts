@@ -14,7 +14,9 @@
 import { toLocalInput } from '../../composables/localDateTime'
 import { safeAddress } from './noteGroups'
 
-export const maximumSources = 10
+export const maximumSources = 50
+export const maximumTopicLength = 500
+export const maximumFindingsLength = 100000
 export const maximumTitleLength = 300
 export const maximumAddressLength = 2000
 
@@ -61,6 +63,20 @@ export function isValidAddress(url: string): boolean {
 
 export function isValidSource(row: SourceRow): boolean {
   return isValidAddress(row.url) && row.title.trim().length <= maximumTitleLength
+}
+
+export type SourceProblem = 'addressMissing' | 'scheme' | 'invalid' | 'titleLong'
+
+export function sourceProblem(row: SourceRow): SourceProblem | null {
+  if (isBlank(row)) return null
+
+  const url = row.url.trim()
+
+  if (url === '') return 'addressMissing'
+  if (!/^https?:\/\//iu.test(url)) return 'scheme'
+  if (!isValidAddress(url)) return 'invalid'
+
+  return row.title.trim().length > maximumTitleLength ? 'titleLong' : null
 }
 
 export function sourcesValid(rows: SourceRow[]): boolean {

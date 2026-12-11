@@ -37,9 +37,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "even before calibration; a Platt scaling step is still fitted on the validation split and applied on " +
             "top for consistency with the other classifier families. Give the predictor rows and the binary label (1 " +
             "for the event of interest, 0 otherwise) for each row inline, or a cache pointer to a stored table " +
-            "whose last column is the label. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "whose last column is the label. To get the outcome, call GetAdvancedAnalyticsTrainingRunResult with the " +
+            "returned run id: it waits for the run to finish and returns the result in one call, so there is no need " +
+            "to poll GetAdvancedAnalyticsTrainingRunStatus. Training never makes the resulting version " +
             "live.")]
         public async Task<TrainingRunSubmissionView> SubmitGradientBoostingClassifierTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance the run and its model belong to.")]

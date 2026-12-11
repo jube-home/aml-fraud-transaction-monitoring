@@ -18,9 +18,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Data.Query.ArchiveKeyLookup;
-using Jube.Data.Repository.Models.Hold;
-using Jube.Migrations.Branches.InlineScriptEvents;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.ArchiveKeyFields.Models;
 using Jube.Test.Infrastructure;
@@ -41,7 +39,7 @@ namespace Jube.Test.Service.Invoke
     {
         private const string DeclineContent = "Declined by VelocityDecline. Call the number on the back of the card.";
 
-        private static readonly Guid seededGuid = Guid.Parse(SeedInlineScriptEventsDemonstrationModel.ModelGuid);
+        private static readonly Guid seededGuid = Guid.Parse(InlineScriptEventsSeed.ModelGuid);
         private static readonly ConditionalWeakTable<InvokeModelFixture, StrongBox<ModelScaffold?>> sharedScaffolds = new();
         private static readonly SemaphoreSlim gate = new(1, 1);
 
@@ -84,12 +82,12 @@ namespace Jube.Test.Service.Invoke
         [Fact]
         public async Task TheSeedRegistersEveryExampleOnTheDemonstrationModelApprovedAsync()
         {
-            var examples = SeedInlineScriptEventsDemonstrationModel.Examples();
+            var examples = InlineScriptEventsSeed.Examples();
             var modelId = await SeededModelIdAsync();
 
             Assert.Equal(29, examples.Count);
             Assert.All(examples, example => Assert.StartsWith(
-                SeedInlineScriptEventsDemonstrationModel.ScriptNamePrefix, example.Name, StringComparison.Ordinal));
+                InlineScriptEventsSeed.ScriptNamePrefix, example.Name, StringComparison.Ordinal));
             Assert.All(examples, example => Assert.InRange(example.Description.Length, 20, 500));
 
             Assert.Equal(examples.Count, await CountAsync(
@@ -317,7 +315,7 @@ namespace Jube.Test.Service.Invoke
 
             await using var transaction = await connection.BeginTransactionAsync();
 
-            foreach (var statement in SeedInlineScriptEventsDemonstrationModel.BuildSql())
+            foreach (var statement in InlineScriptEventsSeed.BuildSql())
             {
                 await using var command = new NpgsqlCommand(statement, connection, transaction);
                 await command.ExecuteNonQueryAsync();

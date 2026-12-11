@@ -26,7 +26,7 @@ namespace Jube.Dto.Query.FormModel
     [MessagePackObject]
     public class FormEditorDto
     {
-        [Description("Which editor to use: ruleBuilder, caseFilter, exhaustiveDataset, exhaustiveFilter, datasource, caseSql, ruleTools or aggregationParameters.")]
+        [Description("Which editor to use: ruleBuilder, caseFilter, exhaustiveDataset, exhaustiveFilter, datasource, caseSql, ruleTools, aggregationParameters or outcome.")]
         [Key(0)]
         public string Kind { get; set; } = string.Empty;
 

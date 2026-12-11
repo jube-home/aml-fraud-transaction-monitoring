@@ -108,8 +108,8 @@ namespace Jube.Test.Convention
 
                 foreach (Match match in declaration.Matches(text))
                 {
-                    dtos[match.Groups[1].Value] = property.Matches(text)
-                        .Select(m => (m.Groups[2].Value, m.Groups[1].Value)).ToList();
+                    dtos[match.Groups[1].Value] = [.. property.Matches(text)
+                        .Select(m => (m.Groups[2].Value, m.Groups[1].Value))];
                 }
             }
 
@@ -145,7 +145,7 @@ namespace Jube.Test.Convention
         {
             var bounded = (await QueryAsync(
                     "SELECT table_name, column_name, character_maximum_length FROM information_schema.columns " +
-                    "WHERE table_schema = 'public' AND character_maximum_length IS NOT NULL",
+                    "WHERE table_schema = current_schema() AND character_maximum_length IS NOT NULL",
                     r => (Table: r.GetString(0), Column: r.GetString(1), Length: r.GetInt32(2))))
                 .ToDictionary(c => $"{c.Table}.{c.Column}", c => c.Length, StringComparer.Ordinal);
 
@@ -202,7 +202,7 @@ namespace Jube.Test.Convention
             var uniqueNameTables = (await QueryAsync(
                     "SELECT t.relname, pg_get_indexdef(ix.indexrelid) FROM pg_index ix " +
                     "JOIN pg_class t ON t.oid = ix.indrelid JOIN pg_namespace n ON n.oid = t.relnamespace " +
-                    "WHERE n.nspname = 'public' AND ix.indisunique AND NOT ix.indisprimary",
+                    "WHERE n.nspname = current_schema() AND ix.indisunique AND NOT ix.indisprimary",
                     r => (Table: r.GetString(0), Definition: r.GetString(1))))
                 .Where(i => i.Definition.Contains("\"Name\"", StringComparison.Ordinal))
                 .Select(i => i.Table)

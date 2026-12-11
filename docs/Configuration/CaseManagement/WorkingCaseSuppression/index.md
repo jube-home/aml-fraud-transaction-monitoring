@@ -34,8 +34,7 @@ Navigate to a case record from the Cases page. Case suppression is found in four
 
 | Place                                              | Shows                                                                                                                                                   |
 |----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Model override, a tile under Actions in the Decide pane | Opens the lightbox Model override, in which a request is made. The tile is presented only to a user having permission 2, Read Write Suppression.    |
-| Override approvals, a tile under Actions in the Decide pane | Opens the lightbox Model override request, in which a request is decided, retracted or resubmitted. The tile is presented only where there are requests on the case that the user can act upon, and states their number, for example 2 requests. |
+| Overrides, a tile in the Decide card of the Decide pane | Opens the lightbox Model overrides, which lists the requests made from the case and, with permission 2, Read Write Suppression, makes a new one. |
 | Model overrides, beneath the Journal section of the case | Lists the requests made from the case and the overrides already in force on the values in its journal. It is read only.                           |
 | Approvals, a panel on the Results tab of the Cases page | Lists every request awaiting a decision across the cases the user can see. It is presented only to a user having permission 70, Approve Case Suppressions. |
 
@@ -125,7 +124,7 @@ For the case key, this step is not presented and no evidence is stored, the case
 
 ### Models and rules
 
-The Models and rules step presents the same grid as the Models step of the Override page, for the key and value in hand, under the instruction "Choose the models and rules to suppress or force for this value. Nothing is applied until it is approved." Each model offering the key has an Override switch, and expands to its Activation Rules, each with its own switch and a Kind. The switches in this lightbox do not change anything, as they only gather the targets of the request, hence the Delete expiry date, Approval and Review columns of the Override page are absent, and overrides already in force are not shown as switched on.
+The Models and rules step presents the same grid as the Models step of the Override page, for the key and value in hand, under the instruction "Choose the models and rules to suppress or force for this value. Nothing is applied until it is approved." Each model offering the key has an Override switch, and expands to its Activation Rules, each with its own switch and a Kind. The switches in this lightbox do not change anything, as they only gather the targets of the request, hence the Delete expiry date and approval columns of the Override page are absent, and overrides already in force are not shown as switched on.
 
 A model switched on is a target of kind Suppress for every Activation Rule of the model that admits it. A rule switched on is a target for that rule alone, of kind Suppress unless the Kind is changed to Force. Force is offered only against a rule having Enable force, and only to a user having permission 62, Apply Force Override. At least one target must be switched on for Next to be available.
 
@@ -150,61 +149,24 @@ Anna adds that the customer confirmed travel by telephone. Request model overrid
 
 Upon the request being accepted, the lightbox closes, the message "Model override requested. It takes effect once approved." is shown, and the request appears in the Model overrides section of the case as Awaiting approval. Where the request is refused, the lightbox remains open with the reason for the refusal above its controls, as described under Validation.
 
-## Approving a request
+## Approval
 
-A request is decided in the lightbox Model override request, which is reached in three ways:
+A request made from a case has no approval step of its own. Upon the request being accepted, an override is created for each target, in the name of the maker, with its Delete expiry date set to the expiry of the request. From that moment each is an ordinary override, and it is approved as every override is, as described in [Activation Rules Override](../../Models/ActivationRulesOverride/index.html) and [Maker Checker](../../../Concepts/MakerChecker/index.html):
 
-* The Override approvals tile in the Decide pane of the case, described there as "Model override requests on this case that are waiting for your decision."
-* Review against a row of the Approvals panel on the Cases page, which opens the case with the lightbox already open on that request.
-* An address of the form `/cases/1041?suppression=17`, where 17 is the identifier of the request, which can be passed to an approver. The parameter is removed from the address upon the lightbox being closed.
-
-Where the case has more than one request that the user can act upon, a drop down titled Request, at the top of the lightbox, chooses between them, each shown as its key and value, for example IP = 8.8.8.8.
-
-{% comment %}SHOT id=case-suppression-approval-dialog
-     route=/cases
-     steps=open-demo-case, open-decide-tile:Override approvals
-     frame=dialog
-     state=the Model override request lightbox for a request awaiting approval, opened by a user other than its maker who holds the approval permission, showing the key and value with the Awaiting approval badge, the counts When requested beside Now, What will change, the Reason, the Evidence transactions, and the Note box above Reject and Approve
-     conveys=an approver sees what will change, why, on what evidence and how widely, before deciding
-     alt=The Model override request lightbox showing a request awaiting approval, with its counts when requested and now, the change it would make, its reason, its evidence transactions and the Reject and Approve controls{% endcomment %}
-
-The lightbox presents, from top to bottom:
-
-| Part                  | Description                                                                                                                                                                                                                                                                                               |
-|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Heading               | The key and value, the standing as a badge, Requested by followed by the maker and the date and time, and, while the request is pending, the progress of approval, for example 0 of 1 approvals.                                                                                                          |
-| When requested and Now | Two sets of counts side by side: the transactions in the case key carrying the value, with their dates, and the reach, firstly as they stood when the request was made and secondly as they stand at the moment of reading. A value that has spread since the request was made is thereby apparent to the approver. |
-| What will change      | One line for each target, reading for example "Suppress Card Fraud / Foreign IP for IP 8.8.8.8 until 16/12/2026 09:30."                                                                                                                                                                                   |
-| Reason                | The reason given by the maker.                                                                                                                                                                                                                                                                            |
-| Evidence transactions | The identifiers of the transactions given as evidence, the first 30 being shown. Each closes the lightbox and opens that transaction in the Journal section of the case.                                                                                                                                  |
-| Decisions             | Every decision recorded against the request thus far: Approved, Rejected, Retracted or Resubmitted, with the user, the date and time, and any note.                                                                                                                                                       |
-| Note (optional)       | A note to accompany the decision, to a limit of 1,000 characters.                                                                                                                                                                                                                                         |
-
-The controls offered depend upon who is reading:
-
-| Control  | Offered to                                                                                              | Effect                                                                                                                                                                                                                                                       | Message                          |
-|----------|---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
-| Approve  | A user having permission 70 who is not the maker and has not already approved the present version.      | Records an approval. Upon the number of approvals required being reached, the overrides are created and the standing becomes Approved, otherwise the request continues to await approval with its progress advanced.                                         | Approval recorded.               |
-| Reject   | As for Approve.                                                                                         | The standing becomes Rejected and nothing is created. A single rejection is sufficient.                                                                                                                                                                      | Suppression rejected.            |
-| Retract  | The maker, while the request is pending.                                                                | The standing becomes Retracted and nothing is created.                                                                                                                                                                                                       | Suppression request retracted.   |
-| Resubmit | The maker, once the request has been rejected or retracted.                                             | The request returns to Awaiting approval as a new version, with the approvals counted afresh. A New expiry is taken alongside, set to thirty days hence.                                                                                                     | Suppression request resubmitted. |
-
-Upon any of the four succeeding, the lightbox closes and the message is shown. A user who can read a pending request yet can neither decide nor retract it is told "You cannot approve this request: you made it, you have already approved it, or you do not hold the approval permission." Where the request cannot be read, "The suppression request could not be loaded." is shown.
-
-The number of approvals required is that of the ApprovalsRequired Environment Variable, which is 1 by default, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html). Each approval must be by a different user, and none by the maker.
-
-In the example, Robert opens the Approvals panel, sees the request for IP = 8.8.8.8 on C-1041 waiting since today, and clicks Review. He observes that the counts under Now match those under When requested, opens one of the evidence transactions to confirm that it is the Foreign IP rule that fired, returns, and clicks Approve. The request becomes Approved, and the Foreign IP rule is suppressed for 8.8.8.8 until the expiry.
-
-### What approval does
-
-Upon the final approval being recorded, an override is created for each target, in the name of the maker, with its Delete expiry date set to the expiry of the request. From that moment it is an ordinary override: it is listed on the Override page, it is synchronised to the engine as a matter of routine without an explicit synchronisation, it lapses of its own accord at the expiry, and it can be switched off on the Override page beforehand.
+* It takes no effect until it has the approvals its model requires for overrides, which is 1 unless the model or the installation says otherwise, given by users holding permission 44, Allow Approval, other than the maker.
+* Where the model requires no approval for overrides, it is approved as it is created and acts at once.
+* It is listed on the Override page and among the pending approvals of its model, where it is approved or rejected. The case does not decide it.
+* Once approved it is synchronised to the engine as a matter of routine, it lapses of its own accord at the expiry, and it can be switched off on the Override page beforehand, which is itself subject to approval.
 
 The following should be kept in mind:
 
-* The overrides are created with the permissions of the maker, and not those of the approver. Should the maker no longer have permission 2 (or permission 62 for a Force target) at the moment of approval, the approval is refused and nothing is recorded.
-* Where an override of the same kind is already in force for a target, key and value, it is adopted as it stands, a second not being created, and its existing Delete expiry date is left as it is. Where an override of the other kind is in force, the approval is refused, stating that a different override is already in force and is to be removed first.
-* A target of kind Force creates a Force override, which is itself subject to the approval of Force overrides described in [Activation Rules Override](../../Models/ActivationRulesOverride/index.html). It follows that a Force requested from a case takes two approvals before the engine acts upon it: that of the request, by permission 70, and that of the Force override, by permission 44, Allow Approval. The same person may give both.
-* The request is checked again at approval. Where the key has since ceased to be an override key, or a rule has since ceased to admit the override, the approval is refused and nothing is recorded.
+* The overrides are created with the permissions of the maker, in the tenant of the request. The maker must hold permission 2, and permission 62 for a Force target. Should the maker not be able to create them, the request is refused with a sentence naming the reason, and it is kept on the case as Retracted so that it can be resubmitted.
+* Where an override of the same kind already exists for a target, key and value, it is adopted as it stands, a second not being created, and its existing Delete expiry date is left as it is. Where an override of the other kind exists, the request is refused, stating that a different override is already in force and is to be removed first.
+* Resubmitting a retracted or rejected request creates its overrides in the same way.
+
+In the example, Anna's request creates a Suppress override of the Foreign IP rule for 8.8.8.8, which the case shows as Awaiting approval. Robert, holding Allow Approval, opens the Override page for IP = 8.8.8.8, and approves it with Approve in the row of the rule. The case then shows the request as Approved, and the Foreign IP rule is suppressed for 8.8.8.8 until the expiry.
+
+A request that was left awaiting a decision before requests took this form can still be approved or rejected in the Model overrides lightbox by a user holding permission 70 other than its maker; approving it creates its overrides as above.
 
 ### Standing
 
@@ -212,10 +174,10 @@ The standing of a request is shown as a badge wherever the request appears, and 
 
 | Standing          | Colour  | Meaning                                                                                                                                                                                                                                   |
 |-------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Awaiting approval | Amber   | The request is pending. Nothing has reached the engine.                                                                                                                                                                                   |
-| Approved          | Green   | The request was approved and its overrides are in place.                                                                                                                                                                                  |
-| Rejected          | Red     | An approver rejected the request. The maker may resubmit it.                                                                                                                                                                              |
-| Retracted         | Neutral | The maker withdrew the request. The maker may resubmit it.                                                                                                                                                                                |
+| Awaiting approval | Amber   | One or more of the overrides of the request is awaiting approval on its model. Those have not reached the engine.                                                                                                                                                                                   |
+| Approved          | Green   | The overrides of the request are approved and in force.                                                                                                                                                                                  |
+| Rejected          | Red     | An approver rejected an override of the request. It is resubmitted or retracted on the Override page.                                                                                                                                                                              |
+| Retracted         | Neutral | The maker withdrew the request, or its overrides could not be created. The maker may resubmit it.                                                                                                                                                                                |
 | Expired           | Neutral | Either the overrides of an approved request have reached their expiry, or a pending request was not decided in time, as described below.                                                                                                  |
 | Removed           | Red     | The request was approved, and one or more of its overrides has since been switched off on the Override page before its expiry. This is worth noticing, as the case states that a suppression was granted which is no longer in effect.     |
 
@@ -250,7 +212,7 @@ Where either list cannot be read, "Suppressions could not be loaded." is shown i
 
 ## The Approvals panel
 
-The Approvals panel is presented beneath the list of cases on the Results tab of the [Cases page](../WorkingSkimLockNext/index.html), to a user having permission 70, with the hint "Requests waiting for someone other than the person who made them." It lists the requests awaiting a decision, the longest waiting first, limited to the cases the user can see, and to 100 requests. Requests having lapsed or passed their expiry are left out. The columns are as follows:
+The Approvals panel lists only requests left awaiting a decision of their own, as described under Approval above. Overrides awaiting approval are listed with the pending approvals of their model instead. The Approvals panel is presented beneath the list of cases on the Results tab of the [Cases page](../WorkingSkimLockNext/index.html), to a user having permission 70, with the hint "Model override requests waiting for a decision. You cannot decide your own." It lists the requests awaiting a decision, the longest waiting first, limited to the cases the user can see, and to 100 requests. Requests having lapsed or passed their expiry are left out. The columns are as follows:
 
 | Column           | Description                                                                 | Example                 |
 |------------------|-----------------------------------------------------------------------------|-------------------------|
@@ -261,9 +223,10 @@ The Approvals panel is presented beneath the list of cases on the Results tab of
 | Case             | The case the request was made from.                                         | C-1041                  |
 | Requested        | The date and time of the request.                                           | 16/11/2026 09:30        |
 | Waiting          | How long the request has waited, as Today, 1 day or a number of days.       | 3 days                  |
+| You can          | What the user may do with the request: Approve or reject, Reject only, Yours, retract, or Nothing. | Approve or reject |
 | Actions          | Review, which opens the case with the request ready to be decided.          |                         |
 
-Where there is nothing to decide, "Nothing is waiting for approval." is shown, and upon failure "The approvals could not be loaded." The panel lists the requests of the user also, should the user be both a maker and an approver, although the server will not allow a maker to decide their own.
+Where there is nothing to decide, "Nothing is waiting for approval." is shown, and upon failure "The approvals could not be loaded." The panel lists the requests of the user also, should the user be both a maker and an approver, although the server will not allow a maker to decide their own. The You can column says what the user may do with each request: Approve or reject, Reject only (the maker cannot now apply the request), Yours, retract (the user is the maker), or Nothing (the user has already approved the present version).
 
 ## Validation
 
@@ -303,7 +266,11 @@ The following are refused, with status 409, and the message is shown in the ligh
 | The expiry has passed at approval or resubmission.                                                     | The expiry has passed.                                                                                                  |
 | The expiry is beyond the maximum duration at approval or resubmission.                                 | The expiry may be at most 366 days from now.                                                                            |
 | The request lapsed before being decided.                                                               | The request lapsed without a decision. Ask the maker to retract and resubmit it.                                        |
-| The maker no longer has the permission needed at approval.                                             | The person who made the request no longer holds the permission needed to apply it.                                      |
+| The maker made the request but is not a user here.                                                     | The maker made this request but is not a user here, so it cannot be applied. Reject it, and have it requested again from the case. |
+| The maker is locked, or the maker's user, role or tenant is switched off.                              | The maker made this request but is locked or switched off, so it cannot be applied. Restore the user and approve again, or reject it. |
+| The maker is working in a tenant other than that of the request.                                       | The maker made this request but is working in another tenant, so it cannot be applied. Approve again once the maker is back in this tenant, or reject it. |
+| The maker does not hold permission 2 at approval.                                                      | The maker made this request but no longer holds Read Write Suppression (permission 2), which is needed to apply it. Restore the permission and approve again, or reject it. |
+| The maker does not hold permission 62 at approval, for a Force target.                                 | The maker made this request but no longer holds Apply Force Override (permission 62), which is needed to apply it. Restore the permission and approve again, or reject it. |
 | An override of the other kind is in force for a target.                                                | A different override is already in force for the target; remove it first.                                               |
 | A request that is not pending is retracted.                                                            | Only a pending request can be retracted.                                                                                |
 | The value cannot be read as the data type of the field of the key, for example text where a number is held. | The value cannot be read as the data type of the key's field.                                                      |
@@ -341,7 +308,7 @@ A request, its targets, its evidence, the counts at the time it was made and eve
 
 The overrides created by an approval are recorded to their own audit history, in the manner of every other override.
 
-A request does not write to the Events of the case, and neither the maker nor the approvers receive a notification. An approver learns of a request from the Approvals panel, from the Override approvals tile, or by being sent the address of the request.
+A request does not write to the Events of the case, and neither the maker nor the approvers receive a notification. An approver learns of a request from the Approvals panel, from the Overrides tile, or by being sent the address of the request.
 
 ## Ask Jooby
 
@@ -407,7 +374,7 @@ A decision takes the identifier of the request and, optionally, a note. The `exp
 | Permission                    | Allows                                                                                                                                                                                                                     |
 |-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1, Read Write Case            | Reading the Model overrides section of a case, the candidate keys, values and transactions, and a request. Retracting a request, by its maker.                                                                             |
-| 2, Read Write Suppression     | Together with permission 1, making and resubmitting a request. The Model override tile is hidden from a user without it, and the server refuses a request with status 403.                                                |
+| 2, Read Write Suppression     | Together with permission 1, making and resubmitting a request. A user without it is not offered New request, and the server refuses a request with status 403.                                                |
 | 62, Apply Force Override      | In addition, naming a target of kind Force. Without it, Force is not offered in the Kind of a rule, and a request naming one is refused with status 409.                                                                   |
 | 70, Approve Case Suppressions | Approving and rejecting a request made by another user, and reading the Approvals panel, which is hidden from a user without it. Approval does not require permission 2, as the overrides are created as the maker.       |
 

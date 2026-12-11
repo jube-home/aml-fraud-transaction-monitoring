@@ -103,10 +103,10 @@ const graphRecallForm = {
   children: [],
   lockFields: ['locked'],
   groups: [
-    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
-    { path: 'Entity', label: 'Entity', order: 20, collapsed: false, widget: 'default' },
-    { path: 'Output', label: 'Output', order: 30, collapsed: false, widget: 'default' },
-    { path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: 'default' },
+    { path: 'Identity', label: 'Identity', order: 10, widget: 'default' },
+    { path: 'Entity', label: 'Entity', order: 20, widget: 'default' },
+    { path: 'Output', label: 'Output', order: 30, widget: 'default' },
+    { path: 'Audit', label: 'Audit', order: 90, widget: 'default' },
   ],
   fields: [
     field({ name: 'name', label: 'Name', order: 10, placeholder: 'e.g. Payee' }),

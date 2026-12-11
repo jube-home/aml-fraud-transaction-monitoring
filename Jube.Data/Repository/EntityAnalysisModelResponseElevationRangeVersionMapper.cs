@@ -55,7 +55,10 @@ namespace Jube.Data.Repository
                 ImportId = source.ImportId,
                 HttpEndpointHeaderName = source.HttpEndpointHeaderName,
                 HttpEndpointCredentialVariable = source.HttpEndpointCredentialVariable,
-                Description = source.Description
+                Description = source.Description,
+                HoldPeriodHours = source.HoldPeriodHours,
+                HoldPeriodInterval = source.HoldPeriodInterval,
+                HoldPeriodValue = source.HoldPeriodValue
             };
         }
 
@@ -96,7 +99,10 @@ namespace Jube.Data.Repository
                 ImportId = version.ImportId,
                 HttpEndpointHeaderName = version.HttpEndpointHeaderName,
                 HttpEndpointCredentialVariable = version.HttpEndpointCredentialVariable,
-                Description = version.Description
+                Description = version.Description,
+                HoldPeriodHours = version.HoldPeriodHours,
+                HoldPeriodInterval = version.HoldPeriodInterval,
+                HoldPeriodValue = version.HoldPeriodValue
             };
         }
     }

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.MakerChecker
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260929120400)]
-    public class DropActivationRuleReviewStatus : Migration
+    public class DropActivationRuleReviewStatus : AnnouncedMigration
     {
         public override void Up()
         {

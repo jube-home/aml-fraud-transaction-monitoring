@@ -21,11 +21,20 @@ namespace Jube.Resources
         public const string KindIdInvalid = nameof(KindIdInvalid);
         public const string OwnerUserRequired = nameof(OwnerUserRequired);
         public const string OwnerUserMaxLength = nameof(OwnerUserMaxLength);
+        public const string OwnerUserNotAUser = nameof(OwnerUserNotAUser);
         public const string IntendedPurposeRequired = nameof(IntendedPurposeRequired);
         public const string IntendedPurposeMaxLength = nameof(IntendedPurposeMaxLength);
         public const string HumanOversightRequired = nameof(HumanOversightRequired);
         public const string HumanOversightMaxLength = nameof(HumanOversightMaxLength);
         public const string RiskTierIdInvalid = nameof(RiskTierIdInvalid);
         public const string StatementChanged = nameof(StatementChanged);
+        public const string SignalChartNothing = nameof(SignalChartNothing);
+        public const string SignalChartTransactions = nameof(SignalChartTransactions);
+        public const string SignalChartActivated = nameof(SignalChartActivated);
+        public const string SignalChartBreached = nameof(SignalChartBreached);
+        public const string SignalChartAllTitle = nameof(SignalChartAllTitle);
+        public const string SignalChartTitle = nameof(SignalChartTitle);
+        public const string SignalChartSubtitle = nameof(SignalChartSubtitle);
+        public const string SignalChartMonth = nameof(SignalChartMonth);
     }
 }

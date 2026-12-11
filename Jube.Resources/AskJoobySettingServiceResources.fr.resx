@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>La valeur n'est pas acceptable.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>Ce locataire n'existe pas.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>Ce paramètre ne peut être modifié que dans l'environnement et prend effet au redémarrage du service.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>Ce paramètre ne peut être modifié pour tous les locataires que par un propriétaire.</value>
+    <value>Seul un propriétaire peut modifier ce paramètre.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>Un locataire ne peut que resserrer cette limite. La valeur ne peut pas dépasser {0}, qui provient de {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>remplacement global</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>environnement</value>

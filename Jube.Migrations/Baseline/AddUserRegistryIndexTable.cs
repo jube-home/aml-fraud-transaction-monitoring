@@ -16,10 +16,11 @@ namespace Jube.Migrations.Baseline
     using System;
     using Data.Security;
     using DynamicEnvironment;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220705082300)]
-    public class AddUserRegistryTableIndex(DynamicEnvironment dynamicEnvironment) : Migration
+    public class AddUserRegistryTableIndex(DynamicEnvironment dynamicEnvironment) : AnnouncedMigration
     {
         public override void Up()
         {

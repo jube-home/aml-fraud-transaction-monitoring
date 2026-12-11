@@ -179,8 +179,18 @@ namespace Jube.AskJooby.Agents.Basic
         {
             reasoning = string.Empty;
 
-            return update.RawRepresentation is ChatResponseUpdate inner
-                   && ReasoningDelta.TryRead(inner, out reasoning);
+            if (update.RawRepresentation is ChatResponseUpdate inner
+                && ReasoningDelta.TryRead(inner, out reasoning))
+            {
+                return true;
+            }
+
+            var carried = string.Concat(update.Contents.OfType<TextReasoningContent>()
+                .Select(content => content.Text));
+
+            reasoning = carried;
+
+            return carried.Length > 0;
         }
 
         private Task CompleteAsync(string status, string? result, long durationMs, CancellationToken token)

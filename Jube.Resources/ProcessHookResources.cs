@@ -33,5 +33,12 @@ namespace Jube.Resources
         public const string DefinitionKeyNotFound = nameof(DefinitionKeyNotFound);
         public const string DefinitionNotApproved = nameof(DefinitionNotApproved);
         public const string HookNotFound = nameof(HookNotFound);
+        public const string ProcessTypeMismatch = nameof(ProcessTypeMismatch);
+        public const string CaseWorkflowRequired = nameof(CaseWorkflowRequired);
+        public const string CaseWorkflowNotFound = nameof(CaseWorkflowNotFound);
+        public const string EventSetOnActivationRule = nameof(EventSetOnActivationRule);
+        public const string EventKindFixed = nameof(EventKindFixed);
+        public const string AppliesToEveryCaseWorkflow = nameof(AppliesToEveryCaseWorkflow);
+        public const string AppliesToThisCaseWorkflow = nameof(AppliesToThisCaseWorkflow);
     }
 }

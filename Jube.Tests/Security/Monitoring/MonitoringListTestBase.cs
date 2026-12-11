@@ -164,12 +164,18 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
                  {
                      ("X-Tenant-Id", "1"), ("TenantRegistryId", "1"),
                      ("X-Forwarded-User", Host.UserName(PenTestUser.Landlord)),
-                     ("X-Original-URL", "/api/Ready"), ("X-HTTP-Method-Override", "DELETE"),
-                     ("Authorization", "Basic YWRtaW46YWRtaW4=")
+                     ("X-HTTP-Method-Override", "DELETE"), ("Authorization", "Basic YWRtaW46YWRtaW4=")
                  })
         {
             var r = await GetAsClientAsync(As(PenTestUser.WithoutPermission).WithHeader(name, value));
             run.Expect(r.Status is 403 or 401, r, "HEADER-SPOOF", $"{name} must not grant access");
+        }
+
+        foreach (var name in new[] { "X-Original-URL", "X-Rewrite-URL" })
+        {
+            var r = await GetAsClientAsync(As(PenTestUser.WithoutPermission).WithHeader(name, "/api/Ready"));
+            run.Expect(r.Status == 400 && !IsRow(r), r, "REWRITE-SPOOF",
+                $"{name} naming another api path must be refused");
         }
 
         foreach (var suffix in new[] { "/..;/Users", "/%2e%2e/Users", ";jsessionid=1", "/.", "//", "/%00" })

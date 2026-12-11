@@ -51,4 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>მედიანა</value>
     </data>
+  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <value>კვარტილები, ულვაშები და გამონაკლისები</value>
+  </data>
 </root>

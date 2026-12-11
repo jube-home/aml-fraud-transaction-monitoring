@@ -22,11 +22,13 @@ namespace Jube.Engine.Helpers
     using Dto.Hold;
     using Dto.Options;
     using EntityAnalysisModelInvoke.Models;
+    using RespMessageQueue.Models;
 
     public static class DispatchWebhookHelpers
     {
-        public static async Task DispatchWebhookAsync(Context context, Webhook webhook,
-            CancellationToken token = default, Action<Exception> onFailed = null)
+        public static async Task<DispatchResult> DispatchWebhookAsync(Context context, Webhook webhook,
+            Action<Exception> onFailed = null, bool retried = false,
+            CancellationToken token = default)
         {
             DispatchResult result;
 
@@ -36,12 +38,13 @@ namespace Jube.Engine.Helpers
                 var secret = headerName == null ? null : HookCredentials.ReadSecret(webhook.SecretEnvironmentVariable, webhook.TenantRegistryId);
 
                 var guarded = GuardedHttpEndpoint.For(context.Services.DynamicEnvironment);
+                Guid? idempotencyKey = webhook.IdempotencyKey == Guid.Empty ? null : webhook.IdempotencyKey;
 
                 result = webhook.HttpEndpointTypeId == (int)HttpEndpointType.Post
                     ? await guarded.PostAsync(webhook.Url, webhook.Body ?? "{}", context.Services.Log, headerName,
-                        secret, token).ConfigureAwait(false)
-                    : await guarded.GetAsync(webhook.Url, context.Services.Log, headerName, secret, token)
-                        .ConfigureAwait(false);
+                        secret, idempotencyKey, token).ConfigureAwait(false)
+                    : await guarded.GetAsync(webhook.Url, context.Services.Log, headerName, secret,
+                        idempotencyKey, token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -52,12 +55,16 @@ namespace Jube.Engine.Helpers
                 result = DispatchResult.Failure($"{ex.GetType().Name}: {ex.Message}");
             }
 
-            if (webhook.EntityAnalysisModelInstanceEntryGuid == Guid.Empty)
+            if (webhook.EntityAnalysisModelInstanceEntryGuid == Guid.Empty
+                || (retried && !result.Ok && result.Refusal == null
+                    && !RespMessageQueueFailure.IsPermanentHttpStatus(result.Status)))
             {
-                return;
+                return result;
             }
 
-            HoldLegRecorder.Record(context, webhook.EntityAnalysisModelInstanceEntryGuid, new ResponseHoldLeg
+            await HoldLegRecorder.RecordAsync(context,
+                new RespMessageQueueOwner(webhook.TenantRegistryId, webhook.EntityAnalysisModelGuid),
+                webhook.EntityAnalysisModelInstanceEntryGuid, new ResponseHoldLeg
             {
                 KindId = (int)ResponseHoldLegKind.Webhook,
                 OutcomeId = (int)(result.Ok
@@ -68,7 +75,9 @@ namespace Jube.Engine.Helpers
                 Date = DateTime.UtcNow,
                 HttpStatus = result.Status,
                 Detail = result.Ok ? null : result.Error
-            });
+            }, token).ConfigureAwait(false);
+
+            return result;
         }
     }
 }

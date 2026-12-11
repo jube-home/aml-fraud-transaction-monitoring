@@ -39,6 +39,7 @@ namespace Jube.Test.Mocks
             {
                 app.MapMockHttpAdaptationEndpoints();
                 app.MapMockRsaMfaEndpoints();
+                app.MapMockPaymentHoldEndpoints();
             });
         }
 
@@ -96,6 +97,29 @@ namespace Jube.Test.Mocks
         }
 
         [Fact]
+        public void TheMockBankIsTwoPostRoutes()
+        {
+            var endpoints = Endpoints("/api/MockPaymentHold");
+
+            endpoints.Select(e => e.RoutePattern.RawText).Should()
+                .BeEquivalentTo("/api/MockPaymentHold/Release", "/api/MockPaymentHold/Refuse");
+            endpoints.Select(Verb).Should().OnlyContain(verb => verb == "POST");
+        }
+
+        [Theory]
+        [InlineData("/api/MockPaymentHold/Release")]
+        [InlineData("/api/MockPaymentHold/Refuse")]
+        public async Task TheMockBankAcceptsWithAFixedBodyThatEchoesNothingAsync(string path)
+        {
+            var actual = await Host.SendAsync(new MockRequest("mock-bank", "POST", path, "application/json",
+                "{\"reason\":\"ZzMarker\"}"));
+
+            actual.Status.Should().Be(200);
+            actual.ContentType.Should().Be("application/json; charset=utf-8");
+            actual.Body.Should().Be("{\"outcome\":\"accepted\"}");
+        }
+
+        [Fact]
         public void EveryMockEndpointIsExplicitlyAnonymous()
         {
             foreach (var endpoint in Endpoints("/api/M"))
@@ -118,6 +142,7 @@ namespace Jube.Test.Mocks
             using var app = builder.Build();
             app.MapMockHttpAdaptationEndpoints();
             app.MapMockRsaMfaEndpoints();
+            app.MapMockPaymentHoldEndpoints();
 
             return
             [

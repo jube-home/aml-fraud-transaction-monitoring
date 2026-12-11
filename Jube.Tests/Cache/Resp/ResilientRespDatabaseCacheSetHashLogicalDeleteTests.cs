@@ -44,8 +44,37 @@ namespace Jube.Test.Cache.Resp
         }
 
         private ResilientRespDatabase Database() =>
-            new(multiplexer!.GetDatabase(), Policy.NoOpAsync(), Policy.NoOpAsync(), fx.ApplicationConnectionString,
+            new(multiplexer!.GetDatabase(), Policy.NoOpAsync(), Policy.NoOpAsync(), () => fx.ApplicationConnectionString,
                 TestLog.NoOp, true);
+
+        [Fact]
+        public async Task WithTheOffloadOnAKeyFieldIsARowAndNoRespKeyIsUsedAsync()
+        {
+            var database = Database();
+
+            (await database.KeyFieldSetAsync(key, "a", "one", When.NotExists)).Should().BeTrue();
+            (await database.KeyFieldSetAsync(key, "a", "other", When.NotExists)).Should().BeFalse();
+            await database.KeyFieldSetAsync(key, "c", "three");
+
+            var values = await database.KeyFieldGetAsync(key, ["c", "b", "a"]);
+
+            ((string?)values[0]).Should().Be("three");
+            values[1].IsNull.Should().BeTrue();
+            ((string?)values[2]).Should().Be("one");
+            ((string?)await database.KeyFieldGetAsync(key, "a")).Should().Be("one");
+            (await database.KeyFieldLengthAsync(key, "c")).Should().Be(5);
+
+            await using (var dbContext = fx.GetDbContext())
+            {
+                var fields = await dbContext.QueryToListAsync<string>(
+                    "SELECT \"Field\" FROM \"CacheSetHash\" WHERE \"Key\" = @k ORDER BY \"Field\"",
+                    new DataParameter("k", key));
+                fields.Should().Equal("a", "c");
+            }
+
+            (await database.KeyFieldDeleteAsync(key, ["a", "b", "c"])).Should().Be(2);
+            (await database.KeyFieldDeleteAsync(key, ["a", "b", "c"])).Should().Be(0);
+        }
 
         [Fact]
         public async Task DeletingAHashFieldIsLogicalAndSettingItAgainRevivesItAsync()

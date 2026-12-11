@@ -33,8 +33,8 @@ namespace Jube.Test.Cache.Resp
     [Collection("Database")]
     public sealed class CachePayloadRepositoryFillTests
     {
-        private static readonly ConnectionMultiplexer inertMultiplexer =
-            ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0");
+        private static readonly Jube.ResilientRespConnection.RespConnectionHolder inertMultiplexer =
+            new(ConnectionMultiplexer.Connect("127.0.0.1:59999,abortConnect=false,connectTimeout=100,connectRetry=0"));
 
         private static string ConnectionString =>
             Environment.GetEnvironmentVariable("JubeTestConnectionString")
@@ -65,13 +65,13 @@ namespace Jube.Test.Cache.Resp
 
             var envelope = new EnvelopeDictionaryNoBoxing<int> { Version = 1, Data = payload };
 
-            await db.HashSetAsync(keyPayload, payloadGuid, MessagePackSerializer.Serialize(envelope,
+            await db.KeyFieldSetAsync(keyPayload, payloadGuid, MessagePackSerializer.Serialize(envelope,
                 MessagePackSerializerOptionsHelper.EnveloperMessagePackSerializerWithCompressionOptions(false)));
 
             await db.SortedSetAddAsync(keyLruJournal, keyJournal, now);
             await db.SortedSetAddAsync(keyJournal, payloadGuid, now);
 
-            using var repository = await CachePayloadRepository.CreateAsync(inertMultiplexer, db, ConnectionString,
+            using var repository = await CachePayloadRepository.CreateAsync(inertMultiplexer, db, () => ConnectionString,
                 TestLog.NoOp, true, true, 10_000_000, false, false, false, TimeSpan.FromHours(1), false);
 
             await repository.FillTask.WaitAsync(CancellationToken.None);

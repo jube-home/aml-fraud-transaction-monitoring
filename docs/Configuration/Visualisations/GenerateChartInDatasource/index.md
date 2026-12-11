@@ -33,9 +33,9 @@ The list of chart kinds is split into two groups, being Draws from these columns
 The Result columns step of the builder shows which role each column is filling, so what will be drawn is always visible.
 
 {% comment %}SHOT id=visualisations-chart-show-as
-     route=/administration/visualisations
-     steps=open-row:ExampleVisualisation, open-hub:Datasources, open-row:ExampleBar, scroll-to:Result columns
-     frame=record
+     route=/visualisation
+     steps=open-row:ExampleVisualisation, click:Edit, click:Edit tile ExampleBar, scroll-to:Result columns
+     frame=page
      state=the Result columns and Show as steps of the builder for the ExampleBar Datasource, with Show a chart switched on, Bar chart selected as the Chart kind, the Category and Value roles each showing the column taken by position, and Optional columns collapsed
      conveys=a chart is a kind and an assignment of columns to roles, filled by position unless chosen otherwise
      alt=The Show as step of the Datasource builder with a bar chart selected and the result columns shown against the category and value roles they fill{% endcomment %}
@@ -87,9 +87,9 @@ Every kind that can draw from columns is available:
 | Template                                         | Markup written by the user, see [Generate a Template in Visualisation Datasource](../GenerateHTMLInDatasource/index.html) |
 
 {% comment %}SHOT id=visualisations-chart-pie-preview
-     route=/administration/visualisations
-     steps=open-row:ExampleVisualisation, open-hub:Datasources, open-row:ExamplePie, scroll-to:Preview
-     frame=record
+     route=/visualisation
+     steps=open-row:ExampleVisualisation, click:Edit, click:Edit tile ExamplePie, scroll-to:Preview
+     frame=page
      state=the ExamplePie Datasource scrolled to the Preview step of the builder, with the form offering the two Parameters of the Visualisation above the tile, the status of the run, and the tile drawn as a pie chart with a slice and a legend entry for each category
      conveys=the same builder draws any chart kind, and the Preview step shows the tile exactly as recall will draw it
      alt=The Preview step of the Datasource builder for the ExamplePie Datasource, showing the parameter form above a pie chart with a legend naming each slice{% endcomment %}
@@ -108,7 +108,7 @@ Navigate to the Visualisation through the Visualisation directory and run it, as
      route=/visualisation
      steps=open-row:ExampleVisualisation, click:Run
      frame=page
-     state=the canvas of the seeded ExampleVisualisation after Run, with the ExampleBar tile drawn as a bar chart of Frequency by ActivationRuleName and the ExamplePie tile drawn as a pie chart, in the light theme
+     state=the canvas of the demonstration ExampleVisualisation after Run, with the ExampleBar tile drawn as a bar chart of Frequency by ActivationRuleName and the ExamplePie tile drawn as a pie chart, in the light theme
      conveys=charts are drawn in the server and arrive ready to display, several to a canvas
      alt=Two tiles of a Visualisation side by side, a bar chart of frequency by activation rule name and a pie chart of the percentage contribution of each rule{% endcomment %}
 

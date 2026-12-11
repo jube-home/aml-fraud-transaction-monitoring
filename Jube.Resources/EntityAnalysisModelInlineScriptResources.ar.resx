@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>يجب ألا يزيد الوصف عن {0} حرفًا.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>يحتوي البرنامج النصي المضمن المحدد على خاصية عامة لا يُعد اسمها رمزًا بسيطًا: {Names}. أعد تسمية الخاصية في البرنامج النصي بحروف وأرقام وشرطات سفلية (دون أن تبدأ برقم)، لأن مفتاح الأرشيف وحقول الحالة والقواعد تستخدم الاسم كرمز.</value>
+  </data>
 </root>

@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -48,7 +49,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
         private async Task<string> AuthenticateEtcdAsync(string baseUrl, CancellationToken token)
         {
-            var body = $"{{\"name\":\"{etcdUsername}\",\"password\":\"{etcdPassword}\"}}";
+            var body = EtcdAuthenticateBody.Create(etcdUsername, etcdPassword);
             using var content = new StringContent(body, Encoding.UTF8, "application/json");
 
             using var response = await httpClient.PostAsync($"{baseUrl}/v3/auth/authenticate", content, token)
@@ -56,14 +57,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
             var text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
 
-            if (!EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
+            if (EtcdApiResponse.TryRead(response.StatusCode, text, out var payload, out var error))
             {
-                LastError ??= $"authenticating as {etcdUsername} at {baseUrl} returned {error}";
-
-                return null;
+                return (string)payload["token"];
             }
 
-            return (string)payload["token"];
+            LastError ??= $"authenticating as {etcdUsername} at {baseUrl} returned {error}";
+
+            return null;
         }
 
         public async Task<(List<PatroniMemberStatus> Statuses, List<PatroniClusterEvent> Events)> SampleAsync(
@@ -116,14 +117,16 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 {
                     foreach (var replica in replication)
                     {
-                        if ((string)replica["sync_state"] == "sync")
+                        if ((string)replica["sync_state"] != "sync")
                         {
-                            var applicationName = (string)replica["application_name"];
+                            continue;
+                        }
 
-                            if (applicationName != null)
-                            {
-                                syncStandbyByApplicationName.Add(applicationName);
-                            }
+                        var applicationName = (string)replica["application_name"];
+
+                        if (applicationName != null)
+                        {
+                            syncStandbyByApplicationName.Add(applicationName);
                         }
                     }
                 }
@@ -166,13 +169,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
             var events = new List<PatroniClusterEvent>();
 
-            foreach (var result in results)
+            foreach (var result in results.Where(w => w.Name != null))
             {
-                if (result.Name == null)
-                {
-                    continue;
-                }
-
                 if (lastSeenByName.TryGetValue(result.Name, out var last))
                 {
                     if (result.Role != last.Role)

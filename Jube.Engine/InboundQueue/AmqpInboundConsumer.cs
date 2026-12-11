@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using Jube.Engine.InboundQueue.Models;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;
+using Jube.BackgroundJobs.PlatformHold;
 using log4net;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -43,6 +44,7 @@ namespace Jube.Engine.InboundQueue
         private EventingBasicConsumer consumer;
         private string consumerTag;
         private int inFlight;
+        private PlatformHoldConsumption consumption;
 
         public void Start()
         {
@@ -50,7 +52,35 @@ namespace Jube.Engine.InboundQueue
             {
                 channel.QueueDeclare(queue, durable, false, false, null);
                 channel.BasicQos(0, prefetch, false);
+            }
 
+            consumption = new PlatformHoldConsumption(Consume, Cancel,
+                ex => log.Error("AMQP Inbound: changing the consumer for the platform hold failed.", ex));
+
+            consumption.Start();
+        }
+
+        public async Task StopAsync()
+        {
+            consumption?.Stop();
+
+            while (Volatile.Read(ref inFlight) > 0)
+            {
+                if (PlatformHoldGate.IsHeld())
+                {
+                    PlatformHoldShutdown.SkipsStoreWork("AmqpInboundConsumer", log.Info);
+
+                    break;
+                }
+
+                await Task.Delay(50, CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+
+        private void Consume()
+        {
+            lock (channelLock)
+            {
                 consumer = new EventingBasicConsumer(channel);
                 consumer.Received += (sender, ea) =>
                 {
@@ -62,7 +92,7 @@ namespace Jube.Engine.InboundQueue
             }
         }
 
-        public async Task StopAsync()
+        private void Cancel()
         {
             lock (channelLock)
             {
@@ -70,11 +100,6 @@ namespace Jube.Engine.InboundQueue
                 {
                     channel.BasicCancel(consumerTag);
                 }
-            }
-
-            while (Volatile.Read(ref inFlight) > 0)
-            {
-                await Task.Delay(50, CancellationToken.None).ConfigureAwait(false);
             }
         }
 

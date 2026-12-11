@@ -55,7 +55,12 @@ namespace Jube.Resources
         public const string ExpiryPassed = nameof(ExpiryPassed);
         public const string ExpiryTooFar = nameof(ExpiryTooFar);
         public const string RequestLapsed = nameof(RequestLapsed);
-        public const string MakerNoLongerPermitted = nameof(MakerNoLongerPermitted);
+        public const string MakerNotAUser = nameof(MakerNotAUser);
+        public const string MakerNotActive = nameof(MakerNotActive);
+        public const string MakerInAnotherTenant = nameof(MakerInAnotherTenant);
+        public const string MakerLacksPermission = nameof(MakerLacksPermission);
+        public const string PermissionReadWriteSuppression = nameof(PermissionReadWriteSuppression);
+        public const string PermissionApplyForceOverride = nameof(PermissionApplyForceOverride);
         public const string OverrideKindConflict = nameof(OverrideKindConflict);
         public const string ApplyFailed = nameof(ApplyFailed);
         public const string KeyNotArchiveKey = nameof(KeyNotArchiveKey);

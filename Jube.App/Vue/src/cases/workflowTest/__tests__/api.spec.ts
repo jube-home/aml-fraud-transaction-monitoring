@@ -29,11 +29,16 @@ describe('workflowTestApi', () => {
       ],
     ])
 
-    const result = await workflowTestApi.validator(12, 1042, { last: 'x' })
+    const result = await workflowTestApi.validator(12, 'AccountId', 'A1', { last: 'x' })
 
     expect(result.passed).toBe(true)
     expect(stub.calls).toHaveLength(1)
-    expect(stub.calls[0]!.body).toEqual({ id: 12, caseId: 1042, values: { last: 'x' } })
+    expect(stub.calls[0]!.body).toEqual({
+      id: 12,
+      caseKey: 'AccountId',
+      caseKeyValue: 'A1',
+      values: { last: 'x' },
+    })
   })
 
   it('posts the item, the condition and the case to the item test route and nothing else', async () => {
@@ -48,10 +53,15 @@ describe('workflowTestApi', () => {
       ],
     ])
 
-    const result = await workflowTestApi.checklistItem(3, 2, 1234)
+    const result = await workflowTestApi.checklistItem(3, 2, 'AccountId', 'A1')
 
     expect(result.code).toBe('sql')
-    expect(stub.calls[0]!.body).toEqual({ id: 3, conditionId: 2, caseId: 1234 })
+    expect(stub.calls[0]!.body).toEqual({
+      id: 3,
+      conditionId: 2,
+      caseKey: 'AccountId',
+      caseKeyValue: 'A1',
+    })
   })
 })
 

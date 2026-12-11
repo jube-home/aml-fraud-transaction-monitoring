@@ -25,7 +25,7 @@ namespace Jube.Dto.Repository.EntityAnalysisModelSynchronisationSchedule
     [FormEndpoint("EntityAnalysisModelSynchronisationSchedule", Operations = FormOperations.Create)]
     [FormKeys(Id = nameof(Id), NaturalKey = nameof(ScheduleDate))]
     [FormGroup("Schedule", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelSynchronisationScheduleDto
     {

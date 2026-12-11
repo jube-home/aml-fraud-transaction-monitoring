@@ -12,6 +12,7 @@
  */
 
 import { formatIsoDuration, topicKeys } from '../diagramExplain'
+import { llmPromptTool } from './promptTokens'
 import { toolNameOf, toolSentence } from './toolSteps'
 import type { ProcessTool } from '../toolApi'
 import {
@@ -29,6 +30,7 @@ import {
   type ElementLike,
   type Services,
 } from './moddleAccess'
+import { comparisonOf } from './conditionGrammar'
 
 export interface PurposeParts {
   purpose: string
@@ -86,11 +88,11 @@ function capitalise(text: string): string {
 }
 
 function summariseCondition(condition: string): string {
-  const match = /([A-Za-z_][A-Za-z0-9_]*)\s*==\s*'([^']*)'/.exec(condition)
+  const match = comparisonOf(condition)
 
-  if (match !== null) return `${match[1]!.replace(/_/g, ' ')} is ${match[2]}`
+  if (match !== null) return `${match.variable.replace(/_/g, ' ')} is ${match.value}`
 
-  return condition.replace(/^\$\{|\}$/g, '').trim()
+  return condition.trim()
 }
 
 export function flowNameFor(flow: ElementLike, gateway: ElementLike, t: Translate): string {
@@ -115,6 +117,18 @@ function timerKind(element: ElementLike): boolean {
 export function stepSentence(element: ElementLike, tools: ProcessTool[], t: Translate): string {
   const topic = readStep(element)
   const toolName = toolNameOf(topic)
+
+  if (toolName === llmPromptTool) {
+    const prompt = (readInputs(element).find((input) => input.name === 'prompt')?.value ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    return prompt === ''
+      ? t('editor.docs.llmSentencePlain')
+      : t('editor.docs.llmSentence', {
+          prompt: prompt.length > 120 ? `${prompt.slice(0, 120)}…` : prompt,
+        })
+  }
 
   if (toolName !== null) {
     const tool = tools.find((candidate) => candidate.name === toolName)

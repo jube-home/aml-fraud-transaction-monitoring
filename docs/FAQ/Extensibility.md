@@ -21,7 +21,7 @@ A: Parse complex or nested payloads, call external services (with cache-backed m
 
 **Q: Are there extension methods for rules?**
 
-A: Yes. A curated set is available to the rule compiler through its token allow-list, and administrators can register additional [curated dynamic expressions](../Configuration/Models/CuratedDynamicExpressions/index.html) as named rows in the database, which become callable from rules. Dynamic expression evaluation is gated by `EnableDynamicEval` (default False). See [Rule Extension Tools](../RuleTaxonomy/RuleExtensionTools.html).
+A: Yes. A curated set is available to the rule compiler through its token allow-list, and administrators can register additional [curated dynamic expressions](../Configuration/Models/CuratedDynamicExpressions/index.html) as named rows in the database, which become callable from rules. Dynamic expression evaluation is gated by `EnableDynamicEval` (default False). See [Rule Extension Tools](../AskJooby/Tools/RuleExtensionTools.html).
 
 **Q: What if an inline script throws?**
 

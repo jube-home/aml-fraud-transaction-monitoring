@@ -245,4 +245,21 @@ describe('DecideStatusDialog checklist gate', () => {
     expect(useToastStore(harness.pinia).items.map((toast) => toast.kind)).toEqual(['error'])
     expect(harness.mounted.emitted.close).toBeUndefined()
   })
+
+  it('keeps the move in the footer, last, and shows a refusal in the lightbox', async () => {
+    harness = await mount(doneView, { put: () => ({ status: 500 }) })
+
+    expect([...move().closest('footer')!.querySelectorAll('button')].at(-1)).toBe(move())
+    expect(move().title).not.toBe('')
+
+    choose('b')
+    await settle()
+    move().click()
+    await settle()
+
+    expect(harness.byTestId('case-status-dialog')!.textContent).toContain(
+      'The change was not made.',
+    )
+    expect(harness.mounted.emitted.close).toBeUndefined()
+  })
 })

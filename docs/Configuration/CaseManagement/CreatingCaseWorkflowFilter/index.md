@@ -60,7 +60,7 @@ A column that repeats what the list already shows is not shown a second time, th
 | CaseWorkflowStatus                             | The Status column                                |
 | Locked, LockedUser                             | The Status column, which shows who holds the lock |
 
-The other fields of the builder are shown: CreatedDate, LockedDate, ClosedStatus, ClosedDate, ClosedUser, Diary, DiaryDate, DiaryType, Priority (of the status), Rating and any field of the payload. At most the first 20 columns that can be shown are kept. A stored column naming a field the builder no longer offers, such as a payload field since removed, or whose direction is neither Ascending nor Descending, is skipped, and the filter works as it did before the field went. Filters stored by earlier releases need no change.
+The other fields of the builder are shown: CreatedDate, LockedDate, ClosedStatus, ClosedDate, ClosedUser, Diary, DiaryDate, DiaryType, Priority (of the status), Rating and any field of the payload. At most the first 20 columns that can be shown are kept. A stored column naming a field the builder no longer offers, such as a payload field since removed, or whose direction is neither Ascending nor Descending, is skipped, and the rest of the filter works.
 
 ### How the list is sorted
 
@@ -127,7 +127,7 @@ The columns of a filter are appended to the right of the list's own columns, bef
      route=/cases
      steps=click:OpenCasesNotLockedByCreatedDate, scroll-grid-to:Payload.CurrencyAmount
      frame=page
-     state=the Cases page with the rail of case queues showing the Workflow selection and the Filters of the workflow, the seeded OpenCasesNotLockedByCreatedDate filter selected, the Order control showing As filter and the Results grid scrolled sideways past the list's own columns to the columns the filter stores (the payload fields), ending at the Actions column
+     state=the Cases page with the rail of case queues showing the Workflow selection and the Filters of the workflow, the demonstration OpenCasesNotLockedByCreatedDate filter selected, the Order control showing As filter and the Results grid scrolled sideways past the list's own columns to the columns the filter stores (the payload fields), ending at the Actions column
      conveys=each Cases Workflow Filter is a queue in the rail of the Cases page, deciding the cases returned and their columns
      alt=The Cases page with a rail listing the filters of a workflow, one selected, and a grid of the open cases it returns{% endcomment %}
 

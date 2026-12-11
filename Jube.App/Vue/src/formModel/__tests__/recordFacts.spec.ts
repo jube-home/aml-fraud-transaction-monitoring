@@ -42,8 +42,8 @@ function model(fields: FormField[], listed: string[] = []): FormModel {
   return {
     fields,
     groups: [
-      { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: '' },
-      { path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: '' },
+      { path: 'Identity', label: 'Identity', order: 10, widget: '' },
+      { path: 'Audit', label: 'Audit', order: 90, widget: '' },
     ],
     listColumns: listed.map((name, index) => ({ field: name, title: name, order: index })),
   } as unknown as FormModel
@@ -175,7 +175,6 @@ describe('recordFacts', () => {
       path: 'Identity/Retry',
       label: 'Retry policy',
       order: 20,
-      collapsed: false,
       widget: '',
     })
 
@@ -246,5 +245,21 @@ describe('optionLabel', () => {
     expect(optionLabel(kind as never, 9)).toBeUndefined()
     expect(optionLabel(kind as never, null)).toBeUndefined()
     expect(optionLabel(undefined, 1)).toBeUndefined()
+  })
+
+  it('shows the resolved name of a looked up field and leaves out skipped fields', () => {
+    const groups = recordFactGroups(
+      model([field('categoryId', { type: 'integer' }), field('coder'), field('note')]),
+      { categoryId: 4, coder: 'x', note: 'hello' },
+      format,
+      undefined,
+      { skip: new Set(['coder']), resolved: { categoryId: 'Fraud' } },
+    )
+    const facts = groups.flatMap((group) => group.sections.flatMap((section) => section.facts))
+
+    expect(facts.map((fact) => [fact.label, fact.value])).toEqual([
+      ['CATEGORYID', 'Fraud'],
+      ['NOTE', 'hello'],
+    ])
   })
 })

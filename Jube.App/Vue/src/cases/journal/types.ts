@@ -47,6 +47,7 @@ export interface JournalMeta {
   location: { latitude: string; longitude: string } | null
   from: string
   to: string
+  keyNotIndexed?: boolean
 }
 
 export interface JournalLensCount {

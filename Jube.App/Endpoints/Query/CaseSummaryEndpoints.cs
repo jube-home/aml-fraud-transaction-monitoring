@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseSummary");
 
             group.MapGet("{caseId:int}", GetAsync)
+                .RequirePermission(CaseSummaryService.RequiredPermissions)
                 .Produces<CaseSummaryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -48,6 +50,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSummaryGet");
 
             group.MapPost("Waterfall", WaterfallAsync)
+                .RequirePermission(CaseSummaryService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -72,7 +75,7 @@ namespace Jube.App.Endpoints.Query
                 var service = await CaseSummaryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, token);
 
-                return Results.Content(await service.WaterfallAsync(request.CaseId, request.Dark, token), "image/svg+xml");
+                return ChartResponse.Svg(httpContext, await service.WaterfallAsync(request.CaseId, request.Dark, token));
             }
             catch (NotAuthenticatedException)
             {
@@ -111,7 +114,7 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> GetAsync(int caseId, HttpContext httpContext, ILog log,
+        private static async Task<IResult> GetAsync(int caseId, bool? refresh, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -125,7 +128,7 @@ namespace Jube.App.Endpoints.Query
                 var service = await CaseSummaryService.CreateAsync(dbContext, user, log, stringLocalizerFactory,
                     serviceChangeBus, dynamicEnvironment, token);
 
-                return TypedResults.Ok(await service.GetAsync(caseId, token));
+                return TypedResults.Ok(await service.GetAsync(caseId, refresh ?? false, token));
             }
             catch (NotAuthenticatedException)
             {

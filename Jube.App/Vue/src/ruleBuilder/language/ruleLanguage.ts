@@ -18,7 +18,7 @@ import {
 } from '@codemirror/language'
 import type { Extension } from '@codemirror/state'
 import { Tag } from '@lezer/highlight'
-import { nextToken, type RuleLexState } from './tokens'
+import { nextToken, type RuleLexState, type RuleToken } from './tokens'
 
 const tag = {
   comment: Tag.define(),
@@ -54,7 +54,30 @@ const style = HighlightStyle.define([
   },
 ])
 
-export function ruleLanguage(indentOnInput: RegExp): Extension[] {
+export interface ColourRules {
+  scanAllowed: boolean
+  wordAllowed: (word: string) => boolean
+}
+
+const everything: ColourRules = { scanAllowed: true, wordAllowed: () => true }
+
+export function colourOf(
+  type: RuleToken['type'],
+  text: string,
+  rules: ColourRules,
+): RuleToken['type'] {
+  if (type === 'word' || type === 'comment') return null
+  if (type === 'literal' && (text.startsWith('#') || /^\d+(?:\.\d+)?[eE]/.test(text))) return null
+  if (type === 'scan') return rules.scanAllowed ? 'scan' : null
+  if (type === 'language' && !rules.wordAllowed(text.toLowerCase())) return null
+
+  return type
+}
+
+export function ruleLanguage(
+  indentOnInput: RegExp,
+  colourRules: () => ColourRules = () => everything,
+): Extension[] {
   const parser: StreamParser<RuleLexState> = {
     name: 'jube-rule',
     startState: () => ({ afterDot: false }),
@@ -65,7 +88,7 @@ export function ruleLanguage(indentOnInput: RegExp): Extension[] {
 
       stream.pos = token.to
 
-      return token.type === 'word' ? null : token.type
+      return colourOf(token.type, token.text, colourRules())
     },
     languageData: { commentTokens: { line: "'" }, indentOnInput },
     tokenTable: tag,

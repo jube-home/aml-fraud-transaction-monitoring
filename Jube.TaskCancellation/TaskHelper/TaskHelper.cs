@@ -19,15 +19,15 @@ namespace Jube.TaskCancellation.TaskHelper
 {
     public static class TaskHelper
     {
-        [ThreadStatic] private static long lastSeenBytes;
-
         public static Task<TimedTaskResult> MeasureTaskTimeAndMemoryAllocatedAsync(TaskType taskType,
             Func<Task> taskFunc, ILog? log = null, bool rethrowOnFault = false)
         {
             return Task.Run(async () =>
             {
+                AllocationMeter.Isolate();
+
                 var sw = Stopwatch.StartNew();
-                var startBytes = SafeGetAllocatedBytes();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 if (log == null)
                 {
@@ -59,7 +59,7 @@ namespace Jube.TaskCancellation.TaskHelper
         public static TimedTaskResult MeasureTimeAndMemoryAllocated(TaskType taskType, Action action, ILog? log = null)
         {
             var sw = Stopwatch.StartNew();
-            var startBytes = SafeGetAllocatedBytes();
+            var startBytes = AllocationMeter.AllocatedBytes();
 
             if (log == null)
             {
@@ -84,35 +84,14 @@ namespace Jube.TaskCancellation.TaskHelper
 
         private static TimedTaskResult BuildResult(TaskType taskType, Stopwatch sw, long startBytes, bool faulted)
         {
-            var endBytes = SafeGetAllocatedBytes();
+            var endBytes = AllocationMeter.AllocatedBytes();
             sw.Stop();
 
-            var bytesAllocated = endBytes - startBytes;
-
-            if (bytesAllocated < 0)
-            {
-                bytesAllocated = endBytes;
-            }
+            var bytesAllocated = Math.Max(endBytes - startBytes, 0);
 
             var elapsedMicroseconds = (long)(sw.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency));
 
             return new TimedTaskResult(taskType, elapsedMicroseconds, bytesAllocated, faulted);
-        }
-
-        private static long SafeGetAllocatedBytes()
-        {
-            var current = GC.GetAllocatedBytesForCurrentThread();
-
-            if (current < lastSeenBytes)
-            {
-                lastSeenBytes = current + (lastSeenBytes - current);
-            }
-            else
-            {
-                lastSeenBytes = current;
-            }
-
-            return lastSeenBytes;
         }
     }
 }

@@ -15,6 +15,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
+import { Cpu } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { directionFor } from '../i18n'
 import { useFormat } from '../composables/useFormat'
@@ -25,6 +26,7 @@ import DataGrid from '../components/DataGrid.vue'
 import type { GridBadge, GridColumn } from '../components/dataGridTypes'
 import EngineLoadedDetail from './EngineLoadedDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
+import PanelCard from '../components/PanelCard.vue'
 
 const props = defineProps<{ modelId: number }>()
 
@@ -82,27 +84,29 @@ const columns = computed<GridColumn[]>(() => [
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3" data-testid="engine-state">
-    <ProblemAlert
-      v-if="state.isError.value"
-      key="failed"
-      :reasons="[t('integrity.engine.failed')]"
-    />
-    <DataGrid
-      v-else
-      key="grid"
-      :columns="columns"
-      :rows="rows"
-      :direction="direction"
-      :empty-text="t('integrity.engine.empty')"
-      :label="t('integrity.engine.label')"
-      row-key="id"
-      auto-height
-      :expand-labels="expandLabels"
-    >
-      <template #summary="{ id: id }">
-        <EngineLoadedDetail :loaded="rows.find((row) => row.id === id)?.loaded ?? []" />
-      </template>
-    </DataGrid>
-  </div>
+  <PanelCard class="min-w-0" :level="2" :title="t('integrity.engine.label')" flush>
+    <template #icon><Cpu class="size-4" aria-hidden="true" /></template>
+    <div class="flex min-w-0 flex-col" data-testid="engine-state">
+      <ProblemAlert
+        v-if="state.isError.value"
+        key="failed"
+        :reasons="[t('integrity.engine.failed')]"
+      />
+      <DataGrid
+        v-else
+        key="grid"
+        :columns="columns"
+        :rows="rows"
+        :direction="direction"
+        :empty-text="t('integrity.engine.empty')"
+        :label="t('integrity.engine.label')"
+        row-key="id"
+        :expand-labels="expandLabels"
+      >
+        <template #summary="{ id: id }">
+          <EngineLoadedDetail :loaded="rows.find((row) => row.id === id)?.loaded ?? []" />
+        </template>
+      </DataGrid>
+    </div>
+  </PanelCard>
 </template>

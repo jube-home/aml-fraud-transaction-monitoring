@@ -12,9 +12,13 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import type { FormModel, RecordValues } from '../../formModel/types'
 import RecordSummary from '../RecordSummary.vue'
+
+vi.mock('../BuilderCoder.vue', async () =>
+  (await import('./editorFieldStubs')).editorStub('stub-builder-coder', []),
+)
 
 const recordsOf =
   vi.fn<(model: FormModel, parentId: number | string | undefined) => Promise<RecordValues[]>>()
@@ -64,6 +68,7 @@ function formModel(area: string, patch: Partial<FormModel> = {}): FormModel {
     ],
     listColumns: [{ field: 'name', title: 'Name', order: 10 }],
     children: [],
+    editors: [],
     ...patch,
   } as unknown as FormModel
 }
@@ -141,7 +146,7 @@ describe('RecordSummary', () => {
   it('puts the facts in a card for each group the form declares', async () => {
     harness = await mountWith(RecordSummary, {
       model: formModel('Tag', {
-        groups: [{ path: 'Audit', label: 'Audit trail', order: 90, collapsed: true, widget: '' }],
+        groups: [{ path: 'Audit', label: 'Audit trail', order: 90, widget: '' }],
         fields: [
           {
             name: 'name',
@@ -228,5 +233,103 @@ describe('RecordSummary', () => {
         ],
       ],
     ])
+  })
+
+  it('shows the name a lookup resolves for a field, not its number', async () => {
+    const api = stubApi([
+      ['GET', /Categories/, () => ({ status: 200, body: [{ id: 4, name: 'Fraud' }] })],
+    ])
+
+    try {
+      harness = await mountWith(RecordSummary, {
+        model: formModel('Tag', {
+          fields: [
+            ...formModel('Tag').fields,
+            {
+              name: 'categoryId',
+              label: 'Category',
+              type: 'integer',
+              options: [],
+              group: '',
+              order: 30,
+              lookup: {
+                source: '/api/Categories',
+                textField: 'name',
+                valueField: 'id',
+                parentField: null,
+                allowEmpty: true,
+              },
+              visibleWhen: [],
+              enabledWhen: [],
+            },
+          ],
+        } as unknown as Partial<FormModel>),
+        row: { id: 3, name: 'Urgent', categoryId: 4 },
+      })
+      await harness.settle()
+      await harness.settle()
+
+      const text = harness.byTestId('crud-summary-3')?.textContent ?? ''
+
+      expect(text).toContain('Fraud')
+      expect(text).not.toMatch(/Category\s*4/)
+    } finally {
+      api.restore()
+    }
+  })
+
+  it('shows a rule in the read-only editor instead of its raw script, json and type', async () => {
+    const claimedField = (name: string, label: string, order: number) => ({
+      name,
+      label,
+      type: name === 'json' ? 'json' : 'string',
+      options: [],
+      group: '',
+      order,
+      visibleWhen: [],
+      enabledWhen: [],
+    })
+
+    harness = await mountWith(RecordSummary, {
+      model: formModel('Rule', {
+        fields: [
+          ...formModel('Rule').fields,
+          claimedField('ruleScriptTypeId', 'Rule script type', 30),
+          claimedField('builderRuleScript', 'Builder rule script', 40),
+          claimedField('json', 'JSON', 50),
+          claimedField('coderRuleScript', 'Coder rule script', 60),
+        ],
+        editors: [
+          {
+            kind: 'ruleBuilder',
+            parseType: 5,
+            roles: {
+              scriptType: 'ruleScriptTypeId',
+              builder: 'builderRuleScript',
+              builderJson: 'json',
+              coder: 'coderRuleScript',
+            },
+            reads: {},
+          },
+        ],
+      } as unknown as Partial<FormModel>),
+      row: {
+        id: 3,
+        parentId: 7,
+        name: 'Urgent',
+        ruleScriptTypeId: 1,
+        builderRuleScript: 'If (A) Then Return True End If',
+        json: '{"rules":[]}',
+        coderRuleScript: 'If (A) Then Return True End If',
+      },
+    })
+
+    const summary = harness.byTestId('crud-summary-3')
+
+    expect(harness.byTestId('crud-summary-3-rule-editor')).not.toBeNull()
+    expect(harness.byTestId('stub-builder-coder')?.getAttribute('data-model-id')).toBe('7')
+    expect(summary?.textContent).not.toContain('Rule script type')
+    expect(summary?.textContent).not.toContain('Builder rule script')
+    expect(summary?.textContent).not.toContain('"rules"')
   })
 })

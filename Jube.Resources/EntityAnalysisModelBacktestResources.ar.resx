@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>حالة الاختبار الرجعي ⁦{0}⁩ وليس له نتيجة.</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>لا تحتوي نتيجة الاختبار الرجعي على ما يُرسم في هذا المخطط.</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>يتوقف الاختبار الرجعي الفوري بعد ⁦{0}⁩ ثانية؛ قلّص النطاق أو خفّض الحد، أو أرسله كاختبار رجعي في الخلفية.</value>
   </data>

@@ -175,13 +175,14 @@ describe('CasesNeedsActionPanel', () => {
     const link = cellOf('t1', 'key').querySelector('a') as HTMLAnchorElement
 
     expect(link.textContent?.trim()).toBe('ACC-9041')
-    expect(link.getAttribute('href')).toBe('/cases/9041')
+    expect(link.getAttribute('href')).toBe('/cases/9041?action=step&ref=t1')
     expect(actionOf('t1').textContent).toBe('Open')
 
     actionOf('t1').click()
     await harness.settle()
 
     expect(router!.currentRoute.value.path).toBe('/cases/9041')
+    expect(router!.currentRoute.value.query).toEqual({ action: 'step', ref: 't1' })
   })
 
   it('leaves out tasks that belong to no case and counts only case tasks', async () => {

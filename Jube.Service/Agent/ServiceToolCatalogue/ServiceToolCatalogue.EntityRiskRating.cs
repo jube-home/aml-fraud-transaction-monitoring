@@ -28,6 +28,11 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "version history.",
                     EntityRiskRatingService.RequiredPermissions),
                 new ServiceToolDescriptor(
+                    "EntityRiskRatingEvidenceGet", OperationKind.Read, true, false,
+                    "Returns what the platform holds about an entity key and the tier that evidence suggests, " +
+                    "with the factors behind it.",
+                    EntityRiskRatingService.RequiredPermissions),
+                new ServiceToolDescriptor(
                     "EntityRiskRatingListDue", OperationKind.Read, true, false,
                     "Lists the current ratings whose review date has passed or is due, so that they can be " +
                     "reviewed.",
@@ -40,6 +45,16 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "EntityRiskRatingSet", OperationKind.Write, false, false,
                     "Proposes a new risk rating (low, medium or high) for an entity key, with a mandatory " +
                     "reason.",
+                    EntityRiskRatingService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityRiskRatingList", OperationKind.Read, true, false,
+                    "Lists the current rating of every rated entity key, optionally narrowed by key field name " +
+                    "and key value.",
+                    EntityRiskRatingService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "EntityRiskRatingProposeForCase", OperationKind.Write, false, false,
+                    "Proposes a new risk rating for the entity key of a case, with a mandatory reason; it waits " +
+                    "for a second person to approve it.",
                     EntityRiskRatingService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "EntityRiskRatingRetract", OperationKind.Write, false, false,

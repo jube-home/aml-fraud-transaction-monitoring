@@ -14,6 +14,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using Jube.Cache.Observability;
+using Jube.ResilientRespConnection;
 using Jube.ResilientRespConnection.Interfaces;
 using Jube.BackgroundJobs;
 using Jube.TaskCancellation;
@@ -34,20 +35,20 @@ namespace Jube.Cache.Resp
         private readonly BackgroundJob removeJob;
         private readonly BackgroundJob timeoutJob;
         private readonly int callbackTimeout;
-        private readonly ConnectionMultiplexer connectionMultiplexer;
+        private readonly RespConnectionHolder connectionHolder;
         private readonly string localCacheInstanceGuidString;
         private readonly ILog log;
         private readonly ConcurrentDictionary<Guid, DateTime> pendingSince = new();
         private readonly IHybridResilientRespDatabase resilientRespResilientRespDatabase;
 
-        public CacheCallbackPublishSubscribe(ConnectionMultiplexer connectionMultiplexer,
+        public CacheCallbackPublishSubscribe(RespConnectionHolder connectionHolder,
             IHybridResilientRespDatabase resilientRespResilientRespDatabase,
             ConcurrentDictionary<Guid, TaskCompletionSource<Callback.Callback>> callbacks,
             int callbackTimeout,
             ILog log,
             TaskCoordinator taskCoordinator)
         {
-            this.connectionMultiplexer = connectionMultiplexer;
+            this.connectionHolder = connectionHolder;
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase;
             Callbacks = callbacks;
             this.log = log;
@@ -263,12 +264,13 @@ namespace Jube.Cache.Resp
 
         private async Task StartCallbackSubscriptionAddAsync(CancellationToken token = default)
         {
-            var subscriber = connectionMultiplexer.GetSubscriber();
             var channel = RedisChannel.Pattern("CallbackSet:*");
+            RespSubscription subscription = null;
 
             try
             {
-                await subscriber.SubscribeAsync(channel, (ch, msg) => AddToDictionaryFromSubscription(ch, msg));
+                subscription = await connectionHolder.SubscribeAsync(channel,
+                    (ch, msg) => AddToDictionaryFromSubscription(ch, msg));
                 log.Info("Subscribed to RESP callbacks.");
 
                 try
@@ -286,19 +288,24 @@ namespace Jube.Cache.Resp
             }
             finally
             {
-                await subscriber.UnsubscribeAsync(channel);
+                if (subscription != null)
+                {
+                    await subscription.DisposeAsync();
+                }
+
                 log.Info("Unsubscribed from RESP callbacks.");
             }
         }
 
         private async Task StartCallbackSubscriptionRemoveAsync(CancellationToken token = default)
         {
-            var subscriber = connectionMultiplexer.GetSubscriber();
             var channel = RedisChannel.Pattern("CallbackRemove:*");
+            RespSubscription subscription = null;
 
             try
             {
-                await subscriber.SubscribeAsync(channel, (ch, msg) => RemoveFromDictionaryFromSubscription(ch, msg));
+                subscription = await connectionHolder.SubscribeAsync(channel,
+                    (ch, msg) => RemoveFromDictionaryFromSubscription(ch, msg));
                 log.Info("Subscribed to RESP callbacks.");
 
                 try
@@ -316,13 +323,17 @@ namespace Jube.Cache.Resp
             }
             finally
             {
-                await subscriber.UnsubscribeAsync(channel);
+                if (subscription != null)
+                {
+                    await subscription.DisposeAsync();
+                }
+
                 log.Info("Unsubscribed from RESP callbacks.");
             }
         }
 
         public Task PublishAsync(byte[] json, Guid entityAnalysisModelInstanceEntryGuid,
-            int tenantRegistryId, CancellationToken token = default, string contentType = DefaultContentType)
+            int tenantRegistryId, string contentType = DefaultContentType, CancellationToken token = default)
         {
             return CacheDiagnostics.RecordAsync("CacheCallbackPublishSubscribe.PublishAsync", async () =>
             {

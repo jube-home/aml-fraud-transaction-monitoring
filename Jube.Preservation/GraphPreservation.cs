@@ -60,7 +60,7 @@ namespace Jube.Preservation
 
         public Guid Remap(Guid guid)
         {
-            return rekey.TryGetValue(guid, out var rekeyed) ? rekeyed : guid;
+            return rekey.GetValueOrDefault(guid, guid);
         }
 
         public async Task ClearAsync(int importId, CancellationToken token)
@@ -129,7 +129,19 @@ namespace Jube.Preservation
             }
 
             await new GraphBuildStateRepository(dbContext, tenantRegistryId)
-                .ResetAsync(resettable.Distinct().ToList(), token).ConfigureAwait(false);
+                .ResetAsync([..resettable.Distinct()], token).ConfigureAwait(false);
+        }
+
+        public async Task RemapModelsAsync(IReadOnlyDictionary<Guid, Guid> modelRekey, int importId,
+            CancellationToken token)
+        {
+            var edgeRepository = new GraphRegistryEdgeRepository(dbContext, tenantRegistryId);
+
+            foreach (var (fromGuid, toGuid) in modelRekey)
+            {
+                await edgeRepository.UpdateEntityAnalysisModelGuidByImportIdAsync(fromGuid, toGuid, importId, token)
+                    .ConfigureAwait(false);
+            }
         }
 
         public async Task ImportRolesAsync(IEnumerable<GraphRegistryRole> roles,

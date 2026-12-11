@@ -35,6 +35,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
+using Jube.BackgroundJobs;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal
 {
@@ -120,7 +121,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
 
@@ -142,7 +143,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = Me,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdWorkflowIds.Add(id);
 
@@ -161,13 +162,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 RoleRegistryGuid = roleGuid,
                 CreatedUser = Me,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return guid;
         }
 
-        private Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
+        private Task<int> CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
             bool deleted = false)
         {
             return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
@@ -180,14 +181,14 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 Guid = Guid.NewGuid(),
                 CreatedUser = Me,
                 CreatedDate = DateTime.UtcNow,
-                Version = 1,
+                Version = 1
             });
         }
 
         private async Task<Guid> CreateArchiveAsync(DbContext dbContext, int modelId, string accountId, params string[] tags)
         {
             var guid = Guid.NewGuid();
-            var json = new JObject { ["payload"] = new JObject { ["AccountId"] = accountId }, ["tag"] = new JArray(tags) };
+            var json = new JObject { ["payload"] = new JObject { ["AccountId"] = accountId }, ["tag"] = new JArray(tags.ToArray<object>()) };
 
             await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
             {
@@ -198,7 +199,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 ResponseElevation = 5,
                 ActivationRuleCount = 0,
                 CreatedDate = DateTime.UtcNow,
-                ReferenceDate = DateTime.UtcNow,
+                ReferenceDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdArchiveGuids.Add(guid);
             await ArchiveKeySeed.KeysAsync(dbContext, modelId, guid, new JObject { ["AccountId"] = accountId })
@@ -212,7 +213,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var json = await dbContext.Archive.Where(a => a.EntityAnalysisModelInstanceEntryGuid == guid)
                 .Select(a => a.Json).FirstAsync();
 
-            return (JObject.Parse(json)["tag"] as JArray)!.Select(t => t.ToString()).ToArray();
+            return [.. (JObject.Parse(json)["tag"] as JArray)!.Select(t => t.ToString())];
         }
 
         private async Task<(Guid Workflow, int Model)> SetupAsync(DbContext dbContext, params string[] tags)
@@ -228,7 +229,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return (workflow, model);
         }
 
-        private CaseKeyJournalTagJobRunner Runner() =>
+        private static CaseKeyJournalTagJobRunner Runner() =>
             new(dynamicEnvironment, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         private static CaseKeyJournalTagJobRequestDto Request(Guid workflow, string key, string[]? add = null,
@@ -243,7 +244,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         private async Task<(Guid Workflow, int Model, string Key, List<Guid> Rows)> SeedAsync(DbContext dbContext,
             int rows, params string[] tags)
         {
-            var (workflow, model) = await SetupAsync(dbContext, tags.Concat(["Alpha", "Beta"]).Distinct().ToArray());
+            var (workflow, model) = await SetupAsync(dbContext, [.. tags.Concat(["Alpha", "Beta"]).Distinct()]);
             var key = $"{DatabaseFixture.Prefix}K{Guid.NewGuid():N}"[..30];
             var guids = new List<Guid>();
 
@@ -523,13 +524,6 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, _, key, _) = await SeedAsync(dbContext, 2);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             (await CodesAsync(Request(workflow, "nobody", ["Alpha"]))).Should().Contain("TagJobNoMatches");
             (await CodesAsync(Request(workflow, key))).Should().Contain("TagChangeRequired");
             (await CodesAsync(Request(workflow, key, ["Invented"]))).Should().Contain("TagUnknown");
@@ -546,6 +540,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 {
                     CaseWorkflowGuid = workflow, Key = "AccountId", Value = key, Add = ["Alpha"], Merge = "{bad"
                 })).Should().Contain("MergeInvalid");
+
+            async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
+
+                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
+            }
         }
 
         [Fact]
@@ -583,7 +584,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await using var dbContext = fx.GetDbContext();
             var (workflow, model, key, _) = await SeedAsync(dbContext, 0);
             var service = await BuildServiceAsync(dbContext, Me);
-            var count = JournalMatcher.PageSize + 100;
+            const int count = JournalMatcher.PageSize + 100;
             var archives = Enumerable.Range(0, count).Select(_ => new Data.Poco.Archive
             {
                 Json = new JObject { ["payload"] = new JObject { ["AccountId"] = key }, ["tag"] = new JArray() }
@@ -728,7 +729,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             capped.Count.Should().BeGreaterThan(3);
         }
 
-        private Task CreateRequestFieldAsync(DbContext dbContext, int model, string name, int dataTypeId)
+        private Task<int> CreateRequestFieldAsync(DbContext dbContext, int model, string name, int dataTypeId)
         {
             return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelRequestXpath
             {
@@ -905,13 +906,6 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await CreateRequestFieldAsync(dbContext, model, "Channel", 1);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             var broken = Request(workflow, key, ["Alpha"]);
             broken.Filter = "not json";
 
@@ -926,6 +920,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             wrongOperator.Filter = ChannelFilter("contains", "Card");
 
             (await CodesAsync(wrongOperator)).Should().Contain("FilterInvalid");
+
+            async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
+
+                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
+            }
         }
 
         private async Task InsertWithDeviceAsync(DbContext dbContext, int model, string accountId, string device)
@@ -1020,6 +1021,33 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             (await service.SubmitAsync(Request(workflow, key, ["Alpha"]))).Guid.Should().NotBeEmpty();
 
             await RunAllAsync();
+        }
+
+        [Fact]
+        public async Task AGetThatWaitsAnswersWhenTheJobEndsAndOtherwiseReturnsItStillQueuedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflow, _, key, _) = await SeedAsync(dbContext, 3, "Gamma");
+            var service = await BuildServiceAsync(dbContext, Me);
+
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.CaseKeyJournalTagJobs, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
+
+            var queued = await service.SubmitAsync(Request(workflow, key, ["Alpha"]));
+
+            (await woken).Should().BeTrue();
+
+            (await service.GetAsync(queued.Guid, 1)).StateId.Should().Be((int)CaseKeyJournalTagJobState.Queued);
+
+            var finishing = Task.Run(async () =>
+            {
+                await Task.Delay(300);
+                await RunAllAsync();
+            });
+
+            (await service.GetAsync(queued.Guid, 30)).StateId.Should().Be((int)CaseKeyJournalTagJobState.Done);
+
+            await finishing;
         }
     }
 }

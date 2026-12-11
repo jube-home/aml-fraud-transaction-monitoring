@@ -23,6 +23,8 @@ export const joobyPermission = 65
 
 export const conversationsKey = ['askjooby', 'conversations'] as const
 
+export const conversationTitlesKey = ['askjooby', 'conversationTitles'] as const
+
 export function firstPageOnly(
   data: InfiniteData<ConversationPage, string> | undefined,
 ): InfiniteData<ConversationPage, string> | undefined {
@@ -53,6 +55,7 @@ export function useJooby(pageContext: () => string, greeting: 'model' | 'static'
         firstPageOnly,
       )
       void client.invalidateQueries({ queryKey: conversationsKey })
+      void client.invalidateQueries({ queryKey: conversationTitlesKey })
     },
     notify: (kind, text) => toasts[kind](text || t('askJooby.failed')),
   })

@@ -64,10 +64,44 @@ export interface DatasetMapping {
   columns: ColumnMapping[]
 }
 
+export interface DatasetUploadError {
+  code: string | null
+  message: string | null
+  row: number | null
+  column: number | null
+  line: number | null
+}
+
+export interface DatasetUpload {
+  guid: string
+  kind: DatasetKind
+  name: string | null
+  source: string | null
+  sizeBytes: number
+  statusId: number
+  datasetId: number | null
+  errors: DatasetUploadError[]
+  warnings: string[]
+  errorMessage: string | null
+  createdDate: string | null
+  startDate: string | null
+  endDate: string | null
+}
+
 export type MappingProblem =
   { code: 'none' } | { code: 'name'; index: number } | { code: 'duplicate'; index: number }
 
 export const datasetConfirmed = 1
+
+export const datasetUploadStatus = {
+  pending: 1,
+  running: 2,
+  succeeded: 3,
+  rejected: 4,
+  failed: 5,
+} as const
+
+export const datasetUploadInterval = 1000
 
 export const processingTypes = [
   { id: 1, key: 'payload' },
@@ -153,4 +187,39 @@ export function confirmBody(
 
 export function pickable(datasets: DatasetSummary[]): DatasetSummary[] {
   return datasets.filter((dataset) => dataset.statusId === datasetConfirmed)
+}
+
+export function isDatasetUpload(value: unknown): value is DatasetUpload {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as DatasetUpload).guid === 'string' &&
+    typeof (value as DatasetUpload).statusId === 'number'
+  )
+}
+
+export function isUploadFinal(statusId: number | undefined): boolean {
+  return (
+    statusId === datasetUploadStatus.succeeded ||
+    statusId === datasetUploadStatus.rejected ||
+    statusId === datasetUploadStatus.failed
+  )
+}
+
+export function uploadRefetchInterval(statusId: number | undefined): number | false {
+  return isUploadFinal(statusId) ? false : datasetUploadInterval
+}
+
+export function uploadStatusLabelKey(statusId: number | undefined): string {
+  return statusId === datasetUploadStatus.pending
+    ? 'dataset.uploadPending'
+    : 'dataset.uploadRunning'
+}
+
+export function rejectionLines(upload: Pick<DatasetUpload, 'errors' | 'warnings'>): string[] {
+  const messages = (upload.errors ?? [])
+    .map((error) => error.message ?? '')
+    .filter((message) => message !== '')
+
+  return [...messages, ...(upload.warnings ?? [])]
 }

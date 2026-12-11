@@ -40,8 +40,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                     token.ThrowIfCancellationRequested();
 
                     var page = await query.ExecuteAsync(modelId, user, lane, filter.From, filter.To,
-                        filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize, token,
-                        filter.Predicate).ConfigureAwait(false);
+                        filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize,
+                        filter.Predicate, token).ConfigureAwait(false);
 
                     foreach (var row in page)
                     {
@@ -77,8 +77,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             foreach (var lane in filter.Predicates)
             {
                 total += await query.ExecuteAsync(modelId, user, lane, filter.From, filter.To,
-                    filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, maximum, token,
-                    filter.Predicate).ConfigureAwait(false);
+                    filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, maximum,
+                    filter.Predicate, token).ConfigureAwait(false);
 
                 if (total >= maximum)
                 {
@@ -155,8 +155,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 token.ThrowIfCancellationRequested();
 
                 var page = await query.ExecuteAsync(modelId, user, lane, filter.From, filter.To,
-                    filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize, token,
-                    filter.Predicate).ConfigureAwait(false);
+                    filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize,
+                    filter.Predicate, token).ConfigureAwait(false);
 
                 guids.AddRange(page.Select(row => row.EntityAnalysisModelInstanceEntryGuid));
 

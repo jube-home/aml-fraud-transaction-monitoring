@@ -88,7 +88,7 @@ describe('visibleMenu', () => {
   it('shows a group only with the children its permissions allow', () => {
     expect(keysUnder(me({ permissions: [35] }), 'admin')).toEqual(['admin-hub-platform'])
     expect(keysUnder(me({ permissions: [38] }), 'admin')).toEqual(['admin-hub-governance'])
-    expect(keysUnder(me({ permissions: [31] }), 'admin')).toEqual(['admin-hub-data'])
+    expect(keysUnder(me({ permissions: [49] }), 'admin')).toEqual(['admin-hub-data'])
     expect(keysUnder(me({ permissions: [85] }), 'admin')).toEqual(['admin-hub-processes'])
   })
 
@@ -141,26 +141,26 @@ describe('visibleMenu', () => {
       expect.arrayContaining([
         'adminTenants',
         'adminSecurity',
+        'adminFirstResponder',
         'adminPerformance',
-        'adminVisualisations',
+        'adminPlatformHold',
+        'adminEnvironmentSettings',
         'adminGraphs',
         'adminTelemetry',
         'adminSanctionsLoader',
         'adminPreservation',
-        'adminGovernance',
         'adminProcesses',
-        'adminProcessHooks',
         'adminProcessStatus',
         'adminProcessMap',
         'adminProcessInstances',
         'adminQueue',
         'adminReplay',
-        'adminResolution',
         'adminEntityRisk',
         'adminErasure',
         'adminWorkingHours',
         'adminAskJoobySettings',
-        'adminAskJoobyRuns',
+        'adminAskJoobyConversations',
+        'adminAskJoobyModelBenchmark',
       ]),
     )
   })
@@ -171,11 +171,19 @@ describe('visibleMenu', () => {
     )
 
     expect(order).toEqual({
-      platform: ['tenants', 'security', 'telemetry', 'performance'],
-      data: ['visualisations', 'graphs', 'queue', 'sanctionsLoader', 'resolution'],
-      governance: ['governance', 'preservation', 'erasure', 'entityRisk', 'replay'],
-      processes: ['definitions', 'hooks', 'workingHours', 'instances', 'status', 'map'],
-      askJooby: ['askJoobySettings', 'askJoobyConversations', 'askJoobyRuns'],
+      platform: [
+        'tenants',
+        'security',
+        'environmentSettings',
+        'telemetry',
+        'firstResponder',
+        'performance',
+        'platformHold',
+      ],
+      data: ['graphs', 'queue', 'sanctionsLoader'],
+      governance: ['preservation', 'erasure', 'entityRisk', 'replay'],
+      processes: ['definitions', 'workingHours', 'instances', 'status', 'map'],
+      askJooby: ['askJoobySettings', 'askJoobyConversations', 'askJoobyModelBenchmark'],
     })
 
     for (const hub of adminHubs) {
@@ -189,7 +197,6 @@ describe('visibleMenu', () => {
     expect(menuTree.map((node) => node.key)).toEqual([
       'askJooby',
       'cases',
-      'override',
       'models',
       'visualisation',
       'graph',
@@ -211,5 +218,20 @@ describe('visibleMenu', () => {
     expect(keysFor([44])).toEqual(['definitions'])
     expect(keysFor([])).toEqual([])
     expect(visibleCards(processes, undefined)).toEqual([])
+  })
+
+  it('opens the one Ask Jooby conversations card to a reader of runs, a controller of runs or a reader of conversations', () => {
+    const hub = adminHubs.find((entry) => entry.key === 'askJooby')!
+    const card = hub.cards.find((entry) => entry.key === 'askJoobyConversations')!
+
+    expect(card.permissions).toEqual([89, 90, 91])
+    expect(card.alsoRoutes).toEqual(['adminAskJoobyRun'])
+    expect(hub.cards.some((entry) => entry.routeName === 'adminAskJoobyRuns')).toBe(false)
+
+    for (const permission of [89, 90, 91]) {
+      expect(
+        visibleCards(hub, me({ permissions: [permission] })).map((entry) => entry.key),
+      ).toEqual(['askJoobyConversations'])
+    }
   })
 })

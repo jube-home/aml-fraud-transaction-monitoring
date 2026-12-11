@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -357,11 +358,7 @@ namespace Jube.Svirfd
         {
             Expression value = Expression.Convert(access, typeof(object));
 
-            if (propertyType == typeof(float))
-            {
-                value = Expression.Convert(Expression.Convert(access, typeof(double)), typeof(object));
-            }
-            else if (propertyType == typeof(decimal))
+            if (propertyType == typeof(float) || propertyType == typeof(decimal))
             {
                 value = Expression.Convert(Expression.Convert(access, typeof(double)), typeof(object));
             }
@@ -409,7 +406,7 @@ namespace Jube.Svirfd
 
                 switch (cursor)
                 {
-                    case MemberExpression member when member.Expression != null:
+                    case MemberExpression { Expression: not null } member:
                         cursor = member.Expression;
 
                         continue;
@@ -425,13 +422,8 @@ namespace Jube.Svirfd
 
             var result = value;
 
-            foreach (var step in chain)
+            foreach (var step in chain.Where(expression => expression is not ParameterExpression))
             {
-                if (step is ParameterExpression)
-                {
-                    continue;
-                }
-
                 if (step.Type == typeof(bool))
                 {
                     result = Expression.Condition(step, Expression.Constant(null, typeof(object)), result);

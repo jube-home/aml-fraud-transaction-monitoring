@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Extensions;
 using Jube.Data.Helpers;
 using System;
 using System.Collections.Generic;
@@ -60,6 +61,18 @@ namespace Jube.Data.Repository
             return dbContext.VisualisationRegistry.AnyAsync(w =>
                 w.Guid == visualisationRegistryGuid
                 && w.TenantRegistryId == tenantRegistryId
+                && (w.Deleted == 0 || w.Deleted == null), token);
+        }
+
+        public Task<bool> ExistsNumericRequestXPathAsync(int entityAnalysisModelId, string name,
+            CancellationToken token = default)
+        {
+            return dbContext.EntityAnalysisModelRequestXpath.AnyAsync(w =>
+                w.EntityAnalysisModelId == entityAnalysisModelId
+                && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                && w.Name.ToLower() == name.ToLower()
+                && (w.DataTypeId == 2 || w.DataTypeId == 3)
+                && w.Active == 1
                 && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
@@ -197,49 +210,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseWorkflow> UpdateAsync(CaseWorkflow model, CancellationToken token = default)
+        public Task<CaseWorkflow> UpdateAsync(CaseWorkflow model, CancellationToken token = default)
         {
-            var existing = await dbContext.CaseWorkflow
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && w.EntityAnalysisModel.TenantRegistryId ==
-                                          tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.ImportId = existing.ImportId;
-            model.EntityAnalysisModelId = existing.EntityAnalysisModelId;
-            model.TenantRegistryId = existing.TenantRegistryId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = CaseWorkflowVersionMapper.ToVersion(existing);
-            audit.CaseWorkflowId = existing.Id;
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            if (RiskInputsChanged(existing, model))
-            {
-                await new CaseRepository(dbContext).UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(existing.Guid,
-                    existing.TypologySeverityId != model.TypologySeverityId
-                        ? CaseRiskTrigger.TypologyChanged
-                        : CaseRiskTrigger.ModelChanged, token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public static bool RiskInputsChanged(CaseWorkflow before, CaseWorkflow after)
@@ -307,6 +280,52 @@ namespace Jube.Data.Repository
                             && entityAnalysisModelIds.Contains(w.EntityAnalysisModelId.Value)
                             && (w.Deleted == 0 || w.Deleted == null))
                 .ToListAsync(token);
+        }
+
+        private async Task<CaseWorkflow> UpdateVersionedAsync(CaseWorkflow model, CancellationToken token)
+        {
+            var existing = await dbContext.CaseWorkflow
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && w.EntityAnalysisModel.TenantRegistryId ==
+                                          tenantRegistryId
+                                          && (w.Deleted == 0 || w.Deleted == null)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseWorkflow>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.ImportId = existing.ImportId;
+            model.EntityAnalysisModelId = existing.EntityAnalysisModelId;
+            model.TenantRegistryId = existing.TenantRegistryId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = CaseWorkflowVersionMapper.ToVersion(existing);
+            audit.CaseWorkflowId = existing.Id;
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            if (RiskInputsChanged(existing, model))
+            {
+                await new CaseRepository(dbContext).UpdateRiskRecheckByCaseWorkflowGuidOpenOnlyAsync(existing.Guid,
+                    existing.TypologySeverityId != model.TypologySeverityId
+                        ? CaseRiskTrigger.TypologyChanged
+                        : CaseRiskTrigger.ModelChanged, token);
+            }
+
+            return model;
         }
     }
 }

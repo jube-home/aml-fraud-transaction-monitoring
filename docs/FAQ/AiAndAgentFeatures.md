@@ -21,11 +21,11 @@ A: Through heavily gated dynamic SQL, used only as a last resort behind the purp
 
 **Q: How does the agent know about the documentation?**
 
-A: A retrieval corpus built from this documentation is chunked and loaded into the database, then searched with hybrid retrieval: keyword and embedding search fused by reciprocal rank, with a reranker on top. The corpus is generated as a build artefact and carried in the migrations, so editing a docs page takes effect at the next corpus refresh rather than immediately. See [RAG Indexing Pipeline](../AskJooby/RagIndexingPipeline.html).
+A: A retrieval corpus built from this documentation is chunked and loaded into the database, then searched with hybrid retrieval: keyword and embedding search fused by reciprocal rank, with a reranker on top. The corpus is written by the build into the directory `Jube.App/Rag/Corpus`, committed with the change, and loaded into the database by a background task when a node with Ask Jooby and `EnableRagCorpusSync` on starts; no migration carries it. So editing a docs page takes effect at the next build and the next start of that node rather than immediately. See [RAG Corpus](../AskJooby/RagCorpus/index.html).
 
 **Q: Does the agent remember things between conversations?**
 
-A: Yes. It keeps a memory store of facts and reflections, scoped to the user, to the system or to a single conversation, which it can recall alongside document retrieval. Large tool results are parked in a data cache and handled by reference, such that tools can render a chart or export a CSV from the full result without the model ever re-reading every row. See [Research and Memory Tools](../AskJooby/ResearchAndMemoryTools.html) and [Data Pointer Cache](../AskJooby/DataPointerCache.html).
+A: Yes. It keeps a memory store of facts and reflections, scoped to the user, to the system or to a single conversation, which it can recall alongside document retrieval. Large tool results are parked in a data cache and handled by reference, such that tools can render a chart or export a CSV from the full result without the model ever re-reading every row. See [Research and Memory Tools](../AskJooby/Tools/ResearchAndMemoryTools.html) and [Data Pointer Cache](../AskJooby/Tools/DataPointerCache.html).
 
 **Q: Is an MCP server provided?**
 

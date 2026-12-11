@@ -29,7 +29,7 @@ using Jube.Data.Query.GetCaseAgentReplayPriorOutcomesBeforeQuery;
 namespace Jube.Service.Query.CaseTriage
 {
     public sealed class CaseTriageReplayJob(
-        string connectionString,
+        ConnectionStringSource connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseTriageReplayAgent agent,
         ILog log)
@@ -107,7 +107,7 @@ namespace Jube.Service.Query.CaseTriage
                 var asOf = candidate.CreatedDate.AddMinutes(replay.AsOfMinutes);
 
                 var key = await resolver.ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey,
-                    candidate.CaseKeyValue, token).ConfigureAwait(false);
+                    candidate.CaseKeyValue, token: token).ConfigureAwait(false);
 
                 var archive = key.Predicate is null
                     ? []

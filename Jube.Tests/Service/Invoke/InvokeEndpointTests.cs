@@ -11,6 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using StackExchange.Redis;
+using MessagePack;
+using Jube.RespMessageQueue.Models;
+using Jube.Engine.Helpers.RespMessageQueueSerialization;
+using Jube.Engine.BackgroundTasks.TaskStarters.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -146,7 +151,7 @@ namespace Jube.Test.Service.Invoke
         public async Task Invoke_AsyncSegment_ReturnsACallbackTokenInsteadOfTheResponseAsync(string segment)
         {
             var response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + "/" + segment, User,
-                Payloads.Example().ToBytes(), Json);
+                Payloads.Example().With("TxnId", "async-" + Guid.NewGuid().ToString("N")[..16]).ToBytes(), Json);
 
             Assert.Equal(200, response.Status);
             Assert.Equal(Json, response.ContentType);
@@ -241,14 +246,14 @@ namespace Jube.Test.Service.Invoke
                          throw new InvalidOperationException("The model is not synchronised.")).Services.CacheService;
 
             var original = cache.CacheReferenceDateRepository;
+            var body = Payloads.Example().With("TxnId", "err-" + Guid.NewGuid().ToString("N")[..12]).ToBytes();
 
             InvokeResponse response;
             cache.CacheReferenceDateRepository = null;
 
             try
             {
-                response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + segment, User,
-                    Payloads.Example().ToBytes(), Json);
+                response = await Api.SendAsync("POST", ModelRoute + Model.ModelGuid + segment, User, body, Json);
             }
             finally
             {
@@ -260,6 +265,10 @@ namespace Jube.Test.Service.Invoke
 
             Assert.Contains(fixture.Engine.Log.Entries,
                 e => e.Level == "ERROR" && e.Message.Contains("Returning 500"));
+
+            var retried = await Api.InvokeAsync(Model, body);
+            Assert.Equal(200, retried.Status);
+            Assert.DoesNotContain("IdempotentReplayed", retried.Body);
 
             var healthy = await Api.InvokeAsync(Model, Payloads.Example());
             Assert.Equal(200, healthy.Status);
@@ -797,7 +806,7 @@ namespace Jube.Test.Service.Invoke
 
             foreach (var text in new[]
                      {
-                         "\t", "\r\n", "\u0000", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
+                         "\t", "\r\n", "\0", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
                          new string('é', 501), "%", "%zz", "a&b=c"
                      })
             {
@@ -903,6 +912,41 @@ namespace Jube.Test.Service.Invoke
         {
             Assert.Equal(200,
                 (await Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", User, TagBody(casing), Json)).Status);
+        }
+
+        [RespFact]
+        public async Task Tag_IsQueuedForTheCallersTenantAsync()
+        {
+            var guid = Guid.NewGuid();
+            await using var dbContext = database.GetDbContext();
+            var tenant = await dbContext.UserInTenant.Where(w => w.User == User)
+                .Select(s => s.TenantRegistryId).FirstAsync();
+
+            var response = await Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", User,
+                Bytes($"{{\"entityAnalysisModelInstanceEntryGuid\":\"{guid}\",\"tag\":[\"endpoint\"]}}"), Json);
+
+            Assert.Equal(200, response.Status);
+            var listKey = $"Mq:{{{tenant}}}:{RespMessageQueueName.Tag}";
+            var store = TestRespMessageQueues.Database;
+            var server = store.Multiplexer.GetServers()[0];
+            var queued = new List<(RedisKey Key, TagMessage Message)>();
+
+            foreach (var key in server.Keys(store.Database, $"{listKey}:Body:*"))
+            {
+                var body = await store.StringGetAsync(key);
+
+                if (!body.IsNullOrEmpty)
+                {
+                    queued.Add((key, MessagePackSerializer.Deserialize<TagMessage>((byte[])body!,
+                        RespMessageQueueResolver.Options(true))));
+                }
+            }
+
+            var message = Assert.Single(queued, q => q.Message.EntityAnalysisModelInstanceEntryGuid == guid);
+            Assert.Equal(["endpoint"], message.Message.Tag);
+            Assert.Equal(User, message.Message.UserName);
+            await store.ListRemoveAsync(listKey, message.Key.ToString()[(listKey.Length + ":Body:".Length)..]);
+            await store.KeyDeleteAsync(message.Key);
         }
 
         [Fact]

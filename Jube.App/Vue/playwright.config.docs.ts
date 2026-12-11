@@ -33,6 +33,7 @@ export default defineConfig({
     locale: 'en-GB',
     timezoneId: 'UTC',
     headless: true,
+    bypassCSP: true,
   },
   projects: [
     {

@@ -113,6 +113,7 @@ function restore(id: number): void {
       v-if="restoring !== null"
       key="restore"
       :title="t('preservation.restore.title')"
+      :level="2"
       :step="4"
     >
       <PreservationRestore

@@ -23,7 +23,8 @@ namespace Jube.Dto.Options
         [Description("Form")] Form = 4,
         [Description("Macro")] Macro = 5,
         [Description("Action")] Action = 6,
-        [Description("Hook")] Hook = 7,
-        [Description("Process")] Process = 8
+        [Description("Case event")] Hook = 7,
+        [Description("Process")] Process = 8,
+        [Description("Release hook")] ReleaseHook = 9
     }
 }

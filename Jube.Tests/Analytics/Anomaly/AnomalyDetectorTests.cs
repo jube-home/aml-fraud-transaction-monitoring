@@ -170,7 +170,7 @@ namespace Jube.Test.Analytics.Anomaly
             using var cts = new CancellationTokenSource();
             cts.Cancel();
             var token = cts.Token;
-            var act = () => AnomalyInput.ScoreAll(detector, data, token);
+            var act = () => AnomalyInput.ScoreAll(detector, data, token: token);
             act.Should().Throw<OperationCanceledException>();
         }
 

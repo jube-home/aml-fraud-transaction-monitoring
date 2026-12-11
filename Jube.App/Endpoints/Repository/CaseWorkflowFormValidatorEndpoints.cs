@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -41,6 +42,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(CaseWorkflowFormValidatorService.RequiredPermissions)
                 .WithTags("CaseWorkflowFormValidator");
 
             group.MapGet("", ListAsync)
@@ -50,6 +52,10 @@ namespace Jube.App.Endpoints.Repository
             group.MapGet("ByCaseWorkflowId/{caseWorkflowId:int}", ListByCaseWorkflowIdAsync)
                 .Produces<List<CaseWorkflowFormValidatorDto>>()
                 .WithName("CaseWorkflowFormValidatorListByCaseWorkflowId");
+
+            group.MapGet("ByCaseWorkflowFormGuid/{caseWorkflowFormGuid:guid}", ListByCaseWorkflowFormGuidAsync)
+                .Produces<List<CaseWorkflowFormValidatorDto>>()
+                .WithName("CaseWorkflowFormValidatorListByCaseWorkflowFormGuid");
 
             group.MapGet("{id:int}", GetByIdAsync)
                 .Produces<CaseWorkflowFormValidatorDto>()
@@ -85,66 +91,74 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.GetAsync(token)));
+            return RunAsync("GET", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.GetAsync(token)), token);
         }
 
         private static Task<IResult> ListByCaseWorkflowIdAsync(int caseWorkflowId, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET ByCaseWorkflowId", httpContext, log, dynamicEnvironment, localizers, bus, token,
+            return RunAsync("GET ByCaseWorkflowId", httpContext, log, dynamicEnvironment, localizers, bus,
                 async service => TypedResults.Ok(await service.GetByCaseWorkflowIdAsync(
-                    caseWorkflowId, token)));
+                    caseWorkflowId, token)), token);
+        }
+
+        private static Task<IResult> ListByCaseWorkflowFormGuidAsync(Guid caseWorkflowFormGuid,
+            HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
+        {
+            return RunAsync("GET ByCaseWorkflowFormGuid", httpContext, log, dynamicEnvironment, localizers, bus, async service => TypedResults.Ok(await service.GetByCaseWorkflowFormGuidAsync(
+                caseWorkflowFormGuid, token)), token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)));
+            return RunAsync("GET id", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.GetByIdAsync(id, token)), token);
         }
 
         private static Task<IResult> CreateAsync([FromBody] CaseWorkflowFormValidatorDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.InsertAsync(model, token)));
+            return RunAsync("POST", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.InsertAsync(model, token)), token);
         }
 
         private static Task<IResult> UpdateAsync([FromBody] CaseWorkflowFormValidatorDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.UpdateAsync(model, token)));
+            return RunAsync("PUT", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.UpdateAsync(model, token)), token);
         }
 
         private static Task<IResult> DeleteAsync(int id, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, token, async service =>
+            return RunAsync("DELETE", httpContext, log, dynamicEnvironment, localizers, bus, async service =>
             {
                 await service.DeleteAsync(id, token);
 
                 return TypedResults.Ok();
-            });
+            }, token);
         }
 
         private static Task<IResult> TestAsync([FromBody] CaseWorkflowFormValidatorTestDto model,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST Test", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.TestAsync(model, token)));
+            return RunAsync("POST Test", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.TestAsync(model, token)), token);
         }
 
         private static async Task<IResult> RunAsync(string what, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-            IServiceChangeBus bus, CancellationToken token, Func<CaseWorkflowFormValidatorService, Task<IResult>> run)
+            IServiceChangeBus bus, Func<CaseWorkflowFormValidatorService, Task<IResult>> run, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

@@ -14,6 +14,7 @@
 import { onUnmounted, ref, shallowRef, type Ref } from 'vue'
 import { createJubeModule, type Titles } from './paletteModule'
 import type { ElementLike, Services } from './moddleAccess'
+import { attachZoom, type ZoomHandle, type ZoomScrollLike } from '../bpmnZoom'
 import { fitWithMargins, isStillFitted, type FitCanvas, type FitResult } from './fitView'
 
 interface BusLike {
@@ -64,6 +65,8 @@ export interface ModelerHandle {
   undo: () => void
   redo: () => void
   fit: () => void
+  zoomIn: () => void
+  zoomOut: () => void
   focus: (id: string) => boolean
   exists: (id: string) => boolean
 }
@@ -84,6 +87,7 @@ export function useBpmnModeler(
   let generation = 0
   let fitted: FitResult | null = null
   let observer: ResizeObserver | null = null
+  let zoom: ZoomHandle | null = null
 
   function fitCanvas(): void {
     const current = modeler.value
@@ -119,9 +123,10 @@ export function useBpmnModeler(
   }
 
   async function create(): Promise<ModelerLike | null> {
-    const [{ default: Modeler }, { default: camunda }] = await Promise.all([
+    const [{ default: Modeler }, { default: camunda }, { default: jube }] = await Promise.all([
       import('bpmn-js/lib/Modeler'),
       import('camunda-bpmn-moddle/resources/camunda.json'),
+      import('./jubeModdle.json'),
       import('bpmn-js/dist/assets/diagram-js.css'),
       import('bpmn-js/dist/assets/bpmn-js.css'),
       import('bpmn-js/dist/assets/bpmn-font/css/bpmn.css'),
@@ -131,9 +136,8 @@ export function useBpmnModeler(
 
     const created = new Modeler({
       container: container.value,
-      keyboard: { bindTo: container.value },
       additionalModules: [createJubeModule(titles())],
-      moddleExtensions: { camunda },
+      moddleExtensions: { camunda, jube },
     }) as unknown as ModelerLike
 
     const bus = created.get<BusLike>('eventBus')
@@ -144,6 +148,10 @@ export function useBpmnModeler(
     bus.on('commandStack.changed', refresh)
     bus.on('elements.changed', () => {
       revision.value++
+    })
+
+    zoom = attachZoom(container.value, {
+      zoomScroll: () => created.get<ZoomScrollLike | undefined>('zoomScroll') ?? null,
     })
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -240,9 +248,18 @@ export function useBpmnModeler(
     fitCanvas()
   }
 
+  function zoomIn(): void {
+    zoom?.zoomIn()
+  }
+
+  function zoomOut(): void {
+    zoom?.zoomOut()
+  }
+
   onUnmounted(() => {
     generation++
     observer?.disconnect()
+    zoom?.detach()
     modeler.value?.destroy()
     modeler.value = null
   })
@@ -263,6 +280,8 @@ export function useBpmnModeler(
     undo,
     redo,
     fit,
+    zoomIn,
+    zoomOut,
     focus,
     exists,
   }

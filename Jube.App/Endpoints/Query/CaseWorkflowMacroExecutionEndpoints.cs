@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Net;
 using System.Threading;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseWorkflowMacroExecution");
 
             group.MapPost("", ExecuteAsync)
+                .RequirePermission(CaseWorkflowMacroExecutionService.RequiredPermissions)
                 .Produces<CaseWorkflowMacroExecutionDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)

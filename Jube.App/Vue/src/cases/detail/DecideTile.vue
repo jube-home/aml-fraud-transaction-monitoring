@@ -25,15 +25,16 @@ withDefaults(
     disabled?: boolean
     tone?: 'neutral' | 'error' | 'primary'
     hotkey?: string
+    badge?: number
   }>(),
-  { hint: '', tip: '', disabled: false, tone: 'neutral', hotkey: undefined },
+  { hint: '', tip: '', disabled: false, tone: 'neutral', hotkey: undefined, badge: undefined },
 )
 
 const emit = defineEmits<{ select: [] }>()
 </script>
 
 <template>
-  <div class="tooltip tooltip-left block w-full" :data-tip="tip || undefined">
+  <div class="tooltip tooltip-top block w-full min-w-0" :data-tip="tip || undefined">
     <button
       type="button"
       class="btn btn-ghost h-auto min-h-0 w-full justify-start gap-3 rounded-box border border-base-300 px-3 py-2 text-start font-medium"
@@ -53,6 +54,13 @@ const emit = defineEmits<{ select: [] }>()
           {{ hint }}
         </span>
       </span>
+      <span
+        v-if="badge"
+        key="badge"
+        class="badge badge-sm badge-warning"
+        :data-testid="`${testid}-badge`"
+        >{{ badge }}</span
+      >
       <HotkeyHint v-if="hotkey && !disabled" :id="hotkey" />
     </button>
   </div>

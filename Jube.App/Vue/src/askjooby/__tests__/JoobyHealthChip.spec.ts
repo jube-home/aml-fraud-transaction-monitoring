@@ -195,7 +195,7 @@ describe('the turn health chip in the chat', () => {
 
     expect(chip?.textContent).toContain('Watching')
     expect(chip?.textContent).toContain('Heavy effort')
-    expect(chip?.getAttribute('aria-label')).toBe('Turn health: open details')
+    expect(chip?.getAttribute('aria-label')).toBe('Run health: open details')
 
     const popover = harness.byTestId('turn-health-popover')?.textContent ?? ''
 
@@ -203,7 +203,7 @@ describe('the turn health chip in the chat', () => {
     expect(popover).toContain('8 documentation searches, where 6 is already heavy.')
     expect(popover).toContain('Stop sending out specialists and use what they returned.')
     expect(popover).toContain('Documentation searches')
-    expect(popover).toContain('This only informs. It does not stop or steer the turn.')
+    expect(popover).toContain('This only informs. It does not stop or steer the run.')
   })
 
   it('goes off track and shows the worst level reached', async () => {

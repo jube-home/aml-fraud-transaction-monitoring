@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { governanceApi, maximumText, statementReady } from '../governanceApi'
+import { maximumText, statementReady, statementChanged } from '../governanceApi'
 
 describe('governance statement', () => {
   it('needs an owner, a purpose, an oversight statement and a tier', () => {
@@ -27,10 +27,27 @@ describe('governance statement', () => {
   it('refuses text over the limit', () => {
     expect(statementReady('o', 'x'.repeat(maximumText + 1), 'o', 1)).toBe(false)
   })
+})
 
-  it('builds the card link with an encoded guid', () => {
-    expect(governanceApi.cardUrl(1, 'a b')).toBe(
-      '/api/ModelGovernance/Card/ByKindIdModelGuid/1/a%20b',
+describe('whether a statement would be a new version', () => {
+  const current = {
+    ownerUser: 'owner',
+    intendedPurpose: 'purpose',
+    humanOversight: 'oversight',
+    riskTierId: 2,
+    nextReviewDate: '2027-01-01T00:00:00Z',
+  } as Parameters<typeof statementChanged>[0]
+
+  it('is not one when every field matches the current version', () => {
+    expect(statementChanged(current, ' owner ', 'purpose', 'oversight', 2, '2027-01-01')).toBe(
+      false,
     )
+  })
+
+  it('is one when any field differs, or there is no version yet', () => {
+    expect(statementChanged(current, 'other', 'purpose', 'oversight', 2, '2027-01-01')).toBe(true)
+    expect(statementChanged(current, 'owner', 'purpose', 'oversight', 3, '2027-01-01')).toBe(true)
+    expect(statementChanged(current, 'owner', 'purpose', 'oversight', 2, '')).toBe(true)
+    expect(statementChanged(null, '', '', '', 2, '')).toBe(true)
   })
 })

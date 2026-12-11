@@ -37,76 +37,76 @@
         </value>
     </resheader>
         <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
-        <value>Time allowed for one turn</value>
+        <value>Time allowed for one run</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
-        <value>The longest a single message may take, from the moment it is accepted until its answer is complete, counting the whole tree of specialists it sends out. At 70 percent of this the turn is steered to wrap up; at the limit it stops and answers from the evidence gathered so far. Raise it only for analytics turns that legitimately train or query for minutes; lower it to make a wandering turn give up sooner.</value>
+        <value>The longest a single message may take, from the moment it is accepted until its answer is complete, counting the whole tree of specialists it sends out. At 70 percent of this the run is steered to wrap up; at the limit it stops and answers from the evidence gathered so far. Raise it only for analytics runs that legitimately train or query for minutes; lower it to make a wandering run give up sooner.</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
         <value>Silence allowed from the main agent</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
-        <value>How long the main agent may go without producing any output (text, a tool call or a result) before the turn is stopped as hung. A healthy model call returns in seconds, so this catches a stalled provider rather than slow work. Keep it above the slowest single tool call you expect.</value>
+        <value>How long the main agent may go without producing any output (text, a tool call or a result) before the run is stopped as hung. A healthy model call returns in seconds, so this catches a stalled provider rather than slow work. Keep it above the slowest single tool call you expect.</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
-        <value>Model calls allowed per turn</value>
+        <value>Model calls allowed per run</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
-        <value>The total number of calls to the language model, across the main agent and every specialist, that one turn may make. Each tool result is followed by another model call, so this is the cleanest measure of how long a turn has been going round in circles. Ordinary turns use 5 to 30.</value>
+        <value>The total number of calls to the language model, across the main agent and every specialist, that one run may make. Each tool result is followed by another model call, so this is the cleanest measure of how long a run has been going round in circles. Ordinary runs use 5 to 30.</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
-        <value>Tool calls allowed per turn</value>
+        <value>Tool calls allowed per run</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
-        <value>The total number of tool calls across the whole turn. A turn that approaches this is almost always searching without converging. Lowering it makes Jooby commit to an answer earlier; raising it lets large investigations run further.</value>
+        <value>The total number of tool calls across the whole run. A run that approaches this is almost always searching without converging. Lowering it makes Jooby commit to an answer earlier; raising it lets large investigations run further.</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
-        <value>Specialists that may be sent out per turn</value>
+        <value>Specialists that may be sent out per run</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
-        <value>How many specialist agents the turn may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3.</value>
+        <value>How many specialist agents the run may start in total. Each one is a separate conversation with the model, so a high count is both slow and costly. Most questions need 0 to 3.</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
         <value>Time allowed for a stop to wrap up</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
-        <value>When a turn is stopped, by the user pressing Stop or by an administrator, Jooby is given this long to write a short answer from the evidence so far. If the model has not answered in time, a summary is built from the record without the model, so a stop always ends quickly. A second Stop forces it at once.</value>
+        <value>When a run is stopped, by the user pressing Stop or by an administrator, Jooby is given this long to write a short answer from the evidence so far. If the model has not answered in time, a summary is built from the record without the model, so a stop always ends quickly. A second Stop forces it at once.</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
-        <value>How often a running turn checks for a stop or a steer</value>
+        <value>How often a running run checks for a stop or a steer</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
-        <value>How often, in seconds, the server running a turn looks for a stop or for guidance sent from another server. Where the service change bus is available the check also happens at once when a stop is sent, so this is the fallback. Lower values react faster and cost one small query per live turn per interval.</value>
+        <value>How often, in seconds, the server running a run looks for a stop or for guidance sent from another server. Where the service change bus is available the check also happens at once when a stop is sent, so this is the fallback. Lower values react faster and cost one small query per live run per interval.</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
-        <value>Hand backs allowed per turn</value>
+        <value>Hand backs allowed per run</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
         <value>How many times specialists may hand the question back because it is not theirs. Repeated hand backs mean the routing and the question disagree, and bouncing between agents never converges.</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
-        <value>Point at which a turn is steered to finish</value>
+        <value>Point at which a run is steered to finish</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
-        <value>The share of any turn limit at which Jooby is told, once, to stop gathering and answer. It gives the model a chance to finish gracefully before the hard stop. Lower values steer earlier and keep turns tighter.</value>
+        <value>The share of any run limit at which Jooby is told, once, to stop gathering and answer. It gives the model a chance to finish gracefully before the hard stop. Lower values steer earlier and keep runs tighter.</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
         <value>Identical calls tolerated</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
-        <value>How many times the same tool may be called with the same arguments before the turn is treated as looping and steered to answer. Two is aggressive; above 5 a stuck model repeats itself for a long time.</value>
+        <value>How many times the same tool may be called with the same arguments before the run is treated as looping and steered to answer. Two is aggressive; above 5 a stuck model repeats itself for a long time.</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
         <value>Depth of specialists calling specialists</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
-        <value>How many levels deep a specialist may delegate to another specialist. Each level multiplies the cost of a wrong turn. Four allows main agent, specialist, sub specialist and leaf.</value>
+        <value>How many levels deep a specialist may delegate to another specialist. Each level multiplies the cost of a wrong step. Four allows main agent, specialist, sub specialist and leaf.</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
         <value>Reasoning iterations for the main agent</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
-        <value>The most model and tool iterations the main agent may run inside one request before it is cut off. It is a second line of defence behind the per turn call limits.</value>
+        <value>The most model and tool iterations the main agent may run inside one request before it is cut off. It is a second line of defence behind the per run call limits.</value>
     </data>
     <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
         <value>Reasoning iterations for a specialist</value>
@@ -127,22 +127,22 @@
         <value>How long a specialist may go without producing output before it is stopped and the main agent is told it went silent. Specialists run long analytics, so this is much larger than the main agent's silence limit.</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
-        <value>Tokens allowed per turn</value>
+        <value>Tokens allowed per run</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
-        <value>The weighted token total, input and output across every model call in the turn, after which it is stopped. Cached input counts at the weight below, so a turn that reuses a large prompt prefix is cheap to run. This is a cost ceiling, not a quality control.</value>
+        <value>The weighted token total, input and output across every model call in the run, after which it is stopped. Cached input counts at the weight below, so a run that reuses a large prompt prefix is cheap to run. This is a cost ceiling, not a quality control.</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
         <value>Tokens allowed per specialist</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
-        <value>The same token ceiling applied to a single specialist, so one specialist cannot spend the whole turn's budget.</value>
+        <value>The same token ceiling applied to a single specialist, so one specialist cannot spend the whole run's budget.</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
         <value>Longest single model reply</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
-        <value>The most tokens the model may write in one reply. A reply that reaches it is cut off mid sentence and the turn notes a length stop, so keep it comfortably above the longest report you expect.</value>
+        <value>The most tokens the model may write in one reply. A reply that reaches it is cut off mid sentence and the run notes a length stop, so keep it comfortably above the longest report you expect.</value>
     </data>
     <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
         <value>Weight of cached input in the token budget</value>
@@ -193,16 +193,16 @@
         <value>Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it.</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
-        <value>Documentation searches allowed per turn</value>
+        <value>Documentation searches allowed per run</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
-        <value>How many documentation searches one turn may make. A turn that exhausts it has been searching rather than answering.</value>
+        <value>How many documentation searches one run may make. A run that exhausts it has been searching rather than answering.</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
         <value>Longest tool result shown to the model</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
-        <value>Tool results longer than this are truncated before the model sees them, with a note. Each result is resent on every later call, so this is the main lever on how large the context grows during a turn.</value>
+        <value>Tool results longer than this are truncated before the model sees them, with a note. Each result is resent on every later call, so this is the main lever on how large the context grows during a run.</value>
     </data>
     <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
         <value>Rerank documentation results</value>
@@ -282,6 +282,24 @@
     <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
         <value>When True and reasoning mode is off, the request carries an explicit instruction to disable it, which some providers need because they think by default.</value>
     </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>Reasoning request dialect of the chat model</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>How the request asks the model to think, or not, because servers differ. Ids: 1 DeepSeek (thinking.type and reasoning_effort), 2 None (nothing is sent), 3 ReasoningEffort (reasoning_effort only, no off switch), 4 OpenRouterReasoning (reasoning.enabled and reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>Reasoning request dialect of the validator</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 means the same dialect as the chat model; otherwise one of the ids listed under the chat model's dialect.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>Reasoning request dialect of the audit analysis</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 means the same dialect as the chat model; otherwise one of the ids listed under the chat model's dialect.</value>
+    </data>
     <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
         <value>Reasoning mode for routing and summaries</value>
     </data>
@@ -310,7 +328,7 @@
         <value>Slippage allowed on the length of a narrative</value>
     </data>
     <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
-        <value>A case narrative is asked for in under 350 words. This is the share over that length which is still accepted, so 0.2 accepts up to 420 words. A narrative beyond it is sent back once with the reason and, if it is still too long, is not written. At 0 the length asked for is enforced exactly, which costs a second model turn for every near miss.</value>
+        <value>A case narrative is asked for in under 350 words. This is the share over that length which is still accepted, so 0.2 accepts up to 420 words. A narrative beyond it is sent back once with the reason and, if it is still too long, is not written. At 0 the length asked for is enforced exactly, which costs a second model run for every near miss.</value>
     </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>Show a cost banner under each answer</value>
@@ -337,22 +355,22 @@
         <value>How many messages all users of one tenant together may send within the rate window.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
-        <value>Turns a user may run at once</value>
+        <value>Runs a user may run at once</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
-        <value>How many of one user's turns may be running at the same moment.</value>
+        <value>How many of one user's runs may be running at the same moment.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
-        <value>Turns a tenant may run at once</value>
+        <value>Runs a tenant may run at once</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
-        <value>How many turns across one tenant may be running at the same moment. It protects the shared model endpoint from a single tenant.</value>
+        <value>How many runs across one tenant may be running at the same moment. It protects the shared model endpoint from a single tenant.</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
         <value>Tool calls running in parallel</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
-        <value>How many tool calls one turn may run at the same moment.</value>
+        <value>How many tool calls one run may run at the same moment.</value>
     </data>
     <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
         <value>Results returned by a web search</value>
@@ -389,6 +407,12 @@
     </data>
     <data name="EnableAskJoobyR.Description" xml:space="preserve">
         <value>When True agents may write and run R analysis scripts, where an R server is configured.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>Accept images attached to a conversation</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>When True a person may attach images, and images inside an attached PDF are sent to the model with its text. Image content cannot be screened by the text guard and is sent to the model provider as it is, including its metadata. Turn it off if the model cannot read images or images must not leave.</value>
     </data>
     <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
         <value>Analyse audited chats with a model</value>
@@ -589,28 +613,28 @@
         <value>Subject to EnableInfrastructureHealthMetricsPurge being True, the number of days of Ask Jooby conversation messages kept. 2190, six years, by default; 0 keeps them for ever. Messages of a conversation tied to a case under legal hold are never removed. Only messages are removed; the conversation rows remain.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
-        <value>Whether a turn must write a plan first</value>
+        <value>Whether a run must write a plan first</value>
     </data>
     <data name="AskJoobyPlanMode.Description" xml:space="preserve">
-        <value>0 off, 1 advisory, 2 required. Advisory asks the main agent to write a short plan before a turn that will make several calls or hand work over, and only counts the turns where it did not. Required refuses the first handover, or the third tool call, until a plan exists, once per turn. Off stops asking for a plan and stops reminding the agent of it; sending specialists to several stables at once still needs one.</value>
+        <value>0 off, 1 advisory, 2 required. Advisory asks the main agent to write a short plan before a run that will make several calls or hand work over, and only counts the runs where it did not. Required refuses the first handover, or the third tool call, until a plan exists, once per run. Off stops asking for a plan and stops reminding the agent of it; sending specialists to several stables at once still needs one.</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
-        <value>Times the plan may be changed per turn</value>
+        <value>Times the plan may be changed per run</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
-        <value>How many times the main agent may change the steps of its plan during one turn. Marking steps done does not count; adding, removing or rewording steps does. A change beyond this is refused with a reminder of the step the agent is on, so a turn cannot keep rewriting its own goal.</value>
+        <value>How many times the main agent may change the steps of its plan during one run. Marking steps done does not count; adding, removing or rewording steps does. A change beyond this is refused with a reminder of the step the agent is on, so a run cannot keep rewriting its own goal.</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
         <value>Steps allowed in a plan</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
-        <value>The most steps a plan may have. A long plan is a sign the question is being split too finely; eight covers every ordinary turn.</value>
+        <value>The most steps a plan may have. A long plan is a sign the question is being split too finely; eight covers every ordinary run.</value>
     </data>
     <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
-        <value>Reminding the agent of the request during a turn</value>
+        <value>Reminding the agent of the request during a run</value>
     </data>
     <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
-        <value>0 off, 1 only after a specialist reports, 2 on the schedule below as well. The reminder is added to the end of what the model reads for that call only, is never saved, and leaves the cached start of the prompt alone. It restates the request, the plan with each step marked, and the calls used so far. It is never added for an agent that has no plan or for a turn that needs only one call.</value>
+        <value>0 off, 1 only after a specialist reports, 2 on the schedule below as well. The reminder is added to the end of what the model reads for that call only, is never saved, and leaves the cached start of the prompt alone. It restates the request, the plan with each step marked, and the calls used so far. It is never added for an agent that has no plan or for a run that needs only one call.</value>
     </data>
     <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
         <value>Model calls between reminders</value>
@@ -634,37 +658,37 @@
         <value>Let the first call think, to plan</value>
     </data>
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
-        <value>When True the main agent's first model call, the one that writes the plan, uses the model's reasoning mode at the effort set for agents, and every later call does not. It is an experiment to see whether thinking once at the start keeps a turn on trail for less than thinking throughout. Off by default.</value>
+        <value>When True the main agent's first model call, the one that writes the plan, uses the model's reasoning mode at the effort set for agents, and every later call does not. It is an experiment to see whether thinking once at the start keeps a run on trail for less than thinking throughout. Off by default.</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
-        <value>Specialists one agent may send out per turn</value>
+        <value>Specialists one agent may send out per run</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
-        <value>How many specialists any one agent, the main agent or a specialist itself, may start during one turn. A request beyond this is refused with a reminder to answer from the reports already received, and the turn carries on. It is the per agent counterpart of the whole turn limit above, and it stops a single agent from sending out specialist after specialist when the first few answers were enough.</value>
+        <value>How many specialists any one agent, the main agent or a specialist itself, may start during one run. A request beyond this is refused with a reminder to answer from the reports already received, and the run carries on. It is the per agent counterpart of the whole run limit above, and it stops a single agent from sending out specialist after specialist when the first few answers were enough.</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
         <value>How alike two tasks must be to count as the same</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
-        <value>Before a specialist is sent out, its task is compared with the tasks already given to the same kind of specialist this turn, word by word after lower casing and dropping punctuation, as the share of words the two have in common out of all the words either uses. At or above this share the specialist is not sent again: the caller is told it already reported, and shown the start of that report. 1 means only identical wording counts; lower values catch looser rewordings and risk refusing a genuinely different task.</value>
+        <value>Before a specialist is sent out, its task is compared with the tasks already given to the same kind of specialist this run, word by word after lower casing and dropping punctuation, as the share of words the two have in common out of all the words either uses. At or above this share the specialist is not sent again: the caller is told it already reported, and shown the start of that report. 1 means only identical wording counts; lower values catch looser rewordings and risk refusing a genuinely different task.</value>
     </data>
     <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
         <value>Keep a follow up with the same specialist</value>
     </data>
     <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
-        <value>When True, a message that reads as a follow up to the last turn is kept with the specialist that answered that turn instead of being routed afresh. It reads as a follow up when it is short, when it refers back ("yes, do that", "and for the other model?"), or when it is close in meaning to what that specialist handles. A message that clearly moves to another subject is still routed to the specialist for that subject. Turn it off to route every message on its own.</value>
+        <value>When True, a message that reads as a follow up to the last run is kept with the specialist that answered that run instead of being routed afresh. It reads as a follow up when it is short, when it refers back ("yes, do that", "and for the other model?"), or when it is close in meaning to what that specialist handles. A message that clearly moves to another subject is still routed to the specialist for that subject. Turn it off to route every message on its own.</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
         <value>Longest message that counts as a short follow up</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
-        <value>A message of this many characters or fewer is treated as a follow up and stays with the specialist that answered the last turn, unless it clearly belongs to a different subject. Short replies such as "yes" or "go ahead" carry no subject of their own, so routing them on their own sends them to the wrong place.</value>
+        <value>A message of this many characters or fewer is treated as a follow up and stays with the specialist that answered the last run, unless it clearly belongs to a different subject. Short replies such as "yes" or "go ahead" carry no subject of their own, so routing them on their own sends them to the wrong place.</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
         <value>Similarity that keeps a longer message with the last specialist</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
-        <value>A message too long to count as short, and that does not refer back to the last turn, still stays with the specialist that answered it when its closeness in meaning to that specialist's example questions is at or above this score. It is lower than the score needed to choose a specialist outright, because a follow up on the same subject rarely repeats its wording. Higher values make routing stick less.</value>
+        <value>A message too long to count as short, and that does not refer back to the last run, still stays with the specialist that answered it when its closeness in meaning to that specialist's example questions is at or above this score. It is lower than the score needed to choose a specialist outright, because a follow up on the same subject rarely repeats its wording. Higher values make routing stick less.</value>
     </data>
     <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
         <value>Recent messages kept word for word after a summary</value>
@@ -682,37 +706,37 @@
         <value>Time allowed to summarise a conversation</value>
     </data>
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
-        <value>The longest the model may take to write the summary of an old conversation. If it takes longer, or fails, the conversation is left as it was, the failure is logged, and a Summary failed event is recorded against the turn that triggered it, so it shows on the runs monitor instead of being skipped silently. The next turn tries again.</value>
+        <value>The longest the model may take to write the summary of an old conversation. If it takes longer, or fails, the conversation is left as it was, the failure is logged, and a Summary failed event is recorded against the run that triggered it, so it shows on the Ask Jooby conversations page instead of being skipped silently. The next run tries again.</value>
     </data>
     <data name="AskJoobyDriftMode.Label" xml:space="preserve">
-        <value>What happens when a turn moves away from the request</value>
+        <value>What happens when a run moves away from the request</value>
     </data>
     <data name="AskJoobyDriftMode.Description" xml:space="preserve">
-        <value>0 off, 1 observe, 2 steer, 3 enforce. Observe only records that a turn moved away from the request, as events and a Drift badge on the runs monitor, and never changes what the turn does. Steer also sends the main agent one reminder of the request and the step it is on, and gives it a short window to get back on track. Enforce additionally ends a turn that was reminded and did not get back, answering from the evidence it has with the reason Drift. Move from observe to steer, and from steer to enforce, only once the recorded detections have been checked against turns that really did wander.</value>
+        <value>0 off, 1 observe, 2 steer, 3 enforce. Observe only records that a run moved away from the request, as events and a Drift badge on the Ask Jooby conversations page, and never changes what the run does. Steer also sends the main agent one reminder of the request and the step it is on, and gives it a short window to get back on track. Enforce additionally ends a run that was reminded and did not get back, answering from the evidence it has with the reason Drift. Move from observe to steer, and from steer to enforce, only once the recorded detections have been checked against runs that really did wander.</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
         <value>Off plan specialists that count as moving away</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
-        <value>How many specialists the main agent may send out that the plan did not name, after the one it is held back from once, before the turn counts as having moved away from the plan. A repeat of an earlier task is not counted here. Raise it for tenants whose questions legitimately change shape part way through.</value>
+        <value>How many specialists the main agent may send out that the plan did not name, after the one it is held back from once, before the run counts as having moved away from the plan. A repeat of an earlier task is not counted here. Raise it for tenants whose questions legitimately change shape part way through.</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
         <value>Model calls with no progress on the plan</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
-        <value>When a plan exists, how many model calls may pass with no step changing status and no specialist sent out for a step before the turn counts as stalled. Ordinary turns that use a plan change a step every few calls, so a long run without one means the work is going round without reaching the next step.</value>
+        <value>When a plan exists, how many model calls may pass with no step changing status and no specialist sent out for a step before the run counts as stalled. Ordinary runs that use a plan change a step every few calls, so a long run without one means the work is going round without reaching the next step.</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
         <value>Tool calls in a row that bring nothing new</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
-        <value>How many tool calls in a row may return nothing new before the turn counts as having stopped learning. A call brings nothing new when it fails, when its result is identical to an earlier result in the turn, when a documentation search finds only Bites already given, or when the report came from a specialist the plan did not name.</value>
+        <value>How many tool calls in a row may return nothing new before the run counts as having stopped learning. A call brings nothing new when it fails, when its result is identical to an earlier result in the run, when a documentation search finds only Bites already given, or when the report came from a specialist the plan did not name.</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
         <value>Model calls allowed to recover after a reminder</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
-        <value>After a reminder in steer or enforce mode, how many model calls the turn has to show it is back on track: a plan step changing status, a specialist sent out for a step, or something new learned. A turn that updates its plan with a stated reason is also treated as back on track. In enforce mode a turn that has not recovered by the end of the window is ended and answered from the evidence it has.</value>
+        <value>After a reminder in steer or enforce mode, how many model calls the run has to show it is back on track: a plan step changing status, a specialist sent out for a step, or something new learned. A run that updates its plan with a stated reason is also treated as back on track. In enforce mode a run that has not recovered by the end of the window is ended and answered from the evidence it has.</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
         <value>Smallest relevance score a returned passage may have</value>
@@ -724,7 +748,7 @@
         <value>Check that the answer addresses the request</value>
     </data>
     <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
-        <value>When True the validation pass also judges, in the same call, whether the answer addresses what was asked: yes, partly or no. A partly or not at all verdict adds a note to the answer, lists the plan steps the answer left unaddressed when a plan exists, and raises an Off ask badge on the runs monitor. It costs no extra model call. It judges relevance only and does not say that anything stated is wrong.</value>
+        <value>When True the validation pass also judges, in the same call, whether the answer addresses what was asked: yes, partly or no. A partly or not at all verdict adds a note to the answer, lists the plan steps the answer left unaddressed when a plan exists, and raises an Off ask badge on the Ask Jooby conversations page. It costs no extra model call. It judges relevance only and does not say that anything stated is wrong.</value>
     </data>
     <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
         <value>Time allowed for the validation pass</value>
@@ -736,7 +760,7 @@
         <value>Model calls a revision may make</value>
     </data>
     <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
-        <value>The most model calls the agent that revises a failed answer may make. A revision is not allowed to send out specialists, so this bounds a small piece of work rather than a whole turn.</value>
+        <value>The most model calls the agent that revises a failed answer may make. A revision is not allowed to send out specialists, so this bounds a small piece of work rather than a whole run.</value>
     </data>
     <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
         <value>Revisions allowed for one answer</value>
@@ -745,87 +769,117 @@
         <value>How many times a failed answer may be sent back for revision and checked again. After the last allowed revision a note is added instead. One is enough for most answers; more adds calls after the answer has already been shown.</value>
     </data>
     <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
-        <value>Let a stopped turn be continued</value>
+        <value>Let a stopped run be continued</value>
     </data>
     <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
-        <value>When True a turn that ended for any reason other than completing keeps its plan and a short digest of the evidence it had gathered, and the Continue action, or a typed continue, starts the next turn from them instead of from nothing. Turn it off to have every message start cold.</value>
+        <value>When True a run that ended for any reason other than completing keeps its plan and a short digest of the evidence it had gathered, and the Continue action, or a typed continue, starts the next run from them instead of from nothing. Turn it off to have every message start cold.</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
         <value>Length of the evidence digest kept for continuing</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
-        <value>The most characters of evidence digest stored with a turn that ended early and handed to the turn that continues it. The digest is built by code from the record of the turn, not written by the model. Longer keeps more of what was found but is resent on the first model call of the continued turn.</value>
+        <value>The most characters of evidence digest stored with a run that ended early and handed to the run that continues it. The digest is built by code from the record of the run, not written by the model. Longer keeps more of what was found but is resent on the first model call of the continued run.</value>
     </data>
     <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
-        <value>Show turn health</value>
+        <value>Show run health</value>
     </data>
     <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
-        <value>When True each turn is graded On track, Watching or Off track, with an effort grade of Proportionate, Heavy or Extreme, shown beside the chat and on the runs monitor and available to Ask Jooby as a tool. It only informs: it never stops or steers a turn, which the drift mode alone decides.</value>
+        <value>When True each run is graded On track, Watching or Off track, with an effort grade of Proportionate, Heavy or Extreme, shown beside the chat and on the Ask Jooby conversations page and available to Ask Jooby as a tool. It only informs: it never stops or steers a run, which the drift mode alone decides.</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
-        <value>Share of a limit at which a turn is Watching</value>
+        <value>Share of a limit at which a run is Watching</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
-        <value>When any turn limit, whether model calls, tool calls, searches, specialists, tokens or time, is used up to this percent, the turn is graded Watching.</value>
+        <value>When any run limit, whether model calls, tool calls, searches, specialists, tokens or time, is used up to this percent, the run is graded Watching.</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
-        <value>Share of a limit at which a turn is Off track</value>
+        <value>Share of a limit at which a run is Off track</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
-        <value>When any turn limit is used up to this percent, the turn is graded Off track and the advice is to answer now with what has been found.</value>
+        <value>When any run limit is used up to this percent, the run is graded Off track and the advice is to answer now with what has been found.</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
-        <value>Documentation searches that make a turn heavy</value>
+        <value>Documentation searches that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
-        <value>How many documentation searches in one turn count as heavy effort. By default twice as many count as extreme. A question whose answer is already known needs at most one.</value>
+        <value>How many documentation searches in one run count as heavy effort. By default twice as many count as extreme. A question whose answer is already known needs at most one.</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
-        <value>Tool calls that make a turn heavy</value>
+        <value>Tool calls that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
-        <value>How many tool calls in one turn count as heavy effort. Raise it for tenants whose questions legitimately need long investigations.</value>
+        <value>How many tool calls in one run count as heavy effort. Raise it for tenants whose questions legitimately need long investigations.</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
-        <value>Specialists that make a turn heavy</value>
+        <value>Specialists that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
-        <value>How many specialists sent out in one turn count as heavy effort. Most questions need none to three.</value>
+        <value>How many specialists sent out in one run count as heavy effort. Most questions need none to three.</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
-        <value>Wasted calls that make a turn heavy</value>
+        <value>Wasted calls that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
         <value>How many tool calls that repeated an earlier call or brought nothing new count as heavy effort.</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
-        <value>Calls after enough evidence that make a turn heavy</value>
+        <value>Calls after enough evidence that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
-        <value>How many calls made after the turn already held enough evidence to answer count as heavy effort.</value>
+        <value>How many calls made after the run already held enough evidence to answer count as heavy effort.</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
-        <value>Tokens per piece of evidence that make a turn heavy</value>
+        <value>Tokens per piece of evidence that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
         <value>How many tokens spent for each piece of evidence found count as heavy effort. A piece of evidence is a tool result that brought something new.</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
-        <value>Specialists beyond the plan that make a turn heavy</value>
+        <value>Specialists beyond the plan that make a run heavy</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
-        <value>How many more specialists than the plan has steps for count as heavy effort. It applies only when the turn wrote a plan.</value>
+        <value>How many more specialists than the plan has steps for count as heavy effort. It applies only when the run wrote a plan.</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
-        <value>Multiple of a heavy threshold that makes a turn extreme</value>
+        <value>Multiple of a heavy threshold that makes a run extreme</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
-        <value>A turn is graded Extreme when any effort measure reaches this multiple of its heavy threshold, or when three measures are heavy at once.</value>
+        <value>A run is graded Extreme when any effort measure reaches this multiple of its heavy threshold, or when three measures are heavy at once.</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
         <value>Evidence items that are enough to answer</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
-        <value>How many pieces of new evidence a turn needs before any further calls are counted as made after there was enough evidence.</value>
+        <value>How many pieces of new evidence a run needs before any further calls are counted as made after there was enough evidence.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Model calls allowed per automated run</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>The total number of calls to the language model that one run started by a background job or a process step may make: a case narrative, a case triage recommendation or an agent step. It replaces the per run limit for those runs whenever it is the lower of the two, because the job repeats for every case and nobody is waiting on a long investigation.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tokens allowed per automated run</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>The weighted token total after which a run started by a background job or a process step is stopped. It replaces the per run token budget for those runs whenever it is the lower of the two.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>Tokens allowed per day for automated runs</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>The weighted token total that case narratives, case triage and process agent steps may each spend for one tenant in any 24 hours. Once one of them has spent it, no further run of that kind is started until earlier spend falls out of the 24 hours. It applies when AskJoobyAutomatedDailyBudgetMeasure is Tokens, and also when the measure is Cost but no cost has been recorded.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>Cost allowed per day for automated runs</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>The cost, in the currency of the configured fees, that case narratives, case triage and process agent steps may each run up for one tenant in any 24 hours. It applies when AskJoobyAutomatedDailyBudgetMeasure is Cost, and needs the cost banner on and a fee configured for the model, because that is what records cost.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>Measure of the automated daily budget</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens or Cost. Tokens holds automated runs to AskJoobyAutomatedDailyTokenBudget. Cost holds them to AskJoobyAutomatedDailyCostBudget, falling back to the token budget where no cost has been recorded.</value>
     </data>
 </root>

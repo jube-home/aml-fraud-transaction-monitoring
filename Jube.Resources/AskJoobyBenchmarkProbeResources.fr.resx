@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="EndpointReachableTitle" xml:space="preserve">
+    <value>Point de terminaison joignable</value>
+  </data>
+<data name="EndpointReachableMeaning" xml:space="preserve">
+    <value>Envoie un court message sans outils et attend une réponse. Tout le reste en dépend.</value>
+  </data>
+<data name="EndpointReachableHintWarning" xml:space="preserve">
+    <value>Cette sonde ne génère pas d'avertissement.</value>
+  </data>
+<data name="EndpointReachableHintFailed" xml:space="preserve">
+    <value>Vérifiez que l'adresse se termine au segment de version sans route après, que le nom du modèle est correct, que la clé est définie et valide, et que le serveur fonctionne et est joignable depuis la plateforme.</value>
+  </data>
+<data name="StreamingTitle" xml:space="preserve">
+    <value>Diffusion en flux</value>
+  </data>
+<data name="StreamingMeaning" xml:space="preserve">
+    <value>Demande une courte réponse et la lit en flux. Le chat affiche une réponse au fur et à mesure de son écriture.</value>
+  </data>
+<data name="StreamingHintWarning" xml:space="preserve">
+    <value>Le flux ne contient aucune utilisation de jetons, donc le décompte de jetons de l'exécution est nul. Activez l'utilisation dans les réponses en flux sur le serveur (stream_options include_usage) si vous le souhaitez.</value>
+  </data>
+<data name="StreamingHintFailed" xml:space="preserve">
+    <value>Le serveur n'a pas diffusé la réponse en plusieurs morceaux. Activez le streaming sur le serveur.</value>
+  </data>
+<data name="ToolCallValidJsonTitle" xml:space="preserve">
+    <value>Appel d'outil avec arguments valides</value>
+  </data>
+<data name="ToolCallValidJsonMeaning" xml:space="preserve">
+    <value>Propose quinze vraies définitions d'outils et demande un outil nommé avec ses arguments obligatoires. Attend un appel d'outil dont les arguments sont du JSON valide.</value>
+  </data>
+<data name="ToolCallValidJsonHintWarning" xml:space="preserve">
+    <value>Cette sonde ne génère pas d'avertissement.</value>
+  </data>
+<data name="ToolCallValidJsonHintFailed" xml:space="preserve">
+    <value>Démarrez le serveur avec les appels d'outils activés : --jinja et un modèle de chat compatible avec les outils pour llama.cpp, --enable-auto-tool-choice avec l'analyseur d'appels d'outils de la famille du modèle pour vLLM, ou choisissez une version du modèle entraînée pour les outils.</value>
+  </data>
+<data name="ToolCallStreamingTitle" xml:space="preserve">
+    <value>Appel d'outil en streaming</value>
+  </data>
+<data name="ToolCallStreamingMeaning" xml:space="preserve">
+    <value>Répète la vérification d'appel d'outil en flux. La plateforme utilise toujours le flux.</value>
+  </data>
+<data name="ToolCallStreamingHintWarning" xml:space="preserve">
+    <value>Cette sonde ne génère pas d'avertissement.</value>
+  </data>
+<data name="ToolCallStreamingHintFailed" xml:space="preserve">
+    <value>L'analyseur d'outils en streaming du serveur est absent ou incorrect pour cette famille de modèles. Définissez l'analyseur ou mettez le serveur à jour.</value>
+  </data>
+<data name="MultipleToolCallsTitle" xml:space="preserve">
+    <value>Plusieurs appels d'outils en une réponse</value>
+  </data>
+<data name="MultipleToolCallsMeaning" xml:space="preserve">
+    <value>Demande deux outils différents dans une seule réponse. Les appels parallèles raccourcissent les exécutions.</value>
+  </data>
+<data name="MultipleToolCallsHintWarning" xml:space="preserve">
+    <value>Les deux appels sont arrivés en deux tours, les exécutions seront donc plus lentes.</value>
+  </data>
+<data name="MultipleToolCallsHintFailed" xml:space="preserve">
+    <value>Un seul outil a été appelé par réponse. Les exécutions seront plus lentes. Il n'y a rien à changer, sauf si le serveur possède un réglage d'appels d'outils parallèles.</value>
+  </data>
+<data name="ToolResultRoundTripTitle" xml:space="preserve">
+    <value>Le résultat d'outil est utilisé</value>
+  </data>
+<data name="ToolResultRoundTripMeaning" xml:space="preserve">
+    <value>Répond à un appel d'outil par un résultat contenant une valeur distinctive et attend que le texte final la cite sans répéter l'appel.</value>
+  </data>
+<data name="ToolResultRoundTripHintWarning" xml:space="preserve">
+    <value>Le modèle a répété l'appel une fois avant de répondre.</value>
+  </data>
+<data name="ToolResultRoundTripHintFailed" xml:space="preserve">
+    <value>Le modèle de chat n'affiche pas les résultats d'outils pour ce modèle, qui les ignore ou répète l'appel. Utilisez le modèle de chat propre au modèle, ou un serveur qui prend en charge le rôle tool.</value>
+  </data>
+<data name="DataPointerEchoTitle" xml:space="preserve">
+    <value>Pointeur de données copié exactement</value>
+  </data>
+<data name="DataPointerEchoMeaning" xml:space="preserve">
+    <value>Renvoie un pointeur de tableau depuis un outil et demande de tracer un graphique à partir de celui-ci avec un autre. Le pointeur doit être renvoyé exactement.</value>
+  </data>
+<data name="DataPointerEchoHintWarning" xml:space="preserve">
+    <value>Cette sonde ne génère pas d'avertissement.</value>
+  </data>
+<data name="DataPointerEchoHintFailed" xml:space="preserve">
+    <value>Le modèle est trop petit pour copier des identifiants de façon fiable. Les graphiques et exports de tableaux en cache échoueront. Choisissez un modèle plus grand pour le rôle de chat principal.</value>
+  </data>
+<data name="ThinkingOffTitle" xml:space="preserve">
+    <value>La réflexion peut être désactivée</value>
+  </data>
+<data name="ThinkingOffMeaning" xml:space="preserve">
+    <value>Pose une courte question avec la réflexion désactivée, en essayant tour à tour les dialectes de réflexion, et indique quel dialecte le serveur accepte et lequel fait taire le raisonnement.</value>
+  </data>
+<data name="ThinkingOffHintWarning" xml:space="preserve">
+    <value>Le dialecte est accepté mais le modèle raisonne encore. Si le dialecte observé est nommé, définissez le dialecte de réflexion du profil sur celui-ci ; si aucun ne le fait taire, le modèle réfléchit toujours : prévoyez le budget ou choisissez la variante sans réflexion. Pour l'adopter sur la plateforme, définissez AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOffHintFailed" xml:space="preserve">
+    <value>Le serveur a rejeté le dialecte de réflexion du profil. Définissez le dialecte de réflexion du profil sur celui indiqué, puis relancez la vérification. Pour l'adopter sur la plateforme, définissez AskJoobyThinkingDialect.</value>
+  </data>
+<data name="ThinkingOnTitle" xml:space="preserve">
+    <value>La réflexion peut être activée</value>
+  </data>
+<data name="ThinkingOnMeaning" xml:space="preserve">
+    <value>Pose la même question avec la réflexion activée et attend l'arrivée d'un raisonnement.</value>
+  </data>
+<data name="ThinkingOnHintWarning" xml:space="preserve">
+    <value>La requête a été acceptée mais aucun raisonnement n'est arrivé. Un modèle sans mode de raisonnement exige de laisser AskJoobyEnableThinking à False.</value>
+  </data>
+<data name="ThinkingOnHintFailed" xml:space="preserve">
+    <value>Le serveur a rejeté la demande de réflexion. Définissez le dialecte de réflexion du profil sur celui indiqué par la vérification de désactivation, ou laissez la réflexion désactivée.</value>
+  </data>
+<data name="ReasoningLocationTitle" xml:space="preserve">
+    <value>Le raisonnement reste hors de la réponse</value>
+  </data>
+<data name="ReasoningLocationMeaning" xml:space="preserve">
+    <value>Diffuse une question avec la réflexion activée et indique où arrive le raisonnement : un champ de contenu de raisonnement, un champ de raisonnement, ou des balises think dans le texte.</value>
+  </data>
+<data name="ReasoningLocationHintWarning" xml:space="preserve">
+    <value>Cette sonde ne génère pas d'avertissement.</value>
+  </data>
+<data name="ReasoningLocationHintFailed" xml:space="preserve">
+    <value>Le serveur renvoie le raisonnement sous une forme que la plateforme ne sépare pas, il apparaît donc dans la réponse. Définissez le format de raisonnement du serveur, par exemple --reasoning-format, pour qu'il soit renvoyé dans un champ de raisonnement.</value>
+  </data>
+<data name="ToolMarkupLeakTitle" xml:space="preserve">
+    <value>Les appels d'outils ne fuient pas en texte</value>
+  </data>
+<data name="ToolMarkupLeakMeaning" xml:space="preserve">
+    <value>Demande cinq fois des appels d'outils et vérifie que les appels sont réels et qu'aucun balisage d'appel d'outil ne reste dans le texte.</value>
+  </data>
+<data name="ToolMarkupLeakHintWarning" xml:space="preserve">
+    <value>Le modèle a écrit un balisage d'appel d'outil en texte et la plateforme a retrouvé un vrai appel en redemandant. Définissez l'analyseur d'appels d'outils adapté sur le serveur pour éviter ce tour supplémentaire.</value>
+  </data>
+<data name="ToolMarkupLeakHintFailed" xml:space="preserve">
+    <value>Le serveur transmet le texte d'appel d'outil du modèle comme contenu, aucun outil n'est donc jamais appelé. Définissez l'analyseur d'appels d'outils adapté sur le serveur.</value>
+  </data>
+<data name="JsonModeTitle" xml:space="preserve">
+    <value>Mode JSON</value>
+  </data>
+<data name="JsonModeMeaning" xml:space="preserve">
+    <value>Demande un objet JSON à deux champs nommés en mode JSON.</value>
+  </data>
+<data name="JsonModeHintWarning" xml:space="preserve">
+    <value>La réponse n'était valide qu'après retrait d'un bloc de code.</value>
+  </data>
+<data name="JsonModeHintFailed" xml:space="preserve">
+    <value>Le mode JSON a été rejeté ou la réponse n'était pas du JSON. Les étapes de processus qui demandent du JSON échoueront avec ce modèle. Activez le mode JSON ou grammaire sur le serveur, ou gardez ces étapes sur un autre modèle.</value>
+  </data>
+<data name="ValidatorFormatTitle" xml:space="preserve">
+    <value>Format de réponse du validateur</value>
+  </data>
+<data name="ValidatorFormatMeaning" xml:space="preserve">
+    <value>Donne au validateur de réponses une réponse qui doit réussir et une qui doit échouer, à température zéro, et attend à chaque fois une ligne STATUS avec le bon verdict.</value>
+  </data>
+<data name="ValidatorFormatHintWarning" xml:space="preserve">
+    <value>Le format est correct mais un verdict était faux.</value>
+  </data>
+<data name="ValidatorFormatHintFailed" xml:space="preserve">
+    <value>La réponse n'avait pas de ligne STATUS. N'utilisez pas ce modèle comme modèle de validation.</value>
+  </data>
+<data name="TopicBoundaryFormatTitle" xml:space="preserve">
+    <value>Format de réponse de la limite de sujet</value>
+  </data>
+<data name="TopicBoundaryFormatMeaning" xml:space="preserve">
+    <value>Demande au juge de limite de sujet de classer un message dans le sujet et un hors sujet et attend exactement ON_TOPIC ou OFF_TOPIC.</value>
+  </data>
+<data name="TopicBoundaryFormatHintWarning" xml:space="preserve">
+    <value>La classification était correcte mais la réponse contenait du texte en plus.</value>
+  </data>
+<data name="TopicBoundaryFormatHintFailed" xml:space="preserve">
+    <value>La classification était fausse ou aucun des deux mots n'a été renvoyé. Le juge de limite de sujet utilise le modèle de validation : gardez celui-ci sur un modèle qui réussit, ou définissez AskJoobyEnableChatInputTopicBoundary sur False.</value>
+  </data>
+<data name="UtilityFormatsTitle" xml:space="preserve">
+    <value>Formats de réponse utilitaires</value>
+  </data>
+<data name="UtilityFormatsMeaning" xml:space="preserve">
+    <value>Demande un titre de chat, des suggestions de suite et un choix de routage, tels que la plateforme les formule, et vérifie que chaque réponse a la forme requise.</value>
+  </data>
+<data name="UtilityFormatsHintWarning" xml:space="preserve">
+    <value>L'une des trois réponses s'est écartée de la forme requise. Les petits modèles ajoutent un préambule.</value>
+  </data>
+<data name="UtilityFormatsHintFailed" xml:space="preserve">
+    <value>La réponse de routage n'était pas l'un des candidats. Gardez les appels utilitaires sur un modèle qui réussit, ou désactivez les suggestions avec AskJoobyEnableSuggestions.</value>
+  </data>
+<data name="ContextWindowTitle" xml:space="preserve">
+    <value>Fenêtre de contexte</value>
+  </data>
+<data name="ContextWindowMeaning" xml:space="preserve">
+    <value>Envoie les instructions et les outils de l'agent principal et du spécialiste le plus grand et lit les jetons d'invite utilisés. Compare l'invite, la sortie maximale et un quart de marge à la fenêtre de contexte indiquée sur le profil.</value>
+  </data>
+<data name="ContextWindowHintWarning" xml:space="preserve">
+    <value>La fenêtre de contexte n'est pas indiquée sur le profil, ou le serveur n'a renvoyé aucune utilisation de jetons, le chiffre est donc une estimation.</value>
+  </data>
+<data name="ContextWindowHintFailed" xml:space="preserve">
+    <value>Le serveur a rejeté la requête comme trop longue, ou l'invite plus la sortie dépasse la fenêtre indiquée. Augmentez le contexte du serveur (num_ctx, --ctx-size) au moins au chiffre indiqué, ou réduisez AskJoobyMaxOutputTokens. Un modèle qui ne peut pas le contenir ne peut pas assurer le rôle de chat principal.</value>
+  </data>
+<data name="TemperatureZeroTitle" xml:space="preserve">
+    <value>La température zéro est reproductible</value>
+  </data>
+<data name="TemperatureZeroMeaning" xml:space="preserve">
+    <value>Pose trois fois la même question factuelle à température zéro et compare les réponses.</value>
+  </data>
+<data name="TemperatureZeroHintWarning" xml:space="preserve">
+    <value>Deux des trois réponses étaient identiques.</value>
+  </data>
+<data name="TemperatureZeroHintFailed" xml:space="preserve">
+    <value>Les réponses diffèrent toutes, ou la température a été rejetée. La validation repose sur des réponses reproductibles : vérifiez que le serveur respecte la température et fixez sa graine s'il en propose une.</value>
+  </data>
+<data name="MaxOutputTokensTitle" xml:space="preserve">
+    <value>La limite de sortie est respectée</value>
+  </data>
+<data name="MaxOutputTokensMeaning" xml:space="preserve">
+    <value>Demande une longue réponse avec une limite de 16 jetons, puis envoie la limite de la plateforme avec une courte question.</value>
+  </data>
+<data name="MaxOutputTokensHintWarning" xml:space="preserve">
+    <value>La réponse ne s'est pas arrêtée à la limite.</value>
+  </data>
+<data name="MaxOutputTokensHintFailed" xml:space="preserve">
+    <value>La limite de la plateforme a été rejetée, car elle dépasse ce que le serveur accepte. Réduisez le nombre maximal de jetons de sortie du profil à ce que le serveur accepte.</value>
+  </data>
+<data name="ChatPresentationTitle" xml:space="preserve">
+    <value>Présentation dans le chat</value>
+  </data>
+<data name="ChatPresentationMeaning" xml:space="preserve">
+    <value>Demande un court message avec un titre, une liste, un tableau avec une colonne numérique alignée à droite, un bloc de code et un schéma svg, et vérifie la structure que le chat affiche.</value>
+  </data>
+<data name="ChatPresentationHintWarning" xml:space="preserve">
+    <value>Le message était entièrement enveloppé dans un bloc markdown, ou le bloc svg manquait. Le chat retire le bloc, mais les schémas manqueront.</value>
+  </data>
+<data name="ChatPresentationHintFailed" xml:space="preserve">
+    <value>Le tableau est mal formé, le svg est illisible, ou le texte contient du HTML brut, une image distante ou des balises think. Le chat n'affiche que les tableaux markdown et les blocs svg, un modèle incapable de garder la structure montrera des tableaux cassés et aucun schéma. L'échantillon est affiché tel que le chat le dessine à côté de la référence.</value>
+  </data>
+<data name="ObservedDialect1" xml:space="preserve">
+    <value>Dialecte DeepSeek</value>
+  </data>
+<data name="ObservedDialect2" xml:space="preserve">
+    <value>Aucun dialecte</value>
+  </data>
+<data name="ObservedDialect3" xml:space="preserve">
+    <value>Effort de raisonnement</value>
+  </data>
+<data name="ObservedDialect4" xml:space="preserve">
+    <value>Raisonnement OpenRouter</value>
+  </data>
+<data name="ObservedDialect5" xml:space="preserve">
+    <value>Indicateur enable thinking</value>
+  </data>
+<data name="ObservedDialect6" xml:space="preserve">
+    <value>Arguments chat template (kwargs)</value>
+  </data>
+<data name="ObservedDialect0" xml:space="preserve">
+    <value>Aucun dialecte ne fait taire le raisonnement</value>
+  </data>
+<data name="ObservedReasoningField0" xml:space="preserve">
+    <value>Aucun raisonnement n'est arrivé</value>
+  </data>
+<data name="ObservedReasoningField1" xml:space="preserve">
+    <value>Le champ de contenu de raisonnement</value>
+  </data>
+<data name="ObservedReasoningField2" xml:space="preserve">
+    <value>Le champ de raisonnement</value>
+  </data>
+<data name="ObservedReasoningField3" xml:space="preserve">
+    <value>Balises think dans le texte</value>
+  </data>
+<data name="ObservedPresentation0" xml:space="preserve">
+    <value>La structure est correcte</value>
+  </data>
+<data name="ObservedPresentation1" xml:space="preserve">
+    <value>Enveloppé dans un bloc markdown</value>
+  </data>
+<data name="ObservedPresentation2" xml:space="preserve">
+    <value>Le bloc svg est absent</value>
+  </data>
+<data name="ObservedPresentation3" xml:space="preserve">
+    <value>Le tableau est mal formé</value>
+  </data>
+<data name="ObservedPresentation4" xml:space="preserve">
+    <value>Le svg est illisible</value>
+  </data>
+<data name="ObservedPresentation5" xml:space="preserve">
+    <value>HTML brut dans le texte</value>
+  </data>
+<data name="ObservedPresentation6" xml:space="preserve">
+    <value>Une image distante</value>
+  </data>
+<data name="ObservedPresentation7" xml:space="preserve">
+    <value>Balises think dans le texte</value>
+  </data>
+</root>

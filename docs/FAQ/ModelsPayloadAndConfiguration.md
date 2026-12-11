@@ -35,7 +35,7 @@ A: No, unless you really need to. Empty values are inferred as null and are not 
 
 **Q: Can I use Request XPath names containing spaces?**
 
-A: Avoid it. Rules refer to a field by its name, and in earlier versions the case grids built from names with spaces failed silently. Use PascalCase names.
+A: Avoid it. Rules refer to a field by its name. Use PascalCase names.
 
 **Q: Why can't I choose an Integer field as a function key, for example in a Sum?**
 
@@ -77,7 +77,7 @@ A: It promotes the key to the Archive Key table, which has a typed, indexed (com
 
 **Q: What is multi-tenancy in Jube?**
 
-A: Logical isolation, not separate infrastructure. All tenants share the same database, cache and engines, and every query is predicated by tenant. Users belong to a tenant, and a landlord is presented with a Tenant switcher at the top of the page with which to move between tenants. Configuration can be copied between tenants via [Preservation](../Configuration/Preservation/index.html) export and import. See [Multi Tenancy](../Concepts/MultiTenancy/index.html).
+A: Logical isolation, not separate infrastructure. All tenants share the same database, cache and engines, and every query is predicated by tenant. Users belong to a tenant, and a landlord is presented with a Tenant switcher at the top of the page with which to move between tenants. Configuration can be copied between tenants via [Preservation](../Configuration/Preservation/index.html) export and import. See [Multi Tenancy](../Concepts/MultiTenancy/MultiTenancyConcepts/index.html).
 
 **Q: Can I run sandbox and production as separate tenants?**
 
@@ -95,11 +95,11 @@ A: Any environment variable value may carry a `[@Name@]` token, which resolves t
 
 **Q: Do model changes still need an explicit synchronisation?**
 
-A: No. Changes are gated by [Maker Checker](../Concepts/MakerChecker/index.html) approval first: the engine only ever loads approved versions of model components. Once approved, a change is picked up automatically on the engine's next synchronisation cycle (`ModelSynchronisationWait`, 10 seconds by default), so no manual step is required, and there is no longer a synchronisation item in the menu. Should one be wanted regardless, open the model, then Integrity, where the panel Synchronise this model offers Synchronise this model now and Schedule this model; Synchronise all models, above the table of models, does the same for every model in the tenant. Both need the Allow Synchronisation permission. Lists, dictionaries, overrides and case configuration take effect in the background without model synchronisation. See [Model Integrity](../Configuration/Models/ModelIntegrity/index.html).
+A: No. Changes are gated by [Maker Checker](../Concepts/MakerChecker/index.html) approval first: the engine only ever loads approved versions of model components. Once approved, a change is picked up automatically on the engine's next synchronisation cycle (`ModelSynchronisationWait`, 10 seconds by default), so no manual step is required, and there is no synchronisation item in the menu. Should one be wanted regardless, open the model, then Integrity, where the panel Synchronise this model offers Synchronise this model now and Schedule this model; Synchronise all models, above the table of models, does the same for every model in the tenant. Both need the Allow Synchronisation permission. Lists, dictionaries, overrides and case configuration take effect in the background without model synchronisation. See [Model Integrity](../Configuration/Models/ModelIntegrity/index.html).
 
 **Q: What needs approval under Maker Checker, and who can approve?**
 
-A: Model components (rules, Request XPath, TTL counters, lists and dictionaries and their values, and other model artefacts, some 23 kinds in all) are versioned, and only approved versions run. `ApprovalsRequired` defaults to 1, and self-approval is refused except for the landlord. A change is approved or rejected in the Approval section beneath the record itself, where Compare presents the fields changed in a version, or for a whole model in one place under Integrity, in the section What is waiting for approval. There are dedicated permissions for approving (Allow Approval) and for viewing what is pending (View Pending Approvals). List and dictionary values are approved individually, with Approve all pending as a shortcut. A Force override needs approval; a Suppress override, case workflows and reprocessing rules do not. A Preservation import carries the approval history of what it imports, and where the package has none the import is approved automatically on behalf of the importer. See [Child Objects](../Navigation/ChildObjects/index.html).
+A: Model components (rules, Request XPath, TTL counters, lists and dictionaries and their values, and other model artefacts, some 23 kinds in all) are versioned, and only approved versions run. The number of approvals a change needs is set per model and kind of record under Approvals required on the model, from 0 to 10, where 0 approves a change as it is saved; where a model sets nothing the `ApprovalsRequired` Environment Variable applies, which is 1 by default. Self-approval is refused except for the landlord. A change is approved or rejected in the Approval section beneath the record itself, where the card What changed, in the expansion of each version of the Approval history, presents the fields changed in a version, or for a whole model in one place under Integrity, in the section What is waiting for approval. There are dedicated permissions for approving (Allow Approval) and for viewing what is pending (View Pending Approvals). List and dictionary values are approved individually, with Approve all pending as a shortcut. An override needs approval, whether Suppress or Force; case workflows and reprocessing rules do not. A Preservation import carries the approval history of what it imports, and where the package has none the import is approved automatically on behalf of the importer. See [Child Objects](../Navigation/ChildObjects/index.html).
 
 ## Invocation responses
 

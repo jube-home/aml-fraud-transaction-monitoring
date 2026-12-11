@@ -16,7 +16,7 @@ import { modelOf, stubFormModels } from './formModels'
 export const me = {
   userName: 'alex',
   landlord: false,
-  permissions: [],
+  permissions: [3],
   tenantRegistryId: 1,
   canChangePassword: true,
   askJoobyInference: true,
@@ -74,6 +74,12 @@ export const models = [
   modelOf({
     area: 'CaseWorkflowXPath',
     keys: { id: 'id', parent: 'caseWorkflowId', naturalKey: 'name' },
+    fields: [
+      { name: 'sourceGuid', type: 'guid', widget: 'extractionSource' },
+      { name: 'sourceMemberId', type: 'integer', widget: 'companion' },
+      { name: 'compositionKindId', type: 'integer', widget: 'companion' },
+      { name: 'composition', type: 'string', widget: 'companion' },
+    ],
   }),
   modelOf({
     area: 'EntityAnalysisModelTag',
@@ -141,6 +147,42 @@ export async function stubHierarchy(page: Page) {
   )
   await page.route('**/api/CaseWorkflowXPath/9', (route) =>
     route.fulfill({ json: { id: 9, guid: 'x9', name: 'Merchant', caseWorkflowId: 5 } }),
+  )
+  await page.route('**/api/CaseWorkflowXPath/Fields/*', (route) =>
+    route.fulfill({
+      json: [
+        {
+          guid: 's1',
+          memberId: 0,
+          group: 'Payload',
+          entity: 'Amount',
+          memberName: 'Value',
+          id: 'Payload.Amount',
+          path: 'payload.Amount',
+          dataTypeId: 3,
+          archiveKey: true,
+        },
+      ],
+    }),
+  )
+  await page.route('**/api/CaseWorkflowXPath/Preview', (route) =>
+    route.fulfill({
+      json: {
+        rowCount: 50,
+        members: [
+          {
+            guid: 's1',
+            memberId: 0,
+            memberName: 'Value',
+            path: 'payload.Amount',
+            dataTypeId: 3,
+            coverage: 48,
+            samples: ['12.5'],
+            masked: false,
+          },
+        ],
+      },
+    }),
   )
   await page.route('**/api/EntityAnalysisModelTag/ByEntityAnalysisModelId/*', (route) =>
     route.fulfill({ json: [] }),

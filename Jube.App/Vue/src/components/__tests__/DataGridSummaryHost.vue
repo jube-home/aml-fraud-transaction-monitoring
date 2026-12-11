@@ -25,7 +25,6 @@ defineProps<{ columns: GridColumn[]; rows: object[] }>()
     row-key="id"
     empty-text="Nothing here"
     label="Summary grid"
-    auto-height
     :expand-labels="{ expand: 'Show summary', collapse: 'Hide summary', reset: 'Reset' }"
   >
     <template #summary="{ id, row }">

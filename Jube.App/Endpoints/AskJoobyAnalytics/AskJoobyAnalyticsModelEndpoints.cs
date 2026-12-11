@@ -16,8 +16,10 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.AskJoobyAnalyticsModel;
+using Jube.Service.Repository.AdvancedAnalyticsOperation;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -35,6 +37,7 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .WithTags("AskJoobyAnalyticsModel");
 
             group.MapGet("", ListAsync)
@@ -69,6 +72,7 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
 
             var legacy = endpoints.MapGroup("/api/AdvancedAnalyticsModel")
                 .RequireAuthorization()
+                .RequirePermission([AdvancedAnalyticsPermissionSpecifications.Analytics])
                 .WithTags("AskJoobyAnalyticsModel");
 
             legacy.MapGet("", ListAsync)
@@ -104,8 +108,8 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
 
         private static Task<IResult> RunAsync(string verb, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, CancellationToken token,
-            Func<AskJoobyAnalyticsModelService, Task<IResult>> action)
+            IServiceChangeBus serviceChangeBus,
+            Func<AskJoobyAnalyticsModelService, Task<IResult>> action, CancellationToken token)
         {
             return AskJoobyAnalyticsEndpointRunner.RunAsync(verb, route, httpContext, log, dynamicEnvironment,
                 async dbContext => await action(await AskJoobyAnalyticsModelService.CreateAsync(dbContext,
@@ -118,9 +122,9 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             int? askJoobyAnalyticsInstanceId = null)
         {
             return RunAsync("GET", Base, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, token, async service =>
+                serviceChangeBus, async service =>
                     TypedResults.Ok((await service.ListModelsAsync(take, afterId, askJoobyAnalyticsInstanceId,
-                        token)).Items));
+                        token)).Items), token);
         }
 
         private static Task<IResult> GetAsync(int id, HttpContext httpContext, ILog log,
@@ -128,12 +132,12 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("GET", $"{Base}/{id}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, token, async service =>
+                serviceChangeBus, async service =>
                 {
                     var result = await service.GetModelAsync(id, token);
 
                     return result == null ? TypedResults.NotFound() : TypedResults.Ok(result);
-                });
+                }, token);
         }
 
         private static Task<IResult> ListVersionsAsync(int id, HttpContext httpContext, ILog log,
@@ -141,8 +145,8 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("GET", $"{Base}/{id}/versions", httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token, async service =>
-                    TypedResults.Ok(await service.ListVersionsAsync(id, token)));
+                stringLocalizerFactory, serviceChangeBus, async service =>
+                    TypedResults.Ok(await service.ListVersionsAsync(id, token)), token);
         }
 
         private static Task<IResult> GetVersionAsync(int versionId, HttpContext httpContext, ILog log,
@@ -150,12 +154,12 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("GET", $"{Base}/Version/{versionId}", httpContext, log, dynamicEnvironment,
-                stringLocalizerFactory, serviceChangeBus, token, async service =>
+                stringLocalizerFactory, serviceChangeBus, async service =>
                 {
                     var result = await service.GetVersionAsync(versionId, token);
 
                     return result == null ? TypedResults.NotFound() : TypedResults.Ok(result);
-                });
+                }, token);
         }
 
         private static Task<IResult> GetPromotionEvidenceAsync(int versionId, HttpContext httpContext, ILog log,
@@ -163,8 +167,8 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("GET", $"{Base}/Version/{versionId}/PromotionEvidence", httpContext, log,
-                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token, async service =>
-                    TypedResults.Ok(await service.GetPromotionEvidenceAsync(versionId, token)));
+                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
+                    TypedResults.Ok(await service.GetPromotionEvidenceAsync(versionId, token)), token);
         }
 
         private static Task<IResult> CompareAsync(int versionIdA, int versionIdB, HttpContext httpContext, ILog log,
@@ -172,8 +176,8 @@ namespace Jube.App.Endpoints.AskJoobyAnalytics
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             return RunAsync("GET", $"{Base}/Compare/{versionIdA}/{versionIdB}", httpContext, log,
-                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token, async service =>
-                    TypedResults.Ok(await service.CompareVersionsAsync(versionIdA, versionIdB, token)));
+                dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, async service =>
+                    TypedResults.Ok(await service.CompareVersionsAsync(versionIdA, versionIdB, token)), token);
         }
     }
 }

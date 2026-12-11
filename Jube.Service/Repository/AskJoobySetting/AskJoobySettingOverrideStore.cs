@@ -19,17 +19,23 @@ using log4net;
 
 namespace Jube.Service.Repository.AskJoobySetting
 {
-    public sealed class AskJoobySettingOverrideStore(string connectionString, ILog log) : IAskJoobySettingOverrideStore
+    public sealed class AskJoobySettingOverrideStore(Func<string> connectionString, ILog log)
+        : IAskJoobySettingOverrideStore
     {
+        public AskJoobySettingOverrideStore(string connectionString, ILog log)
+            : this(() => connectionString, log)
+        {
+        }
+
         public async Task<IReadOnlyList<AskJoobySettingOverride>> ListAsync(int tenantRegistryId,
             CancellationToken token = default)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString(), log);
 
             var rows = await new AskJoobySettingRepository(dbContext, "settings-resolver")
-                .GetByTenantRegistryIdOrPlatformAsync(tenantRegistryId, token).ConfigureAwait(false);
+                .GetByTenantRegistryIdAsync(tenantRegistryId, token).ConfigureAwait(false);
 
-            return [.. rows.Select(r => new AskJoobySettingOverride(r.TenantRegistryId, r.Key, r.Value, r.Version))];
+            return [.. rows.Select(r => new AskJoobySettingOverride(r.Key, r.Value, r.Version))];
         }
     }
 }

@@ -19,6 +19,7 @@ vi.mock('bpmn-js/dist/assets/diagram-js.css', () => ({}))
 vi.mock('bpmn-js/dist/assets/bpmn-js.css', () => ({}))
 vi.mock('bpmn-js/dist/assets/bpmn-font/css/bpmn.css', () => ({}))
 vi.mock('camunda-bpmn-moddle/resources/camunda.json', () => ({ default: { name: 'camunda' } }))
+vi.mock('../jubeModdle.json', () => ({ default: { name: 'jube' } }))
 vi.mock('../paletteModule', () => ({ createJubeModule: (titles: unknown) => ({ titles }) }))
 vi.mock('../fitView', () => ({
   fitWithMargins: vi.fn(() => ({ x: 0, y: 0, scale: 1 })),
@@ -44,6 +45,7 @@ interface Fake {
   importXML: ReturnType<typeof vi.fn>
   saveXML: ReturnType<typeof vi.fn>
   destroy: ReturnType<typeof vi.fn>
+  zoomScroll: { zoom: ReturnType<typeof vi.fn>; stepZoom: ReturnType<typeof vi.fn> }
   options: Record<string, unknown>
 }
 
@@ -61,6 +63,7 @@ vi.mock('bpmn-js/lib/Modeler', () => ({
       viewbox: () => ({}),
     }
     selection = { select: vi.fn() }
+    zoomScroll = { zoom: vi.fn(), stepZoom: vi.fn() }
     importXML = vi.fn(() => Promise.resolve({}))
     saveXML = vi.fn(() => Promise.resolve({ xml: '<xml/>' }))
     destroy = vi.fn()
@@ -82,6 +85,7 @@ vi.mock('bpmn-js/lib/Modeler', () => ({
           getAll: () => Object.values(this.elements),
         },
         selection: this.selection,
+        zoomScroll: this.zoomScroll,
         modeling: 'modeling',
         bpmnFactory: 'bpmnFactory',
         elementFactory: 'elementFactory',
@@ -130,7 +134,7 @@ describe('useBpmnModeler', () => {
 
     expect(fake.options).toMatchObject({
       additionalModules: [{ titles: { add: 'Add' } }],
-      moddleExtensions: { camunda: { name: 'camunda' } },
+      moddleExtensions: { camunda: { name: 'camunda' }, jube: { name: 'jube' } },
     })
     expect(fake.importXML).toHaveBeenCalledWith('<definitions/>')
     expect(handle.loading.value).toBe(false)
@@ -262,5 +266,18 @@ describe('useBpmnModeler', () => {
 
     expect(fakes()[0]!.destroy).toHaveBeenCalledTimes(1)
     expect(handle.modeler.value).toBeNull()
+  })
+
+  it('zooms in and out through the diagram and leaves a view the user has zoomed', async () => {
+    const container = document.createElement('div')
+    const handle = mount(container)
+
+    await handle.load('<xml/>')
+    handle.zoomIn()
+    handle.zoomOut()
+    container.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }))
+
+    expect(fakes()[0]!.zoomScroll.stepZoom.mock.calls).toEqual([[1], [-1]])
+    expect(fakes()[0]!.zoomScroll.zoom).toHaveBeenCalledTimes(1)
   })
 })

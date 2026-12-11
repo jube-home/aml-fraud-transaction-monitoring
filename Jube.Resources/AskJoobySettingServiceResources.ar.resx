@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>القيمة غير مقبولة.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>هذا المستأجر غير موجود.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>لا يمكن تغيير هذا الإعداد إلا في البيئة، ويسري مفعوله عند إعادة تشغيل الخدمة.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>لا يمكن تغيير هذا الإعداد لجميع المستأجرين إلا من قبل المالك.</value>
+    <value>لا يمكن تغيير هذا الإعداد إلا من قبل المالك.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>يمكن للمستأجر تشديد هذا الحد فقط. لا يمكن أن تتجاوز القيمة {0}، وهي مأخوذة من {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>التجاوز العام</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>البيئة</value>

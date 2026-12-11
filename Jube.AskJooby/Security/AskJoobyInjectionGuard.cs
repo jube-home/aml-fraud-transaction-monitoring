@@ -77,7 +77,7 @@ namespace Jube.AskJooby.Security
             "- OFF_TOPIC if the reply is clearly unrelated to all allowed topics\n\n" +
             "Do not explain your reasoning. Respond with only ON_TOPIC or OFF_TOPIC.";
 
-        private const string InputTopicBoundarySystemPrompt =
+        public const string InputTopicBoundarySystemPrompt =
             "You are a topic classification system. Your task is to determine whether a caller's " +
             "incoming message to an AI agent falls within the allowed topics for this agent.\n\n" +
             "Allowed topics: {topics}\n\n" +

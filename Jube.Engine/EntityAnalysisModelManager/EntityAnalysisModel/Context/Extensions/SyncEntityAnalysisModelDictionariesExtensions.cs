@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
@@ -46,8 +47,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var recordsDictionary = await repositoryDictionary.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-                        key, context.ApprovalsRequired,
-                        context.Services.CancellationToken).ConfigureAwait(false);
+                        key, context.Services.CancellationToken).ConfigureAwait(false);
 
                     var shadowKvpDictionary = new Dictionary<int, EntityAnalysisModelDictionary>();
 
@@ -78,7 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (recordDictionary.DataName != null)
                             {
-                                kvpDictionary.DataName = recordDictionary.DataName.Replace(" ", "_");
+                                kvpDictionary.DataName = TokenName.Escape(recordDictionary.DataName);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -113,7 +113,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 continue;
                             }
 
-                            kvpDictionary.Name = recordDictionary.Name.Replace(" ", "_");
+                            kvpDictionary.Name = TokenName.Escape(recordDictionary.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
@@ -158,8 +158,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         }
 
                         var recordsDictionaryKvp = await repositoryDictionaryKvp
-                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i, context.ApprovalsRequired,
-                                context.Services.CancellationToken).ConfigureAwait(false);
+                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i, context.Services.CancellationToken).ConfigureAwait(false);
 
                         if (context.Services.Log.IsDebugEnabled)
                         {

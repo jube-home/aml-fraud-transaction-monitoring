@@ -13,24 +13,27 @@
 
 using System.ComponentModel;
 using FluentValidation.Results;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
-using Jube.Data.Repository.Models;
 using Jube.Dto.Filter;
+using Jube.Dto.Options;
+using Jube.Dto.Repository.SanctionEntryImport;
 using Jube.Dto.Repository.SanctionEntrySource;
-using Jube.Engine.Sanctions;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Repository.SanctionEntrySource;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.SanctionEntryImport;
 using Jube.Service.Security;
+using Jube.Service.UploadScan;
+using Jube.UploadScan.Interfaces;
+using Jube.UploadScan.Models;
 using log4net;
 using Microsoft.Extensions.Localization;
-using Microsoft.VisualBasic.FileIO;
-using SanctionEntrySourcePoco = Jube.Data.Poco.SanctionEntrySource;
 
 namespace Jube.Service.Repository.SanctionEntrySource
 {
@@ -38,6 +41,7 @@ namespace Jube.Service.Repository.SanctionEntrySource
     {
         private const int MaxListTake = 200;
         public const long MaximumImportBytes = 64L * 1024 * 1024;
+        private const int MaximumFileNameLength = 260;
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
         private readonly ILog log;
@@ -47,11 +51,13 @@ namespace Jube.Service.Repository.SanctionEntrySource
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
+        private UploadScanGuard uploadScanGuard;
 
         private SanctionEntrySourceService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            IStringLocalizer strings, IStringLocalizerFactory uploadScanLocalizers)
         {
+            uploadScanGuard = UploadScanGuard.Create(uploadScanLocalizers, log);
             this.dbContext = dbContext;
             this.log = log;
             this.auditLog = auditLog;
@@ -64,6 +70,14 @@ namespace Jube.Service.Repository.SanctionEntrySource
         }
 
         public static IReadOnlyList<int> RequiredPermissions => [];
+
+        internal SanctionEntrySourceService WithUploadScanGate(IUploadScanGate gate,
+            IStringLocalizerFactory stringLocalizerFactory)
+        {
+            uploadScanGuard = UploadScanGuard.Create(stringLocalizerFactory, log, gate);
+
+            return this;
+        }
         public static bool RequiresLandlord => true;
 
         public static Task<SanctionEntrySourceService> CreateAsync(DbContext dbContext, string? userName, ILog log,
@@ -107,7 +121,8 @@ namespace Jube.Service.Repository.SanctionEntrySource
                 .ConfigureAwait(false);
 
             return new SanctionEntrySourceService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, strings);
+                permissionValidation, log, auditLog, serviceChangeBus, strings,
+                stringLocalizerFactory);
         }
 
         [Description("Lists every configured Sanction Entry Source (e.g. SDN, BOE, EU) -- the specifications the " +
@@ -368,8 +383,8 @@ namespace Jube.Service.Repository.SanctionEntrySource
             }
         }
 
-        public async Task ImportAsync(Stream? file, long fileLength, int sanctionEntrySourceId,
-            CancellationToken token = default)
+        public async Task<SanctionEntryImportDto?> ImportAsync(Stream? file, long fileLength,
+            int sanctionEntrySourceId, string? fileName = null, CancellationToken token = default)
         {
             using var op = OperationScope.Start("SanctionEntrySource", "Import", userName, tenantRegistryId,
                 auditLog, log, serviceChangeBus);
@@ -435,15 +450,64 @@ namespace Jube.Service.Repository.SanctionEntrySource
                             $"Delimiter configured; skipping import (legacy behaviour preserved) user={userName}");
                     }
 
-                    return;
+                    return null;
                 }
 
-                using var textFieldParser = new TextFieldParser(file);
-                textFieldParser.Delimiters = [sanctionEntrySource.Delimiter.Value.ToString()];
-                textFieldParser.TextFieldType = FieldType.Delimited;
+                var imports = new SanctionEntryImportRepository(dbContext);
 
-                var sanctionEntryImport =
-                    await ProcessImportAsync(textFieldParser, sanctionEntrySource, token).ConfigureAwait(false);
+                if (await imports.CountUploadsPendingOrRunningAsync(sanctionEntrySource.Id, token)
+                        .ConfigureAwait(false) > 0)
+                {
+                    throw new DtoValidationException(new ValidationResult([
+                        new ValidationFailure("files", strings[SanctionEntrySourceResources.ImportAlreadyActive])
+                            { ErrorCode = "ImportAlreadyActive" }
+                    ]));
+                }
+
+                using var content = new MemoryStream();
+
+                await file.CopyToAsync(content, token).ConfigureAwait(false);
+
+                if (content.Length > MaximumImportBytes)
+                {
+                    throw new DtoValidationException(new ValidationResult([
+                        new ValidationFailure("files",
+                                strings[SanctionEntrySourceResources.FileTooLarge,
+                                    MaximumImportBytes / (1024 * 1024)])
+                            { ErrorCode = "FilesTooLarge" }
+                    ]));
+                }
+
+                var refusal = await uploadScanGuard.InspectAsync(
+                    new UploadScanSubject(UploadScanSource.SanctionUpload, tenantRegistryId, userName, fileName),
+                    content.GetBuffer().AsMemory(0, (int)content.Length), token).ConfigureAwait(false);
+
+                if (refusal is not null)
+                {
+                    throw new DtoValidationException(new ValidationResult([
+                        new ValidationFailure("files", refusal.Message) { ErrorCode = refusal.Code }
+                    ]));
+                }
+
+                var sanctionEntryImport = await imports.InsertAsync(new Data.Poco.SanctionEntryImport
+                {
+                    SanctionEntrySourceId = sanctionEntrySource.Id,
+                    Guid = Guid.NewGuid(),
+                    StatusId = (short)SanctionEntryImportStatus.Pending,
+                    FileName = fileName is { Length: > MaximumFileNameLength }
+                        ? fileName[..MaximumFileNameLength]
+                        : fileName,
+                    CreatedUser = userName,
+                    CreatedDate = DateTime.UtcNow
+                }, token).ConfigureAwait(false);
+
+                await new SanctionEntryImportFileRepository(dbContext).InsertAsync(new SanctionEntryImportFile
+                {
+                    SanctionEntryImportId = sanctionEntryImport.Id,
+                    Content = content.ToArray()
+                }, token).ConfigureAwait(false);
+
+                JobWakeSignal.Signal(JobWakeNames.SanctionEntryImport);
 
                 op.Entity(sanctionEntryImport.Id);
                 op.Created();
@@ -452,17 +516,10 @@ namespace Jube.Service.Repository.SanctionEntrySource
                 {
                     log.Info(
                         $"SanctionEntrySource.Import: sanctionEntrySourceId={sanctionEntrySourceId} " +
-                        $"importId={sanctionEntryImport.Id} successful={sanctionEntryImport.Successful} " +
-                        $"user={userName}");
+                        $"importId={sanctionEntryImport.Id} queued bytes={content.Length} user={userName}");
                 }
 
-                if (sanctionEntryImport.Successful != 1)
-                {
-                    throw new DtoValidationException(new ValidationResult([
-                        new ValidationFailure("files", strings[SanctionEntrySourceResources.ImportFailed])
-                            { ErrorCode = "ImportFailed" }
-                    ]));
-                }
+                return SanctionEntryImportMapper.ToDto(sanctionEntryImport);
             }
             catch (ForbiddenException)
             {
@@ -496,120 +553,6 @@ namespace Jube.Service.Repository.SanctionEntrySource
 
                 throw;
             }
-        }
-
-        private async Task<SanctionEntryImport> ProcessImportAsync(TextFieldParser textFieldParser,
-            SanctionEntrySourcePoco sanctionEntrySource, CancellationToken token)
-        {
-            var sanctionsEntryRepository = new SanctionEntryRepository(dbContext);
-            var sanctionEntryImportRepository = new SanctionEntryImportRepository(dbContext);
-            var sanctionEntryRejectionRepository = new SanctionEntryRejectionRepository(dbContext);
-
-            var sanctionEntryImport = await sanctionEntryImportRepository.InsertAsync(new SanctionEntryImport
-            {
-                SanctionEntrySourceId = sanctionEntrySource.Id,
-                StartDate = DateTime.UtcNow,
-                CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow
-            }, token).ConfigureAwait(false);
-
-            var inserted = 0;
-            var revived = 0;
-            var unchanged = 0;
-
-            try
-            {
-                var result = await SanctionEntryFileImporter.ImportAsync(textFieldParser, sanctionEntrySource.Id,
-                    sanctionEntrySource.MultiPartStringIndex, sanctionEntrySource.ReferenceIndex,
-                    sanctionEntrySource.Skip ?? 0,
-                    new Jube.Engine.Sanctions.Models.SanctionEntryFileOptions(sanctionEntrySource.AliasIndex, sanctionEntrySource.AliasSeparator,
-                        sanctionEntrySource.FilterIndex, sanctionEntrySource.FilterValues),
-                    async (record, ct) =>
-                    {
-                        var sanctionEntry = new SanctionEntry
-                        {
-                            SanctionEntryElementValue = record.ElementValue,
-                            SanctionEntrySourceId = sanctionEntrySource.Id,
-                            SanctionPayload = record.Payload,
-                            SanctionEntryReference = record.Reference,
-                            SanctionEntryHash = record.Hash,
-                            CreatedDate = DateTime.UtcNow,
-                            CreatedUser = userName
-                        };
-
-                        var (_, outcome) = await sanctionsEntryRepository
-                            .UpsertAsync(sanctionEntry, ct, sanctionEntryImport.Id).ConfigureAwait(false);
-
-                        switch (outcome)
-                        {
-                            case SanctionEntryUpsertOutcome.Inserted:
-                                inserted++;
-                                break;
-                            case SanctionEntryUpsertOutcome.Revived:
-                                revived++;
-                                break;
-                            default:
-                                unchanged++;
-                                break;
-                        }
-                    },
-                    async (rejection, ct) =>
-                    {
-                        await sanctionEntryRejectionRepository.InsertAsync(new SanctionEntryRejection
-                        {
-                            SanctionEntryImportId = sanctionEntryImport.Id,
-                            SanctionEntrySourceId = sanctionEntrySource.Id,
-                            RowNumber = rejection.RowNumber,
-                            RawData = rejection.RawData,
-                            ReasonId = (int)rejection.ReasonId,
-                            CreatedDate = DateTime.UtcNow
-                        }, ct).ConfigureAwait(false);
-                    },
-                    log,
-                    token).ConfigureAwait(false);
-
-                IReadOnlyCollection<SanctionEntry> removed = [];
-
-                if (result.Completed)
-                {
-                    removed = await SanctionEntryFileImporter.ReconcileRemovedAsync(sanctionsEntryRepository,
-                        sanctionEntrySource.Id, result.Hashes, userName, log, token).ConfigureAwait(false);
-                }
-
-                sanctionEntryImport.EndDate = DateTime.UtcNow;
-                sanctionEntryImport.TotalRows = result.TotalRows;
-                sanctionEntryImport.InsertedCount = inserted;
-                sanctionEntryImport.RevivedCount = revived;
-                sanctionEntryImport.UnchangedCount = unchanged;
-                sanctionEntryImport.RemovedCount = removed.Count;
-                sanctionEntryImport.RejectedCount = result.RejectedRows;
-                sanctionEntryImport.Successful = (byte)(result.Completed ? 1 : 0);
-
-                if (!result.Completed)
-                {
-                    sanctionEntryImport.ErrorMessage = "The file could not be read to the end; nothing was delisted.";
-                }
-
-                await sanctionEntryImportRepository.UpdateAsync(sanctionEntryImport, token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                sanctionEntryImport.EndDate = DateTime.UtcNow;
-                sanctionEntryImport.Successful = 0;
-                sanctionEntryImport.ErrorMessage = ex.Message;
-
-                await sanctionEntryImportRepository.UpdateAsync(sanctionEntryImport, token).ConfigureAwait(false);
-
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn(
-                        $"SanctionEntrySource.Import: sanctionEntrySourceId={sanctionEntrySource.Id} " +
-                        $"importId={sanctionEntryImport.Id} produced an error and was recorded as unsuccessful " +
-                        $"user={userName}", ex);
-                }
-            }
-
-            return sanctionEntryImport;
         }
 
         private void EnsurePermitted(string op)

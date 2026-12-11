@@ -21,25 +21,20 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
-    using BackgroundTasks.TaskStarters.Archiver;
     using GraphRecall;
     using EntityAnalysisModel = EntityAnalysisModel;
     using SanctionEntry = Sanctions.Models.SanctionEntry;
 
     public class Dependencies
     {
-        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } =
-            new ConcurrentDictionary<int, SanctionEntry>();
+        public ConcurrentDictionary<int, SanctionEntry> SanctionsEntries { get; set; } = new();
 
-        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } =
-            new ConcurrentDictionary<string, byte>();
+        public ConcurrentDictionary<string, byte> SanctionsStopTokens { get; set; } = new();
 
         public GraphRecallCache GraphRecall { get; set; } = new();
 
-        public ConcurrentDictionary<int, EntityAnalysisModel> ActiveEntityAnalysisModels { get; set; } =
-            new ConcurrentDictionary<int, EntityAnalysisModel>();
+        public ConcurrentDictionary<int, EntityAnalysisModel> ActiveEntityAnalysisModels { get; set; } = new();
 
-        public Dictionary<string, DateTime> LastAbstractionRuleCache { get; } = new Dictionary<string, DateTime>();
-        public Dictionary<int, ArchiveBuffer> BulkInsertMessageBuffers { get; } = new Dictionary<int, ArchiveBuffer>();
+        public Dictionary<string, DateTime> LastAbstractionRuleCache { get; } = new();
     }
 }

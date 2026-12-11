@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.Data.Context;
-using Jube.Data.Repository;
 using Jube.Mfa.Totp;
 using Jube.Dto.Authentication;
 using Jube.Service.Authentication.Interfaces;
@@ -132,12 +132,12 @@ namespace Jube.Service.Authentication
                             $"ByNegotiate: resolved identity '{Safe(name)}' from Negotiate, proceeding to AuthenticateByNegotiateAsync.");
                     }
 
-                    await service.AuthenticateByNegotiateAsync(name, context.LocalIp, context.UserAgent, true, token,
+                    await service.AuthenticateByNegotiateAsync(name, context.LocalIp, context.UserAgent, true,
                             context.RemoteIp,
                             ComputeWindow(dynamicEnvironment.AppSettings("PasswordLockoutInterval"),
                                 dynamicEnvironment.AppSettings("PasswordLockoutIntervalValue")),
                             dynamicEnvironment.AppSettings("EnablePasswordLockoutReset")
-                                .Equals("True", StringComparison.OrdinalIgnoreCase))
+                                .Equals("True", StringComparison.OrdinalIgnoreCase), token)
                         .ConfigureAwait(false);
                 }
                 else
@@ -160,14 +160,14 @@ namespace Jube.Service.Authentication
                 return AuthenticationOutcome.Forbidden();
             }
 
-            if (MfaEnabled)
+            if (!MfaEnabled)
             {
-                op.Outcome("mfa-required");
-
-                return AuthenticationOutcome.Accepted();
+                return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(name)));
             }
 
-            return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(name)));
+            op.Outcome("mfa-required");
+
+            return AuthenticationOutcome.Accepted();
         }
 
         public async Task<AuthenticationOutcome> ByNegotiateMfaAsync(AuthenticationRequestDto? model,
@@ -207,12 +207,12 @@ namespace Jube.Service.Authentication
             {
                 if (name != null)
                 {
-                    await service.AuthenticateByNegotiateAsync(name, model.LocalIp, model.UserAgent, true, token,
+                    await service.AuthenticateByNegotiateAsync(name, model.LocalIp, model.UserAgent, true,
                             model.RemoteIp,
                             ComputeWindow(dynamicEnvironment.AppSettings("PasswordLockoutInterval"),
                                 dynamicEnvironment.AppSettings("PasswordLockoutIntervalValue")),
                             dynamicEnvironment.AppSettings("EnablePasswordLockoutReset")
-                                .Equals("True", StringComparison.OrdinalIgnoreCase))
+                                .Equals("True", StringComparison.OrdinalIgnoreCase), token)
                         .ConfigureAwait(false);
                 }
                 else
@@ -249,16 +249,16 @@ namespace Jube.Service.Authentication
 
                 if (!await VerifyMfaAsync(name, name, model.Mfa, token).ConfigureAwait(false))
                 {
-                    await service.RegisterMfaFailureAsync(name, model.LocalIp, model.UserAgent, 2, attempts, token,
-                        model.RemoteIp).ConfigureAwait(false);
+                    await service.RegisterMfaFailureAsync(name, model.LocalIp, model.UserAgent, 2, attempts,
+                        model.RemoteIp, token).ConfigureAwait(false);
 
                     op.Outcome("unauthorized");
 
                     return AuthenticationOutcome.Unauthorized();
                 }
 
-                await service.CompleteMfaSuccessAsync(name, model.LocalIp, model.UserAgent, 2, false, token,
-                    model.RemoteIp).ConfigureAwait(false);
+                await service.CompleteMfaSuccessAsync(name, model.LocalIp, model.UserAgent, 2, false,
+                    model.RemoteIp, token).ConfigureAwait(false);
             }
 
             model.UserName = name;
@@ -315,11 +315,11 @@ namespace Jube.Service.Authentication
 
                 await service.AuthenticateByUserNamePasswordAsync(model,
                         dynamicEnvironment.AppSettings("PasswordHashingKey"),
-                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), token, MfaEnabled,
+                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), MfaEnabled,
                         ComputeWindow(dynamicEnvironment.AppSettings("PasswordLockoutInterval"),
                             dynamicEnvironment.AppSettings("PasswordLockoutIntervalValue")),
                         dynamicEnvironment.AppSettings("EnablePasswordLockoutReset")
-                            .Equals("True", StringComparison.OrdinalIgnoreCase))
+                            .Equals("True", StringComparison.OrdinalIgnoreCase), token)
                     .ConfigureAwait(false);
             }
             catch (PasswordExpiredException)
@@ -357,32 +357,34 @@ namespace Jube.Service.Authentication
                 return AuthenticationOutcome.Unauthorized();
             }
 
-            if (MfaEnabled)
+            if (!MfaEnabled)
             {
-                if (string.IsNullOrEmpty(model.Mfa))
-                {
-                    op.Outcome("mfa-required");
-
-                    return AuthenticationOutcome.Accepted();
-                }
-
-                if (!await VerifyMfaAsync(authenticatedUserName, model.UserName ?? authenticatedUserName, model.Mfa,
-                        token).ConfigureAwait(false))
-                {
-                    await service.RegisterMfaFailureAsync(model.UserName ?? authenticatedUserName, model.LocalIp,
-                            model.UserAgent, 1,
-                            int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), token, model.RemoteIp)
-                        .ConfigureAwait(false);
-
-                    op.Outcome("unauthorized");
-
-                    return AuthenticationOutcome.Unauthorized();
-                }
-
-                await service.CompleteMfaSuccessAsync(model.UserName ?? authenticatedUserName, model.LocalIp,
-                    model.UserAgent, 1, true, token,
-                    model.RemoteIp).ConfigureAwait(false);
+                return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(authenticatedUserName)));
             }
+
+            if (string.IsNullOrEmpty(model.Mfa))
+            {
+                op.Outcome("mfa-required");
+
+                return AuthenticationOutcome.Accepted();
+            }
+
+            if (!await VerifyMfaAsync(authenticatedUserName, model.UserName ?? authenticatedUserName, model.Mfa,
+                    token).ConfigureAwait(false))
+            {
+                await service.RegisterMfaFailureAsync(model.UserName ?? authenticatedUserName, model.LocalIp,
+                        model.UserAgent, 1,
+                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), model.RemoteIp, token)
+                    .ConfigureAwait(false);
+
+                op.Outcome("unauthorized");
+
+                return AuthenticationOutcome.Unauthorized();
+            }
+
+            await service.CompleteMfaSuccessAsync(model.UserName ?? authenticatedUserName, model.LocalIp,
+                model.UserAgent, 1, true,
+                model.RemoteIp, token).ConfigureAwait(false);
 
             return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(authenticatedUserName)));
         }
@@ -454,32 +456,32 @@ namespace Jube.Service.Authentication
                     TotpSecretProtector.Protect(secret, dynamicEnvironment.AppSettings("MfaSecretEncryptionKey")),
                     codeHash, EnrolmentCodeNotBefore(), token).ConfigureAwait(false);
 
-            if (stored == 0)
+            if (stored != 0)
             {
-                loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
-                var reason = EnrolmentCodeReason(state);
-
-                if (reason == ValidEnrolmentCode)
+                return Succeeded(op, AuthenticationOutcome.TotpEnrolment(new TotpEnrolmentDto
                 {
-                    reason = "enrolment-code-mismatch";
-                }
-
-                op.Outcome(reason);
-
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"TotpEnrolment: refused for '{Safe(userName)}', {reason}.");
-                }
-
-                return AuthenticationOutcome.Forbidden();
+                    ProvisioningUri = TotpAuthenticator.ProvisioningUri(dynamicEnvironment.AppSettings("MfaTotpIssuer"),
+                        userName, secret),
+                    Secret = TotpAuthenticator.ToBase32(secret)
+                }));
             }
 
-            return Succeeded(op, AuthenticationOutcome.TotpEnrolment(new TotpEnrolmentDto
+            loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
+            var reason = EnrolmentCodeReason(state);
+
+            if (reason == ValidEnrolmentCode)
             {
-                ProvisioningUri = TotpAuthenticator.ProvisioningUri(dynamicEnvironment.AppSettings("MfaTotpIssuer"),
-                    userName, secret),
-                Secret = TotpAuthenticator.ToBase32(secret)
-            }));
+                reason = "enrolment-code-mismatch";
+            }
+
+            op.Outcome(reason);
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"TotpEnrolment: refused for '{Safe(userName)}', {reason}.");
+            }
+
+            return AuthenticationOutcome.Forbidden();
         }
 
         public async Task<AuthenticationOutcome> ConfirmTotpEnrolmentAsync(TotpEnrolmentConfirmRequestDto? model,
@@ -552,7 +554,7 @@ namespace Jube.Service.Authentication
             {
                 loginSourceIpThrottle.RecordFailedAttempt(context.RemoteIp, window, clock);
                 await service.RegisterMfaFailureAsync(userName, context.LocalIp, context.UserAgent, 1,
-                    int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), token, context.RemoteIp)
+                    int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), context.RemoteIp, token)
                     .ConfigureAwait(false);
                 op.Outcome(reason);
 
@@ -564,8 +566,8 @@ namespace Jube.Service.Authentication
                 return AuthenticationOutcome.Unauthorized();
             }
 
-            await service.CompleteMfaSuccessAsync(userName, context.LocalIp, context.UserAgent, 1, true, token,
-                context.RemoteIp).ConfigureAwait(false);
+            await service.CompleteMfaSuccessAsync(userName, context.LocalIp, context.UserAgent, 1, true,
+                context.RemoteIp, token).ConfigureAwait(false);
 
             return Succeeded(op, AuthenticationOutcome.Ok(cookieIssuer.Issue(userName)));
         }
@@ -639,11 +641,11 @@ namespace Jube.Service.Authentication
 
                 await service.AuthenticateByUserNamePasswordAsync(model,
                         dynamicEnvironment.AppSettings("PasswordHashingKey"),
-                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), token, true,
+                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")), true,
                         ComputeWindow(dynamicEnvironment.AppSettings("PasswordLockoutInterval"),
                             dynamicEnvironment.AppSettings("PasswordLockoutIntervalValue")),
                         dynamicEnvironment.AppSettings("EnablePasswordLockoutReset")
-                            .Equals("True", StringComparison.OrdinalIgnoreCase))
+                            .Equals("True", StringComparison.OrdinalIgnoreCase), token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is PasswordExpiredException or PasswordNewMustChangeException)
@@ -664,8 +666,9 @@ namespace Jube.Service.Authentication
         }
 
         public async Task<AuthenticationOutcome> ChangePasswordAsync(ChangePasswordRequestDto? model,
-            NegotiateIdentity identity, CancellationToken token = default)
+            AuthenticationRequestContext context, CancellationToken token = default)
         {
+            var identity = context.Identity;
             using var op = Start("ChangePassword", identity);
 
             if (OAuth || Negotiate)
@@ -693,9 +696,16 @@ namespace Jube.Service.Authentication
             try
             {
                 await service.ChangePasswordAsync(identity.Name, model,
-                    dynamicEnvironment.AppSettings("PasswordHashingKey"), token).ConfigureAwait(false);
+                        dynamicEnvironment.AppSettings("PasswordHashingKey"),
+                        int.Parse(dynamicEnvironment.AppSettings("PasswordAttempts")),
+                        ComputeWindow(dynamicEnvironment.AppSettings("PasswordLockoutInterval"),
+                            dynamicEnvironment.AppSettings("PasswordLockoutIntervalValue")),
+                        dynamicEnvironment.AppSettings("EnablePasswordLockoutReset")
+                            .Equals("True", StringComparison.OrdinalIgnoreCase),
+                        context.RemoteIp, context.LocalIp, context.UserAgent, token)
+                    .ConfigureAwait(false);
             }
-            catch (BadCredentialsException)
+            catch (Exception ex) when (ex is BadCredentialsException or PasswordLockedException)
             {
                 op.Outcome("unauthorized");
 
@@ -765,7 +775,11 @@ namespace Jube.Service.Authentication
 
         private static TimeSpan ComputeWindow(string interval, string intervalValue)
         {
-            var parsedValue = double.TryParse(intervalValue, out var value) ? value : 60;
+            var parsedValue =
+                double.TryParse(intervalValue, NumberStyles.Float | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture, out var value)
+                    ? value
+                    : 60;
 
             return interval switch
             {

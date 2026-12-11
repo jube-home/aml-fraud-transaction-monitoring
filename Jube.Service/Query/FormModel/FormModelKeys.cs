@@ -72,6 +72,15 @@ namespace Jube.Service.Query.FormModel
             return $"{area}.column.{field}";
         }
 
+        public static string RolesHint(string area)
+        {
+            return area == "EntityAnalysisModel"
+                ? "roles.hint.model"
+                : area.StartsWith("CaseWorkflow", StringComparison.Ordinal)
+                    ? "roles.hint.caseWorkflow"
+                    : "roles.hint.access";
+        }
+
         public static string Option(string key)
         {
             return $"option.{key}";

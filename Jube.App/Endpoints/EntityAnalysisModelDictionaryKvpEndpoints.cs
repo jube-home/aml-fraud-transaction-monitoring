@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -22,7 +22,6 @@ using System.Threading.Tasks;
 using FluentValidation.Results;
 using Jube.App.Code;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Dto.EntityAnalysisModelDictionaryKvp;
 using Jube.Dto.EntityApproval;
 using Jube.Service.EntityAnalysisModelDictionaryKvp;
@@ -49,6 +48,7 @@ namespace Jube.App.Endpoints
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelDictionaryKvpService.RequiredPermissions)
                 .WithTags("EntityAnalysisModelDictionaryKvp");
 
             group.MapGet("", GetAsync)
@@ -94,10 +94,12 @@ namespace Jube.App.Endpoints
 
             endpoints.MapPost(CsvUploadBase + "/{entityAnalysisModelDictionaryId:int}", UploadCsvAsync)
                 .RequireAuthorization()
+                .RequirePermission(EntityAnalysisModelDictionaryKvpService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithTags("EntityAnalysisModelDictionaryKvp")
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelDictionaryKvpUploadCsv");
         }
 
@@ -121,7 +123,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
 
                 var uploaded = formFiles.GetFiles("files");
 
@@ -161,6 +163,15 @@ namespace Jube.App.Endpoints
                 }
 
                 return TypedResults.Forbid();
+            }
+            catch (DtoValidationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {CsvUploadBase}: 400 user={user} errors={ex.Result.Errors.Count}");
+                }
+
+                return TypedResults.BadRequest(ex.Result);
             }
             catch (NotFoundException)
             {
@@ -223,7 +234,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetAsync(token);
 
                 return TypedResults.Ok(result);
@@ -290,10 +301,10 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service
-                    .GetByEntityAnalysisModelDictionaryIdAsync(entityAnalysisModelDictionaryId, token,
-                        IncludeDeletedOf(httpContext));
+                    .GetByEntityAnalysisModelDictionaryIdAsync(entityAnalysisModelDictionaryId,
+                        IncludeDeletedOf(httpContext), token);
 
                 return TypedResults.Ok(result);
             }
@@ -356,7 +367,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.GetByIdAsync(id, token);
 
                 return TypedResults.Ok(result);
@@ -415,7 +426,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.InsertAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -483,7 +494,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.UpdateAsync(model, token);
 
                 return TypedResults.Ok(result);
@@ -587,7 +598,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 await service.DeleteAsync(id.Value, token);
 
                 return TypedResults.Ok();
@@ -654,7 +665,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.ResubmitAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }
@@ -728,7 +739,7 @@ namespace Jube.App.Endpoints
             {
                 var service = await EntityAnalysisModelDictionaryKvpService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus,
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired")), token);
+                    token);
                 var result = await service.RetractAsync(id, body?.Note, token);
                 return TypedResults.Ok(result);
             }

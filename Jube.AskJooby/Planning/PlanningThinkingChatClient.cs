@@ -11,11 +11,12 @@
 
 using System.Runtime.CompilerServices;
 using Jube.AskJooby.Reasoning;
+using Jube.AskJooby.Reasoning.Models;
 using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Planning
 {
-    public sealed class PlanningThinkingChatClient(IChatClient inner, int? effort) : IChatClient
+    public sealed class PlanningThinkingChatClient(IChatClient inner, int? effort, ThinkingDialect dialect = ThinkingDialect.DeepSeek) : IChatClient
     {
         private int calls;
 
@@ -56,7 +57,7 @@ namespace Jube.AskJooby.Planning
             }
 
             var adjusted = options?.Clone() ?? new ChatOptions();
-            adjusted.RawRepresentationFactory = _ => ThinkingOptions.RawOptions(effort);
+            adjusted.RawRepresentationFactory = _ => ThinkingOptions.Enabled(dialect, effort);
 
             return adjusted;
         }

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -43,37 +44,45 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("CaseWorkflow");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseWorkflowService.RequiredPermissions)
                 .Produces<List<CaseWorkflowDto>>()
                 .WithName("CaseWorkflowList");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(CaseWorkflowService.ListByModelPermissions)
                 .Produces<List<CaseWorkflowDto>>()
                 .WithName("CaseWorkflowListByModel");
 
             group.MapGet("ByEntityAnalysisModelIdActiveOnly", GetByEntityAnalysisModelIdActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowDto>>()
                 .WithName("CaseWorkflowListByModelActiveOnly");
 
             group.MapGet("ByEntityAnalysisModelGuidActiveOnly", GetByEntityAnalysisModelGuidActiveOnlyAsync)
+                .RequirePermission(CaseWorkflowService.ActiveOnlyPermissions)
                 .Produces<List<CaseWorkflowDto>>()
                 .WithName("CaseWorkflowListByModelGuidActiveOnly");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(CaseWorkflowService.RequiredPermissions)
                 .Produces<CaseWorkflowDto>()
                 .WithName("CaseWorkflowGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(CaseWorkflowService.RequiredPermissions)
                 .Produces<CaseWorkflowDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("CaseWorkflowCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(CaseWorkflowService.RequiredPermissions)
                 .Produces<CaseWorkflowDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(CaseWorkflowService.RequiredPermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("CaseWorkflowDelete");

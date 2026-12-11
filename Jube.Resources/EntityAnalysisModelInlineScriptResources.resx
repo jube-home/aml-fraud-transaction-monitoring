@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description must be {0} characters or fewer.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>The selected Inline Script has a public property whose name is not a plain token: {Names}. Rename the property in the script to letters, digits and underscores (not starting with a digit), because its archive key, case fields and rules use the name as a token.</value>
+  </data>
 </root>

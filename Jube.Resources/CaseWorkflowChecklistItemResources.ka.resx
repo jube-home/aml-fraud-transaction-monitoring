@@ -64,7 +64,7 @@
     <value>პრიორიტეტი უნდა იყოს ნული ან მეტი.</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>SLA უნდა იყოს ნულზე მეტი მთელი რაოდენობის წუთი ან ცარიელი.</value>
+    <value>SLA უნდა იყოს ნულზე მეტი მთელი რიცხვი ან ცარიელი.</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>ვალიდაციის შეტყობინება უნდა იყოს 500 სიმბოლო ან ნაკლები.</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>აირჩიეთ შემოთავაზებული ერთეულებიდან ერთ-ერთი.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>შეიყვანეთ მთელი რიცხვი {0}-დან {1}-მდე.</value>
   </data>
 </root>

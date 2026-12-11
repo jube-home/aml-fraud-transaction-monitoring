@@ -142,4 +142,16 @@
   <data name="PayloadFormatRequestPathsInvalid" xml:space="preserve">
     <value>لا يمكن تغيير تنسيق الحمولة ما دام {0} من مسارات الطلب النشطة غير صالحة للتنسيق الجديد: {1}. عطّلها أو أعد كتابتها أولاً.</value>
   </data>
+  <data name="ApprovalRequirementKindInvalid" xml:space="preserve">
+    <value>نوع السجل {0} لا يخضع للموافقات.</value>
+  </data>
+  <data name="ApprovalRequirementRange" xml:space="preserve">
+    <value>يجب أن يكون عدد الموافقات بين {0} و{1}.</value>
+  </data>
+  <data name="ApprovalRequirementDuplicate" xml:space="preserve">
+    <value>لا يمكن تحديد عدد الموافقات لكل نوع من السجلات إلا مرة واحدة.</value>
+  </data>
+  <data name="ApprovalRequirementLoweredWhilePending" xml:space="preserve">
+    <value>لا يمكن تخفيض عدد الموافقات لـ {0} ما دام هناك {1} تغيير(ات) من هذا النوع بانتظار الموافقة على هذا النموذج. وافق عليها أو ارفضها أولاً.</value>
+  </data>
 </root>

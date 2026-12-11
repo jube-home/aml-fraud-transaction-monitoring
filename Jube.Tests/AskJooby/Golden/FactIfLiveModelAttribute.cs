@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Test.Infrastructure.LiveModel;
 using Xunit;
 
 namespace Jube.Test.AskJooby.Golden
@@ -21,7 +22,9 @@ namespace Jube.Test.AskJooby.Golden
         {
             if (!GoldenLiveClient.Configured)
             {
-                Skip = "No live model is configured: set AskJoobyApiKey (and AskJoobyApiEndpoint and AskJoobyModel) to run the golden asks live. Nothing is faked.";
+                Skip = "Live model tests spend money and are off by default: set " +
+                       $"{LiveModelOptIn.Variable}=1 and AskJoobyApiKey (and AskJoobyApiEndpoint and AskJoobyModel) " +
+                       "to run them. Nothing is faked.";
             }
         }
     }

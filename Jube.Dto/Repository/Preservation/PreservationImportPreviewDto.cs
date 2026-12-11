@@ -50,5 +50,16 @@ namespace Jube.Dto.Repository.Preservation
         [Description("The users the import would leave without a role, and what would happen to them.")]
         [Key(5)]
         public PreservationOrphanedUsersDto OrphanedUsers { get; set; } = new();
+
+        [Description("True when the package recorded the export options it was made with. An older package did " +
+                     "not, and then Options is empty and says nothing about what it holds.")]
+        [Key(6)]
+        public bool OptionsRecorded { get; set; }
+
+        [Description("The include switches the package was made with: exhaustive, lists, dictionaries, " +
+                     "visualisations, roles, advancedAnalytics, exhaustiveTrainingDetail and datasetUploadContent. " +
+                     "An import restores exactly what the package carries and nothing it does not.")]
+        [Key(7)]
+        public List<string> Options { get; set; } = [];
     }
 }

@@ -64,6 +64,8 @@ namespace Jube.Service.Repository.CaseReport
 
         public static IReadOnlyList<int> RequiredPermissions => listPermissions;
 
+        public static IReadOnlyList<int> ImportPermissions => importPermissions;
+
         public static Task<CaseReportProfileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
@@ -252,7 +254,7 @@ namespace Jube.Service.Repository.CaseReport
 
                 var profile = new ReportProfile(model.Name.Trim(), model.TemplateXml,
                     model.SchemaDocuments.ToDictionary(k => k.Key, v => v.Value),
-                    model.CodeLists.ToDictionary(k => k.Key, v => (IReadOnlyDictionary<string, string>)v.Value),
+                    model.CodeLists.ToDictionary(k => k.Key, IReadOnlyDictionary<string, string> (v) => v.Value),
                     model.Description);
 
                 var issues = ReportBuilder.CheckProfile(profile);
@@ -281,6 +283,8 @@ namespace Jube.Service.Repository.CaseReport
                     throw new ConflictException(strings[CaseReportProfileResources.ProfileChangedByAnotherUser]);
                 }
 
+                op.Entity(tenantRegistryId);
+                op.Version(row.Version);
                 op.Created();
 
                 return new CaseReportProfileResultDto { Valid = true, Version = row.Version };

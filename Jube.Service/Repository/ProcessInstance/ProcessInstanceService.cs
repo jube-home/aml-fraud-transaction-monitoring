@@ -34,8 +34,6 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Repository.ProcessOffer;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -98,19 +96,23 @@ namespace Jube.Service.Repository.ProcessInstance
 
         public static IReadOnlyList<int> RequiredPermissions => startPermissions;
 
+        public static IReadOnlyList<int> IncidentPermissions => incidentPermissions;
+
         public static Task<ProcessInstanceService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper,
-            CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, engine, tenantMapper,
-                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, token);
         }
 
         internal static async Task<ProcessInstanceService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
-            CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper, ILog auditLog,
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessInstanceResources));
 
@@ -201,7 +203,8 @@ namespace Jube.Service.Repository.ProcessInstance
                         variables, token).ConfigureAwait(false);
                 }
 
-                var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper)
+                var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper,
+                        ProcessChangeAnnouncer.For(serviceChangeBus))
                     .StartAsync(new StartProcessCommand(
                         definitionKey, businessKey, dedupKey,
                         variables, userName, permissionValidation.HoldsAll,
@@ -262,7 +265,7 @@ namespace Jube.Service.Repository.ProcessInstance
                 op.Rows(shown.Count);
 
                 var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .GetNamesByDefinitionKeysAsync(shown.Select(r => r.DefinitionKey).ToList(), token).ConfigureAwait(false);
+                    .GetNamesByDefinitionKeysAsync([.. shown.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
 
                 return shown.Select(r =>
                 {
@@ -376,7 +379,7 @@ namespace Jube.Service.Repository.ProcessInstance
                         ActivityId = i.ActivityId,
                         Timestamp = i.Timestamp,
                         Open = i.Open,
-                        CanRetry = mayRetry && i.Open && i.ExternalTaskId is not null
+                        CanRetry = mayRetry && i is { Open: true, ExternalTaskId: not null }
                     })];
 
                     detail.Variables = [.. (await engine.GetVariablesAsync(row.EngineInstanceId,
@@ -498,7 +501,7 @@ namespace Jube.Service.Repository.ProcessInstance
         private async Task EnforceOfferAndLimitsAsync(string definitionKey, string businessKey, CancellationToken token)
         {
             var offers = await ProcessOfferService.CreateAsync(dbContext, userName, log, stringLocalizerFactory,
-                    serviceChangeBus, auditLog, token, dynamicEnvironment)
+                    serviceChangeBus, auditLog, dynamicEnvironment, token)
                 .ConfigureAwait(false);
 
             var caseContext = int.TryParse(businessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var caseId)
@@ -509,7 +512,7 @@ namespace Jube.Service.Repository.ProcessInstance
             {
                 var offered = await offers.OfferedAsync(caseContext, token).ConfigureAwait(false);
 
-                if (!offered.Any(o => o.DefinitionKey == definitionKey))
+                if (offered.All(o => o.DefinitionKey != definitionKey))
                 {
                     throw new ConflictException(offered.Count == 0
                         ? "No process is offered for this case in its current status, so none can be started on it."

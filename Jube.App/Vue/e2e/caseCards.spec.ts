@@ -93,7 +93,13 @@ async function openMore(page: Page) {
   if ((await more.getAttribute('open')) === null) await more.locator('summary').click()
 }
 
-test.describe('Case reports card', () => {
+async function openReports(page: Page) {
+  await openMore(page)
+  await page.getByTestId('case-decide-tab-reports').click()
+  await expect(page.getByTestId('case-reports-dialog')).toBeVisible()
+}
+
+test.describe('Regulatory reports lightbox', () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
   test('is absent for a user with no report permission', async ({ page }) => {
@@ -101,7 +107,7 @@ test.describe('Case reports card', () => {
     await page.goto('/cases/9041')
 
     await expect(page.getByTestId('case-decide-tab-research')).toBeVisible()
-    await expect(page.getByTestId('case-reports')).toHaveCount(0)
+    await expect(page.getByTestId('case-decide-tab-reports')).toHaveCount(0)
   })
 
   test('shows a draft to the filer, who validates it and cannot approve it', async ({ page }) => {
@@ -119,7 +125,7 @@ test.describe('Case reports card', () => {
       route.fulfill({ json: report({ stateId: 2 }) }),
     )
     await page.goto('/cases/9041')
-    await openMore(page)
+    await openReports(page)
 
     await expect(
       page.getByTestId('case-report-state-f0000000-0000-0000-0000-000000000001'),
@@ -138,7 +144,7 @@ test.describe('Case reports card', () => {
     )
     await page.route('**/api/CaseReportProfile', (route) => route.fulfill({ json: [] }))
     await page.goto('/cases/9041')
-    await openMore(page)
+    await openReports(page)
 
     const fields = page.getByTestId('case-report-fields-f0000000-0000-0000-0000-000000000001')
     await fields.fill('{not json')
@@ -161,11 +167,12 @@ test.describe('Case reports card', () => {
       route.fulfill({ json: report({ stateId: 4 }) }),
     )
     await page.goto('/cases/9041')
-    await openMore(page)
+    await openReports(page)
 
-    await expect(
-      page.getByTestId('case-report-reject-f0000000-0000-0000-0000-000000000001'),
-    ).toBeDisabled()
+    await page.getByTestId('case-report-reject-f0000000-0000-0000-0000-000000000001').click()
+    await expect(page.getByTestId('case-reports-dialog').getByRole('alert')).toContainText(
+      'note is required',
+    )
     await page.getByTestId('case-report-approve-f0000000-0000-0000-0000-000000000001').click()
     expect(body(await approve)).toMatchObject({ guid: 'f0000000-0000-0000-0000-000000000001' })
   })
@@ -181,7 +188,7 @@ test.describe('Case reports card', () => {
       route.fulfill({ json: report({ stateId: 5 }) }),
     )
     await page.goto('/cases/9041')
-    await openMore(page)
+    await openReports(page)
 
     const button = page.getByTestId('case-report-submit-f0000000-0000-0000-0000-000000000001')
     await expect(button).toBeDisabled()
@@ -193,7 +200,7 @@ test.describe('Case reports card', () => {
   })
 })
 
-test.describe('Legal hold card', () => {
+test.describe('Legal hold lightbox', () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
   test('is absent without the supervision permission', async ({ page }) => {
@@ -201,7 +208,7 @@ test.describe('Legal hold card', () => {
     await page.goto('/cases/9041')
 
     await expect(page.getByTestId('case-decide-tab-research')).toBeVisible()
-    await expect(page.getByTestId('case-legal-hold')).toHaveCount(0)
+    await expect(page.getByTestId('case-decide-tab-legalHold')).toHaveCount(0)
   })
 
   test('places a hold only with a reason, then shows it and lifts it', async ({ page }) => {
@@ -221,14 +228,24 @@ test.describe('Legal hold card', () => {
     })
     await page.goto('/cases/9041')
 
+    await expect(page.getByTestId('case-decide-tab-legalHold')).toContainText(
+      'Not under legal hold',
+    )
+    await page.getByTestId('case-decide-tab-legalHold').click()
     await expect(page.getByTestId('case-legal-hold-place')).toBeDisabled()
     await page.getByTestId('case-legal-hold-reason').fill('Regulator request')
     await page.getByTestId('case-legal-hold-place').click()
-    await expect(page.getByTestId('case-legal-hold-state')).toContainText('Regulator request')
+    await expect(page.getByTestId('case-legal-hold-dialog')).toBeHidden()
+    await expect(page.getByTestId('case-decide-tab-legalHold')).toContainText('Under legal hold')
     expect(sent[0]).toEqual({ caseId: 9041, hold: true, reason: 'Regulator request' })
 
+    await page.getByTestId('case-decide-tab-legalHold').click()
+    await expect(page.getByTestId('case-legal-hold-state')).toContainText('Regulator request')
     await page.getByTestId('case-legal-hold-lift').click()
-    await expect(page.getByTestId('case-legal-hold-state')).toContainText('Not under legal hold')
+    await expect(page.getByTestId('case-legal-hold-dialog')).toBeHidden()
+    await expect(page.getByTestId('case-decide-tab-legalHold')).toContainText(
+      'Not under legal hold',
+    )
     expect(sent[1]).toEqual({ caseId: 9041, hold: false, reason: null })
   })
 })
@@ -247,7 +264,7 @@ const agentRun = (patch: Record<string, unknown> = {}) => ({
   ...patch,
 })
 
-test.describe('Case triage recommendation card', () => {
+test.describe('Case triage recommendation lightbox', () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
   async function withRuns(page: Page, runs: unknown, status = 200) {
@@ -257,11 +274,16 @@ test.describe('Case triage recommendation card', () => {
     )
   }
 
-  test('shows the recommendation, its rationale and evidence, and offers accept and override', async ({
+  test('shows the recommendation on its tile and, in the lightbox, its rationale and evidence with accept and override', async ({
     page,
   }) => {
     await withRuns(page, [agentRun()])
     await page.goto('/cases/9041')
+
+    await expect(page.getByTestId('case-decide-tab-triage')).toContainText(
+      'Recommends: confirmed, not decided',
+    )
+    await page.getByTestId('case-decide-tab-triage').click()
 
     await expect(page.getByTestId('case-agent-outcome')).toHaveText('Recommends: confirmed')
     await expect(page.getByTestId('case-agent-rationale')).toContainText('Three deposits')
@@ -279,7 +301,7 @@ test.describe('Case triage recommendation card', () => {
       route.fulfill({ status: 200, body: '' }),
     )
     await page.goto('/cases/9041')
-
+    await page.getByTestId('case-decide-tab-triage').click()
     await page.getByTestId('case-agent-accept').click()
 
     expect(body(await decide)).toEqual({
@@ -299,6 +321,7 @@ test.describe('Case triage recommendation card', () => {
       route.fulfill({ status: 200, body: '' }),
     )
     await page.goto('/cases/9041')
+    await page.getByTestId('case-decide-tab-triage').click()
 
     await expect(page.getByTestId('case-agent-outcome')).toHaveText('Recommends: not confirmed')
     await page.getByTestId('case-agent-override').click()
@@ -321,6 +344,8 @@ test.describe('Case triage recommendation card', () => {
     await withRuns(page, [agentRun({ stateId: 2, decidedUser: 'sam' })])
     await page.goto('/cases/9041')
 
+    await expect(page.getByTestId('case-decide-tab-triage')).toContainText('Accepted')
+    await page.getByTestId('case-decide-tab-triage').click()
     await expect(page.getByTestId('case-agent-accepted')).toHaveText('Accepted by sam.')
     await expect(page.getByTestId('case-agent-accept')).toHaveCount(0)
 
@@ -331,6 +356,7 @@ test.describe('Case triage recommendation card', () => {
       }),
     )
     await page.reload()
+    await page.getByTestId('case-decide-tab-triage').click()
 
     await expect(page.getByTestId('case-agent-overridden')).toHaveText(
       'Overridden by kim: Known business',
@@ -338,49 +364,54 @@ test.describe('Case triage recommendation card', () => {
     await expect(page.getByTestId('case-agent-override')).toHaveCount(0)
   })
 
-  test('shows no card when there is no run, or only a superseded one', async ({ page }) => {
+  test('shows no tile when there is no run, or only a superseded one', async ({ page }) => {
     await withRuns(page, [agentRun({ stateId: 4 })])
     await page.goto('/cases/9041')
 
     await expect(page.getByTestId('case-decide-cards')).toBeVisible()
-    await expect(page.getByTestId('case-agent')).toHaveCount(0)
+    await expect(page.getByTestId('case-decide-tab-triage')).toHaveCount(0)
   })
 
-  test('keeps the case usable and shows no card when the runs cannot be loaded', async ({
+  test('keeps the case usable and shows no tile when the runs cannot be loaded', async ({
     page,
   }) => {
     await withRuns(page, {}, 500)
     await page.goto('/cases/9041')
 
     await expect(page.getByTestId('case-decide-cards')).toBeVisible()
-    await expect(page.getByTestId('case-agent')).toHaveCount(0)
+    await expect(page.getByTestId('case-decide-tab-triage')).toHaveCount(0)
   })
 
-  test('keeps the card and the buttons when the decision is refused', async ({ page }) => {
+  test('keeps the lightbox and the buttons open when the decision is refused', async ({ page }) => {
     await withRuns(page, [agentRun()])
     await page.route('**/api/CaseAgentRun/Decide', (route) =>
       route.fulfill({ status: 409, json: 'Already decided.' }),
     )
     await page.goto('/cases/9041')
-
+    await page.getByTestId('case-decide-tab-triage').click()
     await page.getByTestId('case-agent-accept').click()
 
+    await expect(page.getByTestId('case-triage-dialog')).toHaveAttribute('open', '')
     await expect(page.getByTestId('case-agent-accept')).toBeEnabled()
     await expect(page.getByTestId('case-agent-outcome')).toBeVisible()
   })
 
   for (const mode of ['light', 'dark'] as const) {
-    test(`has no accessibility violations on the card in ${mode}`, async ({ page }) => {
+    test(`has no accessibility violations on the lightbox in ${mode}`, async ({ page }) => {
       await withRuns(page, [agentRun()])
       await page.goto('/cases/9041')
-      await expect(page.getByTestId('case-agent')).toBeVisible()
+      await expect(page.getByTestId('case-decide-tab-triage')).toBeVisible()
       await page.getByTestId('account-button').click()
       await setTheme(page, mode)
       await page.keyboard.press('Escape')
+      await page.getByTestId('case-decide-tab-triage').click()
+      await expect(page.getByTestId('case-agent')).toBeVisible()
       await page.getByTestId('case-agent-override').click()
       await settleAnimations(page)
 
-      const scan = await new AxeBuilder({ page }).include('[data-testid="case-agent"]').analyze()
+      const scan = await new AxeBuilder({ page })
+        .include('[data-testid="case-triage-dialog"]')
+        .analyze()
 
       expect(scan.violations).toEqual([])
     })
@@ -432,8 +463,8 @@ test.describe('Case decision history legend', () => {
       await page.keyboard.press('Escape')
 
       const messages = page.getByTestId('canvas-messages')
+      await messages.scrollIntoViewIfNeeded()
       await expect(messages).toBeVisible()
-      await messages.locator('summary').click()
       await page.getByTestId('decision-toggle-7').click()
       await expect(page.getByTestId('decision-detail-7')).toContainText('Completed')
       await settleAnimations(page)

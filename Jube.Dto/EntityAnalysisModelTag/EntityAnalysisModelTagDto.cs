@@ -28,7 +28,7 @@ namespace Jube.Dto.EntityAnalysisModelTag
     [FormKeys(Id = nameof(Id), Parent = nameof(EntityAnalysisModelId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelTagDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -37,9 +37,11 @@ namespace Jube.Dto.EntityAnalysisModelTag
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Tag. Unique within the Model (case-insensitive). Merged into the " +
+        [Description("Name of this Tag. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Reviewed by compliance is stored as Reviewed_by_compliance. " +
+                     "Unique within the Model (case-insensitive). Merged into the " +
                      "Tags section of the Archive payload for the matching EntityAnalysisModelEntityInstanceGuid.")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Reviewed by compliance")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Reviewed_by_compliance", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }

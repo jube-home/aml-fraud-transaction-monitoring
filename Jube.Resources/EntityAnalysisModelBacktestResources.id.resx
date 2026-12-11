@@ -66,6 +66,9 @@
     <data name="ResultUnavailable" xml:space="preserve">
     <value>Backtest berstatus {0} dan belum memiliki hasil.</value>
   </data>
+    <data name="ChartUnavailable" xml:space="preserve">
+    <value>Hasil backtest tidak memiliki apa pun untuk digambar pada grafik ini.</value>
+  </data>
     <data name="OnlineTimeLimit" xml:space="preserve">
     <value>Backtest langsung berhenti setelah {0} detik; persempit rentang atau turunkan batas, atau kirim sebagai backtest latar belakang.</value>
   </data>

@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>L'étendue en lignes doit être supérieure ou égale à zéro.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>Le début de colonne doit être compris entre zéro et 1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>Le début de ligne doit être compris entre zéro et 1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>Une disposition doit lister entre une et 200 tuiles, chacune une seule fois.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>Affichez un graphique, une grille ou les deux.</value>
   </data>

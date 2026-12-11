@@ -33,6 +33,7 @@ export interface ProcessApprovalOptions {
   caller: () => Caller
   t: Translate
   submit: (version: ProcessVersion) => void
+  open: (versionId: number) => void
 }
 
 function newest(versions: ProcessVersion[]): ProcessVersion | undefined {
@@ -129,9 +130,16 @@ export function processApprovalSource(options: ProcessApprovalOptions): Approval
         ...(allowed.includes('approve') ? [{ id: 'approve', label: t('approval.approve') }] : []),
         ...(allowed.includes('reject') ? [{ id: 'reject', label: t('approval.reject') }] : []),
         ...(allowed.includes('retract') ? [{ id: 'retract', label: t('approval.retract') }] : []),
+        { id: 'open', label: t('process.view') },
       ]
     },
     custom: (id, row) => {
+      if (id === 'open') {
+        options.open(versionOf(row.version).id)
+
+        return true
+      }
+
       if (id !== 'submit') return false
 
       options.submit(versionOf(row.version))

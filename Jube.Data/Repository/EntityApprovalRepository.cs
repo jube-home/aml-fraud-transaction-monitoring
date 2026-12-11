@@ -66,7 +66,8 @@ namespace Jube.Data.Repository
                             && (w.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null)
                 .Select(s => new EntityApprovalRow(s.EntityId.Value, s.EntityVersion.Value,
-                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote))
+                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote,
+                    s.RequiredApprovals))
                 .ToListAsync(token);
         }
 
@@ -82,7 +83,8 @@ namespace Jube.Data.Repository
                             && w.EntityId != null && w.EntityVersion != null && w.StateId != null
                             && chunk.Contains(w.EntityId.Value))
                 .Select(s => new EntityApprovalRow(s.EntityId.Value, s.EntityVersion.Value,
-                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote))
+                    (EntityApprovalState)s.StateId.Value, s.CreatedUser, s.Note, s.ReturnedNote,
+                    s.RequiredApprovals))
                 .ToListAsync(token));
         }
 
@@ -99,7 +101,7 @@ namespace Jube.Data.Repository
                             && chunk.Contains(w.EntityId.Value))
                 .ToListAsync(token)).ConfigureAwait(false);
 
-            return approvals.OrderBy(o => o.Id).ToList();
+            return [.. approvals.OrderBy(o => o.Id)];
         }
 
         private static async Task<List<T>> GetChunkedByEntityIdsAsync<T>(ICollection<int> entityIds,
@@ -145,7 +147,7 @@ namespace Jube.Data.Repository
             string note = null, CancellationToken token = default)
         {
             var kindId = (int)kind;
-            var stateId = (int)EntityApprovalState.Rejected;
+            const int stateId = (int)EntityApprovalState.Rejected;
 
             var query = dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId
@@ -171,7 +173,7 @@ namespace Jube.Data.Repository
             string note = null, CancellationToken token = default)
         {
             var kindId = (int)kind;
-            var stateId = (int)EntityApprovalState.Rejected;
+            const int stateId = (int)EntityApprovalState.Rejected;
 
             var query = dbContext.EntityApproval
                 .Where(w => w.EntityApprovalKindId == kindId

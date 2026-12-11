@@ -43,7 +43,7 @@ namespace Jube.Dto.Repository.VisualisationRegistryDatasource
         [Description("Optional. Explicit assignments of result columns to chart roles for the chart being built. " +
                      "Roles left out are taken by position.")]
         [Key(3)]
-        public List<DatasourceMappingEntryDto> Mapping { get; set; } = [];
+        public List<VisualisationRegistryDatasourceMappingEntryDto> Mapping { get; set; } = [];
 
         [Description("Optional. The template text being built, checked when DisplayKindId is the Template kind.")]
         [Key(4)]

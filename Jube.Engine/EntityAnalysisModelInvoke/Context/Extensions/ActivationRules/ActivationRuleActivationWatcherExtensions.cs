@@ -11,13 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Cache;
-using Jube.Cache.Resp;
 using Jube.Data.Poco;
+using Jube.RespMessageQueue.Exceptions;
 using Jube.Engine.InlineScriptEvents;
 using Newtonsoft.Json;
 using Jube.Cache.Resp.Models;
@@ -33,8 +34,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             EntityAnalysisModelActivationRule evaluateActivationRule,
             bool suppressed, CacheService cacheService)
         {
-            if (!evaluateActivationRule.SendToActivationWatcher || suppressed || context
-                    .EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelReprocessingRuleInstanceId.HasValue ||
+            if (!evaluateActivationRule.SendToActivationWatcher || suppressed ||
+                !context.Effects.Allows(ReplayEffect.ActivationWatcher) ||
                 !context.EntityAnalysisModel.Flags.EnableActivationWatcher)
             {
                 return;
@@ -86,8 +87,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 if (context.Environment.AppSettings("ActivationWatcherAllowPersist")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
-                    context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync.Enqueue(
-                        activationWatcher);
+                    await context.EntityAnalysisModel.ConcurrentQueues.PersistToActivationWatcherAsync
+                        .EnqueueAsync(context.QueueOwner(), activationWatcher, CancellationToken.None)
+                        .ConfigureAwait(false);
 
                     context.TraceLog(
                         $"replay is allowed so it has been sent to the database. {context.EntityAnalysisModel.Counters.ActivationWatcherCount}.");
@@ -118,7 +120,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.TraceLog(
                     $"has sent a message to the watcher as {jsonString} the activation watcher counter has been incremented and is currently {context.EntityAnalysisModel.Counters.ActivationWatcherCount}.");
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException and not RespMessageQueueException)
             {
                 context.TraceLog($"there has been an error in Activation Watcher processing {ex}.");
             }
@@ -190,7 +192,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 ResponseElevation = evaluateActivationRule.ResponseElevation,
                 ResponseElevationContent = evaluateActivationRule.ResponseElevationContent,
                 ResponseElevationName = context.Snapshot.EntityAnalysisModelResponseElevationRanges
-                    .FirstOrDefault(f => f.Contains((int)evaluateActivationRule.ResponseElevation))?.Name,
+                    .FirstOrDefault(f => f.Contains(evaluateActivationRule.ResponseElevation))?.Name,
                 ActivationRuleSummary = evaluateActivationRule.Name,
                 TenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId,
                 CreatedDate = DateTime.UtcNow,

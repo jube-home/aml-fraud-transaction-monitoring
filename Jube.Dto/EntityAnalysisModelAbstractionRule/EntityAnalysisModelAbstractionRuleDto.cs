@@ -33,9 +33,8 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Rule", Order = 20)]
     [FormGroup("Search and Aggregation", Order = 30)]
-    [FormGroup("Offset", Order = 40, Collapsed = true)]
     [FormGroup("Output", Order = 50)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelAbstractionRuleDto : IUpdated, IActivatable, ILockable, ITreeChild,
         IRuleBuilderJson
@@ -45,8 +44,10 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Abstraction Rule. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines in 24 hours")]
+        [Description("Name of this Abstraction Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Declines in 24 hours is stored as Declines_in_24_hours. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Declines_in_24_hours", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -81,7 +82,7 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
         [Description("The Request XPath, Inline Script or Inline Function data element (flagged as a Search Key " +
                      "on the parent Model) used to retrieve matching cache records for this Model. Required when " +
                      "Search is enabled.")]
-        [FormField(Group = "Search and Aggregation", Order = 20, Widget = "select")]
+        [FormField(Group = "Search and Aggregation", Order = 20, Widget = "select", Token = true)]
         [VisibleWhen(nameof(Search), true)]
         [RequiredWhen(nameof(Search), true)]
         [Lookup("/api/GetEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeQuery",
@@ -143,7 +144,7 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
         [Description("When true, the matched cache records are reduced to a sub-range (First/Last/Skip " +
                      "First/Take Last, by Offset Value) before the Function Type aggregation is applied. Only " +
                      "meaningful when Search is enabled.")]
-        [FormField(Group = "Offset", Order = 10, Widget = "switch")]
+        [FormField(Group = "Search and Aggregation", Order = 15, Widget = "switch")]
         [VisibleWhen(nameof(Search), true)]
         [NewDefault(false)]
         [Key(10)]
@@ -151,7 +152,7 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
 
         [Description("How the matched cache records are reduced when Offset is enabled: 1 First, 2 Last, " +
                      "3 Skip First, 4 Take Last.")]
-        [FormField(Group = "Offset", Order = 20, Widget = "radio")]
+        [FormField(Group = "Search and Aggregation", Order = 16, Widget = "radio")]
         [VisibleWhen(nameof(Search), true)]
         [VisibleWhen(nameof(Offset), true)]
         [RequiredWhen(nameof(Offset), true)]
@@ -162,7 +163,7 @@ namespace Jube.Dto.EntityAnalysisModelAbstractionRule
 
         [Description("The number of records the Offset Type reduction applies to (e.g. skip the first N, or take " +
                      "the last N).")]
-        [FormField(Group = "Offset", Order = 30, Widget = "number")]
+        [FormField(Group = "Search and Aggregation", Order = 17, Widget = "number")]
         [VisibleWhen(nameof(Search), true)]
         [VisibleWhen(nameof(Offset), true)]
         [NewDefault(0)]

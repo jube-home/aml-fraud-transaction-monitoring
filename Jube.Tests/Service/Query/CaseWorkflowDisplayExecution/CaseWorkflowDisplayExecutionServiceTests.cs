@@ -139,7 +139,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(model.Id);
 
@@ -161,7 +161,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -172,7 +172,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 RoleRegistryGuid = grantWorkflowRole ? callerRoleGuid : unrelatedRoleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var statusGuid = Guid.NewGuid();
@@ -191,7 +191,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 EnableNotification = 0,
                 EnableHttpEndpoint = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -202,7 +202,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 RoleRegistryGuid = grantStatusRole ? callerRoleGuid : unrelatedRoleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var displayGuid = Guid.NewGuid();
@@ -218,7 +218,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 Locked = 0,
                 Deleted = displayDeleted,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdDisplayIds.Add(displayId);
 
@@ -229,7 +229,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 RoleRegistryGuid = grantDisplayRole ? callerRoleGuid : unrelatedRoleGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
@@ -247,7 +247,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 ClosedStatusId = 0,
                 Rating = 1,
                 LastClosedStatus = 0,
-                ClosedStatusMigrationDate = DateTime.UtcNow,
+                ClosedStatusMigrationDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -276,7 +276,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdFormIds.Add(formId);
 
@@ -287,7 +287,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 RoleRegistryGuid = grantRole ? callerRoleGuid : Guid.NewGuid(),
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return formId;
@@ -420,11 +420,9 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var before = () => service.ExecuteAsync(Req(scenario));
             (await before.Should().ThrowAsync<TemplateInvalidException>()).Which.Message.Should().Contain("style");
 
-            await dbContext.ExecuteAsync(Jube.Data.Seeding.SeedAnchors.Sql);
-            await dbContext.ExecuteAsync(
-                $"SELECT pg_temp.seed_record('jube-seed:Test:ConvertSeededDisplayInlineStyleToClass', 'CaseWorkflowDisplay', {scenario.DisplayId});");
-            await dbContext.ExecuteAsync(Jube.Migrations.Branches.TemplateDialect
-                .ConvertSeededDisplayInlineStyleToClass.Sql);
+            await dbContext.ExecuteAsync(Jube.Migrations.Branches.VueVapor.Helpers.SeedScript.Compose(
+                $"SELECT pg_temp.seed_record('jube-seed:Test:ConvertSeededDisplayInlineStyleToClass', 'CaseWorkflowDisplay', {scenario.DisplayId});\n" +
+                Jube.Migrations.Branches.VueVapor.Helpers.SeedScript.Read("ConvertSeededDisplayInlineStyleToClass")));
             await dbContext.ExecuteAsync(
                 "UPDATE \"SeedProvenance\" SET \"Deleted\" = 1 WHERE \"SeedKey\" = 'jube-seed:Test:ConvertSeededDisplayInlineStyleToClass' AND \"Deleted\" = 0");
 
@@ -744,13 +742,13 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            async Task<CaseWorkflowSqlTestResultDto> TryAsync(string sql) =>
-                await service.TestSqlAsync(new CaseWorkflowSqlTestDto { CaseId = scenario.CaseId, Sql = sql });
-
             (await TryAsync("select count(*) from \"UserRegistry\"")).Ok.Should().BeFalse();
             (await TryAsync("select @nothing")).Error.Should().Contain("@nothing");
             (await TryAsync("delete from \"Case\" returning 1")).Ok.Should().BeFalse();
             (await TryAsync("select 1/0 as boom from \"Case\" where \"Id\" = @Id")).Ok.Should().BeFalse();
+
+            async Task<CaseWorkflowSqlTestResultDto> TryAsync(string sql) =>
+                await service.TestSqlAsync(new CaseWorkflowSqlTestDto { CaseId = scenario.CaseId, Sql = sql });
         }
 
         [Fact]

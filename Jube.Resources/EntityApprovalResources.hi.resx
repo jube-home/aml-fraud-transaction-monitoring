@@ -42,6 +42,9 @@
     <data name="EntityIdRequired" xml:space="preserve">
     <value>इकाई की पहचान आवश्यक है।</value>
   </data>
+    <data name="OverrideKeyRequired" xml:space="preserve">
+    <value>ओवरराइड कुंजी की पहचान होनी चाहिए।</value>
+  </data>
     <data name="VersionRequired" xml:space="preserve">
     <value>संस्करण की पहचान आवश्यक है।</value>
   </data>

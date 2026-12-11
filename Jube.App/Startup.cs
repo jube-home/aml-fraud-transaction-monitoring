@@ -11,25 +11,32 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.App.Wire.Models;
 using Jube.Data.Repository.Models;
 using System;
+using Jube.RespMessageQueue;
 using Jube.Data.Reporting.Check;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Security.Claims;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentMigrator.Runner;
+using FluentMigrator.Runner.Conventions;
+using Jube.Data.Schema;
+using Jube.DynamicEnvironment;
 using Jube.App.Code;
 using Jube.App.Code.AskJooby;
+using Jube.App.Code.Authorization;
+using Jube.App.Code.Authorization.Interfaces;
 using Jube.App.Code.Interfaces;
 using Jube.App.Code.Models;
 using Jube.App.Code.ServiceChange;
@@ -55,6 +62,9 @@ using Jube.AskJooby.Routing.Interfaces;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Models;
 using Jube.Cache;
+using Jube.Cache.Models;
+using Jube.Cache.Orchestrator;
+using Jube.Cache.Orchestrator.Topology;
 using Jube.Cache.Resp.Interfaces;
 using Jube.Cache.Observability;
 using Jube.Cache.Resp.Callback;
@@ -65,19 +75,24 @@ using Jube.Data.Observability.NpgsqlEventCounterBridge;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Forms;
+using Jube.Engine.BackgroundTasks.TaskStarters.Metrics;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics.OpenTelemetry;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
+using Jube.Engine.Observability.RespHighAvailability;
 using Jube.HttpHeaders;
 using Jube.Migrations.Baseline;
 using Jube.Migrations.Maintenance;
+using Jube.Migrations.Upgrade;
 using Jube.ResilientNpgsqlConnection;
 using Jube.AskJooby.Tools.OpenCorporates.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Interfaces;
 using Jube.AskJooby.Tools.WebSearch.Models;
 using Jube.Service.AskJoobyTurnControl;
+using Jube.Service.EnvironmentSettingRefresh;
+using Jube.Service.Query.UploadScanProbe;
 using Jube.Service.Repository.AskJoobySetting;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
@@ -88,25 +103,50 @@ using Jube.Service.AskJoobyWebSearch;
 using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Authentication;
 using Jube.Service.Observability;
+using Jube.Service.UserState;
 using Jube.Service.Observability.OtlpDispatchCounters;
 using Jube.Service.Query.FormModel;
 using Jube.Service.Query.GridModel;
+using Jube.Service.Query.ArchiveKeyReindex;
+using Jube.Service.Query.AskJoobyBenchmark;
+using Jube.Service.Query.FirstResponder;
+using Jube.Service.Query.Health;
+using Jube.Service.Query.Health.Models;
+using Jube.Service.Query.SanctionEntryImport;
+using Jube.Service.Query.CaseKeyJournal;
+using Jube.Service.Query.CaseSimilarity;
+using Jube.Service.Query.Graph;
+using Jube.Service.Query.CaseNarrative;
+using Jube.Service.Query.ModelDrift;
+using Jube.Service.Query.RagCorpusSync;
+using Jube.Service.Query.ExhaustiveInstanceDatasetUpload;
+using Jube.Service.Query.PreservationOperation;
+using Jube.Service.Query.CaseTriage;
+using Jube.Service.Query.EntityRiskRating;
+using Jube.Service.Query.ModelGovernance;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.BackgroundJobs;
+using Jube.Service.AskJoobyRoutingWarmup;
 using Jube.BackgroundJobs.Interfaces;
 using Jube.BackgroundJobs.Models;
+using Jube.Service.EntityApproval;
+using Jube.Service.Process;
 using Jube.TaskCancellation;
 using Jube.TaskCancellation.Interfaces;
+using Jube.TaskCancellation.Models;
+using Jube.UploadScan;
+using Jube.UploadScan.Interfaces;
 using Jube.Validations.EntityAnalysisModelTag;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -138,6 +178,7 @@ namespace Jube.App
         public void ConfigureServices(IServiceCollection services)
         {
             var dynamicEnvironment = AddSingletonForDynamicEnvironmentAndLogging(services, out var log);
+            AddSingletonForUploadScan(services, dynamicEnvironment, log);
             WarnOnReportConnection(dynamicEnvironment, log);
             Engine.CaseEscalation.CaseStatusDispatchRegistry.Current =
                 new Service.CaseDispatch.ServiceCaseStatusDispatcher();
@@ -154,13 +195,15 @@ namespace Jube.App
 
             ConfigureThreadPool(dynamicEnvironment, log);
             ConfigureObservabilityThresholds(dynamicEnvironment, log);
-            ConfigureHostedServiceFaultBehaviour(services, dynamicEnvironment);
+            ConfigureShutdownBudget(services, dynamicEnvironment, log);
             ValidateConnectionToPostgres(dynamicEnvironment.AppSettings("ConnectionString"), log);
+            PlatformHoldBoot.WaitUnlessMigrating(dynamicEnvironment, log);
 
-            SqlSchemaSnapshotCache.DefaultConnectionString =
+            SqlSchemaSnapshotCache.DefaultConnectionStringProvider = () =>
                 dynamicEnvironment.AppSettings("ReportConnectionString") ??
                 dynamicEnvironment.AppSettings("ConnectionString");
             SqlSchemaSnapshotCache.Invalidate();
+            ConnectionStringChangeReaction.Attach(dynamicEnvironment, log);
 
             var callbacks = AddSingletonForCallbacks(services);
             var watcherStreamRegistry = AddSingletonForWatcherStreamRegistry(services, log);
@@ -168,7 +211,10 @@ namespace Jube.App
 
             var cacheService = AddSingletonForCacheService(services, callbacks,
                 int.Parse(dynamicEnvironment.AppSettings("CallbackTimeout") ?? "1000"),
-                taskCoordinator, dynamicEnvironment, log, watcherStreamRegistry);
+                taskCoordinator, dynamicEnvironment, log, watcherStreamRegistry, cancellationTokenProvider);
+
+            var respMessageQueueConnection =
+                AddSingletonForRespMessageQueueConnection(services, cacheService, dynamicEnvironment, log);
 
             AddSingletonForTokensCache(services, log, dynamicEnvironment, cacheService, taskCoordinator);
 
@@ -184,7 +230,8 @@ namespace Jube.App
 
             var svirfdHost = AddSingletonForSvirfd(services, dynamicEnvironment, log);
 
-            AddSingletonForEngine(services, dynamicEnvironment, log, rabbitMqConnection, cacheService, contractResolver,
+            AddSingletonForEngine(services, dynamicEnvironment, log, rabbitMqConnection, cacheService,
+                respMessageQueueConnection, contractResolver,
                 taskCoordinator, implicitAsyncInvocationTracker, openTelemetryExcludeCache, logCounterRuleCache,
                 svirfdHost);
 
@@ -261,9 +308,8 @@ namespace Jube.App
             NpgsqlEventCounterBridge.Start();
 
             WafAttackCapture.RegisterBackgroundQueue(taskCoordinator.BackgroundJobs.Queues);
-            Jube.DynamicEnvironment.Logging.ApplicationLogCapture.RegisterBackgroundQueue(
+            DynamicEnvironment.Logging.ApplicationLogCapture.RegisterBackgroundQueue(
                 taskCoordinator.BackgroundJobs.Queues);
-            Jube.Engine.Graph.GraphBuildQueue.RegisterBackgroundQueue(taskCoordinator.BackgroundJobs.Queues);
 
             GetHttpHeadersFromDatabaseAndCreateSingleton(services, dynamicEnvironment, log, taskCoordinator);
             WriteWelcomeMessageToConsole();
@@ -272,6 +318,9 @@ namespace Jube.App
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
         {
+            var jobsStartedOnceListening =
+                ComposeJobsStartedOnceListening(app.ApplicationServices, dynamicEnvironment, log);
+
             try
             {
                 if (dynamicEnvironment.AppSettings("UseForwardedHeaders")
@@ -325,14 +374,38 @@ namespace Jube.App
                 }
 
                 app.UseMiddleware<RequestHardeningMiddleware>();
+
+                app.Use(async (httpContext, next) =>
+                {
+                    var target = HttpMethods.IsGet(httpContext.Request.Method) || HttpMethods.IsHead(httpContext.Request.Method)
+                        ? LegacyPageRedirects.Resolve(httpContext.Request.Path, httpContext.Request.Query)
+                        : null;
+
+                    if (target == null)
+                    {
+                        await next(httpContext);
+
+                        return;
+                    }
+
+                    httpContext.Response.Redirect(target);
+                });
+
                 app.UseRouting();
 
                 app.UseRequestLocalization(RequestLocalisation.Options());
 
                 app.UseMiddleware<VersionConflictMiddleware>();
 
+                app.UseWhen(
+                    httpContext =>
+                        !httpContext.Request.Path.StartsWithSegments("/api/invoke", StringComparison.OrdinalIgnoreCase),
+                    appBuilder => appBuilder.UseMiddleware<PlatformHoldMiddleware>()
+                );
+
                 app.UseAuthentication();
                 app.UseAuthorization();
+                app.UseMiddleware<UnmatchedApiChallengeMiddleware>();
                 if ("True".Equals(dynamicEnvironment.AppSettings("WireEnvelopeEncryption"),
                         StringComparison.OrdinalIgnoreCase))
                 {
@@ -367,7 +440,7 @@ namespace Jube.App
                     {
                         context.Response.OnStarting(() =>
                         {
-                            context.Response.Headers["Cache-Control"] = "no-store";
+                            context.Response.Headers.CacheControl = "no-store";
                             context.Response.Headers["Referrer-Policy"] = "no-referrer";
 
                             return Task.CompletedTask;
@@ -432,16 +505,11 @@ namespace Jube.App
                     {
                         OnPrepareResponse = staticFileContext =>
                         {
-                            if (staticFileContext.Context.Request.Path.StartsWithSegments("/assets",
-                                    StringComparison.OrdinalIgnoreCase))
-                            {
-                                staticFileContext.Context.Response.Headers.CacheControl =
-                                    "public, max-age=31536000, immutable";
-                            }
-                            else
-                            {
-                                staticFileContext.Context.Response.Headers.CacheControl = "no-cache";
-                            }
+                            staticFileContext.Context.Response.Headers.CacheControl =
+                                staticFileContext.Context.Request.Path.StartsWithSegments("/assets",
+                                    StringComparison.OrdinalIgnoreCase)
+                                    ? "public, max-age=31536000, immutable"
+                                    : "no-cache";
                         }
                     })
                 );
@@ -485,6 +553,7 @@ namespace Jube.App
                     var wire = endpoints.MapGroup(string.Empty)
                         .AddEndpointFilter<MessagePackResponseFilter>()
                         .RefuseNullBody()
+                        .NotFoundForMissingRow()
                         .AllowMessagePack("True".Equals(dynamicEnvironment.AppSettings("WireEnvelopeEncryption"),
                             StringComparison.OrdinalIgnoreCase));
                     wire.MapAntiforgeryTokenEndpoints();
@@ -505,6 +574,7 @@ namespace Jube.App
                     wire.MapCaseReportProfileEndpoints();
                     wire.MapErasureEndpoints();
                     wire.MapModelGovernanceEndpoints();
+                    wire.MapCaseWorkflowRiskSummaryEndpoints();
                     wire.MapEntityAnalysisModelEndpoints();
                     wire.MapEntityAnalysisModelRequestXPathEndpoints();
                     wire.MapEntityAnalysisModelInlineFunctionEndpoints();
@@ -539,6 +609,9 @@ namespace Jube.App
                     wire.MapDockerEventEndpoints();
                     wire.MapRespSentinelStatusEndpoints();
                     wire.MapRespSentinelEventEndpoints();
+                    wire.MapRespOrchestratorQuorumEndpoints();
+                    wire.MapRespOrchestratorStatusEndpoints();
+                    wire.MapRespOrchestratorEventEndpoints();
                     wire.MapModelInvokeWarningEndpoints();
                     wire.MapArchiverStagePerformanceCounterEndpoints();
                     wire.MapCaseCreationStagePerformanceCounterEndpoints();
@@ -554,6 +627,17 @@ namespace Jube.App
                     wire.MapDockerContainerMetricEndpoints();
                     wire.MapDockerHostMetricEndpoints();
                     wire.MapHaProxyServerStatusEndpoints();
+                    wire.MapFirstResponderInstanceEndpoints();
+                    wire.MapAskJoobyModelProfileEndpoints();
+                    wire.MapAskJoobyBenchmarkInstanceEndpoints();
+                    wire.MapAskJoobyBenchmarkChartEndpoints();
+                    wire.MapFirstResponderThresholdEndpoints();
+                    wire.MapArchiveKeyReindexEndpoints();
+                    wire.MapArchiveKeyStatisticsEndpoints();
+                    wire.MapEnvironmentSettingEndpoints();
+                    wire.MapPlatformHoldEndpoints();
+                    wire.MapDefaultProvisionEndpoints();
+                    wire.MapSanctionEntryImportEndpoints();
                     wire.MapHaProxyReachabilityProbeEndpoints();
                     wire.MapOverlayNetworkTaskDriftEndpoints();
                     wire.MapOpenTelemetryMetricEndpoints();
@@ -563,6 +647,7 @@ namespace Jube.App
                     wire.MapBackgroundJobPerformanceCounterEndpoints();
                     wire.MapDynamicSqlPerformanceCounterEndpoints();
                     wire.MapBackgroundQueuePerformanceCounterEndpoints();
+                    wire.MapRespMessageQueuePerformanceCounterEndpoints();
                     wire.MapCachePayloadRemovalBatchEndpoints();
                     wire.MapCachePayloadLatestRemovalBatchEndpoints();
                     wire.MapCacheTtlCounterEntryRemovalBatchEndpoints();
@@ -612,6 +697,7 @@ namespace Jube.App
                     wire.MapProcessInstanceEndpoints();
                     wire.MapProcessHookEndpoints();
                     wire.MapProcessBindingEndpoints();
+                    wire.MapModelApprovalProcessEndpoints();
                     wire.MapEntityApprovalProcessEndpoints();
                     wire.MapProcessMapEndpoints();
                     wire.MapProcessDecisionLogEndpoints();
@@ -647,7 +733,8 @@ namespace Jube.App
                     wire.MapCaseWorkflowFormValidatorEndpoints();
                     wire.MapCaseWorkflowChecklistEndpoints();
                     wire.MapCaseWorkflowChecklistItemEndpoints();
-                    wire.MapCaseWorkflowReleaseHookEndpoints();
+                    wire.MapEntityAnalysisModelReleaseHookEndpoints();
+                    wire.MapPaymentHoldEndpoints();
                     wire.MapCaseHoldEndpoints();
                     wire.MapCaseWorkflowMacroEndpoints();
                     wire.MapCaseWorkflowMacroRoleEndpoints();
@@ -670,10 +757,8 @@ namespace Jube.App
                     wire.MapUserRegistryApiKeyEndpoints();
                     wire.MapVisualisationRegistryEndpoints();
                     wire.MapVisualisationRegistryDatasourceEndpoints();
-                    wire.MapVisualisationRegistryDatasourceRoleEndpoints();
                     wire.MapVisualisationRegistryDatasourceSeriesEndpoints();
                     wire.MapVisualisationRegistryParameterEndpoints();
-                    wire.MapVisualisationRegistryParameterRoleEndpoints();
                     wire.MapVisualisationRegistryRoleEndpoints();
                     wire.MapGraphRegistryEndpoints();
                     wire.MapGraphRegistryEdgeEndpoints();
@@ -691,6 +776,7 @@ namespace Jube.App
                     wire.MapEntityAnalysisModelSynchronisationNodeStatusEntriesEndpoints();
                     wire.MapEntityAnalysisPotentialMultiPartStringNamesEndpoints();
                     wire.MapEntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeEndpoints();
+                    wire.MapEntityAnalysisModelNumericRequestXPathNamesEndpoints();
                     wire.MapExhaustiveSearchInstancePromotedTrialInstanceConfusionEndpoints();
                     wire.MapExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramEndpoints();
                     wire.MapExhaustiveSearchInstancePromotedTrialInstanceLearningCurveEndpoints();
@@ -721,13 +807,17 @@ namespace Jube.App
                     wire.MapCaseDiaryEndpoints();
                     wire.MapPreservationEndpoints();
                     wire.MapPreservationSnapshotEndpoints();
+                    wire.MapPreservationPackageEndpoints();
+                    wire.MapPreservationOperationEndpoints();
                     wire.MapReadyEndpoints();
+                    wire.MapHealthEndpoints();
                     wire.MapAuthenticationEndpoints();
 
                     if (!"False".Equals(dynamicEnvironment.AppSettings("EnableMockEndpoints"),
                             StringComparison.OrdinalIgnoreCase))
                     {
                         wire.MapMockHttpAdaptationEndpoints();
+                        wire.MapMockPaymentHoldEndpoints();
 
                         if ("True".Equals(dynamicEnvironment.AppSettings("EnableMockMfaEndpoint"),
                                 StringComparison.OrdinalIgnoreCase))
@@ -827,6 +917,14 @@ namespace Jube.App
                         && !context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
                         && !System.IO.Path.HasExtension(context.Request.Path.Value))
                     {
+                        if (ClientShellPath.NamesApi(context.Request.Path.Value)
+                            || !ClientRouteTable.Read(webRootFileProvider).Matches(context.Request.Path.Value))
+                        {
+                            context.Response.StatusCode = StatusCodes.Status404NotFound;
+
+                            return;
+                        }
+
                         await clientShell(context);
 
                         return;
@@ -841,6 +939,9 @@ namespace Jube.App
             {
                 log.Error($"Error in App Configure as {ex}");
             }
+
+            app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted
+                .Register(() => StartAll(jobsStartedOnceListening));
         }
 
         private static void AddSingletonForServiceChangeBus(IServiceCollection services,
@@ -855,12 +956,16 @@ namespace Jube.App
                 Engine.CaseEscalation.CaseChecklistSlaSweepRegistry.Current =
                     new Service.Query.CaseChecklist.ServiceCaseChecklistSlaSweep(new NullServiceChangeBus(backgroundJobs));
 
+                Engine.ModelSynchronisation.ModelSynchronisationSignalRegistry.Current =
+                    new Service.Repository.EntityAnalysisModelSynchronisationSchedule.ServiceModelSynchronisationSignal(
+                        new NullServiceChangeBus(backgroundJobs));
+
                 return;
             }
 
             IServiceChangeBus serviceChangeBus =
                 dynamicEnvironment.AppSettings("RespBackplane").Equals("True", StringComparison.OrdinalIgnoreCase)
-                    ? new RespServiceChangeBus(cacheService.ConnectionMultiplexer, backgroundJobs)
+                    ? new RespServiceChangeBus(cacheService.ConnectionHolder, backgroundJobs)
                     : new InProcessServiceChangeBus(backgroundJobs);
 
             serviceChangeBus.Subscribe(change =>
@@ -873,7 +978,8 @@ namespace Jube.App
 
             SqlSchemaSnapshotInvalidation.Attach(serviceChangeBus);
 
-            if (dynamicEnvironment.AppSettings("EnableMigration").Equals("True", StringComparison.OrdinalIgnoreCase))
+            if (dynamicEnvironment.AppSettings("EnableMigration").Equals("True", StringComparison.OrdinalIgnoreCase)
+                && !PlatformHoldGate.IsHeld())
             {
                 var announceJob = backgroundJobs.Register("Startup:SchemaSnapshotAnnounce", oneShot: true);
                 announceJob.Started();
@@ -904,6 +1010,10 @@ namespace Jube.App
 
             Engine.CaseEscalation.CaseChecklistSlaSweepRegistry.Current =
                 new Service.Query.CaseChecklist.ServiceCaseChecklistSlaSweep(serviceChangeBus);
+
+            Engine.ModelSynchronisation.ModelSynchronisationSignalRegistry.Current =
+                new Service.Repository.EntityAnalysisModelSynchronisationSchedule.ServiceModelSynchronisationSignal(
+                    serviceChangeBus);
         }
 
         private static void WarnOnReportConnection(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
@@ -943,7 +1053,7 @@ namespace Jube.App
 
             if (string.IsNullOrWhiteSpace(endpoint))
             {
-                endpoint = "http://localhost:11434/v1";
+                endpoint = AskJoobyEmbeddingEngineResolver.FallbackChatEndpoint;
             }
 
             if (string.IsNullOrWhiteSpace(model))
@@ -951,14 +1061,13 @@ namespace Jube.App
                 model = AgentFactory.DefaultModel;
             }
 
-            if (string.IsNullOrWhiteSpace(embeddingModel))
-            {
-                embeddingModel = "baai/bge-m3";
-            }
+            var embeddingEngine = AskJoobyEmbeddingEngineResolver.Resolve(dynamicEnvironment);
 
-            var openAiClient = BuildOpenAiClient(endpoint, apiKey);
+            embeddingModel = embeddingEngine.Model;
 
-            var mainChatClient = new UserQueryGuardChatClient(openAiClient.GetChatClient(model).AsIChatClient());
+            var openAiClient = AskJoobyChatClients.BuildOpenAiClient(endpoint, apiKey);
+
+            var mainChatClient = AskJoobyChatClients.BuildChatClient(openAiClient, model);
             services.AddSingleton<IChatClient>(mainChatClient);
 
             var validationModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyValidationModel");
@@ -984,12 +1093,10 @@ namespace Jube.App
             {
                 var validationClient = validationSharesTheChatBackend
                     ? openAiClient
-                    : BuildOpenAiClient(validationEndpoint, validationApiKey);
+                    : AskJoobyChatClients.BuildOpenAiClient(validationEndpoint, validationApiKey);
 
-                validationChatClient = new UserQueryGuardChatClient(
-                    validationClient.GetChatClient(
-                            string.IsNullOrWhiteSpace(validationModel) ? model : validationModel)
-                        .AsIChatClient());
+                validationChatClient = AskJoobyChatClients.BuildChatClient(validationClient,
+                    string.IsNullOrWhiteSpace(validationModel) ? model : validationModel);
 
                 services.AddKeyedSingleton("validation", validationChatClient);
             }
@@ -1023,12 +1130,10 @@ namespace Jube.App
                 {
                     var analysisClient = analysisSharesTheChatBackend
                         ? openAiClient
-                        : BuildOpenAiClient(analysisEndpoint, analysisApiKey);
+                        : AskJoobyChatClients.BuildOpenAiClient(analysisEndpoint, analysisApiKey);
 
-                    IChatClient analysisChatClient = new UserQueryGuardChatClient(
-                        analysisClient.GetChatClient(
-                                string.IsNullOrWhiteSpace(analysisModel) ? model : analysisModel)
-                            .AsIChatClient());
+                    IChatClient analysisChatClient = AskJoobyChatClients.BuildChatClient(analysisClient,
+                        string.IsNullOrWhiteSpace(analysisModel) ? model : analysisModel);
 
                     services.AddKeyedSingleton("analysis", analysisChatClient);
                 }
@@ -1049,8 +1154,7 @@ namespace Jube.App
             AskJoobyInjectionGuard.Configure(new AskJoobyInjectionGuardSettings(
                 validationChatClient, chatInputPromptInjectionMainThreshold, chatInputTopicBoundaryEnabled));
 
-            var (embeddingEndpoint, embeddingApiKey) = EmbeddingApiBackendVariables(dynamicEnvironment,
-                "AskJoobyEmbeddingApiEndpoint", "AskJoobyEmbeddingApiKey", endpoint, apiKey);
+            var (embeddingEndpoint, embeddingApiKey) = (embeddingEngine.Endpoint, embeddingEngine.ApiKey);
 
             WarnOnInheritedKey(log, "AskJoobyEmbeddingApiKey", "AskJoobyEmbeddingApiEndpoint",
                 embeddingEndpoint, embeddingApiKey, endpoint, apiKey);
@@ -1061,7 +1165,7 @@ namespace Jube.App
 
             var embeddingClient = SameBackendTest(embeddingEndpoint, embeddingApiKey, endpoint, apiKey)
                 ? openAiClient
-                : BuildOpenAiClient(embeddingEndpoint, embeddingApiKey);
+                : AskJoobyChatClients.BuildOpenAiClient(embeddingEndpoint, embeddingApiKey);
 
             services.AddSingleton(
                 embeddingClient.GetEmbeddingClient(embeddingModel).AsIEmbeddingGenerator());
@@ -1093,8 +1197,8 @@ namespace Jube.App
             services.AddSingleton<IAgentRoutingLedger,
                 LoggingAgentRoutingLedger>();
 
-            services.AddHostedService<RoutingExemplarWarmupService>();
-            services.AddHostedService<AskJoobyAbandonedTurnSweepService>();
+            services.AddSingleton<RoutingExemplarWarmupJobs>();
+            services.AddSingleton<AskJoobyAbandonedTurnSweepJobs>();
         }
 
         private static void AddSingletonForAskJoobyWebSearch(IServiceCollection services,
@@ -1155,7 +1259,7 @@ namespace Jube.App
             services.AddSingleton(settings);
             services.AddSingleton(host);
             services.AddSingleton<Svirfd.Interfaces.ISvirfdLookup>(host);
-            services.AddHostedService<SvirfdStartup>();
+            services.AddSingleton<SvirfdStartup>();
 
             return host;
         }
@@ -1243,19 +1347,6 @@ namespace Jube.App
                    && string.Equals(apiKey, otherApiKey, StringComparison.Ordinal);
         }
 
-        private static OpenAIClient BuildOpenAiClient(string endpoint, string apiKey)
-        {
-            var credential = new ApiKeyCredential(
-                string.IsNullOrWhiteSpace(apiKey) ? "not-needed" : apiKey);
-
-            var options = new OpenAIClientOptions { Endpoint = new Uri(endpoint) };
-
-            options.AddPolicy(new ModelAffinityPolicy(),
-                PipelinePosition.PerCall);
-
-            return new OpenAIClient(credential, options);
-        }
-
         private static Uri BuildOtlpEndpoint(string backendEndpoint, string path)
         {
             return string.IsNullOrEmpty(backendEndpoint)
@@ -1285,7 +1376,7 @@ namespace Jube.App
 
         private static void AddOpenTelemetry(IServiceCollection services,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CacheService cacheService,
-            OpenTelemetryExcludeCache openTelemetryExcludeCache, ILog log, ITaskCoordinator taskCoordinator)
+            OpenTelemetryExcludeCache openTelemetryExcludeCache, ILog log, TaskCoordinator taskCoordinator)
         {
             if (!dynamicEnvironment.AppSettings("EnableOpenTelemetry")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
@@ -1344,10 +1435,11 @@ namespace Jube.App
                 })
                 .WithMetrics(m => m
                     .AddMeter(ServiceDiagnostics.Name)
-                    .AddMeter(Jube.Service.Process.ProcessMetrics.Name)
+                    .AddMeter(ProcessMetrics.Name)
                     .AddMeter(EngineDiagnostics.Name)
                     .AddMeter(DataDiagnostics.Name)
                     .AddMeter(CacheDiagnostics.Name)
+                    .AddMeter(UploadScanDiagnostics.Name)
                     .AddMeter("Microsoft.AspNetCore.Authentication")
                     .AddMeter("Microsoft.AspNetCore.Authorization")
                     .AddAspNetCoreInstrumentation()
@@ -1374,6 +1466,8 @@ namespace Jube.App
                 try
                 {
                     await Task.Delay(flushIntervalMilliseconds, token).ConfigureAwait(false);
+
+                    await PlatformHoldGate.WaitAsync("BackgroundJobAndSqlCounterFlushTask", token).ConfigureAwait(false);
 
                     run = job.Start();
 
@@ -1426,6 +1520,8 @@ namespace Jube.App
                 try
                 {
                     await Task.Delay(flushIntervalMilliseconds, token).ConfigureAwait(false);
+
+                    await PlatformHoldGate.WaitAsync("OtlpDispatchCounterFlushTask", token).ConfigureAwait(false);
 
                     run = job.Start();
 
@@ -1507,7 +1603,54 @@ namespace Jube.App
             var apiTokensCache = new ApiTokensCache.ApiTokensCache(log, dynamicEnvironment, cacheService);
             _ = taskCoordinator.RunAsync("InstantiateApiTokensCache", _ => apiTokensCache.StartAsync(taskCoordinator));
             services.AddSingleton(apiTokensCache);
-            services.AddSingleton<ApiKeyUserStateCache>();
+            var apiKeyUserStateCache = new ApiKeyUserStateCache(dynamicEnvironment, log, cacheService);
+            services.AddSingleton(apiKeyUserStateCache);
+            UserStateChangeSignalRegistry.Current = new RespUserStateChangeSignal(apiKeyUserStateCache, cacheService);
+        }
+
+        private static (RespOrchestratorRowWriter RowWriter, Task OrchestratorRun) AddSingletonForRespOrchestrator(
+            IServiceCollection services, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            CacheService cacheService, TaskCoordinator taskCoordinator)
+        {
+            var etcdDiscovery = new EtcdPatroniDiscovery();
+            var settings = new RespOrchestratorSettingsSource(dynamicEnvironment.AppSettings,
+                token => etcdDiscovery.DiscoverEtcdEndpointsAsync(dynamicEnvironment, token), log);
+
+            var orchestrator = new RespOrchestrator(settings.Current, RespOrchestrator.CreateEtcdGateway,
+                RespTopologyAdminFactory.CreateAsync, cacheService.ReconfigureAsync,
+                new RespOrchestratorSystemClock(), log);
+
+            var rowWriter = new RespOrchestratorRowWriter(() => orchestrator.CurrentQuorum,
+                () => orchestrator.CurrentNodeStatus, settings.Current,
+                () => dynamicEnvironment.AppSettings("ConnectionString"), log, taskCoordinator.BackgroundJobs);
+
+            _ = taskCoordinator.RunAsync("RespOrchestratorSettings", settings.StartAsync);
+            var orchestratorRun = taskCoordinator.RunUntilStoppingAsync("RespOrchestrator", async token =>
+            {
+                await settings.FirstResolution.WaitAsync(token).ConfigureAwait(false);
+                await orchestrator.RunAsync(token).ConfigureAwait(false);
+            });
+
+            services.AddSingleton(settings);
+            services.AddSingleton(orchestrator);
+            services.AddSingleton(rowWriter);
+
+            return (rowWriter, orchestratorRun);
+        }
+
+        private static void WaitForWritableRespPrimary(CacheService cacheService,
+            ICancellationTokenProvider cancellationTokenProvider, Task orchestratorRun, ILog log)
+        {
+            var wait = new RespWritablePrimaryWait(
+                _ => cacheService.ConnectionMultiplexer.GetDatabase()
+                    .StringSetAsync("RespWritablePrimaryProbe", "1", TimeSpan.FromSeconds(60)),
+                cacheService.ReconfigureAsync, log);
+
+            wait.WaitUntilWritable(() =>
+            {
+                cancellationTokenProvider.Cancel();
+                Task.WaitAny([orchestratorRun], TimeSpan.FromSeconds(5));
+            });
         }
 
         private static TaskCoordinator AddSingletonForTaskCoordinator(IServiceCollection services,
@@ -1516,9 +1659,9 @@ namespace Jube.App
         {
             var backgroundJobs = new BackgroundJobRegistry(new BackgroundJobOptions
             {
-                DefaultRunningWarnAfter = TimeSpan.FromMinutes(Code.HostedServiceSettings.Number(dynamicEnvironment,
-                    log, "BackgroundJobRunningWarnMinutes", 10)),
-                ErrorSink = (message, exception) => log.Error(message, exception),
+                DefaultRunningWarnAfter = TimeSpan.FromMinutes(DynamicEnvironmentNumber.NonNegative(
+                    dynamicEnvironment, log, "BackgroundJobRunningWarnMinutes", 10)),
+                ErrorSink = log.Error,
                 SqlStateReader = exception => (exception as PostgresException)?.SqlState
             });
 
@@ -1577,7 +1720,17 @@ namespace Jube.App
                 options.IncludeSubDomains = true;
             });
 
+            services.AddOptions<HostFilteringOptions>()
+                .Configure<DynamicEnvironment.DynamicEnvironment>((options, dynamicEnvironment) =>
+                {
+                    options.AllowedHosts =
+                        AllowedHostList.Parse(dynamicEnvironment.AppSettings(AllowedHostList.SettingName));
+                    options.IncludeFailureMessage = false;
+                });
+
             services.AddAuthorization();
+            services.AddSingleton<IPermissionValidationReader, PermissionValidationReader>();
+            services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
             services.AddAntiforgery(options => { options.HeaderName = CookieSessionRequest.AntiforgeryHeaderName; });
             services.AddLocalization();
             services.AddSingleton<IRevocableConnectionRegistry>(watcherStreamRegistry);
@@ -1588,25 +1741,51 @@ namespace Jube.App
                 WireOptions.TryParseHttpCompression(
                     provider.GetRequiredService<DynamicEnvironment.DynamicEnvironment>()
                         .AppSettings("WireHttpCompression"), out var kind) && kind != WireHttpCompressionKind.None));
-            services.AddHostedService<ClientAssetPublisher>();
-            services.AddHostedService<RevokedSessionSweeper>();
-            services.AddHostedService<CaseKeyJournalJobs>();
-            services.AddHostedService<CaseSimilarityJobs>();
-            services.AddHostedService<GraphJobs>();
+            services.AddSingleton<ClientAssetPublisher>();
+            services.AddSingleton<RevokedSessionSweeper>();
+            services.AddSingleton<DynamicEnvironmentRefreshService>();
+            services.AddSingleton<PlatformHoldMonitor>();
+            services.AddSingleton<CaseKeyJournalJobs>();
+            services.AddSingleton<CaseSimilarityJobs>();
+            services.AddSingleton<GraphJobs>();
             services.AddSingleton<ICaseNarrativeAgent, CaseNarrativeAgent>();
-            services.AddSingleton<Jube.Process.Abstractions.Interfaces.IAgentTurnRunner, AskJoobyAgentTurnRunner>();
+            services.AddSingleton<Process.Abstractions.Interfaces.IAgentTurnRunner, AskJoobyAgentTurnRunner>();
+            services.AddSingleton<Process.Abstractions.Interfaces.ILlmPromptRunner, AskJoobyLlmPromptRunner>();
             services.AddSingleton<Service.Query.CaseTriage.Interfaces.ICaseTriageReplayAgent, CaseTriageReplayAgent>();
-            services.AddHostedService<CaseNarrativeJobs>();
+            services.AddSingleton<CaseNarrativeJobs>();
             services.AddSingleton<CaseNarrativeRefreshQueue>();
-            services.AddHostedService<CaseNarrativeRefreshJobs>();
-            services.AddHostedService<ModelDriftJobs>();
-            services.AddHostedService<CaseTriageJobs>();
-            services.AddHostedService<CaseTriageReplayJobs>();
-            services.AddHostedService<EntityRiskReviewJobs>();
+            services.AddSingleton<CaseNarrativeRefreshJobs>();
+            services.AddSingleton<EntityApprovalNoneRequiredJobs>();
+            services.AddSingleton<ModelDriftJobs>();
+            services.AddSingleton<FirstResponderJobs>();
+            services.AddSingleton<AskJoobyBenchmarkJobs>();
+            services.AddSingleton<Jube.Cryptography.Interfaces.IModelProfileKeyStore>(provider =>
+                new Jube.Cryptography.ModelProfileKeyStore(() =>
+                    provider.GetRequiredService<DynamicEnvironment.DynamicEnvironment>().AppSettings("JWTKey")));
+            services.AddSingleton(provider =>
+            {
+                var dynamicEnvironment = provider.GetRequiredService<DynamicEnvironment.DynamicEnvironment>();
+                var log = provider.GetRequiredService<ILog>();
+                var connectionString = dynamicEnvironment.AppSettings("ConnectionString");
+
+                return new HealthGate(HealthOptions.From(dynamicEnvironment, log),
+                    () => DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log), log,
+                    provider.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping);
+            });
+            services.AddSingleton<SanctionEntryImportJobs>();
+            services.AddSingleton<UploadScanProbeJobs>();
+            services.AddSingleton<ArchiveKeyReindexJobs>();
+            services.AddSingleton<RagCorpusSyncJobs>();
+            services.AddSingleton<ExhaustiveInstanceDatasetUploadJobs>();
+            services.AddSingleton<PreservationOperationJobs>();
+            services.AddSingleton<CaseTriageJobs>();
+            services.AddSingleton<CaseTriageReplayJobs>();
+            services.AddSingleton<EntityRiskReviewJobs>();
+            services.AddSingleton<ModelGovernanceReviewJobs>();
             services.AddSingleton<WafRegistry>();
             services.AddSingleton<WafInspector>();
-            services.AddHostedService<WafRegistryRefreshService>();
-            services.AddHostedService<WafAttackFlushService>();
+            services.AddSingleton<WafRegistryRefreshService>();
+            services.AddSingleton<WafAttackFlushService>();
             services.AddHttpContextAccessor();
 
             services.AddSingleton<WireTypeRegistry>();
@@ -1670,7 +1849,10 @@ namespace Jube.App
 
         private static TimeSpan ComputeWindow(string interval, string intervalValue)
         {
-            var parsedValue = double.TryParse(intervalValue, out var value) ? value : 60;
+            var parsedValue = double.TryParse(intervalValue, NumberStyles.Float | NumberStyles.AllowThousands,
+                CultureInfo.InvariantCulture, out var value)
+                ? value
+                : 60;
 
             return interval switch
             {
@@ -1679,6 +1861,24 @@ namespace Jube.App
                 "h" => TimeSpan.FromHours(parsedValue),
                 _ => TimeSpan.FromDays(parsedValue)
             };
+        }
+
+        private static string SchemaId(Type type)
+        {
+            if (type.IsArray)
+            {
+                return SchemaId(type.GetElementType()!) + "Array";
+            }
+
+            if (!type.IsGenericType)
+            {
+                return (type.FullName ?? type.Name).Replace('+', '.');
+            }
+
+            var definition = type.GetGenericTypeDefinition().FullName ?? type.Name;
+            var name = definition[..definition.IndexOf('`')].Replace('+', '.');
+
+            return name + "Of" + string.Join("And", type.GetGenericArguments().Select(SchemaId));
         }
 
         private static void AddSwagger(IServiceCollection services)
@@ -1710,8 +1910,9 @@ namespace Jube.App
                         "Enter your API key.  Obtain this by creating an API Key under a user in the application."
                 });
 
-                c.CustomSchemaIds(type => type.FullName);
+                c.CustomSchemaIds(SchemaId);
                 c.OperationFilter<AuthorizationHeaderParameterOperationFilter>();
+                c.OperationFilter<HttpContextParameterOperationFilter>();
             });
         }
 
@@ -1741,246 +1942,248 @@ namespace Jube.App
                 authBuilder.AddNegotiate();
             }
 
-            if (dynamicEnvironment.AppSettings("OAuthAuthentication")
+            if (!dynamicEnvironment.AppSettings("OAuthAuthentication")
                 .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
-                log.Info("Initializing OpenID Connect / OAuth authentication handlers.");
+                return;
+            }
 
-                authBuilder.AddOpenIdConnect("OAuth", options =>
+            log.Info("Initializing OpenID Connect / OAuth authentication handlers.");
+
+            authBuilder.AddOpenIdConnect("OAuth", options =>
+            {
+                options.Authority = dynamicEnvironment.AppSettings("OAuthAuthority");
+                options.ClientId = dynamicEnvironment.AppSettings("OAuthClientId");
+                options.ClientSecret = dynamicEnvironment.AppSettings("OAuthClientSecret");
+                options.ResponseType = OpenIdConnectResponseType.Code;
+                options.UsePkce = true;
+                options.SaveTokens = false;
+                options.GetClaimsFromUserInfoEndpoint = true;
+                options.Scope.Add("openid");
+                options.Scope.Add("profile");
+                options.Scope.Add("email");
+                options.CorrelationCookie.Path = "/";
+                options.NonceCookie.Path = "/";
+                options.CallbackPath = new PathString("/signin-oidc");
+                options.CorrelationCookie.SameSite = SameSiteMode.None;
+                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.NonceCookie.SameSite = SameSiteMode.None;
+                options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
+
+                if (dynamicEnvironment.AppSettings("OAuthForceGet")
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
                 {
-                    options.Authority = dynamicEnvironment.AppSettings("OAuthAuthority");
-                    options.ClientId = dynamicEnvironment.AppSettings("OAuthClientId");
-                    options.ClientSecret = dynamicEnvironment.AppSettings("OAuthClientSecret");
-                    options.ResponseType = OpenIdConnectResponseType.Code;
-                    options.UsePkce = true;
-                    options.SaveTokens = false;
-                    options.GetClaimsFromUserInfoEndpoint = true;
-                    options.Scope.Add("openid");
-                    options.Scope.Add("profile");
-                    options.Scope.Add("email");
-                    options.CorrelationCookie.Path = "/";
-                    options.NonceCookie.Path = "/";
-                    options.CallbackPath = new PathString("/signin-oidc");
-                    options.CorrelationCookie.SameSite = SameSiteMode.None;
-                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
-                    options.NonceCookie.SameSite = SameSiteMode.None;
-                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.ResponseMode = OpenIdConnectResponseMode.Query;
+                    log.Info("OIDC ResponseMode explicitly forced to HTTP GET (Query).");
+                }
+                else
+                {
+                    options.ResponseMode = OpenIdConnectResponseMode.FormPost;
+                }
 
-                    if (dynamicEnvironment.AppSettings("OAuthForceGet")
-                        .Equals("True", StringComparison.OrdinalIgnoreCase))
+                options.Events = new OpenIdConnectEvents
+                {
+                    OnAuthenticationFailed = async context =>
                     {
-                        options.ResponseMode = OpenIdConnectResponseMode.Query;
-                        log.Info("OIDC ResponseMode explicitly forced to HTTP GET (Query).");
-                    }
-                    else
+                        log.Error($"OIDC Authentication Failed. Error: {context.Exception.Message}",
+                            context.Exception);
+
+                        await LogOAuthFailureAsync(dynamicEnvironment, log, null, null,
+                            context.HttpContext.Connection.RemoteIpAddress?.ToString(),
+                            context.HttpContext.Connection.LocalIpAddress?.ToString(),
+                            context.HttpContext.Request.Headers.UserAgent.ToString(),
+                            9, context.Exception.Message);
+                    },
+
+                    OnRemoteFailure = async context =>
                     {
-                        options.ResponseMode = OpenIdConnectResponseMode.FormPost;
-                    }
+                        log.Warn($"OIDC Remote Failure encountered. Failure Message: {context.Failure?.Message}");
 
-                    options.Events = new OpenIdConnectEvents
+                        await LogOAuthFailureAsync(dynamicEnvironment, log, null, null,
+                            context.HttpContext.Connection.RemoteIpAddress?.ToString(),
+                            context.HttpContext.Connection.LocalIpAddress?.ToString(),
+                            context.HttpContext.Request.Headers.UserAgent.ToString(),
+                            8, context.Failure?.Message);
+
+                        context.Response.Redirect("/login");
+                        context.HandleResponse();
+                    },
+
+                    OnRedirectToIdentityProvider = context =>
                     {
-                        OnAuthenticationFailed = async context =>
+                        context.ProtocolMessage.Prompt = OAuthPromptSelector.Resolve(
+                            dynamicEnvironment.AppSettings("OAuthPrompt"), context.ProtocolMessage.Prompt);
+
+                        log.Debug(
+                            $"Redirecting to Entra ID. Redirect URI constructed by app: {context.ProtocolMessage.RedirectUri}");
+
+                        return Task.CompletedTask;
+                    },
+
+                    OnTicketReceived = async context =>
+                    {
+                        log.Info("OAuth Ticket received from identity provider. Commencing claim parsing.");
+
+                        var userName = OAuthUserNameResolver.Resolve(context?.Principal);
+
+                        var oauthRemoteIp = context?.HttpContext.Connection.RemoteIpAddress?.ToString();
+                        var oauthLocalIp = context?.HttpContext.Connection.LocalIpAddress?.ToString();
+                        var oauthUserAgent = context?.HttpContext.Request.Headers.UserAgent.ToString();
+
+                        if (string.IsNullOrEmpty(userName))
                         {
-                            log.Error($"OIDC Authentication Failed. Error: {context.Exception.Message}",
-                                context.Exception);
+                            log.Error(
+                                "OAuth ticket parsing aborted: No usable identity claim found in Principal payload.");
 
-                            await LogOAuthFailureAsync(dynamicEnvironment, log, null, null,
-                                context.HttpContext.Connection.RemoteIpAddress?.ToString(),
-                                context.HttpContext.Connection.LocalIpAddress?.ToString(),
-                                context.HttpContext.Request.Headers["User-Agent"].ToString(),
-                                9, context.Exception.Message);
-                        },
+                            await LogOAuthFailureAsync(dynamicEnvironment, log, null, null, oauthRemoteIp,
+                                oauthLocalIp, oauthUserAgent, 7,
+                                "No usable identity claim found in principal payload.");
 
-                        OnRemoteFailure = async context =>
+                            context?.Fail("OAuth ticket contained no usable identity claim.");
+
+                            return;
+                        }
+
+                        log.Info(
+                            $"Parsed username '{userName}' from claims token. Validating user in database registry.");
+
+                        DbContext dbContext;
+
+                        try
                         {
-                            log.Warn($"OIDC Remote Failure encountered. Failure Message: {context.Failure?.Message}");
-
-                            await LogOAuthFailureAsync(dynamicEnvironment, log, null, null,
-                                context.HttpContext.Connection.RemoteIpAddress?.ToString(),
-                                context.HttpContext.Connection.LocalIpAddress?.ToString(),
-                                context.HttpContext.Request.Headers["User-Agent"].ToString(),
-                                8, context.Failure?.Message);
-
-                            context.Response.Redirect("/login");
-                            context.HandleResponse();
-                        },
-
-                        OnRedirectToIdentityProvider = context =>
+                            dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                dynamicEnvironment.AppSettings("ConnectionString"), log);
+                        }
+                        catch (Exception ex)
                         {
-                            context.ProtocolMessage.Prompt = OAuthPromptSelector.Resolve(
-                                dynamicEnvironment.AppSettings("OAuthPrompt"), context.ProtocolMessage.Prompt);
+                            log.Error(
+                                $"Critical exception establishing database context for '{userName}': {ex.Message}",
+                                ex);
 
-                            log.Debug(
-                                $"Redirecting to Entra ID. Redirect URI constructed by app: {context.ProtocolMessage.RedirectUri}");
+                            await LogOAuthFailureAsync(dynamicEnvironment, log, null, userName, oauthRemoteIp,
+                                oauthLocalIp, oauthUserAgent, 10, ex.Message);
 
-                            return Task.CompletedTask;
-                        },
+                            context.Fail("Internal server error validating identity.");
 
-                        OnTicketReceived = async context =>
+                            return;
+                        }
+
+                        try
                         {
-                            log.Info("OAuth Ticket received from identity provider. Commencing claim parsing.");
+                            var userRegistryRepository = new UserRegistryRepository(dbContext);
+                            var userRegistry = await userRegistryRepository.GetByUserNameAsync(userName);
 
-                            var userName = OAuthUserNameResolver.Resolve(context?.Principal);
-
-                            var oauthRemoteIp = context?.HttpContext.Connection.RemoteIpAddress?.ToString();
-                            var oauthLocalIp = context?.HttpContext.Connection.LocalIpAddress?.ToString();
-                            var oauthUserAgent = context?.HttpContext.Request.Headers["User-Agent"].ToString();
-
-                            if (string.IsNullOrEmpty(userName))
+                            if (userRegistry == null)
                             {
-                                log.Error(
-                                    "OAuth ticket parsing aborted: No usable identity claim found in Principal payload.");
+                                log.Warn(
+                                    $"Authentication Denied: User '{userName}' does not exist in Jube database.");
 
-                                await LogOAuthFailureAsync(dynamicEnvironment, log, null, null, oauthRemoteIp,
-                                    oauthLocalIp, oauthUserAgent, 7,
-                                    "No usable identity claim found in principal payload.");
+                                await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
+                                    oauthRemoteIp, oauthLocalIp, oauthUserAgent, 1, null);
 
-                                context?.Fail("OAuth ticket contained no usable identity claim.");
+                                context.Fail("User does not exist in Jube.");
 
                                 return;
+                            }
+
+                            if (userRegistry.Active != 1)
+                            {
+                                log.Warn(
+                                    $"Authentication Denied: User '{userName}' exists but account status is inactive (Active flag: {userRegistry.Active}).");
+
+                                await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
+                                    oauthRemoteIp, oauthLocalIp, oauthUserAgent, 2, null);
+
+                                context.Fail("User does not exist in Jube.");
+
+                                return;
+                            }
+
+                            var userLoginRepository = new UserLoginRepository(dbContext, userName);
+
+                            var userLogin = new UserLogin
+                            {
+                                RemoteIp = oauthRemoteIp,
+                                LocalIp = oauthLocalIp,
+                                UserAgent = oauthUserAgent,
+                                Failed = 0,
+                                AuthenticationTypeId = 3
+                            };
+
+                            await userLoginRepository.InsertAsync(userLogin);
+                            log.Info($"Login audit trail inserted for user '{userName}' from IP: {oauthRemoteIp}.");
+
+                            var forcedRedirect = dynamicEnvironment.AppSettings("OAuthForceRedirect");
+                            string targetRedirectUri;
+
+                            if (!string.IsNullOrWhiteSpace(forcedRedirect))
+                            {
+                                if (Uri.TryCreate(forcedRedirect, UriKind.Absolute, out var forcedUri))
+                                {
+                                    targetRedirectUri = forcedUri.ToString();
+
+                                    log.Info(
+                                        $"OAuthForceRedirect override active. Redirect target forced to: {targetRedirectUri}");
+                                }
+                                else
+                                {
+                                    log.Warn(
+                                        $"OAuthForceRedirect value '{forcedRedirect}' is not a valid absolute URI. Ignoring override.");
+
+                                    targetRedirectUri = context.Properties?.RedirectUri ?? "/";
+                                }
+                            }
+                            else
+                            {
+                                targetRedirectUri = context.Properties?.RedirectUri ?? "/";
                             }
 
                             log.Info(
-                                $"Parsed username '{userName}' from claims token. Validating user in database registry.");
+                                $"User '{userName}' verified. Target UI path destination: {targetRedirectUri}");
 
-                            DbContext dbContext;
+                            AuthenticationCookieIssuer.IssueAuthenticationCookies(context.Response,
+                                dynamicEnvironment, userName);
 
+                            var useInterstitial = dynamicEnvironment.AppSettings("OAuthSignInInterstitial")
+                                .Equals("True", StringComparison.OrdinalIgnoreCase);
+
+                            if (useInterstitial && OAuthSignInInterstitial.IsSafeTarget(targetRedirectUri))
+                            {
+                                OAuthSignInInterstitial.Write(context.Response, targetRedirectUri);
+                            }
+                            else
+                            {
+                                OAuthSignInInterstitial.ApplyNoCacheHeaders(context.Response);
+                                context.Response.Redirect(targetRedirectUri);
+                            }
+
+                            context.HandleResponse();
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error(
+                                $"Critical exception during User OIDC Post-Ticket Processing for '{userName}': {ex.Message}",
+                                ex);
+
+                            await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
+                                oauthRemoteIp, oauthLocalIp, oauthUserAgent, 10, ex.Message);
+
+                            context.Fail("Internal server error validating identity.");
+                        }
+                        finally
+                        {
                             try
                             {
-                                dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                                    dynamicEnvironment.AppSettings("ConnectionString"), log);
-                            }
-                            catch (Exception ex)
-                            {
-                                log.Error(
-                                    $"Critical exception establishing database context for '{userName}': {ex.Message}",
-                                    ex);
-
-                                await LogOAuthFailureAsync(dynamicEnvironment, log, null, userName, oauthRemoteIp,
-                                    oauthLocalIp, oauthUserAgent, 10, ex.Message);
-
-                                context.Fail("Internal server error validating identity.");
-
-                                return;
-                            }
-
-                            try
-                            {
-                                var userRegistryRepository = new UserRegistryRepository(dbContext);
-                                var userRegistry = await userRegistryRepository.GetByUserNameAsync(userName);
-
-                                if (userRegistry == null)
-                                {
-                                    log.Warn(
-                                        $"Authentication Denied: User '{userName}' does not exist in Jube database.");
-
-                                    await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
-                                        oauthRemoteIp, oauthLocalIp, oauthUserAgent, 1, null);
-
-                                    context.Fail("User does not exist in Jube.");
-
-                                    return;
-                                }
-
-                                if (userRegistry.Active != 1)
-                                {
-                                    log.Warn(
-                                        $"Authentication Denied: User '{userName}' exists but account status is inactive (Active flag: {userRegistry.Active}).");
-
-                                    await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
-                                        oauthRemoteIp, oauthLocalIp, oauthUserAgent, 2, null);
-
-                                    context.Fail("User does not exist in Jube.");
-
-                                    return;
-                                }
-
-                                var userLoginRepository = new UserLoginRepository(dbContext, userName);
-
-                                var userLogin = new UserLogin
-                                {
-                                    RemoteIp = oauthRemoteIp,
-                                    LocalIp = oauthLocalIp,
-                                    UserAgent = oauthUserAgent,
-                                    Failed = 0,
-                                    AuthenticationTypeId = 3
-                                };
-
-                                await userLoginRepository.InsertAsync(userLogin);
-                                log.Info($"Login audit trail inserted for user '{userName}' from IP: {oauthRemoteIp}.");
-
-                                var forcedRedirect = dynamicEnvironment.AppSettings("OAuthForceRedirect");
-                                string targetRedirectUri;
-
-                                if (!string.IsNullOrWhiteSpace(forcedRedirect))
-                                {
-                                    if (Uri.TryCreate(forcedRedirect, UriKind.Absolute, out var forcedUri))
-                                    {
-                                        targetRedirectUri = forcedUri.ToString();
-
-                                        log.Info(
-                                            $"OAuthForceRedirect override active. Redirect target forced to: {targetRedirectUri}");
-                                    }
-                                    else
-                                    {
-                                        log.Warn(
-                                            $"OAuthForceRedirect value '{forcedRedirect}' is not a valid absolute URI. Ignoring override.");
-
-                                        targetRedirectUri = context.Properties?.RedirectUri ?? "/";
-                                    }
-                                }
-                                else
-                                {
-                                    targetRedirectUri = context.Properties?.RedirectUri ?? "/";
-                                }
-
-                                log.Info(
-                                    $"User '{userName}' verified. Target UI path destination: {targetRedirectUri}");
-
-                                AuthenticationCookieIssuer.IssueAuthenticationCookies(context.Response,
-                                    dynamicEnvironment, userName);
-
-                                var useInterstitial = dynamicEnvironment.AppSettings("OAuthSignInInterstitial")
-                                    .Equals("True", StringComparison.OrdinalIgnoreCase);
-
-                                if (useInterstitial && OAuthSignInInterstitial.IsSafeTarget(targetRedirectUri))
-                                {
-                                    OAuthSignInInterstitial.Write(context.Response, targetRedirectUri);
-                                }
-                                else
-                                {
-                                    OAuthSignInInterstitial.ApplyNoCacheHeaders(context.Response);
-                                    context.Response.Redirect(targetRedirectUri);
-                                }
-
-                                context.HandleResponse();
-                            }
-                            catch (Exception ex)
-                            {
-                                log.Error(
-                                    $"Critical exception during User OIDC Post-Ticket Processing for '{userName}': {ex.Message}",
-                                    ex);
-
-                                await LogOAuthFailureAsync(dynamicEnvironment, log, dbContext, userName,
-                                    oauthRemoteIp, oauthLocalIp, oauthUserAgent, 10, ex.Message);
-
-                                context.Fail("Internal server error validating identity.");
+                                await dbContext.CloseAsync();
                             }
                             finally
                             {
-                                try
-                                {
-                                    await dbContext.CloseAsync();
-                                }
-                                finally
-                                {
-                                    await dbContext.DisposeAsync();
-                                }
+                                await dbContext.DisposeAsync();
                             }
                         }
-                    };
-                });
-            }
+                    }
+                };
+            });
         }
 
         private static async Task LogOAuthFailureAsync(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
@@ -2028,10 +2231,20 @@ namespace Jube.App
             }
         }
 
+        private static void AddSingletonForUploadScan(IServiceCollection services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            var uploadScanGate = new UploadScanGate(dynamicEnvironment, log);
+            UploadScanGateProvider.Current = uploadScanGate;
+
+            services.AddSingleton<IUploadScanGate>(uploadScanGate);
+        }
+
         private static void AddSingletonForEngine(IServiceCollection services
             , DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, IConnection rabbitMqConnection,
-            CacheService cacheService, JsonSerializationHelper jsonSerializationHelper,
-            ITaskCoordinator taskCoordinator, IImplicitAsyncInvocationTracker implicitAsyncInvocationTracker,
+            CacheService cacheService, RespMessageQueueConnection respMessageQueueConnection,
+            JsonSerializationHelper jsonSerializationHelper,
+            TaskCoordinator taskCoordinator, IImplicitAsyncInvocationTracker implicitAsyncInvocationTracker,
             OpenTelemetryExcludeCache openTelemetryExcludeCache, LogCounterRuleCache logCounterRuleCache,
             Svirfd.SvirfdHost svirfdHost)
         {
@@ -2045,18 +2258,17 @@ namespace Jube.App
             }
 
             var engine = new Engine.Engine(dynamicEnvironment, log, rabbitMqConnection, cacheService,
-                jsonSerializationHelper, taskCoordinator, implicitAsyncInvocationTracker,
-                dynamicEnvironment.AppSettings("ReportConnectionString"), openTelemetryExcludeCache,
-                logCounterRuleCache, svirfdHost);
+                respMessageQueueConnection, jsonSerializationHelper, taskCoordinator, implicitAsyncInvocationTracker,
+                openTelemetryExcludeCache, logCounterRuleCache, svirfdHost);
 
             services.AddSingleton(engine);
         }
 
         private static OpenTelemetryExcludeCache AddSingletonForOpenTelemetryExcludeCache(IServiceCollection services,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ITaskCoordinator taskCoordinator)
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, TaskCoordinator taskCoordinator)
         {
             var openTelemetryExcludeCache =
-                new OpenTelemetryExcludeCache(dynamicEnvironment.AppSettings("ConnectionString"), log,
+                new OpenTelemetryExcludeCache(() => dynamicEnvironment.AppSettings("ConnectionString"), log,
                     taskCoordinator.BackgroundJobs);
 
             try
@@ -2078,10 +2290,10 @@ namespace Jube.App
         }
 
         private static LogCounterRuleCache AddSingletonForLogCounterRuleCache(IServiceCollection services, ILog log,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ITaskCoordinator taskCoordinator,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, TaskCoordinator taskCoordinator,
             OpenTelemetryExcludeCache openTelemetryExcludeCache)
         {
-            var logCounterRuleCache = new LogCounterRuleCache(dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var logCounterRuleCache = new LogCounterRuleCache(() => dynamicEnvironment.AppSettings("ConnectionString"), log,
                 backgroundJobs: taskCoordinator.BackgroundJobs)
             {
                 ExcludeCache = openTelemetryExcludeCache
@@ -2095,7 +2307,7 @@ namespace Jube.App
             return logCounterRuleCache;
         }
 
-        private static IImplicitAsyncInvocationTracker AddSingletonForImplicitAsyncInvocationTracker(
+        private static ImplicitAsyncInvocationTracker AddSingletonForImplicitAsyncInvocationTracker(
             IServiceCollection services, ILog log, IBackgroundJobRegistry backgroundJobs)
         {
             var implicitAsyncInvocationTracker = new ImplicitAsyncInvocationTracker(log, backgroundJobs);
@@ -2157,7 +2369,7 @@ namespace Jube.App
 
             services.AddSingleton<IAskJoobySettingEnvironment>(environment);
             var settings = new AskJoobySettings(
-                new AskJoobySettingOverrideStore(dynamicEnvironment.AppSettings("ConnectionString"), log),
+                new AskJoobySettingOverrideStore(() => dynamicEnvironment.AppSettings("ConnectionString"), log),
                 environment, TimeProvider.System, AskJoobySettingService.CacheSeconds);
 
             services.AddSingleton<IAskJoobySettings>(settings);
@@ -2199,12 +2411,13 @@ namespace Jube.App
         private static CacheService AddSingletonForCacheService(IServiceCollection services,
             ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> callbacks, int callbackTimeout,
             TaskCoordinator taskCoordinator, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log,
-            WatcherStreamRegistry watcherStreamRegistry)
+            WatcherStreamRegistry watcherStreamRegistry, ICancellationTokenProvider cancellationTokenProvider)
         {
             var lruJournalMaxAgeInterval = dynamicEnvironment.AppSettings("LruJournalMaxAgeInterval");
             var lruJournalMaxAgeValue = dynamicEnvironment.AppSettings("LruJournalMaxAgeValue");
 
-            if (!double.TryParse(lruJournalMaxAgeValue, out var value))
+            if (!double.TryParse(lruJournalMaxAgeValue, NumberStyles.Float | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture, out var value))
             {
                 value = 1;
             }
@@ -2223,7 +2436,7 @@ namespace Jube.App
 
             var cacheService =
                 ConnectToResp(dynamicEnvironment.AppSettings("RespConnectionString"),
-                    dynamicEnvironment.AppSettings("ConnectionString"),
+                    () => dynamicEnvironment.AppSettings("ConnectionString"),
                     callbacks,
                     callbackTimeout,
                     dynamicEnvironment.AppSettings("LocalCache").Equals("True", StringComparison.OrdinalIgnoreCase),
@@ -2246,12 +2459,39 @@ namespace Jube.App
                     int.Parse(dynamicEnvironment.AppSettings("RespReconnectRetryBaseDelay")),
                     int.Parse(dynamicEnvironment.AppSettings("RespReconnectRetryMaxDelay")),
                     dynamicEnvironment.AppSettings("RespBacklogFailFast")
-                        .Equals("True", StringComparison.OrdinalIgnoreCase));
+                        .Equals("True", StringComparison.OrdinalIgnoreCase),
+                    () => new RespConnectSettings(
+                        int.Parse(dynamicEnvironment.AppSettings("RespSentinelConnectTimeout")),
+                        int.Parse(dynamicEnvironment.AppSettings("RespSentinelSyncTimeout")),
+                        int.Parse(dynamicEnvironment.AppSettings("RespSentinelConnectRetry")),
+                        int.Parse(dynamicEnvironment.AppSettings("RespReconnectRetryBaseDelay")),
+                        int.Parse(dynamicEnvironment.AppSettings("RespReconnectRetryMaxDelay")),
+                        dynamicEnvironment.AppSettings("RespBacklogFailFast")
+                            .Equals("True", StringComparison.OrdinalIgnoreCase)),
+                    RespScanPageSize.Read(dynamicEnvironment, log));
 
-            if (dynamicEnvironment.AppSettings("EnableMigration").Equals("True", StringComparison.OrdinalIgnoreCase))
+            RespConnectionStringChangeReaction.Attach(dynamicEnvironment, cacheService, log);
+
+            ApplicationSchemaStartup.Publish(dynamicEnvironment, log);
+
+            var (rowWriter, orchestratorRun) =
+                AddSingletonForRespOrchestrator(services, log, dynamicEnvironment, cacheService, taskCoordinator);
+
+            if ("True".Equals(dynamicEnvironment.AppSettings("EnableRespOrchestrator"),
+                    StringComparison.OrdinalIgnoreCase))
             {
-                RunFluentMigrator(dynamicEnvironment, cacheService, log);
+                WaitForWritableRespPrimary(cacheService, cancellationTokenProvider, orchestratorRun, log);
             }
+
+            PlatformHoldBoot.MigrateThenWait(dynamicEnvironment,
+                () =>
+                {
+                    RunFluentMigrator(dynamicEnvironment, cacheService, log);
+                }, log);
+
+            ApplicationSchemaStartup.AssertOtherConnections(dynamicEnvironment, log);
+
+            _ = taskCoordinator.RunAsync("RespOrchestratorRowWriterTask", rowWriter.StartAsync);
 
             taskCoordinator.BackgroundJobs.Register("InstantiateRepositoriesAsync", oneShot: true);
 
@@ -2261,6 +2501,18 @@ namespace Jube.App
             services.AddSingleton(cacheService);
 
             return cacheService;
+        }
+
+        private static RespMessageQueueConnection AddSingletonForRespMessageQueueConnection(
+            IServiceCollection services, CacheService cacheService,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            var respMessageQueueConnection =
+                RespMessageQueueConnectionFactory.Create(cacheService, dynamicEnvironment, log);
+
+            services.AddSingleton(_ => respMessageQueueConnection);
+
+            return respMessageQueueConnection;
         }
 
         private static DynamicEnvironment.DynamicEnvironment AddSingletonForDynamicEnvironmentAndLogging(
@@ -2291,27 +2543,304 @@ namespace Jube.App
         private static void ConfigureObservabilityThresholds(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             ILog log)
         {
-            Postgres.SlowStatementSeconds = (int)Code.HostedServiceSettings.Number(dynamicEnvironment, log,
+            Postgres.SlowStatementSeconds = (int)DynamicEnvironmentNumber.NonNegative(dynamicEnvironment, log,
                 "DynamicSqlSlowStatementSeconds", 5);
 
             Postgres.JitEnabled = "True".Equals(dynamicEnvironment.AppSettings("DynamicSqlJit"),
                 StringComparison.OrdinalIgnoreCase);
         }
 
-        public static BackgroundServiceExceptionBehavior HostedServiceFaultBehaviour(
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
+        public static ShutdownBudget ShutdownBudgetFor(DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            ILog log)
         {
-            return "True".Equals(dynamicEnvironment.AppSettings("HostedServiceFaultStopsHost"),
-                StringComparison.OrdinalIgnoreCase)
-                ? BackgroundServiceExceptionBehavior.StopHost
-                : BackgroundServiceExceptionBehavior.Ignore;
+            return new ShutdownBudget(TimeSpan.FromSeconds(DynamicEnvironmentNumber.NonNegative(dynamicEnvironment, log,
+                "ShutdownBudgetSeconds", 45)));
         }
 
-        private static void ConfigureHostedServiceFaultBehaviour(IServiceCollection services,
-            DynamicEnvironment.DynamicEnvironment dynamicEnvironment)
+        private static void ConfigureShutdownBudget(IServiceCollection services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
         {
-            var behaviour = HostedServiceFaultBehaviour(dynamicEnvironment);
-            services.Configure<HostOptions>(options => options.BackgroundServiceExceptionBehavior = behaviour);
+            var budget = ShutdownBudgetFor(dynamicEnvironment, log);
+            services.Configure<HostOptions>(options => options.ShutdownTimeout = budget.Total);
+        }
+
+        public static void StartJobsNeededBeforeListening(IServiceProvider services)
+        {
+            StartAll(ComposeJobsStartedBeforeListening(services,
+                services.GetRequiredService<DynamicEnvironment.DynamicEnvironment>(),
+                services.GetRequiredService<ILog>()));
+        }
+
+        public static IReadOnlyList<Action> ComposeJobsStartedBeforeListening(IServiceProvider services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            var taskCoordinator = services.GetRequiredService<TaskCoordinator>();
+            var stopping = CancellationTokenSource.CreateLinkedTokenSource(taskCoordinator.CancellationToken,
+                services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping).Token;
+            var drained = taskCoordinator.CancellationToken;
+
+            return
+            [
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "ClientAssetPublisher:Publish",
+                    services.GetRequiredService<ClientAssetPublisher>().StartPublishAsync, stopping,
+                    services.GetRequiredService<ClientAssetPublisher>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "ClientAssetPublisher:Compress",
+                    services.GetRequiredService<ClientAssetPublisher>().StartCompressAsync, stopping,
+                    services.GetRequiredService<ClientAssetPublisher>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "SvirfdStartup:Start",
+                    services.GetRequiredService<SvirfdStartup>().StartAsync, stopping,
+                    services.GetRequiredService<SvirfdStartup>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "WafEnabled",
+                    "WafRegistryRefresh:Refresh",
+                    services.GetRequiredService<WafRegistryRefreshService>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "DynamicEnvironmentRefreshService:Refresh",
+                    services.GetRequiredService<DynamicEnvironmentRefreshService>().StartAsync, drained),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "PlatformHoldMonitor:Poll",
+                    services.GetRequiredService<PlatformHoldMonitor>().StartAsync, drained)
+            ];
+        }
+
+        public static IReadOnlyList<Action> ComposeJobsStartedOnceListening(IServiceProvider services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        {
+            var taskCoordinator = services.GetRequiredService<TaskCoordinator>();
+            var stopping = CancellationTokenSource.CreateLinkedTokenSource(taskCoordinator.CancellationToken,
+                services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping).Token;
+            var drained = taskCoordinator.CancellationToken;
+
+            return
+            [
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableFirstResponder",
+                    JobWakeNames.FirstResponder, services.GetRequiredService<FirstResponderJobs>().StartAsync,
+                    stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableModelBenchmark",
+                    JobWakeNames.AskJoobyBenchmark, services.GetRequiredService<AskJoobyBenchmarkJobs>().StartAsync,
+                    stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableSanctionEntryImportJobs",
+                    JobWakeNames.SanctionEntryImport,
+                    services.GetRequiredService<SanctionEntryImportJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    JobWakeNames.UploadScanProbe,
+                    services.GetRequiredService<UploadScanProbeJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableArchiveKeyReindex",
+                    JobWakeNames.ArchiveKeyReindex,
+                    services.GetRequiredService<ArchiveKeyReindexJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseKeyJournalPeers",
+                    "CaseKeyJournalJobs:Peers",
+                    services.GetRequiredService<CaseKeyJournalJobs>().StartPeersAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseKeyJournalTagJobs",
+                    JobWakeNames.CaseKeyJournalTagJobs,
+                    services.GetRequiredService<CaseKeyJournalJobs>().StartTagJobsAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseSimilarity",
+                    "CaseSimilarityJobs:Sweep",
+                    services.GetRequiredService<CaseSimilarityJobs>().StartAsync, stopping,
+                    services.GetRequiredService<CaseSimilarityJobs>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphArchiveKeyIndex",
+                    "GraphJobs:ArchiveKeyIndex",
+                    services.GetRequiredService<GraphJobs>().StartArchiveKeyIndexAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphBuild",
+                    "GraphJobs:Build",
+                    services.GetRequiredService<GraphJobs>().StartBuildAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphBuild",
+                    "GraphJobs:BuildQueue",
+                    services.GetRequiredService<GraphJobs>().StartBuildQueueAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphHubs",
+                    "GraphJobs:Hubs",
+                    services.GetRequiredService<GraphJobs>().StartHubsAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphCommunities",
+                    "GraphJobs:Communities",
+                    services.GetRequiredService<GraphJobs>().StartCommunitiesAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphDistance",
+                    "GraphJobs:Distance",
+                    services.GetRequiredService<GraphJobs>().StartDistanceAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphPatterns",
+                    "GraphJobs:Patterns",
+                    services.GetRequiredService<GraphJobs>().StartPatternsAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphEntityResolution",
+                    "GraphJobs:EntityResolution",
+                    services.GetRequiredService<GraphJobs>().StartEntityResolutionAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableGraphRetention",
+                    "GraphJobs:Retention",
+                    services.GetRequiredService<GraphJobs>().StartRetentionAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseNarratives",
+                    "CaseNarrativeJobs:Narratives",
+                    services.GetRequiredService<CaseNarrativeJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableModelDriftMonitoring",
+                    "ModelDriftJobs:Check",
+                    services.GetRequiredService<ModelDriftJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableRagCorpusSync",
+                    "RagCorpusSyncJobs:Sync",
+                    services.GetRequiredService<RagCorpusSyncJobs>().StartAsync, stopping,
+                    services.GetRequiredService<RagCorpusSyncJobs>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableExhaustiveInstanceDatasetUploadJobs",
+                    JobWakeNames.ExhaustiveInstanceDatasetUpload,
+                    services.GetRequiredService<ExhaustiveInstanceDatasetUploadJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnablePreservationOperationJobs",
+                    JobWakeNames.PreservationOperation,
+                    services.GetRequiredService<PreservationOperationJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseTriage",
+                    "CaseTriageJobs:Triage",
+                    services.GetRequiredService<CaseTriageJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableCaseTriageReplay",
+                    JobWakeNames.CaseTriageReplay,
+                    services.GetRequiredService<CaseTriageReplayJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableEntityRiskReview",
+                    "EntityRiskReviewJobs:Review",
+                    services.GetRequiredService<EntityRiskReviewJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableModelGovernanceReview",
+                    "ModelGovernanceReviewJobs:Review",
+                    services.GetRequiredService<ModelGovernanceReviewJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableAskJooby",
+                    "RoutingExemplarWarmup:Warmup",
+                    services.GetRequiredService<RoutingExemplarWarmupJobs>().StartAsync, stopping,
+                    services.GetRequiredService<RoutingExemplarWarmupJobs>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableAskJooby",
+                    "AskJoobyAbandonedTurnSweep:Sweep",
+                    services.GetRequiredService<AskJoobyAbandonedTurnSweepJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "RevokedSessionSweeper:Sweep",
+                    services.GetRequiredService<RevokedSessionSweeper>().StartAsync, stopping,
+                    services.GetRequiredService<RevokedSessionSweeper>().Prepare),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "EntityApprovalNoneRequired:Sweep",
+                    services.GetRequiredService<EntityApprovalNoneRequiredJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, null,
+                    "CaseNarrativeRefreshJobs:Refresh",
+                    services.GetRequiredService<CaseNarrativeRefreshJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "WafEnabled",
+                    "WafAttackFlush:Flush",
+                    services.GetRequiredService<WafAttackFlushService>().StartAsync, drained),
+
+                .. ComposeJobsOfTheProcessFeature(services, dynamicEnvironment, log, taskCoordinator, stopping)
+            ];
+        }
+
+        private static IReadOnlyList<Action> ComposeJobsOfTheProcessFeature(IServiceProvider services,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, TaskCoordinator taskCoordinator,
+            CancellationToken stopping)
+        {
+            if (!"True".Equals(dynamicEnvironment.AppSettings("EnableProcess"), StringComparison.OrdinalIgnoreCase))
+            {
+                return [];
+            }
+
+            Action[] engineJobs =
+            [
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableProcess",
+                    JobWakeNames.ProcessOutbox,
+                    services.GetRequiredService<ProcessOutboxJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableProcess",
+                    "ProcessCatalogue:Reconcile",
+                    services.GetRequiredService<ProcessCatalogueJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableProcess",
+                    "ProcessTaskNotifier:Sweep",
+                    services.GetRequiredService<ProcessTaskNotifierJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableProcess",
+                    "CaseDecisionExpiry:Sweep",
+                    services.GetRequiredService<CaseDecisionExpiryJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "EnableProcess",
+                    "ProcessDecisionLog:Collect",
+                    services.GetRequiredService<ProcessDecisionLogJobs>().StartAsync, stopping),
+
+                BackgroundJob(taskCoordinator, dynamicEnvironment, log, "ProcessWorkerEnabled",
+                    "ProcessWorker:Poll",
+                    services.GetRequiredService<ProcessWorkerJobs>().StartAsync, stopping)
+            ];
+
+            var engineReady = services.GetRequiredService<ProcessEngineReadyWait>();
+
+            return
+            [
+                () =>
+                {
+                    taskCoordinator.BackgroundJobs.Register("ProcessEngineReadyWait", oneShot: true);
+
+                    _ = taskCoordinator.RunAsync("ProcessEngineReadyWait", async token =>
+                    {
+                        await engineReady.WaitAsync(token).ConfigureAwait(false);
+
+                        foreach (var start in engineJobs)
+                        {
+                            start();
+                        }
+                    }, stopping);
+                }
+            ];
+        }
+
+        public static Action BackgroundJob(TaskCoordinator taskCoordinator,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log, string enable, string name,
+            Func<CancellationToken, Task> start, CancellationToken token, Func<bool> prepare = null)
+        {
+            return () =>
+            {
+                try
+                {
+                    if ((enable == null || "True".Equals(dynamicEnvironment.AppSettings(enable),
+                            StringComparison.OrdinalIgnoreCase))
+                        && (prepare == null || prepare()))
+                    {
+                        _ = taskCoordinator.RunAsync(name, start, token);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    log.Error($"Startup: the background job {name} could not be started.", ex);
+                }
+            };
+        }
+
+        private static void StartAll(IReadOnlyList<Action> jobs)
+        {
+            foreach (var start in jobs)
+            {
+                start();
+            }
         }
 
         private static void ValidateConnectionToPostgres(string connectionString, ILog log)
@@ -2405,7 +2934,7 @@ namespace Jube.App
         }
 
         private static CacheService ConnectToResp(string respConnectionString,
-            string postgresConnectionString,
+            Func<string> postgresConnectionString,
             ConcurrentDictionary<Guid, TaskCompletionSource<Callback>> callbacks,
             int callbackTimeout,
             bool localCache, bool localCacheFill,
@@ -2421,7 +2950,9 @@ namespace Jube.App
             int sentinelConnectRetry,
             int reconnectRetryBaseDelayMilliseconds,
             int reconnectRetryMaxDelayMilliseconds,
-            bool backlogFailFast)
+            bool backlogFailFast,
+            Func<RespConnectSettings> connectSettings,
+            int scanPageSize)
         {
             const int retryRespConnectionRetry = 10;
 
@@ -2444,7 +2975,8 @@ namespace Jube.App
                         localCacheBytes, messagePackCompression, storePayloadCountsAndBytes,
                         publishSubscribe, hsetOffload, maxLruAge, activationRuleIdempotency, log,
                         sentinelConnectTimeoutMilliseconds, sentinelSyncTimeoutMilliseconds, sentinelConnectRetry,
-                        reconnectRetryBaseDelayMilliseconds, reconnectRetryMaxDelayMilliseconds, backlogFailFast);
+                        reconnectRetryBaseDelayMilliseconds, reconnectRetryMaxDelayMilliseconds, backlogFailFast,
+                        connectSettings, scanPageSize);
 
                     if (log.IsInfoEnabled)
                     {
@@ -2514,13 +3046,24 @@ namespace Jube.App
                 }
             }
 
+            using var migrationLock = MigrationAdvisoryLock.Acquire(connectionString, log);
+
+            ApplicationSchemaStartup.PrepareForMigration(connectionString,
+                dynamicEnvironment.AppSettings("MigrationConnectionString") != null
+                    ? "MigrationConnectionString"
+                    : "ConnectionString");
+
+            RunUpgradePreflight(connectionString, log);
+
             using var serviceCollection = new ServiceCollection().AddFluentMigratorCore()
+                .AddSingleton<IConventionSet>(new DefaultConventionSet(ApplicationSchema.Name, null))
                 .AddSingleton(dynamicEnvironment)
                 .AddSingleton(cacheService)
                 .AddSingleton(log)
                 .ConfigureRunner(rb => rb
                     .AddPostgres11_0()
                     .WithGlobalConnectionString(connectionString)
+                    .WithGlobalCommandTimeout(TimeSpan.Zero)
                     .ScanIn(typeof(AddActivationWatcherTableIndex).Assembly).For.Migrations())
                 .BuildServiceProvider(false);
 
@@ -2531,6 +3074,20 @@ namespace Jube.App
             LogSeedsNotApplied(connectionString, log);
 
             UnanalysedTableAnalyser.Run(connectionString, log);
+        }
+
+        private static void RunUpgradePreflight(string connectionString, ILog log)
+        {
+#pragma warning disable VSTHRD002
+            if (new AppliedMigrationVersionReader(connectionString)
+                .HoldsAsync(MigrationVersions.HighestDeclared(), CancellationToken.None).GetAwaiter().GetResult())
+            {
+                return;
+            }
+
+            new UpgradePreflight(new UpgradePreflightProbe(connectionString))
+                .EnsureAsync(log, CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         private static void LogSeedsNotApplied(string connectionString, ILog log)
@@ -2553,7 +3110,7 @@ namespace Jube.App
             }
         }
 
-        private void ConfigureThreadPool(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
+        private static void ConfigureThreadPool(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, ILog log)
         {
             if (dynamicEnvironment.AppSettings("ThreadPoolManualControl")
                 .Equals("True", StringComparison.OrdinalIgnoreCase))

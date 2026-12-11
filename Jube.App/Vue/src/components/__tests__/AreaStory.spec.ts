@@ -52,6 +52,7 @@ vi.mock('../AreaRootCard.vue', async () =>
 )
 
 import AreaStory from '../AreaStory.vue'
+import AreaStoryToolbarHost from './AreaStoryToolbarHost.vue'
 
 let harness: Harness | undefined
 
@@ -149,6 +150,23 @@ describe('AreaStory', () => {
     expect(beat('entry')?.getAttribute('data-state')).toBe('receipt')
     expect(beat('root')?.getAttribute('data-state')).toBe('working')
     expect(paths()).toEqual(['rules'])
+  })
+
+  it('gives the root receipt the context of its records', async () => {
+    harness = await mount()
+
+    await click('root-card-open')
+    await harness.settle()
+
+    expect(beat('root')?.textContent).toContain('1')
+    expect(beat('root')?.querySelectorAll('.badge').length).toBeGreaterThan(0)
+  })
+
+  it('counts only the rows the root shows', async () => {
+    harness = await mount({ solo: true, roots: [{ ...rules, rowFilter: () => false }] })
+    await harness.settle()
+
+    expect(beat('root')?.querySelectorAll('.badge')).toHaveLength(1)
   })
 
   it('goes straight to the only root when it is solo', async () => {
@@ -286,5 +304,31 @@ describe('AreaStory', () => {
 
     expect(beat('entry')?.getAttribute('data-state')).toBe('working')
     expect(harness.byTestId('story-discard-dialog')?.hasAttribute('open')).toBe(false)
+  })
+
+  it('forwards its toolbar slot to the list of the root it opens', async () => {
+    harness = await mountWith(
+      AreaStoryToolbarHost,
+      { title: 'Reference', roots: [rules], views: {}, solo: true },
+      ['path'],
+    )
+
+    expect(harness.byTestId('crud')?.querySelector('[data-testid="toolbar-probe"]')).not.toBeNull()
+  })
+
+  it('tells the toolbar slot which root the list belongs to', async () => {
+    harness = await mountWith(
+      AreaStoryToolbarHost,
+      { title: 'Reference', roots: [rules], views: {}, solo: true },
+      ['path'],
+    )
+
+    expect(harness.byTestId('toolbar-probe')?.getAttribute('data-root-id')).toBe('rules')
+  })
+
+  it('gives the list no toolbar when the story has no toolbar slot', async () => {
+    harness = await mount({ solo: true, roots: [rules] })
+
+    expect(harness.byTestId('toolbar-probe')).toBeNull()
   })
 })

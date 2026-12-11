@@ -11,23 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.App.Code;
 using Jube.Data.Context;
-using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 using Jube.Dto.Query.AskJoobyRunMonitor;
 using Jube.Service.Query.AskJoobyRunMonitor;
-using Jube.Service.Query.AskJoobyRunMonitor.Models;
 using Jube.Service.Exceptions.Query.AskJoobyRunMonitor;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
 namespace Jube.App.Endpoints.Query
@@ -42,50 +39,19 @@ namespace Jube.App.Endpoints.Query
                 .RequireAuthorization()
                 .WithTags("AskJoobyRunMonitor");
 
-            group.MapPost("", ListAsync)
-                .ValidateAntiforgeryForCookieSessions()
-                .Produces<AskJoobyRunMonitorListDto>()
-                .Produces((int)HttpStatusCode.BadRequest)
-                .Produces((int)HttpStatusCode.Forbidden)
-                .WithName("AskJoobyRunMonitorList");
-
-            group.MapGet("Live", LiveAsync)
-                .Produces<AskJoobyRunMonitorListDto>()
-                .Produces((int)HttpStatusCode.Forbidden)
-                .WithName("AskJoobyRunMonitorLive");
-
             group.MapGet("{rootRunId:int}", GetAsync)
+                .RequirePermission(AskJoobyRunMonitorService.RequiredPermissions)
                 .Produces<AskJoobyRunMonitorDetailDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyRunMonitorGet");
 
             group.MapGet("{rootRunId:int}/ToolCalls/{toolCallId:int}", ToolCallAsync)
+                .RequirePermission(AskJoobyRunMonitorService.ControlPermissions)
                 .Produces<AskJoobyRunMonitorToolCallDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("AskJoobyRunMonitorToolCall");
-        }
-
-        private static Task<IResult> ListAsync([FromBody] AskJoobyRunMonitorRequestDto request,
-            HttpContext context, ILog log,
-            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
-        {
-            return ExecuteAsync("POST", Base, context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(
-                    new AskJoobyRunMonitorFilter(request.From, request.To, request.StateId, request.StopReasonId,
-                        request.Agent, request.User, request.TenantRegistryId, request.HealthFlagId,
-                        request.MinDurationSeconds, request.MinTokens, request.AfterId, request.PageSize), token)),
-                token);
-        }
-
-        private static Task<IResult> LiveAsync(HttpContext context, ILog log,
-            DynamicEnvironment.DynamicEnvironment environment, CancellationToken token)
-        {
-            return ExecuteAsync("GET", $"{Base}/Live", context, log, environment,
-                async service => TypedResults.Ok(await service.ListAsync(
-                    new AskJoobyRunMonitorFilter(StateId: (int)AskJoobyRunMonitorState.Live, PageSize: AskJoobyRunMonitorService.MaximumPageSize),
-                    token)), token);
         }
 
         private static Task<IResult> GetAsync(int rootRunId, HttpContext context, ILog log,
@@ -115,9 +81,9 @@ namespace Jube.App.Endpoints.Query
             try
             {
                 var service = await AskJoobyRunMonitorService.CreateAsync(dbContext, user, log,
-                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(), token: token,
-                    settings: httpContext.RequestServices.GetService(typeof(Jube.AskJooby.Settings.Interfaces.IAskJoobySettings))
-                        as Jube.AskJooby.Settings.Interfaces.IAskJoobySettings);
+                    httpContext.RequestServices.GetRequiredService<IStringLocalizerFactory>(),
+                    settings: httpContext.RequestServices.GetService(typeof(AskJooby.Settings.Interfaces.IAskJoobySettings))
+                        as AskJooby.Settings.Interfaces.IAskJoobySettings, token: token);
 
                 return await action(service);
             }

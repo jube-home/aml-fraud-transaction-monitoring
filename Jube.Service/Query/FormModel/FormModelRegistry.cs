@@ -139,7 +139,8 @@ namespace Jube.Service.Query.FormModel
                     model.Roles = new FormRolesDto
                     {
                         Endpoint = $"/api/{area}Role",
-                        ParentKey = $"{CamelCase(area)}Guid"
+                        ParentKey = $"{CamelCase(area)}Guid",
+                        Hint = RolesHint(area)
                     };
                 }
 
@@ -152,6 +153,17 @@ namespace Jube.Service.Query.FormModel
                     model.Values = Values(area, model, values, models, failures);
                 }
             }
+        }
+
+        private static string RolesHint(string area)
+        {
+            return FormModelKeys.RolesHint(area) switch
+            {
+                "roles.hint.model" =>
+                    "Roles decide which users may post transactions to this model and whose reporting queries see its data. They do not hide the model from configuration.",
+                "roles.hint.caseWorkflow" => "Roles decide who sees and uses this when working a case.",
+                _ => "Roles decide who can open this."
+            };
         }
 
         private static List<FormChildDto> Children(string area, Type type, Dictionary<string, FormModelDto> models,
@@ -258,21 +270,21 @@ namespace Jube.Service.Query.FormModel
                 });
             }
 
-            if (parent.Approval == null)
+            if (parent.Approval != null)
             {
-                failures.Add($"{area}: values need the owning record to be approved, so it needs FormApproval");
-
-                return null;
+                return new FormValuesDto
+                {
+                    Area = valueArea,
+                    Endpoint = valueModel.Endpoint,
+                    ParentField = valueModel.Keys.Parent,
+                    ParentKind = parent.Approval.Kind,
+                    Fields = fields
+                };
             }
 
-            return new FormValuesDto
-            {
-                Area = valueArea,
-                Endpoint = valueModel.Endpoint,
-                ParentField = valueModel.Keys.Parent,
-                ParentKind = parent.Approval.Kind,
-                Fields = fields
-            };
+            failures.Add($"{area}: values need the owning record to be approved, so it needs FormApproval");
+
+            return null;
         }
 
         private static Dictionary<Type, Dictionary<string, MemberRules>> RulesByDto(Assembly validators,
@@ -364,11 +376,6 @@ namespace Jube.Service.Query.FormModel
             var groups = type.GetCustomAttributes<FormGroupAttribute>()
                 .ToDictionary(g => g.Path, g => g.Order, StringComparer.Ordinal);
 
-            int GroupOrder(string path)
-            {
-                return groups.GetValueOrDefault(path, int.MaxValue);
-            }
-
             return new FormModelDto
             {
                 Area = endpoint.Area,
@@ -392,7 +399,6 @@ namespace Jube.Service.Query.FormModel
                             Path = g.Path,
                             Label = g.Label ?? Humanise(g.Path.Split('/')[^1]),
                             Order = g.Order,
-                            Collapsed = g.Collapsed,
                             Widget = g.Widget
                         })
                 ],
@@ -410,6 +416,11 @@ namespace Jube.Service.Query.FormModel
                         .ThenBy(c => c.Field, StringComparer.Ordinal)
                 ]
             };
+
+            int GroupOrder(string path)
+            {
+                return groups.GetValueOrDefault(path, int.MaxValue);
+            }
         }
 
         private const int MaxRadioOptions = 4;
@@ -445,6 +456,7 @@ namespace Jube.Service.Query.FormModel
                 ReadOnly = field.ReadOnly,
                 Placeholder = field.Placeholder,
                 Help = field.Help,
+                Token = field.Token,
                 Editor = property.GetCustomAttribute<FormEditorAttribute>()?.Component,
                 Lookup = lookup == null
                     ? null
@@ -535,10 +547,8 @@ namespace Jube.Service.Query.FormModel
 
             var unknown = allowed?.Where(name => options.EnumType.GetField(name) == null).ToList() ?? [];
 
-            foreach (var name in unknown)
-            {
-                failures.Add($"{property.DeclaringType?.Name}.{property.Name}: {options.EnumType.Name} has no member {name}");
-            }
+            failures.AddRange(unknown.Select(name =>
+                $"{property.DeclaringType?.Name}.{property.Name}: {options.EnumType.Name} has no member {name}"));
 
             return choices;
         }
@@ -612,9 +622,7 @@ namespace Jube.Service.Query.FormModel
             {
                 var roles = new Dictionary<string, string?>
                 {
-                    ["filterJson"] = exhaustiveFilter.FilterJson,
-                    ["filterSql"] = exhaustiveFilter.FilterSql,
-                    ["filterTokens"] = exhaustiveFilter.FilterTokens
+                    ["filterJson"] = exhaustiveFilter.FilterJson
                 };
                 var reads = new Dictionary<string, string?>
                 {
@@ -636,7 +644,8 @@ namespace Jube.Service.Query.FormModel
                     ["displayKind"] = datasource.DisplayKind,
                     ["grid"] = datasource.Grid,
                     ["template"] = datasource.Template,
-                    ["mapping"] = datasource.Mapping
+                    ["mapping"] = datasource.Mapping,
+                    ["gridHidden"] = datasource.GridHidden
                 };
 
                 editors.Add(Claim("datasource", null, roles, type, fields, failures));
@@ -661,6 +670,29 @@ namespace Jube.Service.Query.FormModel
                 editors.Add(Claim("caseSql", null, new Dictionary<string, string?> { ["sql"] = caseSql.Sql }, type,
                     fields, failures));
             }
+
+            var caseTemplate = type.GetCustomAttribute<CaseTemplateEditorAttribute>();
+
+            if (caseTemplate != null)
+            {
+                editors.Add(Claim("caseTemplate", null,
+                    new Dictionary<string, string?> { ["html"] = caseTemplate.Html }, type, fields, failures));
+            }
+
+            var outcome = type.GetCustomAttribute<OutcomeEditorAttribute>();
+
+            if (outcome == null)
+            {
+                return editors;
+            }
+
+            var outcomeRoles = new Dictionary<string, string?>
+            {
+                ["decline"] = outcome.Decline,
+                ["hold"] = outcome.Hold
+            };
+
+            editors.Add(Claim("outcome", null, outcomeRoles, type, fields, failures));
 
             return editors;
         }

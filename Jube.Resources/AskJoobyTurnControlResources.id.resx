@@ -55,6 +55,6 @@
     <value>Percakapan tersebut tidak ada.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Giliran tersebut tidak ada.</value>
+    <value>Eksekusi tersebut tidak ada.</value>
   </data>
 </root>

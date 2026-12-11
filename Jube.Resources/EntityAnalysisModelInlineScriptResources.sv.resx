@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>Det valda inbäddade skriptet har en offentlig egenskap vars namn inte är en enkel token: {Names}. Byt namn på egenskapen i skriptet till bokstäver, siffror och understreck (utan att börja med en siffra), eftersom dess arkivnyckel, ärendefält och regler använder namnet som token.</value>
+  </data>
 </root>

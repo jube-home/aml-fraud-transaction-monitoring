@@ -91,7 +91,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<EntityAnalysisModelHttpAdaptation>> GetByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.EntityAnalysisModelHttpAdaptation
                 .Where(w =>
@@ -149,48 +149,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<EntityAnalysisModelHttpAdaptation> UpdateAsync(EntityAnalysisModelHttpAdaptation model,
+        public Task<EntityAnalysisModelHttpAdaptation> UpdateAsync(EntityAnalysisModelHttpAdaptation model,
             CancellationToken token = default)
         {
-            var existing = await dbContext.EntityAnalysisModelHttpAdaptation
-                .FirstOrDefaultAsync(w => w.Id
-                                          == model.Id
-                                          && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                                              !tenantRegistryId.HasValue)
-                                          && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            if (!await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
-                    .ConfigureAwait(false))
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var audit = EntityAnalysisModelHttpAdaptationVersionMapper.ToVersion(existing);
-            audit.EntityAnalysisModelHttpAdaptationId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public Task DeleteAsync(int id, CancellationToken token = default)
@@ -213,7 +175,7 @@ namespace Jube.Data.Repository
 
         public async Task<IEnumerable<EntityAnalysisModelHttpAdaptation>>
             GetApprovedByEntityAnalysisModelIdOrderByPriorityAsync(
-                int entityAnalysisModelId, int approvalsRequired = 1,
+                int entityAnalysisModelId,
                 CancellationToken token = default)
         {
             var current = await dbContext.EntityAnalysisModelHttpAdaptation
@@ -228,7 +190,49 @@ namespace Jube.Data.Repository
                     EntityApprovalKind.EntityAnalysisModelHttpAdaptation,
                     nameof(EntityAnalysisModelHttpAdaptationVersion.EntityAnalysisModelHttpAdaptationId),
                     tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<EntityAnalysisModelHttpAdaptation> UpdateVersionedAsync(
+            EntityAnalysisModelHttpAdaptation model,
+            CancellationToken token)
+        {
+            var existing = await dbContext.EntityAnalysisModelHttpAdaptation
+                .FirstOrDefaultAsync(w => w.Id
+                                          == model.Id
+                                          && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                                              !tenantRegistryId.HasValue)
+                                          && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null
+                || !await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
+                    .ConfigureAwait(false))
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<EntityAnalysisModelHttpAdaptation>(dbContext,
+                existing.Id, model.Version, existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var audit = EntityAnalysisModelHttpAdaptationVersionMapper.ToVersion(existing);
+            audit.EntityAnalysisModelHttpAdaptationId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

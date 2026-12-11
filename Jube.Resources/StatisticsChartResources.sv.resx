@@ -51,4 +51,7 @@
     <data name="Median" xml:space="preserve">
         <value>Median</value>
     </data>
+  <data name="BoxPlotSubtitle" xml:space="preserve">
+    <value>Kvartiler, morrhår och extremvärden</value>
+  </data>
 </root>

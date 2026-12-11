@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -72,7 +73,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 context.TraceLog($"is evaluating Sanctions {entityAnalysisModelSanction.Name}.");
 
                 var itemStopwatch = Stopwatch.StartNew();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
+                var startBytes = AllocationMeter.AllocatedBytes();
 
                 try
                 {
@@ -103,7 +104,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 finally
                 {
                     itemStopwatch.Stop();
-                    var allocated = GC.GetAllocatedBytesForCurrentThread() - startBytes;
+                    var allocated = AllocationMeter.AllocatedBytes() - startBytes;
 
                     items[entityAnalysisModelSanction.Name] = new TaskPerformance(
                         (long)(itemStopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency)),
@@ -279,6 +280,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             string multiPartStringValue, EntityAnalysisModelSanction entityAnalysisModelSanction,
             double aggregateLevenshteinDistance, string matchesJson)
         {
+            if (!context.Effects.Allows(ReplayEffect.SanctionsCacheWrite))
+            {
+                context.TraceLog($"is reprocessing, so the sanctions cache is not written.");
+
+                return;
+            }
+
             context.TraceLog($"is about to insert cache payload.");
 
             var write = TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
@@ -348,12 +356,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             {
                 var detail = JsonConvert.DeserializeObject<List<SanctionMatchDetail>>(matchesJson);
 
-                if (detail is { Count: > 0 })
+                if (detail is not { Count: > 0 })
                 {
-                    context.EntityAnalysisModelInstanceEntryPayload.SanctionMatch ??= [];
-                    context.EntityAnalysisModelInstanceEntryPayload.SanctionMatch[entityAnalysisModelSanction.Name] =
-                        detail.Take(MatchDetailMaximum(context)).ToList();
+                    return;
                 }
+
+                context.EntityAnalysisModelInstanceEntryPayload.SanctionMatch ??= [];
+                context.EntityAnalysisModelInstanceEntryPayload.SanctionMatch[entityAnalysisModelSanction.Name] =
+                    [.. detail.Take(MatchDetailMaximum(context))];
             }
             catch (JsonException ex)
             {

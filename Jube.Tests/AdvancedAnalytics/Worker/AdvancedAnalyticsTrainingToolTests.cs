@@ -23,6 +23,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools.Interfaces;
 using Xunit;
 using Jube.Service.Agent.AdvancedAnalyticsTools.Models;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
+using Jube.Service.Query.JobAwait;
 
 namespace Jube.Test.AdvancedAnalytics.Worker
 {
@@ -180,10 +181,32 @@ namespace Jube.Test.AdvancedAnalytics.Worker
             view.Activated.Should().BeFalse();
         }
 
+        [Fact]
+        [Trait("Covers", "GetTrainingRunResultAsync")]
+        public async Task TheResultToolWaitsForTheRunBeforeReadingItAndSaysSoAsync()
+        {
+            var gateway = new RecordingRuns();
+            var tools = new LogisticRegressionTrainingRunTools(gateway);
+
+            await tools.GetTrainingRunResultAsync(11);
+
+            gateway.Waited.Should().Be((11, JobAwaiter.DefaultWaitSeconds));
+            gateway.ReadAfterWaiting.Should().BeTrue();
+
+            await tools.GetTrainingRunResultAsync(12, 0);
+
+            gateway.Waited.Should().Be((12, 0));
+
+            Tool("SubmitLogisticRegressionTraining").Description.Should().Contain("waits for the run to finish");
+            Tool("GetTrainingRunStatus").Description.Should().Contain("no need to poll");
+        }
+
         private sealed class RecordingRuns : IAdvancedAnalyticsTrainingRuns
         {
             public TrainingRunSubmitRequest? Submitted { get; private set; }
             public int Cancelled { get; private set; }
+            public (int RunId, int WaitSeconds)? Waited { get; private set; }
+            public bool ReadAfterWaiting { get; private set; }
 
             public Task<TrainingRunSubmissionView> SubmitAsync(TrainingRunSubmitRequest request,
                 CancellationToken token = default)
@@ -205,8 +228,17 @@ namespace Jube.Test.AdvancedAnalytics.Worker
                 return Task.FromResult(new TrainingRunStatusView { RunId = runId, Status = "Cancelled" });
             }
 
+            public Task WaitAsync(int runId, int waitSeconds, CancellationToken token = default)
+            {
+                Waited = (runId, waitSeconds);
+
+                return Task.CompletedTask;
+            }
+
             public Task<TrainingRunResultView> GetResultAsync(int runId, CancellationToken token = default)
             {
+                ReadAfterWaiting = Waited is not null;
+
                 return Task.FromResult(new TrainingRunResultView { Run = new TrainingRunStatusView { RunId = runId } });
             }
         }

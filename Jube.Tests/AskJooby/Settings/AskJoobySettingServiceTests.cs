@@ -16,13 +16,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.AskJoobySetting;
-using Jube.Resources;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Interfaces;
 using Microsoft.Extensions.Localization;
@@ -66,13 +64,7 @@ namespace Jube.Test.AskJooby.Settings
 
             await using var dbContext = fx.GetDbContext();
 
-            await dbContext.AskJoobySettingVersion
-                .Where(w => w.TenantRegistryId == null && w.CreatedUser != null && users.Contains(w.CreatedUser))
-                .DeleteAsync();
             await dbContext.AskJoobySettingVersion.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value)).DeleteAsync();
-            await dbContext.AskJoobySetting
-                .Where(w => w.TenantRegistryId == null && w.CreatedUser != null && users.Contains(w.CreatedUser))
-                .DeleteAsync();
             await dbContext.AskJoobySetting.Where(w => tenantIds.Contains(w.TenantRegistryId!.Value)).DeleteAsync();
             await dbContext.UserInTenant.Where(w => users.Contains(w.User)).DeleteAsync();
             await dbContext.UserRegistry.Where(w => users.Contains(w.Name)).DeleteAsync();
@@ -159,7 +151,7 @@ namespace Jube.Test.AskJooby.Settings
             return new AskJoobySettingChangeDto { Value = value, ChangeNote = note, ExpectedVersion = expected };
         }
 
-        private async Task<int> LiveRowsAsync(int? tenant, string key)
+        private async Task<int> LiveRowsAsync(int tenant, string key)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -168,50 +160,18 @@ namespace Jube.Test.AskJooby.Settings
         }
 
         [Fact]
-        public async Task ALandlordSetsAGlobalOverrideAndTheViewShowsItsSourceAndVersionAsync()
-        {
-            var (_, landlord) = await SeedAsync(true, 88);
-            var service = await ServiceAsync(landlord);
-
-            var view = await service.SetAsync(Wall, null, Change("200", "tighter while we measure"));
-
-            view.EffectiveValue.Should().Be("200");
-            view.Source.Should().Be("Global");
-            view.Version.Should().Be(1);
-            view.Default.Should().Be("600");
-            view.Min.Should().Be("10");
-            view.Max.Should().Be("3600");
-
-            var list = await service.ListAsync(null);
-
-            list.Scope.Should().Be("Global");
-            list.Settings.Select(s => s.Key).Should().Contain(Wall);
-            list.CanWrite.Should().BeTrue();
-
-            await DeleteGlobalAsync(Wall);
-        }
-
-        private async Task DeleteGlobalAsync(string key)
-        {
-            await using var dbContext = fx.GetDbContext();
-
-            await dbContext.AskJoobySettingVersion.Where(w => w.TenantRegistryId == null && w.Key == key).DeleteAsync();
-            await dbContext.AskJoobySetting.Where(w => w.TenantRegistryId == null && w.Key == key).DeleteAsync();
-        }
-
-        [Fact]
         public async Task EverySaveWritesTheNextVersionAndTheHistoryListsThemNewestFirstAsync()
         {
             var (tenant, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4", "first"));
-            await service.SetAsync(TopK, null, Change("6", "second"));
-            var third = await service.SetAsync(TopK, null, Change("8"));
+            await service.SetAsync(TopK, Change("4", "first"));
+            await service.SetAsync(TopK, Change("6", "second"));
+            var third = await service.SetAsync(TopK, Change("8"));
 
             third.Version.Should().Be(3);
 
-            var history = await service.VersionsAsync(TopK, null);
+            var history = await service.VersionsAsync(TopK);
 
             history.Select(h => h.Version).Should().Equal(3, 2, 1);
             history.Select(h => h.Value).Should().Equal("8", "6", "4");
@@ -228,9 +188,9 @@ namespace Jube.Test.AskJooby.Settings
             var (tenant, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4"));
+            await service.SetAsync(TopK, Change("4"));
 
-            var reset = await service.ResetAsync(TopK, null, Change("ignored", "back to default"));
+            var reset = await service.ResetAsync(TopK, Change("ignored", "back to default"));
 
             reset.Source.Should().Be("Default");
             reset.EffectiveValue.Should().Be("3");
@@ -245,11 +205,11 @@ namespace Jube.Test.AskJooby.Settings
                 row.DeletedDate.Should().NotBeNull();
             }
 
-            var again = await service.SetAsync(TopK, null, Change("5"));
+            var again = await service.SetAsync(TopK, Change("5"));
 
             again.Version.Should().Be(3, "a reset is a version too, and numbers are never reused");
 
-            var history = await service.VersionsAsync(TopK, null);
+            var history = await service.VersionsAsync(TopK);
 
             history.Select(h => h.ActionId).Should().Equal((int)AskJoobySettingAction.Set, (int)AskJoobySettingAction.Reset, (int)AskJoobySettingAction.Set);
             history.Select(h => h.Value).Should().Equal("5", null, "4");
@@ -261,7 +221,7 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            var act = async () => await service.ResetAsync(TopK, null, Change(""));
+            var act = async () => await service.ResetAsync(TopK, Change(""));
 
             await act.Should().ThrowAsync<NotFoundException>();
         }
@@ -272,16 +232,16 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4"));
-            await service.SetAsync(TopK, null, Change("9"));
+            await service.SetAsync(TopK, Change("4"));
+            await service.SetAsync(TopK, Change("9"));
 
-            var reverted = await service.RevertAsync(TopK, null,
+            var reverted = await service.RevertAsync(TopK,
                 new AskJoobySettingRevertDto { Version = 1, ChangeNote = "9 flooded the context" });
 
             reverted.EffectiveValue.Should().Be("4");
             reverted.Version.Should().Be(3);
 
-            var latest = (await service.VersionsAsync(TopK, null)).First();
+            var latest = (await service.VersionsAsync(TopK)).First();
 
             latest.ActionId.Should().Be((int)AskJoobySettingAction.Revert);
             latest.RevertedFromVersion.Should().Be(1);
@@ -294,14 +254,14 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4"));
-            await service.ResetAsync(TopK, null, Change(""));
+            await service.SetAsync(TopK, Change("4"));
+            await service.ResetAsync(TopK, Change(""));
 
-            (await FluentActions.Awaiting(() => service.RevertAsync(TopK, null,
+            (await FluentActions.Awaiting(() => service.RevertAsync(TopK,
                     new AskJoobySettingRevertDto { Version = 2 })).Should().ThrowAsync<DtoValidationException>())
                 .Which.Message.Should().Contain("reset");
 
-            await FluentActions.Awaiting(() => service.RevertAsync(TopK, null,
+            await FluentActions.Awaiting(() => service.RevertAsync(TopK,
                 new AskJoobySettingRevertDto { Version = 99 })).Should().ThrowAsync<NotFoundException>();
         }
 
@@ -313,45 +273,13 @@ namespace Jube.Test.AskJooby.Settings
         [InlineData("1.5", "whole number")]
         public async Task ALandlordCannotPassTheCatalogueRangeAndZeroIsNotUnlimitedAsync(string value, string fragment)
         {
-            var (_, landlord) = await SeedAsync(true, 88);
+            var (tenant, landlord) = await SeedAsync(true, 88);
             var service = await ServiceAsync(landlord);
 
-            var act = async () => await service.SetAsync(Wall, null, Change(value));
+            var act = async () => await service.SetAsync(Wall, Change(value));
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().Contain(fragment);
-            (await LiveRowsAsync(null, Wall)).Should().Be(0);
-        }
-
-        [Fact]
-        public async Task ATenantMayTightenALimitButNotLoosenItAboveTheGlobalValueAndTheErrorNamesTheCeilingAsync()
-        {
-            var (_, landlord) = await SeedAsync(true, 88);
-            var (tenant, admin) = await SeedAsync(false, 88);
-
-            var landlordService = await ServiceAsync(landlord);
-
-            try
-            {
-                await landlordService.SetAsync(Wall, null, Change("200"));
-
-                var service = await ServiceAsync(admin);
-
-                var tightened = await service.SetAsync(Wall, null, Change("100"));
-
-                tightened.Source.Should().Be("Tenant");
-                tightened.Ceiling.Should().Be("200");
-
-                var act = async () => await service.SetAsync(Wall, null, Change("300"));
-
-                var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
-
-                failure.Message.Should().Contain("200").And.Contain("global override");
-                (await LiveRowsAsync(tenant, Wall)).Should().Be(1);
-            }
-            finally
-            {
-                await DeleteGlobalAsync(Wall);
-            }
+            (await LiveRowsAsync(tenant, Wall)).Should().Be(0);
         }
 
         [Fact]
@@ -360,7 +288,7 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            var act = async () => await service.SetAsync(Wall, null, Change("700"));
+            var act = async () => await service.SetAsync(Wall, Change("700"));
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().Contain("600").And.Contain("default");
         }
@@ -377,7 +305,7 @@ namespace Jube.Test.AskJooby.Settings
                          ("AskJoobyApiKey", "sk-nope")
                      })
             {
-                var act = async () => await service.SetAsync(key, null, Change(value));
+                var act = async () => await service.SetAsync(key, Change(value));
 
                 await act.Should().ThrowAsync<DtoValidationException>(key);
             }
@@ -389,13 +317,13 @@ namespace Jube.Test.AskJooby.Settings
             var (_, landlord) = await SeedAsync(true, 88);
             var service = await ServiceAsync(landlord);
 
-            var act = async () => await service.SetAsync("AskJoobyModel", null, Change("gpt-x"));
+            var act = async () => await service.SetAsync("AskJoobyModel", Change("gpt-x"));
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Message.Should().Contain("environment");
         }
 
         [Fact]
-        public async Task ASecretIsNeverReturnedOnlyWhetherItIsSetAsync()
+        public async Task TheListNeverCarriesASettingReadFromTheEnvironmentOrItsSecretAsync()
         {
             var (_, admin) = await SeedAsync(false, 87);
             var service = await ServiceAsync(admin, environment: new Dictionary<string, string>
@@ -403,15 +331,9 @@ namespace Jube.Test.AskJooby.Settings
                 ["AskJoobyApiKey"] = "sk-live-do-not-leak"
             });
 
-            var list = await service.ListAsync(null);
+            var list = await service.ListAsync();
 
-            var key = list.Settings.Single(s => s.Key == "AskJoobyApiKey");
-
-            key.Secret.Should().BeTrue();
-            key.IsSet.Should().BeTrue();
-            key.EffectiveValue.Should().BeNull();
-            key.EnvironmentValue.Should().BeNull();
-            key.Default.Should().BeNull();
+            list.Settings.Should().NotContain(s => s.Key == "AskJoobyApiKey" || s.Key == "AskJoobyModel");
             System.Text.Json.JsonSerializer.Serialize(list).Should().NotContain("sk-live-do-not-leak");
         }
 
@@ -423,29 +345,16 @@ namespace Jube.Test.AskJooby.Settings
 
             var readOnly = await ServiceAsync(reader);
 
-            (await readOnly.ListAsync(null)).CanWrite.Should().BeFalse();
-            (await readOnly.ListAsync(null)).Settings.Should().OnlyContain(s => !s.Editable);
+            (await readOnly.ListAsync()).CanWrite.Should().BeFalse();
+            (await readOnly.ListAsync()).Settings.Should().OnlyContain(s => !s.Editable);
 
-            await FluentActions.Awaiting(() => readOnly.SetAsync(TopK, null, Change("4")))
+            await FluentActions.Awaiting(() => readOnly.SetAsync(TopK, Change("4")))
                 .Should().ThrowAsync<ForbiddenException>();
 
             var none = await ServiceAsync(nobody);
 
-            await FluentActions.Awaiting(() => none.ListAsync(null)).Should().ThrowAsync<ForbiddenException>();
-            await FluentActions.Awaiting(() => none.VersionsAsync(TopK, null)).Should().ThrowAsync<ForbiddenException>();
-        }
-
-        [Fact]
-        public async Task ATenantAdministratorCannotReadOrWriteAnotherTenantAndSeesNotFoundNotForbiddenAsync()
-        {
-            var (_, one) = await SeedAsync(false, 88);
-            var (otherTenant, _) = await SeedAsync(false, 88);
-            var service = await ServiceAsync(one);
-
-            await FluentActions.Awaiting(() => service.ListAsync(otherTenant)).Should().ThrowAsync<NotFoundException>();
-            await FluentActions.Awaiting(() => service.SetAsync(TopK, otherTenant, Change("4"))).Should().ThrowAsync<NotFoundException>();
-            await FluentActions.Awaiting(() => service.VersionsAsync(TopK, otherTenant)).Should().ThrowAsync<NotFoundException>();
-            await FluentActions.Awaiting(() => service.ResetAsync(TopK, otherTenant, Change(""))).Should().ThrowAsync<NotFoundException>();
+            await FluentActions.Awaiting(() => none.ListAsync()).Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(() => none.VersionsAsync(TopK)).Should().ThrowAsync<ForbiddenException>();
         }
 
         [Fact]
@@ -454,31 +363,52 @@ namespace Jube.Test.AskJooby.Settings
             var (_, one) = await SeedAsync(false, 88);
             var (_, two) = await SeedAsync(false, 88);
 
-            await (await ServiceAsync(one)).SetAsync(TopK, null, Change("9"));
+            await (await ServiceAsync(one)).SetAsync(TopK, Change("9"));
 
-            var view = (await (await ServiceAsync(two)).ListAsync(null)).Settings.Single(s => s.Key == TopK);
+            var view = (await (await ServiceAsync(two)).ListAsync()).Settings.Single(s => s.Key == TopK);
 
             view.Source.Should().Be("Default");
             view.TenantValue.Should().BeNull();
         }
 
         [Fact]
-        public async Task ALandlordMaySetAndSeeAGivenTenantsOverrideAndNotAnUnknownTenantAsync()
+        public async Task ATenantMayTightenALimitButNotLoosenItAboveTheEnvironmentAndTheErrorNamesTheCeilingAsync()
         {
-            var (_, landlord) = await SeedAsync(true, 88);
-            var (tenant, _) = await SeedAsync(false, 88);
+            var (tenant, admin) = await SeedAsync(false, 88);
+            var service = await ServiceAsync(admin,
+                environment: new Dictionary<string, string> { [Wall] = "200" });
+
+            var tightened = await service.SetAsync(Wall, Change("100"));
+
+            tightened.Source.Should().Be("Tenant");
+            tightened.Ceiling.Should().Be("200");
+
+            var act = async () => await service.SetAsync(Wall, Change("300"));
+
+            var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
+
+            failure.Message.Should().Contain("200").And.Contain("environment");
+            (await LiveRowsAsync(tenant, Wall)).Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ALandlordMayChangeALandlordOnlySettingForTheTenantSwitchedIntoAndNoOtherAsync()
+        {
+            var (tenant, landlord) = await SeedAsync(true, 88);
+            var (_, other) = await SeedAsync(false, 88);
             var service = await ServiceAsync(landlord);
 
-            var view = await service.SetAsync(TopK, tenant, Change("7"));
+            var view = await service.SetAsync("AskJoobyEnableThinking", Change("True"));
 
             view.Source.Should().Be("Tenant");
+            view.Editable.Should().BeTrue();
+            (await service.ListAsync()).TenantRegistryId.Should().Be(tenant);
 
-            var list = await service.ListAsync(tenant);
+            var elsewhere = (await (await ServiceAsync(other)).ListAsync()).Settings
+                .Single(s => s.Key == "AskJoobyEnableThinking");
 
-            list.Scope.Should().Be("Tenant");
-            list.TenantRegistryId.Should().Be(tenant);
-
-            await FluentActions.Awaiting(() => service.ListAsync(2_000_000_000)).Should().ThrowAsync<NotFoundException>();
+            elsewhere.Source.Should().Be("Default");
+            elsewhere.Editable.Should().BeFalse();
         }
 
         [Fact]
@@ -487,7 +417,7 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await FluentActions.Awaiting(() => service.SetAsync("AskJoobyNotASetting", null, Change("1")))
+            await FluentActions.Awaiting(() => service.SetAsync("AskJoobyNotASetting", Change("1")))
                 .Should().ThrowAsync<NotFoundException>();
         }
 
@@ -497,13 +427,13 @@ namespace Jube.Test.AskJooby.Settings
             var (tenant, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4"));
-            await service.SetAsync(TopK, null, Change("5"));
+            await service.SetAsync(TopK, Change("4"));
+            await service.SetAsync(TopK, Change("5"));
 
-            await FluentActions.Awaiting(() => service.SetAsync(TopK, null, Change("6", expected: 1)))
+            await FluentActions.Awaiting(() => service.SetAsync(TopK, Change("6", expected: 1)))
                 .Should().ThrowAsync<ConflictException>();
 
-            (await service.ListAsync(null)).Settings.Single(s => s.Key == TopK).EffectiveValue.Should().Be("5");
+            (await service.ListAsync()).Settings.Single(s => s.Key == TopK).EffectiveValue.Should().Be("5");
 
             tenant.Should().BeGreaterThan(0);
         }
@@ -515,11 +445,11 @@ namespace Jube.Test.AskJooby.Settings
             var first = await ServiceAsync(admin);
             var second = await ServiceAsync(admin);
 
-            await first.SetAsync(TopK, null, Change("4"));
+            await first.SetAsync(TopK, Change("4"));
 
             var results = await Task.WhenAll(
-                Record.ExceptionAsync(() => first.SetAsync(TopK, null, Change("6", expected: 1))),
-                Record.ExceptionAsync(() => second.SetAsync(TopK, null, Change("7", expected: 1))));
+                Record.ExceptionAsync(() => first.SetAsync(TopK, Change("6", expected: 1))),
+                Record.ExceptionAsync(() => second.SetAsync(TopK, Change("7", expected: 1))));
 
             results.Count(r => r is null).Should().Be(1);
             results.Count(r => r is ConflictException).Should().Be(1);
@@ -532,8 +462,8 @@ namespace Jube.Test.AskJooby.Settings
             var cache = new AskJoobySettingServiceInvalidations();
             var service = await ServiceAsync(admin, cache);
 
-            await service.SetAsync(TopK, null, Change("4"));
-            await service.ResetAsync(TopK, null, Change(""));
+            await service.SetAsync(TopK, Change("4"));
+            await service.ResetAsync(TopK, Change(""));
 
             cache.Count.Should().Be(2);
         }
@@ -544,10 +474,10 @@ namespace Jube.Test.AskJooby.Settings
             var (tenant, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await service.SetAsync(TopK, null, Change("4"));
-            await service.SetAsync(TopK, null, Change("5"));
-            await service.ResetAsync(TopK, null, Change(""));
-            await service.SetAsync(TopK, null, Change("6"));
+            await service.SetAsync(TopK, Change("4"));
+            await service.SetAsync(TopK, Change("5"));
+            await service.ResetAsync(TopK, Change(""));
+            await service.SetAsync(TopK, Change("6"));
 
             await using var dbContext = fx.GetDbContext();
 
@@ -589,7 +519,7 @@ namespace Jube.Test.AskJooby.Settings
             var (_, admin) = await SeedAsync(false, 88);
             var service = await ServiceAsync(admin);
 
-            await FluentActions.Awaiting(() => service.SetAsync(TopK, null, Change("4", new string('x', 501))))
+            await FluentActions.Awaiting(() => service.SetAsync(TopK, Change("4", new string('x', 501))))
                 .Should().ThrowAsync<DtoValidationException>();
         }
 
@@ -606,7 +536,7 @@ namespace Jube.Test.AskJooby.Settings
                 });
             }
 
-            var view = (await (await ServiceAsync(admin)).ListAsync(null)).Settings.Single(s => s.Key == TopK);
+            var view = (await (await ServiceAsync(admin)).ListAsync()).Settings.Single(s => s.Key == TopK);
 
             view.Note.Should().Be("InvalidIgnored");
             view.Source.Should().Be("Default");
@@ -624,17 +554,17 @@ namespace Jube.Test.AskJooby.Settings
                 var service = await ServiceAsync(reader);
 
                 CultureInfo.CurrentUICulture = new CultureInfo("fr");
-                var french = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+                var french = (await service.ListAsync()).Settings.Single(s => s.Key == Wall);
 
                 CultureInfo.CurrentUICulture = new CultureInfo("ka");
-                var georgian = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+                var georgian = (await service.ListAsync()).Settings.Single(s => s.Key == Wall);
 
                 CultureInfo.CurrentUICulture = new CultureInfo("en");
-                var english = (await service.ListAsync(null)).Settings.Single(s => s.Key == Wall);
+                var english = (await service.ListAsync()).Settings.Single(s => s.Key == Wall);
 
-                french.Label.Should().Be("Temps alloué à un tour");
-                georgian.Label.Should().Be("ერთი ბიჯისთვის დაშვებული დრო");
-                english.Label.Should().Be("Time allowed for one turn");
+                french.Label.Should().Be("Temps alloué à une exécution");
+                georgian.Label.Should().Be("ერთი გაშვებისთვის დაშვებული დრო");
+                english.Label.Should().Be("Time allowed for one run");
                 french.Description.Should().NotBe(english.Description).And.Contain("70");
             }
             finally
@@ -653,9 +583,9 @@ namespace Jube.Test.AskJooby.Settings
             {
                 CultureInfo.CurrentUICulture = new CultureInfo("en");
 
-                var view = (await (await ServiceAsync(reader)).ListAsync(null)).Settings.Single(s => s.Key == Wall);
+                var view = (await (await ServiceAsync(reader)).ListAsync()).Settings.Single(s => s.Key == Wall);
 
-                view.Label.Should().Be("Time allowed for one turn");
+                view.Label.Should().Be("Time allowed for one run");
             }
             finally
             {
@@ -674,11 +604,9 @@ namespace Jube.Test.AskJooby.Settings
 
             var service = await ServiceAsync(landlord, bus: bus);
 
-            await service.SetAsync(Wall, null, Change("200"));
+            await service.SetAsync(Wall, Change("200"));
 
             otherNode.Count.Should().Be(1, "the other node must drop its cached values on the announcement");
-
-            await DeleteGlobalAsync(Wall);
         }
 
         [Fact]
@@ -687,11 +615,9 @@ namespace Jube.Test.AskJooby.Settings
             var (_, landlord) = await SeedAsync(true, 88);
             var service = await ServiceAsync(landlord, bus: new AskJoobySettingServiceThrowingBus());
 
-            var view = await service.SetAsync(Wall, null, Change("210"));
+            var view = await service.SetAsync(Wall, Change("210"));
 
             view.EffectiveValue.Should().Be("210");
-
-            await DeleteGlobalAsync(Wall);
         }
     }
 }

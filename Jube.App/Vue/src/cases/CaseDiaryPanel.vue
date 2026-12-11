@@ -12,33 +12,35 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref, watch } from 'vue'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useFormat } from '../composables/useFormat'
-import { useToasts } from '../stores/toasts'
-import { diaryApi, isoToLocalInput, localInputToIso } from './diaryApi'
+import { isoToLocalInput, localInputToIso } from './diaryApi'
 import { relativeText } from './duration'
-import { operationsApi } from './detail/operationsApi'
 import { closedStatusKeys, diaryTypeKeys } from './labels'
 import type { CaseRow } from './types'
-import { queryKeys } from '../api/queryKeys'
+import { useDiaryActions } from './useDiaryActions'
 
 const props = defineProps<{ row: CaseRow }>()
 
 const { t } = useI18n()
 const { number, dateTime } = useFormat()
-const toasts = useToasts()
-const client = useQueryClient()
+const id = useId()
 
 const type = ref(String(props.row.diary ? props.row.diaryTypeId : 1))
 const due = ref(isoToLocalInput(props.row.diary ? props.row.diaryDate : null))
+
+const loadedType = ref(type.value)
+const loadedDue = ref(due.value)
 
 watch(
   () => [props.row.caseId, props.row.diary, props.row.diaryTypeId, props.row.diaryDate] as const,
   () => {
     type.value = String(props.row.diary ? props.row.diaryTypeId : 1)
     due.value = isoToLocalInput(props.row.diary ? props.row.diaryDate : null)
+    loadedType.value = type.value
+    loadedDue.value = due.value
   },
 )
 
@@ -71,55 +73,27 @@ const suspendedText = computed(() =>
     : t(closedStatusKeys[props.row.closedStatusId] ?? 'cases.closedStatus.open'),
 )
 
-function refresh(): void {
-  void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
-}
+const dirty = computed(
+  () =>
+    editable.value &&
+    (type.value !== loadedType.value || due.value !== loadedDue.value || suspendTo.value !== '1'),
+)
 
-const save = useMutation({
-  mutationFn: () => diaryApi.set(props.row.caseId, Number(type.value), iso.value!),
-  onSuccess: () => {
-    toasts.success(t('cases.diary.saved'))
-    refresh()
-  },
-  onError: (error) => toasts.apiError(error),
-})
+useDirtyGuard(dirty, () => t('crud.leave'))
 
-const suspend = useMutation({
-  mutationFn: () =>
-    operationsApi.change(props.row.caseId, {
-      closedStatusId: Number(suspendTo.value),
-      diary: true,
-      diaryDate: iso.value,
-    }),
-  onSuccess: () => {
-    toasts.success(t('cases.diary.suspend.saved'))
-    refresh()
+const { save, suspend, resume, clear } = useDiaryActions(
+  () => props.row.caseId,
+  () => {
+    loadedType.value = type.value
+    loadedDue.value = due.value
+    suspendTo.value = '1'
   },
-  onError: (error) => toasts.apiError(error),
-})
-
-const resume = useMutation({
-  mutationFn: () => operationsApi.change(props.row.caseId, { closedStatusId: 0 }),
-  onSuccess: () => {
-    toasts.success(t('cases.diary.suspend.resumed'))
-    refresh()
-  },
-  onError: (error) => toasts.apiError(error),
-})
-
-const clear = useMutation({
-  mutationFn: () => diaryApi.clear(props.row.caseId),
-  onSuccess: () => {
-    toasts.success(t('cases.diary.cleared'))
-    refresh()
-  },
-  onError: (error) => toasts.apiError(error),
-})
+)
 </script>
 
 <template>
   <section class="flex flex-col gap-2" data-testid="cases-peek-diary">
-    <h3 class="text-sm font-semibold">{{ t('cases.diary.title') }}</h3>
+    <h3 class="text-sm heading-title">{{ t('cases.diary.title') }}</h3>
 
     <p
       v-if="row.diary && row.diaryDate"
@@ -160,12 +134,14 @@ const clear = useMutation({
       key="form"
       class="flex flex-col gap-2"
       data-testid="cases-diary-form"
-      @submit.prevent="save.mutate()"
+      @submit.prevent="save.mutate({ diaryTypeId: Number(type), dueDate: iso! })"
     >
       <fieldset class="fieldset">
-        <label class="label" for="cases-diary-type">{{ t('cases.diary.typeLabel') }}</label>
+        <label class="label" :for="`${id}-cases-diary-type`">{{
+          t('cases.diary.typeLabel')
+        }}</label>
         <select
-          id="cases-diary-type"
+          :id="`${id}-cases-diary-type`"
           v-model="type"
           class="select select-sm w-full"
           data-testid="cases-diary-type"
@@ -177,9 +153,9 @@ const clear = useMutation({
       </fieldset>
 
       <fieldset class="fieldset">
-        <label class="label" for="cases-diary-due">{{ t('cases.diary.dueLabel') }}</label>
+        <label class="label" :for="`${id}-cases-diary-due`">{{ t('cases.diary.dueLabel') }}</label>
         <input
-          id="cases-diary-due"
+          :id="`${id}-cases-diary-due`"
           v-model="due"
           type="datetime-local"
           class="input input-sm w-full font-mono"
@@ -212,9 +188,11 @@ const clear = useMutation({
       <fieldset class="fieldset" data-testid="cases-suspend">
         <legend class="fieldset-legend">{{ t('cases.diary.suspend.title') }}</legend>
         <p class="text-xs text-base-content/70">{{ t('cases.diary.suspend.hint') }}</p>
-        <label class="label" for="cases-suspend-to">{{ t('cases.diary.suspend.modeLabel') }}</label>
+        <label class="label" :for="`${id}-cases-suspend-to`">{{
+          t('cases.diary.suspend.modeLabel')
+        }}</label>
         <select
-          id="cases-suspend-to"
+          :id="`${id}-cases-suspend-to`"
           v-model="suspendTo"
           class="select select-sm w-full"
           data-testid="cases-suspend-to"
@@ -228,7 +206,7 @@ const clear = useMutation({
             class="btn btn-sm"
             :disabled="iso === null || suspend.isPending.value"
             data-testid="cases-suspend-save"
-            @click="suspend.mutate()"
+            @click="suspend.mutate({ closedStatusId: Number(suspendTo), diaryDate: iso! })"
           >
             {{ t('cases.diary.suspend.action') }}
           </button>

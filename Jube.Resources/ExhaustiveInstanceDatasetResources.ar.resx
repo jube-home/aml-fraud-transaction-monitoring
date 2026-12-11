@@ -108,4 +108,10 @@
     <data name="UploadTooLarge" xml:space="preserve">
         <value>يتجاوز الملف الحجم المسموح به.</value>
     </data>
+    <data name="UploadQueueFull" xml:space="preserve">
+        <value>هناك عدد كبير من الملفات المرفوعة بانتظار القراءة. انتظر حتى ينتهي أحدها ثم ارفع الملف مرة أخرى.</value>
+    </data>
+  <data name="RowsNotCarried" xml:space="preserve">
+    <value>لم تُنقل صفوف مجموعة البيانات هذه عند إنشاء الحزمة، لذا لا تحتوي المجموعة على صفوف ولا يمكن تدريب نسخة عليها حتى يُرفع الملف من جديد.</value>
+  </data>
 </root>

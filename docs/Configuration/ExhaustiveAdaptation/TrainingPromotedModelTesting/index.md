@@ -14,7 +14,7 @@ Promoted models can be manually tested, by presenting values of the variables to
 
 ## Where it lives
 
-Navigate through the menu to Models, open the model, then the Exhaustive Adaptation hub card, and open the Exhaustive Adaptation. Testing is the results section What if…, described there as Move a variable and watch the score, which is collapsed at first. The model tested is always the promoted model that is active, as described in [Promoted Model Performance](../TrainingPromotedModelPerformance/index.html).
+Navigate through the menu to Models, open the model, then the Exhaustive Adaptation hub card, and open the Exhaustive Adaptation. Testing is the results section What if…, described there as Move a variable and watch the score. The model tested is always the promoted model that is active, as described in [Promoted Model Performance](../TrainingPromotedModelPerformance/index.html).
 
 ## Moving a variable
 

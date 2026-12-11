@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(ProcessBacktestService.RequiredPermissions)
                 .WithTags("ProcessBacktest");
 
             group.MapGet("Scopes", ScopesAsync)
@@ -58,6 +60,15 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessBacktestRun");
+
+            group.MapPost("Version/{versionId:int}", RunVersionAsync)
+                .ValidateAntiforgeryForCookieSessions()
+                .Produces<ProcessBacktestResultDto>()
+                .Produces((int)HttpStatusCode.BadRequest)
+                .Produces((int)HttpStatusCode.Forbidden)
+                .Produces((int)HttpStatusCode.NotFound)
+                .Produces((int)HttpStatusCode.Conflict)
+                .WithName("ProcessBacktestRunVersion");
         }
 
         private static Task<IResult> ScopesAsync(HttpContext httpContext, ILog log,
@@ -76,6 +87,16 @@ namespace Jube.App.Endpoints.Repository
             return ExecuteAsync("POST", Base, httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
                 async service => TypedResults.Ok(await service.RunAsync(request, token)), token);
+        }
+
+        private static Task<IResult> RunVersionAsync(int versionId,
+            [FromBody] ProcessBacktestVersionRequestDto request, HttpContext httpContext, ILog log,
+            DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            IServiceChangeBus serviceChangeBus, CancellationToken token)
+        {
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory, serviceChangeBus,
+                async service => TypedResults.Ok(await service.RunVersionAsync(versionId, request, token)), token);
         }
 
         private static async Task<IResult> ExecuteAsync(string verb, string path, HttpContext httpContext, ILog log,
@@ -116,6 +137,10 @@ namespace Jube.App.Endpoints.Repository
                         return TypedResults.Forbid();
                     case DtoValidationException v:
                         return TypedResults.BadRequest(v.Result);
+                    case NotFoundException:
+                        return TypedResults.NotFound();
+                    case ConflictException conflict:
+                        return TypedResults.Conflict(conflict.Message);
                     default:
                         log.Error($"{verb} {path}: 500 user={user}", e);
 

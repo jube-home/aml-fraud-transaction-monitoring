@@ -15,19 +15,19 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useInfiniteQuery } from '@tanstack/vue-query'
-import { Plus, Search, Trash2 } from 'lucide-vue-next'
+import { Search, Trash2 } from 'lucide-vue-next'
+import { useConfirmStore } from '../stores/confirm'
 import { joobyApi } from './api'
 import { relativeTime } from './format'
 import { conversationsKey } from './useJooby'
 
-const props = defineProps<{ selectedId: number | null; canCreate: boolean; disabled?: boolean }>()
-const emit = defineEmits<{ select: [id: number]; create: []; remove: [id: number] }>()
+const props = defineProps<{ selectedId: number | null; disabled?: boolean }>()
+const emit = defineEmits<{ select: [id: number, title: string | null]; remove: [id: number] }>()
 
 const { t, locale } = useI18n()
+const confirm = useConfirmStore()
 const search = ref('')
 const debounced = ref('')
-const pendingDelete = ref<number>()
-const dialog = ref<HTMLDialogElement>()
 const list = ref<HTMLElement>()
 const sentinel = ref<HTMLElement>()
 
@@ -89,33 +89,20 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 
-function askDelete(id: number): void {
-  pendingDelete.value = id
-  dialog.value?.showModal()
-}
+async function askDelete(id: number): Promise<void> {
+  const confirmed = await confirm.ask({
+    title: t('askJooby.deleteTitle'),
+    body: t('askJooby.deleteBody'),
+    confirmLabel: t('askJooby.delete'),
+    cancelLabel: t('askJooby.cancel'),
+  })
 
-function confirmDelete(): void {
-  if (pendingDelete.value !== undefined) emit('remove', pendingDelete.value)
-
-  dialog.value?.close()
+  if (confirmed) emit('remove', id)
 }
 </script>
 
 <template>
-  <section
-    :aria-label="t('askJooby.conversations')"
-    class="flex h-full min-h-0 flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-3"
-  >
-    <button
-      type="button"
-      class="btn btn-primary btn-sm"
-      :disabled="!props.canCreate"
-      data-testid="new-conversation"
-      @click="emit('create')"
-    >
-      <Plus aria-hidden="true" class="size-4" />
-      {{ t('askJooby.newConversation') }}
-    </button>
+  <section :aria-label="t('askJooby.conversations')" class="flex h-full min-h-0 flex-col gap-3">
     <label class="input input-sm w-full">
       <Search aria-hidden="true" class="size-4 opacity-70" />
       <input
@@ -131,8 +118,12 @@ function confirmDelete(): void {
       class="menu min-h-0 w-full flex-1 flex-nowrap overflow-y-auto p-0"
       data-testid="conversations"
     >
-      <li v-for="conversation in conversations" :key="conversation.id">
-        <div class="flex items-center gap-1 p-0">
+      <li
+        v-for="conversation in conversations"
+        :key="conversation.id"
+        class="w-full min-w-0 flex-nowrap"
+      >
+        <div class="flex w-full min-w-0 items-center gap-1 p-0">
           <button
             type="button"
             class="flex min-w-0 flex-1 flex-col items-start gap-0 px-3 py-2 text-start"
@@ -141,7 +132,7 @@ function confirmDelete(): void {
                 conversation.id === props.selectedId,
             }"
             :aria-current="conversation.id === props.selectedId ? 'true' : undefined"
-            @click="emit('select', conversation.id)"
+            @click="emit('select', conversation.id, conversation.title)"
           >
             <span class="w-full truncate">{{ conversation.title || t('askJooby.untitled') }}</span>
             <span class="badge badge-ghost badge-xs font-mono">{{
@@ -187,27 +178,5 @@ function confirmDelete(): void {
         </button>
       </li>
     </ul>
-    <dialog ref="dialog" class="modal">
-      <div class="modal-box">
-        <h2 class="text-lg font-semibold">{{ t('askJooby.deleteTitle') }}</h2>
-        <p class="py-4">{{ t('askJooby.deleteBody') }}</p>
-        <div class="modal-action">
-          <form method="dialog" class="flex gap-2">
-            <button class="btn btn-sm">{{ t('askJooby.cancel') }}</button>
-            <button
-              type="button"
-              class="btn btn-error btn-sm"
-              data-testid="confirm-delete"
-              @click="confirmDelete"
-            >
-              {{ t('askJooby.delete') }}
-            </button>
-          </form>
-        </div>
-      </div>
-      <form method="dialog" class="modal-backdrop">
-        <button>{{ t('askJooby.cancel') }}</button>
-      </form>
-    </dialog>
   </section>
 </template>

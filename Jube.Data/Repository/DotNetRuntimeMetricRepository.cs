@@ -121,6 +121,7 @@ namespace Jube.Data.Repository
                 "containerMemoryUsageBytes" => query.OrderByField(o => o.ContainerMemoryUsageBytes, descending),
                 "gcPauseTimeMicroseconds" => query.OrderByField(o => o.GcPauseTimeMicroseconds, descending),
                 "lockContentionCount" => query.OrderByField(o => o.LockContentionCount, descending),
+                "threadPoolWorkerThreadsBusy" => query.OrderByField(o => o.ThreadPoolWorkerThreadsBusy, descending),
                 "createdDate" => query.OrderByField(o => o.CreatedDate, descending),
                 _ => query.OrderByField(o => o.Id, true)
             };

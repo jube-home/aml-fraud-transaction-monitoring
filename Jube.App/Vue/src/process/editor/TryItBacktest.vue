@@ -27,12 +27,18 @@ import {
   type BacktestResult,
   type BacktestWeight,
   type Pair,
+  type TryItTarget,
 } from './tryItApi'
 import type { TryItMarkers } from './tryItMarkers'
 import TryItVariables from './TryItVariables.vue'
 import type { ModelerHandle } from './useBpmnModeler'
+import TablePort from '../../components/TablePort.vue'
 
-const props = defineProps<{ handle: ModelerHandle; markers: TryItMarkers }>()
+const props = defineProps<{
+  handle: ModelerHandle
+  markers: TryItMarkers
+  target: TryItTarget
+}>()
 
 const { t } = useI18n()
 const toasts = useToasts()
@@ -77,14 +83,37 @@ function dayEnd(value: string): string | null {
   return value === '' ? null : new Date(`${value}T23:59:59Z`).toISOString()
 }
 
+const needsSave = computed(() => props.target.dirty || props.target.versionId === null)
+
+function refused(found: BacktestResult['findings']): BacktestResult {
+  return {
+    ran: false,
+    findings: found,
+    sampled: 0,
+    completed: 0,
+    stopped: 0,
+    outcomes: [],
+    branches: [],
+    neverReached: [],
+    stoppedCases: [],
+  }
+}
+
 const run = useMutation({
-  mutationFn: async () => {
-    const xml = await props.handle.exportXml()
+  mutationFn: async (): Promise<BacktestResult | null> => {
+    let versionId = needsSave.value ? null : props.target.versionId
 
-    if (xml === null) return null
+    if (versionId === null) {
+      const saved = await props.target.save()
 
-    return tryItApi.backtest({
-      content: xml,
+      if (saved === null) return null
+
+      if (saved.versionId === null) return refused(saved.findings)
+
+      versionId = saved.versionId
+    }
+
+    return tryItApi.backtestVersion(versionId, {
       caseWorkflowGuid: workflow.value === '' ? null : workflow.value,
       caseWorkflowStatusGuid: status.value === '' ? null : status.value,
       sampleSize: sample.value,
@@ -290,11 +319,24 @@ function branchTotal(fromElementId: string): number {
       <button
         type="button"
         class="btn btn-sm btn-primary"
-        :disabled="run.isPending.value || !sampleValid"
+        :disabled="run.isPending.value || !sampleValid || (needsSave && target.blocked !== null)"
+        :title="
+          run.isPending.value
+            ? t('editor.tryIt.running')
+            : needsSave
+              ? (target.blocked ?? undefined)
+              : undefined
+        "
         data-testid="try-back-run"
         @click="run.mutate()"
       >
-        {{ run.isPending.value ? t('editor.tryIt.running') : t('editor.tryIt.run') }}
+        {{
+          run.isPending.value
+            ? t('editor.tryIt.running')
+            : needsSave
+              ? t('editor.tryIt.saveAndRun')
+              : t('editor.tryIt.run')
+        }}
       </button>
     </div>
 
@@ -345,27 +387,29 @@ function branchTotal(fromElementId: string): number {
         </p>
 
         <section class="flex flex-col gap-1" data-testid="try-back-outcomes">
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.outcomes') }}</h3>
-          <table class="table table-xs">
-            <thead>
-              <tr>
-                <th>{{ t('editor.tryIt.colName') }}</th>
-                <th>{{ t('editor.tryIt.colCount') }}</th>
-                <th>{{ t('editor.tryIt.colShare') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="outcome in result.outcomes" :key="outcome.elementId">
-                <td>
-                  <button type="button" class="link" @click="show(outcome.elementId)">
-                    {{ outcome.name }}
-                  </button>
-                </td>
-                <td>{{ outcome.count }}</td>
-                <td>{{ share(outcome.count, result.sampled) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.outcomes') }}</h3>
+          <TablePort>
+            <table class="table table-sm table-zebra table-pin-rows jube-table">
+              <thead>
+                <tr>
+                  <th>{{ t('editor.tryIt.colName') }}</th>
+                  <th>{{ t('editor.tryIt.colCount') }}</th>
+                  <th>{{ t('editor.tryIt.colShare') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="outcome in result.outcomes" :key="outcome.elementId">
+                  <td>
+                    <button type="button" class="link" @click="show(outcome.elementId)">
+                      {{ outcome.name }}
+                    </button>
+                  </td>
+                  <td>{{ outcome.count }}</td>
+                  <td>{{ share(outcome.count, result.sampled) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </TablePort>
         </section>
 
         <section
@@ -373,37 +417,39 @@ function branchTotal(fromElementId: string): number {
           class="flex flex-col gap-1"
           data-testid="try-back-branches"
         >
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.branches') }}</h3>
-          <table class="table table-xs">
-            <thead>
-              <tr>
-                <th>{{ t('editor.tryIt.colBranch') }}</th>
-                <th>{{ t('editor.tryIt.colCount') }}</th>
-                <th>{{ t('editor.tryIt.colShare') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="branch in result.branches"
-                :key="branch.flowId"
-                :data-testid="`try-branch-${branch.flowId}`"
-              >
-                <td>
-                  <button type="button" class="link text-start" @click="show(branch.flowId)">
-                    {{ branch.fromName }}
-                    <ArrowRight class="inline size-3.5 rtl:rotate-180" aria-hidden="true" />
-                    {{ branch.name }}
-                  </button>
-                </td>
-                <td>{{ branch.count }}</td>
-                <td>{{ share(branch.count, branchTotal(branch.fromElementId)) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.branches') }}</h3>
+          <TablePort>
+            <table class="table table-sm table-zebra table-pin-rows jube-table">
+              <thead>
+                <tr>
+                  <th>{{ t('editor.tryIt.colBranch') }}</th>
+                  <th>{{ t('editor.tryIt.colCount') }}</th>
+                  <th>{{ t('editor.tryIt.colShare') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="branch in result.branches"
+                  :key="branch.flowId"
+                  :data-testid="`try-branch-${branch.flowId}`"
+                >
+                  <td>
+                    <button type="button" class="link text-start" @click="show(branch.flowId)">
+                      {{ branch.fromName }}
+                      <ArrowRight class="inline size-3.5 rtl:rotate-180" aria-hidden="true" />
+                      {{ branch.name }}
+                    </button>
+                  </td>
+                  <td>{{ branch.count }}</td>
+                  <td>{{ share(branch.count, branchTotal(branch.fromElementId)) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </TablePort>
         </section>
 
         <section class="flex flex-col gap-1" data-testid="try-back-never">
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.neverReached') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.neverReached') }}</h3>
           <p v-if="result.neverReached.length === 0" class="text-sm">
             {{ t('editor.tryIt.neverNone') }}
           </p>
@@ -421,7 +467,7 @@ function branchTotal(fromElementId: string): number {
           class="flex flex-col gap-1"
           data-testid="try-back-stopped"
         >
-          <h3 class="text-sm font-semibold">{{ t('editor.tryIt.stoppedHeading') }}</h3>
+          <h3 class="text-sm heading-title">{{ t('editor.tryIt.stoppedHeading') }}</h3>
           <p
             v-if="result.stopped > result.stoppedCases.length"
             class="text-base-content/70 text-xs"

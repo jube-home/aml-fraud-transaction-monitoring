@@ -60,5 +60,10 @@ namespace Jube.Dto.Query.EntityAnalysisModelOverrideQuery
                      "retracted.")]
         [Key(6)]
         public bool PendingRemoval { get; set; }
+
+        [Description("Identifier of the Entity Analysis Model, used to count the overrides on this model, at model " +
+                     "or Activation Rule level, that are awaiting approval.")]
+        [Key(7)]
+        public int EntityAnalysisModelId { get; set; }
     }
 }

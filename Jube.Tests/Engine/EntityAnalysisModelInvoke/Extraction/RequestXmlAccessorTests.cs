@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -569,7 +568,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void AUtf8ByteOrderMarkIsHonouredAndNotPartOfTheValue()
         {
             var bytes = new UTF8Encoding(true).GetPreamble()
-                .Concat(Encoding.UTF8.GetBytes("<Txn><V>x</V></Txn>")).ToArray();
+                .Concat("<Txn><V>x</V></Txn>"u8.ToArray()).ToArray();
 
             Parse(bytes).SelectToString("/Txn/V").Should().Be("x");
         }
@@ -705,7 +704,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             accessor.ReferenceDate(1, "/Txn/D", false, now).Should().Be(new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
             accessor.ReferenceDate(1, "/Txn/D", true, now).Should()
-                .Be(new DateTimeOffset(new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local)).UtcDateTime);
+                .Be(DateTime.SpecifyKind(
+                    new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Unspecified)
+                    - Jube.Data.Context.UtcTimestampStorage.HostTimeZone.GetUtcOffset(new DateTime(2026, 1, 2, 3, 4, 5)),
+                    DateTimeKind.Utc));
         }
 
         [Fact]
@@ -775,6 +777,19 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             IRequestFieldAccessor accessor = Parse(Basic);
 
             accessor.SelectToString("/Txn/TxnId").Should().Be("T-1");
+        }
+
+        [Theory]
+        [InlineData("1.0;")]
+        [InlineData("1.00W45pz4p")]
+        [InlineData("1.0;cat /etc/passwd;")]
+        public void AMalformedVersionInTheDeclarationIsRefusedAsMalformedXml(string version)
+        {
+            var body = $"<?xml version=\"{version}\" encoding=\"utf-8\"?><Txn><TxnId>T-1</TxnId></Txn>";
+
+            var parse = () => Parse(body);
+
+            parse.Should().Throw<XmlException>();
         }
 
         [Fact]

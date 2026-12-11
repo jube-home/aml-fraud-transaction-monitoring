@@ -16,7 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Migrations.Branches.VueVapor;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
@@ -29,7 +29,7 @@ namespace Jube.Test.Migrations
     [Collection("Database")]
     public sealed class CarryRuleNotificationsOntoResponseElevationRangesTests(DatabaseFixture fx)
     {
-        private async Task<int> ModelAsync(Jube.Data.Context.DbContext db)
+        private async Task<int> ModelAsync(Data.Context.DbContext db)
         {
             var tenantRegistryId = await db.UserInTenant.Where(w => w.User == fx.Seed.UserWithPermission)
                 .Select(s => s.TenantRegistryId).FirstAsync();
@@ -48,7 +48,7 @@ namespace Jube.Test.Migrations
             });
         }
 
-        private static Task<int> RuleAsync(Jube.Data.Context.DbContext db, int modelId, int? level, byte elevate,
+        private static Task<int> RuleAsync(Data.Context.DbContext db, int modelId, int? level, byte elevate,
             byte notify, string destination, byte deleted = 0)
         {
             return db.InsertWithInt32IdentityAsync(new EntityAnalysisModelActivationRule
@@ -71,7 +71,7 @@ namespace Jube.Test.Migrations
             });
         }
 
-        private static Task<int> RangeAsync(Jube.Data.Context.DbContext db, int modelId, int level, byte notify = 0,
+        private static Task<int> RangeAsync(Data.Context.DbContext db, int modelId, int level, byte notify = 0,
             string? destination = null)
         {
             return db.InsertWithInt32IdentityAsync(new EntityAnalysisModelResponseElevationRange
@@ -96,8 +96,13 @@ namespace Jube.Test.Migrations
             });
         }
 
+        private static Task<EntityAnalysisModelActivationRule> RuleOfAsync(Data.Context.DbContext db, int id)
+        {
+            return db.GetTable<EntityAnalysisModelActivationRule>().FirstAsync(w => w.Id == id);
+        }
+
         private static Task<EntityAnalysisModelResponseElevationRange> ReadAsync(
-            Jube.Data.Context.DbContext db, int id)
+            Data.Context.DbContext db, int id)
         {
             return db.GetTable<EntityAnalysisModelResponseElevationRange>().FirstAsync(w => w.Id == id);
         }
@@ -109,12 +114,12 @@ namespace Jube.Test.Migrations
             await db.BeginTransactionAsync();
 
             var model = await ModelAsync(db);
-            await RuleAsync(db, model, 4, 1, 1, "ops@example.com");
+            var rule = await RuleAsync(db, model, 4, 1, 1, "ops@example.com");
             await RuleAsync(db, model, 4, 1, 0, "unused@example.com");
             var range = await RangeAsync(db, model, 4);
             var other = await RangeAsync(db, model, 5);
 
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
 
             var carried = await ReadAsync(db, range);
             carried.EnableNotification.Should().Be(1);
@@ -126,6 +131,28 @@ namespace Jube.Test.Migrations
             carried.Version.Should().Be(1);
 
             (await ReadAsync(db, other)).EnableNotification.Should().Be(0);
+            (await RuleOfAsync(db, rule)).NotificationCarriedToRangeGuid.Should().Be(carried.Guid);
+
+            await db.RollbackTransactionAsync();
+        }
+
+        [Fact]
+        public async Task ARuleWhoseNotificationIsNotCarriedRecordsNoCarrySoItStillSendsItselfAsync()
+        {
+            await using var db = fx.GetDbContext();
+            await db.BeginTransactionAsync();
+
+            var model = await ModelAsync(db);
+            var first = await RuleAsync(db, model, 11, 1, 1, "first@example.com");
+            var second = await RuleAsync(db, model, 11, 1, 1, "second@example.com");
+            var withoutElevation = await RuleAsync(db, model, 12, 0, 1, "plain@example.com");
+            await RangeAsync(db, model, 11);
+
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
+
+            (await RuleOfAsync(db, first)).NotificationCarriedToRangeGuid.Should().BeNull();
+            (await RuleOfAsync(db, second)).NotificationCarriedToRangeGuid.Should().BeNull();
+            (await RuleOfAsync(db, withoutElevation)).NotificationCarriedToRangeGuid.Should().BeNull();
 
             await db.RollbackTransactionAsync();
         }
@@ -141,7 +168,7 @@ namespace Jube.Test.Migrations
             await RuleAsync(db, model, 6, 1, 1, "second@example.com");
             var range = await RangeAsync(db, model, 6);
 
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
 
             var untouched = await ReadAsync(db, range);
             untouched.EnableNotification.Should().Be(0);
@@ -162,7 +189,7 @@ namespace Jube.Test.Migrations
             await RuleAsync(db, model, null, 1, 1, "no-level@example.com");
             var range = await RangeAsync(db, model, 7);
 
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
 
             (await ReadAsync(db, range)).EnableNotification.Should().Be(0);
 
@@ -179,7 +206,7 @@ namespace Jube.Test.Migrations
             await RuleAsync(db, model, 8, 1, 1, "rule@example.com");
             var range = await RangeAsync(db, model, 8, 1, "range@example.com");
 
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
 
             (await ReadAsync(db, range)).NotificationDestination.Should().Be("range@example.com");
 
@@ -198,9 +225,9 @@ namespace Jube.Test.Migrations
             var empty = await RangeAsync(db, model, 9);
             var range = await RangeAsync(db, model, 10);
 
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
             var first = await ReadAsync(db, range);
-            await db.ExecuteAsync(CarryRuleNotificationsOntoResponseElevationRanges.Sql);
+            await db.ExecuteAsync(ResponseElevationRangeData.CarryRuleNotificationsSql);
             var second = await ReadAsync(db, range);
 
             (await ReadAsync(db, empty)).EnableNotification.Should().Be(0);

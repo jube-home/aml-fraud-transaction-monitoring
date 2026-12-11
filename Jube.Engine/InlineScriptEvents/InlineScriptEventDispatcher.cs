@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+
 namespace Jube.Engine.InlineScriptEvents
 {
     using System;
@@ -23,6 +24,7 @@ namespace Jube.Engine.InlineScriptEvents
     using EntityAnalysisModelInvoke.Context.Extensions;
     using EntityAnalysisModelInvoke.Context.Extensions.ReflectionHelpers;
     using EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
+    using Jube.TaskCancellation.TaskHelper;
 
     public static class InlineScriptEventDispatcher
     {
@@ -34,13 +36,13 @@ namespace Jube.Engine.InlineScriptEvents
         public static ValueTask<InlineScriptEventOutcome<T>> RaiseBeforeAsync<T>(this Context context,
             InlineScriptEventKind kind, int? id, Guid? guid, string name, T value = default)
         {
-            return RaiseAsync(context, kind, EventPhase.Before, id, guid, name, value);
+            return context.RaiseAsync(kind, EventPhase.Before, id, guid, name, value);
         }
 
         public static ValueTask<InlineScriptEventOutcome<T>> RaiseAfterAsync<T>(this Context context,
             InlineScriptEventKind kind, int? id, Guid? guid, string name, T value)
         {
-            return RaiseAsync(context, kind, EventPhase.After, id, guid, name, value);
+            return context.RaiseAsync(kind, EventPhase.After, id, guid, name, value);
         }
 
         public static ValueTask<InlineScriptEventOutcome<T>> RaiseAsync<T>(this Context context,
@@ -81,8 +83,8 @@ namespace Jube.Engine.InlineScriptEvents
                 }
 
                 var started = Stopwatch.GetTimestamp();
-                var startBytes = GC.GetAllocatedBytesForCurrentThread();
-                var applied = false;
+                var startBytes = AllocationMeter.AllocatedBytes();
+                bool applied;
 
                 inlineScriptEvent.Save();
 
@@ -113,13 +115,13 @@ namespace Jube.Engine.InlineScriptEvents
 
                 Record(context, hook, started, startBytes);
 
-                if (context.EntityAnalysisModelInstanceEntryPayload != null)
+                if (context.EntityAnalysisModelInstanceEntryPayload == null)
                 {
-                    var appliedForLog = applied;
-
-                    context.TraceLog(
-                        $"has run Inline Script {hook.Script.Name} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} with applied {appliedForLog} and cancel {inlineScriptEvent.Cancel}.");
+                    continue;
                 }
+
+                context.TraceLog(
+                    $"has run Inline Script {hook.Script.Name} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} with applied {applied} and cancel {inlineScriptEvent.Cancel}.");
             }
         }
 
@@ -138,7 +140,7 @@ namespace Jube.Engine.InlineScriptEvents
                 Value = value
             };
 
-            await RaiseAsync(context, hooks, inlineScriptEvent, InlineScriptEventCatalogue.Of(kind).ExtractsProperties)
+            await context.RaiseAsync(hooks, inlineScriptEvent, InlineScriptEventCatalogue.Of(kind).ExtractsProperties)
                 .ConfigureAwait(false);
 
             return new InlineScriptEventOutcome<T>(inlineScriptEvent.Cancel, inlineScriptEvent.Value);
@@ -156,7 +158,7 @@ namespace Jube.Engine.InlineScriptEvents
                 Reprocessing = IsReprocessing(context)
             };
 
-            await RaiseAsync(context, hooks, inlineScriptEvent, true).ConfigureAwait(false);
+            await context.RaiseAsync(hooks, inlineScriptEvent, true).ConfigureAwait(false);
 
             return inlineScriptEvent.Cancel;
         }
@@ -179,8 +181,7 @@ namespace Jube.Engine.InlineScriptEvents
 
         private static bool IsReprocessing(Context context)
         {
-            return context.EntityAnalysisModelInstanceEntryPayload?.EntityAnalysisModelReprocessingRuleInstanceId
-                .HasValue == true;
+            return context.Effects.IsReplay;
         }
 
         private static void Record(Context context, InlineScriptHook hook, long started, long startBytes)
@@ -193,7 +194,7 @@ namespace Jube.Engine.InlineScriptEvents
             }
 
             var microseconds = (long)(Stopwatch.GetElapsedTime(started).Ticks / (double)TimeSpan.TicksPerMicrosecond);
-            var bytes = Math.Max(GC.GetAllocatedBytesForCurrentThread() - startBytes, 0);
+            var bytes = Math.Max(AllocationMeter.AllocatedBytes() - startBytes, 0);
             var key = $"{hook.Kind}.{hook.Phase}:{hook.Script.Name}.{hook.MethodName}";
 
             lock (performance)

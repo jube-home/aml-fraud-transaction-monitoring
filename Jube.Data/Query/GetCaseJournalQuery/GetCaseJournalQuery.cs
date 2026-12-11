@@ -113,7 +113,7 @@ namespace Jube.Data.Query.GetCaseJournalQuery
 
             foreach (var record in records)
             {
-                var json = JObject.Parse(record["Json"].ToString() ?? String.Empty);
+                var json = JObject.Parse(record["Json"].ToString() ?? string.Empty);
 
                 var cellFormats = new List<GetCaseJournalQueryCellFormatDto>();
 
@@ -148,7 +148,7 @@ namespace Jube.Data.Query.GetCaseJournalQuery
                 {
                     try
                     {
-                        var jToken = Helpers.BoundedJsonPath.Select(json, xPath.XPath);
+                        var jToken = xPath.Select(json);
 
                         if (jToken != null)
                         {

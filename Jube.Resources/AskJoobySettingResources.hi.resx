@@ -37,64 +37,64 @@
         </value>
     </resheader>
         <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
-        <value>एक टर्न के लिए अनुमत समय</value>
+        <value>एक रन के लिए अनुमत समय</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
-        <value>एक संदेश का अधिकतम समय, सभी विशेषज्ञों सहित। 70% पर टर्न को समाप्त करने का निर्देश मिलता है, सीमा पर वह रुककर जुटाए प्रमाणों से उत्तर देता है।</value>
+        <value>एक संदेश का अधिकतम समय, सभी विशेषज्ञों सहित। 70% पर रन को समाप्त करने का निर्देश मिलता है, सीमा पर वह रुककर जुटाए प्रमाणों से उत्तर देता है।</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
         <value>मुख्य एजेंट से अनुमत निष्क्रियता</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
-        <value>मुख्य एजेंट बिना आउटपुट के कितनी देर रह सकता है, फिर टर्न अटका मानकर रोका जाता है।</value>
+        <value>मुख्य एजेंट बिना आउटपुट के कितनी देर रह सकता है, फिर रन अटका मानकर रोका जाता है।</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न अनुमत मॉडल कॉल</value>
+        <value>प्रति रन अनुमत मॉडल कॉल</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
-        <value>एक टर्न में भाषा मॉडल को कुल कॉल। टर्न के चक्कर काटने का बेहतरीन पैमाना। सामान्य टर्न 5 से 30 लेते हैं।</value>
+        <value>एक रन में भाषा मॉडल को कुल कॉल। रन के चक्कर काटने का बेहतरीन पैमाना। सामान्य रन 5 से 30 लेते हैं।</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न अनुमत टूल कॉल</value>
+        <value>प्रति रन अनुमत टूल कॉल</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
-        <value>पूरे टर्न में कुल टूल कॉल। इसके पास पहुँचना लगभग हमेशा बिना निष्कर्ष की खोज दर्शाता है।</value>
+        <value>पूरे रन में कुल टूल कॉल। इसके पास पहुँचना लगभग हमेशा बिना निष्कर्ष की खोज दर्शाता है।</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न भेजे जा सकने वाले विशेषज्ञ</value>
+        <value>प्रति रन भेजे जा सकने वाले विशेषज्ञ</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
-        <value>टर्न कुल कितने विशेषज्ञ शुरू कर सकता है। हर एक मॉडल से अलग बातचीत है। अधिकतर प्रश्नों को 0 से 3 चाहिए।</value>
+        <value>रन कुल कितने विशेषज्ञ शुरू कर सकता है। हर एक मॉडल से अलग बातचीत है। अधिकतर प्रश्नों को 0 से 3 चाहिए।</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
         <value>रोके जाने पर उत्तर समेटने के लिए दिया गया समय</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
-        <value>जब किसी टर्न को रोका जाता है, चाहे उपयोगकर्ता रोकें दबाए या कोई प्रशासक, तब जूबी को अब तक के साक्ष्य से एक छोटा उत्तर लिखने के लिए इतना समय मिलता है। यदि मॉडल समय पर उत्तर न दे, तो मॉडल के बिना रिकॉर्ड से सारांश बनाया जाता है, इसलिए रोकना हमेशा जल्दी पूरा होता है। दूसरी बार रोकने पर यह तुरंत ज़बरदस्ती बंद हो जाता है।</value>
+        <value>जब किसी रन को रोका जाता है, चाहे उपयोगकर्ता रोकें दबाए या कोई प्रशासक, तब जूबी को अब तक के साक्ष्य से एक छोटा उत्तर लिखने के लिए इतना समय मिलता है। यदि मॉडल समय पर उत्तर न दे, तो मॉडल के बिना रिकॉर्ड से सारांश बनाया जाता है, इसलिए रोकना हमेशा जल्दी पूरा होता है। दूसरी बार रोकने पर यह तुरंत ज़बरदस्ती बंद हो जाता है।</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
-        <value>चल रहा टर्न रोकने या निर्देश के लिए कितनी बार जाँच करता है</value>
+        <value>चल रहा रन रोकने या निर्देश के लिए कितनी बार जाँच करता है</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
-        <value>टर्न चलाने वाला सर्वर सेकंड में कितनी बार रोकने के संकेत या किसी दूसरे सर्वर से भेजे गए निर्देश को देखता है। जहाँ सर्विस चेंज बस उपलब्ध है, वहाँ रोकने का संकेत भेजते ही जाँच तुरंत भी होती है, इसलिए यह विकल्प है। कम मान तेज़ प्रतिक्रिया देते हैं और हर सक्रिय टर्न के लिए प्रति अंतराल एक छोटा क्वेरी खर्च करते हैं।</value>
+        <value>रन चलाने वाला सर्वर सेकंड में कितनी बार रोकने के संकेत या किसी दूसरे सर्वर से भेजे गए निर्देश को देखता है। जहाँ सर्विस चेंज बस उपलब्ध है, वहाँ रोकने का संकेत भेजते ही जाँच तुरंत भी होती है, इसलिए यह विकल्प है। कम मान तेज़ प्रतिक्रिया देते हैं और हर सक्रिय रन के लिए प्रति अंतराल एक छोटा क्वेरी खर्च करते हैं।</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न अनुमत वापसियाँ</value>
+        <value>प्रति रन अनुमत वापसियाँ</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
         <value>विशेषज्ञ कितनी बार प्रश्न लौटा सकते हैं क्योंकि वह उनका नहीं। बार-बार वापसी रूटिंग और प्रश्न की असंगति दर्शाती है।</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
-        <value>वह बिंदु जहाँ टर्न को समाप्त करने का निर्देश मिलता है</value>
+        <value>वह बिंदु जहाँ रन को समाप्त करने का निर्देश मिलता है</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
-        <value>किसी टर्न सीमा का वह अंश जिस पर Jooby से एक बार जुटाना बंद कर उत्तर देने को कहा जाता है। कम मान जल्दी निर्देश देते हैं।</value>
+        <value>किसी रन सीमा का वह अंश जिस पर Jooby से एक बार जुटाना बंद कर उत्तर देने को कहा जाता है। कम मान जल्दी निर्देश देते हैं।</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
         <value>सहन किए गए समान कॉल</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
-        <value>एक ही टूल को समान तर्कों के साथ कितनी बार बुलाया जा सकता है, फिर टर्न को लूप मानकर उत्तर की ओर निर्देशित किया जाता है।</value>
+        <value>एक ही टूल को समान तर्कों के साथ कितनी बार बुलाया जा सकता है, फिर रन को लूप मानकर उत्तर की ओर निर्देशित किया जाता है।</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
         <value>विशेषज्ञों द्वारा विशेषज्ञों को बुलाने की गहराई</value>
@@ -106,7 +106,7 @@
         <value>मुख्य एजेंट के तर्क पुनरावृत्तियाँ</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
-        <value>एक अनुरोध में मुख्य एजेंट की अधिकतम मॉडल और टूल पुनरावृत्तियाँ। टर्न सीमाओं के पीछे दूसरी सुरक्षा।</value>
+        <value>एक अनुरोध में मुख्य एजेंट की अधिकतम मॉडल और टूल पुनरावृत्तियाँ। रन सीमाओं के पीछे दूसरी सुरक्षा।</value>
     </data>
     <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
         <value>विशेषज्ञ के तर्क पुनरावृत्तियाँ</value>
@@ -127,16 +127,16 @@
         <value>विशेषज्ञ बिना आउटपुट के कितनी देर रह सकता है, फिर उसे रोककर मुख्य एजेंट को बताया जाता है। काफ़ी बड़ी क्योंकि विश्लेषण लंबे चलते हैं।</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
-        <value>प्रति टर्न अनुमत टोकन</value>
+        <value>प्रति रन अनुमत टोकन</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
-        <value>टर्न की सभी कॉल पर इनपुट और आउटपुट का भारित टोकन कुल, जिसके बाद वह रुकता है। लागत की सीमा, गुणवत्ता की नहीं।</value>
+        <value>रन की सभी कॉल पर इनपुट और आउटपुट का भारित टोकन कुल, जिसके बाद वह रुकता है। लागत की सीमा, गुणवत्ता की नहीं।</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
         <value>प्रति विशेषज्ञ अनुमत टोकन</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
-        <value>यही टोकन सीमा एक विशेषज्ञ पर, ताकि वह टर्न का पूरा बजट खर्च न कर दे।</value>
+        <value>यही टोकन सीमा एक विशेषज्ञ पर, ताकि वह रन का पूरा बजट खर्च न कर दे।</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
         <value>मॉडल का सबसे लंबा एकल उत्तर</value>
@@ -193,10 +193,10 @@
         <value>जिन अंशों को पुनर्रैंकर इससे कम स्कोर दे वे हटते हैं। डिफ़ॉल्ट -100 कुछ नहीं हटाता, इसलिए खोज हमेशा शीर्ष अंश लौटाती है चाहे कोई प्रासंगिक न हो।</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न अनुमत दस्तावेज़ खोजें</value>
+        <value>प्रति रन अनुमत दस्तावेज़ खोजें</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
-        <value>एक टर्न कितनी दस्तावेज़ खोजें कर सकता है। जो टर्न इन्हें खत्म कर दे वह उत्तर देने के बजाय खोज रहा था।</value>
+        <value>एक रन कितनी दस्तावेज़ खोजें कर सकता है। जो रन इन्हें खत्म कर दे वह उत्तर देने के बजाय खोज रहा था।</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
         <value>मॉडल को दिखाया गया सबसे लंबा टूल परिणाम</value>
@@ -282,6 +282,24 @@
     <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
         <value>चालू और तर्क बंद होने पर अनुरोध में इसे बंद करने का स्पष्ट निर्देश जाता है, जो कुछ प्रदाताओं को चाहिए क्योंकि वे डिफ़ॉल्ट रूप से सोचते हैं।</value>
     </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>चैट मॉडल का तर्क-अनुरोध बोली</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>अनुरोध मॉडल से तर्क करने या न करने को कैसे कहता है, क्योंकि सर्वर अलग-अलग होते हैं। आईडी: 1 DeepSeek (thinking.type और reasoning_effort), 2 None (कुछ नहीं भेजा जाता), 3 ReasoningEffort (केवल reasoning_effort, बंद करने का स्विच नहीं), 4 OpenRouterReasoning (reasoning.enabled और reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking)।</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>वैलिडेटर का तर्क-अनुरोध बोली</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 का अर्थ है चैट मॉडल जैसी ही बोली; अन्यथा चैट मॉडल की बोली के अंतर्गत सूचीबद्ध आईडी में से एक।</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>ऑडिट विश्लेषण का तर्क-अनुरोध बोली</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 का अर्थ है चैट मॉडल जैसी ही बोली; अन्यथा चैट मॉडल की बोली के अंतर्गत सूचीबद्ध आईडी में से एक।</value>
+    </data>
     <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
         <value>रूटिंग और सारांश के लिए तर्क मोड</value>
     </data>
@@ -337,22 +355,22 @@
         <value>एक टेनेंट के सभी उपयोगकर्ता मिलकर विंडो में कितने संदेश भेज सकते हैं।</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
-        <value>एक साथ उपयोगकर्ता कितने टर्न चला सकता है</value>
+        <value>एक साथ उपयोगकर्ता कितने रन चला सकता है</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
-        <value>एक उपयोगकर्ता के कितने टर्न एक ही समय चल सकते हैं।</value>
+        <value>एक उपयोगकर्ता के कितने रन एक ही समय चल सकते हैं।</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
-        <value>एक साथ टेनेंट कितने टर्न चला सकता है</value>
+        <value>एक साथ टेनेंट कितने रन चला सकता है</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
-        <value>एक टेनेंट के कितने टर्न एक साथ चल सकते हैं। साझा मॉडल एंडपॉइंट को एक टेनेंट से बचाता है।</value>
+        <value>एक टेनेंट के कितने रन एक साथ चल सकते हैं। साझा मॉडल एंडपॉइंट को एक टेनेंट से बचाता है।</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
         <value>समानांतर चल रही टूल कॉल</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
-        <value>एक टर्न एक ही समय कितनी टूल कॉल चला सकता है।</value>
+        <value>एक रन एक ही समय कितनी टूल कॉल चला सकता है।</value>
     </data>
     <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
         <value>वेब खोज से लौटाए गए परिणाम</value>
@@ -389,6 +407,12 @@
     </data>
     <data name="EnableAskJoobyR.Description" xml:space="preserve">
         <value>चालू होने पर एजेंट R विश्लेषण स्क्रिप्ट लिख और चला सकते हैं, जहाँ R सर्वर कॉन्फ़िगर हो।</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>बातचीत से जोड़े गए चित्र स्वीकार करें</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>True होने पर चित्र जोड़े जा सकते हैं, और जोड़ी गई PDF के चित्र उसके पाठ के साथ मॉडल को भेजे जाते हैं। चित्र की सामग्री की जाँच पाठ गार्ड नहीं कर सकता और वह मेटाडेटा सहित ज्यों की त्यों मॉडल प्रदाता को जाती है। यदि मॉडल चित्र नहीं पढ़ सकता या चित्र बाहर नहीं जाने चाहिए तो इसे बंद करें।</value>
     </data>
     <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
         <value>ऑडिट की गई चैट का मॉडल से विश्लेषण</value>
@@ -589,28 +613,28 @@
         <value>बशर्ते EnableInfrastructureHealthMetricsPurge का मान True हो, Ask Jooby की बातचीत के संदेश कितने दिनों तक रखे जाते हैं। डिफ़ॉल्ट 2190, यानी छह वर्ष है; 0 उन्हें हमेशा के लिए रखता है। कानूनी रोक में किसी केस से जुड़ी बातचीत के संदेश कभी नहीं हटाए जाते। केवल संदेश हटाए जाते हैं; बातचीत की पंक्तियाँ बनी रहती हैं।</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
-        <value>क्या टर्न को पहले योजना लिखनी होगी</value>
+        <value>क्या रन को पहले योजना लिखनी होगी</value>
     </data>
     <data name="AskJoobyPlanMode.Description" xml:space="preserve">
-        <value>0 बंद, 1 सलाहकारी, 2 अनिवार्य। सलाहकारी मोड में मुख्य एजेंट से कहा जाता है कि कई कॉल करने वाले या काम सौंपने वाले टर्न से पहले छोटी योजना लिखे, और जहाँ उसने नहीं लिखी वहाँ केवल गिनती होती है। अनिवार्य मोड योजना बनने तक पहला सौंपना या तीसरा टूल कॉल अस्वीकार करता है, प्रति टर्न केवल एक बार। बंद करने पर योजना माँगना और उसकी याद दिलाना रुक जाता है; एक साथ कई स्टेबल को विशेषज्ञ भेजने के लिए फिर भी योजना चाहिए।</value>
+        <value>0 बंद, 1 सलाहकारी, 2 अनिवार्य। सलाहकारी मोड में मुख्य एजेंट से कहा जाता है कि कई कॉल करने वाले या काम सौंपने वाले रन से पहले छोटी योजना लिखे, और जहाँ उसने नहीं लिखी वहाँ केवल गिनती होती है। अनिवार्य मोड योजना बनने तक पहला सौंपना या तीसरा टूल कॉल अस्वीकार करता है, प्रति रन केवल एक बार। बंद करने पर योजना माँगना और उसकी याद दिलाना रुक जाता है; एक साथ कई स्टेबल को विशेषज्ञ भेजने के लिए फिर भी योजना चाहिए।</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
-        <value>प्रति टर्न योजना कितनी बार बदली जा सकती है</value>
+        <value>प्रति रन योजना कितनी बार बदली जा सकती है</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
-        <value>मुख्य एजेंट एक टर्न में अपनी योजना के चरण कितनी बार बदल सकता है। चरणों को पूर्ण चिह्नित करना गिना नहीं जाता; चरण जोड़ना, हटाना या दोबारा लिखना गिना जाता है। इससे आगे का बदलाव एजेंट के वर्तमान चरण की याद दिलाते हुए अस्वीकार कर दिया जाता है, ताकि टर्न अपना लक्ष्य बार-बार न लिखता रहे।</value>
+        <value>मुख्य एजेंट एक रन में अपनी योजना के चरण कितनी बार बदल सकता है। चरणों को पूर्ण चिह्नित करना गिना नहीं जाता; चरण जोड़ना, हटाना या दोबारा लिखना गिना जाता है। इससे आगे का बदलाव एजेंट के वर्तमान चरण की याद दिलाते हुए अस्वीकार कर दिया जाता है, ताकि रन अपना लक्ष्य बार-बार न लिखता रहे।</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
         <value>योजना में अनुमत चरण</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
-        <value>एक योजना में अधिकतम कितने चरण हो सकते हैं। लंबी योजना का अर्थ है कि प्रश्न को बहुत बारीकी से बाँटा जा रहा है; आठ चरण हर सामान्य टर्न के लिए पर्याप्त हैं।</value>
+        <value>एक योजना में अधिकतम कितने चरण हो सकते हैं। लंबी योजना का अर्थ है कि प्रश्न को बहुत बारीकी से बाँटा जा रहा है; आठ चरण हर सामान्य रन के लिए पर्याप्त हैं।</value>
     </data>
     <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
-        <value>टर्न के दौरान एजेंट को अनुरोध की याद दिलाना</value>
+        <value>रन के दौरान एजेंट को अनुरोध की याद दिलाना</value>
     </data>
     <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
-        <value>0 बंद, 1 केवल किसी विशेषज्ञ की रिपोर्ट के बाद, 2 नीचे दिए गए अंतराल पर भी। याद दिलाने वाला अंश केवल उसी कॉल के लिए मॉडल जो पढ़ता है उसके अंत में जुड़ता है, कभी सहेजा नहीं जाता और प्रॉम्प्ट के कैश किए गए आरंभ को नहीं छूता। इसमें अनुरोध, प्रत्येक चरण की स्थिति के साथ योजना और अब तक उपयोग हुए कॉल दोहराए जाते हैं। बिना योजना वाले एजेंट या केवल एक कॉल वाले टर्न के लिए यह कभी नहीं जुड़ता।</value>
+        <value>0 बंद, 1 केवल किसी विशेषज्ञ की रिपोर्ट के बाद, 2 नीचे दिए गए अंतराल पर भी। याद दिलाने वाला अंश केवल उसी कॉल के लिए मॉडल जो पढ़ता है उसके अंत में जुड़ता है, कभी सहेजा नहीं जाता और प्रॉम्प्ट के कैश किए गए आरंभ को नहीं छूता। इसमें अनुरोध, प्रत्येक चरण की स्थिति के साथ योजना और अब तक उपयोग हुए कॉल दोहराए जाते हैं। बिना योजना वाले एजेंट या केवल एक कॉल वाले रन के लिए यह कभी नहीं जुड़ता।</value>
     </data>
     <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
         <value>रिमाइंडर के बीच मॉडल कॉल</value>
@@ -637,16 +661,16 @@
         <value>सक्षम होने पर मुख्य एजेंट की पहली मॉडल कॉल, जो योजना लिखती है, एजेंटों के लिए तय प्रयास स्तर पर मॉडल का तर्क मोड उपयोग करती है, और आगे की कोई कॉल नहीं करती। यह प्रयोग है कि शुरू में एक बार सोचना पूरे समय सोचने से कम खर्च में टर्न को राह पर रखता है या नहीं। डिफ़ॉल्ट रूप से बंद।</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
-        <value>एक एजेंट प्रति टर्न कितने विशेषज्ञ भेज सकता है</value>
+        <value>एक एजेंट प्रति रन कितने विशेषज्ञ भेज सकता है</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
-        <value>एक ही टर्न में कोई भी एजेंट, मुख्य एजेंट या स्वयं कोई विशेषज्ञ, कितने विशेषज्ञ शुरू कर सकता है। इससे अधिक का अनुरोध इस याद दिलाने के साथ अस्वीकार किया जाता है कि पहले मिली रिपोर्टों से उत्तर दें, और टर्न जारी रहता है। यह ऊपर की पूरे टर्न की सीमा का प्रति एजेंट रूप है, और यह एक एजेंट को तब विशेषज्ञ पर विशेषज्ञ भेजने से रोकता है जब पहले कुछ उत्तर पर्याप्त थे।</value>
+        <value>एक ही रन में कोई भी एजेंट, मुख्य एजेंट या स्वयं कोई विशेषज्ञ, कितने विशेषज्ञ शुरू कर सकता है। इससे अधिक का अनुरोध इस याद दिलाने के साथ अस्वीकार किया जाता है कि पहले मिली रिपोर्टों से उत्तर दें, और रन जारी रहता है। यह ऊपर की पूरे रन की सीमा का प्रति एजेंट रूप है, और यह एक एजेंट को तब विशेषज्ञ पर विशेषज्ञ भेजने से रोकता है जब पहले कुछ उत्तर पर्याप्त थे।</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
         <value>दो कार्य कितने मिलते-जुलते हों कि एक माने जाएँ</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
-        <value>किसी विशेषज्ञ को भेजने से पहले उसके कार्य की तुलना इस टर्न में उसी प्रकार के विशेषज्ञ को पहले दिए गए कार्यों से की जाती है, छोटे अक्षरों में बदलकर और विराम चिह्न हटाकर शब्द-दर-शब्द, दोनों द्वारा प्रयुक्त सभी शब्दों में साझा शब्दों के अनुपात के रूप में। इस अनुपात पर या इससे ऊपर विशेषज्ञ को दोबारा नहीं भेजा जाता: कॉलर को बताया जाता है कि वह पहले ही रिपोर्ट दे चुका है और उस रिपोर्ट की शुरुआत दिखाई जाती है। 1 का अर्थ है केवल समान शब्दावली गिनी जाती है; कम मान ढीले पुनर्लेखन पकड़ते हैं और वास्तव में अलग कार्य को अस्वीकार करने का जोखिम रखते हैं।</value>
+        <value>किसी विशेषज्ञ को भेजने से पहले उसके कार्य की तुलना इस रन में उसी प्रकार के विशेषज्ञ को पहले दिए गए कार्यों से की जाती है, छोटे अक्षरों में बदलकर और विराम चिह्न हटाकर शब्द-दर-शब्द, दोनों द्वारा प्रयुक्त सभी शब्दों में साझा शब्दों के अनुपात के रूप में। इस अनुपात पर या इससे ऊपर विशेषज्ञ को दोबारा नहीं भेजा जाता: कॉलर को बताया जाता है कि वह पहले ही रिपोर्ट दे चुका है और उस रिपोर्ट की शुरुआत दिखाई जाती है। 1 का अर्थ है केवल समान शब्दावली गिनी जाती है; कम मान ढीले पुनर्लेखन पकड़ते हैं और वास्तव में अलग कार्य को अस्वीकार करने का जोखिम रखते हैं।</value>
     </data>
     <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
         <value>अनुवर्ती संदेश उसी विशेषज्ञ के पास रखें</value>
@@ -685,34 +709,34 @@
         <value>पुरानी बातचीत का सार लिखने में मॉडल को अधिकतम इतना समय मिलता है। इससे अधिक लगे, या विफल हो, तो बातचीत जैसी थी वैसी छोड़ दी जाती है, विफलता लॉग की जाती है और उसे शुरू करने वाले चरण पर सार विफल घटना दर्ज की जाती है, ताकि वह रन मॉनिटर पर दिखे और चुपचाप छूट न जाए। अगला चरण फिर कोशिश करता है।</value>
     </data>
     <data name="AskJoobyDriftMode.Label" xml:space="preserve">
-        <value>जब कोई टर्न अनुरोध से भटक जाए तब क्या होता है</value>
+        <value>जब कोई रन अनुरोध से भटक जाए तब क्या होता है</value>
     </data>
     <data name="AskJoobyDriftMode.Description" xml:space="preserve">
-        <value>0 बंद, 1 निरीक्षण, 2 दिशा देना, 3 लागू करना। निरीक्षण केवल दर्ज करता है कि टर्न अनुरोध से भटका, घटनाओं और रन मॉनिटर में भटकाव बैज के रूप में, और टर्न के काम को कभी नहीं बदलता। दिशा देना मुख्य एजेंट को अनुरोध और उस चरण की एक याद दिलाता है जिस पर वह है, और लौटने के लिए छोटी विंडो देता है। लागू करना इसके अतिरिक्त उस टर्न को समाप्त करता है जिसे याद दिलाई गई पर वह नहीं लौटा, और जुटाए प्रमाण से कारण भटकाव के साथ उत्तर देता है। निरीक्षण से दिशा देने और दिशा देने से लागू करने की ओर तभी बढ़ें जब दर्ज पहचानों की तुलना उन टर्नों से कर ली गई हो जो सचमुच भटके थे।</value>
+        <value>0 बंद, 1 निरीक्षण, 2 दिशा देना, 3 लागू करना। निरीक्षण केवल दर्ज करता है कि रन अनुरोध से भटका, घटनाओं और रन मॉनिटर में भटकाव बैज के रूप में, और रन के काम को कभी नहीं बदलता। दिशा देना मुख्य एजेंट को अनुरोध और उस चरण की एक याद दिलाता है जिस पर वह है, और लौटने के लिए छोटी विंडो देता है। लागू करना इसके अतिरिक्त उस रन को समाप्त करता है जिसे याद दिलाई गई पर वह नहीं लौटा, और जुटाए प्रमाण से कारण भटकाव के साथ उत्तर देता है। निरीक्षण से दिशा देने और दिशा देने से लागू करने की ओर तभी बढ़ें जब दर्ज पहचानों की तुलना उन रनों से कर ली गई हो जो सचमुच भटके थे।</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
         <value>योजना से बाहर के विशेषज्ञ जो भटकाव गिने जाते हैं</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
-        <value>योजना में नामित न किए गए कितने विशेषज्ञ मुख्य एजेंट भेज सकता है, एक बार रोके गए विशेषज्ञ के बाद, इससे पहले कि टर्न को योजना से भटका माना जाए। पिछले कार्य की पुनरावृत्ति यहाँ नहीं गिनी जाती। उन किरायेदारों के लिए बढ़ाएँ जिनके प्रश्न बीच में वैध रूप से बदल जाते हैं।</value>
+        <value>योजना में नामित न किए गए कितने विशेषज्ञ मुख्य एजेंट भेज सकता है, एक बार रोके गए विशेषज्ञ के बाद, इससे पहले कि रन को योजना से भटका माना जाए। पिछले कार्य की पुनरावृत्ति यहाँ नहीं गिनी जाती। उन किरायेदारों के लिए बढ़ाएँ जिनके प्रश्न बीच में वैध रूप से बदल जाते हैं।</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
         <value>योजना पर प्रगति के बिना मॉडल कॉल</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
-        <value>जब योजना हो, तो टर्न को अटका माना जाने से पहले कितने मॉडल कॉल बिना किसी चरण की स्थिति बदले और बिना किसी चरण के लिए विशेषज्ञ भेजे बीत सकते हैं। योजना वाले सामान्य टर्न हर कुछ कॉल पर एक चरण बदलते हैं, इसलिए बिना बदलाव की लंबी शृंखला का अर्थ है कि काम अगले चरण तक पहुँचे बिना चक्कर काट रहा है।</value>
+        <value>जब योजना हो, तो रन को अटका माना जाने से पहले कितने मॉडल कॉल बिना किसी चरण की स्थिति बदले और बिना किसी चरण के लिए विशेषज्ञ भेजे बीत सकते हैं। योजना वाले सामान्य रन हर कुछ कॉल पर एक चरण बदलते हैं, इसलिए बिना बदलाव की लंबी शृंखला का अर्थ है कि काम अगले चरण तक पहुँचे बिना चक्कर काट रहा है।</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
         <value>लगातार टूल कॉल जो कुछ नया नहीं लाते</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
-        <value>टर्न को सीखना बंद कर चुका माना जाने से पहले लगातार कितने टूल कॉल कुछ नया न लाएँ। कॉल तब कुछ नया नहीं लाता जब वह विफल हो, उसका परिणाम टर्न के किसी पहले परिणाम जैसा हो, दस्तावेज़ खोज में केवल पहले दिए जा चुके अंश मिलें, या रिपोर्ट ऐसे विशेषज्ञ से आए जिसे योजना ने नामित नहीं किया था।</value>
+        <value>रन को सीखना बंद कर चुका माना जाने से पहले लगातार कितने टूल कॉल कुछ नया न लाएँ। कॉल तब कुछ नया नहीं लाता जब वह विफल हो, उसका परिणाम रन के किसी पहले परिणाम जैसा हो, दस्तावेज़ खोज में केवल पहले दिए जा चुके अंश मिलें, या रिपोर्ट ऐसे विशेषज्ञ से आए जिसे योजना ने नामित नहीं किया था।</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
         <value>याद दिलाने के बाद संभलने के लिए मॉडल कॉल</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
-        <value>दिशा देने या लागू करने मोड में याद दिलाने के बाद, टर्न के पास यह दिखाने के लिए कितने मॉडल कॉल हैं कि वह लौट आया है: योजना के चरण की स्थिति बदलना, किसी चरण के लिए विशेषज्ञ भेजना, या कुछ नया जानना। जो टर्न कारण बताकर अपनी योजना अद्यतन करता है उसे भी लौटा हुआ माना जाता है। लागू करने मोड में, जो टर्न विंडो के अंत तक नहीं संभला उसे समाप्त कर जुटाए प्रमाण से उत्तर दिया जाता है।</value>
+        <value>दिशा देने या लागू करने मोड में याद दिलाने के बाद, रन के पास यह दिखाने के लिए कितने मॉडल कॉल हैं कि वह लौट आया है: योजना के चरण की स्थिति बदलना, किसी चरण के लिए विशेषज्ञ भेजना, या कुछ नया जानना। जो रन कारण बताकर अपनी योजना अद्यतन करता है उसे भी लौटा हुआ माना जाता है। लागू करने मोड में, जो रन विंडो के अंत तक नहीं संभला उसे समाप्त कर जुटाए प्रमाण से उत्तर दिया जाता है।</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
         <value>लौटाए जाने वाले अंश का न्यूनतम प्रासंगिकता स्कोर</value>
@@ -736,7 +760,7 @@
         <value>संशोधन द्वारा किए जा सकने वाले मॉडल कॉल</value>
     </data>
     <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
-        <value>असफल उत्तर को संशोधित करने वाला एजेंट अधिकतम कितने मॉडल कॉल कर सकता है। संशोधन विशेषज्ञ नहीं भेज सकता, इसलिए यह एक छोटे काम को बाँधता है, पूरे टर्न को नहीं।</value>
+        <value>असफल उत्तर को संशोधित करने वाला एजेंट अधिकतम कितने मॉडल कॉल कर सकता है। संशोधन विशेषज्ञ नहीं भेज सकता, इसलिए यह एक छोटे काम को बाँधता है, पूरे रन को नहीं।</value>
     </data>
     <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
         <value>एक उत्तर के लिए अनुमत संशोधन</value>
@@ -745,87 +769,117 @@
         <value>असफल उत्तर को कितनी बार संशोधन के लिए वापस भेजा और फिर जाँचा जा सकता है। अंतिम अनुमत संशोधन के बाद एक टिप्पणी जोड़ी जाती है। अधिकांश उत्तरों के लिए एक काफी है; अधिक होने पर उत्तर दिखाए जाने के बाद और कॉल जुड़ते हैं।</value>
     </data>
     <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
-        <value>रुके हुए टर्न को जारी रखने दें</value>
+        <value>रुके हुए रन को जारी रखने दें</value>
     </data>
     <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
-        <value>True होने पर पूरा होने के अलावा किसी और कारण से समाप्त टर्न अपनी योजना और जुटाए गए सबूतों का संक्षिप्त सार रखता है, और जारी रखें कार्रवाई, या टाइप किया ‘जारी रखें’, अगला टर्न शून्य से नहीं बल्कि उन्हीं से शुरू करता है। हर संदेश नए सिरे से शुरू करने के लिए इसे बंद करें।</value>
+        <value>True होने पर पूरा होने के अलावा किसी और कारण से समाप्त रन अपनी योजना और जुटाए गए सबूतों का संक्षिप्त सार रखता है, और जारी रखें कार्रवाई, या टाइप किया ‘जारी रखें’, अगला रन शून्य से नहीं बल्कि उन्हीं से शुरू करता है। हर संदेश नए सिरे से शुरू करने के लिए इसे बंद करें।</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
         <value>जारी रखने के लिए सहेजे गए सबूत-सार की लंबाई</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
-        <value>समय से पहले समाप्त टर्न के साथ संग्रहीत और उसे जारी रखने वाले टर्न को दिए जाने वाले सबूत-सार के अधिकतम अक्षर। सार टर्न के रिकॉर्ड से कोड द्वारा बनाया जाता है, मॉडल द्वारा नहीं लिखा जाता। लंबा सार अधिक निष्कर्ष रखता है पर जारी रखे गए टर्न के पहले मॉडल कॉल में फिर से भेजा जाता है।</value>
+        <value>समय से पहले समाप्त रन के साथ संग्रहीत और उसे जारी रखने वाले रन को दिए जाने वाले सबूत-सार के अधिकतम अक्षर। सार रन के रिकॉर्ड से कोड द्वारा बनाया जाता है, मॉडल द्वारा नहीं लिखा जाता। लंबा सार अधिक निष्कर्ष रखता है पर जारी रखे गए रन के पहले मॉडल कॉल में फिर से भेजा जाता है।</value>
     </data>
     <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
-        <value>टर्न की सेहत दिखाएँ</value>
+        <value>रन की सेहत दिखाएँ</value>
     </data>
     <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
-        <value>True होने पर हर टर्न को सही राह पर, निगरानी में या राह से बाहर के रूप में आँका जाता है, साथ में प्रयास का ग्रेड अनुपातिक, भारी या अत्यधिक, जो चैट के पास और रन मॉनिटर पर दिखता है और Ask Jooby को टूल के रूप में उपलब्ध है। यह केवल सूचित करता है: यह कभी टर्न को रोकता या मोड़ता नहीं, यह केवल ड्रिफ्ट मोड तय करता है।</value>
+        <value>True होने पर हर रन को सही राह पर, निगरानी में या राह से बाहर के रूप में आँका जाता है, साथ में प्रयास का ग्रेड अनुपातिक, भारी या अत्यधिक, जो चैट के पास और रन मॉनिटर पर दिखता है और Ask Jooby को टूल के रूप में उपलब्ध है। यह केवल सूचित करता है: यह कभी रन को रोकता या मोड़ता नहीं, यह केवल ड्रिफ्ट मोड तय करता है।</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
-        <value>सीमा का वह हिस्सा जहाँ टर्न निगरानी में आता है</value>
+        <value>सीमा का वह हिस्सा जहाँ रन निगरानी में आता है</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
-        <value>जब टर्न की कोई भी सीमा, चाहे मॉडल कॉल, टूल कॉल, खोज, विशेषज्ञ, टोकन या समय, इस प्रतिशत तक उपयोग हो जाए, तो टर्न को निगरानी में आँका जाता है।</value>
+        <value>जब रन की कोई भी सीमा, चाहे मॉडल कॉल, टूल कॉल, खोज, विशेषज्ञ, टोकन या समय, इस प्रतिशत तक उपयोग हो जाए, तो रन को निगरानी में आँका जाता है।</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
-        <value>सीमा का वह हिस्सा जहाँ टर्न राह से बाहर होता है</value>
+        <value>सीमा का वह हिस्सा जहाँ रन राह से बाहर होता है</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
-        <value>जब टर्न की कोई भी सीमा इस प्रतिशत तक उपयोग हो जाए, तो टर्न को राह से बाहर आँका जाता है और सलाह होती है कि जो मिला है उसी से अभी उत्तर दें।</value>
+        <value>जब रन की कोई भी सीमा इस प्रतिशत तक उपयोग हो जाए, तो रन को राह से बाहर आँका जाता है और सलाह होती है कि जो मिला है उसी से अभी उत्तर दें।</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
-        <value>दस्तावेज़ खोजें जो टर्न को भारी बनाती हैं</value>
+        <value>दस्तावेज़ खोजें जो रन को भारी बनाती हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
-        <value>एक टर्न में कितनी दस्तावेज़ खोजें भारी प्रयास गिनी जाती हैं। डिफ़ॉल्ट रूप से इसके दोगुने अत्यधिक गिने जाते हैं। जिस प्रश्न का उत्तर ज्ञात है उसे अधिकतम एक चाहिए।</value>
+        <value>एक रन में कितनी दस्तावेज़ खोजें भारी प्रयास गिनी जाती हैं। डिफ़ॉल्ट रूप से इसके दोगुने अत्यधिक गिने जाते हैं। जिस प्रश्न का उत्तर ज्ञात है उसे अधिकतम एक चाहिए।</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
-        <value>टूल कॉल जो टर्न को भारी बनाते हैं</value>
+        <value>टूल कॉल जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
-        <value>एक टर्न में कितने टूल कॉल भारी प्रयास गिने जाते हैं। उन टेनेंट के लिए बढ़ाएँ जिनके प्रश्नों को वैध रूप से लंबी जाँच चाहिए।</value>
+        <value>एक रन में कितने टूल कॉल भारी प्रयास गिने जाते हैं। उन टेनेंट के लिए बढ़ाएँ जिनके प्रश्नों को वैध रूप से लंबी जाँच चाहिए।</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
-        <value>विशेषज्ञ जो टर्न को भारी बनाते हैं</value>
+        <value>विशेषज्ञ जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
-        <value>एक टर्न में कितने विशेषज्ञ भेजे जाएँ तो वह भारी प्रयास गिना जाता है। अधिकांश प्रश्नों को शून्य से तीन चाहिए।</value>
+        <value>एक रन में कितने विशेषज्ञ भेजे जाएँ तो वह भारी प्रयास गिना जाता है। अधिकांश प्रश्नों को शून्य से तीन चाहिए।</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
-        <value>व्यर्थ कॉल जो टर्न को भारी बनाते हैं</value>
+        <value>व्यर्थ कॉल जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
         <value>कितने टूल कॉल, जिन्होंने पहले के कॉल को दोहराया या कुछ नया नहीं दिया, भारी प्रयास गिने जाते हैं।</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
-        <value>पर्याप्त प्रमाण के बाद के कॉल जो टर्न को भारी बनाते हैं</value>
+        <value>पर्याप्त प्रमाण के बाद के कॉल जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
-        <value>टर्न के पास उत्तर देने भर प्रमाण होने के बाद किए गए कितने कॉल भारी प्रयास गिने जाते हैं।</value>
+        <value>रन के पास उत्तर देने भर प्रमाण होने के बाद किए गए कितने कॉल भारी प्रयास गिने जाते हैं।</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
-        <value>प्रति प्रमाण टोकन जो टर्न को भारी बनाते हैं</value>
+        <value>प्रति प्रमाण टोकन जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
         <value>मिले प्रत्येक प्रमाण पर कितने टोकन खर्च हों तो वह भारी प्रयास गिना जाता है। प्रमाण वह टूल परिणाम है जिसने कुछ नया दिया।</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
-        <value>योजना से अधिक विशेषज्ञ जो टर्न को भारी बनाते हैं</value>
+        <value>योजना से अधिक विशेषज्ञ जो रन को भारी बनाते हैं</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
-        <value>योजना के चरणों से कितने अधिक विशेषज्ञ भारी प्रयास गिने जाते हैं। यह केवल तब लागू होता है जब टर्न ने योजना लिखी हो।</value>
+        <value>योजना के चरणों से कितने अधिक विशेषज्ञ भारी प्रयास गिने जाते हैं। यह केवल तब लागू होता है जब रन ने योजना लिखी हो।</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
-        <value>भारी सीमा का गुणज जो टर्न को अत्यधिक बनाता है</value>
+        <value>भारी सीमा का गुणज जो रन को अत्यधिक बनाता है</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
-        <value>टर्न को अत्यधिक आँका जाता है जब कोई प्रयास माप अपनी भारी सीमा के इस गुणज तक पहुँचे, या जब तीन माप एक साथ भारी हों।</value>
+        <value>रन को अत्यधिक आँका जाता है जब कोई प्रयास माप अपनी भारी सीमा के इस गुणज तक पहुँचे, या जब तीन माप एक साथ भारी हों।</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
         <value>उत्तर देने के लिए पर्याप्त प्रमाण की संख्या</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
-        <value>टर्न को कितने नए प्रमाण चाहिए, उसके बाद के कॉल पर्याप्त प्रमाण के बाद किए गए गिने जाते हैं।</value>
+        <value>रन को कितने नए प्रमाण चाहिए, उसके बाद के कॉल पर्याप्त प्रमाण के बाद किए गए गिने जाते हैं।</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>प्रति स्वचालित रन अनुमत मॉडल कॉल</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>पृष्ठभूमि जॉब या प्रक्रिया चरण द्वारा शुरू किया गया एक रन कुल कितनी मॉडल कॉल कर सकता है। जब यह दोनों में कम हो तो प्रति रन सीमा की जगह लेता है।</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>प्रति स्वचालित रन अनुमत टोकन</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>भारित टोकन योग जिसके बाद पृष्ठभूमि जॉब या प्रक्रिया चरण द्वारा शुरू किया गया रन रोक दिया जाता है। जब यह दोनों में कम हो तो प्रति रन बजट की जगह लेता है।</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>स्वचालित रन के लिए प्रतिदिन अनुमत टोकन</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>भारित टोकन योग जो केस विवरण, ट्राइएज और एजेंट चरण, प्रत्येक, एक किरायेदार के लिए 24 घंटों में खर्च कर सकते हैं। तब लागू जब माप Tokens हो, या Cost हो पर कोई लागत दर्ज न हो।</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>स्वचालित रन के लिए प्रतिदिन अनुमत लागत</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>कॉन्फ़िगर किए गए शुल्क की मुद्रा में वह लागत जो केस विवरण, ट्राइएज और एजेंट चरण, प्रत्येक, एक किरायेदार के लिए 24 घंटों में कर सकते हैं। तब लागू जब माप Cost हो।</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>स्वचालित दैनिक बजट का माप</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens या Cost। Tokens स्वचालित रन को टोकन बजट तक सीमित रखता है; Cost उन्हें लागत बजट तक सीमित रखता है और लागत दर्ज न होने पर टोकन पर लौटता है।</value>
     </data>
 </root>

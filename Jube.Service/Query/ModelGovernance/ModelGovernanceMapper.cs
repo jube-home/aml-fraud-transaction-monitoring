@@ -11,26 +11,29 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Data.Context;
-using Jube.Data.Query.GetModelGovernanceInventoryQuery;
-using Jube.Data.Query.GetModelGovernanceSubjectQuery;
-using Jube.Data.Repository;
-using Jube.Dto.Options;
 using Jube.Dto.Query.ModelGovernance;
-using Jube.Service.Observability;
-using Jube.Service.Query.ModelGovernance.Models;
-using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
-using log4net;
-using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 
 namespace Jube.Service.Query.ModelGovernance
 {
     internal static class ModelGovernanceMapper
     {
-        public static ModelGovernanceRecordDto ToDto(Jube.Data.Poco.ModelGovernanceRecord row)
+        public static ModelDriftObservationDto ToDto(Data.Poco.ModelDriftObservation row)
+        {
+            return new ModelDriftObservationDto
+            {
+                SourceId = row.SourceId, ScoreName = row.ScoreName,
+                ObservedDate = DateTime.SpecifyKind(row.ObservedDate, DateTimeKind.Utc),
+                ModelKindId = row.ModelKindId, ModelGuid = row.ModelGuid, ModelVersion = row.ModelVersion,
+                BaselineCount = row.BaselineCount, CurrentCount = row.CurrentCount, Psi = row.Psi,
+                StatusId = row.StatusId,
+                FixedBaselineFromDate = row.FixedBaselineFromDate is null
+                    ? null
+                    : DateTime.SpecifyKind(row.FixedBaselineFromDate.Value, DateTimeKind.Utc),
+                FixedPsi = row.FixedPsi, FixedStatusId = row.FixedStatusId
+            };
+        }
+
+        public static ModelGovernanceRecordDto ToDto(Data.Poco.ModelGovernanceRecord row)
         {
             return new ModelGovernanceRecordDto
             {

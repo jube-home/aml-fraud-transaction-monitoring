@@ -30,9 +30,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -50,16 +47,16 @@ namespace Jube.Test.Process
             + "<bpmn:exclusiveGateway id=\"g\" name=\"Rejected?\" default=\"toOk\"/>"
             + "<bpmn:endEvent id=\"okEnd\" name=\"Approved\"/><bpmn:endEvent id=\"noEnd\" name=\"Rejected\"/>"
             + "<bpmn:sequenceFlow id=\"a\" sourceRef=\"s\" targetRef=\"review\"/><bpmn:sequenceFlow id=\"b\" sourceRef=\"review\" targetRef=\"g\"/>"
-            + "<bpmn:sequenceFlow id=\"toNo\" name=\"Rejected\" sourceRef=\"g\" targetRef=\"noEnd\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${review_outcome == 'reject'}</bpmn:conditionExpression></bpmn:sequenceFlow>"
+            + "<bpmn:sequenceFlow id=\"toNo\" name=\"Rejected\" sourceRef=\"g\" targetRef=\"noEnd\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">review_outcome eq 'reject'</bpmn:conditionExpression></bpmn:sequenceFlow>"
             + "<bpmn:sequenceFlow id=\"toOk\" name=\"Approved\" sourceRef=\"g\" targetRef=\"okEnd\"/>");
 
         private static readonly string byPriority = ProcessDocuments.Process(
             "<bpmn:startEvent id=\"s\"/><bpmn:exclusiveGateway id=\"g\" name=\"Priority?\" default=\"toLow\"/>"
             + "<bpmn:endEvent id=\"high\" name=\"High\"/><bpmn:endEvent id=\"low\" name=\"Low\"/><bpmn:endEvent id=\"never\" name=\"Never\"/>"
             + "<bpmn:sequenceFlow id=\"a\" sourceRef=\"s\" targetRef=\"g\"/>"
-            + "<bpmn:sequenceFlow id=\"toHigh\" name=\"High\" sourceRef=\"g\" targetRef=\"high\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${priority >= 3}</bpmn:conditionExpression></bpmn:sequenceFlow>"
+            + "<bpmn:sequenceFlow id=\"toHigh\" name=\"High\" sourceRef=\"g\" targetRef=\"high\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">priority ge 3</bpmn:conditionExpression></bpmn:sequenceFlow>"
             + "<bpmn:sequenceFlow id=\"toLow\" name=\"Low\" sourceRef=\"g\" targetRef=\"low\"/>"
-            + "<bpmn:sequenceFlow id=\"toNever\" name=\"Impossible\" sourceRef=\"g\" targetRef=\"never\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">${priority >= 99}</bpmn:conditionExpression></bpmn:sequenceFlow>");
+            + "<bpmn:sequenceFlow id=\"toNever\" name=\"Impossible\" sourceRef=\"g\" targetRef=\"never\"><bpmn:conditionExpression xsi:type=\"bpmn:tFormalExpression\">priority ge 99</bpmn:conditionExpression></bpmn:sequenceFlow>");
 
         private Task<ProcessDryRunService> DryRunAsync(string? user)
         {
@@ -107,7 +104,7 @@ namespace Jube.Test.Process
             return author;
         }
 
-        private async Task<int> AddCaseAsync(GovernedDecisionWorld world, Guid statusGuid, DateTime created)
+        private async Task AddCaseAsync(GovernedDecisionWorld world, Guid statusGuid, DateTime created)
         {
             await using var dbContext = Fixture.GetDbContext();
 
@@ -128,8 +125,6 @@ namespace Jube.Test.Process
             });
 
             caseIds.Add(id);
-
-            return id;
         }
 
         private async Task<Guid> AddStatusAsync(GovernedDecisionWorld world, string name, byte priority, string role)
@@ -330,7 +325,7 @@ namespace Jube.Test.Process
             result.Outcomes.Select(o => (o.Name, o.Count)).Should().Equal(("High", 5), ("Low", 2));
             result.Branches.Select(b => (b.FlowId, b.Count)).Should()
                 .Equal(("toHigh", 5), ("toLow", 2), ("toNever", 0));
-            result.Branches.First().FromName.Should().Be("Priority?");
+            result.Branches[0].FromName.Should().Be("Priority?");
             result.NeverReached.Select(n => n.ElementId).Should().Equal("never");
             result.StoppedCases.Should().BeEmpty();
         }
@@ -370,7 +365,7 @@ namespace Jube.Test.Process
                 await AddCaseAsync(world, world.StatusGuid, DateTime.UtcNow.AddMinutes(-i));
             }
 
-            var unknown = byPriority.Replace("${priority >= 3}", "${someVariableThatIsNeverSet == 1}");
+            var unknown = byPriority.Replace("priority ge 3", "value6 eq 1");
 
             var result = await (await BacktestAsync(author)).RunAsync(PlainRequest(unknown, world));
 
@@ -379,7 +374,7 @@ namespace Jube.Test.Process
             result.Completed.Should().Be(0);
             result.Stopped.Should().Be(4);
             result.StoppedCases.Should().HaveCount(4).And.OnlyContain(c => c.Code == "ConditionNotEvaluated"
-                && c.ElementId == "g" && c.Message.Contains("someVariableThatIsNeverSet"));
+                && c.ElementId == "g" && c.Message.Contains("value6"));
         }
 
         [Fact]

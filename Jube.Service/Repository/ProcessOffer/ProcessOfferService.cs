@@ -21,6 +21,7 @@ using Jube.Data.Query.GetProcessCaseByIdQuery;
 using Jube.Data.Query.GetProcessVisibleCaseIdsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.ProcessOffer;
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Resources;
 using Jube.Service.Exceptions.Repository.Process;
@@ -29,8 +30,6 @@ using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessOffer.Models;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 
@@ -73,6 +72,8 @@ namespace Jube.Service.Repository.ProcessOffer
 
         public static IReadOnlyList<int> RequiredPermissions => administerPermissions;
 
+        public static IReadOnlyList<int> StartPermissions => startPermissions;
+
         public static bool ReadAnyWhenNone(DynamicEnvironment.DynamicEnvironment? environment)
         {
             return string.Equals(environment?.AppSettings(AnyWhenNoneSetting), "True",
@@ -81,17 +82,17 @@ namespace Jube.Service.Repository.ProcessOffer
 
         public static Task<ProcessOfferService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
-            CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token, dynamicEnvironment);
+                LogManager.GetLogger("Jube.Audit"), dynamicEnvironment, token);
         }
 
         internal static async Task<ProcessOfferService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
-            CancellationToken token = default,
-            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null)
+            DynamicEnvironment.DynamicEnvironment? dynamicEnvironment = null,
+            CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessOfferResources));
 
@@ -226,6 +227,17 @@ namespace Jube.Service.Repository.ProcessOffer
                     throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeysNotApproved, "DefinitionKeysNotApproved", string.Join(", ", unknown));
                 }
 
+                var mistyped = (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(token).ConfigureAwait(false))
+                    .Where(a => keys.Contains(a.DefinitionKey)
+                                && !ProcessTypeRules.IsOffered(a.ProcessTypeId, ProcessOfferPlace.Case))
+                    .Select(a => a.DefinitionKey).ToList();
+
+                if (mistyped.Count > 0)
+                {
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.ProcessTypeMismatch, "ProcessTypeMismatch", string.Join(", ", mistyped));
+                }
+
                 var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
                     .ReplaceAsync(kind, entityGuid, keys, token).ConfigureAwait(false);
 
@@ -339,7 +351,9 @@ namespace Jube.Service.Repository.ProcessOffer
             CancellationToken token = default)
         {
             var definitions = new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName);
-            var approved = await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
+            var approved = (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(token).ConfigureAwait(false))
+                .Where(a => ProcessTypeRules.IsOffered(a.ProcessTypeId, ProcessOfferPlace.Case)).ToList();
             var names = approved.ToDictionary(a => a.DefinitionKey, a => a.Name, StringComparer.Ordinal);
 
             var offers = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)

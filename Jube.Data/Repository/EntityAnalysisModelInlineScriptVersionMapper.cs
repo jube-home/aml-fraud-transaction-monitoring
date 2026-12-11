@@ -35,7 +35,9 @@ namespace Jube.Data.Repository
                 Version = source.Version,
                 InheritedId = source.InheritedId,
                 Guid = source.Guid,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -56,7 +58,9 @@ namespace Jube.Data.Repository
                 Version = version.Version,
                 InheritedId = version.InheritedId,
                 Guid = version.Guid,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

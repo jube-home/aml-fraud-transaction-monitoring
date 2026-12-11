@@ -64,7 +64,7 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(9)]
         public string? EffectiveValue { get; set; }
 
-        [Description("Where the effective value comes from: Default, Environment, Global or Tenant.")]
+        [Description("Where the effective value comes from: Default, Environment or Tenant.")]
         [Key(10)]
         public string Source { get; set; } = string.Empty;
 
@@ -72,48 +72,44 @@ namespace Jube.Dto.Repository.AskJoobySetting
         [Key(11)]
         public string? TenantValue { get; set; }
 
-        [Description("The override that applies to every tenant, where one is stored.")]
-        [Key(12)]
-        public string? GlobalValue { get; set; }
-
         [Description("The value set in the environment, where one was explicitly set. Null for a secret.")]
-        [Key(13)]
+        [Key(12)]
         public string? EnvironmentValue { get; set; }
 
         [Description("Who may override it as an integer: 1 LandlordOnly, 2 TenantTighten, 3 TenantFree, 4 EnvironmentOnly.")]
-        [Key(14)]
+        [Key(13)]
         public int OverrideModeId { get; set; }
 
         [Description("True when a change only takes effect after the service restarts.")]
-        [Key(15)]
+        [Key(14)]
         public bool RestartRequired { get; set; }
 
         [Description("True for a key or password, whose value is never returned.")]
-        [Key(16)]
+        [Key(15)]
         public bool Secret { get; set; }
 
         [Description("For a secret, true when a value has been set in the environment.")]
-        [Key(17)]
+        [Key(16)]
         public bool IsSet { get; set; }
 
         [Description("The version of the override in force, or 0 when none is.")]
-        [Key(18)]
+        [Key(17)]
         public int Version { get; set; }
 
         [Description("The latest version number ever written for this key at this scope, which a change must quote so two edits cannot overwrite each other.")]
-        [Key(19)]
+        [Key(18)]
         public int LatestVersion { get; set; }
 
-        [Description("None, InvalidIgnored when a stored value is outside its range and is ignored, or AboveCeilingIgnored when a tenant value exceeds the global one and is ignored.")]
-        [Key(20)]
+        [Description("None, InvalidIgnored when a stored value is outside its range and is ignored, or AboveCeilingIgnored when a limit exceeds the environment or default value and is ignored.")]
+        [Key(19)]
         public string Note { get; set; } = string.Empty;
 
-        [Description("True when the caller may change this setting at the scope being viewed.")]
-        [Key(21)]
+        [Description("True when the caller may change this setting for the tenant.")]
+        [Key(20)]
         public bool Editable { get; set; }
 
-        [Description("For a tenant scope, the value a limit may not exceed, taken from the global override, the environment or the default.")]
-        [Key(22)]
+        [Description("The value a limit may not exceed, taken from the environment or the default.")]
+        [Key(21)]
         public string? Ceiling { get; set; }
     }
 }

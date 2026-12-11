@@ -95,10 +95,15 @@ namespace Jube.Test.Retention
 
         private Jube.Engine.BackgroundTasks.Context.Context ContextFor(Dictionary<string, string> values, TestLog? log = null)
         {
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = log ?? new TestLog(false);
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider(), null, registry);
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(values);
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
+            {
+                Services =
+                {
+                    Log = log ?? new TestLog(false),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider(), null, registry),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(values)
+                }
+            };
 
             return context;
         }
@@ -198,7 +203,7 @@ namespace Jube.Test.Retention
             return id;
         }
 
-        private Task NarrativeAsync(DbContext db, int caseId, int conversation)
+        private Task<int> NarrativeAsync(DbContext db, int caseId, int conversation)
         {
             return db.ExecuteAsync("INSERT INTO \"CaseNote\" (\"CaseId\", \"Note\", \"CreatedDate\", \"CreatedUser\", \"AskJoobyConversationId\", \"SourceId\", \"KindId\", \"IsFinding\", \"Version\") VALUES (@i, @m, @d, @m, @c, 1, 2, false, 1)",
                 new DataParameter("i", caseId), new DataParameter("m", marker), new DataParameter("d", old), new DataParameter("c", conversation));
@@ -231,7 +236,7 @@ namespace Jube.Test.Retention
                 ["AskJoobyConversationRetentionDays"] = "2190 days", ["UserNotificationRetentionDays"] = "2190 days",
                 ["ActivationWatcherRetentionDays"] = "2190 days", ["RuleCounterHistoryRetentionDays"] = "2190 days",
                 ["ModelActivityHistoryRetentionDays"] = "2190 days", ["CaseKeyJournalJobRetentionDays"] = "90 days",
-                ["OperationalLogRetentionDays"] = "30 days"
+                ["OperationalLogRetentionDays"] = "30 days", ["FirstResponderRetentionDays"] = "90 days"
             });
 
             var zeroed = ContextFor(new Dictionary<string, string>
@@ -394,7 +399,7 @@ namespace Jube.Test.Retention
                 ["AskJoobyRunRetentionDays"] = TenYears, ["AskJoobyEvidentialRunRetentionDays"] = "0"
             });
 
-            (await SurvivingRunsAsync(db, marker)).Should().Equal([kept]);
+            (await SurvivingRunsAsync(db, marker)).Should().Equal(kept);
         }
 
         [Fact]
@@ -476,7 +481,6 @@ namespace Jube.Test.Retention
             var heldCase = await CaseAsync(db, 3, old, true);
             var releasedCase = await CaseAsync(db, 3, old);
             var openCase = await CaseAsync(db, 1, null);
-            var keys = new[] { heldCase, releasedCase, openCase }.Select(s => s.ToString()).ToArray();
 
             try
             {
@@ -563,7 +567,7 @@ namespace Jube.Test.Retention
             await using var db = fx.GetDbContext();
             var tenant = (await db.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
 
-            foreach (var (user, resolved, dismissed) in new (string, bool, bool)[] { ("open", false, false), ("resolved", true, false), ("dismissed", false, true) })
+            foreach (var (user, resolved, dismissed) in new[] { ("open", false, false), ("resolved", true, false), ("dismissed", false, true) })
             {
                 await db.ExecuteAsync("INSERT INTO \"UserNotification\" (\"Guid\", \"TenantRegistryId\", \"RecipientUser\", \"KindId\", \"PriorityId\", \"DedupeKey\", \"CreatedDate\", \"ResolvedDate\", \"DismissedDate\") VALUES (@g, @t, @u, 1, 1, @m, @d, @r, @x)",
                     new DataParameter("g", Guid.NewGuid()), new DataParameter("t", tenant), new DataParameter("u", user), new DataParameter("m", marker), new DataParameter("d", old),
@@ -573,7 +577,7 @@ namespace Jube.Test.Retention
             await RunPurgeAsync(new Dictionary<string, string> { ["UserNotificationRetentionDays"] = TenYears });
 
             (await db.QueryToListAsync<string>("SELECT \"RecipientUser\" FROM \"UserNotification\" WHERE \"DedupeKey\" = @m", new DataParameter("m", marker)))
-                .Should().Equal(["open"]);
+                .Should().Equal("open");
         }
 
         [Fact]

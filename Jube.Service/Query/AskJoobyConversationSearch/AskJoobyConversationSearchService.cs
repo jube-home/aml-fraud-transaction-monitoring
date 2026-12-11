@@ -16,43 +16,68 @@ using Jube.Resources;
 using FluentValidation.Results;
 using System.Globalization;
 using Jube.Data.Context;
-using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using Jube.Data.Query.SearchAskJoobyConversationsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Query.AskJoobyConversationSearch;
 using Jube.Service.AskJoobyConversation;
+using Jube.Service.AskJoobyRagChunk.Interfaces;
+using Jube.Service.Reactivity.Interfaces;
+using Microsoft.Extensions.AI;
+using Jube.Service.Repository.CaseFile;
+using Jube.AskJooby.Settings;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Service.Query.AskJoobyConversationSearch.Models;
 using Jube.Service.Exceptions.Query.AskJoobyConversationSearch;
 using Jube.Service.Security;
 using log4net;
 using Jube.Data.Query.SearchAskJoobyConversationsQuery.Models;
 using Jube.Data.Helpers;
+using Jube.AskJooby.Control;
+using Jube.AskJooby.Governance.Models;
+using Jube.AskJooby.Health.Models;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
+using Jube.Data.Query.GetAskJoobyRunMonitorLiveCountQuery;
+using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
+using Jube.Dto.Query.AskJoobyRunMonitor;
+using Jube.Service.AskJoobyConversation.Models;
+using Jube.Service.Query.AskJoobyRunMonitor;
 
 namespace Jube.Service.Query.AskJoobyConversationSearch
 {
     public sealed class AskJoobyConversationSearchService
     {
         public const int ReadPermission = 91;
+        public const int ReadTurnsPermission = 89;
+        public const int ControlTurnsPermission = 90;
+        public const int MaximumTurns = 200;
         public const int DefaultPageSize = 25;
         public const int MaximumPageSize = 100;
         public const int MaximumTextCharacters = 200;
         public const int MaximumUserCharacters = 255;
         public const string AutomatedUser = "AskJooby";
 
-        private static readonly int[] readPermissions = [ReadPermission];
+        private static readonly int[] readPermissions = [ReadTurnsPermission, ControlTurnsPermission, ReadPermission];
+        private static readonly int[] transcriptPermissions = [ReadPermission];
+        private static readonly int[] turnPermissions = [ReadTurnsPermission, ControlTurnsPermission];
+        private static readonly int[] controlPermissions = [ControlTurnsPermission];
 
         private readonly ILog audit;
         private readonly ILog log;
         private readonly IStringLocalizer strings;
         private readonly DbContext dbContext;
         private readonly PermissionValidation permissionValidation;
+        private readonly IAskJoobySettings? settings;
         private readonly int tenantRegistryId;
+        private readonly TimeProvider? time;
         private readonly string userName;
 
         private AskJoobyConversationSearchService(DbContext dbContext, string userName, int tenantRegistryId,
-            PermissionValidation permissionValidation, ILog log, ILog audit, IStringLocalizer strings)
+            PermissionValidation permissionValidation, ILog log, ILog audit, IStringLocalizer strings,
+            IAskJoobySettings? settings, TimeProvider? time)
         {
+            this.time = time;
+            this.settings = settings;
             this.log = log;
             this.strings = strings;
             this.dbContext = dbContext;
@@ -64,9 +89,11 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
+        public static IReadOnlyList<int> TranscriptPermissions => transcriptPermissions;
+
         public static async Task<AskJoobyConversationSearchService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, ILog? audit = null,
-            CancellationToken token = default)
+            IAskJoobySettings? settings = null, TimeProvider? time = null, CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(AskJoobyConversationSearchResources));
 
@@ -97,7 +124,7 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                 .ConfigureAwait(false);
 
             return new AskJoobyConversationSearchService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, audit ?? LogManager.GetLogger("Jube.Audit"), strings);
+                permissionValidation, log, audit ?? LogManager.GetLogger("Jube.Audit"), strings, settings, time);
         }
 
         public async Task<AskJoobyConversationSearchListDto> ListAsync(AskJoobyConversationSearchFilter? request,
@@ -108,9 +135,25 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
             request ??= new AskJoobyConversationSearchFilter();
 
             var pageSize = Math.Clamp(request.PageSize ?? DefaultPageSize, 1, MaximumPageSize);
-            var filter = ParseFilter(request, Scope(request.TenantRegistryId));
+            var canTranscript = permissionValidation.Validate(transcriptPermissions);
+            var canTurns = permissionValidation.Validate(turnPermissions);
+            var filter = ParseFilter(request, canTranscript, canTurns);
 
-            var result = new AskJoobyConversationSearchListDto { Landlord = permissionValidation.Landlord };
+            var result = new AskJoobyConversationSearchListDto
+            {
+                Landlord = permissionValidation.Landlord,
+                CanReadTranscript = canTranscript,
+                CanReadTurns = canTurns,
+                CanControl = permissionValidation.Validate(controlPermissions)
+            };
+
+            var liveSince = await LiveSinceAsync(token).ConfigureAwait(false);
+
+            if (canTurns)
+            {
+                result.LiveCount = await new GetAskJoobyRunMonitorLiveCountQuery(dbContext)
+                    .ExecuteAsync(tenantRegistryId, liveSince, token).ConfigureAwait(false);
+            }
 
             if (filter is null)
             {
@@ -118,12 +161,14 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
             }
 
             filter.Take = pageSize + 1;
+            filter.WithTurns = canTurns;
+            filter.LiveSince = liveSince;
 
             var found = await new SearchAskJoobyConversationsQuery(dbContext).ExecuteAsync(filter, token)
                 .ConfigureAwait(false);
 
             result.HasMore = found.Count > pageSize;
-            result.Rows = [.. found.Take(pageSize).Select(Row)];
+            result.Rows = [.. found.Take(pageSize).Select(row => Row(row, canTranscript, canTurns))];
             result.NextAfterId = result.HasMore ? result.Rows[^1].Id : null;
 
             return result;
@@ -134,39 +179,131 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
         {
             EnsurePermitted("AskJoobyConversationSearch.Get");
 
-            var row = await RequireAsync(conversationId, token).ConfigureAwait(false);
+            var canTranscript = permissionValidation.Validate(transcriptPermissions);
+            var canTurns = permissionValidation.Validate(turnPermissions);
+            var liveSince = await LiveSinceAsync(token).ConfigureAwait(false);
+
+            var row = await RequireAsync(conversationId, token, canTurns, liveSince).ConfigureAwait(false);
+
+            var result = new AskJoobyConversationSearchDetailDto
+            {
+                Summary = Row(row, canTranscript, canTurns),
+                CanReadTranscript = canTranscript,
+                CanReadTurns = canTurns,
+                CanControl = permissionValidation.Validate(controlPermissions)
+            };
+
+            if (canTurns)
+            {
+                result.Turns = await TurnsAsync(conversationId, liveSince, token).ConfigureAwait(false);
+            }
+
+            if (!canTranscript)
+            {
+                return result;
+            }
 
             var entries = await new AskJoobyMessageRepository(dbContext)
                 .ListEntriesByConversationAsync(conversationId, token).ConfigureAwait(false);
 
+            var snapshot = settings is null
+                ? AskJoobySettingsSnapshot.FromEnvironment(null)
+                : await settings.SnapshotAsync(tenantRegistryId, token).ConfigureAwait(false);
+
+            var runStats = await AskJoobyTranscriptEntries.BuildRunStatsAsync(dbContext, conversationId,
+                    AskJoobyTranscriptEntries.RootRunIds(entries), snapshot.Flag("EnableAskJoobyCostBanner"),
+                    snapshot.Flag("AskJoobyShowPromptCacheShare"), token)
+                .ConfigureAwait(false);
+
+            var files = await new AskJoobyFileRepository(dbContext, tenantRegistryId, row.CreatedUser, true)
+                .ListByMessageIdsAsync([.. entries.Select(e => e.Id)], token).ConfigureAwait(false);
+
             AuditRead("Get", row);
 
-            return new AskJoobyConversationSearchDetailDto
+            result.Entries = AskJoobyConversationMapper.ToEntryDto(entries, runStats,
+                AskJoobyTranscriptEntries.AttachmentsByMessageId(files));
+
+            return result;
+        }
+
+        public async Task<AskJoobyConversationSearchTurnDto> GetTurnAsync(int rootRunId,
+            CancellationToken token = default)
+        {
+            EnsurePermitted("AskJoobyConversationSearch.Turn");
+
+            var run = await new AskJoobyRunRepository(dbContext).GetRootByIdAsync(rootRunId, tenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            return run?.AskJoobyConversationId is { } conversationId
+                ? new AskJoobyConversationSearchTurnDto { RootRunId = rootRunId, ConversationId = conversationId }
+                : throw new NotFoundException(strings[AskJoobyConversationSearchResources.TurnNotFound]);
+        }
+
+        private async Task<List<AskJoobyRunMonitorRowDto>> TurnsAsync(int conversationId, DateTime liveSince,
+            CancellationToken token)
+        {
+            var rootRunIds = await new AskJoobyRunRepository(dbContext)
+                .ListLatestRootIdsByConversationAsync(conversationId, MaximumTurns, token).ConfigureAwait(false);
+
+            if (rootRunIds.Count == 0)
             {
-                Summary = Row(row),
-                Entries = AskJoobyConversationMapper.ToEntryDto(entries)
-            };
+                return [];
+            }
+
+            var facts = await new GetAskJoobyRunMonitorTurnFactsQuery(dbContext)
+                .ExecuteAsync(rootRunIds, false, token).ConfigureAwait(false);
+
+            var (thresholds, limits) = await AskJoobyRunMonitorTenantHealth
+                .ResolveAsync(settings, tenantRegistryId, token).ConfigureAwait(false);
+
+            var rows = new List<AskJoobyRunMonitorRowDto>();
+
+            foreach (var root in facts.Runs.Where(w => w.ParentRunId == null).OrderBy(o => o.Id))
+            {
+                var turn = AskJoobyRunMonitorTurnBuilder.Assemble(root, facts, liveSince, thresholds, limits);
+                var row = AskJoobyRunMonitorTurnBuilder.Row(turn, facts, liveSince,
+                    AskJoobyRunMonitorService.AskCharacters);
+
+                row.SettingsChanged = rows.Count > 0 && SettingsChanged(rows[^1], row);
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+
+        private static bool SettingsChanged(AskJoobyRunMonitorRowDto before, AskJoobyRunMonitorRowDto after)
+        {
+            return before.SettingsStamp is not null && after.SettingsStamp is not null
+                   && (before.SettingsStamp != after.SettingsStamp
+                       || (before.PromptAdditionsHash ?? string.Empty) != (after.PromptAdditionsHash ?? string.Empty));
+        }
+
+        private async Task<DateTime> LiveSinceAsync(CancellationToken token)
+        {
+            var now = time is null
+                ? await new AskJoobyRunRepository(dbContext).GetDatabaseNowAsync(token).ConfigureAwait(false)
+                : time.GetUtcNow().UtcDateTime;
+
+            return now.AddSeconds(-TurnLiveness.StaleSeconds);
         }
 
         public async Task<(string Markdown, string FileName)> GetTranscriptAsync(int conversationId,
             CancellationToken token = default)
         {
-            EnsurePermitted("AskJoobyConversationSearch.Transcript");
+            EnsureTranscript("AskJoobyConversationSearch.Transcript");
 
             var row = await RequireAsync(conversationId, token).ConfigureAwait(false);
-            var tenant = row.TenantRegistryId ?? tenantRegistryId;
-
-            var conversation = await new AskJoobyConversationRepository(dbContext, tenant, row.CreatedUser)
+            var conversation = await new AskJoobyConversationRepository(dbContext, tenantRegistryId, row.CreatedUser)
                 .GetByIdIncludingDeletedAsync(conversationId, token).ConfigureAwait(false)
                 ?? throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
 
             var entries = await new AskJoobyMessageRepository(dbContext)
                 .ListEntriesByConversationAsync(conversationId, token).ConfigureAwait(false);
 
-            var files = await new AskJoobyFileRepository(dbContext, tenant, row.CreatedUser)
+            var files = await new AskJoobyFileRepository(dbContext, tenantRegistryId, row.CreatedUser)
                 .ListByConversationAsync(conversationId, token).ConfigureAwait(false);
 
-            var compactions = await new AskJoobyCompactionRepository(dbContext, tenant, row.CreatedUser)
+            var compactions = await new AskJoobyCompactionRepository(dbContext, tenantRegistryId, row.CreatedUser)
                 .ListByConversationAsync(conversationId, token).ConfigureAwait(false);
 
             var generated = DateTime.UtcNow;
@@ -177,22 +314,69 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                 userName), AskJoobyChatTranscriptService.BuildFileName(conversation, generated));
         }
 
+        public async Task<(byte[] Zip, string FileName)> GetAuditAsync(int conversationId,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IChatClient? analysisChatClient = null,
+            IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator = null,
+            IRagReranker? ragReranker = null, CancellationToken token = default)
+        {
+            EnsureTranscript("AskJoobyConversationSearch.Audit");
+            EnsureLandlord("AskJoobyConversationSearch.Audit");
+
+            var row = await RequireAsync(conversationId, token).ConfigureAwait(false);
+
+            var service = await AskJoobyChatAuditService.CreateAsync(dbContext, userName, log,
+                    stringLocalizerFactory, serviceChangeBus, audit, analysisChatClient, embeddingGenerator,
+                    ragReranker, settingsResolver: settings,
+                    ownerTenantRegistryId: tenantRegistryId,
+                    conversationOwner: row.CreatedUser, token: token)
+                .ConfigureAwait(false);
+
+            AuditRead("Audit", row);
+
+            return await service.GenerateAsync(conversationId, token).ConfigureAwait(false);
+        }
+
+        public async Task<(byte[] Content, string ContentType, string Name)> GetFileAsync(int conversationId,
+            int fileId, CancellationToken token = default)
+        {
+            EnsureTranscript("AskJoobyConversationSearch.File");
+
+            var row = await RequireAsync(conversationId, token).ConfigureAwait(false);
+            var file = await new AskJoobyFileRepository(dbContext, tenantRegistryId, row.CreatedUser, true)
+                .GetByIdAsync(fileId, token).ConfigureAwait(false);
+
+            if (file is null || file.AskJoobyConversationId != conversationId)
+            {
+                throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
+            }
+
+            AuditRead("File", row);
+
+            var content = file.Object ?? [];
+
+            return (content, CaseFileContentSniffer.Sniff(content), file.Name ?? "file");
+        }
+
         private async Task<SearchAskJoobyConversationsQueryDto> RequireAsync(int conversationId,
-            CancellationToken token)
+            CancellationToken token, bool withTurns = false, DateTime liveSince = default)
         {
             var found = await new SearchAskJoobyConversationsQuery(dbContext).ExecuteAsync(
                 new SearchAskJoobyConversationsQueryFilterDto
                 {
-                    TenantRegistryId = permissionValidation.Landlord ? null : tenantRegistryId,
+                    TenantRegistryId = tenantRegistryId,
                     ConversationId = conversationId,
                     State = AskJoobyConversationSearchState.Both,
+                    WithTurns = withTurns,
+                    LiveSince = liveSince,
                     Take = 1
                 }, token).ConfigureAwait(false);
 
             return found.Count == 1 ? found[0] : throw new NotFoundException(strings[AskJoobyConversationSearchResources.ConversationNotFound]);
         }
 
-        private static AskJoobyConversationSearchRowDto Row(SearchAskJoobyConversationsQueryDto row)
+        internal static AskJoobyConversationSearchRowDto Row(SearchAskJoobyConversationsQueryDto row,
+            bool canTranscript = true, bool canTurns = true)
         {
             var origin = (AskJoobyConversationOrigin)(row.OriginId ?? (byte)AskJoobyConversationOrigin.User);
             var automated = Enum.IsDefined(origin) && origin != AskJoobyConversationOrigin.User;
@@ -201,9 +385,7 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
             {
                 Id = row.Id,
                 Guid = row.Guid,
-                TenantRegistryId = row.TenantRegistryId,
-                TenantName = row.TenantName,
-                Title = row.Title,
+                Title = canTranscript ? row.Title : null,
                 CreatedUser = automated ? AutomatedUser : row.CreatedUser,
                 RunAsUser = automated ? row.CreatedUser : null,
                 Origin = Enum.IsDefined(origin) ? origin.ToString() : nameof(AskJoobyConversationOrigin.User),
@@ -218,14 +400,87 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                 GuardRejected = row.GuardRejected,
                 Excerpt = row.Excerpt,
                 CaseId = row.CaseId,
-                ProcessInstanceId = row.ProcessInstanceId
+                ProcessInstanceId = row.ProcessInstanceId,
+                LiveTurns = canTurns ? row.LiveTurns : 0,
+                HealthLevel = canTurns && row.HealthLevelId is { } level && Enum.IsDefined((TurnHealthLevel)level)
+                    ? ((TurnHealthLevel)level).ToString()
+                    : null,
+                HealthEffort = canTurns && row.HealthEffortId is { } effort && Enum.IsDefined((TurnEffortGrade)effort)
+                    ? ((TurnEffortGrade)effort).ToString()
+                    : null,
+                Health = canTurns ? AskJoobyRunMonitorTurnBuilder.Badges((AskJoobyRunHealthFlag)row.HealthFlags) : [],
+                InputTokens = canTurns ? row.InputTokens : 0,
+                OutputTokens = canTurns ? row.OutputTokens : 0,
+                CachedInputTokens = canTurns ? row.CachedInputTokens : 0
             };
         }
 
         private SearchAskJoobyConversationsQueryFilterDto? ParseFilter(AskJoobyConversationSearchFilter request,
-            int? scope)
+            bool canTranscript, bool canTurns)
         {
+            const string op = "AskJoobyConversationSearch.List";
+
             var text = request.Text?.Trim() ?? string.Empty;
+
+            if (text.Length > 0 && !canTranscript)
+            {
+                throw Invalid(op, nameof(AskJoobyConversationSearchFilter.Text),
+                    AskJoobyConversationSearchResources.TextNotPermitted, "TextNotPermitted");
+            }
+
+            var agent = request.Agent?.Trim() ?? string.Empty;
+
+            if (agent.Length > MaximumUserCharacters)
+            {
+                throw Invalid(op, nameof(AskJoobyConversationSearchFilter.Agent),
+                    AskJoobyConversationSearchResources.AgentMaxLength, "AgentMaximumLength");
+            }
+
+            var turnFiltered = request.TurnStateId is not null || request.StopReasonId is not null
+                               || request.HealthFlagId is not null || agent.Length > 0
+                               || request.HealthLevelId is not null || request.HealthEffortId is not null;
+
+            if (turnFiltered && !canTurns)
+            {
+                throw Invalid(op, TurnMember(request, agent), AskJoobyConversationSearchResources.TurnsNotPermitted,
+                    "TurnsNotPermitted");
+            }
+
+            AskJoobyRunMonitorState? turnState = request.TurnStateId is { } turnStateId
+                ? Enum.IsDefined(typeof(AskJoobyRunMonitorState), turnStateId)
+                    ? (AskJoobyRunMonitorState)turnStateId
+                    : throw Invalid(op, nameof(AskJoobyConversationSearchFilter.TurnStateId),
+                        AskJoobyConversationSearchResources.TurnStateInvalid, "TurnStateInvalid")
+                : null;
+
+            byte? stopReason = request.StopReasonId is { } stopReasonId
+                ? Enum.IsDefined(typeof(TurnStopReason), stopReasonId)
+                    ? (byte)stopReasonId
+                    : throw Invalid(op, nameof(AskJoobyConversationSearchFilter.StopReasonId),
+                        AskJoobyConversationSearchResources.StopReasonInvalid, "StopReasonInvalid")
+                : null;
+
+            int? healthFlag = request.HealthFlagId is { } healthFlagId
+                ? healthFlagId != (int)AskJoobyRunHealthFlag.None
+                  && Enum.IsDefined(typeof(AskJoobyRunHealthFlag), healthFlagId)
+                    ? healthFlagId
+                    : throw Invalid(op, nameof(AskJoobyConversationSearchFilter.HealthFlagId),
+                        AskJoobyConversationSearchResources.HealthInvalid, "HealthInvalid")
+                : null;
+
+            byte? healthLevel = request.HealthLevelId is { } healthLevelId
+                ? Enum.IsDefined((TurnHealthLevel)healthLevelId)
+                    ? (byte)healthLevelId
+                    : throw Invalid(op, nameof(AskJoobyConversationSearchFilter.HealthLevelId),
+                        AskJoobyConversationSearchResources.HealthLevelInvalid, "HealthLevelInvalid")
+                : null;
+
+            byte? healthEffort = request.HealthEffortId is { } healthEffortId
+                ? Enum.IsDefined((TurnEffortGrade)healthEffortId)
+                    ? (byte)healthEffortId
+                    : throw Invalid(op, nameof(AskJoobyConversationSearchFilter.HealthEffortId),
+                        AskJoobyConversationSearchResources.HealthEffortInvalid, "HealthEffortInvalid")
+                : null;
 
             if (text.Length > MaximumTextCharacters)
             {
@@ -242,7 +497,7 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                     AskJoobyConversationSearchResources.UserMaxLength, "UserMaximumLength");
             }
 
-            if (request.From is { } from && request.To is { } to && to < from)
+            if (request is { From: { } from, To: { } to } && to < from)
             {
                 throw Invalid("AskJoobyConversationSearch.List", nameof(AskJoobyConversationSearchFilter.To),
                     AskJoobyConversationSearchResources.PeriodInvalid, "PeriodInvalid");
@@ -279,7 +534,7 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
 
             return new SearchAskJoobyConversationsQueryFilterDto
             {
-                TenantRegistryId = scope,
+                TenantRegistryId = tenantRegistryId,
                 TextQuery = textQuery,
                 User = user,
                 Automated = string.Equals(user, AutomatedUser, StringComparison.OrdinalIgnoreCase),
@@ -289,20 +544,41 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
                 State = state,
                 Flagged = request.Flagged,
                 GuardRejected = request.GuardRejected,
-                AfterId = request.AfterId is > 0 ? request.AfterId : null
+                AfterId = request.AfterId is > 0 ? request.AfterId : null,
+                TurnState = turnState,
+                StopReasonId = stopReason,
+                HealthFlag = healthFlag,
+                AgentType = agent,
+                MinimumHealthLevelId = healthLevel,
+                MinimumHealthEffortId = healthEffort
             };
         }
 
-        private int? Scope(int? requested)
+        private static string TurnMember(AskJoobyConversationSearchFilter request, string agent)
         {
-            if (!permissionValidation.Landlord)
+            if (request.TurnStateId is not null)
             {
-                return requested is null || requested == tenantRegistryId
-                    ? tenantRegistryId
-                    : throw new NotFoundException(strings[AskJoobyConversationSearchResources.TenantNotFound]);
+                return nameof(AskJoobyConversationSearchFilter.TurnStateId);
             }
 
-            return requested;
+            if (request.StopReasonId is not null)
+            {
+                return nameof(AskJoobyConversationSearchFilter.StopReasonId);
+            }
+
+            if (request.HealthFlagId is not null)
+            {
+                return nameof(AskJoobyConversationSearchFilter.HealthFlagId);
+            }
+
+            if (agent.Length > 0)
+            {
+                return nameof(AskJoobyConversationSearchFilter.Agent);
+            }
+
+            return request.HealthLevelId is not null
+                ? nameof(AskJoobyConversationSearchFilter.HealthLevelId)
+                : nameof(AskJoobyConversationSearchFilter.HealthEffortId);
         }
 
         private void AuditRead(string operation, SearchAskJoobyConversationsQueryDto row)
@@ -330,6 +606,37 @@ namespace Jube.Service.Query.AskJoobyConversationSearch
             }
 
             throw new ForbiddenException(strings[AskJoobyConversationSearchResources.PermissionDenied], readPermissions);
+        }
+
+        private void EnsureTranscript(string op)
+        {
+            if (permissionValidation.ActiveUser && permissionValidation.Validate(transcriptPermissions))
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied user={userName} specs=[{string.Join(",", transcriptPermissions)}]");
+            }
+
+            throw new ForbiddenException(strings[AskJoobyConversationSearchResources.PermissionDenied],
+                transcriptPermissions);
+        }
+
+        private void EnsureLandlord(string op)
+        {
+            if (permissionValidation.Landlord)
+            {
+                return;
+            }
+
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"{op}: permission denied (landlord only) user={userName}");
+            }
+
+            throw new ForbiddenException(strings[AskJoobyConversationSearchResources.PermissionDenied], []);
         }
 
         private DtoValidationException Invalid(string op, string propertyName, string resourceKey, string errorCode,

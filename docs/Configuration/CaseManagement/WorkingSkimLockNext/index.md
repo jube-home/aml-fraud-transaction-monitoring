@@ -8,7 +8,7 @@ grand_parent: Configuration
 
 # Working Skim, Lock and Next
 
-In practical life case management is intended for use by several users, and it is plausible that several users may try and take the case at exactly the same moment, thus causing duplication of work when users collide in the same case. For multi-user case working it is advisable to take cases from the top of the queue rather than selecting them individually. The function that does so was known in earlier versions as Skim, and is now presented as Take next: it automatically takes the very first case qualifying for the queue in view, and opens it in the case page, automatically setting the locked status and locked user to establish case ownership.
+In practical life case management is intended for use by several users, and it is plausible that several users may try and take the case at exactly the same moment, thus causing duplication of work when users collide in the same case. For multi-user case working it is advisable to take cases from the top of the queue rather than selecting them individually. The function that does so is Take next: it automatically takes the very first case qualifying for the queue in view, and opens it in the case page, automatically setting the locked status and locked user to establish case ownership.
 
 This page is the orientation for the Cases page, which is to say the queue, and describes Take next, the lock that it places, and Next case. The remainder of the Cases page is described in [Working the Cases Page](../WorkingCaseQueueAndTabs/index.html).
 
@@ -107,7 +107,7 @@ Upon the presentation of the case, the header of the case page shows the lock as
 
 ## Next case
 
-The case page has a Next case control in its header, which had not been available in earlier versions unless the case had been skimmed, and is now available however the case was reached. Next case performs Take next for the Workflow of the case in view and the filter last used on the Cases page, fetching and immediately locking the next first matching case, without needing to return to the Cases page.
+The case page has a Next case control in its header, which is available however the case was reached. Next case performs Take next for the Workflow of the case in view and the filter last used on the Cases page, fetching and immediately locking the next first matching case, without needing to return to the Cases page. The control is disabled while the case in view is still one that Take next would hand back, with the reason Close, suspend or release this case first: it is still at the top of your queue.
 
 As the case in view is usually held by the user, and a case already locked to the user qualifies for Take next, the case must first be updated such that it no longer matches. Supposing the case in view has the Case Key Value combination AccountID = Test5, then upon the case being closed (or released) from the Decide pane it no longer qualifies, and Next case presents the next case of the queue, for example AccountID = Test1.
 

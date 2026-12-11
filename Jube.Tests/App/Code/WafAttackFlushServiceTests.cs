@@ -31,7 +31,7 @@ namespace Jube.Test.App.Code
     public sealed class WafAttackFlushServiceTests(DatabaseFixture fx)
     {
         [Fact]
-        public async Task AttacksCapturedBeforeTheHostStopsAreFlushedByTheFinalFlushAsync()
+        public async Task AttacksCapturedBeforeTheJobIsCancelledAreFlushedByTheFinalFlushAsync()
         {
             var route = $"/waf-final-flush/{Guid.NewGuid():N}";
 
@@ -51,11 +51,14 @@ namespace Jube.Test.App.Code
                 CorrelationId = Guid.NewGuid().ToString()
             });
 
-            using var service = new WafAttackFlushService(environment, TestLog.NoOp,
+            var service = new WafAttackFlushService(environment, TestLog.NoOp,
                 new Jube.BackgroundJobs.BackgroundJobRegistry());
+            using var drained = new CancellationTokenSource();
 
-            await service.StartAsync(CancellationToken.None);
-            await service.StopAsync(CancellationToken.None);
+            var running = service.StartAsync(drained.Token);
+            await drained.CancelAsync();
+            await running.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            running.IsCanceled.Should().BeTrue();
 
             await using var dbContext = fx.GetDbContext();
 

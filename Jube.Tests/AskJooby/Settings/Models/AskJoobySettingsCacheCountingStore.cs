@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,7 +30,7 @@ namespace Jube.Test.AskJooby.Settings.Models
             Reads++;
 
             return Task.FromResult<IReadOnlyList<AskJoobySettingOverride>>(
-                [new AskJoobySettingOverride(null, "AskJoobyRootWallClockSeconds", Value, 1)]);
+                [new AskJoobySettingOverride("AskJoobyRootWallClockSeconds", Value, 1)]);
         }
     }
 }

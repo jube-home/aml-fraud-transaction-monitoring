@@ -63,4 +63,31 @@
     <data name="TenantNotFound" xml:space="preserve">
     <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
   </data>
+    <data name="TurnNotFound" xml:space="preserve">
+    <value>وہ رن موجود نہیں ہے۔</value>
+  </data>
+    <data name="TurnStateInvalid" xml:space="preserve">
+    <value>حالت کا شناخت کنندہ 1 (Live)، 2 (Completed)، 3 (WrappedUp)، 4 (Stopped)، 5 (Failed) یا 6 (Abandoned) میں سے کوئی نہیں ہے۔</value>
+  </data>
+    <data name="StopReasonInvalid" xml:space="preserve">
+    <value>رکنے کی وجہ کا شناخت کنندہ تسلیم شدہ نہیں ہے۔</value>
+  </data>
+    <data name="HealthInvalid" xml:space="preserve">
+    <value>صحت کے بیج کا شناخت کنندہ تسلیم شدہ نہیں ہے۔</value>
+  </data>
+    <data name="TextNotPermitted" xml:space="preserve">
+    <value>گفتگو کے الفاظ میں تلاش کے لیے Ask Jooby کی گفتگو پڑھنے کی اجازت درکار ہے۔</value>
+  </data>
+    <data name="TurnsNotPermitted" xml:space="preserve">
+    <value>ٹرن کے لحاظ سے چھانٹنے کے لیے Ask Jooby کے رن پڑھنے کی اجازت درکار ہے۔</value>
+  </data>
+    <data name="AgentMaxLength" xml:space="preserve">
+    <value>ایجنٹ کا نام بہت لمبا ہے۔</value>
+  </data>
+    <data name="HealthLevelInvalid" xml:space="preserve">
+    <value>رن کی صحت کی سطح کا شناخت کنندہ 1 (OnTrack)، 2 (Watching) یا 3 (OffTrack) میں سے کوئی نہیں ہے۔</value>
+  </data>
+    <data name="HealthEffortInvalid" xml:space="preserve">
+    <value>کوشش کا شناخت کنندہ 1 (Proportionate)، 2 (Heavy) یا 3 (Extreme) میں سے کوئی نہیں ہے۔</value>
+  </data>
 </root>

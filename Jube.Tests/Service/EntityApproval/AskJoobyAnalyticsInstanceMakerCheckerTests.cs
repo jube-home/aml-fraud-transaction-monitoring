@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Query;
 using Jube.Data.Repository.Models;
 using System;
 using System.Linq;
@@ -85,7 +86,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         private Task<EntityApprovalService> CheckerServiceAsync(DbContext dbContext) =>
-            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp, 1);
+            EntityApprovalService.CreateAsync(dbContext, database.Seed.UserWithPermission, TestLog.NoOp, ApprovalRequirements.Defaults,
+                new Jube.Service.Reactivity.NullServiceChangeBus());
 
         private async Task CheckerApprovesAsync(int entityId, int version)
         {
@@ -339,6 +341,40 @@ namespace Jube.Test.Service.EntityApproval
                     approved.Single(a => a.Id == instance.Id).ResponsePayload.Should().Be(1);
                 }
             });
+
+        [Fact]
+        public Task AThresholdChangeAloneIsHeldUntilACheckerApprovesItAsync() => RunAsync(async model =>
+        {
+            var instance = await MakerInsertInstanceAsync(model, Unique("ZzThreshold"));
+            await CheckerApprovesAsync(instance.Id, 1);
+            var approvedVersion = await VersionOfAsync(instance.Id);
+
+            var fetched = await MakerGetAsync(model, instance.Id);
+            fetched.MonitoringThreshold = 0.9;
+
+            await using (var dbContext = database.GetDbContext())
+            {
+                await new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId, Maker)
+                    .UpdateAsync(fetched);
+            }
+
+            (await VersionOfAsync(instance.Id)).Should().Be(approvedVersion + 1);
+            (await ApprovedThresholdAsync(model, instance.Id)).Should().BeNull();
+
+            await CheckerApprovesAsync(instance.Id, approvedVersion + 1);
+
+            (await ApprovedThresholdAsync(model, instance.Id)).Should().Be(0.9);
+        });
+
+        private async Task<double?> ApprovedThresholdAsync(ModelScaffold model, int id)
+        {
+            await using var dbContext = database.GetDbContext();
+            var repository = new AskJoobyAnalyticsInstanceRepository(dbContext, model.TenantRegistryId, Maker);
+
+            var approved = await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(model.ModelId);
+
+            return approved.Single(a => a.Id == id).MonitoringThreshold;
+        }
 
         [Fact]
         public Task TheModelsValueStatusListsAPendingActivationOfItsInstanceAsync() => RunAsync(async model =>

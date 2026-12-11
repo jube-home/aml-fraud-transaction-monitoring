@@ -49,7 +49,6 @@ export const areaOperationPermissions: Record<string, OperationPermissions> = {
     list: reprocessingRead,
     read: reprocessingRead,
     create: [reprocessingPermission.triggerRun],
-    update: [reprocessingPermission.triggerRun],
     delete: [reprocessingPermission.stopRun],
   },
 }

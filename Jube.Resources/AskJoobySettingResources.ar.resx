@@ -37,64 +37,64 @@
         </value>
     </resheader>
         <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
-        <value>الوقت المسموح به للدور الواحد</value>
+        <value>الوقت المسموح به للتشغيل الواحد</value>
     </data>
     <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
-        <value>أطول مدة لرسالة واحدة بما في ذلك كل المتخصصين. عند 70% يُوجَّه الدور للإنهاء وعند الحد يتوقف ويجيب مما جُمع.</value>
+        <value>أطول مدة لرسالة واحدة بما في ذلك كل المتخصصين. عند 70% يُوجَّه التشغيل للإنهاء وعند الحد يتوقف ويجيب مما جُمع.</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
         <value>الصمت المسموح به من الوكيل الرئيسي</value>
     </data>
     <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
-        <value>المدة التي قد يمضيها الوكيل الرئيسي دون أي ناتج قبل إيقاف الدور باعتباره معلّقاً.</value>
+        <value>المدة التي قد يمضيها الوكيل الرئيسي دون أي ناتج قبل إيقاف التشغيل باعتباره معلّقاً.</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
-        <value>استدعاءات النموذج المسموحة لكل دور</value>
+        <value>استدعاءات النموذج المسموحة لكل تشغيل</value>
     </data>
     <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
-        <value>إجمالي استدعاءات نموذج اللغة في الدور. أوضح مقياس لدوران الدور في حلقة. المعتاد 5 إلى 30.</value>
+        <value>إجمالي استدعاءات نموذج اللغة في التشغيل. أوضح مقياس لدوران التشغيل في حلقة. المعتاد 5 إلى 30.</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
-        <value>استدعاءات الأدوات المسموحة لكل دور</value>
+        <value>استدعاءات الأدوات المسموحة لكل تشغيل</value>
     </data>
     <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
-        <value>إجمالي استدعاءات الأدوات في الدور كله. الاقتراب منه يعني عادةً بحثاً بلا تقارب.</value>
+        <value>إجمالي استدعاءات الأدوات في التشغيل كله. الاقتراب منه يعني عادةً بحثاً بلا تقارب.</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
-        <value>المتخصصون الذين يمكن إرسالهم لكل دور</value>
+        <value>المتخصصون الذين يمكن إرسالهم لكل تشغيل</value>
     </data>
     <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
-        <value>عدد الوكلاء المتخصصين الذين قد يبدأهم الدور. كل واحد محادثة منفصلة مع النموذج. معظم الأسئلة تحتاج 0 إلى 3.</value>
+        <value>عدد الوكلاء المتخصصين الذين قد يبدأهم التشغيل. كل واحد محادثة منفصلة مع النموذج. معظم الأسئلة تحتاج 0 إلى 3.</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
         <value>المهلة المتاحة لإنهاء الإيقاف بإجابة ختامية</value>
     </data>
     <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
-        <value>عندما يُوقَف الدور، سواء بضغط المستخدم على إيقاف أو بقرار مسؤول، تُمنح جوبي هذه المدة لكتابة إجابة قصيرة من الأدلة المتوفرة حتى الآن. وإذا لم يجب النموذج في الوقت المحدد يُبنى ملخص من السجل دون النموذج، فينتهي الإيقاف دائمًا بسرعة. أما الإيقاف الثاني فيفرض الإنهاء فورًا.</value>
+        <value>عندما يُوقَف التشغيل، سواء بضغط المستخدم على إيقاف أو بقرار مسؤول، تُمنح جوبي هذه المدة لكتابة إجابة قصيرة من الأدلة المتوفرة حتى الآن. وإذا لم يجب النموذج في الوقت المحدد يُبنى ملخص من السجل دون النموذج، فينتهي الإيقاف دائمًا بسرعة. أما الإيقاف الثاني فيفرض الإنهاء فورًا.</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
-        <value>عدد مرات فحص الدور الجاري بحثًا عن إيقاف أو توجيه</value>
+        <value>عدد مرات فحص التشغيل الجاري بحثًا عن إيقاف أو توجيه</value>
     </data>
     <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
-        <value>عدد المرات، بالثواني، التي يبحث فيها الخادم الذي ينفذ الدور عن إيقاف أو عن توجيه أُرسل من خادم آخر. وحيثما تتوفر ناقلة تغييرات الخدمة يحدث الفحص أيضًا فور إرسال الإيقاف، فهذه القيمة هي البديل. القيم الأقل تستجيب أسرع وتكلف استعلامًا صغيرًا واحدًا لكل دور نشط في كل فترة.</value>
+        <value>عدد المرات، بالثواني، التي يبحث فيها الخادم الذي ينفذ التشغيل عن إيقاف أو عن توجيه أُرسل من خادم آخر. وحيثما تتوفر ناقلة تغييرات الخدمة يحدث الفحص أيضًا فور إرسال الإيقاف، فهذه القيمة هي البديل. القيم الأقل تستجيب أسرع وتكلف استعلامًا صغيرًا واحدًا لكل تشغيل نشط في كل فترة.</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
-        <value>إعادات التسليم المسموحة لكل دور</value>
+        <value>إعادات التسليم المسموحة لكل تشغيل</value>
     </data>
     <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
         <value>كم مرة قد يعيد المتخصصون السؤال لأنه ليس من اختصاصهم. التكرار يعني تعارض التوجيه والسؤال.</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
-        <value>النقطة التي يُوجَّه عندها الدور للإنهاء</value>
+        <value>النقطة التي يُوجَّه عندها التشغيل للإنهاء</value>
     </data>
     <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
-        <value>نسبة أي حد للدور يُطلب عندها من Jooby مرة واحدة التوقف عن الجمع والإجابة. الأقل يوجّه أبكر.</value>
+        <value>نسبة أي حد للتشغيل يُطلب عندها من Jooby مرة واحدة التوقف عن الجمع والإجابة. الأقل يوجّه أبكر.</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
         <value>الاستدعاءات المتطابقة المسموحة</value>
     </data>
     <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
-        <value>كم مرة تُستدعى الأداة نفسها بالوسائط نفسها قبل اعتبار الدور في حلقة وتوجيهه للإجابة.</value>
+        <value>كم مرة تُستدعى الأداة نفسها بالوسائط نفسها قبل اعتبار التشغيل في حلقة وتوجيهه للإجابة.</value>
     </data>
     <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
         <value>عمق استدعاء المتخصصين لمتخصصين</value>
@@ -106,7 +106,7 @@
         <value>تكرارات الاستدلال للوكيل الرئيسي</value>
     </data>
     <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
-        <value>أقصى تكرارات النموذج والأداة للوكيل الرئيسي في طلب واحد. خط دفاع ثانٍ خلف حدود الدور.</value>
+        <value>أقصى تكرارات النموذج والأداة للوكيل الرئيسي في طلب واحد. خط دفاع ثانٍ خلف حدود التشغيل.</value>
     </data>
     <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
         <value>تكرارات الاستدلال للمتخصص</value>
@@ -127,16 +127,16 @@
         <value>المدة التي قد يمضيها المتخصص دون ناتج قبل إيقافه وإبلاغ الوكيل الرئيسي. أكبر بكثير لأن التحليلات طويلة.</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
-        <value>الرموز المسموحة لكل دور</value>
+        <value>الرموز المسموحة لكل تشغيل</value>
     </data>
     <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
-        <value>إجمالي الرموز المرجّح، الداخلة والخارجة، عبر كل استدعاءات الدور، وبعده يتوقف. سقف للكلفة لا للجودة.</value>
+        <value>إجمالي الرموز المرجّح، الداخلة والخارجة، عبر كل استدعاءات التشغيل، وبعده يتوقف. سقف للكلفة لا للجودة.</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
         <value>الرموز المسموحة لكل متخصص</value>
     </data>
     <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
-        <value>سقف الرموز نفسه على متخصص واحد حتى لا ينفق ميزانية الدور كلها.</value>
+        <value>سقف الرموز نفسه على متخصص واحد حتى لا ينفق ميزانية التشغيل كلها.</value>
     </data>
     <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
         <value>أطول رد واحد للنموذج</value>
@@ -193,10 +193,10 @@
         <value>المقاطع التي يمنحها المُعيد درجة أقل من هذا تُسقط. الافتراضي -100 لا يسقط شيئاً فيعود البحث بأفضل مقاطعه ولو لم يكن أي منها وثيق الصلة.</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
-        <value>عمليات بحث التوثيق المسموحة لكل دور</value>
+        <value>عمليات بحث التوثيق المسموحة لكل تشغيل</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
-        <value>عدد عمليات بحث التوثيق التي قد يجريها دور واحد. من يستنفدها كان يبحث بدل أن يجيب.</value>
+        <value>عدد عمليات بحث التوثيق التي قد يجريها تشغيل واحد. من يستنفدها كان يبحث بدل أن يجيب.</value>
     </data>
     <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
         <value>أطول نتيجة أداة تُعرض للنموذج</value>
@@ -282,6 +282,24 @@
     <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
         <value>عند التفعيل وكان الاستدلال متوقفاً يحمل الطلب تعليمة صريحة بتعطيله، ويحتاجها بعض المزوّدين لأنهم يفكرون افتراضياً.</value>
     </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>لهجة طلب الاستدلال لنموذج الدردشة</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>كيف يطلب الطلب من النموذج أن يستدل أو لا، لأن الخوادم تختلف. المعرّفات: 1 DeepSeek (thinking.type وreasoning_effort)، 2 None (لا يُرسل شيء)، 3 ReasoningEffort (reasoning_effort فقط دون مفتاح إيقاف)، 4 OpenRouterReasoning (reasoning.enabled وreasoning.effort)، 5 EnableThinkingFlag (enable_thinking)، 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>لهجة طلب الاستدلال للمدقق</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>القيمة 0 تعني اللهجة نفسها المستخدمة لنموذج الدردشة؛ وإلا فأحد المعرّفات المدرجة تحت لهجة نموذج الدردشة.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>لهجة طلب الاستدلال لتحليل التدقيق</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>القيمة 0 تعني اللهجة نفسها المستخدمة لنموذج الدردشة؛ وإلا فأحد المعرّفات المدرجة تحت لهجة نموذج الدردشة.</value>
+    </data>
     <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
         <value>وضع الاستدلال للتوجيه والملخصات</value>
     </data>
@@ -310,7 +328,7 @@
         <value>التجاوز المسموح به في طول السرد</value>
     </data>
     <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
-        <value>يُطلب سرد الحالة في أقل من 350 كلمة. هذه هي النسبة الزائدة عن ذلك الطول التي تبقى مقبولة، فالقيمة 0.2 تقبل حتى 420 كلمة. السرد الذي يتجاوزها يُعاد مرة واحدة مع السبب، وإن بقي طويلاً لا يُكتب. عند 0 يُطبَّق الطول المطلوب بدقة، مما يكلّف دورة نموذج ثانية عند كل تجاوز بسيط.</value>
+        <value>يُطلب سرد الحالة في أقل من 350 كلمة. هذه هي النسبة الزائدة عن ذلك الطول التي تبقى مقبولة، فالقيمة 0.2 تقبل حتى 420 كلمة. السرد الذي يتجاوزها يُعاد مرة واحدة مع السبب، وإن بقي طويلاً لا يُكتب. عند 0 يُطبَّق الطول المطلوب بدقة، مما يكلّف تشغيل نموذج ثانٍ عند كل تجاوز بسيط.</value>
     </data>
     <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
         <value>عرض شريط التكلفة تحت كل إجابة</value>
@@ -337,22 +355,22 @@
         <value>كم رسالة قد يرسلها كل مستخدمي مستأجر واحد معاً ضمن النافذة.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
-        <value>الأدوار التي يمكن للمستخدم تشغيلها معاً</value>
+        <value>التشغيلات التي يمكن للمستخدم تشغيلها معاً</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
-        <value>كم دوراً لمستخدم واحد قد يعمل في اللحظة نفسها.</value>
+        <value>كم تشغيلاً لمستخدم واحد قد يعمل في اللحظة نفسها.</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
-        <value>الأدوار التي يمكن للمستأجر تشغيلها معاً</value>
+        <value>التشغيلات التي يمكن للمستأجر تشغيلها معاً</value>
     </data>
     <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
-        <value>كم دوراً عبر مستأجر واحد قد يعمل معاً. يحمي نقطة النموذج المشتركة من مستأجر واحد.</value>
+        <value>كم تشغيلاً عبر مستأجر واحد قد يعمل معاً. يحمي نقطة النموذج المشتركة من مستأجر واحد.</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
         <value>استدعاءات الأدوات الجارية بالتوازي</value>
     </data>
     <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
-        <value>كم استدعاء أداة قد يشغّله دور واحد في اللحظة نفسها.</value>
+        <value>كم استدعاء أداة قد يشغّله تشغيل واحد في اللحظة نفسها.</value>
     </data>
     <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
         <value>النتائج المعادة من بحث الويب</value>
@@ -389,6 +407,12 @@
     </data>
     <data name="EnableAskJoobyR.Description" xml:space="preserve">
         <value>عند التفعيل قد يكتب الوكلاء سكربتات تحليل R ويشغّلونها حيث يُضبط خادم R.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>قبول الصور المرفقة بالمحادثة</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>عند True يمكن إرفاق الصور، وتُرسل الصور الموجودة داخل ملف PDF المرفق إلى النموذج مع نصه. لا يمكن لحارس النص فحص محتوى الصور، وتُرسل كما هي إلى مزود النموذج بما في ذلك بياناتها الوصفية. أوقفه إذا كان النموذج لا يقرأ الصور أو إذا كان يجب ألا تغادر الصور.</value>
     </data>
     <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
         <value>تحليل المحادثات المدقَّقة بنموذج</value>
@@ -589,28 +613,28 @@
         <value>بشرط أن تكون قيمة EnableInfrastructureHealthMetricsPurge هي True، عدد الأيام التي تُحفظ فيها رسائل محادثات Ask Jooby. القيمة الافتراضية 2190، أي ست سنوات؛ والقيمة 0 تحتفظ بها إلى الأبد. لا تُحذف أبداً رسائل المحادثة المرتبطة بقضية خاضعة للحجز القانوني. تُحذف الرسائل فقط؛ وتبقى صفوف المحادثات.</value>
     </data>
     <data name="AskJoobyPlanMode.Label" xml:space="preserve">
-        <value>ما إذا كان على الدور كتابة خطة أولاً</value>
+        <value>ما إذا كان على التشغيل كتابة خطة أولاً</value>
     </data>
     <data name="AskJoobyPlanMode.Description" xml:space="preserve">
-        <value>0 معطل، 1 استشاري، 2 إلزامي. الوضع الاستشاري يطلب من الوكيل الرئيسي كتابة خطة قصيرة قبل دور سيجري عدة استدعاءات أو يسلّم العمل لغيره، ويكتفي بعدّ الأدوار التي لم يفعل فيها ذلك. الوضع الإلزامي يرفض أول تسليم أو الاستدعاء الثالث للأداة إلى أن توجد خطة، مرة واحدة في كل دور. التعطيل يوقف طلب الخطة والتذكير بها؛ أما إرسال متخصصين إلى عدة مجموعات في آن واحد فيظل يتطلب خطة.</value>
+        <value>0 معطل، 1 استشاري، 2 إلزامي. الوضع الاستشاري يطلب من الوكيل الرئيسي كتابة خطة قصيرة قبل تشغيل سيجري عدة استدعاءات أو يسلّم العمل لغيره، ويكتفي بعدّ التشغيلات التي لم يفعل فيها ذلك. الوضع الإلزامي يرفض أول تسليم أو الاستدعاء الثالث للأداة إلى أن توجد خطة، مرة واحدة في كل تشغيل. التعطيل يوقف طلب الخطة والتذكير بها؛ أما إرسال متخصصين إلى عدة مجموعات في آن واحد فيظل يتطلب خطة.</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
-        <value>عدد مرات تغيير الخطة في كل دور</value>
+        <value>عدد مرات تغيير الخطة في كل تشغيل</value>
     </data>
     <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
-        <value>كم مرة يجوز للوكيل الرئيسي أن يغيّر خطوات خطته خلال دور واحد. وضع علامة الإنجاز على الخطوات لا يُحسب؛ أما إضافة الخطوات أو حذفها أو إعادة صياغتها فيُحسب. يُرفض أي تغيير يتجاوز هذا الحد مع تذكير بالخطوة التي يعمل عليها الوكيل، فلا يستطيع الدور أن يواصل إعادة كتابة هدفه.</value>
+        <value>كم مرة يجوز للوكيل الرئيسي أن يغيّر خطوات خطته خلال تشغيل واحد. وضع علامة الإنجاز على الخطوات لا يُحسب؛ أما إضافة الخطوات أو حذفها أو إعادة صياغتها فيُحسب. يُرفض أي تغيير يتجاوز هذا الحد مع تذكير بالخطوة التي يعمل عليها الوكيل، فلا يستطيع التشغيل أن يواصل إعادة كتابة هدفه.</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
         <value>عدد الخطوات المسموح بها في الخطة</value>
     </data>
     <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
-        <value>أقصى عدد من الخطوات يجوز أن تضمه الخطة. الخطة الطويلة علامة على تقسيم السؤال إلى أجزاء دقيقة أكثر من اللازم؛ وثماني خطوات تكفي لكل دور عادي.</value>
+        <value>أقصى عدد من الخطوات يجوز أن تضمه الخطة. الخطة الطويلة علامة على تقسيم السؤال إلى أجزاء دقيقة أكثر من اللازم؛ وثماني خطوات تكفي لكل تشغيل عادي.</value>
     </data>
     <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
-        <value>تذكير الوكيل بالطلب أثناء الدور</value>
+        <value>تذكير الوكيل بالطلب أثناء التشغيل</value>
     </data>
     <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
-        <value>0 معطل، 1 بعد تقرير أي متخصص فقط، 2 وفق الجدول أدناه أيضاً. يُضاف التذكير إلى نهاية ما يقرؤه النموذج في ذلك الاستدعاء وحده، ولا يُحفظ أبداً، ولا يمس الجزء الأول المخزّن مؤقتاً من الموجّه. وهو يعيد ذكر الطلب والخطة مع تعليم كل خطوة وعدد الاستدعاءات المستخدمة حتى الآن. ولا يُضاف أبداً لوكيل بلا خطة أو لدور لا يحتاج إلا إلى استدعاء واحد.</value>
+        <value>0 معطل، 1 بعد تقرير أي متخصص فقط، 2 وفق الجدول أدناه أيضاً. يُضاف التذكير إلى نهاية ما يقرؤه النموذج في ذلك الاستدعاء وحده، ولا يُحفظ أبداً، ولا يمس الجزء الأول المخزّن مؤقتاً من الموجّه. وهو يعيد ذكر الطلب والخطة مع تعليم كل خطوة وعدد الاستدعاءات المستخدمة حتى الآن. ولا يُضاف أبداً لوكيل بلا خطة أو لتشغيل لا يحتاج إلا إلى استدعاء واحد.</value>
     </data>
     <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
         <value>عدد استدعاءات النموذج بين التذكيرات</value>
@@ -634,37 +658,37 @@
         <value>السماح بالتفكير في الاستدعاء الأول للتخطيط</value>
     </data>
     <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
-        <value>عند التفعيل يستخدم أول استدعاء للنموذج من الوكيل الرئيسي، وهو الذي يكتب الخطة، وضع الاستدلال بالمستوى المحدد للوكلاء، ولا تستخدمه الاستدعاءات اللاحقة. وهي تجربة لمعرفة ما إذا كان التفكير مرة واحدة في البداية يُبقي الدور على المسار بكلفة أقل من التفكير طوال الوقت. معطل افتراضياً.</value>
+        <value>عند التفعيل يستخدم أول استدعاء للنموذج من الوكيل الرئيسي، وهو الذي يكتب الخطة، وضع الاستدلال بالمستوى المحدد للوكلاء، ولا تستخدمه الاستدعاءات اللاحقة. وهي تجربة لمعرفة ما إذا كان التفكير مرة واحدة في البداية يُبقي التشغيل على المسار بكلفة أقل من التفكير طوال الوقت. معطل افتراضياً.</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
-        <value>عدد المتخصصين الذين يمكن لوكيل واحد إرسالهم في كل دور</value>
+        <value>عدد المتخصصين الذين يمكن لوكيل واحد إرسالهم في كل تشغيل</value>
     </data>
     <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
-        <value>كم متخصصاً يمكن لأي وكيل، الوكيل الرئيسي أو متخصص بنفسه، أن يبدأه خلال دور واحد. يُرفض الطلب الذي يتجاوز ذلك مع تذكير بالإجابة من التقارير المستلمة بالفعل، ويستمر الدور. وهو النظير لكل وكيل لحد الدور بأكمله أعلاه، ويمنع وكيلاً واحداً من إرسال متخصص تلو متخصص حين كانت الإجابات الأولى كافية.</value>
+        <value>كم متخصصاً يمكن لأي وكيل، الوكيل الرئيسي أو متخصص بنفسه، أن يبدأه خلال تشغيل واحد. يُرفض الطلب الذي يتجاوز ذلك مع تذكير بالإجابة من التقارير المستلمة بالفعل، ويستمر التشغيل. وهو النظير لكل وكيل لحد التشغيل بأكمله أعلاه، ويمنع وكيلاً واحداً من إرسال متخصص تلو متخصص حين كانت الإجابات الأولى كافية.</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
         <value>مدى تشابه مهمتين حتى تُعدّا واحدة</value>
     </data>
     <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
-        <value>قبل إرسال متخصص تُقارن مهمته بالمهام التي أُعطيت بالفعل لنفس النوع من المتخصصين في هذا الدور، كلمة بكلمة بعد تحويلها إلى أحرف صغيرة وحذف علامات الترقيم، بوصفها نسبة الكلمات المشتركة من مجموع الكلمات التي تستخدمها أي منهما. عند هذه النسبة أو فوقها لا يُرسل المتخصص مجدداً: يُبلَّغ الطالب بأنه قدّم تقريره بالفعل ويُعرض له مطلع ذلك التقرير. القيمة 1 تعني أن الصياغة المتطابقة وحدها تُحتسب؛ القيم الأقل تلتقط إعادة صياغة أوسع وتخاطر برفض مهمة مختلفة فعلاً.</value>
+        <value>قبل إرسال متخصص تُقارن مهمته بالمهام التي أُعطيت بالفعل لنفس النوع من المتخصصين في هذا التشغيل، كلمة بكلمة بعد تحويلها إلى أحرف صغيرة وحذف علامات الترقيم، بوصفها نسبة الكلمات المشتركة من مجموع الكلمات التي تستخدمها أي منهما. عند هذه النسبة أو فوقها لا يُرسل المتخصص مجدداً: يُبلَّغ الطالب بأنه قدّم تقريره بالفعل ويُعرض له مطلع ذلك التقرير. القيمة 1 تعني أن الصياغة المتطابقة وحدها تُحتسب؛ القيم الأقل تلتقط إعادة صياغة أوسع وتخاطر برفض مهمة مختلفة فعلاً.</value>
     </data>
     <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
         <value>إبقاء المتابعة عند المتخصص نفسه</value>
     </data>
     <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
-        <value>عند True تبقى الرسالة التي تُقرأ كمتابعة للدور الأخير عند المتخصص الذي أجاب ذلك الدور بدل توجيهها من جديد. وتُقرأ كمتابعة إذا كانت قصيرة، أو أحالت إلى الوراء ("نعم، افعل ذلك"، "وماذا عن النموذج الآخر؟")، أو قاربت في المعنى ما يتولاه ذلك المتخصص. أما الرسالة التي تنتقل بوضوح إلى موضوع آخر فتُوجَّه إلى متخصص ذلك الموضوع. عطّله لتوجيه كل رسالة على حدة.</value>
+        <value>عند True تبقى الرسالة التي تُقرأ كمتابعة للتشغيل الأخير عند المتخصص الذي أجاب ذلك التشغيل بدل توجيهها من جديد. وتُقرأ كمتابعة إذا كانت قصيرة، أو أحالت إلى الوراء ("نعم، افعل ذلك"، "وماذا عن النموذج الآخر؟")، أو قاربت في المعنى ما يتولاه ذلك المتخصص. أما الرسالة التي تنتقل بوضوح إلى موضوع آخر فتُوجَّه إلى متخصص ذلك الموضوع. عطّله لتوجيه كل رسالة على حدة.</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
         <value>أطول رسالة تُعدّ متابعة قصيرة</value>
     </data>
     <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
-        <value>تُعامل الرسالة التي لا تزيد على هذا العدد من الأحرف كمتابعة وتبقى عند المتخصص الذي أجاب الدور الأخير، ما لم تنتمِ بوضوح إلى موضوع مختلف. الردود القصيرة مثل "نعم" أو "تفضل" لا موضوع لها بذاتها، فتوجيهها وحدها يرسلها إلى المكان الخطأ.</value>
+        <value>تُعامل الرسالة التي لا تزيد على هذا العدد من الأحرف كمتابعة وتبقى عند المتخصص الذي أجاب التشغيل الأخير، ما لم تنتمِ بوضوح إلى موضوع مختلف. الردود القصيرة مثل "نعم" أو "تفضل" لا موضوع لها بذاتها، فتوجيهها وحدها يرسلها إلى المكان الخطأ.</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
         <value>التشابه الذي يُبقي رسالة أطول عند آخر متخصص</value>
     </data>
     <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
-        <value>الرسالة الأطول من أن تُعدّ قصيرة ولا تحيل إلى الدور الأخير تبقى مع ذلك عند المتخصص الذي أجاب إذا بلغ قربها في المعنى من أسئلة ذلك المتخصص النموذجية هذه الدرجة أو تجاوزها. وهي أدنى من الدرجة اللازمة لاختيار متخصص مباشرة، لأن المتابعة في الموضوع نفسه نادراً ما تكرر ألفاظه. القيم الأعلى تجعل التوجيه أقل التصاقاً.</value>
+        <value>الرسالة الأطول من أن تُعدّ قصيرة ولا تحيل إلى التشغيل الأخير تبقى مع ذلك عند المتخصص الذي أجاب إذا بلغ قربها في المعنى من أسئلة ذلك المتخصص النموذجية هذه الدرجة أو تجاوزها. وهي أدنى من الدرجة اللازمة لاختيار متخصص مباشرة، لأن المتابعة في الموضوع نفسه نادراً ما تكرر ألفاظه. القيم الأعلى تجعل التوجيه أقل التصاقاً.</value>
     </data>
     <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
         <value>الرسائل الأخيرة المحفوظة حرفياً بعد الملخص</value>
@@ -682,37 +706,37 @@
         <value>الوقت المسموح لتلخيص محادثة</value>
     </data>
     <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
-        <value>أطول وقت يُمنح للنموذج لكتابة ملخص محادثة قديمة. إذا استغرق أطول، أو فشل، تُترك المحادثة كما كانت، ويُسجَّل الفشل، ويُدوَّن حدث فشل الملخص على الدور الذي أطلقه، فيظهر في شاشة المتابعة بدل أن يُتخطى بصمت. يحاول الدور التالي من جديد.</value>
+        <value>أطول وقت يُمنح للنموذج لكتابة ملخص محادثة قديمة. إذا استغرق أطول، أو فشل، تُترك المحادثة كما كانت، ويُسجَّل الفشل، ويُدوَّن حدث فشل الملخص على التشغيل الذي أطلقه، فيظهر في شاشة المتابعة بدل أن يُتخطى بصمت. يحاول التشغيل التالي من جديد.</value>
     </data>
     <data name="AskJoobyDriftMode.Label" xml:space="preserve">
-        <value>ما يحدث عندما تبتعد الدورة عن الطلب</value>
+        <value>ما يحدث عندما يبتعد التشغيل عن الطلب</value>
     </data>
     <data name="AskJoobyDriftMode.Description" xml:space="preserve">
-        <value>0 معطل، 1 مراقبة، 2 توجيه، 3 إلزام. تكتفي المراقبة بتسجيل أن الدورة ابتعدت عن الطلب على شكل أحداث وشارة الانحراف في شاشة التشغيلات، ولا تغيّر أبدا ما تفعله الدورة. ويرسل التوجيه إضافة إلى ذلك تذكيرا واحدا إلى الوكيل الرئيسي بالطلب وبالخطوة التي يعمل عليها، ويمنحه نافذة قصيرة للعودة إلى المسار. ويُنهي الإلزام إضافة إلى ذلك دورة جرى تذكيرها ولم تعد، فتجيب مما جُمع من أدلة بالسبب انحراف. لا تنتقل من المراقبة إلى التوجيه ومن التوجيه إلى الإلزام إلا بعد مقارنة الحالات المسجلة بدورات ضلّت فعلا.</value>
+        <value>0 معطل، 1 مراقبة، 2 توجيه، 3 إلزام. تكتفي المراقبة بتسجيل أن التشغيل ابتعد عن الطلب على شكل أحداث وشارة الانحراف في شاشة التشغيلات، ولا تغيّر أبدا ما يفعله التشغيل. ويرسل التوجيه إضافة إلى ذلك تذكيرا واحدا إلى الوكيل الرئيسي بالطلب وبالخطوة التي يعمل عليها، ويمنحه نافذة قصيرة للعودة إلى المسار. ويُنهي الإلزام إضافة إلى ذلك تشغيلا جرى تذكيره ولم تعد، فتجيب مما جُمع من أدلة بالسبب انحراف. لا تنتقل من المراقبة إلى التوجيه ومن التوجيه إلى الإلزام إلا بعد مقارنة الحالات المسجلة بتشغيلات ضلّت فعلا.</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
         <value>المتخصصون خارج الخطة الذين يُحسبون ابتعادا</value>
     </data>
     <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
-        <value>عدد المتخصصين الذين يجوز للوكيل الرئيسي إرسالهم دون أن تذكرهم الخطة، بعد المتخصص الذي يُمنع مرة واحدة، قبل أن تُعد الدورة مبتعدة عن الخطة. ولا يُحتسب هنا تكرار مهمة سابقة. ارفعه للمستأجرين الذين تتغير أسئلتهم بشكل مشروع في منتصف الطريق.</value>
+        <value>عدد المتخصصين الذين يجوز للوكيل الرئيسي إرسالهم دون أن تذكرهم الخطة، بعد المتخصص الذي يُمنع مرة واحدة، قبل أن يُعد التشغيل مبتعدا عن الخطة. ولا يُحتسب هنا تكرار مهمة سابقة. ارفعه للمستأجرين الذين تتغير أسئلتهم بشكل مشروع في منتصف الطريق.</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
         <value>استدعاءات النموذج دون تقدم في الخطة</value>
     </data>
     <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
-        <value>عندما توجد خطة، عدد استدعاءات النموذج التي قد تمر دون أن تتغير حالة أي خطوة ودون إرسال متخصص لخطوة قبل أن تُعد الدورة متعثرة. الدورات العادية التي تستخدم خطة تغيّر خطوة كل بضعة استدعاءات، لذا فإن سلسلة طويلة دون تغيير تعني أن العمل يدور في حلقة دون بلوغ الخطوة التالية.</value>
+        <value>عندما توجد خطة، عدد استدعاءات النموذج التي قد تمر دون أن تتغير حالة أي خطوة ودون إرسال متخصص لخطوة قبل أن يُعد التشغيل متعثرا. التشغيلات العادية التي تستخدم خطة تغيّر خطوة كل بضعة استدعاءات، لذا فإن سلسلة طويلة دون تغيير تعني أن العمل يدور في حلقة دون بلوغ الخطوة التالية.</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
         <value>استدعاءات أدوات متتالية لا تأتي بجديد</value>
     </data>
     <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
-        <value>عدد استدعاءات الأدوات المتتالية التي قد لا تأتي بجديد قبل أن تُعد الدورة قد توقفت عن التعلم. لا يأتي الاستدعاء بجديد عندما يفشل، أو تكون نتيجته مطابقة لنتيجة سابقة في الدورة، أو يعثر بحث التوثيق على مقاطع سبق تقديمها فقط، أو يأتي التقرير من متخصص لم تذكره الخطة.</value>
+        <value>عدد استدعاءات الأدوات المتتالية التي قد لا تأتي بجديد قبل أن يُعد التشغيل قد توقف عن التعلم. لا يأتي الاستدعاء بجديد عندما يفشل، أو تكون نتيجته مطابقة لنتيجة سابقة في التشغيل، أو يعثر بحث التوثيق على مقاطع سبق تقديمها فقط، أو يأتي التقرير من متخصص لم تذكره الخطة.</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
         <value>استدعاءات النموذج المتاحة للتعافي بعد تذكير</value>
     </data>
     <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
-        <value>بعد تذكير في وضع التوجيه أو الإلزام، عدد استدعاءات النموذج المتاحة للدورة لتُظهر أنها عادت إلى المسار: تغيّر حالة خطوة في الخطة، أو إرسال متخصص لخطوة، أو معرفة شيء جديد. وتُعد الدورة التي تحدّث خطتها مع ذكر السبب عائدة إلى المسار أيضا. في وضع الإلزام تُنهى الدورة التي لم تتعافَ بنهاية النافذة وتجيب مما جمعته من أدلة.</value>
+        <value>بعد تذكير في وضع التوجيه أو الإلزام، عدد استدعاءات النموذج المتاحة للتشغيل لتُظهر أنها عادت إلى المسار: تغيّر حالة خطوة في الخطة، أو إرسال متخصص لخطوة، أو معرفة شيء جديد. ويُعد التشغيل الذي يحدّث خطته مع ذكر السبب عائدة إلى المسار أيضا. في وضع الإلزام يُنهى التشغيل الذي لم يتعافَ بنهاية النافذة وتجيب مما جمعته من أدلة.</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
         <value>أقل درجة صلة لمقطع يُعاد</value>
@@ -736,7 +760,7 @@
         <value>استدعاءات النموذج في المراجعة</value>
     </data>
     <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
-        <value>أكبر عدد من استدعاءات النموذج يجوز للوكيل الذي يراجع إجابة فاشلة أن يجريه. لا يجوز للمراجعة إرسال متخصصين، لذلك يقيّد هذا عملًا صغيرًا لا دورًا كاملًا.</value>
+        <value>أكبر عدد من استدعاءات النموذج يجوز للوكيل الذي يراجع إجابة فاشلة أن يجريه. لا يجوز للمراجعة إرسال متخصصين، لذلك يقيّد هذا عملًا صغيرًا لا تشغيلاً كاملًا.</value>
     </data>
     <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
         <value>المراجعات المسموحة لإجابة واحدة</value>
@@ -745,87 +769,117 @@
         <value>عدد المرات التي يجوز فيها إرجاع إجابة فاشلة للمراجعة وفحصها من جديد. بعد آخر مراجعة مسموحة تُضاف ملاحظة. تكفي واحدة لمعظم الإجابات؛ والمزيد يضيف استدعاءات بعد أن عُرضت الإجابة بالفعل.</value>
     </data>
     <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
-        <value>السماح بمتابعة دور متوقف</value>
+        <value>السماح بمتابعة تشغيل متوقف</value>
     </data>
     <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
-        <value>عند True يحتفظ الدور الذي انتهى لسبب غير إكماله بخطته وبملخص قصير للأدلة التي جمعها، ويبدأ إجراء «متابعة» أو كتابة «تابع» الدور التالي منها بدل البدء من الصفر. عطّله لتبدأ كل رسالة من الصفر.</value>
+        <value>عند True يحتفظ التشغيل الذي انتهى لسبب غير إكماله بخطته وبملخص قصير للأدلة التي جمعها، ويبدأ إجراء «متابعة» أو كتابة «تابع» التشغيل التالي منها بدل البدء من الصفر. عطّله لتبدأ كل رسالة من الصفر.</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
         <value>طول ملخص الأدلة المحفوظ للمتابعة</value>
     </data>
     <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
-        <value>أكبر عدد من الأحرف لملخص الأدلة المخزَّن مع دور انتهى مبكرًا والمسلَّم إلى الدور الذي يتابعه. يبني الشيفرة الملخص من سجل الدور ولا يكتبه النموذج. الأطول يحفظ مزيدًا مما وُجد لكنه يُعاد إرساله في أول استدعاء نموذج للدور المتابَع.</value>
+        <value>أكبر عدد من الأحرف لملخص الأدلة المخزَّن مع تشغيل انتهى مبكرًا والمسلَّم إلى التشغيل الذي يتابعه. يبني الشيفرة الملخص من سجل التشغيل ولا يكتبه النموذج. الأطول يحفظ مزيدًا مما وُجد لكنه يُعاد إرساله في أول استدعاء نموذج للتشغيل المتابَع.</value>
     </data>
     <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
-        <value>إظهار صحة الدور</value>
+        <value>إظهار صحة التشغيل</value>
     </data>
     <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
-        <value>عند True يُقيَّم كل دور بأنه على المسار أو تحت المراقبة أو خارج المسار، مع درجة جهد متناسب أو ثقيل أو مفرط، تظهر بجانب المحادثة وفي مراقب التشغيلات وتتاح لـ Ask Jooby كأداة. هي للإعلام فقط: لا توقف دورًا ولا توجهه أبدًا، وهذا يقرره وضع الانحراف وحده.</value>
+        <value>عند True يُقيَّم كل تشغيل بأنه على المسار أو تحت المراقبة أو خارج المسار، مع درجة جهد متناسب أو ثقيل أو مفرط، تظهر بجانب المحادثة وفي مراقب التشغيلات وتتاح لـ Ask Jooby كأداة. هي للإعلام فقط: لا توقف تشغيلاً ولا توجهه أبدًا، وهذا يقرره وضع الانحراف وحده.</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
-        <value>نسبة الحد التي يكون عندها الدور تحت المراقبة</value>
+        <value>نسبة الحد التي يكون عندها التشغيل تحت المراقبة</value>
     </data>
     <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
-        <value>عندما يُستهلك أي حد للدور، سواء استدعاءات النموذج أو الأدوات أو عمليات البحث أو المتخصصون أو الرموز أو الوقت، حتى هذه النسبة المئوية، يُقيَّم الدور بأنه تحت المراقبة.</value>
+        <value>عندما يُستهلك أي حد للتشغيل، سواء استدعاءات النموذج أو الأدوات أو عمليات البحث أو المتخصصون أو الرموز أو الوقت، حتى هذه النسبة المئوية، يُقيَّم التشغيل بأنه تحت المراقبة.</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
-        <value>نسبة الحد التي يكون عندها الدور خارج المسار</value>
+        <value>نسبة الحد التي يكون عندها التشغيل خارج المسار</value>
     </data>
     <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
-        <value>عندما يُستهلك أي حد للدور حتى هذه النسبة المئوية، يُقيَّم الدور بأنه خارج المسار وتكون النصيحة أن يجيب الآن بما وُجد.</value>
+        <value>عندما يُستهلك أي حد للتشغيل حتى هذه النسبة المئوية، يُقيَّم التشغيل بأنه خارج المسار وتكون النصيحة أن يجيب الآن بما وُجد.</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
-        <value>عمليات بحث التوثيق التي تجعل الدور ثقيلًا</value>
+        <value>عمليات بحث التوثيق التي تجعل التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
-        <value>كم عملية بحث في التوثيق ضمن دور واحد تُعد جهدًا ثقيلًا. افتراضيًا يُعد ضعف ذلك مفرطًا. السؤال المعروف جوابه يحتاج إلى واحدة على الأكثر.</value>
+        <value>كم عملية بحث في التوثيق ضمن تشغيل واحد تُعد جهدًا ثقيلًا. افتراضيًا يُعد ضعف ذلك مفرطًا. السؤال المعروف جوابه يحتاج إلى واحدة على الأكثر.</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
-        <value>استدعاءات الأدوات التي تجعل الدور ثقيلًا</value>
+        <value>استدعاءات الأدوات التي تجعل التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
-        <value>كم استدعاء أداة ضمن دور واحد يُعد جهدًا ثقيلًا. ارفعه للمستأجرين الذين تحتاج أسئلتهم مشروعًا إلى تحقيقات طويلة.</value>
+        <value>كم استدعاء أداة ضمن تشغيل واحد يُعد جهدًا ثقيلًا. ارفعه للمستأجرين الذين تحتاج أسئلتهم مشروعًا إلى تحقيقات طويلة.</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
-        <value>المتخصصون الذين يجعلون الدور ثقيلًا</value>
+        <value>المتخصصون الذين يجعلون التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
-        <value>كم متخصصًا يُرسل ضمن دور واحد يُعد جهدًا ثقيلًا. تحتاج معظم الأسئلة من صفر إلى ثلاثة.</value>
+        <value>كم متخصصًا يُرسل ضمن تشغيل واحد يُعد جهدًا ثقيلًا. تحتاج معظم الأسئلة من صفر إلى ثلاثة.</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
-        <value>الاستدعاءات المهدرة التي تجعل الدور ثقيلًا</value>
+        <value>الاستدعاءات المهدرة التي تجعل التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
         <value>كم استدعاء أداة كرر استدعاءً سابقًا أو لم يأتِ بجديد يُعد جهدًا ثقيلًا.</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
-        <value>الاستدعاءات بعد كفاية الأدلة التي تجعل الدور ثقيلًا</value>
+        <value>الاستدعاءات بعد كفاية الأدلة التي تجعل التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
-        <value>كم استدعاءً أُجري بعد أن صار لدى الدور أدلة تكفي للإجابة يُعد جهدًا ثقيلًا.</value>
+        <value>كم استدعاءً أُجري بعد أن صار لدى التشغيل أدلة تكفي للإجابة يُعد جهدًا ثقيلًا.</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
-        <value>الرموز لكل دليل التي تجعل الدور ثقيلًا</value>
+        <value>الرموز لكل دليل التي تجعل التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
         <value>كم رمزًا يُنفق على كل دليل يُعثر عليه يُعد جهدًا ثقيلًا. الدليل هو نتيجة أداة جاءت بجديد.</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
-        <value>المتخصصون الزائدون عن الخطة الذين يجعلون الدور ثقيلًا</value>
+        <value>المتخصصون الزائدون عن الخطة الذين يجعلون التشغيل ثقيلًا</value>
     </data>
     <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
-        <value>كم متخصصًا أكثر من خطوات الخطة يُعد جهدًا ثقيلًا. ينطبق فقط إذا كتب الدور خطة.</value>
+        <value>كم متخصصًا أكثر من خطوات الخطة يُعد جهدًا ثقيلًا. ينطبق فقط إذا كتب التشغيل خطة.</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
-        <value>مضاعف الحد الثقيل الذي يجعل الدور مفرطًا</value>
+        <value>مضاعف الحد الثقيل الذي يجعل التشغيل مفرطًا</value>
     </data>
     <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
-        <value>يُقيَّم الدور بأنه مفرط عندما يبلغ أي مقياس جهد هذا المضاعف من حده الثقيل، أو عندما تكون ثلاثة مقاييس ثقيلة معًا.</value>
+        <value>يُقيَّم التشغيل بأنه مفرط عندما يبلغ أي مقياس جهد هذا المضاعف من حده الثقيل، أو عندما تكون ثلاثة مقاييس ثقيلة معًا.</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
         <value>عدد الأدلة الكافية للإجابة</value>
     </data>
     <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
-        <value>كم دليلًا جديدًا يحتاجه الدور قبل أن تُحتسب الاستدعاءات التالية على أنها بعد كفاية الأدلة.</value>
+        <value>كم دليلًا جديدًا يحتاجه التشغيل قبل أن تُحتسب الاستدعاءات التالية على أنها بعد كفاية الأدلة.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>استدعاءات النموذج المسموحة لكل تشغيل آلي</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>إجمالي استدعاءات النموذج التي يجوز لتشغيل تبدؤه مهمة خلفية أو خطوة إجراء أن ينفذها. يحل محل حد التشغيل عندما يكون الأدنى بينهما.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>الرموز المسموحة لكل تشغيل آلي</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>إجمالي الرموز المرجّح الذي يتوقف بعده التشغيل الذي تبدؤه مهمة خلفية أو خطوة إجراء. يحل محل ميزانية التشغيل عندما يكون الأدنى بينهما.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>الرموز المسموحة يومياً للتشغيلات الآلية</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>إجمالي الرموز المرجّح الذي يجوز لكل من سرديات الحالات والفرز وخطوات الوكيل إنفاقه لمستأجر واحد خلال 24 ساعة. يُطبَّق عندما يكون المقياس Tokens، أو Cost دون كلفة مسجّلة.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>الكلفة المسموحة يومياً للتشغيلات الآلية</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>الكلفة، بعملة الرسوم المهيأة، التي يجوز لكل من سرديات الحالات والفرز وخطوات الوكيل تحمّلها لمستأجر واحد خلال 24 ساعة. تُطبَّق عندما يكون المقياس Cost.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>مقياس الميزانية اليومية الآلية</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens أو Cost. يقيّد Tokens التشغيلات الآلية بميزانية الرموز، ويقيّدها Cost بميزانية الكلفة مع الرجوع إلى الرموز عند غياب كلفة مسجّلة.</value>
     </data>
 </root>

@@ -129,6 +129,42 @@ namespace Jube.Test.CaseRisk
         }
 
         [Fact]
+        public void ARatingWhoseCasesWereConfirmedMoreOftenRaisesTheLikelihoodAndAnAbsentOneDoesNothing()
+        {
+            var without = LikelihoodCalculator.Compute(0.08, 100, [], new CaseRiskSettings());
+            var with = LikelihoodCalculator.Compute(0.08, 100,
+                [new EvidenceItem("EntityRating", "Account 1 rated High", "test", "Subject", 30, 50)],
+                new CaseRiskSettings());
+
+            without.Probability.Should().BeApproximately(0.08, 1e-9);
+            with.Probability.Should().BeGreaterThan(without.Probability);
+            with.Contributions.Single().Family.Should().Be("EntityRating");
+        }
+
+        [Fact]
+        public void ARatingWithNoClosedCasesBehindTheTierIsIgnored()
+        {
+            var assessment = LikelihoodCalculator.Compute(0.08, 100,
+                [new EvidenceItem("EntityRating", "Account 1 rated High", "test", "Subject", 0, 0)],
+                new CaseRiskSettings());
+
+            assessment.Contributions.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void TheRatingOverlapsTheKeyHistorySoOnlyTheStrongerCountsInFull()
+        {
+            var rating = new EvidenceItem("EntityRating", "Account 1 rated High", "test", "Subject", 30, 50);
+            var history = new EvidenceItem("KeyHistory", "Account 1: 2 earlier closed cases", "test", "Subject", 1, 2);
+
+            var assessment = LikelihoodCalculator.Compute(0.08, 100, [history, rating], new CaseRiskSettings());
+
+            assessment.Contributions.Single(c => c.Family == "EntityRating").Weight.Should().Be(1);
+            assessment.Contributions.Single(c => c.Family == "KeyHistory").Weight
+                .Should().Be(new CaseRiskSettings().Rho);
+        }
+
+        [Fact]
         public void EvidenceWithNoClosedCasesBehindItIsIgnored()
         {
             var assessment = LikelihoodCalculator.Compute(0.08, 0,
@@ -176,9 +212,9 @@ namespace Jube.Test.CaseRisk
         public void TheProbabilityNeverReachesCertaintyEitherWay()
         {
             var high = LikelihoodCalculator.Compute(0.5, 1_000_000,
-                Enumerable.Range(0, 20).Select(i => Evidence("E" + i, 0.99, null)).ToList(), settings);
+                [.. Enumerable.Range(0, 20).Select(i => Evidence("E" + i, 0.99, null))], settings);
             var low = LikelihoodCalculator.Compute(0.5, 1_000_000,
-                Enumerable.Range(0, 20).Select(i => Evidence("E" + i, 0.001, null)).ToList(), settings);
+                [.. Enumerable.Range(0, 20).Select(i => Evidence("E" + i, 0.001, null))], settings);
 
             high.Probability.Should().BeLessThan(1).And.BeApproximately(0.999, 1e-9);
             low.Probability.Should().BeGreaterThan(0).And.BeApproximately(0.001, 1e-9);

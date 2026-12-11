@@ -13,6 +13,7 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions
 {
+    using Data.Naming;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -21,6 +22,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
     using System.Threading.Tasks;
     using Data.Repository;
     using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
+    using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules;
     using Jube.Engine.EntityAnalysisModelManager.Helpers;
     using Jube.Engine.Models;
     using Parser;
@@ -52,8 +54,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await repository
-                        .GetApprovedByEntityAnalysisModelIdInPriorityOrderAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdInPriorityOrderAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
                     var shadowEntityModelActivationRule = new List<EntityAnalysisModelActivationRule>();
@@ -134,7 +135,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
                             if (record.Name != null)
                             {
-                                modelActivationRule.Name = record.Name.Replace(" ", "_");
+                                modelActivationRule.Name = TokenName.Escape(record.Name);
 
                                 if (context.Services.Log.IsDebugEnabled)
                                 {
@@ -217,6 +218,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                 }
                             }
 
+                            modelActivationRule.LastChangedDate = record.UpdatedDate > record.CreatedDate
+                                ? record.UpdatedDate
+                                : record.CreatedDate;
                             modelActivationRule.EnableOverride = record.EnableOverride == 1;
                             modelActivationRule.EnableForce = record.EnableForce == 1;
                             modelActivationRule.Shadow = record.Shadow == 1;
@@ -229,6 +233,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                             }
 
                             modelActivationRule.ProcessDefinitionKey = record.ProcessDefinitionKey;
+                            modelActivationRule.LegacyNotification =
+                                ActivationRuleLegacyNotificationExtensions.SendsItsOwnNotification(
+                                    record.EnableNotification, record.NotificationCarriedToRangeGuid,
+                                    record.NotificationDestination);
+                            modelActivationRule.NotificationTypeId = record.NotificationTypeId;
+                            modelActivationRule.NotificationDestination = record.NotificationDestination;
+                            modelActivationRule.NotificationSubject = record.NotificationSubject;
+                            modelActivationRule.NotificationBody = record.NotificationBody;
                             modelActivationRule.EnableProcess = record.EnableProcess == 1 &&
                                                                 !string.IsNullOrWhiteSpace(
                                                                     record.ProcessDefinitionKey);
@@ -822,7 +834,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     Path.Combine(context.Paths.BinaryPath ?? throw new InvalidOperationException(),
                                         "log4net.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.Dictionary.dll"),
-                                    Path.Combine(context.Paths.BinaryPath, "Svirfd.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.Svirfd.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.HttpAdaptationProtocol.dll"),
                                     Path.Combine(context.Paths.BinaryPath, "Jube.GraphRecallProtocol.dll")

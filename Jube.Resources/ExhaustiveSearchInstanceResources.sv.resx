@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>Beskrivningen får vara högst {0} tecken.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>Filtret använder ett fält, en operator eller ett värde som inte finns för dessa träningsdata. Bygg om filtret och spara igen.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>Övervakningströskeln måste vara ett tal.</value>
+  </data>
 </root>

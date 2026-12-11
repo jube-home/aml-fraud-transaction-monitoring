@@ -24,5 +24,12 @@ namespace Jube.Dto.Payload
         [property: Key(2)] double Mean,
         [property: Key(3)] double Median,
         [property: Key(4)] double StandardDeviation,
-        [property: Key(5)] IReadOnlyList<HistogramBucket> Histogram);
+        [property: Key(5)] IReadOnlyList<HistogramBucket> Histogram,
+        [property: Key(6)] int Count,
+        [property: Key(7)] double FirstQuartile,
+        [property: Key(8)] double ThirdQuartile,
+        [property: Key(9)] double LowerWhisker,
+        [property: Key(10)] double UpperWhisker,
+        [property: Key(11)] int OutlierCount,
+        [property: Key(12)] IReadOnlyList<double> Outliers);
 }

@@ -64,7 +64,7 @@
     <value>کیس کسی دوسرے صارف نے مقفل کر رکھا ہے۔</value>
   </data>
     <data name="NoReleaseHook" xml:space="preserve">
-    <value>کیس ورک فلو کا کوئی فعال ریلیز ہک اس ادائیگی کو سنبھالتا نہیں، اس لیے اسے جاری نہیں کیا جا سکتا۔</value>
+    <value>ماڈل کا کوئی منظور شدہ فعال ریلیز ہک اس ادائیگی کو نہیں سنبھالتا، اس لیے اسے جاری نہیں کیا جا سکتا۔</value>
   </data>
     <data name="HookRefused" xml:space="preserve">
     <value>ریلیز ہک کو نہیں بلایا گیا کیونکہ اس کا پتہ مسترد کر دیا گیا: {0}۔</value>
@@ -80,5 +80,14 @@
   </data>
     <data name="HookStatusNotOk" xml:space="preserve">
     <value>ریلیز ہک نے 200 کے بجائے اسٹیٹس {0} کے ساتھ جواب دیا۔</value>
+  </data>
+  <data name="NotificationDisabled" xml:space="preserve">
+    <value>اس پلیٹ فارم پر اطلاعات بند ہیں، اس لیے کچھ نہیں بھیجا گیا۔</value>
+  </data>
+  <data name="NotificationNoDestination" xml:space="preserve">
+    <value>منزل سے کوئی پتہ یا نمبر نہیں ملا، اس لیے کچھ نہیں بھیجا گیا۔</value>
+  </data>
+  <data name="NotificationFailed" xml:space="preserve">
+    <value>پیغام نہیں بھیجا جا سکا۔ فیصلہ برقرار ہے۔</value>
   </data>
 </root>

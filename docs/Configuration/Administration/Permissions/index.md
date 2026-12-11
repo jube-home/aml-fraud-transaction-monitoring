@@ -18,7 +18,7 @@ The Administrator role is created during migrations and has all available permis
 
 ## Where it lives
 
-Navigate through the menu to Administration, then Platform, then Security, then the Permissions card, which is presented to a user holding permission 36. Permissions can also be reached from the record of a Role, where a Permissions card opens the allocation for that Role alone. There is no longer a tree to expand, and a permission is no longer added to or deleted from a Role as a record of its own: the permissions of a Role are instead presented together as a set of switches.
+Navigate through the menu to Administration, then Platform, then Security, then the Permissions card, which is presented to a user holding permission 36. Permissions can also be reached from the record of a Role, where a Permissions card opens the allocation for that Role alone. There is no tree to expand, and a permission is not added to or deleted from a Role as a record of its own: the permissions of a Role are instead presented together as a set of switches.
 
 {% comment %}SHOT id=administration-permissions-allocation
      route=/administration/security
@@ -175,6 +175,13 @@ The list of permissions is fixed. It is created by database migration and cannot
 | 89     | Read Ask Jooby Runs                                              | Analytics      |
 | 90     | Control Ask Jooby Runs                                           | Analytics      |
 | 91     | Read Ask Jooby Conversations                                     | Analytics      |
+| 92     | Request Payment Hold Decision Outside A Case                     | Models         |
+| 93     | Provision Default Visualisations                                 | Other          |
+| 94     | Provision Default Processes                                      | Other          |
+| 95     | Provision Default Security Roles                                 | Security       |
+| 96     | Provision Default Working Calendar                               | Other          |
+
+Permissions 93 to 96 are held only by the Administrator Role by default, and no default Role other than Administrator is given any of them. Permission 95 is a privilege-sensitive grant: provisioning or resetting the default security roles creates roles that carry permissions, so it is refused unless the caller holds every permission the default roles carry (the landlord is exempt).
 
 ## Permissions and security
 

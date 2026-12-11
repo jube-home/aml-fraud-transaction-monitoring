@@ -11,11 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code;
 using Jube.App.Code.Watcher;
 using Jube.Data.Context;
 using Jube.Data.Security;
@@ -25,6 +27,7 @@ using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.App.Endpoints.Query
@@ -42,13 +45,14 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("Watcher");
 
             group.MapGet("Stream", StreamAsync)
+                .RequirePermission(WatcherStreamAuthorizationService.StreamPermissions)
                 .WithName("WatcherStream");
         }
 
         private static async Task StreamAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, WatcherStreamRegistry registry,
-            CancellationToken token)
+            IHostApplicationLifetime lifetime, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -107,7 +111,8 @@ namespace Jube.App.Endpoints.Query
 
             var issuedMilliseconds = httpContext.User.FindFirst(TokenValidity.IssuedMillisecondsClaim)?.Value;
             var connectionId = Guid.NewGuid().ToString("N");
-            using var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(token);
+            using var cancellationTokenSource =
+                CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.ApplicationStopping);
 
             var channel = registry.Track(connectionId, user, issuedMilliseconds, tenantRegistryId,
                 cancellationTokenSource);
@@ -135,6 +140,11 @@ namespace Jube.App.Endpoints.Query
                 {
                     if (recheck.Elapsed >= authorisationRecheckInterval)
                     {
+                        if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                        {
+                            break;
+                        }
+
                         recheck.Restart();
 
                         await using var recheckContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -175,6 +185,11 @@ namespace Jube.App.Endpoints.Query
                         catch (OperationCanceledException)
                         {
                             cancellationTokenSource.Token.ThrowIfCancellationRequested();
+                        }
+
+                        if (PlatformHoldStreamGuard.EndsTheStream(log, $"GET {Base}/Stream", connectionId))
+                        {
+                            break;
                         }
 
                         await httpContext.Response.WriteAsync(": keep-alive\n\n", cancellationTokenSource.Token);

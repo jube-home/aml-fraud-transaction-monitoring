@@ -42,6 +42,7 @@ export const ruleRoots = [
   'HttpAdaptation',
   'ExhaustiveAdaptation',
   'AdvancedAnalyticsAdaptation',
+  'ThresholdBreach',
   'Dictionary',
   'Data',
 ]

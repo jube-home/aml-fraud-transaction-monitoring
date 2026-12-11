@@ -21,6 +21,7 @@ namespace Jube.Service.Process.Tools
         public const string CaseSetup = "Case setup";
         public const string Notes = "Notes";
         public const string Notifications = "Notifications";
+        public const string LanguageModel = "Language model";
         public const string Approvals = "Approvals and decisions";
         public const string Models = "Models and rules";
         public const string Data = "Data and lists";
@@ -32,8 +33,8 @@ namespace Jube.Service.Process.Tools
 
         public static readonly IReadOnlyList<string> Order =
         [
-            Cases, Notes, Notifications, Approvals, Processes, Models, Data, Graphs, Analytics, CaseSetup,
-            Administration, Platform
+            Cases, Notes, Notifications, LanguageModel, Approvals, Processes, Models, Data, Graphs, Analytics,
+            CaseSetup, Administration, Platform
         ];
 
         private static readonly (string Prefix, string Group)[] prefixes =

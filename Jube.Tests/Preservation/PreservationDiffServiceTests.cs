@@ -250,15 +250,67 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task APackageWhoseRolesBelongToAnotherTenantIsFlaggedAsRefusedWhenUsersExistAsync()
+        public async Task APackageWhoseRolesBelongToAnotherTenantIsNotBlockedAndNamesTheUsersItOrphansAsync()
         {
             var tenantA = await harness.CreateTenantAsync("PvD");
             var tenantB = await harness.CreateTenantAsync("PvE");
+            var other = await harness.AddUserAsync(tenantA, "PvD", tenantA.RoleGuid);
             var foreign = await harness.ExportAsync(tenantB, PreservationHarness.ExportOptionsFor(roles: true));
 
             var preview = await PreviewPackageAsync(tenantA, foreign);
 
-            preview.Blockers.Should().Contain(b => b.Code == "RoleRekey");
+            preview.Blockers.Should().BeEmpty();
+            preview.OrphanedUsers.Count.Should().Be(2);
+            preview.OrphanedUsers.Names.Should().BeEquivalentTo(tenantA.UserName, other);
+            preview.OrphanedUsers.ImporterStaysActive.Should().BeTrue();
+        }
+
+        [Theory]
+        [InlineData("another-tenant")]
+        [InlineData("another-environment")]
+        [InlineData("no-roles")]
+        [InlineData("role-held-elsewhere")]
+        public async Task ThePreviewOrphanCountEqualsWhatTheImportThenDoesAsync(string scenario)
+        {
+            var tenant = await harness.CreateTenantAsync("PvQ");
+            var elsewhere = await harness.CreateTenantAsync("PvQE");
+            await harness.AddUserAsync(tenant, "PvQ", tenant.RoleGuid);
+
+            if (scenario == "role-held-elsewhere")
+            {
+                await harness.AddUserAsync(tenant, "PvQH", elsewhere.RoleGuid);
+            }
+
+            var bytes = scenario == "another-tenant"
+                ? await harness.ExportAsync(elsewhere, PreservationHarness.ExportOptionsFor(roles: true))
+                : await harness.ExportAsync(tenant,
+                    PreservationHarness.ExportOptionsFor(roles: scenario != "no-roles"));
+
+            if (scenario == "another-environment")
+            {
+                var wrapper = PreservationHarness.Decrypt(bytes);
+
+                foreach (var role in wrapper.Payload!.RoleRegistry!)
+                {
+                    role.Guid = Guid.NewGuid();
+
+                    foreach (var permission in role.RoleRegistryPermission)
+                    {
+                        permission.Guid = Guid.NewGuid();
+                    }
+                }
+
+                bytes = PreservationHarness.Encrypt(wrapper);
+            }
+
+            var preview = await PreviewPackageAsync(tenant, bytes);
+            await harness.ImportAsync(tenant, bytes);
+
+            var moved = await harness.UsersOnRoleAsync(tenant, "Orphaned Preservation Import");
+
+            preview.OrphanedUsers.Names.Should().BeEquivalentTo(moved);
+            preview.OrphanedUsers.Count.Should().Be(moved.Count);
+            moved.Should().HaveCount(scenario == "role-held-elsewhere" ? 0 : 2);
         }
 
         [Fact]

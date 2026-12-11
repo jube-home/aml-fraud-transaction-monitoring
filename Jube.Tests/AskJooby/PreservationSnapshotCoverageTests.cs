@@ -45,7 +45,7 @@ namespace Jube.Test.AskJooby
         }
 
         [Fact]
-        public void EverythingButTheLargestIsIncludedUnlessTheCallerSaysOtherwise()
+        public void EverythingIsIncludedUnlessTheCallerSaysOtherwise()
         {
             var request = new PreservationSnapshotRequestDto();
 
@@ -55,6 +55,9 @@ namespace Jube.Test.AskJooby
             request.Roles.Should().BeTrue("a rollback without roles loses the permission model");
             request.AdvancedAnalytics.Should().BeTrue(
                 "a rollback without them loses trained models and their training history");
+            request.ExhaustiveTrainingDetail.Should().BeTrue();
+            request.DatasetUploadContent.Should().BeTrue();
+            request.ExhaustiveDatasetRows.Should().BeTrue();
         }
     }
 }

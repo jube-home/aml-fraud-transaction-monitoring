@@ -46,7 +46,7 @@
     <value>Modellen kunde inte hittas.</value>
   </data>
     <data name="KindIdInvalid" xml:space="preserve">
-    <value>Modelltypen måste vara en entitetsanalysmodell eller en uttömmande anpassning.</value>
+    <value>Modelltypen måste vara en entitetsanalysmodell, en uttömmande anpassning, en tränad modell för avancerad analys eller en HTTP-anpassning.</value>
   </data>
     <data name="OwnerUserRequired" xml:space="preserve">
     <value>Ägaren krävs.</value>
@@ -71,5 +71,32 @@
   </data>
     <data name="StatementChanged" xml:space="preserve">
     <value>Redogörelsen ändrades av någon annan. Kontrollera den och försök igen.</value>
+  </data>
+    <data name="SignalChartNothing" xml:space="preserve">
+    <value>Inget utlöstes under perioden.</value>
+  </data>
+    <data name="SignalChartTransactions" xml:space="preserve">
+    <value>Transaktioner</value>
+  </data>
+    <data name="SignalChartActivated" xml:space="preserve">
+    <value>Aktiverade</value>
+  </data>
+    <data name="SignalChartBreached" xml:space="preserve">
+    <value>Tröskel överskriden</value>
+  </data>
+    <data name="SignalChartAllTitle" xml:space="preserve">
+    <value>Alla transaktioner per månad</value>
+  </data>
+    <data name="SignalChartTitle" xml:space="preserve">
+    <value>{0} per månad</value>
+  </data>
+    <data name="SignalChartSubtitle" xml:space="preserve">
+    <value>Transaktioner där den utlöstes och hur många av dem som har varje tagg</value>
+  </data>
+    <data name="SignalChartMonth" xml:space="preserve">
+    <value>Månad</value>
+  </data>
+    <data name="OwnerUserNotAUser" xml:space="preserve">
+    <value>Ägaren måste vara en aktiv användare som har Read Write Model.</value>
   </data>
 </root>

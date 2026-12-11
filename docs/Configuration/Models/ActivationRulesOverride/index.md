@@ -26,7 +26,7 @@ An override answers one of two opposite questions for a single value, such as on
 | Force              | The rule is treated as having matched for the value without being evaluated, such that its consequences follow every time.                                    |
 | Scope              | How much the override reaches: every eligible Activation Rule of a model (the model level), or one named Activation Rule.                                    |
 | Delete expiry date | An optional date and time at which the override removes itself.                                                                                              |
-| Approval           | The agreement of a second person, which a Force override needs before it has any effect and a Suppress override does not.                                    |
+| Approval           | The agreement of a second person, which every override needs before it has any effect, unless its model requires none.                                    |
 
 The two kinds differ in every respect that matters, and the differences are deliberate, a Force being the larger claim:
 
@@ -44,7 +44,7 @@ To carry one scenario through the page, take the demonstration account ACC-441, 
 
 ## Where it lives
 
-Override is an item in the main menu, at `/override`, for the purposes of delegating this otherwise administrative function to customer service orientated roles. It is presented to a user having permission 2, Read Write Suppression.
+Override is the Overrides tab of Models, at `/models?tab=overrides`, sitting beneath the Waiting for you panel, so that the approvals awaiting a person, the models and the overrides are found in one place. The earlier address `/override` continues to work and lands on the tab. The tab carries the number of overrides awaiting approval, and a person holding only permission 2 is shown the Overrides tab alone. It exists for the purposes of delegating this otherwise administrative function to customer service orientated roles. It is presented to a user having permission 2, Read Write Suppression.
 
 The page is arranged as a story in three steps, each added beneath the last, with a trail (Override keys, then the key, then the value) to return to an earlier step:
 
@@ -56,7 +56,7 @@ The page is arranged as a story in three steps, each added beneath the last, wit
 
 Above the steps, a selector presents an Override key drop down (All keys, or one of the keys), an Override key value box, which is available once a key has been chosen, and a Fetch button. Choosing a key and a value, then Fetch, goes straight to the Models step for that one value. Leaving the value blank lists the values held against the key.
 
-The address in the browser follows the story, taking the form `/override?key=IP&value=8.8.8.8`, such that an override can be linked to directly.
+The address in the browser follows the story, taking the form `/models?tab=overrides&key=IP&value=8.8.8.8`, such that an override can be linked to directly.
 
 The Override key value box cannot be typed into while the Override key reads All keys, and a value typed is trimmed of the spaces before and after it upon Fetch. Choosing All keys and Fetch returns to the Override keys step. The heading of the key step states what is held against the key, as the number of values, the number of overrides and, where there are any, the number forced (for example 3 values, 5 overrides, one forced).
 
@@ -79,7 +79,7 @@ The states in which the page and its steps may be found are as follows:
 The message for a change that failed or was refused is written above the steps and remains until the next change succeeds, the switch concerned returning to the state held in the server.
 
 {% comment %}SHOT id=models-override-models-step
-     route=/override?key=IP&value=8.8.8.8
+     route=/models?tab=overrides&key=IP&value=8.8.8.8
      steps=expand-first-row
      frame=page
      state=the Override page at the Models step for the key IP and the value 8.8.8.8, with the default model switched on as a Suppress override with a Delete expiry date, and the row expanded to show its Activation rule overrides, one of which is a Force awaiting approval
@@ -107,8 +107,8 @@ The Models step lists every model for which the Override Key is eligible, with t
 | Kind | The Override Kind. At the model level it is shown as text and is Suppress. |
 | Delete expiry date | The date and time at which the override lapses, if any, as described below. |
 | Model | The name of the model. |
-| Approval | For a Force override, the state of its approval. |
-| Actions | For a Force override, Review, which opens its approval. |
+| Approval | The state of the approval of the override. |
+| Actions | Review, which opens the approval of the override. |
 
 A change is made the moment the switch is toggled, there being no save button, and the page reads Updating… while it is carried out.
 
@@ -160,33 +160,33 @@ Where the same Activation Rule is reached by more than one override, for example
 
 Global guards continue to apply to a forced Activation Rule: the Response Elevation frequency limit, and the reprocessing guard for a rule that does not have Enable reprocessing set, each still mute the consequences. Force governs whether the rule is treated as matched, and it does not exempt the rule from those limits.
 
-## Approval of Force overrides
+## Approval of overrides
 
-A Force override is a live change that can make rules fire, so it is held to the same maker and checker rule as every other live change, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html). A Force override takes no effect until a second person with the approval permission approves it. This applies to Force overrides held against a named Activation Rule and to Force overrides held at the model level. Suppress overrides are not affected: they take effect immediately, and are never listed for approval.
+An override changes what rules do to live traffic, whether it stops a rule from activating or forces it to, so every override is held to the same maker and checker rule as every other live change, as described in [Maker Checker](../../../Concepts/MakerChecker/index.html). An override, Suppress or Force, takes no effect until it has the approvals its model requires, given by people other than its maker. This applies to overrides held against a named Activation Rule and to overrides held at the model level.
+
+The number of approvals is set on the model, separately for model level overrides and for Activation Rule overrides, and is 1 unless the model or the installation says otherwise. Where it is 0 an override is approved as it is saved, in the name of its maker, and acts at once.
 
 | Action | Behaviour |
 |--------|-----------|
-| Making a Force override | Switching on a Force override, or changing a Suppress override to Force, still needs the Apply Force Override permission. It creates a pending change. Until it is approved the override is shown on the Override page as Awaiting approval and has no effect on scoring. A pending or rejected Force override never changes a decision. |
-| Changing a Force override | Extending, shortening or clearing the Delete Expiry Date of an approved Force override is a new version that needs its own approval. The last approved version, with its own expiry, stays in force until the new version is approved. The person who made the edit becomes the maker of the new version and cannot approve it. |
-| Removing a Force override | Switching off an approved Force override is itself a pending change, and the approved version stays in force until the removal is approved. The Override page keeps listing the override, switched on, as Deletion awaiting approval (or Deletion rejected once a checker has refused it), and its switch, Kind and Delete expiry date are disabled until the removal is approved or retracted. The pending removal is shown in the model and rule grids only, in that the Values held list and the counts of the Override Key summary omit it. |
-| Switching a Suppress override to Force | On an Activation Rule, this withholds the override altogether until the Force is approved, because the Suppress it replaced is no longer the version that is live. |
-| Switching a Force override to Suppress | Takes effect at once. It reduces what the override can do, so it needs no approval. |
-| Approving | Approval needs permission 44, Allow Approval, the same permission that approves every other kind. The maker of the version, which for an edit is the person who made the edit and for a removal is the person who removed it, cannot approve or reject it. A landlord user is exempt from that rule, as everywhere else. A tenant that requires more than one approval needs that many distinct approvers. |
-| Rejecting, resubmitting and retracting | A rejected Force override can be resubmitted unchanged, which needs the Apply Force Override permission again, or retracted, which restores the last approved version. Both accept an optional note. |
+| Making an override | Switching on an override creates a pending change. Until it is approved the override is shown on the Override page as Awaiting approval and has no effect on scoring. A pending or rejected override never changes a decision. A Force override, or changing a Suppress override to Force, also needs the Apply Force Override permission. |
+| Changing an override | Extending, shortening or clearing the Delete Expiry Date of an approved override, or switching it between Suppress and Force, is a new version that needs its own approval. The last approved version, with its own direction and expiry, stays in force until the new version is approved. The person who made the edit becomes the maker of the new version and cannot approve it. |
+| Removing an override | Switching off an approved override is itself a pending change, and the approved version stays in force until the removal is approved. The Override page keeps listing the override, switched on, as Deletion awaiting approval (or Deletion rejected once a checker has refused it), and its switch, Kind and Delete expiry date are disabled until the removal is approved or retracted. The pending removal is shown in the model and rule grids only, in that the Values held list and the counts of the Override Key summary omit it. The same override cannot be added again while its removal is unresolved. |
+| Approving | Approval needs permission 44, Allow Approval, the same permission that approves every other kind. The maker of the version, which for an edit is the person who made the edit and for a removal is the person who removed it, cannot approve or reject it. A landlord user is exempt from that rule, as everywhere else. A model that requires more than one approval needs that many distinct approvers. Approving a whole model approves its pending overrides with it. |
+| Rejecting, resubmitting and retracting | A rejected override can be resubmitted unchanged, which for a Force override needs the Apply Force Override permission again, or retracted, which restores the last approved version. Both accept an optional note. |
 
-Each Force row on the Override page has an Approval column and a Review button, which opens the same approval panel used on every other page, titled Approval of Force override followed by the name, with the version history and the approve, reject, resubmit and retract actions. Where Force overrides are awaiting approval, the number is stated above the grid. Pending Force overrides are also listed among the pending approvals, under Force override and Force rule override.
+Each override row on the Override page carries the same approval columns as the values of a List: State, Approvals (recorded of required), Made by, and, where a change awaits the person viewing, a Checker note beside Approve and Reject buttons, and, for a rejected change, a Return note beside Resubmit and, where an approved version exists, Retract. Decisions are made in the row, with no panel to open. Where overrides under the key, or under the key and value, await approval and the person viewing holds permission 44 or 45, an Approve all pending button is offered above the grid, which approves every awaiting model and rule override in that scope in one action. An override the person made themselves is refused, as it is row by row, and is named beneath the button with the reason, while the others are approved. Where overrides are awaiting approval, the number is stated above the grid. The list of keys and the list of values of a key carry a Waiting for you column, shown to a person who holds permission 44 or 45, with the number of changes awaiting approval beside each key or value, so a pill that says changes are awaiting can be followed down to the key, then the value, then the row that needs a decision. Pending overrides are also listed among the pending approvals of their model.
 
 {% comment %}SHOT id=models-override-force-approval
-     route=/override?key=IP&value=8.8.8.8
+     route=/models?tab=overrides&key=IP&value=8.8.8.8
      steps=expand-first-row, click:Review
      frame=page
-     state=the Models step with an expanded model whose Activation rule overrides include a Force row marked Awaiting approval, and the approval panel for that Force override open as a checker
-     conveys=a Force override waits for a second person, and is reviewed in the same approval panel as every other change
-     alt=The Override page with a Force override against an Activation Rule marked Awaiting approval and its approval panel open showing the version history{% endcomment %}
+     state=the Models step with an expanded model whose Activation rule overrides include a row marked Awaiting approval, and the approval panel for that override open as a checker
+     conveys=an override waits for a second person, and is reviewed in the same approval panel as every other change
+     alt=The Override page with an override against an Activation Rule marked Awaiting approval with its State, Approvals and Made by columns and the Approve and Reject buttons{% endcomment %}
 
-Existing Force overrides are approved on upgrade by system approvers (the Administrator user and numbered variants such as Administrator2), so they keep applying after the upgrade whatever ApprovalsRequired is set to, up to the larger of five and the value of the setting at the moment the migration runs. If ApprovalsRequired is later raised above that number, existing Force overrides stop applying until enough approvers have approved them again.
+Overrides that exist when an installation is upgraded are approved by the Administrator user as part of the upgrade, so they keep applying.
 
-A Force override created from a Case, by approving a Case suppression request, is created in the name of the maker of that request and is itself a Force override: it needs the approval described here as well as the Case approval. The same person can give both approvals, in that the checker of the Case request is by definition not the maker, so, holding Allow Approval as well as the Case approval permission, they may also approve the override that the request of the maker created.
+An override created from a Case, by a Case suppression request, is created in the name of the maker of that request and is an override like any other: it waits for the approval described here, and the Case shows whether it is awaiting approval, approved or rejected.
 
 ## Which Activation Rules may be overridden
 
@@ -243,7 +243,7 @@ The page opens on a summary of every Request XPath that has Enable override swit
 Open on a key drills into the list of values held against it, which is the same view that a Fetch with the Override key value left blank produces. Filling in a value and pressing Fetch goes straight to the Models step for that one value.
 
 {% comment %}SHOT id=models-override-key-summary
-     route=/override
+     route=/models?tab=overrides
      steps=none
      frame=page
      state=the Override page as first opened, showing the selector and the Override keys summary with several keys, at least one of which has values, overrides and a forced count
@@ -322,9 +322,9 @@ To remove the override, the switch is toggled off after having fetched the IP of
 
 | Permission | Allows |
 |------------|--------|
-| 2, Read Write Suppression | Presents the Override menu item, and allows Suppress overrides to be read, made, changed and removed. |
+| 2, Read Write Suppression | Presents the Override menu item, and allows Suppress overrides to be read, made, changed and removed, subject to approval. |
 | 62, Apply Force Override | In addition to permission 2, allows a Force override to be made, changed or removed, subject to approval by a second person. |
-| 44, Allow Approval | Allows a Force override made by another user to be approved or rejected. |
+| 44, Allow Approval | Allows an override made by another user to be approved or rejected. |
 | 70, Approve Case Suppressions | Allows a suppression requested from a case to be approved. |
 
 A user without permission 2 is told "You do not have permission to manage overrides." Overrides are scoped to the tenant of the caller.

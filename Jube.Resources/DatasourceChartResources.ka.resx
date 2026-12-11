@@ -572,6 +572,10 @@
         <value>რუკაგანლაგება ასახელებს სვეტს "{0}", რომელსაც SQL ბრძანება არ აბრუნებს.</value>
         <comment>e6bf721b</comment>
     </data>
+    <data name="Message.GridHiddenColumnUnknown" xml:space="preserve">
+        <value>ცხრილი მალავს სვეტს „{0}“, რომელსაც SQL ბრძანება არ აბრუნებს.</value>
+        <comment>6cc8899d</comment>
+    </data>
     <data name="Message.MappingEntryEmpty" xml:space="preserve">
         <value>რუკაგანლაგების ჩანაწერი ცარიელია.</value>
         <comment>922cee50</comment>
@@ -767,5 +771,9 @@
     <data name="Message.ResultTooLarge" xml:space="preserve">
         <value>შედეგი აღემატება {0} ბაიტის ლიმიტს. დააგრეგირეთ ან გაფილტრეთ SQL-ში.</value>
         <comment>8b09f611</comment>
+    </data>
+    <data name="Message.TemplateVersionOneChanged" xml:space="preserve">
+        <value>ეს შაბლონი დაწერილია 1-ლი ვერსიის მარკირებით. ის კვლავ იკითხება ისე, როგორც იყო, და შეიძლება შეინახოს უცვლელად, მაგრამ ცვლილება უნდა დაიწეროს შაბლონების მიმდინარე ენაზე: {0}</value>
+        <comment>ec22cc6d</comment>
     </data>
 </root>

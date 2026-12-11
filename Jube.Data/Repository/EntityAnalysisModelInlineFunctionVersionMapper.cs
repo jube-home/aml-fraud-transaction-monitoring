@@ -39,7 +39,9 @@ namespace Jube.Data.Repository
                 ReportTable = source.ReportTable,
                 Guid = source.Guid,
                 EncryptionId = source.EncryptionId,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -64,7 +66,9 @@ namespace Jube.Data.Repository
                 ReportTable = version.ReportTable,
                 Guid = version.Guid,
                 EncryptionId = version.EncryptionId,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

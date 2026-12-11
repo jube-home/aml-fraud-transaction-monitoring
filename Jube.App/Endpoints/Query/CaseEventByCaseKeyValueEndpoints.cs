@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -40,6 +41,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseEventByCaseKeyValue");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(CaseEventByCaseKeyValueService.RequiredPermissions)
                 .Produces<List<CaseEventByCaseKeyValueDto>>()
                 .WithName("CaseEventByCaseKeyValueGet");
         }

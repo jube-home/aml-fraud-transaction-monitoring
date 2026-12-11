@@ -43,6 +43,24 @@ describe('templateForm', () => {
     expect(input.hasAttribute('style')).toBe(false)
   })
 
+  it('renders a form of the template as a group, so its fields belong to the form of the page that hosts it', () => {
+    const root = host('<form class="badge"><fieldset><input name="a"></fieldset></form>')
+
+    expect(root.querySelector('form')).toBeNull()
+
+    const group = root.firstElementChild!
+
+    expect(group.localName).toBe('div')
+    expect(group.className).toBe('badge flex flex-col gap-3')
+    expect(group.querySelector('input[name="a"]')).not.toBeNull()
+
+    const page = document.createElement('form')
+
+    page.append(root)
+
+    expect(page.querySelector('input')!.form).toBe(page)
+  })
+
   it('keeps ordinary classes but drops the ones that lift an author out of the page', () => {
     const root = host(
       '<div class="badge fixed inset-0 z-50 md:absolute hover:sticky top-4 -left-2 !fixed [&>*]:flex w-full">x</div><p class="fixed">y</p>',

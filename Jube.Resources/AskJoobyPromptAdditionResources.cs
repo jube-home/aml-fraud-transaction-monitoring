@@ -24,7 +24,6 @@ namespace Jube.Resources
         public const string AdditionNotFound = nameof(AdditionNotFound);
         public const string ChangeNoteMaxLength = nameof(ChangeNoteMaxLength);
         public const string ChangedBySomeoneElse = nameof(ChangedBySomeoneElse);
-        public const string TenantNotFound = nameof(TenantNotFound);
         public const string AdditionRequired = nameof(AdditionRequired);
         public const string ScopeInvalid = nameof(ScopeInvalid);
         public const string BodyRequired = nameof(BodyRequired);

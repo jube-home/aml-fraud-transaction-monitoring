@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -19,6 +20,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Dto.Query.CaseWorkflowDisplayExecution;
 using Jube.Service.Exceptions.Query.CaseWorkflowDisplayExecution;
+using Jube.Service.CaseDispatch;
 using Jube.Service.Query.CaseWorkflowDisplayExecution;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
@@ -41,22 +43,28 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseWorkflowDisplayExecution");
 
             group.MapPost("", ExecuteAsync)
+                .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
                 .Produces<string>()
                 .WithName("CaseWorkflowDisplayExecutionExecute");
 
             group.MapPost("TestSql", TestSqlAsync)
+                .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
+                .RequirePermission(CaseSqlGuard.RequiredPermissions)
                 .Produces<CaseWorkflowSqlTestResultDto>()
                 .WithName("CaseWorkflowDisplayExecutionTestSql");
 
             group.MapPost("Dispatches", ListDispatchesAsync)
+                .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
                 .Produces<List<CaseWorkflowDispatchDto>>()
                 .WithName("CaseWorkflowDisplayExecutionListDispatches");
 
             group.MapPost("FormEntries", RenderFormEntriesAsync)
+                .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
                 .Produces<List<CaseWorkflowFormEntryViewDto>>()
                 .WithName("CaseWorkflowDisplayExecutionRenderFormEntries");
 
             group.MapPost("Form", RenderFormAsync)
+                .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
                 .Produces<CaseWorkflowFormRenderResultDto>()
                 .WithName("CaseWorkflowDisplayExecutionRenderForm");
         }

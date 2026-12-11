@@ -25,7 +25,7 @@ import {
   type FilterIslandApi,
   type SqlFilter,
 } from '../filterBuilder/filters'
-import { emptyGroup, prepareInitialRules } from '../filterBuilder/initial'
+import { emptyGroup, prepareInitialRules, storedJson } from '../filterBuilder/initial'
 import { builderProblem, type Problem } from '../ruleBuilder/problems'
 import type { BuilderGroup, CompileState } from '../ruleBuilder/types'
 import BuilderStatus from './BuilderStatus.vue'
@@ -38,6 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   change: [value: ExhaustiveFilterValue]
+  settle: [value: ExhaustiveFilterValue]
   loadFailed: []
 }>()
 
@@ -57,17 +58,12 @@ const problems = ref<Problem[]>([])
 const island = ref<FilterIslandApi>()
 
 let settleTimer: ReturnType<typeof setTimeout> | undefined
+let preserved = false
 
 function currentValue(): ExhaustiveFilterValue {
   const where = island.value
 
-  if (!where)
-    return {
-      filterSql: '',
-      filterJson: JSON.stringify(emptyGroup),
-      filterTokens: '[]',
-      valid: false,
-    }
+  if (!where) return { filterJson: JSON.stringify(emptyGroup), valid: false }
 
   const has = where.hasRules()
   const valid = has ? where.validate() : true
@@ -77,29 +73,31 @@ function currentValue(): ExhaustiveFilterValue {
     for (const message of where.validationMessages()) found.push(builderProblem(message))
   }
 
-  const sql = valid && has ? where.getSql() : null
-
   problems.value = found
   state.value = found.length > 0 ? 'errors' : has ? 'valid' : 'incomplete'
 
-  return {
-    filterSql: sql?.sql ?? '',
-    filterJson: JSON.stringify(where.getRules() ?? emptyGroup, null, 2),
-    filterTokens: JSON.stringify(sql?.params ?? [], null, 2),
-    valid,
-  }
+  if (preserved) return { filterJson: storedJson(props.initialValue?.filterJson), valid }
+
+  return { filterJson: JSON.stringify(where.getRules() ?? emptyGroup), valid }
 }
 
 function onChanged(): void {
   clearTimeout(settleTimer)
 
   settleTimer = setTimeout(() => {
+    preserved = false
+
     if (loaded.value) emit('change', currentValue())
   }, settleDelayMs)
 }
 
+function onRestoreFailed(): void {
+  restoreFailed.value = true
+  preserved = true
+}
+
 function onReady(): void {
-  emit('change', currentValue())
+  emit('settle', currentValue())
 }
 
 function showProblem(): void {
@@ -124,6 +122,7 @@ onMounted(async () => {
     initialRules.value = restored.group
     dropped.value = restored.dropped
     restoreFailed.value = restored.failed
+    preserved = restored.failed || restored.dropped.length > 0
 
     loaded.value = true
   } catch {
@@ -164,7 +163,7 @@ defineExpose({ getValue })
 
     <template v-else>
       <section class="flex min-w-0 flex-col gap-2">
-        <h3 class="text-sm font-semibold">{{ t('filterBuilder.where') }}</h3>
+        <h3 class="text-sm heading-title">{{ t('filterBuilder.where') }}</h3>
         <div class="min-w-0 overflow-auto">
           <FilterBuilderIsland
             ref="island"
@@ -174,7 +173,7 @@ defineExpose({ getValue })
             :initial-rules="initialRules"
             @ready="onReady"
             @change="onChanged"
-            @restore-failed="restoreFailed = true"
+            @restore-failed="onRestoreFailed"
             @load-failed="loadFailed = true"
           />
         </div>

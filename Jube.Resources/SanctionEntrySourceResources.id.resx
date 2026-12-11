@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>File tidak dapat dibaca sampai akhir, sehingga impor dicatat sebagai gagal dan tidak ada entri yang dihapus.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>Impor berkas untuk sumber ini sudah menunggu atau sedang berjalan. Tunggu hingga selesai.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>Impor tidak ditemukan.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>Ukuran file melebihi batas maksimum {0} MiB.</value>
   </data>

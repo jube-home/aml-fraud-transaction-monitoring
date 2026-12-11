@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetArchiverWarningListQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
     using Poco;
 
@@ -43,7 +42,7 @@ namespace Jube.Data.Query.GetArchiverWarningListQuery
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
                 .Select(s => (double)s.DurationMicroseconds.GetValueOrDefault())
-                .ToBoundedArrayAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedArrayAsync(dbContext, token: token).ConfigureAwait(false);
 
             var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
             {

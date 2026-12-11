@@ -74,7 +74,7 @@ namespace Jube.Service.Charts
 
             if (contribution is { Exact: true, BaseValue: { } baseValue })
             {
-                var builder = Chart.Waterfall()
+                var builder = Chart.Waterfall().ExternalStyles()
                     .Title(T(strings, CaseKeyJournalChartResources.ContributionMoved, "{0}: what moved the score", adaptation.Name))
                     .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
                     .Size(560, 40 + 34 * (items.Count + 2))
@@ -92,7 +92,7 @@ namespace Jube.Service.Charts
                     : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
             }
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.ContributionPushed, "{0}: what pushed the score", adaptation.Name))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeContributions, "Relative contributions") +
                           (contribution.Method is { } method ? T(strings, CaseKeyJournalChartResources.ByMethod, " by {0}", method) : string.Empty) +
@@ -120,7 +120,7 @@ namespace Jube.Service.Charts
                 ? T(strings, CaseKeyJournalChartResources.GaugeThreshold, "threshold {0}", Number(threshold.Value))
                 : T(strings, CaseKeyJournalChartResources.GaugeNoThreshold, "no threshold declared");
 
-            return Chart.Bullet()
+            return Chart.Bullet().ExternalStyles()
                 .Title(adaptation.HumanLabel ?? adaptation.Name)
                 .Subtitle(band is { } named
                     ? T(strings, CaseKeyJournalChartResources.GaugeCalibrated, "Calibrated probability {0} · {1} · {2}", Number(value),
@@ -151,7 +151,7 @@ namespace Jube.Service.Charts
 
             if (contribution is { Exact: true, BaseValue: { } baseValue })
             {
-                var builder = Chart.Waterfall()
+                var builder = Chart.Waterfall().ExternalStyles()
                     .Title(T(strings, CaseKeyJournalChartResources.DriversMoved, "What moved {0}", adaptation.HumanLabel ?? adaptation.Name))
                     .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
                     .Size(520, 40 + 30 * (drivers.Count + 3))
@@ -177,7 +177,7 @@ namespace Jube.Service.Charts
                     : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
             }
 
-            return Chart.Bar()
+            return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.DriversPushed, "What pushed {0}", adaptation.HumanLabel ?? adaptation.Name))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeNotAdditive, "Relative contributions, not additive") + hidden)
                 .Size(520, 100 + drivers.Count * 34)
@@ -205,7 +205,7 @@ namespace Jube.Service.Charts
                 ? bands.Sum(band => (band.Count ?? 0) * Math.Abs(band.Expected!.Value - band.Observed!.Value)) / total
                 : null;
 
-            return Chart.Calibration()
+            return Chart.Calibration().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.CalibrationTitle, "{0}: did the score mean what it said", adaptation.Name))
                 .Subtitle(adaptation.Calibration!.Sample is { } sample
                     ? T(strings, CaseKeyJournalChartResources.CalibrationValidated, "Validated on {0} cases", sample)

@@ -37,10 +37,10 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
     [FormGroup("Case Workflow", Order = 50)]
     [FormGroup("Process", Order = 55)]
     [FormGroup("Response Elevation", Order = 60)]
-    [FormGroup("TTL Counter", Order = 80, Collapsed = true)]
+    [FormGroup("TTL Counter", Order = 80)]
     [FormGroup("Output and Sampling", Order = 90)]
-    [FormGroup("Activity", Order = 95, Collapsed = true)]
-    [FormGroup("Audit", Order = 100, Collapsed = true)]
+    [FormGroup("Activity", Order = 95)]
+    [FormGroup("Audit", Order = 100)]
     [MessagePackObject]
     public class EntityAnalysisModelActivationRuleDto : IUpdated, IActivatable, ILockable, ITreeChild,
         IRuleBuilderJson
@@ -50,8 +50,10 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Activation Rule. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High value cross-border payment")]
+        [Description("Name of this Activation Rule. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so High value is stored as High_value. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. High_value_cross_border_payment", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -104,7 +106,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
                      "Activation Rule relate to. An Override bound on any other key is ignored. Leave empty to " +
                      "accept an Override on any override-enabled key, which is only sensible for a rule that " +
                      "is not tied to one field. A rule needing more than one key is two rules.")]
-        [FormField(Group = "Override", Order = 30, Placeholder = "e.g. AccountId")]
+        [FormField(Group = "Override", Order = 30, Placeholder = "e.g. AccountId", Token = true)]
         [EnabledWhen(nameof(EnableOverride), true)]
         [Key(7)]
         public string? OverrideKey { get; set; }
@@ -137,7 +139,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 
         [Description("The Request XPath, Inline Script or Inline Function data element used as the Case Key " +
                      "(e.g. Account Id) when creating the Case. Required when EnableCaseWorkflow is true.")]
-        [FormField(Group = "Case Workflow", Order = 40, Widget = "select")]
+        [FormField(Group = "Case Workflow", Order = 40, Widget = "select", Token = true)]
         [VisibleWhen(nameof(EnableCaseWorkflow), true)]
         [RequiredWhen(nameof(EnableCaseWorkflow), true)]
         [Lookup("/api/GetEntityAnalysisPotentialMultiPartStringNames", TextField = "value", ValueField = "value",
@@ -207,8 +209,9 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 
         [Description("The integer response elevation level reported in the response payload such that a " +
                      "consolidated response (e.g. a transaction decline or hold) can be inferred. It must fall " +
-                     "inside an active Response Elevation Range of the Model, picked by name, otherwise the " +
-                     "elevation is not sent out. Enforced when EnableResponseElevation is true.")]
+                     "inside an active Response Elevation Range of the Model, otherwise the elevation is not " +
+                     "sent out. The range is picked by name and the exact level is then any whole number from " +
+                     "its minimum, the default, to its maximum. Enforced when EnableResponseElevation is true.")]
         [FormField(Group = "Response Elevation", Order = 20, Widget = "select")]
         [VisibleWhen(nameof(EnableResponseElevation), true)]
         [Lookup("/api/EntityAnalysisModelResponseElevationRange/ByEntityAnalysisModelId", TextField = "label",
@@ -241,7 +244,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 
         [Description("The identifier value (e.g. Account Id) accompanying the message sent to the Activation " +
                      "Watcher. Required when EnableResponseElevation and SendToActivationWatcher are both true.")]
-        [FormField(Group = "Response Elevation", Order = 60, Widget = "select")]
+        [FormField(Group = "Response Elevation", Order = 60, Widget = "select", Token = true)]
         [VisibleWhen(nameof(EnableResponseElevation), true)]
         [VisibleWhen(nameof(SendToActivationWatcher), true)]
         [RequiredWhen(nameof(EnableResponseElevation), true)]

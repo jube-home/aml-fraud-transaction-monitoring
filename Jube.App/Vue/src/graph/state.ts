@@ -36,6 +36,7 @@ import type {
   GraphRegistryEdge,
   GraphWindow,
 } from './types'
+import { fromNodeName, toNodeName } from './edgeEnds'
 
 export const maximumHops: GraphHops = 3
 
@@ -109,15 +110,15 @@ export function legendKeys(
 export function seedKeyChoices(
   edges: readonly Pick<
     GraphRegistryEdge,
-    'kindId' | 'fromKey' | 'toKey' | 'fromNodeKey' | 'toNodeKey'
+    'kindId' | 'fromKey' | 'toKey' | 'fromNodeKey' | 'toNodeKey' | 'toSameAsFrom' | 'joinNodes'
   >[],
 ): string[] {
   const seen: string[] = []
 
   for (const edge of edges) {
-    const from = edge.kindId === caseEdgeKindId ? null : edge.fromNodeKey || edge.fromKey
+    const from = edge.kindId === caseEdgeKindId ? null : fromNodeName(edge)
 
-    for (const key of [from, edge.toNodeKey || edge.toKey]) {
+    for (const key of [from, toNodeName(edge)]) {
       if (key && !seen.includes(key)) seen.push(key)
     }
   }

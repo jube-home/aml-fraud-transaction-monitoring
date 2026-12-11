@@ -37,6 +37,14 @@ namespace Jube.Cache.Resp.Interfaces
             int limit,
             Guid excludeGuid);
 
+        Task<bool> JournalHoldsEntryAsync(
+            int tenantRegistryId,
+            Guid entityAnalysisModelGuid,
+            string key,
+            string value,
+            DateTime referenceDate,
+            Guid entityAnalysisModelInstanceEntryGuid);
+
         Task<Dictionary<string, DictionaryNoBoxing<int>>> GetPayloadBatchAsync(
             int tenantRegistryId,
             Guid entityAnalysisModelGuid,

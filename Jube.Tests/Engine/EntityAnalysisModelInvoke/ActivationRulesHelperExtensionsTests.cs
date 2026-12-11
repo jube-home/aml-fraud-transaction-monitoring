@@ -45,6 +45,20 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             };
         }
 
+        private static Context NewLimitContext(bool enabled, int threshold, int entries)
+        {
+            var context = NewContext();
+            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = enabled;
+            context.EntityAnalysisModel.Counters.MaxResponseElevationThreshold = threshold;
+
+            for (var i = 0; i < entries; i++)
+            {
+                context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation());
+            }
+
+            return context;
+        }
+
         private static EntityAnalysisModelActivationRule NewRule(int id = 1, bool visible = true,
             bool enableResponseElevation = true, int responseElevation = 0)
         {
@@ -132,21 +146,42 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void CheckSuppressedResponseElevationIsFalseWhenQueueCountIsAtOrBelowTheFrequencyLimitCounter()
+        public void CheckSuppressedResponseElevationIsFalseWhenTheLimitIsNotEnabled()
         {
-            var context = NewContext();
-            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter = 5;
+            var context = NewLimitContext(false, 1, 2);
 
             context.CheckSuppressedResponseElevation().Should().BeFalse();
         }
 
         [Fact]
-        public void CheckSuppressedResponseElevationIsTrueWhenQueueCountExceedsTheFrequencyLimitCounter()
+        public void CheckSuppressedResponseElevationIsFalseWhileTheQueueIsUnderTheThreshold()
         {
-            var context = NewContext();
-            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter = 0;
-            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation());
-            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Enqueue(new ResponseElevation());
+            var context = NewLimitContext(true, 3, 2);
+
+            context.CheckSuppressedResponseElevation().Should().BeFalse();
+        }
+
+        [Fact]
+        public void CheckSuppressedResponseElevationIsTrueOnceTheQueueReachesTheThreshold()
+        {
+            var context = NewLimitContext(true, 3, 3);
+
+            context.CheckSuppressedResponseElevation().Should().BeTrue();
+        }
+
+        [Fact]
+        public void CheckSuppressedResponseElevationDoesNotReadTheFrequencyLimitStatistic()
+        {
+            var context = NewLimitContext(true, 1, 1);
+            context.EntityAnalysisModel.Counters.ResponseElevationFrequencyLimitCounter = 50;
+
+            context.CheckSuppressedResponseElevation().Should().BeTrue();
+        }
+
+        [Fact]
+        public void CheckSuppressedResponseElevationIsTrueForEveryTransactionWhenTheThresholdIsZero()
+        {
+            var context = NewLimitContext(true, 0, 0);
 
             context.CheckSuppressedResponseElevation().Should().BeTrue();
         }
@@ -257,7 +292,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public void ProcessResponseElevationEnqueuesAJournalEntryOnlyWhenTheLimitFlagIsEnabled()
+        public void ProcessResponseElevationDoesNotAddToTheResponseElevationLimitQueue()
         {
             var context = NewContext();
             context.EntityAnalysisModel.Counters.MaxResponseElevation = 1000;
@@ -268,20 +303,44 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             context.ProcessResponseElevation(rule, ref highWaterMark, false);
 
-            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().ContainSingle();
+            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().BeEmpty();
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value.Should().Be(10);
         }
 
         [Fact]
-        public void ProcessResponseElevationDoesNotEnqueueAJournalEntryWhenTheLimitFlagIsDisabled()
+        public void ActivationRuleResponseElevationAddToCountersAddsOneLimitEntryWhenTheLimitIsEnabled()
         {
             var context = NewContext();
-            context.EntityAnalysisModel.Counters.MaxResponseElevation = 1000;
-            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevationLimit = 1000;
-            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = false;
-            var rule = NewRule(responseElevation: 10);
-            double highWaterMark = 0;
+            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = true;
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value = 10;
 
-            context.ProcessResponseElevation(rule, ref highWaterMark, false);
+            context.ActivationRuleResponseElevationAddToCounters();
+
+            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().ContainSingle()
+                .Which.Value.Should().Be(10);
+        }
+
+        [Fact]
+        public void ActivationRuleResponseElevationAddToCountersAddsNoLimitEntryWhenTheLimitIsNotEnabled()
+        {
+            var context = NewContext();
+            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = false;
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value = 10;
+
+            context.ActivationRuleResponseElevationAddToCounters();
+
+            context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().BeEmpty();
+            context.EntityAnalysisModel.ConcurrentQueues.BillingResponseElevationJournal.Should().ContainSingle();
+        }
+
+        [Fact]
+        public void ActivationRuleResponseElevationAddToCountersAddsNoLimitEntryWhenElevationIsZero()
+        {
+            var context = NewContext();
+            context.EntityAnalysisModel.Flags.EnableResponseElevationLimit = true;
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseElevation.Value = 0;
+
+            context.ActivationRuleResponseElevationAddToCounters();
 
             context.EntityAnalysisModel.ConcurrentQueues.ResponseElevationEntries.Should().BeEmpty();
         }

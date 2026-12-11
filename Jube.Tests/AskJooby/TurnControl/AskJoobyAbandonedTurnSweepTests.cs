@@ -22,7 +22,6 @@ using Jube.AskJooby.Governance.Models;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Service.Query.AskJoobyRunMonitor;
-using Jube.Service.Query.AskJoobyRunMonitor.Models;
 using Jube.Service.AskJoobyTurnControl;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -101,11 +100,9 @@ namespace Jube.Test.AskJooby.TurnControl
 
             await using var monitorDb = Fixture.GetApplicationDbContext();
             var monitor = await AskJoobyRunMonitorService.CreateAsync(monitorDb, administrator, TestLog.NoOp, localizers);
-            var listed = await monitor.ListAsync(null);
-            var states = listed.Rows.ToDictionary(k => k.RootRunId, v => v.StateId);
 
-            states[dead].Should().Be((int)AskJoobyRunMonitorState.Abandoned);
-            states[alive].Should().Be((int)AskJoobyRunMonitorState.Live);
+            (await monitor.GetAsync(dead)).Summary.StateId.Should().Be((int)AskJoobyRunMonitorState.Abandoned);
+            (await monitor.GetAsync(alive)).Summary.StateId.Should().Be((int)AskJoobyRunMonitorState.Live);
         }
 
         [Fact]
@@ -121,7 +118,7 @@ namespace Jube.Test.AskJooby.TurnControl
             await AskJoobyAbandonedTurnSweep.RunAsync(sweepDb);
             await AskJoobyAbandonedTurnSweep.RunAsync(sweepDb);
 
-            (await RunRowAsync(finished)).StopReasonId.Should().Be((byte)1);
+            (await RunRowAsync(finished)).StopReasonId.Should().Be(1);
             (await RunRowAsync(dead)).StopReasonId.Should().Be(Reason(TurnStopReason.Abandoned));
         }
     }

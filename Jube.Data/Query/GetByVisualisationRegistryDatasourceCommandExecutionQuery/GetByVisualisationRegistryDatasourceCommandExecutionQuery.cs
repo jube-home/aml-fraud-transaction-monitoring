@@ -21,6 +21,7 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
     using Context;
     using Reporting.Check;
     using log4net;
+    using Naming;
     using Reporting;
     using Repository;
 
@@ -34,8 +35,6 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
             Dictionary<string, object> parametersByName, IReadOnlyDictionary<string, string> allowedTables = null,
             CancellationToken token = default)
         {
-            var mergedParametersByName = parametersByName;
-
             var visualisationRegistryDatasourceRepository =
                 new VisualisationRegistryDatasourceRepository(dbContext, user);
 
@@ -53,9 +52,9 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
 
                 foreach (var visualisationRegistryParameter in visualisationRegistryParameters)
                 {
-                    var cleanName = visualisationRegistryParameter.Name.Replace(" ", "_");
+                    var cleanName = TokenName.Escape(visualisationRegistryParameter.Name);
 
-                    if (!mergedParametersByName.ContainsKey(cleanName))
+                    if (!parametersByName.ContainsKey(cleanName))
                     {
                         var defaultString = visualisationRegistryParameter.DefaultValue;
 
@@ -63,45 +62,45 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
                         {
                             case 1:
                             {
-                                mergedParametersByName.Add(cleanName, defaultString);
+                                parametersByName.Add(cleanName, defaultString ?? string.Empty);
                                 break;
                             }
                             case 2:
                             {
-                                if (Int32.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                                if (int.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
                                         out var intValue))
                                 {
-                                    mergedParametersByName.Add(cleanName, intValue);
+                                    parametersByName.Add(cleanName, intValue);
                                 }
 
                                 break;
                             }
                             case 3:
                             {
-                                if (Double.TryParse(defaultString, NumberStyles.Float, CultureInfo.InvariantCulture,
+                                if (double.TryParse(defaultString, NumberStyles.Float, CultureInfo.InvariantCulture,
                                         out var doubleValue))
                                 {
-                                    mergedParametersByName.Add(cleanName, doubleValue);
+                                    parametersByName.Add(cleanName, doubleValue);
                                 }
 
                                 break;
                             }
                             case 4:
                             {
-                                if (Int32.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                                if (int.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
                                         out var days))
                                 {
-                                    mergedParametersByName.Add(cleanName, DateTime.UtcNow.AddDays(days * -1));
+                                    parametersByName.Add(cleanName, DateTime.UtcNow.AddDays(days * -1));
                                 }
 
                                 break;
                             }
                             case 5:
                             {
-                                if (Byte.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                                if (byte.TryParse(defaultString, NumberStyles.Integer, CultureInfo.InvariantCulture,
                                         out var byteValue))
                                 {
-                                    mergedParametersByName.Add(cleanName, byteValue);
+                                    parametersByName.Add(cleanName, byteValue);
                                 }
 
                                 break;
@@ -113,7 +112,7 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
 
             await SqlPreflight.AssertAsync(visualisationRegistryDatasource.Command,
                 reportConnectionString ?? dbContext.ConnectionString, allowedTables,
-                mergedParametersByName, token).ConfigureAwait(false);
+                parametersByName, token).ConfigureAwait(false);
 
             using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
                 allowedTables == null, consumer: "DashboardRows");
@@ -121,11 +120,11 @@ namespace Jube.Data.Query.GetByVisualisationRegistryDatasourceCommandExecutionQu
             if (allowedTables == null)
             {
                 return await postgres.ExecuteByNamedParametersAsync(visualisationRegistryDatasource.Command,
-                    mergedParametersByName, token).ConfigureAwait(false);
+                    parametersByName, token).ConfigureAwait(false);
             }
 
             return await postgres.ExecuteWithTableTokenSwitchByNamedParametersAsync(
-                visualisationRegistryDatasource.Command, mergedParametersByName, allowedTables, token)
+                visualisationRegistryDatasource.Command, parametersByName, allowedTables, token)
                 .ConfigureAwait(false);
         }
     }

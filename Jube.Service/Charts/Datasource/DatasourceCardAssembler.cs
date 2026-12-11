@@ -30,12 +30,13 @@ namespace Jube.Service.Charts.Datasource
         private const double MinimumSide = 160;
         private const double MaximumSide = 2000;
 
-        public static DatasourceCardDto Build(DatasourceCardIdentity identity, PostgresResult? result,
+        public static VisualisationRegistryDatasourceCardDto Build(DatasourceCardIdentity identity, PostgresResult? result,
             int milliseconds, string? error, DatasourceDisplayKind? kind,
             IReadOnlyDictionary<DatasourceChartRole, IReadOnlyList<string>>? mapping, bool includeGrid,
-            DatasourceCardRequestDto request, DatasourceChartText text, string? templateText = null)
+            VisualisationRegistryDatasourceCardRequestDto request, DatasourceChartText text, string? templateText = null,
+            IReadOnlyCollection<string>? gridHidden = null)
         {
-            var card = new DatasourceCardDto
+            var card = new VisualisationRegistryDatasourceCardDto
             {
                 Id = identity.Id,
                 Guid = identity.Guid,
@@ -44,7 +45,7 @@ namespace Jube.Service.Charts.Datasource
                 RowSpan = identity.RowSpan,
                 Priority = identity.Priority,
                 ExecutionMilliseconds = milliseconds,
-                Style = new DatasourceCardStyleDto { ModeId = (int)DatasourceStyleMode.External }
+                Style = new VisualisationRegistryDatasourceCardStyleDto { ModeId = (int)DatasourceStyleMode.External }
             };
 
             if (result == null)
@@ -56,25 +57,17 @@ namespace Jube.Service.Charts.Datasource
             }
 
             var frame = new DatasourceFrame(
-                result.Columns.Select((c, i) => new DatasourceColumn(c.Name, i + 1, c.DataTypeName,
-                    PostgresDataTypeClassifier.Classify(c.DataTypeName))).ToList(),
-                result.Rows);
+            [
+                .. result.Columns.Select((c, i) => new DatasourceColumn(c.Name, i + 1, c.DataTypeName,
+                    PostgresDataTypeClassifier.Classify(c.DataTypeName)))
+            ], result.Rows);
 
             card.RowCount = result.Rows.Count;
             card.Truncated = result.Truncated;
 
             if (includeGrid)
             {
-                card.Grid = new DatasourceCardGridDto
-                {
-                    Columns = frame.Columns.Select(c => new DatasourceCardGridColumnDto
-                    {
-                        Name = c.Name,
-                        Ordinal = c.Ordinal,
-                        DataTypeId = (int)c.Type
-                    }).ToList(),
-                    Rows = result.Rows.Select(row => row.Select(DatasourceCardValue.Normalise).ToArray()).ToList()
-                };
+                card.Grid = GridOf(frame, result.Rows, gridHidden);
             }
 
             if (result.Rows.Count == 0)
@@ -104,7 +97,7 @@ namespace Jube.Service.Charts.Datasource
                 var markup = DatasourceChartRenderer.Render(kind.Value, frame, mapping, presentation);
                 var markupKind = DatasourceChartKinds.Get(kind.Value).Markup;
 
-                card.Display = new DatasourceCardDisplayDto
+                card.Display = new VisualisationRegistryDatasourceCardDisplayDto
                 {
                     KindId = (int)kind.Value,
                     MarkupKindId = (int)markupKind,
@@ -125,7 +118,28 @@ namespace Jube.Service.Charts.Datasource
             return card;
         }
 
-        private static DatasourceChartPresentation PresentationOf(DatasourceCardRequestDto request)
+        private static VisualisationRegistryDatasourceCardGridDto GridOf(DatasourceFrame frame,
+            IReadOnlyList<object?[]> rows, IReadOnlyCollection<string>? gridHidden)
+        {
+            var hidden = new HashSet<string>(gridHidden ?? [], StringComparer.Ordinal);
+            var shown = frame.Columns.OrderBy(c => c.Ordinal).Where(c => !hidden.Contains(c.Name)).ToList();
+
+            return new VisualisationRegistryDatasourceCardGridDto
+            {
+                Columns =
+                [
+                    .. shown.Select(c => new VisualisationRegistryDatasourceCardGridColumnDto
+                    {
+                        Name = c.Name,
+                        Ordinal = c.Ordinal,
+                        DataTypeId = (int)c.Type
+                    })
+                ],
+                Rows = [.. rows.Select(row => shown.Select(c => DatasourceCardValue.Normalise(row[c.Ordinal - 1])).ToArray())]
+            };
+        }
+
+        private static DatasourceChartPresentation PresentationOf(VisualisationRegistryDatasourceCardRequestDto request)
         {
             return new DatasourceChartPresentation(
                 request.StyleModeId == (int)DatasourceStyleMode.Inline
@@ -148,17 +162,17 @@ namespace Jube.Service.Charts.Datasource
                 : fallback;
         }
 
-        private static DatasourceCardStyleDto StyleOf(DatasourceChartPresentation presentation,
-            DatasourceCardRequestDto request)
+        private static VisualisationRegistryDatasourceCardStyleDto StyleOf(DatasourceChartPresentation presentation,
+            VisualisationRegistryDatasourceCardRequestDto request)
         {
             if (presentation.StyleMode == ChartStyleMode.Inline)
             {
-                return new DatasourceCardStyleDto { ModeId = (int)DatasourceStyleMode.Inline };
+                return new VisualisationRegistryDatasourceCardStyleDto { ModeId = (int)DatasourceStyleMode.Inline };
             }
 
             var version = ChartStylesheet.Version;
 
-            return new DatasourceCardStyleDto
+            return new VisualisationRegistryDatasourceCardStyleDto
             {
                 ModeId = (int)DatasourceStyleMode.External,
                 Version = version,

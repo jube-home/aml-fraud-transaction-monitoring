@@ -20,7 +20,6 @@ using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
 using Jube.Dto.Payload;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 
@@ -76,7 +75,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap))
                 .Select(s => (double)s.DurationMicroseconds.GetValueOrDefault())
-                .ToBoundedArrayAsync(dbContext, token).ConfigureAwait(false);
+                .ToBoundedArrayAsync(dbContext, token: token).ConfigureAwait(false);
 
             return SummaryStatistics.Build(new Dictionary<string, double[]>
             {
@@ -107,7 +106,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
                 query = query.Where(w => w.CaseKeyValue != null && w.CaseKeyValue.ToLower().Contains(lowerSearch));
             }
 

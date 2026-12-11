@@ -49,6 +49,7 @@ export interface PreviewBody {
   mapping: MappingEntry[]
   templateText: string
   includeGrid: boolean
+  gridHidden: string[]
   card: CardRequest
 }
 

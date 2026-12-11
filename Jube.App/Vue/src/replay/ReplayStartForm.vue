@@ -46,7 +46,7 @@ const start = useMutation({
 </script>
 
 <template>
-  <PanelCard :title="t('replay.start')" :level="2">
+  <PanelCard :level="2">
     <template #icon>
       <Play class="size-4" />
     </template>

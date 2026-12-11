@@ -42,6 +42,10 @@ const full: GraphAddress = {
   flowArchiveId: 9001,
   pathsTo: '77',
   community: '812',
+  tab: 'hubs',
+  patternState: 2,
+  patternKind: 7,
+  patternDays: 90,
 }
 
 describe('graph address', () => {
@@ -78,6 +82,10 @@ describe('graph address', () => {
       ga: '9001',
       gy: '77',
       gc: '812',
+      gb: 'hubs',
+      gs: '2',
+      gi: '7',
+      gm: '90',
     })
   })
 
@@ -130,5 +138,27 @@ describe('graph address', () => {
     )
 
     expect(merged).toEqual({ jw: '30', section: 'network', gn: '7' })
+  })
+
+  it('holds the findings tab and the pattern filters, and ignores values outside their range', () => {
+    expect(parseGraphAddress({ gb: 'communities', gs: '3', gi: '10' })).toMatchObject({
+      tab: 'communities',
+      patternState: 3,
+      patternKind: 10,
+    })
+    expect(parseGraphAddress({ gb: 'rail', gs: '5', gi: '0' })).toMatchObject({
+      tab: 'patterns',
+      patternState: 1,
+      patternKind: null,
+    })
+    expect(parseGraphAddress({}).patternState).toBe(1)
+    expect(parseGraphAddress({ gs: '0' }).patternState).toBeNull()
+    expect(serialiseGraphAddress({ ...defaultGraphAddress, patternState: null })).toEqual({
+      gs: '0',
+    })
+    expect(serialiseGraphAddress({ ...defaultGraphAddress, patternState: 4 })).toEqual({ gs: '4' })
+    expect(serialiseGraphAddress({ ...defaultGraphAddress, tab: 'explorations' })).toEqual({
+      gb: 'explorations',
+    })
   })
 })

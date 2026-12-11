@@ -25,7 +25,7 @@ A: Start with the response, which carries the performance of the invocation, wit
 
 **Q: What should I monitor in production?**
 
-A: Port polling and health checks first, as they surface problems before logs do. Then the performance counter tables: HTTP processing counters, model counters (volume, declines, average response time of about 5 ms or less), and the asynchronous queue balances (archive, case creation, notifications). Also cache memory and payload counts, the write-ahead hash, and the local cache hit and miss tables. The [Monitoring Reference](../GettingStarted/DeployingWithJubeCluster/MonitoringReference/index.html) gives the commands and thresholds.
+A: Port polling and health checks first, as they surface problems before logs do. Then the performance counter tables: HTTP processing counters, model counters (volume, declines, average response time of about 5 ms or less), and the asynchronous queue balances (archive, case creation, notifications). Also cache memory and payload counts, the depth of the message queues, and the local cache hit and miss tables. The [Monitoring Reference](../GettingStarted/DeployingWithJubeCluster/MonitoringReference/index.html) gives the commands and thresholds.
 
 **Q: Is there built-in observability tooling?**
 

@@ -19,6 +19,9 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
 import { jubeServiceWorker } from './vite.config.serviceWorker.ts'
+import { adoptedStyleModules } from './vite.config.styleMod.ts'
+import { clientRouteManifest } from './vite.config.clientRoutes.ts'
+import { deepChatWithoutRemoteScriptNotice } from './vite.config.deepChat.ts'
 
 const buildId = String(Date.now())
 const backend = process.env.JUBE_BACKEND ?? 'http://127.0.0.1:5001'
@@ -34,6 +37,9 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
+    adoptedStyleModules(),
+    deepChatWithoutRemoteScriptNotice(),
+    clientRouteManifest(),
     {
       name: 'jube-build-id',
       transformIndexHtml: {

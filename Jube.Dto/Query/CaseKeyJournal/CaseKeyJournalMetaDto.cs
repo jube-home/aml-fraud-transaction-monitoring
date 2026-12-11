@@ -70,5 +70,11 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("End of the window read (UTC).")]
         [Key(11)]
         public DateTimeOffset To { get; set; }
+
+        [Description("True when the key is not an archive key, so the journal was read by scanning the stored " +
+                     "transaction JSON as version 1 did: slower, newest first, at most 1,000 transactions and 100 " +
+                     "unless a limit is given. Marking the field Report Table (archive key) on the model indexes it.")]
+        [Key(12)]
+        public bool KeyNotIndexed { get; set; }
     }
 }

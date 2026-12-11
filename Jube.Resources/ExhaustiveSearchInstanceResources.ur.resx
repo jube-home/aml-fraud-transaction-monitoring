@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>فلٹر ایسا فیلڈ، آپریٹر یا قدر استعمال کرتا ہے جو اس تربیتی ڈیٹا کے لیے دستیاب نہیں۔ فلٹر دوبارہ بنائیں اور پھر محفوظ کریں۔</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>نگرانی کی حد ایک عدد ہونی چاہیے۔</value>
+  </data>
 </root>

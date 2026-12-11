@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Branches.AskJooby
 {
     [Migration(20263107700000)]
-    public class AddAskJoobyMessageIconId : Migration
+    public class AddAskJoobyMessageIconId : AnnouncedMigration
     {
         public override void Up()
         {
@@ -24,7 +25,7 @@ namespace Jube.Migrations.Branches.AskJooby
                 .AddColumn("IconId").AsInt32().Nullable();
 
             Execute.Sql(
-                "COMMENT ON COLUMN public.\"AskJoobyMessage\".\"IconId\" IS 'The AgentToolIcon id of the icon drawn beside a Step " +
+                "COMMENT ON COLUMN \"AskJoobyMessage\".\"IconId\" IS 'The AgentToolIcon id of the icon drawn beside a Step " +
                 "pill for the tool it narrates, for example the id of Database for RunSqlQuery. Null for every other entry " +
                 "kind, and for steps recorded before icons existed.'");
         }

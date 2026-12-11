@@ -1,0 +1,100 @@
+# The light checks on every push to develop: the workflows lint clean, the solution compiles, the unit tests pass,
+# and the Vue and Helm checks run when their files changed. Minutes, not the hour the gate on master costs. Nothing
+# requires this: it is early warning, and the pull request into master is the gate.
+
+name: Develop
+
+on:
+  push:
+    branches: [ "develop" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  changes:
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    outputs:
+      vue: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.vue == 'true' }}
+      helm: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.helm == 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'push'
+        with:
+          filters: |
+            vue:
+              - 'Jube.App/Vue/**'
+            helm:
+              - 'Jube.Helm/**'
+
+  lint:
+    runs-on: ${{ vars.CI_RUNNER_SMALL || 'blacksmith-2vcpu-ubuntu-2404' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            ci
+      - name: Lint the workflows and the CI scripts
+        run: ci/local.sh lint
+
+  units:
+    runs-on: ${{ vars.CI_RUNNER_LARGE || 'blacksmith-32vcpu-ubuntu-2404' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            /*
+            !/Jube.App/Rag/Corpus/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release -p:SkipClientBuild=true
+      - name: Unit tests
+        run: >
+          dotnet test Jube.Tests/bin/Release/net10.0/Jube.Tests.dll
+          --filter "Category=Unit"
+          --logger "trx;LogFileName=unit-tests.trx"
+          --results-directory ./TestResults
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: TestResults/*.trx
+          retention-days: 14
+
+  vue:
+    needs: changes
+    if: needs.changes.outputs.vue == 'true'
+    uses: ./.github/workflows/vue.yml
+
+  helm:
+    needs: changes
+    if: needs.changes.outputs.helm == 'true'
+    uses: ./.github/workflows/helm.yml

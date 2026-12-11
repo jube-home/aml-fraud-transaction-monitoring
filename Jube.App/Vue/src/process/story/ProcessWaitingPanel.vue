@@ -150,7 +150,6 @@ function onAction(event: GridActionEvent): void {
       >
     </template>
     <DataGrid
-      auto-height
       :columns="columns"
       :rows="rows"
       :direction="direction"

@@ -88,13 +88,15 @@ The status is a badge, green for Compiled, red for Errors and Disconnected, and 
 
 Errors are underlined in the code where they occur, with the error being displayed in a tool tip upon hovering, and each is also listed beneath the status with its source, as Compiler or Builder, its message and its line. Clicking a message in the list moves to the place in the Coder, or to the condition in the Builder, that it relates to.
 
+While the list of completions is open, **Tab** completes the highlighted name, or the first where none is highlighted, up to and including the next full stop, and lists what follows. With no list open, Tab indents the line. To leave the Coder by keyboard, press Escape, to close any list, and then Escape followed by Tab.
+
 Beautify, above the Coder, lays out the code with consistent indentation, without changing its meaning.
 
 {% comment %}SHOT id=navigation-rule-coder-errors
      route=/models
      steps=open-default-model, open-hub:Activation Rules, open-row:VolumeThresholdByAccountId, scroll-to:Rule, fill:Coder=Return Payload.CurrencyAmount >
      frame=record
-     state=the Coder holding a rule with one line that does not compile, underlined where the error occurs, the Builder above dimmed with the notice that the code no longer matches the builder, and beneath the editor the status reading Errors with the compiler message and its line listed
+     state=the Coder holding a rule with one line that does not compile, underlined where the error occurs, the Builder above hidden, in its place the notice that the code no longer matches the builder, and beneath the editor the status reading Errors with the compiler message and its line listed
      conveys=freehand code is checked as it is typed, the error is shown both in the code and in a list, and editing the code locks the Builder
      alt=The Coder with an underlined error in the rule text, the Builder above locked, and a list beneath giving the compiler message and line number under an Errors status{% endcomment %}
 
@@ -102,13 +104,13 @@ Beautify, above the Coder, lays out the code with consistent indentation, withou
 
 ### When the Coder diverges from the Builder
 
-If the Coder diverges from what was originally created in the Builder, which is to say that the code has been edited by hand such that it is no longer what the Builder would write, then the Builder is locked: it is dimmed, it cannot be changed, and a notice states that the code no longer matches the builder, so the builder is locked until it is reset. From this point the rule is a Coder rule, and it is the Coder text that is compiled and run by the engine.
+If the Coder diverges from what was originally created in the Builder, which is to say that the code has been edited by hand such that it is no longer what the Builder would write, then the Builder is locked: it is hidden, and a notice in its place states that the code no longer matches the builder, so the builder is locked until it is reset. From this point the rule is a Coder rule, and it is the Coder text that is compiled and run by the engine.
 
-Clicking Reset to builder, in the notice, will overwrite the Coder with the parsed contents of the Builder, discarding the handcrafted code, and the Builder becomes enabled once again. A difference of layout alone, such as that made by Beautify, is not a divergence.
+Clicking Reset to builder, in the notice, will overwrite the Coder with the parsed contents of the Builder, discarding the handcrafted code, and the Builder is shown once again. A difference of layout alone, such as that made by Beautify, is not a divergence.
 
 ## Rule tools
 
-For an Activation Rule that has been saved, a further set of Rule tools is presented beneath the rule, in three sections that start collapsed, a section being presented only where the user is permitted:
+For an Activation Rule that has been saved, a further set of Rule tools is presented beneath the rule, in three sections that are open unless the user has collapsed them, a section being presented only where the user is permitted:
 
 | Section      | Description                                                                                                                                             | Permission                    |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|
@@ -251,7 +253,7 @@ End If
 
 ## Help while writing in the Coder
 
-The Coder knows the rule dialect, the fields of the model and the words the rule type allows, and uses them to help as the rule is written. None of it changes what a rule means or which rules compile: the server remains the only judge, and a rule saved before this help existed reads, compiles and runs exactly as it did.
+The Coder knows the rule dialect, the fields of the model and the words the rule type allows, and uses them to help as the rule is written. None of it changes what a rule means or which rules compile: the server remains the only judge.
 
 {% comment %}SHOT id=navigation-rule-coder-cursor-rule
      route=/models

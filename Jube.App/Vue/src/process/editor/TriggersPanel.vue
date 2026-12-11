@@ -15,10 +15,14 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import { useToasts } from '../../stores/toasts'
+import { queryKeys } from '../../api/queryKeys'
 import { eventsKey, hookApi, hookKey, hookListKey, modeCorrelate, modeStart } from '../hookApi'
 import { triggerKindNames } from '../toolApi'
 import { triggerApi, triggersKey, type ProcessTrigger } from '../toolApi'
+
+const activationRuleMatched = 17
 
 const props = defineProps<{ definitionKey: string; saved: boolean; canAdd: boolean }>()
 
@@ -53,10 +57,26 @@ const hooks = useQuery({
   retry: false,
 })
 
+const workflows = useQuery({
+  queryKey: queryKeys.service('CaseWorkflow'),
+  queryFn: () => hookApi.caseWorkflows(),
+  enabled: computed(() => props.canAdd),
+  staleTime: 60_000,
+  retry: false,
+})
+
+const workflowList = computed(() =>
+  Array.isArray(workflows.data.value) ? workflows.data.value : [],
+)
+
 const list = computed<ProcessTrigger[]>(() =>
   Array.isArray(triggers.data.value) ? triggers.data.value : [],
 )
-const eventList = computed(() => (Array.isArray(events.data.value) ? events.data.value : []))
+const eventList = computed(() =>
+  (Array.isArray(events.data.value) ? events.data.value : []).filter(
+    (event) => event.kind !== activationRuleMatched,
+  ),
+)
 
 const messageNames = computed(() => [
   ...new Set(
@@ -69,15 +89,19 @@ const messageNames = computed(() => [
 const eventKind = ref(1)
 const mode = ref(modeStart)
 const message = ref('')
-const scope = ref('')
+const workflowId = ref(0)
+
+const draft = computed(() =>
+  JSON.stringify([eventKind.value, mode.value, message.value.trim(), workflowId.value]),
+)
+const clean = ref(draft.value)
+
+useDirtyGuard(
+  computed(() => draft.value !== clean.value),
+  () => t('crud.leave'),
+)
 
 const chosenEvent = computed(() => eventList.value.find((event) => event.kind === eventKind.value))
-const scopeValue = computed(() =>
-  String(scope.value ?? '').trim() === '' ? null : Number(scope.value),
-)
-const scopeInvalid = computed(
-  () => scopeValue.value !== null && (!Number.isInteger(scopeValue.value) || scopeValue.value < 1),
-)
 const messageInvalid = computed(() => mode.value === modeCorrelate && message.value.trim() === '')
 
 const add = useMutation({
@@ -85,7 +109,7 @@ const add = useMutation({
     triggerApi.add({
       definitionKey: props.definitionKey,
       eventKindId: eventKind.value,
-      scopeId: scopeValue.value,
+      scopeId: workflowId.value,
       modeId: mode.value,
       messageName: mode.value === modeCorrelate ? message.value.trim() : null,
     }),
@@ -94,6 +118,7 @@ const add = useMutation({
     void client.invalidateQueries({ queryKey: hookKey })
     toasts.success(t('editor.triggers.added'))
     message.value = ''
+    clean.value = draft.value
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -185,17 +210,18 @@ const add = useMutation({
       </label>
 
       <label class="flex flex-col gap-1 text-sm">
-        <span class="font-semibold">{{ t('editor.triggers.scope') }}</span>
-        <input
-          v-model="scope"
-          type="number"
-          min="1"
-          step="1"
-          class="input input-sm w-40"
-          :aria-invalid="scopeInvalid"
-          data-testid="editor-trigger-scope"
-        />
-        <span class="text-base-content/70 text-xs">{{ t('editor.triggers.scopeHint') }}</span>
+        <span class="font-semibold">{{ t('editor.triggers.workflow') }}</span>
+        <select
+          v-model.number="workflowId"
+          class="select select-sm w-full"
+          required
+          data-testid="editor-trigger-workflow"
+        >
+          <option :value="0" disabled>{{ t('editor.triggers.workflowChoose') }}</option>
+          <option v-for="workflow in workflowList" :key="workflow.id" :value="workflow.id">
+            {{ workflow.name }}
+          </option>
+        </select>
       </label>
 
       <div>
@@ -203,7 +229,7 @@ const add = useMutation({
           type="button"
           class="btn btn-sm"
           :disabled="
-            add.isPending.value || scopeInvalid || messageInvalid || eventList.length === 0
+            add.isPending.value || workflowId === 0 || messageInvalid || eventList.length === 0
           "
           data-testid="editor-trigger-add"
           @click="add.mutate()"

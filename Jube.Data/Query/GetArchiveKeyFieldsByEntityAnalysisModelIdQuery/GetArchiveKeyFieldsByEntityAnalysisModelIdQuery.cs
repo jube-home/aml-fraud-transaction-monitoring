@@ -22,7 +22,6 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
     using Context;
     using Dto.Options;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetArchiveKeyFieldsByEntityAnalysisModelIdQuery(DbContext dbContext)
@@ -39,29 +38,42 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
                 .Select(x => new { x.Guid, x.Name, x.DataTypeId, x.ReportTable, x.EncryptionId })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            fields.AddRange(requestXPaths.Select(x => new ArchiveKeyField(
-                ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, x.Guid, x.Name, x.DataTypeId ?? 1,
-                ArchiveKeyPredicate.ColumnOf(x.DataTypeId), ArchiveKeyPredicate.RequestXPathProcessingTypeId,
-                "payload", x.ReportTable == 1, x.EncryptionId)));
+            fields.AddRange(requestXPaths.Select(x => ArchiveKeyField.Of(
+                ArchiveKeySourceKind.EntityAnalysisModelRequestXPath, x.Guid, x.Name, x.DataTypeId,
+                x.ReportTable == 1, x.EncryptionId)));
 
             var model = await dbContext.EntityAnalysisModel.Where(m => m.Id == entityAnalysisModelId)
-                .Select(m => new { m.Guid, m.EntryName }).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                .Select(m => new { m.Guid, m.EntryName, m.ReferenceDateName }).FirstOrDefaultAsync(token)
+                .ConfigureAwait(false);
 
-            if (model is not null && !string.IsNullOrEmpty(model.EntryName)
-                && fields.All(f => !string.Equals(f.Name, model.EntryName, StringComparison.Ordinal)))
+            var taken = new HashSet<string>(fields.Select(f => f.Name), StringComparer.Ordinal);
+
+            if (model is not null && !string.IsNullOrEmpty(model.EntryName))
             {
-                fields.Add(new ArchiveKeyField(ArchiveKeySourceKind.EntryKey, model.Guid, model.EntryName, 1,
-                    ArchiveKeyValueColumn.String, 0, "payload", true, null));
+                if (taken.Add(model.EntryName))
+                {
+                    fields.Add(ArchiveKeyField.ForEntryKey(model.Guid, model.EntryName));
+                }
             }
 
-            fields.AddRange((await dbContext.EntityAnalysisModelInlineFunction
-                    .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
-                    .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReturnDataTypeId, x.ReportTable })
-                    .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelInlineFunction, x.Guid,
-                    x.Name, x.ReturnDataTypeId ?? 1, ArchiveKeyPredicate.ColumnOf(x.ReturnDataTypeId), 3,
-                    "payload", x.ReportTable == 1, null)));
+            if (model is not null && !string.IsNullOrEmpty(model.ReferenceDateName))
+            {
+                taken.Add(model.ReferenceDateName);
+            }
+
+            foreach (var inlineFunction in await dbContext.EntityAnalysisModelInlineFunction
+                         .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
+                                     && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                         .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReturnDataTypeId, x.ReportTable })
+                         .ToListAsync(token).ConfigureAwait(false))
+            {
+                if (taken.Add(ArchiveKeyKindDescriptor.KeyOf(inlineFunction.Name)))
+                {
+                    fields.Add(ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelInlineFunction,
+                        inlineFunction.Guid, inlineFunction.Name, inlineFunction.ReturnDataTypeId,
+                        inlineFunction.ReportTable == 1, null));
+                }
+            }
 
             var inlineScripts = await dbContext.EntityAnalysisModelInlineScript
                 .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
@@ -75,13 +87,16 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             foreach (var inlineScript in inlineScripts.Where(x => !string.IsNullOrWhiteSpace(x.Code)))
             {
-                fields.AddRange(SyntaxTreeHelpers.GetPublicProperties(inlineScript.Code, inlineScript.LanguageId == 2)
-                    .Where(p => fields.All(f => !string.Equals(f.Name, p.Key, StringComparison.Ordinal)))
-                    .Select(p => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelInlineScript,
-                        InlineScriptPropertyGuid.Of(inlineScript.Guid, p.Key), p.Key, p.Value.DataTypeId,
-                        ArchiveKeyPredicate.ColumnOf(p.Value.DataTypeId),
-                        ArchiveKeyPredicate.RequestXPathProcessingTypeId, "payload", p.Value.ReportTable, null))
-                    .ToList());
+                foreach (var (name, property) in SyntaxTreeHelpers.GetPublicProperties(inlineScript.Code,
+                             inlineScript.LanguageId == 2))
+                {
+                    if (taken.Add(name))
+                    {
+                        fields.Add(ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelInlineScript,
+                            InlineScriptPropertyGuid.Of(inlineScript.Guid, name), name, property.DataTypeId,
+                            property.ReportTable, null));
+                    }
+                }
             }
 
             fields.AddRange((await dbContext.EntityAnalysisModelAbstractionRule
@@ -89,41 +104,40 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
                                 && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelAbstractionRule, x.Guid,
-                    x.Name, 3, ArchiveKeyValueColumn.Float, 5, "abstraction", x.ReportTable == 1, null)));
+                .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelAbstractionRule, x.Guid,
+                    x.Name, null, x.ReportTable == 1, null)));
 
             fields.AddRange((await dbContext.EntityAnalysisModelTtlCounter
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
                                 && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelTtlCounter, x.Guid,
-                    x.Name, 2, ArchiveKeyValueColumn.Long, 5, "ttlCounter", x.ReportTable == 1, null)));
+                .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelTtlCounter, x.Guid,
+                    x.Name, null, x.ReportTable == 1, null)));
 
             fields.AddRange((await dbContext.EntityAnalysisModelAbstractionCalculation
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
                                 && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelAbstractionCalculation,
-                    x.Guid, x.Name, 3, ArchiveKeyValueColumn.Float, 6, "abstractionCalculation",
-                    x.ReportTable == 1, null)));
+                .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelAbstractionCalculation,
+                    x.Guid, x.Name, null, x.ReportTable == 1, null)));
 
             fields.AddRange((await dbContext.EntityAnalysisModelHttpAdaptation
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
                                 && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelHttpAdaptation, x.Guid,
-                    x.Name, 3, ArchiveKeyValueColumn.Float, 9, "HttpAdaptation", x.ReportTable == 1, null)));
+                .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelHttpAdaptation, x.Guid,
+                    x.Name, null, x.ReportTable == 1, null)));
 
             fields.AddRange((await dbContext.EntityAnalysisModelActivationRule
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
                                 && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
-                .Select(x => new ArchiveKeyField(ArchiveKeySourceKind.EntityAnalysisModelActivationRule, x.Guid,
-                    x.Name, 5, ArchiveKeyValueColumn.Boolean, 11, "activation", x.ReportTable == 1, null)));
+                .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelActivationRule, x.Guid,
+                    x.Name, null, x.ReportTable == 1, null)));
 
             return fields;
         }

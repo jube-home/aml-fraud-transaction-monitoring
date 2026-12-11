@@ -75,4 +75,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>نگرانی کی حد ایک عدد ہونی چاہیے۔</value>
+  </data>
 </root>

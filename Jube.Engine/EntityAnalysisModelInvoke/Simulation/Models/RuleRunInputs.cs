@@ -39,5 +39,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation.Models
         public PooledDictionary<string, Adaptation> HttpAdaptation { get; } = new();
         public PooledDictionary<string, IpResponse> Svirfd { get; } = new();
         public List<string> Activation { get; } = [];
+        public List<string> ThresholdBreach { get; } = [];
     }
 }

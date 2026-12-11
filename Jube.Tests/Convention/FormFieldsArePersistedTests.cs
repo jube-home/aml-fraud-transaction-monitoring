@@ -25,21 +25,19 @@ namespace Jube.Test.Convention
     {
         private static readonly Dictionary<string, string> knownNotPersisted = new(StringComparer.Ordinal)
         {
-            ["EntityAnalysisModel.EnableElasticsearchArchive"] = "placeholder for a planned archive feature the DTO documents as never persisted and always false on read; read-only in the form",
+            ["AskJoobyModelProfile.ApiKeySet"] = "derived at read time from whether a protected key is stored, not a column; the key is written by its own operation",
             ["AskJoobyAnalyticsInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelRequestXPath.EncryptOffDeploymentRegion"] = "legacy payload shape field the DTO documents as never persisted and always false on read; read-only in the form",
-            ["EntityAnalysisModelRequestXPath.XPathExpression"] = "legacy payload shape field the DTO documents as never persisted and always false on read; read-only in the form",
-            ["EntityAnalysisModelRequestXPath.HashEntityKeyComposite"] = "legacy payload shape field the DTO documents as never persisted and always false on read; read-only in the form",
-            ["EntityAnalysisModelRequestXPath.HashEntryKeyComposite"] = "legacy payload shape field the DTO documents as never persisted and always false on read; read-only in the form",
             ["EntityAnalysisModelReprocessingRule.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
             ["EntityAnalysisModelReprocessingRule.UpdatedDate"] = "read-only audit field the table has no column for, so always null when read back",
             ["EntityAnalysisModelReprocessingRuleInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelTtlCounter.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
-            ["EntityAnalysisModelTtlCounter.UpdatedDate"] = "read-only audit field the table has no column for, so always null when read back",
+            ["EntityAnalysisModelReprocessingRuleInstance.FailureReason"] = "sentence resolved from FailureCategoryId, not stored",
             ["ExhaustiveSearchInstance.UpdatedUser"] = "read-only audit field the table has no column for, so always null when read back",
             ["ExhaustiveSearchInstance.AnomalySummary"] = "read-only value derived at read time from the stored anomaly report, not a column",
+            ["GraphRegistryEdge.ToSameAsFrom"] = "derived at read time from the node key columns and written back into them, not a column",
+            ["GraphRegistryEdge.JoinNodes"] = "derived at read time from the node key columns and written back into them, not a column",
             ["ProcessHook.ManagedByBinding"] = "derived at read time from whether BindingId is set, not a column",
-            ["VisualisationRegistryDatasource.Mapping"] = "stored as rows of the datasource series table, not a column of the datasource"
+            ["VisualisationRegistryDatasource.Mapping"] = "stored as rows of the datasource series table, not a column of the datasource",
+            ["VisualisationRegistryDatasource.GridHidden"] = "stored as GridHidden on the rows of the datasource series table, not a column of the datasource"
         };
 
         private static bool IsPersisted(HashSet<string> columns, string property)
@@ -50,23 +48,13 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryFormFieldOfAnAreaWithAPocoIsAColumnOnThePocoOrNamedWithAReason()
         {
-            var violations = new List<string>();
-
-            foreach (var area in ConfigurableAreas.All().Where(w => w.Poco != null))
-            {
-                var columns = ConfigurableAreas.ColumnNames(area.Poco!);
-
-                foreach (var property in area.Dto.GetProperties()
-                             .Where(w => w.GetCustomAttribute<FormFieldAttribute>() != null))
-                {
-                    var key = $"{area.Name}.{property.Name}";
-
-                    if (!IsPersisted(columns, property.Name) && !knownNotPersisted.ContainsKey(key))
-                    {
-                        violations.Add(key);
-                    }
-                }
-            }
+            var violations = (from area in ConfigurableAreas.All().Where(w => w.Poco != null)
+                let columns = ConfigurableAreas.ColumnNames(area.Poco!)
+                from property in area.Dto.GetProperties()
+                    .Where(w => w.GetCustomAttribute<FormFieldAttribute>() != null)
+                let key = $"{area.Name}.{property.Name}"
+                where !IsPersisted(columns, property.Name) && !knownNotPersisted.ContainsKey(key)
+                select key).ToList();
 
             violations.Should().BeEmpty("a form field with no column on the Poco is silently discarded on save");
         }

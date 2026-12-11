@@ -15,12 +15,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { Map as MapIcon } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
-import PanelCard from '../components/PanelCard.vue'
-import ProcessMapTree from './ProcessMapTree.vue'
+import ApiAlert from '../components/ApiAlert.vue'
+import EmptyState from '../components/EmptyState.vue'
+import ProcessMapHosts from './ProcessMapHosts.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
-import { mapApi, mapKey, mapPermission } from './mapApi'
+import { mapApi, mapKey, mapPermission, mapRowsOf } from './mapApi'
 import { useProcessEngine } from './useProcessEngine'
 
 const props = defineProps<{ guid: string }>()
@@ -38,23 +38,23 @@ const map = useQuery({
   retry: false,
 })
 
-const hosts = computed(() => map.data.value?.nodes ?? [])
+const attached = computed(() => (map.data.value?.nodes ?? []).length > 0)
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-3" data-testid="model-process-panels">
-    <PanelCard
-      v-if="allowed && present && hosts.length > 0"
-      :title="t('processMap.modelTitle')"
-      :hint="t('processMap.modelHint')"
-      compact
-      data-testid="model-workflows"
-    >
-      <template #icon>
-        <MapIcon class="size-4" />
-      </template>
-      <ProcessMapGraph :map="map.data.value!" />
-      <ProcessMapTree :map="map.data.value!" />
-    </PanelCard>
+    <template v-if="allowed && present">
+      <ApiAlert v-if="map.isError.value" key="failed">{{ t('processMap.failed') }}</ApiAlert>
+      <div
+        v-else-if="attached"
+        key="map"
+        class="flex min-w-0 flex-col gap-3"
+        data-testid="model-workflows"
+      >
+        <ProcessMapGraph :path="mapApi.modelSvgPath(guid)" />
+        <ProcessMapHosts :rows="mapRowsOf(map.data.value!, false)" />
+      </div>
+      <EmptyState v-else-if="map.isSuccess.value" key="none">{{ t('processMap.none') }}</EmptyState>
+    </template>
   </div>
 </template>

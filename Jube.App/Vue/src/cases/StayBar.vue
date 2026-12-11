@@ -12,9 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CircleDot } from 'lucide-vue-next'
 import { useFormat } from '../composables/useFormat'
 import { durationText } from './duration'
 import { isolate } from './isolate'
@@ -26,8 +25,6 @@ const props = defineProps<{ stays: CaseStay[] }>()
 
 const { t } = useI18n()
 const { number, dateTime } = useFormat()
-
-const active = ref<number | null>(null)
 
 const rows = computed(() => {
   const ordered = orderStays(props.stays)
@@ -67,84 +64,23 @@ function overText(minutes: number): string {
   return t('cases.stay.overBy', { duration: minutesText(minutes) })
 }
 
-function segmentLabel(entry: (typeof rows.value)[number]): string {
-  return [
-    t('cases.stay.segmentLabel', {
-      name: nameText(entry.stay),
-      duration: minutesText(entry.segment.minutes),
-    }),
-    entry.segment.current ? t('cases.stay.current') : '',
-    entry.segment.breach ? overText(entry.segment.overMinutes) : '',
-  ]
-    .filter((part) => part)
-    .join(', ')
-}
-
 function limitText(entry: (typeof rows.value)[number]): string {
   return t('cases.stay.limitUsed', {
     used: minutesText(entry.stay.minutes),
     limit: minutesText(entry.stay.maxMinutes ?? 0),
   })
 }
-
-function show(index: number) {
-  active.value = index
-}
-
-function clear(index: number) {
-  if (active.value === index) active.value = null
-}
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-2" data-testid="stay-bar">
-    <ol
-      role="list"
-      class="m-0 flex w-full gap-0.5 p-0"
-      :aria-label="t('cases.stay.barLabel', { count: number(rows.length) })"
-      data-testid="stay-bar-track"
-    >
-      <li
-        v-for="(entry, index) in rows"
-        :key="index"
-        class="flex min-w-4 flex-col"
-        :style="{ flex: `${entry.segment.percent} 1 0%` }"
-        data-testid="stay-segment"
-        :data-percent="entry.segment.percent"
-        :data-current="entry.segment.current"
-        :data-breach="entry.segment.breach"
-      >
-        <button
-          type="button"
-          :aria-label="segmentLabel(entry)"
-          :aria-current="entry.segment.current ? 'step' : undefined"
-          :class="[
-            'flex h-10 w-full min-w-0 items-center gap-1 overflow-hidden px-1.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-            entry.segment.breach ? 'bg-error text-error-content' : 'bg-base-300 text-base-content',
-            entry.segment.current
-              ? 'border-b-4 border-base-content'
-              : 'border-b-4 border-transparent',
-            index === 0 ? 'rounded-s-box' : '',
-            index === rows.length - 1 ? 'rounded-e-box' : '',
-          ]"
-          @mouseenter="show(index)"
-          @mouseleave="clear(index)"
-          @focus="show(index)"
-          @blur="clear(index)"
-        >
-          <CircleDot v-if="entry.segment.current" :size="12" class="shrink-0" aria-hidden="true" />
-          <span class="truncate" aria-hidden="true">{{ nameText(entry.stay) }}</span>
-        </button>
-      </li>
-    </ol>
     <ol role="list" class="m-0 flex flex-col gap-1 p-0" data-testid="stay-list">
       <li
         v-for="(entry, index) in rows"
         :key="index"
-        :class="[
-          'flex min-w-0 flex-col gap-1 rounded-box border px-2 py-1',
-          active === index ? 'border-primary ring-2 ring-primary' : 'border-base-300',
-        ]"
+        :data-current="entry.segment.current"
+        :data-breach="entry.segment.breach"
+        class="flex min-w-0 flex-col gap-1 rounded-box border border-base-300 px-2 py-1"
         data-testid="stay-row"
       >
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">

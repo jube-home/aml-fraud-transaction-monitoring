@@ -55,7 +55,7 @@ namespace Jube.Dto.Repository.CaseResearch
         [Key(6)]
         public int SourceId { get; set; }
 
-        [Description("The sources the findings rely on, at most 10. Only attach real addresses of sources that " +
+        [Description("The sources the findings rely on, at most 50. Only attach real addresses of sources that " +
                      "were actually retrieved.")]
         [Key(7)]
         public List<CaseResearchSourceDto> Sources { get; set; } = [];

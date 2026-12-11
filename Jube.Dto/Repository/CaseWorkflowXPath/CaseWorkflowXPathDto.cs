@@ -31,9 +31,9 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Extraction", Order = 20)]
     [FormGroup("Analytics", Order = 25)]
-    [FormGroup("BoldLineMatching", Order = 30, Label = "Bold Line Matching", Collapsed = true)]
-    [FormGroup("ConditionalFormatting", Order = 40, Label = "Conditional Formatting", Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("BoldLineMatching", Order = 30, Label = "Bold Line Matching")]
+    [FormGroup("ConditionalFormatting", Order = 40, Label = "Conditional Formatting")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowXPathDto : IUpdated, IActivatable, ILockable
     {
@@ -42,8 +42,11 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
         [Key(0)]
         public int CaseWorkflowId { get; set; }
 
-        [Description("Display name of the extraction, shown as the column heading in the Case Key Journal grid.")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Merchant name")]
+        [Description("Name of the extraction, shown as the column heading in the Case Key Journal grid. Stored as a " +
+                     "token, because it is the key of the field in the journal rows and the word a case search uses " +
+                     "in name:value: every character other than a letter, a digit or _ becomes _, so Merchant name " +
+                     "is stored as Merchant_name. Unique within the case workflow.")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Merchant_name", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -52,6 +55,50 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(27)]
         public string? Description { get; set; }
+
+        [Description("Which value of the source is read: 0 the value itself; for an activation rule 1 visible, " +
+                     "2 forced, 3 shadow; for an HTTP adaptation 4 error, 5 label; for the model 10 and above " +
+                     "name a model fact. Use a Guid and member pair returned by CaseWorkflowXPathFields.")]
+        [FormField(Group = "Extraction", Order = 11, Widget = "companion")]
+        [Key(28)]
+        public int SourceMemberId { get; set; }
+
+        [Description("How the value is composed: 0 Single (the source field named by SourceGuid and SourceMemberId), " +
+                     "1 First present (the first input that has a value), 2 Join (present inputs joined as text), " +
+                     "3 Calculate (one input put through steps), 4 Cases (the label of the first case whose condition " +
+                     "holds, else otherwise), 5 Count (how many inputs are present and not false), 6 List (the " +
+                     "present inputs, a true flag by its name). Anything other than 0 ignores SourceGuid, is read " +
+                     "from Composition and can never be drilled.")]
+        [FormField(Group = "Extraction", Order = 12, Widget = "companion")]
+        [Key(29)]
+        public int CompositionKindId { get; set; }
+
+        [Description("JSON describing a composed value when CompositionKindId is not 0; omit for a single source. " +
+                     "Shape: {\"inputs\":[{\"id\":\"Payload.Amount\"}],\"steps\":[{\"operator\":\"divide\"," +
+                     "\"value\":100}],\"cases\":[{\"when\":{\"condition\":\"AND\",\"rules\":[{\"id\":" +
+                     "\"Payload.Amount\",\"operator\":\"greater\",\"value\":1000}]},\"label\":\"Large\"}]," +
+                     "\"otherwise\":\"Small\",\"separator\":\" \"}. Ids are the Id values returned by " +
+                     "CaseWorkflowXPathFields. Calculate takes exactly one input and at least one step; First present, " +
+                     "Join, Count and List take 1 to 8 inputs; Cases takes 1 to 8 cases and no inputs. Only Calculate, " +
+                     "First present and Join take steps (at most 8). A step has an operator and either value or field: " +
+                     "number add, subtract, multiply, divide, percent_of, min_with, max_with (value or field), absolute, " +
+                     "round (digits), clamp ([low,high]), from_minor_units (digits); text upper, lower, trim, left, " +
+                     "right, keep_last (length), replace ([find,replacement]), length; date start_of_day, " +
+                     "start_of_month, start_of_year, hour_of_day, day_of_week, days_between, hours_between (value or " +
+                     "field). Case conditions are query builder JSON with operators equal, not_equal, in, is_null, " +
+                     "is_not_null, less, less_or_equal, greater, greater_or_equal, between (numbers and dates), " +
+                     "contains, begins_with, ends_with (text). A missing input makes Calculate empty and a condition " +
+                     "false, and is skipped otherwise.")]
+        [FormField(Group = "Extraction", Order = 13, Widget = "companion")]
+        [Key(30)]
+        public string? Composition { get; set; }
+
+        [Description("The version 1 JSON path of an extraction whose source was not named when it was upgraded, " +
+                     "such as payload.AccountId. The case and the journal read such an extraction by this path, " +
+                     "and its Drill flag is kept, until a source field is chosen. Null for an extraction with a " +
+                     "source or a composition. Read-only; a submitted value is ignored.")]
+        [Key(31)]
+        public string? LegacyXPath { get; set; }
 
         [Description("When true, the extraction participates in Case Key Journal presentation.")]
         [FormField(Group = "Identity", Order = 20, Widget = "switch")]
@@ -69,9 +116,8 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
                      "rules of the workflow's model (the model itself stands for its entry key). The JSON path, " +
                      "the archive key and the data type all derive from it, and the extraction can be drilled " +
                      "exactly when the field is flagged Archive Key.")]
-        [FormField(Group = "Extraction", Order = 10, Widget = "select")]
-        [Lookup("/api/CaseWorkflowXPath/Fields", TextField = "label", ValueField = "guid",
-            ParentField = nameof(CaseWorkflowId))]
+        [FormField(Group = "Extraction", Order = 10, Widget = "extractionSource", Span = 2)]
+        [RequiredWhen(nameof(CompositionKindId), 0)]
         [Key(4)]
         public Guid? SourceGuid { get; set; }
 
@@ -82,7 +128,7 @@ namespace Jube.Dto.Repository.CaseWorkflowXPath
         public string? DisplayName { get; set; }
 
         [Description("The kind of model entity the source field is, by the EntityApprovalKind numbering: 1 entry " +
-                     "key, 6 request XPath, 8 inline function, 11 abstraction rule, 12 abstraction calculation, " +
+                     "key, 6 request XPath, 7 inline script property, 8 inline function, 11 abstraction rule, 12 abstraction calculation, " +
                      "13 TTL counter, 14 HTTP adaptation, 16 activation rule. Set by the server from the chosen " +
                      "field; read-only.")]
         [Key(6)]

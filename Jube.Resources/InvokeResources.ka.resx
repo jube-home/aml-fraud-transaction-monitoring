@@ -54,4 +54,13 @@
     <data name="MaxCoverageRatioInvalid" xml:space="preserve">
     <value>მაქსიმალური დაფარვის თანაფარდობა უნდა იყოს რიცხვი 0-სა და 100-ს შორის.</value>
   </data>
+    <data name="MatchAlgorithmInvalid" xml:space="preserve">
+    <value>შესატყვისობის ალგორითმი უნდა იყოს 1 (ლევენშტეინი), 2 (ჯარო-ვინკლერი) ან 3 (ტოკენების ნაკრები).</value>
+  </data>
+    <data name="MinimumSimilarityInvalid" xml:space="preserve">
+    <value>მინიმალური მსგავსება უნდა იყოს რიცხვი 0-სა და 1-ს შორის.</value>
+  </data>
+    <data name="TransliterateInvalid" xml:space="preserve">
+    <value>ტრანსლიტერაცია უნდა იყოს true ან false.</value>
+  </data>
 </root>

@@ -49,18 +49,9 @@
     <value>استدعاء الأداة هذا غير موجود.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>هذه الجولة غير موجودة.</value>
+    <value>هذا التشغيل غير موجود.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>هذا المستأجر غير موجود.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>معرّف الحالة ليس واحدًا من 1 (Live) أو 2 (Completed) أو 3 (WrappedUp) أو 4 (Stopped) أو 5 (Failed) أو 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>معرّف سبب التوقف غير معروف.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>معرّف شارة الحالة غير معروف.</value>
   </data>
 </root>

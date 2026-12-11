@@ -13,13 +13,56 @@
 
 import type { DirectoryEntry, ParameterDefinition, ParameterValues } from './types'
 
+export type EditTarget =
+  | { kind: 'new' }
+  | { kind: 'settings' }
+  | { kind: 'parameter'; id: number }
+  | { kind: 'tile'; id: number }
+
+export const editQueryKey = 'path'
+
+export function serialiseEdit(target: EditTarget): string {
+  return target.kind === 'parameter' || target.kind === 'tile'
+    ? `${target.kind}:${target.id}`
+    : target.kind
+}
+
+export function parseEdit(value: unknown, onDashboard: boolean): EditTarget | undefined {
+  const first = Array.isArray(value) ? value[0] : value
+
+  if (typeof first !== 'string') return undefined
+
+  if (first === 'new') return onDashboard ? undefined : { kind: 'new' }
+
+  if (!onDashboard) return undefined
+
+  if (first === 'settings') return { kind: 'settings' }
+
+  const match = /^(parameter|tile):([1-9]\d*)$/.exec(first)
+
+  if (!match) return undefined
+
+  const id = Number(match[2])
+
+  return Number.isSafeInteger(id) ? { kind: match[1] as 'parameter' | 'tile', id } : undefined
+}
+
+export function withEdit(
+  query: Record<string, unknown>,
+  target: EditTarget | undefined,
+): Record<string, string> {
+  const kept = parametersFromQuery(query)
+
+  return target ? { ...kept, [editQueryKey]: serialiseEdit(target) } : kept
+}
+
 export function parametersFromQuery(query: Record<string, unknown>): Record<string, string> {
   const found: Record<string, string> = {}
 
   for (const [name, value] of Object.entries(query)) {
     const first = Array.isArray(value) ? value[0] : value
 
-    if (typeof first === 'string') found[name] = first
+    if (name !== editQueryKey && typeof first === 'string') found[name] = first
   }
 
   return found
@@ -44,7 +87,7 @@ export function sameValues(a: Record<string, string>, b: Record<string, string>)
   return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key])
 }
 
-export function listedEntries(entries: DirectoryEntry[]): DirectoryEntry[] {
+export function listedEntries<T extends DirectoryEntry>(entries: T[]): T[] {
   return entries
     .filter((entry) => entry.contextKindId === 1)
     .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))

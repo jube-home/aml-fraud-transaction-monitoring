@@ -22,6 +22,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Data.Repository;
     using EntityAnalysisModelInvoke.Simulation;
     using Jube.BackgroundJobs;
+    using Jube.BackgroundJobs.PlatformHold;
 using Jube.BackgroundJobs.Interfaces;
     using log4net;
 
@@ -100,6 +101,8 @@ using Jube.BackgroundJobs.Interfaces;
 
                 do
                 {
+                    await PlatformHoldGate.WaitAsync("EntityBacktestHeartbeat", stop.Token).ConfigureAwait(false);
+
                     await BeatAsync().ConfigureAwait(false);
                 } while (await timer.WaitForNextTickAsync(stop.Token).ConfigureAwait(false));
             }

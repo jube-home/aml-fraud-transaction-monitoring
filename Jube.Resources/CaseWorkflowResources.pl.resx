@@ -112,6 +112,24 @@
     <value>Nie znaleziono rejestru grafów.</value>
   </data>
     <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
-    <value>Cel poziomu usług musi mieścić się w przedziale od 1 do 525600 minut albo pozostać pusty, gdy celu nie ma.</value>
+    <value>Cel poziomu usług musi wynosić od 1 minuty do 365 dni albo pozostać pusty, gdy celu nie ma.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>Pole wartości może mieć najwyżej {0} znaków.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>Pole wartości musi wskazywać aktywne pole żądania modelu typu Integer lub Float.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>Dotkliwość typologii musi być wartością od 1 do 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>Cel rozwiązania nie może być krótszy niż cel pierwszego obejrzenia ani cel przejęcia sprawy.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Wybierz jedną z oferowanych jednostek.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Podaj liczbę całkowitą od {0} do {1}.</value>
   </data>
 </root>

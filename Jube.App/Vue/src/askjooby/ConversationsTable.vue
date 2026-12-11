@@ -16,33 +16,46 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { ChevronLeft, ChevronRight, Filter, ListFilter, MessagesSquare, X } from 'lucide-vue-next'
-import { meQueryOptions } from '../auth/me'
+import { MessagesSquare } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import DataGrid from '../components/DataGrid.vue'
 import type { GridActionEvent } from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
-import GridRowSummary from '../components/GridRowSummary.vue'
 import PanelCard from '../components/PanelCard.vue'
+import SearchCard from '../components/SearchCard.vue'
 import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { usePagerLabels } from '../composables/usePagerLabels'
+import CursorPager from '../components/CursorPager.vue'
 import { directionFor } from '../i18n'
 import {
   conversationColumns,
-  conversationFacts,
-  conversationStats,
   type ConversationGridContext,
   type ConversationsView,
 } from './conversationGrid'
 import {
+  controlRunsPermission,
   conversationOrigins,
   conversationSearchApi,
   conversationsKey,
   conversationStates,
   emptyFilter,
+  pollInterval,
+  readConversationsPermission,
+  readRunsPermission,
   type ConversationFilter,
   type ConversationRow,
 } from './conversationSearchApi'
 import { encodeConversationAddress } from './conversationStoryPath'
+import {
+  filterableHealthFlags,
+  healthFlagIds,
+  runStateIds,
+  runStates,
+  stopReasonIds,
+  stopReasons,
+} from './askJoobyRunMonitorApi'
+import { effortGrades, effortRank, healthLevels, levelRank } from './turnHealth'
+import ConversationPeek from './ConversationPeek.vue'
 
 const view = defineModel<ConversationsView>('view', { required: true })
 
@@ -55,9 +68,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
-const me = useQuery(meQueryOptions)
 
-const landlord = computed(() => me.data.value?.landlord === true)
 const direction = computed(() => directionFor(locale.value))
 
 const draft = ref<ConversationFilter>({ ...view.value.applied })
@@ -68,10 +79,24 @@ const cursor = computed(() => cursors.value[cursors.value.length - 1] ?? null)
 const loaded = useQuery({
   queryKey: computed(() => conversationsKey(applied.value, cursor.value)),
   queryFn: () => conversationSearchApi.list(applied.value, cursor.value),
+  refetchInterval: (query) =>
+    cursor.value === null ? pollInterval(query.state.data, applied.value) : false,
   retry: false,
 })
 
 const rows = computed<ConversationRow[]>(() => loaded.data.value?.rows ?? [])
+const me = useQuery(meQueryOptions)
+const canReadTranscript = computed(
+  () =>
+    loaded.data.value?.canReadTranscript ??
+    hasPermission(me.data.value, readConversationsPermission),
+)
+const canReadTurns = computed(
+  () =>
+    loaded.data.value?.canReadTurns ??
+    (hasPermission(me.data.value, readRunsPermission) ||
+      hasPermission(me.data.value, controlRunsPermission)),
+)
 
 watch(
   () => (loaded.data.value ? rows.value.length : undefined),
@@ -101,6 +126,10 @@ function newer(): void {
   if (cursors.value.length > 1) view.value = { ...view.value, cursors: cursors.value.slice(0, -1) }
 }
 
+function first(): void {
+  view.value = { ...view.value, cursors: [null] }
+}
+
 function when(value: string | null): string {
   if (value === null) return ''
 
@@ -119,7 +148,6 @@ function when(value: string | null): string {
 
 const context = computed<ConversationGridContext>(() => ({
   t,
-  landlord: landlord.value,
   when,
   href: (conversationId) =>
     router.resolve({
@@ -127,6 +155,8 @@ const context = computed<ConversationGridContext>(() => ({
       query: { path: encodeConversationAddress(conversationId) },
     }).href,
   open: (conversationId) => emit('open', conversationId),
+  canReadTranscript: canReadTranscript.value,
+  canReadTurns: canReadTurns.value,
 }))
 
 const columns = computed(() => conversationColumns(context.value))
@@ -138,120 +168,180 @@ function onAction(event: GridActionEvent): void {
 
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-testid="conversations-list">
-    <PanelCard :title="t('payloadGrid.filters')" :level="2" compact>
-      <template #icon>
-        <ListFilter class="size-4" />
-      </template>
-      <form
-        class="flex flex-wrap items-end gap-3"
-        data-testid="conversations-filters"
-        @submit.prevent="apply"
-      >
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.text') }}</span>
-          <input
-            v-model="draft.text"
-            type="search"
-            maxlength="200"
-            class="input input-sm w-64"
-            data-testid="conversations-filter-text"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.user') }}</span>
-          <input
-            v-model="draft.user"
-            type="text"
-            class="input input-sm w-40"
-            data-testid="conversations-filter-user"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.origin') }}</span>
+    <SearchCard
+      :title="t('payloadGrid.filters')"
+      :submit-label="t('askJoobyConversations.filters.apply')"
+      submit-testid="conversations-apply"
+      form-testid="conversations-filters"
+      @search="apply"
+    >
+      <label v-if="canReadTranscript" key="text" class="col-span-full flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.text') }}</span>
+        <input
+          v-model="draft.text"
+          type="search"
+          maxlength="200"
+          class="input input-sm w-full"
+          data-testid="conversations-filter-text"
+        />
+      </label>
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.user') }}</span>
+        <input
+          v-model="draft.user"
+          type="text"
+          class="input input-sm w-full"
+          data-testid="conversations-filter-user"
+        />
+      </label>
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.origin') }}</span>
+        <select
+          v-model="draft.origin"
+          class="select select-sm w-full"
+          data-testid="conversations-filter-origin"
+        >
+          <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
+          <option v-for="origin in conversationOrigins" :key="origin" :value="origin">
+            {{ t(`askJoobyConversations.origins.${origin}`) }}
+          </option>
+        </select>
+      </label>
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.state') }}</span>
+        <select
+          v-model="draft.state"
+          class="select select-sm w-full"
+          data-testid="conversations-filter-state"
+        >
+          <option v-for="state in conversationStates" :key="state" :value="state">
+            {{ t(`askJoobyConversations.states.${state}`) }}
+          </option>
+        </select>
+      </label>
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.from') }}</span>
+        <input
+          v-model="draft.from"
+          type="datetime-local"
+          class="input input-sm w-full"
+          data-testid="conversations-filter-from"
+        />
+      </label>
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="label text-xs">{{ t('askJoobyConversations.filters.to') }}</span>
+        <input
+          v-model="draft.to"
+          type="datetime-local"
+          class="input input-sm w-full"
+          data-testid="conversations-filter-to"
+        />
+      </label>
+      <template v-if="canReadTurns">
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyConversations.filters.turnState') }}</span>
           <select
-            v-model="draft.origin"
-            class="select select-sm w-44"
-            data-testid="conversations-filter-origin"
+            v-model.number="draft.turnState"
+            class="select select-sm w-full"
+            data-testid="conversations-filter-turn-state"
           >
             <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
-            <option v-for="origin in conversationOrigins" :key="origin" :value="origin">
-              {{ t(`askJoobyConversations.origins.${origin}`) }}
+            <option v-for="state in runStates" :key="state" :value="runStateIds[state]">
+              {{ t(`askJoobyRuns.states.${state}`) }}
             </option>
           </select>
         </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.state') }}</span>
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyRuns.filters.stopReason') }}</span>
           <select
-            v-model="draft.state"
-            class="select select-sm w-36"
-            data-testid="conversations-filter-state"
+            v-model.number="draft.stopReason"
+            class="select select-sm w-full"
+            data-testid="conversations-filter-stop"
           >
-            <option v-for="state in conversationStates" :key="state" :value="state">
-              {{ t(`askJoobyConversations.states.${state}`) }}
+            <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
+            <option v-for="reason in stopReasons" :key="reason" :value="stopReasonIds[reason]">
+              {{ t(`askJoobyRuns.stopReasons.${reason}`) }}
             </option>
           </select>
         </label>
-        <label v-if="landlord" class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.tenant') }}</span>
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyConversations.filters.level') }}</span>
+          <select
+            v-model.number="draft.level"
+            class="select select-sm w-full"
+            data-testid="conversations-filter-level"
+          >
+            <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
+            <option v-for="level in healthLevels.slice(1)" :key="level" :value="levelRank(level)">
+              {{ t(`turnHealth.levels.${level}`) }}
+            </option>
+          </select>
+        </label>
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyConversations.filters.effort') }}</span>
+          <select
+            v-model.number="draft.effort"
+            class="select select-sm w-full"
+            data-testid="conversations-filter-effort"
+          >
+            <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
+            <option
+              v-for="effort in effortGrades.slice(1)"
+              :key="effort"
+              :value="effortRank(effort)"
+            >
+              {{ t(`turnHealth.efforts.${effort}`) }}
+            </option>
+          </select>
+        </label>
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyRuns.filters.health') }}</span>
+          <select
+            v-model.number="draft.health"
+            class="select select-sm w-full"
+            data-testid="conversations-filter-health"
+          >
+            <option value="">{{ t('askJoobyConversations.filters.any') }}</option>
+            <option v-for="flag in filterableHealthFlags" :key="flag" :value="healthFlagIds[flag]">
+              {{ t(`askJoobyRuns.health.${flag}`) }}
+            </option>
+          </select>
+        </label>
+        <label class="flex min-w-0 flex-col gap-1">
+          <span class="label text-xs">{{ t('askJoobyRuns.filters.agent') }}</span>
           <input
-            v-model="draft.tenant"
+            v-model="draft.agent"
             type="text"
-            inputmode="numeric"
-            class="input input-sm w-28"
-            data-testid="conversations-filter-tenant"
+            maxlength="100"
+            class="input input-sm w-full"
+            data-testid="conversations-filter-agent"
           />
         </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.from') }}</span>
-          <input
-            v-model="draft.from"
-            type="datetime-local"
-            class="input input-sm"
-            data-testid="conversations-filter-from"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('askJoobyConversations.filters.to') }}</span>
-          <input
-            v-model="draft.to"
-            type="datetime-local"
-            class="input input-sm"
-            data-testid="conversations-filter-to"
-          />
-        </label>
-        <label class="label cursor-pointer gap-2 text-sm">
-          <input
-            v-model="draft.flagged"
-            type="checkbox"
-            class="checkbox checkbox-sm"
-            data-testid="conversations-filter-flagged"
-          />
-          {{ t('askJoobyConversations.filters.flagged') }}
-        </label>
-        <label class="label cursor-pointer gap-2 text-sm">
-          <input
-            v-model="draft.guardRejected"
-            type="checkbox"
-            class="checkbox checkbox-sm"
-            data-testid="conversations-filter-guard"
-          />
-          {{ t('askJoobyConversations.filters.guard') }}
-        </label>
-        <button type="submit" class="btn btn-sm btn-primary" data-testid="conversations-apply">
-          <Filter class="size-4" aria-hidden="true" />
-          {{ t('askJoobyConversations.filters.apply') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-ghost"
-          data-testid="conversations-clear"
-          @click="clear"
-        >
-          <X class="size-4" aria-hidden="true" />
+      </template>
+      <label class="label cursor-pointer gap-2 self-end text-sm">
+        <input
+          v-model="draft.flagged"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          data-testid="conversations-filter-flagged"
+        />
+        {{ t('askJoobyConversations.filters.flagged') }}
+      </label>
+      <label class="label cursor-pointer gap-2 self-end text-sm">
+        <input
+          v-model="draft.guardRejected"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          data-testid="conversations-filter-guard"
+        />
+        {{ t('askJoobyConversations.filters.guard') }}
+      </label>
+      <template #secondary>
+        <button type="button" class="btn btn-sm" data-testid="conversations-clear" @click="clear">
           {{ t('askJoobyConversations.filters.clear') }}
         </button>
-      </form>
-    </PanelCard>
+      </template>
+    </SearchCard>
 
     <p
       v-if="loaded.isError.value"
@@ -272,13 +362,7 @@ function onAction(event: GridActionEvent): void {
       data-testid="conversations-list-loading"
     ></div>
 
-    <PanelCard
-      v-else-if="loaded.data.value"
-      key="list"
-      :title="t('askJoobyConversations.title')"
-      :level="2"
-      flush
-    >
+    <PanelCard v-else-if="loaded.data.value" key="list" :level="2" flush>
       <template #icon>
         <MessagesSquare class="size-4" />
       </template>
@@ -288,6 +372,15 @@ function onAction(event: GridActionEvent): void {
           :text="t('askJoobyConversations.hint')"
         />
         <span class="badge badge-sm font-mono tabular-nums">{{ rows.length }}</span>
+        <span
+          v-if="canReadTurns"
+          key="live"
+          class="badge badge-sm ms-auto"
+          :class="loaded.data.value.liveCount > 0 ? 'badge-info' : 'badge-ghost'"
+          data-testid="conversations-live-count"
+        >
+          {{ t('askJoobyRuns.liveCount', { count: loaded.data.value.liveCount }) }}
+        </span>
       </template>
 
       <p
@@ -308,43 +401,30 @@ function onAction(event: GridActionEvent): void {
           :empty-text="t('askJoobyConversations.empty')"
           :label="t('askJoobyConversations.title')"
           :expand-labels="expandLabels"
-          auto-height
           row-key="id"
           @action="onAction"
         >
           <template #summary="{ row }">
-            <GridRowSummary
+            <ConversationPeek
               v-if="row"
-              :stats="conversationStats(row as ConversationRow, context)"
-              :facts="conversationFacts(row as ConversationRow, context)"
-              :testid="`conversations-summary-${(row as ConversationRow).id}`"
+              :row="row as ConversationRow"
+              @open="(id) => emit('open', id)"
             />
           </template>
         </DataGrid>
       </div>
 
-      <div class="flex flex-wrap justify-end gap-2 border-t border-base-300 px-2 pt-2">
-        <button
-          type="button"
-          class="btn btn-sm"
-          :disabled="cursors.length < 2"
-          data-testid="conversations-newer"
-          @click="newer"
-        >
-          <ChevronLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
-          {{ t('askJoobyConversations.newer') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm"
-          :disabled="!loaded.data.value.hasMore"
-          data-testid="conversations-older"
-          @click="older"
-        >
-          {{ t('askJoobyConversations.older') }}
-          <ChevronRight class="size-4 rtl:rotate-180" aria-hidden="true" />
-        </button>
-      </div>
+      <CursorPager
+        :label="t('askJoobyConversations.title')"
+        :page="cursors.length"
+        :has-next="loaded.data.value.hasMore"
+        :previous-label="t('askJoobyConversations.newer')"
+        :next-label="t('askJoobyConversations.older')"
+        testid="conversations"
+        @first="first"
+        @previous="newer"
+        @next="older"
+      />
     </PanelCard>
   </div>
 </template>

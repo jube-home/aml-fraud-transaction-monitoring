@@ -41,7 +41,8 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
             IStringLocalizer localiser,
             RuleScriptParser? ruleScriptParser = null,
             EntityAnalysisModelResponseElevationRangeRepository? responseElevationRangeRepository = null,
-            Func<string, CancellationToken, Task<bool>>? approvedProcessExistsAsync = null)
+            Func<string, CancellationToken, Task<bool>>? approvedProcessExistsAsync = null,
+            Func<string, CancellationToken, Task<bool>>? processTypeAllowedAsync = null)
         {
             Include(new FiniteNumberValidator<EntityAnalysisModelActivationRuleDto>());
 
@@ -177,6 +178,16 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                                                 && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
             }
 
+            if (processTypeAllowedAsync is not null)
+            {
+                RuleFor(p => p.ProcessDefinitionKey)
+                    .MustAsync((key, cancellation) => processTypeAllowedAsync(key!.Trim(), cancellation))
+                    .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.ProcessTypeMismatch])
+                    .WithErrorCode("ProcessTypeMismatch")
+                    .When(w => w.EnableProcess && !string.IsNullOrWhiteSpace(w.ProcessDefinitionKey)
+                                                && w.ProcessDefinitionKey.Length <= MaxProcessDefinitionKeyLength);
+            }
+
             RuleFor(p => p.CaseKey)
                 .NotEmpty()
                 .WithMessage(_ => localiser[EntityAnalysisModelActivationRuleResources.CaseKeyRequired])
@@ -219,7 +230,7 @@ namespace Jube.Validations.EntityAnalysisModelActivationRule
                 .WithMessage(_ =>
                     localiser[EntityAnalysisModelActivationRuleResources.ResponseElevationRangeNotFound])
                 .WithErrorCode("ResponseElevationRangeNotFound")
-                .When(w => w.EnableResponseElevation && w.ResponseElevation >= 0 && w.EntityAnalysisModelId > 0
+                .When(w => w is { EnableResponseElevation: true, ResponseElevation: >= 0, EntityAnalysisModelId: > 0 }
                            && responseElevationRangeRepository != null);
 
             RuleFor(p => p.ResponseElevationContent)

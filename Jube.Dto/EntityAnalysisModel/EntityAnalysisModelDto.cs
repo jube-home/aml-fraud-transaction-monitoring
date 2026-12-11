@@ -27,6 +27,7 @@ using Jube.Dto.EntityAnalysisModelRequestXPath;
 using Jube.Dto.EntityAnalysisModelSanction;
 using Jube.Dto.EntityAnalysisModelResponseElevationRange;
 using Jube.Dto.EntityAnalysisModelTag;
+using Jube.Dto.Repository.EntityAnalysisModelReleaseHook;
 using Jube.Dto.EntityAnalysisModelTtlCounter;
 using Jube.Dto.ExhaustiveSearchInstance;
 using Jube.Dto.Repository.CaseWorkflow;
@@ -36,7 +37,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Interfaces;
 using Jube.Dto.Wire;
 using MessagePack;
-using Jube.Dto.Repository.ProcessBinding;
+using Jube.Dto.Repository.ModelApprovalProcess;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -60,11 +61,12 @@ namespace Jube.Dto.EntityAnalysisModel
     [FormChild(typeof(ExhaustiveSearchInstanceDto), Label = "Exhaustive Adaptation", Hub = "Machine Learning", Order = 130)]
     [FormChild(typeof(EntityAnalysisModelHttpAdaptationDto), Label = "HTTP Adaptation", Hub = "Machine Learning", Order = 140)]
     [FormChild(typeof(EntityAnalysisModelActivationRuleDto), Label = "Activation Rules", Hub = "", Order = 150)]
-    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges", Hub = "", Order = 160)]
-    [FormChild(typeof(EntityAnalysisModelTagDto), Label = "Tags", Hub = "References", Order = 170)]
-    [FormChild(typeof(CaseWorkflowDto), Label = "Cases Workflows", Hub = "", Order = 180)]
-    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "", Order = 190)]
-    [FormChild(typeof(ProcessBindingDto), Label = "Processes", Hub = "", Order = 900)]
+    [FormChild(typeof(EntityAnalysisModelResponseElevationRangeDto), Label = "Response Elevation Ranges", Hub = "References", Order = 160)]
+    [FormChild(typeof(EntityAnalysisModelReleaseHookDto), Label = "Release Hooks", Hub = "References", Order = 170)]
+    [FormChild(typeof(EntityAnalysisModelTagDto), Label = "Tags", Hub = "References", Order = 180)]
+    [FormChild(typeof(CaseWorkflowDto), Label = "Cases Workflows", Hub = "", Order = 190)]
+    [FormChild(typeof(EntityAnalysisModelReprocessingRuleDto), Label = "Reprocessing", Hub = "Reprocessing", Order = 200)]
+    [FormChild(typeof(ModelApprovalProcessDto), Label = "Approval processes", Hub = "", Order = 900)]
     [FormEndpoint("EntityAnalysisModel")]
     [FormApproval]
     [FormRoles]
@@ -72,15 +74,15 @@ namespace Jube.Dto.EntityAnalysisModel
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Entry & Reference Date", Order = 20)]
-    [FormGroup("Cache", Order = 30, Collapsed = true)]
-    [FormGroup("Response Elevation Limit", Order = 40, Collapsed = true)]
-    [FormGroup("Activation Watcher", Order = 50, Collapsed = true)]
-    [FormGroup("Archiving & Counters", Order = 60, Collapsed = true)]
-    [FormGroup("Implicit Async", Order = 70, Collapsed = true)]
-    [FormGroup("Trace", Order = 75, Collapsed = true)]
-    [FormGroup("Logs", Order = 76, Collapsed = true)]
-    [FormGroup("Response Trace", Order = 77, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Cache", Order = 30)]
+    [FormGroup("Response Elevation Limit", Order = 40)]
+    [FormGroup("Activation Watcher", Order = 50)]
+    [FormGroup("Archiving & Counters", Order = 60)]
+    [FormGroup("Implicit Async", Order = 70)]
+    [FormGroup("Trace", Order = 75)]
+    [FormGroup("Logs", Order = 76)]
+    [FormGroup("Response Trace", Order = 77)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelDto : IUpdated, IActivatable, ILockable, IGuidIdentified
     {
@@ -179,8 +181,9 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(12)]
         public double MaxResponseElevation { get; init; }
 
-        [Description("When true, the number of response elevations set within a rolling period is capped; once " +
-                     "the threshold is reached, further elevations return zero.")]
+        [Description("When true, the number of transactions given a response elevation within a rolling period " +
+                     "is capped on each engine instance; once the threshold is reached, the activations of further " +
+                     "transactions are withheld and their response elevation is zero.")]
         [FormField(Group = "Response Elevation Limit", Order = 20, Widget = "switch")]
         [NewDefault(false)]
         [Key(13)]
@@ -205,8 +208,8 @@ namespace Jube.Dto.EntityAnalysisModel
         [Key(15)]
         public int MaxResponseElevationValue { get; init; }
 
-        [Description("Maximum number of response elevations permitted within the rolling period before further " +
-                     "elevations are overridden to zero.")]
+        [Description("Maximum number of transactions that may be given a response elevation within the rolling " +
+                     "period; zero withholds every transaction.")]
         [FormField(Group = "Response Elevation Limit", Order = 50, Widget = "number")]
         [VisibleWhen(nameof(EnableResponseElevationLimit), true)]
         [RequiredWhen(nameof(EnableResponseElevationLimit), true)]
@@ -270,19 +273,6 @@ namespace Jube.Dto.EntityAnalysisModel
         [NewDefault(false)]
         [Key(23)]
         public bool EnableRdbmsArchive { get; init; }
-
-        [Description("When true, activations for this model are retained in the activation archive, backing " +
-                     "case creation and downstream reporting.")]
-        [FormField(Group = "Archiving & Counters", Order = 30, Widget = "switch")]
-        [Key(24)]
-        public bool EnableActivationArchive { get; init; }
-
-        [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
-                     "parity with a planned Elasticsearch archive feature only. Always false on read; any value " +
-                     "sent is discarded.")]
-        [FormField(Group = "Archiving & Counters", Order = 40, Widget = "switch", ReadOnly = true)]
-        [Key(25)]
-        public bool EnableElasticsearchArchive { get; set; }
 
         [Description("When true, a synchronous transaction invocation waits inline for the model to finish " +
                      "processing, up to the configured timeout, before falling back to the same response shape " +
@@ -359,7 +349,7 @@ namespace Jube.Dto.EntityAnalysisModel
                      "an important performance signal, reported independently via the jube.engine.logs.info.count " +
                      "metric.")]
         [FormField(Group = "Logs", Order = 16, Widget = "slider")]
-        [VisibleWhen(nameof(EnableLogsInfo), true)]
+        [VisibleWhen(nameof(EnableSampling), true)]
         [RequiredWhen(nameof(EnableSampling), true)]
         [NewDefault(100)]
         [Key(32)]
@@ -455,5 +445,14 @@ namespace Jube.Dto.EntityAnalysisModel
         [FormField(Group = "Audit", Order = 80, ReadOnly = true, Widget = "date")]
         [Key(46)]
         public DateTimeOffset? DeletedDate { get; set; }
+
+        [Description("The number of approvals each kind of record of this model needs before a change to it " +
+                     "takes effect. A kind that is not listed takes the platform setting ApprovalsRequired. " +
+                     "Changing the list is a change to the model, so it waits for approval like any other and " +
+                     "only the approved list is used. A number cannot be lowered while changes of that kind are " +
+                     "awaiting approval on the model. Null on an update leaves the list as it is; an empty list " +
+                     "returns every kind to the platform setting.")]
+        [Key(49)]
+        public List<EntityAnalysisModelApprovalRequirementDto>? ApprovalRequirements { get; set; }
     }
 }

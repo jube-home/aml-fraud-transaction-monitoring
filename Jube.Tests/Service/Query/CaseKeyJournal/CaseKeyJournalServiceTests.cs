@@ -425,17 +425,19 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         [Fact]
-        public async Task AKeyThatIsNotAnArchiveKeyCannotBeOpenedAsAJournalAsync()
+        public async Task AKeyThatIsNotAnArchiveKeyIsOpenedAsAScanOfThePayloadAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, model) = await SetupAsync(dbContext);
             await ArchiveKeySeed.FieldAsync(dbContext, model, "Unflagged", 1, false);
+            var value = NewKey();
+            var found = await CreateArchiveAsync(dbContext, model, NewKey(), payload: new JObject { ["Unflagged"] = value });
+            await CreateArchiveAsync(dbContext, model, NewKey(), payload: new JObject { ["Unflagged"] = NewKey() });
             var service = await BuildServiceAsync(dbContext, Me);
 
-            var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(
-                Request(workflow, NewKey(), change: request => request.Key = "Unflagged")));
+            var journal = await service.GetAsync(Request(workflow, value, change: request => request.Key = "Unflagged"));
 
-            ex.Result.Errors.Select(e => e.ErrorCode).Should().Contain("KeyNotArchiveKey");
+            journal.Rows.Select(row => (long)row["Id"]!).Should().Equal(found);
         }
 
         [Fact]

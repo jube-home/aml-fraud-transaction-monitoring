@@ -18,24 +18,70 @@ using Jube.Resources;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.ArchiveKeyFields.Models;
+using Jube.Service.Query.CaseKeyJournal.Models;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
     public static class JournalLanes
     {
-        public static async Task<IReadOnlyList<ArchiveKeyPredicate>> ResolveAsync(ArchiveKeyFieldResolver resolver,
+        private const string PayloadFacet = "payload";
+
+        public static Task<IReadOnlyList<ArchiveKeyPredicate>> ResolveAsync(ArchiveKeyFieldResolver resolver,
             int modelId, IReadOnlyList<JournalLane> lanes, IStringLocalizer strings, CancellationToken token,
             string property = "Merge", bool primaryIsCaseKey = false)
+        {
+            return ResolveFromAsync(resolver, modelId, lanes, 0, strings, token, property, primaryIsCaseKey);
+        }
+
+        public static async Task<JournalLaneSet> ResolveWithPayloadScanAsync(ArchiveKeyFieldResolver resolver,
+            int modelId, IReadOnlyList<JournalLane> lanes, IStringLocalizer strings, CancellationToken token,
+            string property = "Merge", bool primaryIsCaseKey = false)
+        {
+            var primary = lanes[0];
+            var scan = PayloadScanOf(await resolver.ResolveAsync(modelId, primary.Key, primary.Value,
+                primary.Operator, primary.Upper, token).ConfigureAwait(false), primary);
+
+            if (scan is null)
+            {
+                var predicates = await ResolveFromAsync(resolver, modelId, lanes, 0, strings, token, property,
+                    primaryIsCaseKey).ConfigureAwait(false);
+
+                return new JournalLaneSet(predicates[0], null, [.. predicates.Skip(1)]);
+            }
+
+            var merges = await ResolveFromAsync(resolver, modelId, lanes, 1, strings, token, property,
+                primaryIsCaseKey).ConfigureAwait(false);
+
+            return new JournalLaneSet(null, scan, merges);
+        }
+
+        public static JournalPayloadScan? PayloadScanOf(ArchiveKeyResolution resolution, JournalLane lane)
+        {
+            if (resolution.State != ArchiveKeyResolutionState.NotArchiveKey
+                || lane.Operator != ArchiveKeyLookupOperator.Equal
+                || string.IsNullOrEmpty(lane.Key))
+            {
+                return null;
+            }
+
+            return resolution.Field is { Extraction: ArchiveKeyExtraction.Value, PathSegments: [var facet, var member] }
+                ? new JournalPayloadScan(facet, member, lane.Value)
+                : new JournalPayloadScan(PayloadFacet, lane.Key, lane.Value);
+        }
+
+        private static async Task<IReadOnlyList<ArchiveKeyPredicate>> ResolveFromAsync(
+            ArchiveKeyFieldResolver resolver, int modelId, IReadOnlyList<JournalLane> lanes, int first,
+            IStringLocalizer strings, CancellationToken token, string property, bool primaryIsCaseKey)
         {
             var predicates = new List<ArchiveKeyPredicate>();
             var failures = new List<ValidationFailure>();
 
-            for (var index = 0; index < lanes.Count; index++)
+            for (var index = first; index < lanes.Count; index++)
             {
                 var lane = lanes[index];
-                var resolution = await resolver.ResolveAsync(modelId, lane.Key, lane.Value, token, lane.Operator,
-                    lane.Upper).ConfigureAwait(false);
+                var resolution = await resolver.ResolveAsync(modelId, lane.Key, lane.Value, lane.Operator,
+                    lane.Upper, token).ConfigureAwait(false);
 
                 if (resolution.Resolved)
                 {
@@ -59,12 +105,9 @@ namespace Jube.Service.Query.CaseKeyJournal
                 });
             }
 
-            if (failures.Count > 0)
-            {
-                throw new DtoValidationException(new ValidationResult(failures));
-            }
-
-            return predicates;
+            return failures.Count > 0
+                ? throw new DtoValidationException(new ValidationResult(failures))
+                : predicates;
         }
 
         public static ArchiveKeyLookupOperator OperatorOf(JournalLane lane)

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Dto.Query.EntityAnalysisModelOverrideQuery;
 using Jube.Service.Exceptions.Query.EntityAnalysisModelOverrideQuery;
 using Jube.Service.Query.EntityAnalysisModelOverrideQuery;
@@ -41,14 +41,17 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("EntityAnalysisModelOverrideQuery");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelOverrideQueryService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelOverrideQueryDto>>()
                 .WithName("EntityAnalysisModelOverrideQueryGet");
 
             group.MapGet("Values", GetValuesAsync)
+                .RequirePermission(EntityAnalysisModelOverrideQueryService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelOverrideValueQueryDto>>()
                 .WithName("EntityAnalysisModelOverrideQueryGetValues");
 
             group.MapGet("Keys", GetKeysAsync)
+                .RequirePermission(EntityAnalysisModelOverrideQueryService.RequiredPermissions)
                 .Produces<List<EntityAnalysisModelOverrideKeyQueryDto>>()
                 .WithName("EntityAnalysisModelOverrideQueryGetKeys");
         }
@@ -73,8 +76,6 @@ namespace Jube.App.Endpoints.Query
                 var service = await EntityAnalysisModelOverrideQueryService.CreateAsync(dbContext, user, log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
-                service.ApprovalsRequired =
-                    ApprovalsRequiredResolver.Resolve(dynamicEnvironment.AppSettings("ApprovalsRequired"));
 
                 return TypedResults.Ok(await service.GetAsync(overrideKey, overrideKeyValue, token));
             }

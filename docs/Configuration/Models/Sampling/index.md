@@ -21,7 +21,7 @@ Sampling takes the following steps:
 
 Navigate through the menu to Models, open the model, then the Sample card, which is presented among the cards of the model only to a user having the permission described below. The card opens a step of its own, titled Sample archived transactions, with the model fixed as the one that is open. It follows that there is no selection of a model to be made, which is of importance as the parsing of the Archive JSON varies remarkably by model configuration.
 
-Sampling is no longer an item in the menu beneath Models.
+Sampling is not an item in the menu beneath Models.
 
 {% comment %}SHOT id=models-sampling-card
      route=/models

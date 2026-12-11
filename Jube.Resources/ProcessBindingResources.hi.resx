@@ -58,19 +58,19 @@
     <value>RequiredApprovers 1 से 10 तक होना चाहिए।</value>
   </data>
     <data name="ApprovalDoesNotExpire" xml:space="preserve">
-    <value>अनुमोदन की समय-सीमा समाप्त नहीं होती: ExpireAfterHours रिक्त होना चाहिए।</value>
+    <value>अनुमोदन की समय-सीमा समाप्त नहीं होती: समाप्ति का मान रिक्त छोड़ें।</value>
   </data>
     <data name="RefuseButtonsModelOnly" xml:space="preserve">
     <value>केवल मॉडल के परिवर्तनों का अनुमोदन ही सामान्य Approve और Reject बटनों को अस्वीकार कर सकता है।</value>
   </data>
     <data name="ExpireAfterHoursRange" xml:space="preserve">
-    <value>ExpireAfterHours 1 से 8760 (एक वर्ष) तक, या रिक्त होना चाहिए।</value>
+    <value>समाप्ति 1 घंटे से 365 दिन तक होनी चाहिए, या रिक्त।</value>
   </data>
     <data name="RequiredApproversDecidingOnly" xml:space="preserve">
     <value>केवल निर्णय करने वाली प्रक्रिया को अनुमोदकों की आवश्यकता होती है: RequiredApprovers 1 होना चाहिए।</value>
   </data>
     <data name="ExpireDecidingOnly" xml:space="preserve">
-    <value>केवल निर्णय करने वाली प्रक्रिया की समय-सीमा समाप्त हो सकती है: ExpireAfterHours रिक्त होना चाहिए।</value>
+    <value>केवल निर्णय करने वाली प्रक्रिया की समय-सीमा समाप्त हो सकती है: समाप्ति का मान रिक्त छोड़ें।</value>
   </data>
     <data name="CompletionPolicyInvalid" xml:space="preserve">
     <value>CompletionPolicy 0 (कुछ नहीं) या 1 (प्रक्रिया चलते समय केस बंद नहीं किया जा सकता) होना चाहिए; स्थिति बाइंडिंग 2 (केस स्थिति नहीं छोड़ सकता) भी उपयोग कर सकती है।</value>
@@ -110,5 +110,14 @@
   </data>
     <data name="ModeStarting" xml:space="preserve">
     <value>इकाई के उपयोग पर शुरू होने वाली प्रक्रिया के लिए Mode 1 ही एकमात्र मोड है।</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>दी गई इकाइयों में से एक चुनें।</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
+  </data>
+  <data name="ProcessTypeMismatch" xml:space="preserve">
+    <value>प्रक्रिया {0} ऐसे प्रकार की है जिसका उपयोग यहाँ नहीं हो सकता।</value>
   </data>
 </root>

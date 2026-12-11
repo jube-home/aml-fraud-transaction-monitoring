@@ -19,7 +19,10 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.RespMessageQueue;
+using Jube.RespMessageQueue.Models;
 using Jube.Cache;
+using Jube.Cache.Orchestrator;
 using Jube.Cache.Observability.CacheCallCounters;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -27,8 +30,7 @@ using Jube.Data.Repository;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics.OpenTelemetry;
 using Jube.Engine.Observability;
-using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
@@ -58,13 +60,16 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             try
             {
                 postgresMetricSampler =
-                    new PostgresMetricSampler(context.Services.DynamicEnvironment.AppSettings("ConnectionString"));
+                    new PostgresMetricSampler(new ConnectionStringSource(() =>
+                        context.Services.DynamicEnvironment.AppSettings("ConnectionString")));
 
                 postgresLogSampler =
-                    new PostgresLogSampler(context.Services.DynamicEnvironment.AppSettings("ConnectionString"));
+                    new PostgresLogSampler(new ConnectionStringSource(() =>
+                        context.Services.DynamicEnvironment.AppSettings("ConnectionString")));
 
                 respMetricSampler =
-                    new RespMetricSampler(context.Services.DynamicEnvironment.AppSettings("RespConnectionString"));
+                    new RespMetricSampler(() =>
+                        context.Services.DynamicEnvironment.AppSettings("RespConnectionString"));
 
                 var etcdUsername = context.Services.DynamicEnvironment.AppSettings("EtcdClientUsername");
                 var etcdPassword = context.Services.DynamicEnvironment.AppSettings("EtcdClientPassword");
@@ -86,6 +91,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     using var run = job.Start();
 
                     try
@@ -205,6 +212,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushBackgroundQueuePerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
+                    FlushRespMessageQueuePerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
+                RunGroupAsync((dbContext, groupToken) =>
                     FlushDynamicSqlPerformanceCountersAsync(dbContext, instance, createdDate, groupToken), token),
                 RunGroupAsync((dbContext, groupToken) =>
                     FlushCaseCreationWarningsAsync(dbContext, instance, createdDate, groupToken), token),
@@ -322,16 +331,26 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
+                var modelQueues = context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels;
+                var owners = modelQueues?.RespMessageQueueOwners ?? [];
+                var tenantOwners = modelQueues?.TenantRespMessageQueueOwners ?? [];
+
                 var model = new EntityAnalysisAsynchronousQueueBalance
                 {
-                    AsynchronousInvoke = context.ConcurrentQueues.PendingEntityInvoke.Count,
+                    AsynchronousInvoke = await DepthAsync(context.ConcurrentQueues.PendingEntityInvoke, owners, token)
+                        .ConfigureAwait(false),
                     AsynchronousCallback =
                         context.Services.CacheService.CacheCallbackPublishSubscribe.Callbacks.Count,
-                    CaseCreation = context.ConcurrentQueues.PendingCases.Count,
-                    Tagging = context.ConcurrentQueues.PendingTagging.Count,
-                    Notification = context.ConcurrentQueues.PendingNotifications.Count,
-                    Webhook = context.ConcurrentQueues.PendingWebhooks.Count,
-                    Process = context.ConcurrentQueues.PendingProcesses.Count,
+                    CaseCreation = await DepthAsync(context.ConcurrentQueues.PendingCases, owners, token)
+                        .ConfigureAwait(false),
+                    Tagging = await DepthAsync(context.ConcurrentQueues.PendingTagging, tenantOwners, token)
+                        .ConfigureAwait(false),
+                    Notification = await DepthAsync(context.ConcurrentQueues.PendingNotifications, owners, token)
+                        .ConfigureAwait(false),
+                    Webhook = await DepthAsync(context.ConcurrentQueues.PendingWebhooks, owners, token)
+                        .ConfigureAwait(false),
+                    Process = await DepthAsync(context.ConcurrentQueues.PendingProcesses, owners, token)
+                        .ConfigureAwait(false),
                     CreatedDate = createdDate,
                     Instance = instance,
                     AsynchronousImplicitAsyncOverdue = context.Services.ImplicitAsyncInvocationTracker.PendingCount
@@ -348,6 +367,20 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 context.Services.Log.Error(
                     $"InfrastructureHealthMetricsStarter: An error flushing the asynchronous queue balance has been observed as {ex}.");
             }
+        }
+
+        private static async Task<int> DepthAsync<T>(RespMessageQueue<T> queue,
+            IReadOnlyList<RespMessageQueueOwner> owners, CancellationToken token)
+        {
+            if (queue == null)
+            {
+                return 0;
+            }
+
+            var depths = await Task.WhenAll(owners.Select(owner => queue.CountAsync(owner, token)))
+                .ConfigureAwait(false);
+
+            return (int)Math.Min(int.MaxValue, depths.Sum());
         }
 
         private async Task FlushDotNetRuntimeMetricAsync(DbContext dbContext, string instance, DateTime createdDate,
@@ -860,6 +893,44 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
         }
 
+        private async Task FlushRespMessageQueuePerformanceCountersAsync(DbContext dbContext, string instance,
+            DateTime createdDate, CancellationToken token)
+        {
+            using var scope = SamplerScope.Start("RespMessageQueuePerformanceCounter", instance);
+
+            try
+            {
+                var connection = context.Services.RespMessageQueueConnection;
+
+                if (connection == null)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                var rows = await RespMessageQueueFlush.FlushAsync(dbContext, instance, createdDate, connection,
+                    context.Tasks.EntityAnalysisModelManager?.Context.EntityAnalysisModels.QueueOwners ?? [],
+                    token).ConfigureAwait(false);
+
+                if (rows == 0)
+                {
+                    scope.Skipped();
+
+                    return;
+                }
+
+                scope.Rows(rows);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                scope.Error(ex);
+
+                context.Services.Log.Error(
+                    $"InfrastructureHealthMetricsStarter: An error flushing message queue performance counters has been observed as {ex}.");
+            }
+        }
+
         private async Task FlushDynamicSqlPerformanceCountersAsync(DbContext dbContext, string instance,
             DateTime createdDate, CancellationToken token)
         {
@@ -984,6 +1055,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             var respSentinelEventDropped = RespSentinelEventCapture.TakeDroppedCount();
             var respConnectionEventDropped = RespConnectionEventCapture.TakeDroppedCount();
             var openTelemetryMetricDropped = OpenTelemetryMetricCapture.TakeDroppedNewSeriesCount();
+            var respOrchestratorEventDropped = RespOrchestratorEventCapture.TakeDroppedCount();
 
             try
             {
@@ -1036,6 +1108,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         DroppedCount = openTelemetryMetricDropped,
                         CreatedDate = createdDate,
                         Instance = instance
+                    },
+                    new()
+                    {
+                        QueueId = (int)CaptureQueueType.RespOrchestratorEvent,
+                        QueueDepth = RespOrchestratorEventCapture.QueueDepth,
+                        DroppedCount = respOrchestratorEventDropped,
+                        CreatedDate = createdDate,
+                        Instance = instance
                     }
                 };
 
@@ -1051,6 +1131,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 RespSentinelEventCapture.AddDroppedCount(respSentinelEventDropped);
                 RespConnectionEventCapture.AddDroppedCount(respConnectionEventDropped);
                 OpenTelemetryMetricCapture.AddDroppedNewSeriesCount(openTelemetryMetricDropped);
+                RespOrchestratorEventCapture.AddDroppedCount(respOrchestratorEventDropped);
 
                 scope.Error(ex);
 

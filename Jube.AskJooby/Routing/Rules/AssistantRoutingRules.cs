@@ -25,6 +25,9 @@ namespace Jube.AskJooby.Routing.Rules
             new("ask-jooby-observability", new Regex(
                 @"\b(find|show|list|remind me of)\b.{0,40}\bconversations?\b|\bconversations? (have|we had|where)\b|\bwhat conversations\b",
                 Options)),
+            new("ask-jooby-model-benchmark", new Regex(
+                @"\bmodel profiles?\b|\bbenchmark (runs?|results?)\b|\b(models?|candidates?)\b.{0,60}\brun ask jooby\b|\bmodel\b.{0,60}\b(8|16|24) ?gb\b|\bmodel compatibility\b",
+                Options)),
             new("general", new Regex(
                 @"\b(drift mode|sticky routing|ask jooby settings?|jooby settings?|turn limits?|effort thresholds?)\b",
                 Options))

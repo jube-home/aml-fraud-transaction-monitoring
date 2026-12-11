@@ -99,6 +99,7 @@ namespace Jube.Service.Process.Library
             xml.Append("xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" ");
             xml.Append("xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" ");
             xml.Append("xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" ");
+            xml.Append("xmlns:jube=\"http://jube.io/schema/process/1.0\" ");
             xml.Append("xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ");
             xml.Append($"id=\"{processId}-definitions\" targetNamespace=\"http://jube.io/process/library\">\n");
             xml.Append(extras);
@@ -143,7 +144,7 @@ namespace Jube.Service.Process.Library
             foreach (var node in nodes)
             {
                 var s = shapes[node.Id];
-                var marker = node.Kind == "exclusiveGateway" || node.Kind == "eventBasedGateway"
+                var marker = node.Kind is "exclusiveGateway" or "eventBasedGateway"
                     ? " isMarkerVisible=\"true\""
                     : string.Empty;
 
@@ -154,13 +155,12 @@ namespace Jube.Service.Process.Library
             foreach (var flow in flows)
             {
                 var from = shapes[flow.From];
-                var to = shapes[flow.To];
+                var (tx, toY, _, toH) = shapes[flow.To];
                 var fromBoundary = nodes.First(n => n.Id == flow.From).Host is not null;
 
                 var sx = fromBoundary ? from.X + from.W / 2 : from.X + from.W;
                 var sy = fromBoundary ? from.Y + from.H : from.Y + from.H / 2;
-                var tx = to.X;
-                var ty = to.Y + to.H / 2;
+                var ty = toY + toH / 2;
 
                 xml.Append($"<bpmndi:BPMNEdge id=\"{flow.Id}-edge\" bpmnElement=\"{flow.Id}\">");
 
@@ -240,7 +240,7 @@ namespace Jube.Service.Process.Library
 
             var line = purpose.Split('\n').FirstOrDefault(l => l.StartsWith(label, StringComparison.Ordinal));
 
-            return line is null ? null : line[label.Length..].Trim();
+            return line?[label.Length..].Trim();
         }
 
         private static string Point(int x, int y)

@@ -28,6 +28,7 @@ const props = defineProps<{
   backLabel: string
   parentId?: number | string
   listRoute?: string
+  hidden?: string[]
 }>()
 
 const emit = defineEmits<{
@@ -67,6 +68,7 @@ const hosted = useBeatBack(() => ({
       :model="model"
       :record="record"
       :models="models"
+      :hidden="hidden"
       @open="(child) => emit('child', child, false)"
       @add="(child) => emit('child', child, true)"
     >

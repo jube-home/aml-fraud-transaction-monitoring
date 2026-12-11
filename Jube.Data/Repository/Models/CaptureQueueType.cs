@@ -20,6 +20,7 @@ namespace Jube.Data.Repository.Models
         ArchiverWarning = 3,
         RespSentinelEvent = 4,
         RespConnectionEvent = 5,
-        OpenTelemetryMetric = 6
+        OpenTelemetryMetric = 6,
+        RespOrchestratorEvent = 7
     }
 }

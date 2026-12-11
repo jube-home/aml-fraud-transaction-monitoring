@@ -11,7 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { sanctionDefaults, sanctionLimits, type SanctionParams } from './types'
+import {
+  sanctionDefaults,
+  sanctionLimits,
+  sanctionMatchAlgorithms,
+  type SanctionParams,
+} from './types'
 
 export type SanctionLocationQuery = Record<string, unknown>
 
@@ -35,6 +40,11 @@ function bounded(
   return Math.min(limits.max, Math.max(limits.min, parsed))
 }
 
+const matchAlgorithmLimits = {
+  min: sanctionMatchAlgorithms[0].id,
+  max: sanctionMatchAlgorithms[sanctionMatchAlgorithms.length - 1]!.id,
+}
+
 export function paramsFromLocation(query: SanctionLocationQuery): SanctionParams {
   return {
     multiPartString: first(query.q) ?? '',
@@ -49,6 +59,15 @@ export function paramsFromLocation(query: SanctionLocationQuery): SanctionParams
       sanctionLimits.maxCoverageRatio,
       sanctionDefaults.maxCoverageRatio,
     ),
+    matchAlgorithmId: Math.round(
+      bounded(first(query.a), matchAlgorithmLimits, sanctionDefaults.matchAlgorithmId),
+    ),
+    minimumSimilarity: bounded(
+      first(query.s),
+      sanctionLimits.minimumSimilarity,
+      sanctionDefaults.minimumSimilarity,
+    ),
+    transliterate: first(query.t) === '1',
   }
 }
 
@@ -68,6 +87,16 @@ export function locationFromParams(params: SanctionParams): Record<string, strin
   if (params.maxCoverageRatio !== sanctionDefaults.maxCoverageRatio) {
     out.c = String(params.maxCoverageRatio)
   }
+
+  if (params.matchAlgorithmId !== sanctionDefaults.matchAlgorithmId) {
+    out.a = String(params.matchAlgorithmId)
+  }
+
+  if (params.minimumSimilarity !== sanctionDefaults.minimumSimilarity) {
+    out.s = String(params.minimumSimilarity)
+  }
+
+  if (params.transliterate) out.t = '1'
 
   return out
 }

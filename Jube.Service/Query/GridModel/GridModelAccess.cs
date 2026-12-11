@@ -21,6 +21,10 @@ namespace Jube.Service.Query.GridModel
         private static readonly ConcurrentDictionary<string, (bool LandlordOnly, int[] Permissions)> cache =
             new(StringComparer.OrdinalIgnoreCase);
 
+        private static readonly Lazy<int[]> anyAreaPermissions = new(FindAnyAreaPermissions);
+
+        public static IReadOnlyList<int> AnyAreaPermissions => anyAreaPermissions.Value;
+
         public static (bool LandlordOnly, int[] Permissions) Resolve(string area)
         {
             return cache.GetOrAdd(area, Find);
@@ -36,6 +40,17 @@ namespace Jube.Service.Query.GridModel
             return typeof(GridModelAccess).Assembly.GetTypes().FirstOrDefault(t =>
                 string.Equals(t.Name, area + "Service", StringComparison.OrdinalIgnoreCase) &&
                 t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static) != null);
+        }
+
+        private static int[] FindAnyAreaPermissions()
+        {
+            return typeof(GridModelAccess).Assembly.GetTypes()
+                .Where(t => !t.ContainsGenericParameters && t.Name.EndsWith("Service", StringComparison.Ordinal))
+                .Select(t => t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static))
+                .SelectMany(p => p?.GetValue(null) as IEnumerable<int> ?? [])
+                .Distinct()
+                .Order()
+                .ToArray();
         }
 
         private static (bool LandlordOnly, int[] Permissions) Find(string area)

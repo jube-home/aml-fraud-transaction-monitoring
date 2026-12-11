@@ -48,7 +48,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = Connection(),
-                ["ReportConnectionString"] = Connection(),
+                ["ReportConnectionString"] = Connection()
             });
 
         private readonly List<int> formIds = [];
@@ -96,7 +96,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             modelIds.Add(model.Id);
 
@@ -109,7 +109,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             workflowIds.Add(workflowId);
 
@@ -125,7 +125,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                 Deleted = 0,
                 Html = "<input type=\"number\" name=\"amount\"><textarea name=\"note\"></textarea>",
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }));
 
             return (formGuid, workflowId);
@@ -194,6 +194,29 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         }
 
         [Fact]
+        public async Task ListByFormGivesTheFormsValidatorsIncludingInactiveOnesAndNoneOfAnotherFormOrTenantAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (form, _) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
+            var (other, _) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var active = await service.InsertAsync(Required(form, "amount"));
+            validatorIds.Add(active.Id);
+            var inactive = Required(form, "note");
+            inactive.Active = false;
+            var switchedOff = await service.InsertAsync(inactive);
+            validatorIds.Add(switchedOff.Id);
+            var elsewhere = await service.InsertAsync(Required(other, "amount"));
+            validatorIds.Add(elsewhere.Id);
+
+            var listed = await service.GetByCaseWorkflowFormGuidAsync(form);
+
+            listed.Select(v => v.Id).Should().Equal(active.Id, switchedOff.Id);
+            var outsider = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
+            (await outsider.GetByCaseWorkflowFormGuidAsync(form)).Should().BeEmpty();
+        }
+
+        [Fact]
         public async Task InsertRefusesAFieldTheFormTemplateDoesNotDeclareAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -231,6 +254,15 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var (form, _) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            (await CodesAsync(m => { m.KindId = 5; m.Argument1 = "(["; })).Should().Contain("PatternInvalid");
+            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "huh"; m.Argument2 = "amount"; })).Should().Contain("Argument1Relation");
+            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "eq"; m.Argument2 = "missing"; })).Should().Contain("OtherFieldNotInForm");
+            (await CodesAsync(m => { m.KindId = 4; m.Argument1 = "9"; m.Argument2 = "2"; })).Should().Contain("LengthOrder");
+            (await CodesAsync(m => { m.KindId = 2; m.Argument1 = null; m.Argument2 = "x"; })).Should().Contain("Argument1NotEmpty");
+            (await CodesAsync(m => { m.KindId = 7; m.Argument1 = "NoSuchList"; })).Should().Contain("ListNotFound");
+            (await CodesAsync(m => { m.KindId = 8; m.Argument1 = "NoSuchDictionary"; })).Should().Contain("DictionaryNotFound");
+            (await CodesAsync(m => { m.KindId = 99; })).Should().Contain("KindIdInvalid");
+
             async Task<string[]> CodesAsync(Action<CaseWorkflowFormValidatorDto> shape)
             {
                 var model = Required(form, "note");
@@ -242,15 +274,6 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                 return (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
                     .Select(e => e.ErrorCode).ToArray();
             }
-
-            (await CodesAsync(m => { m.KindId = 5; m.Argument1 = "(["; })).Should().Contain("PatternInvalid");
-            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "huh"; m.Argument2 = "amount"; })).Should().Contain("Argument1Relation");
-            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "eq"; m.Argument2 = "missing"; })).Should().Contain("OtherFieldNotInForm");
-            (await CodesAsync(m => { m.KindId = 4; m.Argument1 = "9"; m.Argument2 = "2"; })).Should().Contain("LengthOrder");
-            (await CodesAsync(m => { m.KindId = 2; m.Argument1 = null; m.Argument2 = "x"; })).Should().Contain("Argument1NotEmpty");
-            (await CodesAsync(m => { m.KindId = 7; m.Argument1 = "NoSuchList"; })).Should().Contain("ListNotFound");
-            (await CodesAsync(m => { m.KindId = 8; m.Argument1 = "NoSuchDictionary"; })).Should().Contain("DictionaryNotFound");
-            (await CodesAsync(m => { m.KindId = 99; })).Should().Contain("KindIdInvalid");
         }
 
         [Fact]
@@ -393,6 +416,55 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             failed.Passed.Should().BeFalse();
             failed.Code.Should().Be("sql");
             failed.Message.Should().NotBeNullOrWhiteSpace();
+        }
+
+        [Fact]
+        public async Task TestSuppliesTheLatestCaseOfTheCaseKeyAndValueAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (form, workflowId) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            var workflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).Select(s => s.Guid)
+                .FirstAsync();
+
+            await CreateCaseAsync(dbContext, workflowGuid, "AccountId", "A1");
+            var latest = await CreateCaseAsync(dbContext, workflowGuid, "AccountId", "A1");
+            await CreateCaseAsync(dbContext, workflowGuid, "IpAddress", "A1");
+
+            var saved = await service.InsertAsync(Sql(form, "amount",
+                "select @CaseKeyValue = 'A1' and @CaseId::int > 0"));
+            validatorIds.Add(saved.Id);
+
+            var found = await service.TestAsync(new CaseWorkflowFormValidatorTestDto
+            {
+                Id = saved.Id, CaseKey = "AccountId", CaseKeyValue = "A1",
+                Values = new Dictionary<string, string?> { ["amount"] = "1" }
+            });
+
+            var missing = await service.TestAsync(new CaseWorkflowFormValidatorTestDto
+            {
+                Id = saved.Id, CaseKey = "AccountId", CaseKeyValue = "Nobody",
+                Values = new Dictionary<string, string?> { ["amount"] = "1" }
+            });
+
+            await dbContext.Case.Where(w => w.CaseWorkflowGuid == workflowGuid).DeleteAsync();
+
+            found.CaseId.Should().Be(latest);
+            found.Passed.Should().BeTrue();
+            missing.CaseId.Should().Be(0);
+            missing.Passed.Should().BeFalse();
+        }
+
+        private static Task<int> CreateCaseAsync(DbContext dbContext, Guid workflowGuid, string key, string value)
+        {
+            return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
+            {
+                CaseWorkflowGuid = workflowGuid,
+                CaseWorkflowStatusGuid = Guid.NewGuid(),
+                CaseKey = key,
+                CaseKeyValue = value,
+                CreatedDate = DateTime.UtcNow
+            });
         }
 
         [Fact]

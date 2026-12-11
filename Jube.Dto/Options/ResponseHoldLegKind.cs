@@ -21,6 +21,8 @@ namespace Jube.Dto.Options
         [Description("SMS")] Sms = 2,
         [Description("Web hook")] Webhook = 3,
         [Description("Release hook")] ReleaseHook = 4,
-        [Description("Refuse hook")] RefuseHook = 5
+        [Description("Refuse hook")] RefuseHook = 5,
+        [Description("Release or refusal email")] ReleaseEmail = 6,
+        [Description("Release or refusal SMS")] ReleaseSms = 7
     }
 }

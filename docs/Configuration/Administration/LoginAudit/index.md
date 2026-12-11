@@ -114,4 +114,4 @@ A user name is not hidden from the trail: the raw name as typed is stored, inclu
 
 Both grids require permission 35, Read Write Security User, being the same permission that governs [Users](../Users/index.html). A user without it is not presented with the Sign-ins or Sign-outs cards. The server refuses the read with a 403 independently of the page, and an unauthenticated call receives a 401.
 
-A tenant administrator sees the rows of the users in their own tenant only, whereas a landlord sees every tenant. Attempts to sign in against a user name that does not exist belong to no tenant, so they are visible to a landlord only, and the same applies to sign outs that belong to no tenant, such as a sign out with no session.
+Both grids show the rows of the users of the tenant switched into, for the landlord as for anyone else. Attempts to sign in against a user name that does not exist belong to no tenant, so they are visible to a landlord only, whichever tenant is switched into, and the same applies to sign outs that belong to no tenant, such as a sign out with no session.

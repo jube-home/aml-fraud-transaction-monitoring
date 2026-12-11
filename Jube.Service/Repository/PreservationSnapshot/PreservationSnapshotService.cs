@@ -70,6 +70,10 @@ namespace Jube.Service.Repository.PreservationSnapshot
             this.permissionValidation = permissionValidation;
         }
 
+        public static IReadOnlyList<int> RequiredPermissions => permissions;
+
+        public static IReadOnlyList<int> ImportPermissions => importPermissions;
+
         public static Task<PreservationSnapshotService> CreateAsync(DbContext dbContext, string? userName,
             ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)
@@ -467,6 +471,11 @@ namespace Jube.Service.Repository.PreservationSnapshot
                 op.Outcome("process-refused");
                 throw;
             }
+            catch (BeforeImportSnapshotFailedPreservationException)
+            {
+                op.Outcome("snapshot-failed");
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -611,6 +620,11 @@ namespace Jube.Service.Repository.PreservationSnapshot
                 op.Outcome("process-refused");
                 throw;
             }
+            catch (BeforeImportSnapshotFailedPreservationException)
+            {
+                op.Outcome("snapshot-failed");
+                throw;
+            }
             catch (OperationCanceledException)
             {
                 op.Outcome("cancelled");
@@ -689,22 +703,42 @@ namespace Jube.Service.Repository.PreservationSnapshot
                 Dictionaries = model.Dictionaries,
                 Visualisations = model.Visualisations,
                 Roles = model.Roles,
-                AdvancedAnalytics = model.AdvancedAnalytics
+                AdvancedAnalytics = model.AdvancedAnalytics,
+                ExhaustiveTrainingDetail = model.ExhaustiveTrainingDetail,
+                DatasetUploadContent = model.DatasetUploadContent,
+                ExhaustiveDatasetRows = model.ExhaustiveDatasetRows,
+                MaximumBytes = limits.MaximumSnapshotBytes
             }, (byte)model.SnapshotSourceId, model.Name, token);
         }
 
         private async Task<Data.Poco.PreservationSnapshot> RestoreAsync(int id,
             CancellationToken token)
         {
-            var library = new Library(dbContext, userName, Jube.Service.Process.ProcessGuardProvider.Current);
+            var library = new Library(dbContext, userName, Process.ProcessGuardProvider.Current);
 
             try
             {
-                return await library.ImportSnapshotAsync(id, token).ConfigureAwait(false);
+                return await library.ImportSnapshotAsync(id, limits.MaximumSnapshotBytes, token)
+                    .ConfigureAwait(false);
             }
             catch (KeyNotFoundException ex)
             {
                 throw new NotFoundException("The snapshot was not found.", ex);
+            }
+            catch (Jube.Preservation.Exceptions.BeforeImportSnapshotFailedException ex)
+            {
+                log.Error($"PreservationSnapshot.Restore: the safety snapshot could not be taken id={id} " +
+                          $"user={userName}", ex);
+
+                if (auditLog.IsWarnEnabled)
+                {
+                    auditLog.Warn(
+                        $"area=PreservationSnapshot op=Restore actor={userName} tenant={tenantRegistryId} " +
+                        "outcome=snapshot-failed");
+                }
+
+                throw new BeforeImportSnapshotFailedPreservationException(
+                    PreservationSnapshotRefusalSentence.Describe(strings, ex), ex);
             }
             catch (Jube.Preservation.Exceptions.ProcessDefinitionRefusedException ex)
             {
@@ -723,7 +757,9 @@ namespace Jube.Service.Repository.PreservationSnapshot
 
                 throw new ProcessDefinitionRefusedPreservationException(
                     string.Format(System.Globalization.CultureInfo.CurrentUICulture,
-                        strings[PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
+                        strings[ex.FindingCodes.Contains("DelimiterNotAllowed")
+                            ? PreservationResources.ProcessDefinitionEarlierForm
+                            : PreservationResources.ProcessDefinitionRefused].Value, ex.DefinitionKey,
                         string.Join(", ", ex.FindingCodes)), ex.DefinitionKey, ex.FindingCodes, ex);
             }
             catch (Jube.Preservation.Exceptions.PrivilegeEscalationImportException)

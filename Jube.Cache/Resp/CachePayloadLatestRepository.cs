@@ -13,7 +13,6 @@
 
 using Jube.Cache.Observability;
 using Jube.Cache.Resp.Interfaces;
-using Jube.Cache.Resp.Models;
 using Jube.Cache.Resp.Serialization;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -26,15 +25,23 @@ using Jube.TaskCancellation.TaskHelper.Models;
 using log4net;
 using MessagePack;
 using StackExchange.Redis;
+using CachePayloadLatest = Jube.Cache.Resp.Models.CachePayloadLatest;
 using Exception = System.Exception;
 
 namespace Jube.Cache.Resp
 {
     public class CachePayloadLatestRepository(
-        string postgresConnectionString,
+        Func<string> postgresConnectionString,
         IHybridResilientRespDatabase resilientRespResilientRespDatabase,
-        ILog log) : ICachePayloadLatestRepository
+        ILog log,
+        int scanPageSize = 10000) : ICachePayloadLatestRepository
     {
+        public CachePayloadLatestRepository(string postgresConnectionString,
+            IHybridResilientRespDatabase resilientRespResilientRespDatabase, ILog log, int scanPageSize = 10000)
+            : this(() => postgresConnectionString, resilientRespResilientRespDatabase, log, scanPageSize)
+        {
+        }
+
         public Task UpsertAsync(int tenantRegistryId, Guid entityAnalysisModelGuid,
             DateTime referenceDate, Guid entityAnalysisModelInstanceEntryGuid, string entryKey, string entryKeyValue)
         {
@@ -104,7 +111,7 @@ namespace Jube.Cache.Resp
                         var respKey = $"PayloadLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{key}";
 
                         await foreach (var hashEntry in resilientRespResilientRespDatabase.HashScanAsync(respKey,
-                                           flags: CommandFlags.PreferReplica))
+                                           pageSize: scanPageSize, flags: CommandFlags.PreferReplica))
                         {
                             var unpacked = MessagePackSerializer
                                 .Deserialize<CachePayloadLatest>(hashEntry.Value,
@@ -140,7 +147,7 @@ namespace Jube.Cache.Resp
                         var respKey = $"PayloadLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{key}";
 
                         await foreach (var hashEntry in resilientRespResilientRespDatabase.HashScanAsync(respKey,
-                                           flags: CommandFlags.PreferReplica))
+                                           pageSize: scanPageSize, flags: CommandFlags.PreferReplica))
                         {
                             var unpacked = MessagePackSerializer
                                 .Deserialize<CachePayloadLatest>(hashEntry.Value,
@@ -175,7 +182,7 @@ namespace Jube.Cache.Resp
                         var respKey = $"PayloadLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{key}";
 
                         await foreach (var hashEntry in resilientRespResilientRespDatabase.HashScanAsync(respKey,
-                                           flags: CommandFlags.PreferReplica))
+                                           pageSize: scanPageSize, flags: CommandFlags.PreferReplica))
                         {
                             values.Add(hashEntry.Name);
                         }
@@ -247,7 +254,7 @@ namespace Jube.Cache.Resp
             var respKeyLatestReferenceDate = $"ReferenceDateLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}";
 
             await foreach (var latestCount in resilientRespResilientRespDatabase.HashScanAsync(
-                               respKeyLatestReferenceDate, flags: CommandFlags.PreferReplica))
+                               respKeyLatestReferenceDate, pageSize: scanPageSize, flags: CommandFlags.PreferReplica))
             {
                 var respKey = $"ReferenceDateLatest:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{latestCount.Name}";
                 var searchKeyOverride = searchKeys?.FirstOrDefault(k => k.name == latestCount.Name);
@@ -281,7 +288,7 @@ namespace Jube.Cache.Resp
                     var expiredSortedSetMaxTimestamp = (long)expiredSortedSetEntries.LastOrDefault().Score;
 
                     var dbContext =
-                        DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString, log);
+                        DataConnectionDbContext.GetResilientDbContextDataConnection(postgresConnectionString(), log);
 
                     try
                     {
@@ -321,7 +328,7 @@ namespace Jube.Cache.Resp
                             TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(
                                 TaskType.SortedSetRemoveReferenceDateLatest,
                                 async () => await BatchSortedSetRemoveAsync(resilientRespResilientRespDatabase,
-                                    respKey, respValuesToDelete.ToArray())),
+                                    respKey, [..respValuesToDelete])),
                             TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayloadLatest,
                                 async () => await BatchHashDeleteAsync(resilientRespResilientRespDatabase,
                                     $"PayloadLatest:{tenantRegistryId.ToString()}:{entityAnalysisModelGuid:N}:{latestCount.Name}",

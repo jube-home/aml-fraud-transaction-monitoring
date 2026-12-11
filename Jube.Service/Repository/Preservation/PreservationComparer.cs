@@ -17,13 +17,12 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.Preservation;
+using Jube.Preservation;
 using Jube.Preservation.Diff;
 using Jube.Preservation.Exceptions;
 using Jube.Preservation.Models;
 using Jube.Resources;
 using Jube.Service.Process;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -32,6 +31,7 @@ using SnapshotRow = Jube.Data.Poco.PreservationSnapshot;
 using UserRow = Jube.Data.Poco.UserRegistry;
 using NotFoundException = Jube.Service.Exceptions.Repository.PreservationSnapshot.NotFoundException;
 using Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery;
+using Jube.Data.Query.GetPreservationLargeOptionSizesQuery;
 
 namespace Jube.Service.Repository.Preservation
 {
@@ -54,21 +54,66 @@ namespace Jube.Service.Repository.Preservation
             Dictionaries = true,
             Visualisations = true,
             Roles = true,
-            AdvancedAnalytics = true
+            AdvancedAnalytics = true,
+            ExhaustiveTrainingDetail = true,
+            ExhaustiveDatasetRows = true,
+            DatasetUploadContent = true
+        };
+
+        private static readonly ExportOptions summarised = new()
+        {
+            Exhaustive = true,
+            Lists = true,
+            Dictionaries = true,
+            Visualisations = true,
+            Roles = true,
+            AdvancedAnalytics = true,
+            ExhaustiveTrainingDetail = false,
+            ExhaustiveDatasetRows = false,
+            DatasetUploadContent = false
         };
 
         internal async Task<PreservationSummaryDto> SummaryAsync(CancellationToken token)
         {
-            var live = await LiveAsync(token).ConfigureAwait(false);
-            var sections = PreservationSummariser.Summarise(live);
+            var live = await LiveAsync(summarised, token).ConfigureAwait(false);
+            var sections = PreservationSummariser.Summarise(live).Select(s => new PreservationSummarySectionDto
+            {
+                Key = s.Key, Count = s.Count, Rows = s.Rows, Bytes = s.Bytes
+            }).ToList();
+
+            var sizes = await new GetPreservationLargeOptionSizesQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
+
+            sections.Add(new PreservationSummarySectionDto
+            {
+                Key = "exhaustiveTrainingDetail",
+                Count = (int)Math.Min(sizes.TrainingDataRows + sizes.PredictedActualRows, int.MaxValue),
+                Rows = (int)Math.Min(sizes.PredictedActualVariableValueRows, int.MaxValue),
+                Bytes = Library.EstimateTrainingDetailBytes(sizes)
+            });
+
+            sections.Add(new PreservationSummarySectionDto
+            {
+                Key = "exhaustiveDatasetRows",
+                Count = (int)Math.Min(sizes.DatasetCount, int.MaxValue),
+                Rows = (int)Math.Min(sizes.DatasetRows, int.MaxValue),
+                Bytes = sizes.DatasetBytes
+            });
+
+            sections.Add(new PreservationSummarySectionDto
+            {
+                Key = "datasetUploadContent",
+                Count = (int)Math.Min(sizes.UploadContentFiles, int.MaxValue),
+                Rows = 0,
+                Bytes = sizes.UploadContentBytes
+            });
 
             return new PreservationSummaryDto
             {
-                Sections = [.. sections.Select(s => new PreservationSummarySectionDto
-                {
-                    Key = s.Key, Count = s.Count, Rows = s.Rows, Bytes = s.Bytes
-                })],
-                TotalBytes = System.Text.Encoding.UTF8.GetByteCount(live.ToString(Formatting.None))
+                Sections = sections,
+                TotalBytes = System.Text.Encoding.UTF8.GetByteCount(live.ToString(Formatting.None)),
+                MaximumExportBytes = limits.MaximumExportBytes,
+                Warnings = PreservationInFlightWarning.ForExport(strings, InFlightInstances.From(live))
             };
         }
 
@@ -88,20 +133,23 @@ namespace Jube.Service.Repository.Preservation
             var left = leftId is null ? null : await SnapshotAsync(leftId.Value, token).ConfigureAwait(false);
             var right = rightId is null ? null : await SnapshotAsync(rightId.Value, token).ConfigureAwait(false);
 
+            var leaveOutLargeSections = (left is null || right is null)
+                                        && await LiveIsTooLargeToCompareAsync(token).ConfigureAwait(false);
+
             var leftPayload = left is null
-                ? await LiveAsync(token).ConfigureAwait(false)
-                : PreservationDiffer.PayloadOf(left.Json);
+                ? await LiveAsync(leaveOutLargeSections ? summarised : everything, token).ConfigureAwait(false)
+                : Comparable(PreservationDiffer.PayloadOf(left.Json), leaveOutLargeSections);
 
             var rightPayload = right is null
-                ? await LiveAsync(token).ConfigureAwait(false)
-                : PreservationDiffer.PayloadOf(right.Json);
+                ? await LiveAsync(leaveOutLargeSections ? summarised : everything, token).ConfigureAwait(false)
+                : Comparable(PreservationDiffer.PayloadOf(right.Json), leaveOutLargeSections);
 
             var kind = left is not null && right is not null
                 ? PreservationDiffKind.TwoSnapshots
                 : PreservationDiffKind.SnapshotAgainstLive;
 
             return await RecordAsync(kind, Side(left), Side(right), PreservationDiffer.Compare(leftPayload,
-                rightPayload), token).ConfigureAwait(false);
+                rightPayload), leaveOutLargeSections, token).ConfigureAwait(false);
         }
 
         internal async Task<PreservationImportPreviewDto> PreviewSnapshotAsync(int id, CancellationToken token)
@@ -109,31 +157,52 @@ namespace Jube.Service.Repository.Preservation
             var snapshot = await SnapshotAsync(id, token).ConfigureAwait(false);
             var wrapper = JObject.Parse(snapshot.Json);
 
-            return await PreviewAsync(PreservationDiffKind.SnapshotRestorePreview, Side(snapshot),
-                wrapper["Payload"] as JObject ?? [], (int?)wrapper["Version"] ?? 0,
-                Guid.TryParse((string?)wrapper["Guid"], out var guid) ? guid : Guid.Empty, snapshot.Id, token)
-                .ConfigureAwait(false);
+            var leaveOutLargeSections = await LiveIsTooLargeToCompareAsync(token).ConfigureAwait(false);
+
+            var preview = await PreviewAsync(PreservationDiffKind.SnapshotRestorePreview, Side(snapshot),
+                Comparable(wrapper["Payload"] as JObject ?? [], leaveOutLargeSections), (int?)wrapper["Version"] ?? 0,
+                Guid.TryParse((string?)wrapper["Guid"], out var guid) ? guid : Guid.Empty, snapshot.Id,
+                leaveOutLargeSections, token).ConfigureAwait(false);
+
+            Describe(preview, (wrapper["Options"] as JObject)?.ToObject<PackageOptions>());
+
+            return preview;
         }
 
         internal async Task<PreservationImportPreviewDto> PreviewPackageAsync(byte[] bytes, string? password,
-            bool skipInvalidProcessDefinitions, CancellationToken token)
+            byte[]? keyMaterial, bool skipInvalidProcessDefinitions,
+            Func<IReadOnlyList<ReadOnlyMemory<byte>>, CancellationToken, Task> inspectFiles, CancellationToken token)
         {
             var library = new Library(dbContext, userName, ProcessGuardProvider.Current);
-            var package = library.ReadPackage(bytes,
+            var package = Library.ReadPackage(bytes,
                 new ImportOptions
                 {
                     Password = password,
+                    KeyMaterial = keyMaterial,
                     MaximumDecompressedBytes = limits.MaximumDecompressedBytes,
                     LegacySalt = limits.LegacyPackageSalt,
                     LegacyFixedInitialisationVectorEnabled = limits.LegacyFixedInitialisationVectorEnabled
-                });
+                }, keyMaterial is not null, out var unpackedBytes);
+
+            await inspectFiles(PackageFiles.Of(package), token).ConfigureAwait(false);
+
+            var leaveOutLargeSections = OverSnapshotCap(unpackedBytes)
+                                        || await LiveIsTooLargeToCompareAsync(token).ConfigureAwait(false);
+
+            if (leaveOutLargeSections && package.Payload is not null)
+            {
+                PayloadLightener.Lighten(package.Payload);
+            }
+
             var payload = package.Payload is null
                 ? []
                 : JObject.Parse(Library.PayloadJson(package.Payload));
 
             var preview = await PreviewAsync(PreservationDiffKind.PackageImportPreview,
                 new PreservationDiffSideDto { Label = package.Guid.ToString() }, payload, package.Version,
-                package.Guid, null, token).ConfigureAwait(false);
+                package.Guid, null, leaveOutLargeSections, token).ConfigureAwait(false);
+
+            Describe(preview, package.Options);
 
             if (package.Payload is null)
             {
@@ -153,22 +222,30 @@ namespace Jube.Service.Repository.Preservation
             catch (ProcessDefinitionRefusedException ex)
             {
                 preview.Blockers.Add(Warning("ProcessDefinitionRefused",
-                    PreservationResources.BlockerProcessDefinitionRefused, ex.DefinitionKey,
+                    ex.FindingCodes.Contains("DelimiterNotAllowed")
+                        ? PreservationResources.BlockerProcessDefinitionEarlierForm
+                        : PreservationResources.BlockerProcessDefinitionRefused, ex.DefinitionKey,
                     string.Join(", ", ex.FindingCodes)));
             }
 
             return preview;
         }
 
+        private static void Describe(PreservationImportPreviewDto preview, PackageOptions? options)
+        {
+            preview.OptionsRecorded = options is not null;
+            preview.Options = options is null ? [] : [.. options.Keys()];
+        }
+
         private async Task<PreservationImportPreviewDto> PreviewAsync(PreservationDiffKind kind,
             PreservationDiffSideDto incoming, JObject payload, int version, Guid guid, int? snapshotId,
-            CancellationToken token)
+            bool leaveOutLargeSections, CancellationToken token)
         {
-            var live = await LiveAsync(token).ConfigureAwait(false);
+            var live = await LiveAsync(leaveOutLargeSections ? summarised : everything, token).ConfigureAwait(false);
             var diff = PreservationDiffer.Compare(live, payload);
 
-            var recorded = await RecordAsync(kind, LiveSide(), incoming, diff, token, snapshotId)
-                .ConfigureAwait(false);
+            var recorded = await RecordAsync(kind, LiveSide(), incoming, diff, leaveOutLargeSections, token,
+                snapshotId).ConfigureAwait(false);
 
             var preview = new PreservationImportPreviewDto
             {
@@ -176,6 +253,14 @@ namespace Jube.Service.Repository.Preservation
                 PackageVersion = version,
                 PackageGuid = guid
             };
+
+            preview.Warnings.AddRange(PreservationInFlightWarning.ForImport(strings, InFlightInstances.From(payload)));
+
+            if (leaveOutLargeSections)
+            {
+                preview.Warnings.Add(Warning("LargeSectionsNotCompared",
+                    PreservationResources.LargeSectionsNotCompared));
+            }
 
             await AddAdviceAsync(preview, live, payload, token).ConfigureAwait(false);
 
@@ -199,7 +284,6 @@ namespace Jube.Service.Repository.Preservation
             }
 
             var summary = PreservationSummariser.Summarise(payload);
-            int Rows(string key) => summary.First(s => s.Key == key).Rows;
 
             var sensitive = Rows("lists") + Rows("dictionaries") + Rows("exhaustive");
 
@@ -230,7 +314,10 @@ namespace Jube.Service.Repository.Preservation
                     missingRunAs.Versions, string.Join(", ", missingRunAs.Names)));
             }
 
-            var orphaned = users.Where(u => !incomingRoles.Contains(u.RoleRegistryGuid)).ToList();
+            var survivingRoles = await RolesOfOtherTenantsAsync(token).ConfigureAwait(false);
+            survivingRoles.UnionWith(incomingRoles);
+
+            var orphaned = users.Where(u => !survivingRoles.Contains(u.RoleRegistryGuid)).ToList();
 
             preview.OrphanedUsers = new PreservationOrphanedUsersDto
             {
@@ -239,16 +326,14 @@ namespace Jube.Service.Repository.Preservation
                 ImporterStaysActive = orphaned.Any(u => u.Name == userName)
             };
 
-            if (incomingRoles.Count > 0 && users.Count > 0 && await RekeyWouldBeRefusedAsync(incomingRoles, token)
-                    .ConfigureAwait(false))
-            {
-                preview.Blockers.Add(Warning("RoleRekey", PreservationResources.BlockerRoleRekey));
-            }
-
             if (await ImportWouldExceedCallerPrivilegeAsync(payload, token).ConfigureAwait(false))
             {
                 preview.Blockers.Add(Warning("Privilege", PreservationResources.BlockerPrivilege));
             }
+
+            return;
+
+            int Rows(string key) => summary.First(s => s.Key == key).Rows;
         }
 
         private static (int Versions, List<string> Names) RunAsUsersMissing(JObject payload, List<UserRow> users)
@@ -290,14 +375,12 @@ namespace Jube.Service.Repository.Preservation
             return imported.Concat(replaced).Any(id => !held.Contains(id));
         }
 
-        private async Task<bool> RekeyWouldBeRefusedAsync(HashSet<Guid> incomingRoles, CancellationToken token)
+        private async Task<HashSet<Guid>> RolesOfOtherTenantsAsync(CancellationToken token)
         {
             var existing = await new RoleRegistryRepository(dbContext, tenantRegistryId)
                 .GetAllTenantsAsync(token).ConfigureAwait(false);
 
-            return incomingRoles.Any(guid =>
-                existing.Any(r => r.Guid == guid) &&
-                !existing.Any(r => r.Guid == guid && r.TenantRegistryId == tenantRegistryId));
+            return [.. existing.Where(r => r.TenantRegistryId != tenantRegistryId).Select(r => r.Guid)];
         }
 
         private async Task<List<UserRow>> TenantUsersAsync(CancellationToken token)
@@ -306,6 +389,35 @@ namespace Jube.Service.Repository.Preservation
                 .ConfigureAwait(false);
 
             return await new UserRegistryRepository(dbContext).GetByNamesAsync(names, token).ConfigureAwait(false);
+        }
+
+        private bool OverSnapshotCap(long bytes)
+        {
+            return limits.MaximumSnapshotBytes > 0 && bytes > limits.MaximumSnapshotBytes;
+        }
+
+        private async Task<bool> LiveIsTooLargeToCompareAsync(CancellationToken token)
+        {
+            if (limits.MaximumSnapshotBytes <= 0)
+            {
+                return false;
+            }
+
+            var sizes = await new GetPreservationLargeOptionSizesQuery(dbContext, tenantRegistryId)
+                .ExecuteAsync(token).ConfigureAwait(false);
+
+            return OverSnapshotCap(Library.EstimateTrainingDetailBytes(sizes) + sizes.UploadContentBytes
+                                                                             + sizes.DatasetBytes);
+        }
+
+        private static JObject Comparable(JObject payload, bool leaveOutLargeSections)
+        {
+            if (leaveOutLargeSections)
+            {
+                PayloadLightener.Lighten(payload);
+            }
+
+            return payload;
         }
 
         private PreservationImportWarningDto Warning(string code, string resource, params object[] arguments)
@@ -318,10 +430,10 @@ namespace Jube.Service.Repository.Preservation
             };
         }
 
-        private async Task<JObject> LiveAsync(CancellationToken token)
+        private async Task<JObject> LiveAsync(ExportOptions options, CancellationToken token)
         {
             var library = new Library(dbContext, userName);
-            var payload = await library.LivePayloadAsync(everything, token).ConfigureAwait(false);
+            var payload = await library.LivePayloadAsync(options, token).ConfigureAwait(false);
 
             return JObject.Parse(Library.PayloadJson(payload));
         }
@@ -357,11 +469,13 @@ namespace Jube.Service.Repository.Preservation
         }
 
         private async Task<PreservationDiffDto> RecordAsync(PreservationDiffKind kind, PreservationDiffSideDto left,
-            PreservationDiffSideDto right, DiffResult result, CancellationToken token, int? restoreSnapshotId = null)
+            PreservationDiffSideDto right, DiffResult result, bool largeSectionsNotCompared, CancellationToken token,
+            int? restoreSnapshotId = null)
         {
             var dto = new PreservationDiffDto
             {
                 DiffKindId = kind,
+                LargeSectionsNotCompared = largeSectionsNotCompared,
                 Left = left,
                 Right = right,
                 Identical = result.Identical,

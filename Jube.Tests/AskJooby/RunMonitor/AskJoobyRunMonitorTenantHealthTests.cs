@@ -16,10 +16,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
@@ -107,10 +105,6 @@ namespace Jube.Test.AskJooby.RunMonitor
             var detail = await (await ServiceAsync(user, settings)).GetAsync(root);
 
             detail.Summary.HealthEffort.Should().Be("Heavy", "the tenant set heavy at two searches and the turn made three");
-
-            var list = await (await ServiceAsync(user, settings)).ListAsync(null);
-
-            list.Rows.Should().ContainSingle().Which.HealthEffort.Should().Be("Heavy");
         }
     }
 }

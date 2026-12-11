@@ -98,7 +98,7 @@ namespace Jube.Data.Repository
 
         public async Task BulkInsertAsync(IEnumerable<CaseEvent> models, CancellationToken token = default)
         {
-            var list = models as IReadOnlyCollection<CaseEvent> ?? models.ToList();
+            var list = models as IReadOnlyCollection<CaseEvent> ?? [.. models];
 
             foreach (var model in list)
             {
@@ -123,6 +123,14 @@ namespace Jube.Data.Repository
             return caseIds.Count == 0
                 ? Task.CompletedTask
                 : new MarkCaseChecklistStaleQuery(dbContext).ExecuteAsync(caseIds, token);
+        }
+
+        public Task<bool> ExistsByCaseIdCaseEventTypeIdCreatedUserAsync(int caseId, int caseEventTypeId,
+            CancellationToken token = default)
+        {
+            return dbContext.CaseEvent.AnyAsync(w => w.CaseId == caseId
+                                                     && w.CaseEventTypeId == caseEventTypeId
+                                                     && w.CreatedUser == userName, token);
         }
 
         public Task<int?> GetLastIdByCaseIdAsync(int caseId, CancellationToken token = default)

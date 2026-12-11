@@ -28,7 +28,7 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(0)]
         public string Code { get; set; } = string.Empty;
 
-        [Description("OnTrack, Watching or OffTrack: the level this reason alone would give the turn.")]
+        [Description("OnTrack, Watching or OffTrack: the level this reason alone would give the run.")]
         [Key(1)]
         public string Severity { get; set; } = string.Empty;
 

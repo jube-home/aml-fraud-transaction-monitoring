@@ -36,6 +36,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
             PooledDictionary<string, double> sanctions,
             PooledDictionary<string, double> kvp,
             ICollection<string> activation,
+            ICollection<string> thresholdBreach,
             PooledDictionary<string, IpResponse> svirfd, ILog log);
 
         public RuleCounters Counters { get; set; } = new();
@@ -60,11 +61,17 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public string ResponseElevationContent { get; set; }
         public string ResponseElevationRedirect { get; set; }
         public bool EnableReprocessing { get; set; }
+        public DateTime? LastChangedDate { get; set; }
         public bool EnableOverride { get; set; }
         public bool EnableForce { get; set; }
         public bool Shadow { get; set; }
         public bool EnableProcess { get; set; }
         public string ProcessDefinitionKey { get; set; }
+        public bool LegacyNotification { get; set; }
+        public byte? NotificationTypeId { get; set; }
+        public string NotificationDestination { get; set; }
+        public string NotificationSubject { get; set; }
+        public string NotificationBody { get; set; }
         public string OverrideKey { get; set; }
         public bool SendToActivationWatcher { get; set; }
         public string ResponseElevationForeColor { get; set; }

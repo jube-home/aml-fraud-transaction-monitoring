@@ -66,7 +66,8 @@ namespace Jube.Data.Helpers
 
         public static async Task<long> DeleteFamilyOlderThanAsync(DbContext dbContext, string parentTable,
             string whereSql, IReadOnlyList<PurgeChild> children, DateTime cutoff, int chunkSize,
-            CancellationToken token = default, bool orderById = true)
+            bool orderById = true,
+            CancellationToken token = default)
         {
             var totalDeleted = 0L;
             var sql = FamilyChunkSql(parentTable, whereSql, children, chunkSize, orderById);

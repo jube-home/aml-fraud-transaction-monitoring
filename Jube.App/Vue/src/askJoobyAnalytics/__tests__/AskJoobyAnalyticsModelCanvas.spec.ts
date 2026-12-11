@@ -211,7 +211,7 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
     expect(harness.byTestId('stub-band')?.getAttribute('data-viewed')).toBe('2')
   })
 
-  it('opens the first three sections and leaves the looks and evidence closed', async () => {
+  it('opens every section for a user who has collapsed none', async () => {
     harness = await mount({ modelId: 4 })
 
     const open = (id: string) =>
@@ -223,7 +223,6 @@ describe('AskJoobyAnalyticsModelCanvas', () => {
       open('performs'),
       open('looks'),
       open('evidence'),
-    ]).toEqual([true, true, true, false, false])
-    expect(harness.byTestId('stub-looks')).toBeNull()
+    ]).toEqual([true, true, true, true, true])
   })
 })

@@ -42,6 +42,9 @@
     <data name="EntityIdRequired" xml:space="preserve">
     <value>ادارے کی نشاندہی ضروری ہے۔</value>
   </data>
+    <data name="OverrideKeyRequired" xml:space="preserve">
+    <value>اوور رائیڈ کلید کی شناخت ضروری ہے۔</value>
+  </data>
     <data name="VersionRequired" xml:space="preserve">
     <value>ورژن کی نشاندہی ضروری ہے۔</value>
   </data>

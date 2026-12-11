@@ -14,8 +14,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Jube.BackgroundJobs;
-using Jube.TaskCancellation;
+using Jube.BackgroundJobs.PlatformHold;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 {
@@ -51,6 +50,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
+                    await PlatformHoldGate.WaitAsync("CachePruneTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
                     if (context.Services.Log.IsDebugEnabled)
                     {
                         context.Services.Log.Debug(
@@ -149,6 +150,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                     $"Cache Prune: For model {model.Instance.Id} deletion routine has returned in the Payload repository.");
             }
 
+            await context.Services.CacheService.CacheInvokeIdempotencyRepository.DeleteByReferenceDateAsync(
+                model.Instance.TenantRegistryId, model.Instance.Guid,
+                thresholdReferenceDatePayload.Value, limit,
+                TimeSpan.FromSeconds(GetInvokeIdempotencyMinimumRetentionSecondsOrDefault()), DateTime.UtcNow,
+                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+            if (context.Services.Log.IsDebugEnabled)
+            {
+                context.Services.Log.Debug(
+                    $"Cache Prune: For model {model.Instance.Id} deletion routine has returned in the Invoke Idempotency repository.");
+            }
+
             await context.Services.CacheService.CachePayloadLatestRepository.DeleteByReferenceDateAsync(
                 model.Instance.TenantRegistryId, model.Instance.Guid,
                 referenceDate.Value, thresholdReferenceDatePayload.Value, limit,
@@ -187,6 +200,15 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             };
 
             return thresholdReferenceDate;
+        }
+
+        internal int GetInvokeIdempotencyMinimumRetentionSecondsOrDefault()
+        {
+            return int.TryParse(
+                context.Services.DynamicEnvironment.AppSettings("InvokeIdempotencyMinimumRetentionSeconds"),
+                out var seconds) && seconds >= 0
+                ? seconds
+                : 3600;
         }
 
         internal int GetDeletionLimitOrDefaultIfNull()

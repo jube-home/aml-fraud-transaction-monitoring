@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { durationText, relativeText, type Translate } from '../duration'
+import { clockText, durationText, relativeText, type Translate } from '../duration'
 
 const t: Translate = (key, params) => `${key}:${JSON.stringify(params ?? {})}`
 const number = (value: number) => String(value)
@@ -37,5 +37,15 @@ describe('durations', () => {
     expect(ahead).toContain('cases.time.in')
     expect(ahead).toContain('cases.time.hours')
     expect(relativeText(t, '2026-10-23T11:00:00Z', now, number)).toContain('cases.time.overdue')
+  })
+})
+
+describe('clockText', () => {
+  const unit: Translate = (key, params) => `${key.split('.').pop()}:${params?.n}`
+
+  it('gives two units', () => {
+    expect(clockText(unit, 51, String)).toBe('minutes:51')
+    expect(clockText(unit, 471, String)).toBe('hours:7 minutes:51')
+    expect(clockText(unit, 3060, String)).toBe('days:2 hours:3')
   })
 })

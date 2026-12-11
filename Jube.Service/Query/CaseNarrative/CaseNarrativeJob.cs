@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.AskJooby.Prompts;
 using Jube.Data.Context;
 using Jube.Data.Poco;
@@ -18,6 +19,7 @@ using Jube.Data.Query.GetCaseNarrativeFactsQuery;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Service.Repository.AskJoobyPromptAddition;
+using Jube.Service.Query.AskJoobyAutomatedBudget;
 using Jube.Service.Query.CaseNarrative.Interfaces;
 using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Service.Query.ArchiveKeyFields;
@@ -27,7 +29,7 @@ using log4net;
 namespace Jube.Service.Query.CaseNarrative
 {
     public sealed class CaseNarrativeJob(
-        string connectionString,
+        ConnectionStringSource connectionString,
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ICaseNarrativeAgent agent,
         ILog log,
@@ -54,12 +56,13 @@ namespace Jube.Service.Query.CaseNarrative
             var users = (dynamicEnvironment.AppSettings("CaseNarrativeUsers") ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-            var maximum = Setting("CaseNarrativeMaximumCases", 25);
+            var maximum = Setting("CaseNarrativeMaximumCases", 5);
             var written = 0;
 
             foreach (var user in users)
             {
                 token.ThrowIfCancellationRequested();
+                await PlatformHoldGate.WaitWithinRunAsync("CaseNarrativeJob:User", token).ConfigureAwait(false);
 
                 try
                 {
@@ -72,6 +75,19 @@ namespace Jube.Service.Query.CaseNarrative
             }
 
             return written;
+        }
+
+        public async Task<bool> StartedWithinAsync(TimeSpan interval, CancellationToken token = default)
+        {
+            var users = (dynamicEnvironment.AppSettings("CaseNarrativeUsers") ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                connectionString, log);
+
+            return await new AskJoobyAutomatedBudgetService(dbContext)
+                .StartedWithinAsync(users, AskJoobyConversationOrigin.CaseNarrative, interval, token)
+                .ConfigureAwait(false);
         }
 
         private async Task<int> NarrateForUserAsync(string user, int maximum, CancellationToken token)
@@ -90,19 +106,41 @@ namespace Jube.Service.Query.CaseNarrative
             }
 
             var candidates = await new GetCaseNarrativeCandidatesQuery(dbContext)
-                .ExecuteAsync(tenant.Value, user, 0, MaximumCandidates, token).ConfigureAwait(false);
+                .ExecuteAsync(tenant.Value, user, 0, MaximumCandidates, token: token).ConfigureAwait(false);
 
             var repository = new CaseNoteRepository(dbContext, user);
             var written = 0;
             var attempts = 0;
 
+            var budgetSettings = await AskJoobyAutomatedBudgetService
+                .SnapshotAsync(settings, dynamicEnvironment, tenant.Value, token).ConfigureAwait(false);
+
+            var budget = new AskJoobyAutomatedBudgetService(dbContext);
+            var budgetIsDue = true;
+
             foreach (var candidate in candidates)
             {
                 token.ThrowIfCancellationRequested();
+                await PlatformHoldGate.WaitWithinRunAsync("CaseNarrativeJob:Candidate", token).ConfigureAwait(false);
 
                 if (attempts >= maximum)
                 {
                     break;
+                }
+
+                if (budgetIsDue)
+                {
+                    var state = await budget.CheckAsync(tenant.Value, AskJoobyConversationOrigin.CaseNarrative,
+                        budgetSettings, token).ConfigureAwait(false);
+
+                    if (state.Spent)
+                    {
+                        log.Warn($"CaseNarrativeJob: the daily budget for case narratives is spent for tenant {tenant.Value} ({state.Describe()}); no further narrative is started this cycle.");
+
+                        break;
+                    }
+
+                    budgetIsDue = false;
                 }
 
                 if (!CaseNarrativePrompt.IsSafe(candidate.CaseKey, candidate.CaseKeyValue))
@@ -133,6 +171,7 @@ namespace Jube.Service.Query.CaseNarrative
                     log.Warn($"CaseNarrativeJob: the turn for case {candidate.CaseId} was cancelled before it answered; the cycle goes on to the next case.");
 
                     attempts++;
+                    budgetIsDue = true;
 
                     continue;
                 }
@@ -140,6 +179,7 @@ namespace Jube.Service.Query.CaseNarrative
                 if (result != NarrateOutcome.Skipped)
                 {
                     attempts++;
+                    budgetIsDue = true;
                 }
 
                 if (result == NarrateOutcome.Saved)
@@ -171,7 +211,7 @@ namespace Jube.Service.Query.CaseNarrative
             }
 
             var candidate = (await new GetCaseNarrativeCandidatesQuery(dbContext)
-                .ExecuteAsync(tenant.Value, user, 0, 1, token, caseId).ConfigureAwait(false)).FirstOrDefault();
+                .ExecuteAsync(tenant.Value, user, 0, 1, caseId, token).ConfigureAwait(false)).FirstOrDefault();
 
             if (candidate is null || !CaseNarrativePrompt.IsSafe(candidate.CaseKey, candidate.CaseKeyValue))
             {
@@ -215,7 +255,7 @@ namespace Jube.Service.Query.CaseNarrative
 
             var caseKey = await new ArchiveKeyFieldResolver(dbContext,
                     ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment))
-                .ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey, candidate.CaseKeyValue, token)
+                .ResolveAsync(candidate.EntityAnalysisModelId, candidate.CaseKey, candidate.CaseKeyValue, token: token)
                 .ConfigureAwait(false);
 
             var facts = await new GetCaseNarrativeFactsQuery(dbContext)
@@ -225,19 +265,19 @@ namespace Jube.Service.Query.CaseNarrative
             var hash = CaseNarrativeFacts.Hash(candidate, facts);
             var latest = await repository.GetLastNarrativeByCaseIdAsync(candidate.CaseId, token).ConfigureAwait(false);
 
-            if (!force && latest?.FactsHash == hash)
+            switch (force)
             {
-                return NarrateOutcome.Skipped;
-            }
-
-            if (!force && failures.IsBackedOff(candidate.CaseId, hash))
-            {
-                if (log.IsDebugEnabled)
+                case false when latest?.FactsHash == hash:
+                    return NarrateOutcome.Skipped;
+                case false when failures.IsBackedOff(candidate.CaseId, hash):
                 {
-                    log.Debug($"CaseNarrativeJob: case {candidate.CaseId} was refused or failed recently on these facts; stepped over until the back-off passes or the facts change.");
-                }
+                    if (log.IsDebugEnabled)
+                    {
+                        log.Debug($"CaseNarrativeJob: case {candidate.CaseId} was refused or failed recently on these facts; stepped over until the back-off passes or the facts change.");
+                    }
 
-                return NarrateOutcome.Skipped;
+                    return NarrateOutcome.Skipped;
+                }
             }
 
             var context = CaseNarrativePrompt.PageContext("narrative", candidate.CaseKey, candidate.CaseKeyValue,

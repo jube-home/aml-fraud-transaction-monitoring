@@ -41,7 +41,7 @@ using Jube.Dto.Repository.CaseWorkflowDisplay;
 using Jube.Dto.Repository.CaseWorkflowFilter;
 using Jube.Dto.Repository.CaseWorkflowForm;
 using Jube.Dto.Repository.CaseWorkflowMacro;
-using Jube.Dto.Repository.CaseWorkflowReleaseHook;
+using Jube.Dto.Repository.EntityAnalysisModelReleaseHook;
 using Jube.Dto.Repository.CaseWorkflowChecklist;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
 using Jube.Dto.Repository.CaseWorkflowStatus;
@@ -58,7 +58,7 @@ using Jube.Service.Query.CaseWorkflowDisplayVersionHistory;
 using Jube.Service.Query.CaseWorkflowFilterVersionHistory;
 using Jube.Service.Query.CaseWorkflowFormVersionHistory;
 using Jube.Service.Query.CaseWorkflowMacroVersionHistory;
-using Jube.Service.Query.CaseWorkflowReleaseHookVersionHistory;
+using Jube.Service.Query.EntityAnalysisModelReleaseHookVersionHistory;
 using Jube.Service.Query.CaseWorkflowChecklistItemVersionHistory;
 using Jube.Service.Query.CaseWorkflowChecklistVersionHistory;
 using Jube.Service.Query.CaseWorkflowStatusVersionHistory;
@@ -124,8 +124,9 @@ namespace Jube.App.Endpoints.VersionHistory
                 .MapVersionHistoryGroup<CaseWorkflowMacroVersionHistoryService, CaseWorkflowMacroVersion,
                     CaseWorkflowMacroDto>("CaseWorkflowMacroVersionHistory");
             endpoints
-                .MapVersionHistoryGroup<CaseWorkflowReleaseHookVersionHistoryService, CaseWorkflowReleaseHookVersion,
-                    CaseWorkflowReleaseHookDto>("CaseWorkflowReleaseHookVersionHistory");
+                .MapVersionHistoryGroup<EntityAnalysisModelReleaseHookVersionHistoryService,
+                    EntityAnalysisModelReleaseHookVersion, EntityAnalysisModelReleaseHookDto>(
+                    "EntityAnalysisModelReleaseHookVersionHistory");
             endpoints
                 .MapVersionHistoryGroup<CaseWorkflowStatusVersionHistoryService, CaseWorkflowStatusVersion,
                     CaseWorkflowStatusDto>("CaseWorkflowStatusVersionHistory");

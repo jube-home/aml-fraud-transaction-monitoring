@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import { Plus, RefreshCw, Search } from 'lucide-vue-next'
@@ -38,6 +38,7 @@ import ModelSynchronisation from '../integrity/ModelSynchronisation.vue'
 import type { GridActionEvent, GridBadge, GridColumn } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import RecordSummary from '../components/RecordSummary.vue'
+import { viewStateFor } from '../story/viewState'
 
 const emit = defineEmits<{
   open: [values: RecordValues]
@@ -51,7 +52,13 @@ const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 const listed = ['name', 'version', 'active', 'locked', 'updatedDate', 'updatedUser']
 
-const search = ref('')
+const kept = viewStateFor('list:models')
+const search = ref(kept.search)
+
+watch(search, (text) => {
+  kept.search = text
+})
+
 const syncing = ref(false)
 const me = useQuery(meQueryOptions)
 const canSynchronise = computed(() => hasPermission(me.data.value, integrityPermission.synchronise))
@@ -204,9 +211,13 @@ function onAction(event: GridActionEvent): void {
           data-testid="models-search"
         />
       </label>
-      <span class="badge badge-sm badge-neutral font-mono" data-testid="models-count">{{
-        t('models.count', { count: shown })
-      }}</span>
+      <span
+        v-if="records.isSuccess.value"
+        key="count"
+        class="badge badge-sm badge-neutral font-mono"
+        data-testid="models-count"
+        >{{ t('models.count', { count: shown }) }}</span
+      >
       <button
         v-if="canSynchronise"
         key="sync"

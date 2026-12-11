@@ -13,11 +13,20 @@
 
 using Jube.AskJooby.Agents;
 using Jube.AskJooby.Agents.Models;
+using Jube.Service.Agent.FunctionTools.Models;
 
 namespace Jube.Service.Agent
 {
     internal static class FunctionToolGroupIcons
     {
+        internal static void Register(IEnumerable<FunctionToolDescriptor> descriptors)
+        {
+            foreach (var descriptor in descriptors)
+            {
+                AgentToolIcons.Register(descriptor.ToolName, For(descriptor.GroupName));
+            }
+        }
+
         internal static AgentToolIcon For(string groupName)
         {
             return groupName switch

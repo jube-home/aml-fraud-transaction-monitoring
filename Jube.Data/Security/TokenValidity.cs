@@ -48,7 +48,7 @@ namespace Jube.Data.Security
 
             await dbContext.ExecuteAsync(
                 "UPDATE \"UserRegistry\" SET \"TokensValidFrom\" = GREATEST(COALESCE(\"TokensValidFrom\", @cutoff), @cutoff) " +
-                "WHERE \"Name\" = @name",
+                "WHERE \"Name\" = @name", token,
                 new DataParameter("cutoff", cutoffUtc, DataType.DateTime2),
                 new DataParameter("name", userName, DataType.NVarChar)).ConfigureAwait(false);
         }
@@ -116,7 +116,14 @@ namespace Jube.Data.Security
         public static async Task<bool> IsRevokedAsync(DbContext dbContext, string userName, string issuedMilliseconds,
             DateTime? issuedAtUtc)
         {
-            var (validFrom, blocked) = await GetSessionStateAsync(dbContext, userName).ConfigureAwait(false);
+            return IsRevoked(await GetSessionStateAsync(dbContext, userName).ConfigureAwait(false),
+                issuedMilliseconds, issuedAtUtc);
+        }
+
+        public static bool IsRevoked((long? ValidFromMilliseconds, bool Blocked) state, string issuedMilliseconds,
+            DateTime? issuedAtUtc)
+        {
+            var (validFrom, blocked) = state;
 
             if (blocked)
             {

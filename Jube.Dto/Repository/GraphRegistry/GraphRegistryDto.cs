@@ -32,7 +32,7 @@ namespace Jube.Dto.Repository.GraphRegistry
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Defaults", Order = 20)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class GraphRegistryDto : IUpdated, IActivatable, ILockable, IGuidIdentified
     {
@@ -85,9 +85,21 @@ namespace Jube.Dto.Repository.GraphRegistry
         [Key(5)]
         public int DefaultHops { get; set; }
 
-        [Description("The time window in days the canvas opens with.")]
-        [FormField(Group = "Defaults", Order = 30, Widget = "number")]
+        [Description("Unit of the value that follows: d days, m months, y years. Send DefaultWindowInterval with DefaultWindowValue. The time window the canvas opens with, from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Defaults", Order = 30, Label = "Time window", Widget = "radio")]
+        [Options(typeof(IntervalUnit), IntervalUnit.Day, IntervalUnit.Month, IntervalUnit.Year)]
+        [NewDefault("d")]
+        [Key(19)]
+        public string? DefaultWindowInterval { get; set; }
+
+        [Description("How many DefaultWindowInterval units. The time window the canvas opens with, from 1 to 3650 days. A month counts as 30 days and a year as 365 days.")]
+        [FormField(Group = "Defaults", Order = 31, Label = "Time window value", Widget = "number", Placeholder = "e.g. 30")]
         [NewDefault(30)]
+        [Key(20)]
+        public int? DefaultWindowValue { get; set; }
+
+        [Description("Calculated by the server from DefaultWindowInterval and DefaultWindowValue. Read-only: a value sent on update is ignored. " +
+                     "On insert only, when DefaultWindowValue is empty, a value here is converted to the pair.")]
         [Key(6)]
         public int DefaultWindowDays { get; set; }
 

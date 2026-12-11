@@ -11,13 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 using FluentMigrator.Postgres;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220602101500)]
-    public class AddCacheSanctionTableIndex : Migration
+    public class AddCacheSanctionTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

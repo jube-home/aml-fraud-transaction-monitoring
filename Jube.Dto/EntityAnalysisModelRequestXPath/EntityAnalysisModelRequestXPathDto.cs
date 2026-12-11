@@ -30,9 +30,9 @@ namespace Jube.Dto.EntityAnalysisModelRequestXPath
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Extraction", Order = 20)]
-    [FormGroup("Search Key", Order = 30, Collapsed = true)]
+    [FormGroup("Search Key", Order = 30)]
     [FormGroup("Behaviour", Order = 50)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class EntityAnalysisModelRequestXPathDto : IUpdated, IActivatable, ILockable, ITreeChild
     {
@@ -41,8 +41,10 @@ namespace Jube.Dto.EntityAnalysisModelRequestXPath
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this field. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. TxnAmount")]
+        [Description("Name of this field, which rule code refers to as Payload.Name. Stored as a token: every " +
+                     "character other than a letter, a digit or _ becomes _, so Txn Amount is stored as Txn_Amount. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. TxnAmount", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -213,28 +215,24 @@ namespace Jube.Dto.EntityAnalysisModelRequestXPath
         [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
                      "parity with the legacy payload shape only. Always false on read; any value sent is " +
                      "discarded.")]
-        [FormField(Group = "Extraction", Order = 45, Widget = "switch", ReadOnly = true)]
         [Key(21)]
         public bool EncryptOffDeploymentRegion { get; set; }
 
         [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
                      "parity with the legacy payload shape only. Always false on read; any value sent is " +
                      "discarded.")]
-        [FormField(Group = "Extraction", Order = 25, Widget = "switch", ReadOnly = true)]
         [Key(22)]
         public bool XPathExpression { get; set; }
 
         [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
                      "parity with the legacy payload shape only. Always false on read; any value sent is " +
                      "discarded.")]
-        [FormField(Group = "Behaviour", Order = 50, Widget = "switch", ReadOnly = true)]
         [Key(23)]
         public bool HashEntityKeyComposite { get; set; }
 
         [Description("Not currently editable in the user interface and not persisted -- carried on the DTO for " +
                      "parity with the legacy payload shape only. Always false on read; any value sent is " +
                      "discarded.")]
-        [FormField(Group = "Behaviour", Order = 60, Widget = "switch", ReadOnly = true)]
         [Key(24)]
         public bool HashEntryKeyComposite { get; set; }
 

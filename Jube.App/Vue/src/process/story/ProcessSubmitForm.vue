@@ -16,6 +16,8 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { X } from 'lucide-vue-next'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
 import { useToasts } from '../../stores/toasts'
 import { parsePermissionIds, processApi, processKey, type ProcessVersion } from '../processApi'
 
@@ -29,6 +31,17 @@ const client = useQueryClient()
 
 const runAs = ref('')
 const permissionsText = ref('')
+
+const discard = useDiscardAsk()
+const dirty = computed(() => runAs.value !== '' || permissionsText.value !== '')
+
+useDirtyGuard(dirty, () => t('crud.leave'))
+
+async function cancel(): Promise<void> {
+  if (dirty.value && !(await discard())) return
+
+  emit('cancel')
+}
 
 const parsed = computed(() => parsePermissionIds(permissionsText.value))
 const ready = computed(
@@ -44,6 +57,8 @@ const submit = useMutation({
   onSuccess: () => {
     toasts.success(t('process.done.submit'))
     void client.invalidateQueries({ queryKey: processKey })
+    runAs.value = ''
+    permissionsText.value = ''
     emit('done')
   },
   onError: (error) => toasts.apiError(error),
@@ -84,7 +99,7 @@ const submit = useMutation({
         type="button"
         class="btn btn-sm btn-ghost"
         data-testid="process-submit-cancel"
-        @click="emit('cancel')"
+        @click="cancel"
       >
         <X class="size-4" aria-hidden="true" />
         {{ t('process.cancel') }}

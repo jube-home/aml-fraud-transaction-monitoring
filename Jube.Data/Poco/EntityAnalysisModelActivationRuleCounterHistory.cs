@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,19 +20,56 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Periodic snapshots of an activation rule's evaluation and activation counters per instance, which is what the activation rate over time is drawn from.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisModelActivationRuleCounterHistory")]
+    [ForeignKeyConstraint("FK_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys", ["EntityAnalysisModelActivationRuleId"], "EntityAnalysisModelActivationRule", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRuleCounterHistory_CreatedDate", ["CreatedDate"])]
+    [TableIndex("IX_EntityAnalysisModelActivationRuleCounterHistory_EntityAnalys", ["EntityAnalysisModelActivationRuleId"])]
     public class EntityAnalysisModelActivationRuleCounterHistory
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? EntityAnalysisModelActivationRuleId { get; set; }
-        [Column] [Nullable] [Key(2)] public long? EvaluationCounter { get; set; }
-        [Column] [Nullable] [Key(3)] public long? ActivationCounter { get; set; }
-        [Column] [Nullable] [Key(4)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(5)] public string Instance { get; set; }
-        [Column] [Nullable] [Key(6)] public long? ForcedActivationCounter { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? EntityAnalysisModelActivationRuleId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(2)]
+        public long? EvaluationCounter { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(3)]
+        public long? ActivationCounter { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(4)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(5)]
+        public string Instance { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("bigint")]
+        [Nullable]
+        [Key(6)]
+        public long? ForcedActivationCounter { get; set; }
     }
 }

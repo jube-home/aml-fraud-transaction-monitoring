@@ -49,18 +49,9 @@
     <value>To wywołanie narzędzia nie istnieje.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>Ta tura nie istnieje.</value>
+    <value>Ten przebieg nie istnieje.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>Ten dzierżawca nie istnieje.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>Identyfikator stanu nie jest jedną z wartości 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) ani 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>Identyfikator powodu zatrzymania nie jest rozpoznawany.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>Identyfikator znacznika kondycji nie jest rozpoznawany.</value>
   </data>
 </root>

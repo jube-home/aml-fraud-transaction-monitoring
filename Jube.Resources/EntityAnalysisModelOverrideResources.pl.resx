@@ -69,4 +69,7 @@
     <data name="ForceOverridePermissionDenied" xml:space="preserve">
     <value>Nie masz uprawnień do zastosowania nadpisania typu Force.</value>
   </data>
+  <data name="RemovalAwaitingApproval" xml:space="preserve">
+    <value>To nadpisanie jest usuwane, a usunięcie oczekuje na zatwierdzenie, więc nadal obowiązuje. Doprowadź do zatwierdzenia usunięcia albo do jego odrzucenia i wycofania, zanim dodasz je ponownie.</value>
+  </data>
 </root>

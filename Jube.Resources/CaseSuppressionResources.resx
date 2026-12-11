@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>The request lapsed without a decision. Ask the maker to retract and resubmit it.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>The person who made the request no longer holds the permission needed to apply it.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} made this request but is not a user here, so it cannot be applied. Reject it, and have it requested again from the case.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} made this request but is locked or switched off, so it cannot be applied. Restore the user and approve again, or reject it.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} made this request but is working in another tenant, so it cannot be applied. Approve again once {0} is back in this tenant, or reject it.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} made this request but no longer holds {1} (permission {2}), which is needed to apply it. Restore the permission and approve again, or reject it.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>A different override is already in force for {0}; remove it first.</value>

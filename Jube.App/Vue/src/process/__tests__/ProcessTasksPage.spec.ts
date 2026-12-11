@@ -21,12 +21,15 @@ import {
 } from '../../cases/checklist/__tests__/support'
 import ProcessTasksPage from '../ProcessTasksPage.vue'
 import { needsForm, submissionFor, type ProcessTask } from '../taskApi'
+import { useConfirmStore } from '../../stores/confirm'
 
 const me = vi.fn()
 
 const pushed = vi.hoisted(() => [] as unknown[])
 
 vi.mock('vue-router', () => ({
+  onBeforeRouteLeave: () => undefined,
+  onBeforeRouteUpdate: () => undefined,
   useRouter: () => ({
     push: (to: unknown) => {
       pushed.push(to)
@@ -591,5 +594,81 @@ describe('task helpers', () => {
       payload: { note: 'ok' },
     })
     expect(submissionFor(plainTask, {})).toBeNull()
+  })
+})
+
+function unloadBlocked(): boolean {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+
+  return event.defaultPrevented
+}
+
+describe('ProcessTasksPage unsaved input', () => {
+  const second: ProcessTask = { ...plainTask, taskId: 't-second', name: 'Second' }
+
+  async function open(): Promise<void> {
+    me.mockResolvedValue({ userName: 'x', permissions: [83, 84], landlord: false })
+    api = stubApi([
+      [
+        'GET',
+        /\/api\/ProcessTask$/,
+        () => ({ status: 200, body: [{ ...plainTask, offersOutcome: true }, second] }),
+      ],
+      diagramRoute,
+    ])
+    harness = await mountWith(ProcessTasksPage, {})
+    await click('task-open-t-plain')
+
+    const reason = harness.byTestId('task-reason') as HTMLInputElement
+
+    reason.value = 'Half typed'
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
+    await harness.settle()
+  }
+
+  it('asks before another task replaces a typed reason', async () => {
+    await open()
+
+    const confirm = useConfirmStore(harness!.pinia)
+
+    expect(unloadBlocked()).toBe(true)
+
+    await click('task-open-t-second')
+    confirm.answer(false)
+    await harness!.settle()
+
+    expect((harness!.byTestId('task-reason') as HTMLInputElement).value).toBe('Half typed')
+
+    await click('task-open-t-second')
+    confirm.answer(true)
+    await harness!.settle()
+
+    expect(harness!.byTestId('task-panel')?.textContent).toContain('Second')
+    expect(unloadBlocked()).toBe(false)
+  })
+
+  it('asks before Cancel closes a typed reason', async () => {
+    await open()
+
+    const confirm = useConfirmStore(harness!.pinia)
+    const cancel = (): HTMLButtonElement =>
+      [...harness!.root.querySelectorAll('button')].find(
+        (button) => button.textContent?.trim() === 'Cancel',
+      )!
+
+    cancel().click()
+    await harness!.settle()
+    confirm.answer(false)
+    await harness!.settle()
+
+    expect(harness!.byTestId('task-panel')).not.toBeNull()
+
+    cancel().click()
+    await harness!.settle()
+    confirm.answer(true)
+    await harness!.settle()
+
+    expect(harness!.byTestId('task-panel')).toBeNull()
   })
 })

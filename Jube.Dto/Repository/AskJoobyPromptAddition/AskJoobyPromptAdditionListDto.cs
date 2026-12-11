@@ -32,7 +32,7 @@ namespace Jube.Dto.Repository.AskJoobyPromptAddition
         [Key(1)]
         public bool CanWrite { get; set; }
 
-        [Description("True when the caller is a landlord, who may view and edit the additions of any tenant.")]
+        [Description("True when the caller is a landlord, who may switch into other tenants.")]
         [Key(2)]
         public bool Landlord { get; set; }
 

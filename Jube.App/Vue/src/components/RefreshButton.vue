@@ -22,7 +22,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="tooltip tooltip-bottom" :data-tip="t('processTasks.refreshTip')">
+  <div class="tooltip tooltip-left" :data-tip="t('processTasks.refreshTip')">
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"

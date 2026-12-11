@@ -15,7 +15,7 @@ namespace Jube.Dto.Forms
 {
     using System;
 
-    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+    [AttributeUsage(AttributeTargets.Class)]
     public sealed class DatasourceEditorAttribute : Attribute
     {
         public string? Command { get; init; }
@@ -27,5 +27,7 @@ namespace Jube.Dto.Forms
         public string? Template { get; init; }
 
         public string? Mapping { get; init; }
+
+        public string? GridHidden { get; init; }
     }
 }

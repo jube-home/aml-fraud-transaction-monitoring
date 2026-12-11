@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -110,7 +109,7 @@ namespace Jube.Test.Process
 
         private static NotifyStepExecutor Executor()
         {
-            return new NotifyStepExecutor(new Jube.DynamicEnvironment.DynamicEnvironment(), TestLog.NoOp);
+            return new NotifyStepExecutor(TestDynamicEnvironment.Create(), TestLog.NoOp);
         }
 
         private static StepContext Context(string topic, IReadOnlyDictionary<string, ProcessVariable> variables)

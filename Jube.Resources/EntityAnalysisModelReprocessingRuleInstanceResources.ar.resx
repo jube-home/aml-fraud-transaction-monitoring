@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>لدى قاعدة إعادة المعالجة هذه بالفعل نسخة إعادة معالجة غير مكتملة.</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>قاعدة إعادة المعالجة غير نشطة. فعّلها واحفظها قبل طلب التشغيل.</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>نموذج قاعدة إعادة المعالجة هذه غير نشط.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>لم ينته تشغيل إعادة المعالجة للقاعدة '{0}' على هذا النموذج. يُسمح بتشغيل واحد غير منتهٍ فقط لكل نموذج.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>لم ينته تشغيل إعادة المعالجة لقاعدة أخرى على هذا النموذج. يُسمح بتشغيل واحد غير منتهٍ فقط لكل نموذج.</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>توقف تشغيل إعادة المعالجة بسبب خطأ غير متوقع. راجع سجل المحرك.</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>تعذّر تحميل قاعدة إعادة المعالجة.</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>قاعدة إعادة المعالجة فارغة أو لا يمكن تحليلها.</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>قاعدة إعادة المعالجة لا تُترجم.</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>قاعدة إعادة المعالجة المترجمة لا تتضمن دالة Match.</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>فترة إعادة المعالجة غير صالحة.</value>
+  </data>
 </root>

@@ -19,6 +19,7 @@ import { LogIn, LogOut, ShieldAlert, ShieldCheck, UserRoundCog, Users } from 'lu
 import { hasPermission, meQueryOptions } from '../auth/me'
 import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
+import DefaultProvisionButton from '../defaults/DefaultProvisionButton.vue'
 import { useStoryPath } from '../composables/useStoryPath'
 import PayloadGrid from '../components/PayloadGrid.vue'
 import PermissionsBeat from '../permissions/PermissionsBeat.vue'
@@ -133,6 +134,10 @@ const canRoles = computed(() => hasPermission(me.data.value, securityRoles))
       :views="views"
       @path="remember"
     >
+      <template #toolbar="{ rootId }">
+        <DefaultProvisionButton v-if="rootId === 'roles'" :area-id="3" />
+      </template>
+
       <template #extra="{ rootId, record, openView, goto }">
         <div class="contents">
           <RolePermissionsCard
@@ -173,6 +178,7 @@ const canRoles = computed(() => hasPermission(me.data.value, securityRoles))
           v-if="rootId === 'users' && view === 'apiKeys' && record"
           :key="`apiKeys-${record.id}`"
           :user-registry-id="record.id"
+          @dirty="setDirty"
         />
         <PermissionsBeat
           v-else-if="rootId === 'permissions' || (rootId === 'roles' && record)"

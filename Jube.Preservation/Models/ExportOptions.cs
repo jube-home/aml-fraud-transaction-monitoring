@@ -21,11 +21,18 @@ namespace Jube.Preservation.Models
     public class ExportOptions
     {
         public string? Password { get; set; }
-        public bool Exhaustive { get; set; }
-        public bool Lists { get; set; }
-        public bool Dictionaries { get; set; }
-        public bool Visualisations { get; set; }
-        public bool Roles { get; set; }
-        public bool AdvancedAnalytics { get; set; }
+        public bool Exhaustive { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.Exhaustive;
+        public bool Lists { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.Lists;
+        public bool Dictionaries { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.Dictionaries;
+        public bool Visualisations { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.Visualisations;
+        public bool Roles { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.Roles;
+        public bool AdvancedAnalytics { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.AdvancedAnalytics;
+        public bool ExhaustiveTrainingDetail { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.ExhaustiveTrainingDetail;
+        public bool DatasetUploadContent { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.DatasetUploadContent;
+        public bool ExhaustiveDatasetRows { get; set; } = Dto.Repository.Preservation.PreservationExportDefaults.ExhaustiveDatasetRows;
+        public long MaximumBytes { get; set; }
+        public long MaximumDecompressedBytes { get; set; }
+        public byte[]? KeyMaterial { get; set; }
+        public byte[]? Header { get; set; }
     }
 }

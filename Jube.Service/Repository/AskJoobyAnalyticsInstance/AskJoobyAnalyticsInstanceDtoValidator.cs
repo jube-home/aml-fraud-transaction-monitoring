@@ -32,6 +32,11 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                     string.Format(localiser[AskJoobyAnalyticsInstanceResources.DescriptionMaxLength], MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
+            RuleFor(p => p.MonitoringThreshold)
+                .Must(value => value is null || double.IsFinite(value.Value))
+                .WithMessage(_ => localiser[AskJoobyAnalyticsInstanceResources.MonitoringThresholdInvalid])
+                .WithErrorCode("MonitoringThresholdInvalid");
+
             RuleFor(p => p.Name)
                 .NotEmpty()
                 .WithMessage(_ => localiser[AskJoobyAnalyticsInstanceResources.NameRequired])

@@ -17,11 +17,13 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
+using Jube.Service.Query.AskJoobyAutomatedBudget;
 using Jube.Service.Reactivity.Interfaces;
 using log4net;
 using Microsoft.Extensions.AI;
@@ -56,17 +58,36 @@ namespace Jube.App.Code.AskJooby
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 dynamicEnvironment.AppSettings("ConnectionString"), log);
 
+            var budgetSettings = await AskJoobyAutomatedBudgetService.SnapshotAsync(
+                serviceProvider.GetService<IAskJoobySettings>(), dynamicEnvironment, request.TenantRegistryId, token)
+                .ConfigureAwait(false);
+
+            var budget = await new AskJoobyAutomatedBudgetService(dbContext).CheckAsync(request.TenantRegistryId,
+                AskJoobyConversationOrigin.ProcessStep, budgetSettings, token).ConfigureAwait(false);
+
+            if (budget.Spent)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"AskJoobyAgentTurnRunner: the daily budget for process agent steps is spent for tenant {request.TenantRegistryId} ({budget.Describe()}); the step {request.CorrelationId} did not run.");
+                }
+
+                return new AgentTurnResult(AgentTurnStatus.BudgetExhausted,
+                    $"The daily budget for automated Ask Jooby turns is spent ({budget.Describe()}), so the agent step did not run.",
+                    new Dictionary<string, object>());
+            }
+
             var service = await AskJoobyConversationServiceFactory.CreateAsync(dbContext, request.UserName,
                 dynamicEnvironment, log, localizers, serviceChangeBus, chatClient, validationChatClient,
-                embeddingGenerator, serviceProvider, token, true).ConfigureAwait(false);
+                embeddingGenerator, serviceProvider, token, true, true).ConfigureAwait(false);
 
             var conversation = await service
                 .CreateAutomatedConversationAsync(AskJoobyConversationOrigin.ProcessStep, token).ConfigureAwait(false);
             var streamed = new StringBuilder();
             var guarded = false;
 
-            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null, null, token,
-                               pinnedAgentType: request.AgentType)
+            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null,
+                               pinnedAgentType: request.AgentType, token: token)
                                .ConfigureAwait(false))
             {
                 switch (item.Kind)
@@ -87,7 +108,7 @@ namespace Jube.App.Code.AskJooby
 
             var messages = await service.GetMessagesAsync(conversation.Id, token).ConfigureAwait(false);
 
-            var reply = messages.LastOrDefault(w => w.Kind == "Message" && w.Role == "Assistant")?.Text;
+            var reply = messages.LastOrDefault(w => w is { Kind: "Message", Role: "Assistant" })?.Text;
             var text = string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply;
 
             var runRepository = new AskJoobyRunRepository(dbContext);
@@ -101,24 +122,28 @@ namespace Jube.App.Code.AskJooby
             var root = await runRepository.GetLastRootByAskJoobyConversationIdAsync(conversation.Id,
                 request.TenantRegistryId, token).ConfigureAwait(false);
 
-            if (root is not null)
+            if (root is null)
             {
-                outputs["rootRunId"] = root.Id;
-
-                var engineInstanceId = EngineInstanceIdOf(request.CorrelationId);
-
-                var instance = engineInstanceId is null
-                    ? null
-                    : await new ProcessInstanceRepository(dbContext, request.TenantRegistryId)
-                        .GetByEngineInstanceIdAsync(engineInstanceId, token).ConfigureAwait(false);
-
-                if (instance is not null)
-                {
-                    await runRepository.SetProcessInstanceAsync(root.Id, instance.Id, token).ConfigureAwait(false);
-
-                    outputs["processInstanceId"] = instance.Id;
-                }
+                return new AgentTurnResult(StatusOf(guarded, stopReason), text, outputs);
             }
+
+            outputs["rootRunId"] = root.Id;
+
+            var engineInstanceId = EngineInstanceIdOf(request.CorrelationId);
+
+            var instance = engineInstanceId is null
+                ? null
+                : await new ProcessInstanceRepository(dbContext, request.TenantRegistryId)
+                    .GetByEngineInstanceIdAsync(engineInstanceId, token).ConfigureAwait(false);
+
+            if (instance is null)
+            {
+                return new AgentTurnResult(StatusOf(guarded, stopReason), text, outputs);
+            }
+
+            await runRepository.SetProcessInstanceAsync(root.Id, instance.Id, token).ConfigureAwait(false);
+
+            outputs["processInstanceId"] = instance.Id;
 
             return new AgentTurnResult(StatusOf(guarded, stopReason), text, outputs);
         }

@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -168,14 +167,6 @@ namespace Jube.Test.Migrations
 
             var keys = ProcessScenarioCatalogue.Cases.Select(c => c.Key).ToArray();
 
-            async Task<int> CasesAsync()
-            {
-                return await CountAsync("""
-                    select count(*)::int from "Case" c join "CaseWorkflow" w on w."Guid" = c."CaseWorkflowGuid"
-                    where w."Name" = @workflow and c."CaseKeyValue" = any(@keys)
-                    """, new DataParameter("workflow", Workflow), new DataParameter("keys", keys));
-            }
-
             (await CasesAsync()).Should().Be(keys.Length);
 
             const string everything = """
@@ -192,6 +183,14 @@ namespace Jube.Test.Migrations
 
             (await CountAsync(everything)).Should().Be(before);
             (await CasesAsync()).Should().Be(keys.Length);
+
+            async Task<int> CasesAsync()
+            {
+                return await CountAsync("""
+                    select count(*)::int from "Case" c join "CaseWorkflow" w on w."Guid" = c."CaseWorkflowGuid"
+                    where w."Name" = @workflow and c."CaseKeyValue" = any(@keys)
+                    """, new DataParameter("workflow", Workflow), new DataParameter("keys", keys));
+            }
         }
 
         [Fact]
@@ -240,7 +239,8 @@ namespace Jube.Test.Migrations
                 "the seed anchors resolve the example model's tenant on every database; none was found, so the seed was not applied");
 
             var offered = ProcessScenarioCatalogue.LibraryKeys
-                .Where(k => k is not ProcessScenarioLibrary.ModelChangeControlKey and not ProcessScenarioLibrary.PaymentHoldKey)
+                .Where(k => k is not ProcessScenarioLibrary.ModelChangeControlKey and not ProcessScenarioLibrary.PaymentHoldKey
+                    and not ProcessScenarioLibrary.LanguageModelSummaryKey)
                 .ToArray();
 
             (await CountAsync("""
@@ -251,7 +251,7 @@ namespace Jube.Test.Migrations
             (await CountAsync("""
                 select count(*)::int from "ProcessBinding" b join "CaseWorkflow" w on w."Guid" = b."EntityGuid" and b."EntityKindId" = 4
                 where w."Name" = @workflow and b."DecisionKindId" in (4, 5)
-                  and ((b."DefinitionKey" = 'payment-hold-decision' and b."Enabled" and b."RequiredApprovers" = 2) or b."UpdatedUser" is not null)
+                  and ((b."DefinitionKey" = 'payment-hold-decision' and not b."Enabled" and b."RequiredApprovers" = 2) or b."UpdatedUser" is not null)
                 """, new DataParameter("workflow", Workflow))).Should().Be(2);
 
             (await CountAsync("""

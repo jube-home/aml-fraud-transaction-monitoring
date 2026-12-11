@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -46,29 +47,34 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("EntityAnalysisModelGraphRecall");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.ListPermissions)
                 .Produces<List<EntityAnalysisModelGraphRecallDto>>()
                 .WithName("EntityAnalysisModelGraphRecallList");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.ListPermissions)
                 .Produces<List<EntityAnalysisModelGraphRecallDto>>()
                 .WithName("EntityAnalysisModelGraphRecallListByEntityAnalysisModelId");
 
             group.MapGet("Fields/{entityAnalysisModelId:int}", FieldsAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .Produces<List<EntityAnalysisModelGraphRecallFieldDto>>()
                 .WithName("EntityAnalysisModelGraphRecallFields");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.ReadPermissions)
                 .Produces<EntityAnalysisModelGraphRecallDto>()
-                .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGraphRecallGetById");
 
             group.MapPost("", InsertAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelGraphRecallDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelGraphRecallCreate");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelGraphRecallDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
@@ -77,11 +83,13 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelGraphRecallUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelGraphRecallDelete");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelGraphRecallDto>()
                 .Produces<object>((int)HttpStatusCode.BadRequest)
@@ -89,6 +97,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("EntityAnalysisModelGraphRecallResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelGraphRecallService.WritePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<EntityAnalysisModelGraphRecallDto>()
                 .Produces<object>((int)HttpStatusCode.BadRequest)
@@ -127,7 +136,7 @@ namespace Jube.App.Endpoints.Repository
             return ExecuteAsync("GET", $"{Base}/{id}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
                 serviceChangeBus, async service => await service.GetByIdAsync(id, token) is { } dto
                     ? TypedResults.Ok(dto)
-                    : TypedResults.NoContent(), token);
+                    : TypedResults.NotFound(), token);
         }
 
         private static Task<IResult> InsertAsync([FromBody] EntityAnalysisModelGraphRecallDto model, HttpContext httpContext, ILog log,

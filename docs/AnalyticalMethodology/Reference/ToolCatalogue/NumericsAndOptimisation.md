@@ -12,7 +12,7 @@ grand_parent: Analytical Methodology
 groups: 132 methods, each exposed to the LLM agent under the literal name in its `[AdvancedAnalyticsTool("...")]`
 attribute, covering calculus and root finding, combinatorics and array utilities, linear algebra, matrix
 decompositions, optimisation, and the special functions that the statistical tool layer is built on. None of these
-132 names appears in `docs/AgentHierarchy/tool-inventory.md` or anywhere else in `docs/`, so Jadek, the
+132 names appears in `docs/AskJooby/AgentHierarchy/tool-inventory.md` or anywhere else in `docs/`, so Jadek, the
 validator agent that fact-checks every AskJooby reply against the RAG-indexed corpus built from `docs/`, has no page
 to confirm a claim about any of them against except this one. This page covers every tool, grouped by the six source
 files that define them (`NumericsGuard.cs`, `NumericsShared.cs` and `NumericsText.cs` hold shared validation and

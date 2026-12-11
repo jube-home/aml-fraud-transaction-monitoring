@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Library.Models;
 using static Jube.Service.Process.Library.ProcessScenarioElements;
@@ -35,6 +36,7 @@ namespace Jube.Service.Process.Library
         public const string PaymentHoldKey = "payment-hold-decision";
         public const string IntakeFormKey = "intake-form-routing";
         public const string EvidenceSnapshotKey = "case-evidence-snapshot";
+        public const string LanguageModelSummaryKey = "case-summary-by-language-model";
 
         public const string IntakeFormGuid = "3c8a5f17-92b4-4d6e-8e21-6a0d4b7c9e53";
         public const string IntakeFormName = "Alert intake form";
@@ -42,9 +44,11 @@ namespace Jube.Service.Process.Library
 
         private const string Runner = ProcessLibraryInstaller.Installer;
 
-        private static ProcessLibraryDefinition Entry(string key, string name, string description, string xml)
+        private static ProcessLibraryDefinition Entry(string key, string name, string description, string xml,
+            int processTypeId = ProcessTypeRules.Case)
         {
-            return new ProcessLibraryDefinition(key, name, description, xml, ProcessDefinitionKind.Bpmn, Runner);
+            return new ProcessLibraryDefinition(key, name, description, xml, ProcessDefinitionKind.Bpmn, Runner,
+                processTypeId);
         }
 
         public static readonly IReadOnlyList<ProcessLibraryDefinition> Definitions =
@@ -62,7 +66,7 @@ namespace Jube.Service.Process.Library
                 "A person reviews screening findings for adverse media or political exposure, assesses how serious they are and obtains senior approval where they are serious.",
                 AdverseMedia()),
             Entry(PeriodicKycKey, "Refresh customer details periodically",
-                "Asks for refreshed documents when a review date is reached, waits or chases after fourteen days, then a person updates the profile and re-rates the risk if it changed.",
+                "Asks for refreshed documents when a review date is reached, waits or chases after fourteen days, then a person updates the profile and, if the risk changed, a supervisor chooses a rating that is proposed to the entity risk register.",
                 PeriodicKyc()),
             Entry(SuspiciousActivityReportKey, "File a suspicious activity report",
                 "A person drafts a report, a second person approves it for filing, sends it back or decides not to file, and the filing is recorded within a day.",
@@ -78,7 +82,7 @@ namespace Jube.Service.Process.Library
                 DormantAccount()),
             Entry(ModelChangeControlKey, "Control a model change",
                 "A technical review and then a risk sign-off by two different people before a change to a model is approved through the ordinary approval service. Attach it to a model in place of Approve a change.",
-                ModelChangeControl()),
+                ModelChangeControl(), ProcessTypeRules.Approval),
             Entry(RuleTuningKey, "Approve a rule tuning",
                 "Records the backtest evidence for a proposed change to a rule threshold, then a supervisor approves, rejects or approves a trial, and the change is made under the ordinary approval rules.",
                 RuleTuning()),
@@ -96,8 +100,44 @@ namespace Jube.Service.Process.Library
                 IntakeForm()),
             Entry(EvidenceSnapshotKey, "Take an evidence snapshot",
                 "Reads the case summary and looks for similar cases without any person involved, so a case carries a record of what Jube knew when it ran. It ends by itself within seconds.",
-                EvidenceSnapshot())
+                EvidenceSnapshot()),
+            Entry(LanguageModelSummaryKey, "Summarise a case with the language model",
+                "Asks the language model for a short summary and an urgency for a new case and gives a supervisor the urgent ones. Attach it to the Case created case event; where the model cannot be asked it ends saying so.",
+                LanguageModelSummary())
         ];
+
+        private static string LanguageModelSummary()
+        {
+            return new LibraryDiagram(LanguageModelSummaryKey, "Summarise a case with the language model")
+                .Purpose(Purpose("Writes a short summary of a new case with one direct request to the language model and routes on the urgency it reports.",
+                    "The Case created case event starts it, which supplies the case key value, status and priority.",
+                    "A summary saved with the process, a supervisor task for an urgent case, or an end saying no summary could be written.",
+                    "Supervisors read an urgent summary within two working hours."))
+                .Node("start", "startEvent", 0, 1, Start("start", "Case created"))
+                .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
+                    "Reads the summary of the case, so the facts on record when the request was made are kept with the process.", "ask",
+                    LibraryInput.Bound("caseId"))
+                .ToolStep("ask", "Ask for a summary", 2, 1, "LlmPrompt",
+                    "Sends one request to the language model with the case key value, status and priority placed in it, and reads back a summary and an urgency. The model has no tools and sees only what the request holds.", "doneNoSummary",
+                    ("prompt", "Summarise case [@caseKeyValue@] for a supervisor. Its status is [@status@] and its priority is [@priority@]. Reply with a JSON object with two names: summary, up to three sentences, and urgency, one of low, medium or high."),
+                    ("responseFormat", "json"), ("responseFields", "summary,urgency"),
+                    LibraryInput.Bound("caseKeyValue"), LibraryInput.Bound("status"), LibraryInput.Bound("priority"))
+                .Node("route", "exclusiveGateway", 3, 1, Gateway("route", "Urgent?", "toRecorded",
+                    "Decides from the urgency in the answer. High goes to a supervisor, and anything else keeps the summary and ends."))
+                .Node("review", "userTask", 4, 0, Person("review", "Read the urgent summary", Supervisors, "PT2H",
+                    "The language model judged this case urgent. Open the process instance, read the summary under its variables, check it against the case itself before acting on it, then press Done.",
+                    workingHours: true))
+                .Node("doneReviewed", "endEvent", 5, 0, End("doneReviewed", "Urgent summary read"))
+                .Node("doneRecorded", "endEvent", 4, 1, End("doneRecorded", "Summary recorded"))
+                .Node("doneNoSummary", "endEvent", 4, 2, End("doneNoSummary", "No summary could be written"))
+                .Flow("toGather", "start", "gather")
+                .Flow("toAsk", "gather", "ask")
+                .Flow("toRoute", "ask", "route")
+                .Flow("toReview", "route", "review", VariableIs("ask_result_urgency", "high"), "High")
+                .Flow("toRecorded", "route", "doneRecorded", null, "Not high")
+                .Flow("toReviewed", "review", "doneReviewed")
+                .Build();
+        }
 
         private static string SanctionsHit()
         {
@@ -109,7 +149,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Hit raised"))
                 .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the adjudicator starts with the facts in front of them.", "adjudicate",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("adjudicate", "userTask", 2, 1, Person("adjudicate", "Adjudicate the hit", Analysts, "PT4H",
                     "Compare the name, date of birth and country on the hit with the customer on the case. Choose Not the sanctioned party if they differ, Confirmed match if they agree, or Need more information, and say why.",
                     outcomes: "clear:Not the sanctioned party|match:Confirmed match|more:Need more information",
@@ -153,7 +193,7 @@ namespace Jube.Service.Process.Library
                 .Node("silence", "intermediateCatchEvent", 3, 2, TimerCatch("silence", "5 days", "P5D", "Waits five days for the evidence. If none has arrived by then the customer is chased."))
                 .ToolStep("similar", "Look for similar cases", 4, 0, "CaseSimilarityGet",
                     "Finds cases that look like this one so the assessor can see how earlier ones were settled.", "assess",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("assess", "userTask", 5, 0, Person("assess", "Assess the evidence", Supervisors, "PT8H",
                     "Read the evidence recorded on the case and the similar cases. Choose Source explained if it accounts for the funds, or Not explained and say what is missing.",
                     outcomes: "explained:Source explained|unexplained:Not explained", outcomesNeedingReason: "unexplained", workingHours: true))
@@ -188,7 +228,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Enhanced due diligence triggered"))
                 .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the review starts from what Jube already knows.", "collect",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("collect", "userTask", 2, 1, Person("collect", "Collect the extra evidence", Analysts, "PT24H",
                     "Gather source of wealth, beneficial ownership and the purpose of the relationship, and attach each document to the case with a note, then press Done.",
                     workingHours: true))
@@ -230,7 +270,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Findings to review"))
                 .ToolStep("similar", "Look for similar cases", 1, 1, "CaseSimilarityGet",
                     "Finds cases that look like this one so the reviewer can see how earlier findings were treated.", "screen",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("screen", "userTask", 2, 1, Person("screen", "Review the media and PEP findings", Analysts, "PT8H",
                     "Read each finding and its source. Choose Nothing adverse if none applies, Adverse media found for negative coverage, or Politically exposed person, and say why for the last two.",
                     outcomes: "none:Nothing adverse|adverse:Adverse media found|pep:Politically exposed person",
@@ -272,7 +312,7 @@ namespace Jube.Service.Process.Library
             return new LibraryDiagram(PeriodicKycKey, "Refresh customer details periodically")
                 .Purpose(Purpose("Asks a customer for refreshed documents when a review date is reached and keeps the profile and risk rating current.",
                     "A person starts it by hand on a case when a review date is reached. A case note wakes it through the Information received hook.",
-                    "A confirmed unchanged profile, an updated profile, or a re-rated customer.",
+                    "A confirmed unchanged profile, an updated profile, or a proposed change of rating.",
                     "Analysts request and update, and a supervisor re-rates the risk."))
                 .Extra(InformationReceivedMessage)
                 .Node("start", "startEvent", 0, 0, Start("start", "Review date reached"))
@@ -287,13 +327,29 @@ namespace Jube.Service.Process.Library
                 .Node("route", "exclusiveGateway", 5, 0, Gateway("route", "Risk changed?", "toUnchanged",
                     "Decides from the update. A change to the risk rating goes to a supervisor, a changed profile ends as updated, and anything else ends as unchanged."))
                 .Node("rerate", "userTask", 6, 0, Person("rerate", "Re-rate the customer", Supervisors, "PT8H",
-                    "Read the changes and set the customer's risk rating in line with policy, noting the new rating in a case note, then press Done.",
-                    workingHours: true))
+                    "Read the changes and choose the rating that policy gives, with the reason. The choice is proposed to the entity risk register, where a second person approves it before it takes effect. Choose No change to keep the present rating.",
+                    outcomes: "low:Low|medium:Medium|high:High|keep:No change",
+                    outcomesNeedingReason: "low,medium,high", workingHours: true))
+                .Node("tierRoute", "exclusiveGateway", 7, 0, Gateway("tierRoute", "Which rating?", "toKept",
+                    "Sends the supervisor's choice to the matching proposal. No change ends the process."))
+                .ToolStep("proposeLow", "Propose Low", 8, 0, "EntityRiskRatingProposeForCase",
+                    "Proposes Low for the key of the case, in the name of the person the process runs as. It waits for a second person.", "proposalFailed",
+                    LibraryInput.Bound("caseId"), ("tierId", "1"), LibraryInput.Bound("rerate_reason", "reason"))
+                .ToolStep("proposeMedium", "Propose Medium", 8, 1, "EntityRiskRatingProposeForCase",
+                    "Proposes Medium for the key of the case, in the name of the person the process runs as. It waits for a second person.", "proposalFailed",
+                    LibraryInput.Bound("caseId"), ("tierId", "2"), LibraryInput.Bound("rerate_reason", "reason"))
+                .ToolStep("proposeHigh", "Propose High", 8, 2, "EntityRiskRatingProposeForCase",
+                    "Proposes High for the key of the case, in the name of the person the process runs as. It waits for a second person.", "proposalFailed",
+                    LibraryInput.Bound("caseId"), ("tierId", "3"), LibraryInput.Bound("rerate_reason", "reason"))
+                .Node("proposalFailed", "userTask", 9, 1, Person("proposalFailed", "Propose the rating by hand", Supervisors, "PT8H",
+                    "The rating proposal was refused, for example because one is already waiting for this key. Check the entity risk register, propose the rating there if it is still needed, then press Done."))
+                .Node("doneKept", "endEvent", 8, 3, End("doneKept", "Rating kept"))
+                .Node("doneByHand", "endEvent", 10, 1, End("doneByHand", "Handled by hand"))
                 .Node("chase", "userTask", 4, 2, Person("chase", "Chase the customer for the documents", Analysts, "P1D",
                     "The documents are overdue. Contact the customer again and record it in a case note, then press Done."))
                 .Node("doneUnchanged", "endEvent", 6, 1, End("doneUnchanged", "Profile confirmed unchanged"))
                 .Node("doneChanged", "endEvent", 6, 2, End("doneChanged", "Profile updated"))
-                .Node("doneRerated", "endEvent", 7, 0, End("doneRerated", "Customer re-rated"))
+                .Node("doneRerated", "endEvent", 9, 0, End("doneRerated", "Rating proposed"))
                 .Node("doneChased", "endEvent", 5, 2, End("doneChased", "Chased"))
                 .Flow("toRequest", "start", "request")
                 .Flow("toWait", "request", "wait")
@@ -304,7 +360,15 @@ namespace Jube.Service.Process.Library
                 .Flow("toRerate", "route", "rerate", OutcomeIs("update", "risk"), "Risk rating changed")
                 .Flow("toChanged", "route", "doneChanged", OutcomeIs("update", "changed"), "Details changed")
                 .Flow("toUnchanged", "route", "doneUnchanged", null, "Nothing has changed")
-                .Flow("toRerated", "rerate", "doneRerated")
+                .Flow("toTierRoute", "rerate", "tierRoute")
+                .Flow("toLow", "tierRoute", "proposeLow", OutcomeIs("rerate", "low"), "Low")
+                .Flow("toMedium", "tierRoute", "proposeMedium", OutcomeIs("rerate", "medium"), "Medium")
+                .Flow("toHigh", "tierRoute", "proposeHigh", OutcomeIs("rerate", "high"), "High")
+                .Flow("toKept", "tierRoute", "doneKept", null, "No change")
+                .Flow("toLowDone", "proposeLow", "doneRerated")
+                .Flow("toMediumDone", "proposeMedium", "doneRerated")
+                .Flow("toHighDone", "proposeHigh", "doneRerated")
+                .Flow("toByHandDone", "proposalFailed", "doneByHand")
                 .Flow("toChase", "silence", "chase")
                 .Flow("toChased", "chase", "doneChased")
                 .Build();
@@ -355,7 +419,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Card transaction flagged"))
                 .ToolStep("gather", "Read the transaction details", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the caller can quote the amount, merchant and time to the cardholder.", "contact",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("contact", "userTask", 2, 1, Person("contact", "Contact the cardholder", Analysts, "PT1H",
                     "Call the cardholder on the number held on file and quote the transaction. Choose Cardholder confirms it was them, Cardholder denies it, or No answer.",
                     outcomes: "genuine:Cardholder confirms it was them|fraud:Cardholder denies it|noanswer:No answer"))
@@ -399,7 +463,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Chargeback received"))
                 .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the assessor starts from the original transaction.", "assess",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("assess", "userTask", 2, 1, Person("assess", "Assess the chargeback", Analysts, "PT8H",
                     "Compare the chargeback reason with the original transaction and any delivery or authorisation evidence. Choose Dispute it if there is a defence, or Accept the chargeback, and say why for a dispute.",
                     outcomes: "dispute:Dispute it|accept:Accept the chargeback", outcomesNeedingReason: "dispute", workingHours: true))
@@ -446,7 +510,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Dormant account active"))
                 .ToolStep("gather", "Read the case checklist", 1, 1, "CaseChecklistGet",
                     "Reads the checklist of the case so the verifier sees which checks are already done.", "verify",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("verify", "userTask", 2, 1, Person("verify", "Verify the customer's identity", Analysts, "PT4H",
                     "Contact the customer and verify their identity against the file. Choose Identity verified, or Could not verify and say why.",
                     outcomes: "verified:Identity verified|failed:Could not verify", outcomesNeedingReason: "failed", workingHours: true))
@@ -524,7 +588,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Tuning proposed"))
                 .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the evidence is recorded against what the proposal says.", "evidence",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("evidence", "userTask", 2, 1, Person("evidence", "Record the backtest evidence", Analysts, "P2D",
                     "Run a backtest of the proposed threshold on the model, then record the alerts it would have added and removed, and the fraud it would have caught or missed, in a case note. Press Done.",
                     workingHours: false))
@@ -564,7 +628,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Case sampled"))
                 .ToolStep("gather", "Read the case summary", 1, 1, "CaseSummaryGet",
                     "Reads the summary of the case so the scorer sees what was decided and why.", "score",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("score", "userTask", 2, 1, Person("score", "Score the case", Supervisors, "PT24H",
                     "Read the notes, the evidence and the decision. Choose Meets the standard, Pass with coaching, or Fails the standard, and say what was wrong for the last two.",
                     outcomes: "pass:Meets the standard|coaching:Pass with coaching|fail:Fails the standard",
@@ -627,7 +691,7 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 1, Start("start", "Hold decision requested"))
                 .ToolStep("list", "List the held payments", 1, 1, "CaseHoldList",
                     "Lists the payments held on the case, with the range that held each and its deadline, so both reviewers see the same facts.", "first",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("first", "userTask", 2, 1, Person("first", "First review", Reviewers, "PT1H",
                     "Read the held payment, its deadline and the reason given. Approve if the decision should go ahead, or reject it and say why. A second person reviews it after you.",
                     differentPerson: true))
@@ -705,10 +769,10 @@ namespace Jube.Service.Process.Library
                 .Node("start", "startEvent", 0, 0, Start("start", "Snapshot requested"))
                 .ToolStep("summary", "Read the case summary", 1, 0, "CaseSummaryGet",
                     "Reads the summary of the case so the snapshot records its state.", "doneFailed",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .ToolStep("similar", "Look for similar cases", 2, 0, "CaseSimilarityGet",
                     "Finds cases that look like this one so the snapshot records what was alike.", "donePartial",
-                    ("caseId", "${caseId}"))
+                    LibraryInput.Bound("caseId"))
                 .Node("doneTaken", "endEvent", 3, 0, End("doneTaken", "Snapshot taken"))
                 .Node("donePartial", "endEvent", 3, 1, End("donePartial", "Partial snapshot"))
                 .Node("doneFailed", "endEvent", 3, 2, End("doneFailed", "Snapshot could not be taken"))

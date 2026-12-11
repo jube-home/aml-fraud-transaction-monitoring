@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using Jube.Data.Extensions;
 using Jube.Dictionary;
+using Jube.Dto.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -59,6 +60,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
         public static byte[] BuildPartialResponsePayloadJson(Context.Context context, JsonSerializer serializer)
         {
             var jObject = CreateJObject(context);
+            AddHoldToJObject(context, jObject);
             AddCreateCaseToJObject(context, jObject);
             AddPayloadToJObject(context, jObject);
             AddInlineScriptPropertyPayloadToJObject(context, jObject);
@@ -74,6 +76,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             AddGraphToJObject(context, jObject, serializer);
             AddSvirfdToJObject(context, jObject);
             AddActivationToJObject(context, jObject);
+            AddThresholdBreachToJObject(context, jObject);
             AddInvokeTaskPerformanceToJObject(context, jObject, serializer);
             AddLogsToJObject(context, jObject, serializer);
             AddResponseTimePipelineToJObject(context, jObject, serializer);
@@ -106,7 +109,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                 foreach (var entityAnalysisModelInlineScriptPropertyAttribute in entityAnalysisModelInlineScript
                              .EntityAnalysisModelInlineScriptPropertyAttributes)
                 {
-                    if (!entityAnalysisModelInlineScriptPropertyAttribute.Value.ResponsePayload)
+                    if (!entityAnalysisModelInlineScriptPropertyAttribute.Value.ResponsePayload
+                        || kvpEntityAnalysisModelPayloadJObject.ContainsKey(
+                            entityAnalysisModelInlineScriptPropertyAttribute.Key))
                     {
                         continue;
                     }
@@ -269,6 +274,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
 
             foreach (var kvpEntityAnalysisModelInlineFunction in kvpEntityAnalysisModelInlineFunctions)
             {
+                if (kvpEntityAnalysisModelPayloadJObject.ContainsKey(kvpEntityAnalysisModelInlineFunction.Name))
+                {
+                    continue;
+                }
+
                 var value = context.EntityAnalysisModelInstanceEntryPayload.Payload.FirstOrDefault(f =>
                     f.Key == kvpEntityAnalysisModelInlineFunction.Name);
 
@@ -354,6 +364,35 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             }
         }
 
+        private static void AddThresholdBreachToJObject(Context.Context context, JObject jObject)
+        {
+            var breaches = context.EntityAnalysisModelInstanceEntryPayload.ThresholdBreach;
+
+            if (breaches == null)
+            {
+                return;
+            }
+
+            var returned = context.Snapshot.ExhaustiveModels.Where(w => w.ResponsePayload).Select(s => s.Name)
+                .Concat(context.Snapshot.AdvancedAnalyticsModels.Where(w => w.ResponsePayload).Select(s => s.Name))
+                .Concat(context.Snapshot.EntityAnalysisModelAdaptations.Where(w => w.ResponsePayload)
+                    .Select(s => s.Name))
+                .Where(breaches.ContainsKey).Distinct().ToArray();
+
+            if (returned.Length == 0)
+            {
+                return;
+            }
+
+            var thresholdBreachJObject = new JObject();
+            jObject.Add("ThresholdBreach", thresholdBreachJObject);
+
+            foreach (var name in returned)
+            {
+                thresholdBreachJObject.Add(new JProperty(name, breaches[name]));
+            }
+        }
+
         private static void AddExhaustiveAdaptationToJObject(Context.Context context, JObject jObject)
         {
             var kvpExhaustiveModels = context.Snapshot.ExhaustiveModels
@@ -382,7 +421,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
 
         private static void AddAdvancedAnalyticsAdaptationToJObject(Context.Context context, JObject jObject)
         {
-            var models = context.EntityAnalysisModel.Snapshot.AdvancedAnalyticsModels
+            var models = context.Snapshot.AdvancedAnalyticsModels
                 .Where(w => w.ResponsePayload).ToArray();
 
             if (models.Length == 0)
@@ -656,6 +695,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             {
                 jObject.Add("responseTimePipeline", JToken.FromObject(responseTimePipeline, serializer));
             }
+        }
+
+        private static void AddHoldToJObject(Context.Context context, JObject jObject)
+        {
+            var hold = context.EntityAnalysisModelInstanceEntryPayload.Hold;
+
+            if (hold == null)
+            {
+                return;
+            }
+
+            jObject.Add("Hold", new JObject
+            {
+                { "StateId", hold.StateId },
+                { "State", ((ResponseHoldState)hold.StateId).ToString() },
+                { "RangeName", hold.RangeName },
+                { "Elevation", hold.Elevation },
+                { "StampedDate", hold.StampedDate }
+            });
         }
 
         private static void AddCreateCaseToJObject(Context.Context context, JObject jObject)

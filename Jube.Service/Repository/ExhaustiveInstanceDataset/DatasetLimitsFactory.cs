@@ -27,7 +27,9 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 MaxRows = (int)Math.Min(ReadLong(environment, "ExhaustiveDatasetUploadMaxRows", defaults.MaxRows),
                     int.MaxValue),
                 MaxColumns = (int)Math.Min(
-                    ReadLong(environment, "ExhaustiveDatasetUploadMaxColumns", defaults.MaxColumns), 100000)
+                    ReadLong(environment, "ExhaustiveDatasetUploadMaxColumns", defaults.MaxColumns), 100000),
+                MaxQueuedUploads = (int)Math.Min(
+                    ReadLong(environment, "ExhaustiveDatasetUploadMaxQueued", defaults.MaxQueuedUploads), 1000)
             };
         }
 

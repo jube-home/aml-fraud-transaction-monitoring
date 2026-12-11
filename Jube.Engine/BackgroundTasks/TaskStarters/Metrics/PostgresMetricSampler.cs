@@ -20,7 +20,7 @@ using Npgsql;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class PostgresMetricSampler(string connectionString) : IAsyncDisposable
+    public sealed class PostgresMetricSampler(global::Jube.Data.Context.ConnectionStringSource connectionString) : IAsyncDisposable
     {
         private const string StatsQuery = """
                                           SELECT
@@ -165,8 +165,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             };
         }
 
-        private async Task<List<PostgresReplicationStatus>> SampleReplicationCoreAsync(NpgsqlConnection connection,
-            CancellationToken token)
+        private static async Task<List<PostgresReplicationStatus>> SampleReplicationCoreAsync(
+            NpgsqlConnection connection, CancellationToken token)
         {
             var results = new List<PostgresReplicationStatus>();
 

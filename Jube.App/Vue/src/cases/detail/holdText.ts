@@ -34,6 +34,8 @@ export function legKindText(t: Translate, id: number): string {
   if (id === 2) return t('caseDetail.hold.leg.kind.sms')
   if (id === 3) return t('caseDetail.hold.leg.kind.webhook')
   if (id === 4) return t('caseDetail.hold.leg.kind.release')
+  if (id === 6) return t('caseDetail.hold.leg.kind.noticeEmail')
+  if (id === 7) return t('caseDetail.hold.leg.kind.noticeSms')
 
   return t('caseDetail.hold.leg.kind.refuse')
 }
@@ -46,13 +48,34 @@ export function legOutcomeText(t: Translate, id: number): string {
   return t('caseDetail.hold.leg.outcome.refused')
 }
 
+export function legFailed(id: number): boolean {
+  return id === 3 || id === 4
+}
+
 export function legOutcomeClass(id: number): string {
   if (id === 2) return 'badge-success'
-  if (id === 3 || id === 4) return 'badge-error'
+  if (legFailed(id)) return 'badge-error'
 
   return 'badge-ghost'
 }
 
 export function rangeText(minimum: number, maximum: number): string {
   return minimum === maximum ? String(minimum) : `${minimum}-${maximum}`
+}
+
+export interface DueBy {
+  date: string
+  source: 'period' | 'diary'
+}
+
+export function dueBy(dueDate?: string | null, diaryDate?: string | null): DueBy | null {
+  if (dueDate && (!diaryDate || Date.parse(dueDate) <= Date.parse(diaryDate))) {
+    return { date: dueDate, source: 'period' }
+  }
+
+  return diaryDate ? { date: diaryDate, source: 'diary' } : null
+}
+
+export function isPast(date: string): boolean {
+  return Date.parse(date) < Date.now()
 }

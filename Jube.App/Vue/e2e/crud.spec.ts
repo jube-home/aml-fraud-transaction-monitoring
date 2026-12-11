@@ -31,8 +31,8 @@ const tagModel = modelOf({
   keys: { id: 'id', parent: 'entityAnalysisModelId', naturalKey: 'name' },
   lockFields: ['locked'],
   groups: [
-    { path: 'Identity', label: 'Identity', order: 10, collapsed: false, widget: 'default' },
-    { path: 'Audit', label: 'Audit', order: 90, collapsed: true, widget: 'default' },
+    { path: 'Identity', label: 'Identity', order: 10, widget: 'default' },
+    { path: 'Audit', label: 'Audit', order: 90, widget: 'default' },
   ],
   fields: [
     formField({
@@ -309,6 +309,7 @@ interface Options {
   lookup?: boolean
   colour?: boolean
   wide?: boolean
+  token?: boolean
   lookupCalls?: string[]
   operations?: string[]
   withoutModel?: boolean
@@ -453,7 +454,9 @@ async function stub(page: Page, calls: string[] = [], options: Options = {}) {
           ? { ...candidate, widget: 'colour' }
           : options.wide && candidate.name === 'limit'
             ? { ...candidate, span: 2 }
-            : candidate,
+            : options.token && candidate.name === 'name'
+              ? { ...candidate, token: true }
+              : candidate,
       ),
       ...(options.choices ? choiceFields : []),
       ...(options.lookup ? [lookupField, parentLookupField] : []),
@@ -621,7 +624,7 @@ test.describe('CRUD form', () => {
     await expect(page.locator('.tabulator-row').first()).toContainText('Yes')
   })
 
-  test('draws the form from the model: groups, widgets, defaults, and a collapsed audit group', async ({
+  test('draws the form from the model: groups, widgets, defaults, and an open audit group', async ({
     page,
   }) => {
     await stub(page)
@@ -633,8 +636,31 @@ test.describe('CRUD form', () => {
     await expect(page.getByTestId('field-name')).toBeEditable()
     await expect(page.getByTestId('field-active')).not.toBeChecked()
     await expect(page.getByTestId('field-locked')).toBeDisabled()
-    await expect(page.getByTestId('group-Audit')).not.toHaveAttribute('open', '')
+    await expect(page.getByTestId('group-Audit')).toHaveAttribute('open', '')
     await expect(page.getByTestId('crud-save')).toBeDisabled()
+  })
+
+  test('keeps a group the user collapsed closed after a reload', async ({ page }) => {
+    let stored: string | null = null
+
+    await stub(page)
+    await page.route('**/api/UserPreference/collapsedCards', (route) => {
+      if (route.request().method() === 'PUT') stored = route.request().postDataJSON().json
+
+      return stored === null
+        ? route.fulfill({ status: 404 })
+        : route.fulfill({ json: { key: 'collapsedCards', json: stored } })
+    })
+    await open(page)
+    await page.getByTestId('crud-new').click()
+    await page.getByTestId('group-Audit').locator('summary').click()
+    await expect.poll(() => stored).toContain(':Audit')
+
+    await page.reload()
+    await page.getByTestId('crud-new').click()
+
+    await expect(page.getByTestId('group-Audit')).not.toHaveAttribute('open', '')
+    await expect(page.getByTestId('group-Identity')).toHaveAttribute('open', '')
   })
 
   test('creates a record, then moves to editing the saved record', async ({ page }) => {
@@ -662,6 +688,22 @@ test.describe('CRUD form', () => {
     await expect(page.getByTestId('crud-delete')).toBeVisible()
   })
 
+  test('says what a name stored as a token will be saved as, only when it differs', async ({
+    page,
+  }) => {
+    await stub(page, [], { token: true })
+    await open(page)
+
+    await page.getByTestId('crud-new').click()
+    await page.getByTestId('field-name').fill('Txn Amount')
+
+    await expect(page.getByTestId('saved-as-name')).toHaveText('Will be saved as Txn_Amount')
+
+    await page.getByTestId('field-name').fill('Txn_Amount')
+
+    await expect(page.getByTestId('saved-as-name')).toHaveCount(0)
+  })
+
   test('opens a record, carries its version on update, and shows audit fields read-only', async ({
     page,
   }) => {
@@ -674,8 +716,6 @@ test.describe('CRUD form', () => {
 
     await expect(page.getByTestId('field-name')).toHaveValue('alpha')
     await expect(page.getByTestId('crud-save')).toBeDisabled()
-
-    await page.getByTestId('group-Audit').locator('summary').click()
 
     await expect(page.getByTestId('field-version')).toHaveText('3')
     await expect(page.getByTestId('field-createdDate')).toContainText('20 Oct 2026')
@@ -803,13 +843,13 @@ test.describe('CRUD form', () => {
     await page.getByTestId('confirm-host-cancel').click()
 
     await expect(page.getByTestId('confirm-host-dialog')).toBeHidden()
-    await expect(page).toHaveURL(/\/administration\/telemetry/)
+    await expect(page).toHaveURL(/section:telemetry/)
     await expect(page.getByTestId('field-name')).toHaveValue('bravo')
 
     await link.click()
     await page.getByTestId('confirm-host-confirm').click()
 
-    await expect(page).not.toHaveURL(/\/administration\/telemetry/)
+    await expect(page).not.toHaveURL(/section:telemetry/)
     expect(dialogs).toHaveLength(0)
   })
 
@@ -1384,10 +1424,26 @@ test.describe('CRUD form', () => {
     await expect(page.getByTestId('field-name')).toHaveValue('alpha')
   })
 
-  test('a save the server refuses because the version moved says so and offers the reload', async ({
+  test('a save the server refuses because the version moved says so and shows the latest version', async ({
     page,
   }) => {
     await stub(page, [], { saveStatus: 409, saveBody: { code: 'VersionConflict' } })
+    await open(page)
+
+    await page.locator('.tabulator-row').first().getByTestId('grid-action-open').click()
+    await page.getByTestId('field-name').fill('my edit')
+    await page.getByTestId('crud-save').click()
+
+    await expect(page.getByTestId('crud-external')).toContainText('your save was refused')
+    await expect(page.getByTestId('crud-external')).toContainText('The latest version is now shown')
+    await expect(page.getByTestId('crud-external-reload')).toHaveCount(0)
+    await expect(page.getByTestId('field-name')).toHaveValue('alpha')
+  })
+
+  test('a save refused by any other conflict keeps the edits and offers the reload', async ({
+    page,
+  }) => {
+    await stub(page, [], { saveStatus: 409, saveBody: { code: 'InUse' } })
     await open(page)
 
     await page.locator('.tabulator-row').first().getByTestId('grid-action-open').click()

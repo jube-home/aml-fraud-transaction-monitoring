@@ -33,6 +33,7 @@ namespace Jube.Test.ModelDrift
         private static readonly DateTime now = new(2026, 11, 10, 12, 0, 0, DateTimeKind.Utc);
         private readonly string score = "Drift" + Guid.NewGuid().ToString("N")[..8];
         private readonly Guid marker = Guid.NewGuid();
+        private static readonly DateTime quiet = new(2020, 6, 10, 12, 0, 0, DateTimeKind.Utc);
         private static readonly ModelDriftOptions options = new(7, 28, 50, 5000);
 
         public Task InitializeAsync() => Task.CompletedTask;
@@ -94,6 +95,71 @@ namespace Jube.Test.ModelDrift
             var notifications = await dbContext.UserNotification.Where(w => w.DedupeKey.Contains(score)).ToListAsync();
             notifications.Select(n => n.RecipientUser).Should().OnlyHaveUniqueItems();
             notifications.Should().OnlyContain(n => n.KindId == 4);
+        }
+
+        private async Task SeedRuleAsync(DbContext dbContext, DateTime from, int count, int fired)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var json = i < fired ? $"{{\"activation\":{{\"{score}\":{{\"visible\":true,\"forced\":false}}}}}}" : "{}";
+
+                await dbContext.ExecuteAsync(
+                    "INSERT INTO \"Archive\" (\"Json\",\"EntityAnalysisModelInstanceEntryGuid\",\"EntryKeyValue\",\"EntityAnalysisModelId\",\"CreatedDate\",\"ReferenceDate\") VALUES (@j::jsonb,@g,@k,1,@d,@d)",
+                    new DataParameter("j", json), new DataParameter("g", Guid.NewGuid()),
+                    new DataParameter("k", marker.ToString()), new DataParameter("d", from.AddMinutes(i)));
+            }
+        }
+
+        private Task<int> InsertRuleAsync(DbContext dbContext)
+        {
+            return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelActivationRule
+            {
+                Name = score, Guid = Guid.NewGuid(), EntityAnalysisModelId = 1, Active = 1, Deleted = 0
+            });
+        }
+
+        [Fact]
+        public async Task ARuleThatStopsMatchingDriftsAsAScoreOfOneAndZeroAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var rule = await InsertRuleAsync(dbContext);
+
+            try
+            {
+                await SeedRuleAsync(dbContext, quiet.AddDays(-20), 100, 30);
+                await SeedRuleAsync(dbContext, quiet.AddDays(-3), 100, 0);
+
+                await ModelDriftJob.RunOnceAsync(dbContext, quiet, options);
+
+                var row = await dbContext.ModelDriftObservation.SingleAsync(w => w.ScoreName == score);
+                (row.SourceId, row.StatusId, row.BaselineCount, row.CurrentCount).Should().Be((5, 3, 100, 100));
+                row.ModelKindId.Should().Be(1);
+            }
+            finally
+            {
+                await dbContext.EntityAnalysisModelActivationRule.Where(w => w.Id == rule).DeleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task ARuleThatMatchedNothingInEitherWindowIsNotRecordedAsDriftAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var rule = await InsertRuleAsync(dbContext);
+
+            try
+            {
+                await SeedRuleAsync(dbContext, quiet.AddDays(-20), 100, 0);
+                await SeedRuleAsync(dbContext, quiet.AddDays(-3), 100, 0);
+
+                await ModelDriftJob.RunOnceAsync(dbContext, quiet, options);
+
+                (await dbContext.ModelDriftObservation.CountAsync(w => w.ScoreName == score)).Should().Be(0);
+            }
+            finally
+            {
+                await dbContext.EntityAnalysisModelActivationRule.Where(w => w.Id == rule).DeleteAsync();
+            }
         }
 
         [Fact]

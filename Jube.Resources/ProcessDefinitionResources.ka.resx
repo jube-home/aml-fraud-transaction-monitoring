@@ -102,4 +102,31 @@
     <data name="VersionNotFound" xml:space="preserve">
     <value>ვერსია არ არსებობს.</value>
   </data>
+  <data name="ProcessTypeRequired" xml:space="preserve">
+    <value>ახალ პროცესს ტიპი სჭირდება.</value>
+  </data>
+  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <value>ასეთი პროცესის ტიპი არ არსებობს.</value>
+  </data>
+  <data name="ProcessTypeFixed" xml:space="preserve">
+    <value>პროცესის ტიპის შეცვლა შეუძლებელია. სხვა ტიპისთვის შექმენით ახალი პროცესი.</value>
+  </data>
+  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <value>ნაბიჯი {0} ვერ გამოიყენება {1} ტიპის პროცესში.</value>
+  </data>
+  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <value>{0} ტიპის პროცესი ვერ შეაგროვებს საქმის ფორმას.</value>
+  </data>
+  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <value>საქმე</value>
+  </data>
+  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <value>დამტკიცება</value>
+  </data>
+  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <value>Ask Jooby</value>
+  </data>
+  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <value>ტრანზაქცია</value>
+  </data>
 </root>

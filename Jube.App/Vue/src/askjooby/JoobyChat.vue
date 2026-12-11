@@ -14,23 +14,15 @@
 <script setup vapor lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Paperclip, Square, X } from 'lucide-vue-next'
 import 'deep-chat'
 import type { DeepChat } from 'deep-chat'
 import { joobyApi } from './api'
 import type { JoobyController } from './controller'
-import {
-  auxiliaryStyle,
-  avatars,
-  chatStyle,
-  inputAreaStyle,
-  messageStyles,
-  textInputStyles,
-} from './deepChatTheme'
+import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from './deepChatTheme'
 import { createDeepChatSurface } from './deepChatSurface'
-import { highlightCodeBlocks } from './highlight'
-import { renderTaskLists } from './taskLists'
+import JoobyComposer from './JoobyComposer.vue'
 import JoobyHealthChip from './JoobyHealthChip.vue'
+import { useDeepChatDecor } from './useDeepChatDecor'
 
 const props = withDefaults(
   defineProps<{
@@ -44,12 +36,11 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
+const { decorate } = useDeepChatDecor()
 const chat = ref<DeepChat>()
-const fileInput = ref<HTMLInputElement>()
 const seconds = ref(0)
 
 let timer: ReturnType<typeof setInterval> | undefined
-let observer: MutationObserver | undefined
 
 const state = props.controller.state
 
@@ -73,12 +64,6 @@ watch(
     }, 1000)
   },
 )
-
-function submittedText(body: unknown): string {
-  const messages = (body as { messages?: { role?: string; text?: string }[] } | undefined)?.messages
-
-  return [...(messages ?? [])].reverse().find((message) => message.role === 'user')?.text ?? ''
-}
 
 async function onFeedback(event: Partial<MouseEvent>): Promise<void> {
   const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
@@ -124,14 +109,7 @@ onMounted(() => {
 
   Object.assign(element, {
     connect: {
-      handler: (
-        body: unknown,
-        signals: { onResponse: (response: never[]) => Promise<void>; onClose: () => void },
-      ) => {
-        void props.controller.send(submittedText(body), true)
-        void signals.onResponse([])
-        signals.onClose()
-      },
+      handler: (_: unknown, signals: { onClose: () => void }) => signals.onClose(),
     },
     displayLoadingBubble: false,
     chatStyle,
@@ -139,11 +117,7 @@ onMounted(() => {
     messageStyles,
     avatars,
     auxiliaryStyle,
-    textInput: {
-      styles: textInputStyles,
-      placeholder: { text: t('askJooby.placeholder') },
-      disabled: props.offline,
-    },
+    textInput: { disabled: true },
     htmlClassUtilities: {
       'jooby-feedback': { events: { click: onFeedback } },
       'jooby-flag': { events: { click: onFlag } },
@@ -152,46 +126,13 @@ onMounted(() => {
 
   props.controller.attach(createDeepChatSurface(element))
 
-  const name = (): void => {
-    element.shadowRoot
-      ?.querySelectorAll<HTMLElement>('[role="button"]:not([aria-label])')
-      .forEach((button) => button.setAttribute('aria-label', t('askJooby.send')))
-
-    element.shadowRoot?.querySelectorAll<HTMLElement>('#messages, .messages').forEach((log) => {
-      log.setAttribute('role', 'log')
-      log.setAttribute('aria-live', 'polite')
-      log.setAttribute('aria-relevant', 'additions')
-      log.setAttribute('aria-label', t('askJooby.conversationLog'))
-    })
-
-    if (element.shadowRoot) {
-      renderTaskLists(element.shadowRoot)
-      void highlightCodeBlocks(element.shadowRoot)
-    }
-  }
-
-  observer = new MutationObserver(name)
-  requestAnimationFrame(() => {
-    if (!element.shadowRoot) return
-
-    name()
-    observer?.observe(element.shadowRoot, { childList: true, subtree: true })
-  })
+  decorate(element)
 })
 
 onBeforeUnmount(() => {
-  observer?.disconnect()
   stopTimer()
   props.controller.attach(undefined)
 })
-
-function onFilesChosen(event: Event): void {
-  const input = event.target as HTMLInputElement
-
-  for (const file of Array.from(input.files ?? [])) void props.controller.attachFile(file)
-
-  input.value = ''
-}
 </script>
 
 <template>
@@ -200,7 +141,7 @@ function onFilesChosen(event: Event): void {
       <deep-chat
         ref="chat"
         class="absolute inset-0"
-        style="font-family: inherit"
+        :style="{ fontFamily: 'inherit' }"
         data-testid="deep-chat"
       ></deep-chat>
       <div
@@ -329,53 +270,11 @@ function onFilesChosen(event: Event): void {
       </button>
     </fieldset>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <template v-if="props.attachments && !props.offline">
-        <button type="button" class="btn btn-sm" data-testid="attach" @click="fileInput?.click()">
-          <Paperclip aria-hidden="true" class="size-4" />
-          {{ t('askJooby.attach') }}
-        </button>
-        <input
-          ref="fileInput"
-          type="file"
-          class="hidden"
-          multiple
-          :aria-label="t('askJooby.attachInput')"
-          @change="onFilesChosen"
-        />
-        <span
-          v-for="attachment in state.pending"
-          :key="attachment.key"
-          class="badge badge-neutral gap-1"
-        >
-          {{
-            attachment.uploading
-              ? t('askJooby.uploading', { name: attachment.name })
-              : attachment.name
-          }}
-          <button
-            v-if="!attachment.uploading"
-            type="button"
-            class="btn btn-ghost btn-xs btn-square"
-            :aria-label="t('askJooby.removeAttachment', { name: attachment.name })"
-            @click="props.controller.removeAttachment(attachment.key)"
-          >
-            <X aria-hidden="true" class="size-3" />
-          </button>
-        </span>
-      </template>
-      <button
-        v-if="state.busy"
-        type="button"
-        class="btn btn-sm ms-auto"
-        :disabled="!state.allowStop"
-        data-testid="stop"
-        @click="props.controller.stop()"
-      >
-        <Square aria-hidden="true" class="size-4" />
-        {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
-      </button>
-    </div>
+    <JoobyComposer
+      :controller="props.controller"
+      :offline="props.offline"
+      :attachments="props.attachments"
+    />
 
     <p
       v-if="state.hasExchange && state.conversationId !== null"

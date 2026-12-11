@@ -32,7 +32,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelAbstractionRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelAbstractionRuleFilter", OperationKind.Read, true, false,
-                    "Returns the Abstraction Rules matching query builder JSON, keyset-paged and capped.",
+                    "Returns the Abstraction Rules matching query builder JSON, keyset-paged and capped." +
+                    " Rules whose name starts with Example on the demonstration model are worked examples of the rule language; filter Description for the construct wanted.",
                     EntityAnalysisModelAbstractionRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelAbstractionRuleCount", OperationKind.Read, true, false,

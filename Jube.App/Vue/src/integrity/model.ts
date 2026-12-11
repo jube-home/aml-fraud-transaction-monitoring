@@ -353,15 +353,22 @@ export const approvalKinds: ApprovalKindInfo[] = [
   },
   {
     kind: 22,
-    name: 'Force override',
+    name: 'Model override',
     endpoint: '/api/EntityAnalysisModelOverride',
     historyRoute: 'EntityAnalysisModelOverrideVersionHistory',
   },
   {
     kind: 23,
-    name: 'Force rule override',
+    name: 'Rule override',
     endpoint: '/api/EntityAnalysisModelActivationRuleOverride',
     historyRoute: 'EntityAnalysisModelActivationRuleOverrideVersionHistory',
+  },
+  { kind: 24, name: 'Held payment request', endpoint: null, historyRoute: null },
+  {
+    kind: 25,
+    name: 'Release hook',
+    endpoint: '/api/EntityAnalysisModelReleaseHook',
+    historyRoute: 'EntityAnalysisModelReleaseHookVersionHistory',
   },
 ]
 
@@ -373,6 +380,9 @@ export function approvalKindOf(kind: number): ApprovalKindInfo | undefined {
   return approvalKinds.find((entry) => entry.kind === kind)
 }
 
+export const analyticsInstanceKind = 18
+export const holdDecisionKind = 24
+
 const valueParentKind: Record<number, number> = { 3: 2, 5: 4 }
 
 export interface PendingEntity {
@@ -383,6 +393,8 @@ export interface PendingEntity {
   deleted: boolean
   makerUser: string | null
   parentId: number | null
+  scopeKey?: string | null
+  scopeValue?: string | null
   values: PendingEntity[]
   valueCount: number
   change: 'deletion' | 'edit'
@@ -450,6 +462,79 @@ export function pendingGroups(rows: PendingRow[]): PendingGroup[] {
   }
 
   return groups
+}
+
+export interface RecordAwaiting {
+  own: boolean
+  deletion: boolean
+  values: number
+}
+
+export function awaitingByRecord(rows: PendingRow[], kind: number): Map<number, RecordAwaiting> {
+  const valueKind = approvalKindOf(kind)?.valueKind
+  const found = new Map<number, RecordAwaiting>()
+
+  const entryOf = (id: number): RecordAwaiting => {
+    let entry = found.get(id)
+
+    if (!entry) {
+      entry = { own: false, deletion: false, values: 0 }
+      found.set(id, entry)
+    }
+
+    return entry
+  }
+
+  for (const row of rows) {
+    if (row.kind === kind) {
+      const entry = entryOf(row.entityId)
+
+      entry.own = true
+      entry.deletion = row.deleted
+    } else if (valueKind !== undefined && row.kind === valueKind && row.parentId !== null) {
+      entryOf(row.parentId).values += 1
+    }
+  }
+
+  return found
+}
+
+export function awaitingByKind(rows: PendingRow[]): Map<number, number> {
+  const counts = new Map<number, number>()
+
+  for (const row of rows) {
+    counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1)
+
+    const parentKind = valueParentKind[row.kind]
+
+    if (parentKind !== undefined && row.parentId !== null) {
+      counts.set(parentKind, (counts.get(parentKind) ?? 0) + 1)
+    }
+  }
+
+  return counts
+}
+
+export function awaitingInList(
+  rows: PendingRow[],
+  kind: number,
+  parent: number | string | undefined,
+): number {
+  const valueKind = approvalKindOf(kind)?.valueKind
+
+  return rows.filter(
+    (row) =>
+      (row.kind === kind && (row.parentId === null || row.parentId === parent)) ||
+      (valueKind !== undefined && row.kind === valueKind),
+  ).length
+}
+
+export function awaitingValuesOf(rows: PendingRow[], kind: number, id: number): number {
+  const valueKind = approvalKindOf(kind)?.valueKind
+
+  return valueKind === undefined
+    ? 0
+    : rows.filter((row) => row.kind === valueKind && row.parentId === id).length
 }
 
 export function instanceSummary(instance: EngineInstance): number {

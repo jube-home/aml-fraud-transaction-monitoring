@@ -14,7 +14,10 @@
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
+using Jube.Data.Query;
 using Jube.Data.Repository;
+using Jube.Data.Repository.Models;
 using Jube.Dto.EntityAnalysisModelActivationRuleOverride;
 using Jube.Dto.Filter;
 using Jube.Dto.Overrides;
@@ -22,6 +25,7 @@ using Jube.Dto.Validation;
 using Jube.Resources;
 using Jube.Service.Agent;
 using Jube.Service.Agent.Models;
+using Jube.Service.EntityApproval;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Exceptions.EntityAnalysisModelActivationRuleOverride;
 using Jube.Service.Observability;
@@ -40,6 +44,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
         private const int MaxListTake = 200;
         private static readonly int[] permissions = [2];
         private static readonly int[] forceOverridePermissions = [62];
+        private readonly EntityApprovalService approvalService;
         private readonly ILog auditLog;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
@@ -65,7 +70,15 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
             validator = new EntityAnalysisModelActivationRuleOverrideDtoValidator(
                 new EntityAnalysisModelRepository(dbContext, userName),
-                new EntityAnalysisModelActivationRuleRepository(dbContext, userName), strings);
+                new EntityAnalysisModelActivationRuleRepository(dbContext, userName), strings, repository);
+            approvalService = new EntityApprovalService(dbContext, userName, tenantRegistryId, permissionValidation,
+                log, ApprovalRequirements.Defaults, serviceChangeBus);
+        }
+
+        private Task<bool> SettleAsync(int id, CancellationToken token)
+        {
+            return approvalService.ApproveWhenNoneRequiredAsync(
+                EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, id, token);
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -538,7 +551,9 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
         }
 
         [Description("Registers a new Activation-Rule-scoped Override against a Model/Activation Rule in the " +
-                     "caller's tenant. Not idempotent -- calling twice creates two rows.")]
+                     "caller's tenant. Not idempotent -- calling twice creates two rows. The Override waits " +
+                     "for the approval the model requires for overrides and has no effect on scoring until " +
+                     "approved; where the model requires none it acts at once.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleOverrideCreate", OperationKind.Write,
             Idempotent = false)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> InsertAsync(
@@ -547,6 +562,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
+            EscapeTokens(model);
 
             using var op = OperationScope.Start("EntityAnalysisModelActivationRuleOverride", "Create", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -578,6 +594,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
                 var saved = await repository
                     .InsertAsync(EntityAnalysisModelActivationRuleOverrideMapper.ToPoco(model), token)
                     .ConfigureAwait(false);
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -634,6 +652,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
+            EscapeTokens(model);
 
             using var op = OperationScope.Start("EntityAnalysisModelActivationRuleOverride", "Validate", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -679,7 +698,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
                      "it is soft-deleted (override turned off), otherwise a new row is created (override " +
                      "turned on). NOT idempotent -- calling this twice in succession with the same arguments " +
                      "turns the override on then off. The DTO's own Active field is ignored; only row " +
-                     "existence matters.")]
+                     "existence matters. Turning on and turning off each wait for the approval the model " +
+                     "requires for overrides, the last approved state applying meanwhile.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleOverrideUpdate", OperationKind.Write,
             Idempotent = false)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> UpdateAsync(
@@ -691,6 +711,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
+            EscapeTokens(model);
 
             using var op = OperationScope.Start("EntityAnalysisModelActivationRuleOverride", "Update", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -737,6 +758,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
                     throw new NotFoundException("The Override was not found.", ex);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -810,6 +833,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
+            EscapeTokens(model);
 
             using var op = OperationScope.Start("EntityAnalysisModelActivationRuleOverride",
                 "UpdateDeleteExpiryDate", userName, tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -865,6 +889,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
                     throw new NotFoundException("The Override was not found.", ex);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -933,6 +959,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
+            EscapeTokens(model);
 
             using var op = OperationScope.Start("EntityAnalysisModelActivationRuleOverride",
                 "UpdateOverrideKind", userName, tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -984,6 +1011,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
                     throw new NotFoundException("The Override was not found.", ex);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -1037,8 +1066,9 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
         }
 
         [Description("Deletes an Activation-Rule-scoped Override in the caller's tenant by its Id. Reversible " +
-                     "at the data level, but treat as destructive -- the Override immediately stops applying " +
-                     "on transaction invocation.")]
+                     "at the data level, but treat as destructive. The removal waits for the approval the " +
+                     "model requires for overrides, and the approved Override keeps applying until the " +
+                     "removal is approved; where the model requires none it stops applying at once.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleOverrideDelete", OperationKind.Delete,
             Idempotent = true, Destructive = true)]
         public async Task DeleteAsync(
@@ -1072,6 +1102,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
                     throw new NotFoundException("The Override was not found.", ex);
                 }
+
+                await SettleAsync(id, token).ConfigureAwait(false);
 
                 op.Entity(id);
                 op.Deleted();
@@ -1118,7 +1150,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
 
         [Description(
             "Resubmits a rejected Force Activation Rule Override for approval again, unchanged, opening a fresh approval " +
-            "cycle without requiring an edit. Requires the Force Override permission. Use after a rejection " +
+            "cycle without requiring an edit. Requires the Force Override permission when the override is Force. Use after a rejection " +
             "was explained and the maker still wants the same change (including a removal) approved.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleOverrideResubmit", OperationKind.Write, Idempotent = false)]
         public async Task<EntityAnalysisModelActivationRuleOverrideDto> ResubmitAsync(
@@ -1135,8 +1167,15 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
             try
             {
                 EnsurePermitted("EntityAnalysisModelActivationRuleOverride.Resubmit");
+                var subject = await repository.GetByIdIncludingRemovedAsync(id, token).ConfigureAwait(false);
+
+                if (subject == null)
+                {
+                    throw new NotFoundException("The Override was not found.");
+                }
+
                 EnsureForceOverridePermitted("EntityAnalysisModelActivationRuleOverride.Resubmit",
-                    EntityAnalysisModelOverrideKind.Force);
+                    (EntityAnalysisModelOverrideKind)subject.OverrideKind.GetValueOrDefault());
 
                 ActivationRuleOverridePoco saved;
 
@@ -1152,6 +1191,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
                 {
                     throw Refused(ex.Message);
                 }
+
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -1230,6 +1271,8 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
                     throw Refused(ex.Message);
                 }
 
+                await SettleAsync(saved.Id, token).ConfigureAwait(false);
+
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
                 op.Updated();
@@ -1275,6 +1318,20 @@ namespace Jube.Service.EntityAnalysisModelActivationRuleOverride
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(EntityAnalysisModelActivationRuleOverrideDto model)
+        {
+            if (model.OverrideKey != null)
+            {
+                model.OverrideKey = TokenName.Escape(model.OverrideKey);
+            }
+
+            if (model.EntityAnalysisModelActivationRuleName != null)
+            {
+                model.EntityAnalysisModelActivationRuleName =
+                    TokenName.Escape(model.EntityAnalysisModelActivationRuleName);
+            }
         }
 
         private void EnsureForceOverridePermitted(string op, EntityAnalysisModelOverrideKind overrideKind)

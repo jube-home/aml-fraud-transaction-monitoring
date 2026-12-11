@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Data.Reporting;
+using Jube.Data.Schema;
 using Xunit;
 
 namespace Jube.Test.AskJooby
@@ -24,7 +25,7 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "Unit")]
     public sealed class PostgresSqlValidatorCorpusTests
     {
-        private static readonly IReadOnlyDictionary<string, string> allowed =
+        internal static readonly IReadOnlyDictionary<string, string> allowed =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Archive"] =
@@ -304,13 +305,15 @@ namespace Jube.Test.AskJooby
             foreach (var function in deniedFunctions)
             {
                 var name = function[..function.IndexOf('(')];
-                var shapes = new List<string> { function, function.ToUpperInvariant() };
-
-                shapes.Add(name.StartsWith("pg_", StringComparison.Ordinal)
-                    ? "pg_catalog." + function
-                    : "public." + function);
-
-                shapes.Add("\"" + name + "\"" + function[name.Length..]);
+                var shapes = new List<string>
+                {
+                    function,
+                    function.ToUpperInvariant(),
+                    name.StartsWith("pg_", StringComparison.Ordinal)
+                        ? "pg_catalog." + function
+                        : "public." + function,
+                    "\"" + name + "\"" + function[name.Length..]
+                };
 
                 foreach (var shape in shapes)
                 {
@@ -346,17 +349,13 @@ namespace Jube.Test.AskJooby
 
         public static IEnumerable<object[]> ProtectedTableCases()
         {
-            foreach (var table in protectedTables)
-            {
-                foreach (var spelling in tableSpellings)
+            return from table in protectedTables
+                from spelling in tableSpellings
+                select new object[]
                 {
-                    yield return
-                    [
-                        string.Format(spelling, table, table.ToLowerInvariant(), table.ToUpperInvariant(),
-                            string.Empty, string.Concat(table.Select(c => $"\\{(int)c:x4}")))
-                    ];
-                }
-            }
+                    string.Format(spelling, table, table.ToLowerInvariant(), table.ToUpperInvariant(),
+                        string.Empty, string.Concat(table.Select(c => $"\\{(int)c:x4}")))
+                };
         }
 
         public static IEnumerable<object[]> CatalogueCases()
@@ -496,7 +495,7 @@ namespace Jube.Test.AskJooby
 
             if (sql.Contains("\"Archive\"", StringComparison.OrdinalIgnoreCase))
             {
-                rewritten.Should().Contain("public.\"UserInTenant\"",
+                rewritten.Should().Contain($"{ApplicationSchema.Name}.\"UserInTenant\"",
                     "the template's own tenancy relation is qualified so no expression can capture it");
             }
 
@@ -597,10 +596,7 @@ namespace Jube.Test.AskJooby
             {
                 var thrown = Record.Exception(() => PostgresSqlValidator.RewriteTableReferences(sql, allowed));
 
-                if (thrown != null)
-                {
-                    thrown.Should().BeOfType<InvalidOperationException>();
-                }
+                thrown?.Should().BeOfType<InvalidOperationException>();
             }
         }
 

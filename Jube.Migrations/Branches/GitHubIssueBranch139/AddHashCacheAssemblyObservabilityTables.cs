@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107210000)]
-    public class AddHashCacheAssemblyObservabilityTables : Migration
+    public class AddHashCacheAssemblyObservabilityTables : AnnouncedMigration
     {
         public override void Up()
         {

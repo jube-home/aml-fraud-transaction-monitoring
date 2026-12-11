@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>Radspannet måste vara noll eller större.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>Kolumnstart måste ligga mellan noll och 1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>Radstart måste ligga mellan noll och 1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>En layout måste lista mellan en och 200 brickor, varje bricka en gång.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>Visa ett diagram, ett rutnät eller båda.</value>
   </data>

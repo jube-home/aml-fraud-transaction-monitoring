@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic.Models;
 using Jube.Service.Agent.Models;
@@ -32,7 +33,7 @@ namespace Jube.Test.Service.Agent
     public sealed class ServiceToolCatalogueTests
     {
         private static readonly string[] permissionFreeOperations =
-            ["QueryBuilderOperatorsList", "VisualisationRegistryListByShowInDirectory", "GraphRegistryListByShowInDirectory"];
+            ["QueryBuilderOperatorsList"];
 
         [Fact]
         public void EveryToolNameIsUniqueAcrossTheWholeCatalogue()
@@ -94,7 +95,7 @@ namespace Jube.Test.Service.Agent
 
         private static ServiceAgentBindingContext Context(bool readOnly = false)
         {
-            return new ServiceAgentBindingContext(null!, "test-user", null!, default, readOnly);
+            return new ServiceAgentBindingContext(null!, "test-user", null!, readOnly, CancellationToken.None);
         }
 
         [Fact]

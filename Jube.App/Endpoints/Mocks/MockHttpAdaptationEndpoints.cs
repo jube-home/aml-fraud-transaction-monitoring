@@ -40,17 +40,41 @@ namespace Jube.App.Endpoints.Mocks
     // exactly - they emulate what an external Plumber endpoint sends, not what Jube's API returns.
     public static class MockHttpAdaptationEndpoints
     {
-        private static readonly JsonSerializerSettings wireSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings wireSettings = new()
         {
             NullValueHandling = NullValueHandling.Ignore,
             Formatting = Formatting.Indented
         };
 
         // The index listing was serialised by MVC's Newtonsoft formatter with Jube's camelCase resolver.
-        private static readonly JsonSerializerSettings apiSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings apiSettings = new()
         {
             ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }
         };
+
+        private static readonly string[] indexEntries =
+        [
+            "BareNumber - rule 1: a bare JSON number is a legal whole-body response, forever.",
+            "BareNumberArrayWrapped - legacy Plumber [x] array wrapping, still legal.",
+            "Minimal - {\"Value\":...} and nothing else: the floor of the contract.",
+            "Glm - Native-calibrated probability, exact Coefficient/Relative contribution, ExpectedPositiveRate.",
+            "RandomForestCalibrated - Isotonic-calibrated probability with a validation artifact.",
+            "RandomForestUncalibrated - no artifact: raw VoteFraction, Calibrated false, not suppressed.",
+            "C5 - Platt-calibrated probability with a fired-path Journey (Tree conditions).",
+            "XgBoost - Native binary:logistic; Value in Probability, weights in LogOdds.",
+            "SvmLinear - Platt-scaled probability with exact DecisionFunction contributions.",
+            "SvmRadial - Platt-scaled probability, no contribution, Calibrated false (no artifact shipped).",
+            "SvmDecisionValueMode - opt-in decision-value mode: Value itself in DecisionFunction space.",
+            "BayesianNetworkBootstrapStrength - primary method: bootstrap arc strength and direction.",
+            "BayesianNetworkArcStrength - opt-in secondary method: BIC score delta on arc removal.",
+            "NeuralNetwork - sigmoid output, ConnectionWeight contribution, honestly uncalibrated.",
+            "ExpertRule - a validated rule reporting a calibrated probability, Tree-shaped Journey.",
+            "StaleCalibration - Method/Space would justify Calibrated, but Model.Validation.Stale forces false.",
+            "Suppressed - Error non-null, Value explicitly null: must not be fed downstream.",
+            "LegacyError - v1.0 shape {Value:0.0,Error:...}: parseable, but now treated as suppressed.",
+            "MalformedJson - not parseable as a bare number or an Adaptation object.",
+            "EmptyBody - a 200 with no content at all.", "ServerError - a 500 with a non-protocol plain-text body."
+        ];
 
         public static void MapMockHttpAdaptationEndpoints(this IEndpointRouteBuilder endpoints)
         {
@@ -152,29 +176,7 @@ namespace Jube.App.Endpoints.Mocks
 
         private static IResult Index()
         {
-            return Json(new[]
-            {
-                "BareNumber - rule 1: a bare JSON number is a legal whole-body response, forever.",
-                "BareNumberArrayWrapped - legacy Plumber [x] array wrapping, still legal.",
-                "Minimal - {\"Value\":...} and nothing else: the floor of the contract.",
-                "Glm - Native-calibrated probability, exact Coefficient/Relative contribution, ExpectedPositiveRate.",
-                "RandomForestCalibrated - Isotonic-calibrated probability with a validation artifact.",
-                "RandomForestUncalibrated - no artifact: raw VoteFraction, Calibrated false, not suppressed.",
-                "C5 - Platt-calibrated probability with a fired-path Journey (Tree conditions).",
-                "XgBoost - Native binary:logistic; Value in Probability, weights in LogOdds.",
-                "SvmLinear - Platt-scaled probability with exact DecisionFunction contributions.",
-                "SvmRadial - Platt-scaled probability, no contribution, Calibrated false (no artifact shipped).",
-                "SvmDecisionValueMode - opt-in decision-value mode: Value itself in DecisionFunction space.",
-                "BayesianNetworkBootstrapStrength - primary method: bootstrap arc strength and direction.",
-                "BayesianNetworkArcStrength - opt-in secondary method: BIC score delta on arc removal.",
-                "NeuralNetwork - sigmoid output, ConnectionWeight contribution, honestly uncalibrated.",
-                "ExpertRule - a validated rule reporting a calibrated probability, Tree-shaped Journey.",
-                "StaleCalibration - Method/Space would justify Calibrated, but Model.Validation.Stale forces false.",
-                "Suppressed - Error non-null, Value explicitly null: must not be fed downstream.",
-                "LegacyError - v1.0 shape {Value:0.0,Error:...}: parseable, but now treated as suppressed.",
-                "MalformedJson - not parseable as a bare number or an Adaptation object.",
-                "EmptyBody - a 200 with no content at all.", "ServerError - a 500 with a non-protocol plain-text body."
-            });
+            return Json(indexEntries);
         }
 
         // Rule 1: a bare JSON number remains a legal whole-body response, forever.
@@ -860,7 +862,7 @@ namespace Jube.App.Endpoints.Mocks
 
         private static IResult EmptyBody()
         {
-            return Results.Content(String.Empty, "application/json", null, StatusCodes.Status200OK);
+            return Results.Content(string.Empty, "application/json", null, StatusCodes.Status200OK);
         }
 
         // PostAsync does not inspect the status code before reading the body: a 5xx with a

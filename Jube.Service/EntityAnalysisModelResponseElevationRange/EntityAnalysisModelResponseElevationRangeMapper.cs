@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Helpers;
 using Jube.Dto.EntityAnalysisModelResponseElevationRange;
 
 namespace Jube.Service.EntityAnalysisModelResponseElevationRange
@@ -37,6 +38,8 @@ namespace Jube.Service.EntityAnalysisModelResponseElevationRange
                     Label = Label(range.Name, range.Minimum.GetValueOrDefault(), range.Maximum.GetValueOrDefault()),
                     Decline = range.Decline == 1,
                     Hold = range.Hold == 1,
+                    HoldPeriodInterval = range.HoldPeriodInterval,
+                    HoldPeriodValue = range.HoldPeriodValue,
                     Active = range.Active == 1,
                     Locked = range.Locked == 1,
                     Content = range.Content,
@@ -65,7 +68,7 @@ namespace Jube.Service.EntityAnalysisModelResponseElevationRange
 
         public static List<EntityAnalysisModelResponseElevationRangeDto> ToDto(IEnumerable<RangePoco>? source)
         {
-            return (source ?? Enumerable.Empty<RangePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static RangePoco ToPoco(EntityAnalysisModelResponseElevationRangeDto dto)
@@ -81,6 +84,11 @@ namespace Jube.Service.EntityAnalysisModelResponseElevationRange
                 Maximum = dto.Maximum,
                 Decline = (byte)(dto.Decline ? 1 : 0),
                 Hold = (byte)(dto.Hold ? 1 : 0),
+                HoldPeriodHours = dto.Hold
+                    ? IntervalDuration.WholeHours(dto.HoldPeriodInterval, dto.HoldPeriodValue)
+                    : null,
+                HoldPeriodInterval = dto.Hold ? dto.HoldPeriodInterval : null,
+                HoldPeriodValue = dto.Hold ? dto.HoldPeriodValue : null,
                 Active = (byte)(dto.Active ? 1 : 0),
                 Locked = (byte)(dto.Locked ? 1 : 0),
                 Content = dto.Content,

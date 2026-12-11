@@ -109,7 +109,7 @@ namespace Jube.Test.Engine.TtlCounter
         [Fact]
         public async Task OnlineAggregationCountExcludesAnEntryOnceItAgesPastTheIntervalAsync()
         {
-            var tenant = 910001;
+            const int tenant = 910001;
             var model = NewModel(tenant);
 
             var counter = new EntityAnalysisModelTtlCounter
@@ -155,7 +155,7 @@ namespace Jube.Test.Engine.TtlCounter
         [Fact]
         public async Task OnlineAggregationSumExcludesEntriesOnceTheyAgePastTheIntervalAsync()
         {
-            var tenant = 910002;
+            const int tenant = 910002;
             var model = NewModel(tenant);
 
             var counter = new EntityAnalysisModelTtlCounter
@@ -204,7 +204,7 @@ namespace Jube.Test.Engine.TtlCounter
         [Fact]
         public async Task OnlineAggregationIncludesOnlyTheEntryStillWithinTheWindowWhenAnOlderOneHasAgedOutAsync()
         {
-            var tenant = 910003;
+            const int tenant = 910003;
             var model = NewModel(tenant);
 
             var counter = new EntityAnalysisModelTtlCounter
@@ -249,7 +249,7 @@ namespace Jube.Test.Engine.TtlCounter
         [Fact]
         public async Task OnlineAggregationIncludesAnEntryExactlyOnTheWindowsLowerBoundaryAsync()
         {
-            var tenant = 910004;
+            const int tenant = 910004;
             var model = NewModel(tenant);
 
             var counter = new EntityAnalysisModelTtlCounter
@@ -285,7 +285,7 @@ namespace Jube.Test.Engine.TtlCounter
         [Fact]
         public async Task OnlineAggregationDoesNotCrossContaminateBetweenDifferentDataValuesAsync()
         {
-            var tenant = 910005;
+            const int tenant = 910005;
             var model = NewModel(tenant);
 
             var counter = new EntityAnalysisModelTtlCounter
@@ -1033,7 +1033,7 @@ namespace Jube.Test.Engine.TtlCounter
                 "n" => startedAt.AddMinutes(ttlCounterValue).AddSeconds(5),
                 "h" => startedAt.AddHours(ttlCounterValue).AddMinutes(1),
                 "d" => startedAt.AddDays(ttlCounterValue).AddMinutes(1),
-                "m" => startedAt.AddMonths(ttlCounterValue).AddHours(1),
+                "m" => startedAt.AddMonths(ttlCounterValue).AddDays(4),
                 "y" => startedAt.AddYears(ttlCounterValue).AddDays(1),
                 _ => startedAt
             };

@@ -55,6 +55,6 @@
     <value>वह वार्तालाप मौजूद नहीं है।</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>वह टर्न मौजूद नहीं है।</value>
+    <value>वह रन मौजूद नहीं है।</value>
   </data>
 </root>

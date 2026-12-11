@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Background Processing Performance
-nav_order: 12
-parent: API
+nav_order: 5
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 
@@ -20,8 +20,8 @@ One row per Archiver stage per Model roughly every minute, with `TotalMicrosecon
 |---------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1       | BuildArchiveJson      | Serialising the Archive payload of the invocation to JSON.                                                                                                                                                                                                                    |
 | 2       | CaseCreationDispatch  | Handing that payload off to case creation (synchronous reprocessing recall, or enqueuing for the normal asynchronous path).                                                                                                                                                   |
-| 3       | RdbmsArchiveWrite     | The per-item RDBMS archive write (a reprocessing update) or buffered insert.                                                                                                                                                                                                  |
-| 4       | BulkCopyArchiveBuffer | The periodic buffered bulk copy of accumulated archive rows, timed and flushed independently of any single invocation (`EntityAnalysisModelInstanceEntryGuid` is null in `ArchiverWarning` below for this stage specifically, since it operates on a batch rather than one item). |
+| 3       | RdbmsArchiveWrite     | Preparing each archive row for the write (or, for reprocessing, its update).                                                                                                                                                                                                  |
+| 4       | BulkCopyArchiveBuffer | The bulk copy of a batch taken from the archive queue (`EntityAnalysisModelInstanceEntryGuid` is null in `ArchiverWarning` below for this stage, since it operates on a batch rather than one item). |
 
 ```sql
 select "StageName", "TotalMicroseconds", "MinMicroseconds", "MaxMicroseconds", "InvokeCount", "CreatedDate"
@@ -46,7 +46,7 @@ Each stage duration is also recorded to `jube.engine.archiver.stage.duration`, a
 
 ## `ArchiverWarning`
 
-One row per Archiver stage invocation that took longer than `ArchiverWarnThresholdMilliseconds` (see [Environment Variables](../../EnvironmentVariables/index.html)), which defaults to 10 seconds, being deliberately much higher than an in-thread invoke trace threshold, since RDBMS writes and buffered bulk copies are routinely slow by nature. The row carries the Model, the specific invocation (`EntityAnalysisModelInstanceEntryGuid`, null for `BulkCopyArchiveBuffer`), which stage was slow, and its actual duration, such that a slow Archiver backlog can be traced to the specific item and cause, and not only to the aggregate stage statistics above.
+One row per Archiver stage invocation that took longer than `ArchiverWarnThresholdMilliseconds` (see [Environment Variables](../../EnvironmentVariables/index.html)), which defaults to 10 seconds, being deliberately much higher than an in-thread invoke trace threshold, since RDBMS writes and bulk copies are routinely slow by nature. The row carries the Model, the specific invocation (`EntityAnalysisModelInstanceEntryGuid`, null for `BulkCopyArchiveBuffer`), which stage was slow, and its actual duration, such that a slow Archiver backlog can be traced to the specific item and cause, and not only to the aggregate stage statistics above.
 
 Up to the last 100000 rows are also browsable without a database connection via `GET /api/ArchiverWarning` (landlord tenant only, any other caller receiving 403), or as Archiver warnings in the Engine family of the Performance page. The endpoint accepts the same `from`, `to`, `stageId`, `take`, `samplePercentage`, `sortField` and `sortDirection` as `ArchiverStagePerformanceCounter` above, and `statistics` covers `durationMicroseconds` only.
 
@@ -54,7 +54,7 @@ Each breach also increments `jube.engine.archiver.warn.count`, an OpenTelemetry 
 
 ## `CaseCreationStagePerformanceCounter`
 
-The same per-minute rollup, for the stages of case creation. It is not scoped to any Model, as case creation is a single global queue shared by every model:
+The same per-minute rollup, for the stages of case creation. It is not scoped to any Model, the figures being those of case creation across every model:
 
 | stageId | Stage                          | Description                                                                                                                              |
 |---------|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
@@ -89,7 +89,7 @@ Up to the last 100000 rows are also browsable without a database connection via 
 
 ## `CaptureQueueHealth`
 
-The three warning captures above (`ArchiverWarning`, `CaseCreationWarning` and `ModelInvokeWarning`), together with three more elsewhere in the platform (`RespSentinelEvent`, `RespConnectionEvent` and the in-process `OpenTelemetryMetric` aggregation described in [Infrastructure Health Metrics](../InfrastructureHealthMetrics/index.html#local-capture-of-jubes-own-opentelemetry-metrics)), share the same shape, being a bounded in-memory queue (20000 entries, or 10000 distinct series for `OpenTelemetryMetric`) to which something enqueues and which a background flush drains once a minute. `CaptureQueueHealth` is the health check over all six of them, having one row per queue per minute, with `QueueDepth` (how many entries were sitting in the queue at the moment it flushed, normally near zero) and `DroppedCount` (how many were dropped because the queue was full since the previous flush, always zero in healthy operation). A `QueueDepth` that never falls, or any `DroppedCount` that is not zero, is worth investigating immediately, as either means that real data is being delayed or silently discarded.
+The three warning captures above (`ArchiverWarning`, `CaseCreationWarning` and `ModelInvokeWarning`), together with four more elsewhere in the platform (`RespSentinelEvent`, `RespOrchestratorEvent`, `RespConnectionEvent` and the in-process `OpenTelemetryMetric` aggregation described in [Infrastructure Health Metrics](../InfrastructureHealthMetrics/index.html#local-capture-of-jubes-own-opentelemetry-metrics)), share the same shape, being a bounded in-memory queue (20000 entries, or 10000 distinct series for `OpenTelemetryMetric`) to which something enqueues and which a background flush drains once a minute. `CaptureQueueHealth` is the health check over all seven of them, having one row per queue per minute, with `QueueDepth` (how many entries were sitting in the queue at the moment it flushed, normally near zero) and `DroppedCount` (how many were dropped because the queue was full since the previous flush, always zero in healthy operation). A `QueueDepth` that never falls, or any `DroppedCount` that is not zero, is worth investigating immediately, as either means that real data is being delayed or silently discarded.
 
 Unlike the stage and warning tables above, this table never skips a row even when nothing happened. A flatline at zero depth and zero drops is itself the useful signal, being distinct from an absence of data because nothing happened, and an operator watching the page needs a continuous timeline for each queue, not only rows when something goes wrong.
 
@@ -110,3 +110,4 @@ Up to the last 100000 rows are also browsable without a database connection via 
 | 4       | RespSentinelEvent   |
 | 5       | RespConnectionEvent |
 | 6       | OpenTelemetryMetric |
+| 7       | RespOrchestratorEvent |

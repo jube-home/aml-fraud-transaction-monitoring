@@ -18,6 +18,7 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
@@ -133,76 +134,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<GraphRegistryEdge> UpdateAsync(GraphRegistryEdge model, CancellationToken token = default)
+        public Task<GraphRegistryEdge> UpdateAsync(GraphRegistryEdge model, CancellationToken token = default)
         {
-            var existing = await dbContext.GraphRegistryEdge.FirstOrDefaultAsync(w => w.Id == model.Id
-                && w.GraphRegistry.TenantRegistryId == tenantRegistryId
-                && (w.Deleted == 0 || w.Deleted == null)
-                && (w.Locked == 0 || w.Locked == null), token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            model.CreatedUser = existing.CreatedUser;
-            model.CreatedDate = existing.CreatedDate;
-            model.UpdatedUser = userName;
-            model.UpdatedDate = DateTime.UtcNow;
-            model.GraphRegistryId = existing.GraphRegistryId;
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-            model.Version = existing.Version + 1;
-            model.Guid = existing.Guid;
-            model.ImportId = existing.ImportId;
-
-            await dbContext.UpdateAsync(model, token: token);
-
-            var restricted = model.Restricted ?? 0;
-
-            if ((existing.Restricted ?? 0) != restricted)
-            {
-                await new GraphEdgeRepository(dbContext, tenantRegistryId)
-                    .UpdateRestrictedByGraphRegistryEdgeGuidAsync(existing.Guid, restricted, token);
-            }
-
-            var audit = new GraphRegistryEdgeVersion
-            {
-                GraphRegistryEdgeId = existing.Id,
-                GraphRegistryId = existing.GraphRegistryId,
-                Name = existing.Name,
-                Description = existing.Description,
-                KindId = existing.KindId,
-                FromKey = existing.FromKey,
-                ToKey = existing.ToKey,
-                FromNodeKey = existing.FromNodeKey,
-                ToNodeKey = existing.ToNodeKey,
-                IconName = existing.IconName,
-                FromNodeIcon = existing.FromNodeIcon,
-                ToNodeIcon = existing.ToNodeIcon,
-                AmountKey = existing.AmountKey,
-                HalfLifeDays = existing.HalfLifeDays,
-                KindPrior = existing.KindPrior,
-                HubThreshold = existing.HubThreshold,
-                MinimumAmount = existing.MinimumAmount,
-                Hard = existing.Hard,
-                Restricted = existing.Restricted,
-                Active = existing.Active,
-                Locked = existing.Locked,
-                CreatedUser = existing.CreatedUser,
-                CreatedDate = existing.CreatedDate,
-                UpdatedUser = existing.UpdatedUser,
-                UpdatedDate = existing.UpdatedDate,
-                Deleted = existing.Deleted,
-                DeletedUser = existing.DeletedUser,
-                DeletedDate = existing.DeletedDate,
-                Version = existing.Version,
-                InheritedId = existing.InheritedId,
-                ImportId = existing.ImportId
-            };
-
-            await dbContext.InsertAsync(audit, token: token);
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task DeleteAsync(int id, CancellationToken token = default)
@@ -236,6 +170,18 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
+        public Task<int> UpdateEntityAnalysisModelGuidByImportIdAsync(Guid fromGuid, Guid toGuid, int importId,
+            CancellationToken token = default)
+        {
+            return dbContext.GraphRegistryEdge
+                .Where(w => w.GraphRegistry.TenantRegistryId == tenantRegistryId
+                            && w.ImportId == importId
+                            && w.EntityAnalysisModelGuid == fromGuid
+                            && (w.Deleted == 0 || w.Deleted == null))
+                .Set(s => s.EntityAnalysisModelGuid, toGuid)
+                .UpdateAsync(token);
+        }
+
         public Task<GraphRegistryEdge> GetFirstByGraphRegistryIdKindIdOrderByIdAsync(int graphRegistryId, byte kindId,
             CancellationToken token = default)
         {
@@ -244,6 +190,82 @@ namespace Jube.Data.Repository
                                                                  && (w.Deleted == null || w.Deleted == 0))
                 .OrderBy(o => o.Id)
                 .FirstOrDefaultAsync(token);
+        }
+
+        private async Task<GraphRegistryEdge> UpdateVersionedAsync(GraphRegistryEdge model, CancellationToken token)
+        {
+            var existing = await dbContext.GraphRegistryEdge.FirstOrDefaultAsync(w => w.Id == model.Id
+                && w.GraphRegistry.TenantRegistryId == tenantRegistryId
+                && (w.Deleted == 0 || w.Deleted == null)
+                && (w.Locked == 0 || w.Locked == null), token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            model.CreatedUser = existing.CreatedUser;
+            model.CreatedDate = existing.CreatedDate;
+            model.UpdatedUser = userName;
+            model.UpdatedDate = DateTime.UtcNow;
+            model.GraphRegistryId = existing.GraphRegistryId;
+            await OptimisticConcurrency.ClaimAsync<GraphRegistryEdge>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Guid = existing.Guid;
+            model.ImportId = existing.ImportId;
+
+            await dbContext.UpdateAsync(model, token: token);
+
+            var restricted = model.Restricted ?? 0;
+
+            if ((existing.Restricted ?? 0) != restricted)
+            {
+                await new GraphEdgeRepository(dbContext, tenantRegistryId)
+                    .UpdateRestrictedByGraphRegistryEdgeGuidAsync(existing.Guid, restricted, token);
+            }
+
+            var audit = new GraphRegistryEdgeVersion
+            {
+                GraphRegistryEdgeId = existing.Id,
+                GraphRegistryId = existing.GraphRegistryId,
+                Name = existing.Name,
+                Description = existing.Description,
+                EntityAnalysisModelGuid = existing.EntityAnalysisModelGuid,
+                KindId = existing.KindId,
+                FromKey = existing.FromKey,
+                ToKey = existing.ToKey,
+                FromNodeKey = existing.FromNodeKey,
+                ToNodeKey = existing.ToNodeKey,
+                IconName = existing.IconName,
+                FromNodeIcon = existing.FromNodeIcon,
+                ToNodeIcon = existing.ToNodeIcon,
+                AmountKey = existing.AmountKey,
+                HalfLifeDays = existing.HalfLifeDays,
+                HalfLifeInterval = existing.HalfLifeInterval,
+                HalfLifeValue = existing.HalfLifeValue,
+                KindPrior = existing.KindPrior,
+                HubThreshold = existing.HubThreshold,
+                MinimumAmount = existing.MinimumAmount,
+                Hard = existing.Hard,
+                Restricted = existing.Restricted,
+                Active = existing.Active,
+                Locked = existing.Locked,
+                CreatedUser = existing.CreatedUser,
+                CreatedDate = existing.CreatedDate,
+                UpdatedUser = existing.UpdatedUser,
+                UpdatedDate = existing.UpdatedDate,
+                Deleted = existing.Deleted,
+                DeletedUser = existing.DeletedUser,
+                DeletedDate = existing.DeletedDate,
+                Version = existing.Version,
+                InheritedId = existing.InheritedId,
+                ImportId = existing.ImportId
+            };
+
+            await dbContext.InsertAsync(audit, token: token);
+
+            return model;
         }
     }
 }

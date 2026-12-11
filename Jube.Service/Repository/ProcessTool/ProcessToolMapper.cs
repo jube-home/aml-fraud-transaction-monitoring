@@ -21,7 +21,7 @@ namespace Jube.Service.Repository.ProcessTool
     {
         public static List<ProcessToolDto> ToDto(IEnumerable<ProcessToolEntry> entries)
         {
-            return entries.Select(ToDto).ToList();
+            return [.. entries.Select(ToDto)];
         }
 
         public static ProcessToolDto ToDto(ProcessToolEntry entry)
@@ -29,7 +29,7 @@ namespace Jube.Service.Repository.ProcessTool
             return new ProcessToolDto(entry.Name, entry.Group, entry.Title, entry.Description,
                 (int)(entry.IsWrite ? ProcessToolAccess.Write : ProcessToolAccess.Read), entry.RequiredPermissions,
                 [.. entry.Parameters.Select(p => new ProcessToolParameterDto(p.Name, p.Description, p.JsonType,
-                    p.Required, p.Values))],
+                    p.Required, p.Values, p.Multiline, p.Placeholder))],
                 entry.Output);
         }
     }

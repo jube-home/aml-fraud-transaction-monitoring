@@ -24,6 +24,7 @@ namespace Jube.Resources
         public const string EntityAnalysisModelGuidRequired = nameof(EntityAnalysisModelGuidRequired);
         public const string EntityAnalysisModelGuidNotFound = nameof(EntityAnalysisModelGuidNotFound);
         public const string DeleteExpiryDateMustBeFuture = nameof(DeleteExpiryDateMustBeFuture);
+        public const string RemovalAwaitingApproval = nameof(RemovalAwaitingApproval);
         public const string OverrideKindInvalid = nameof(OverrideKindInvalid);
         public const string ForceOverridePermissionDenied = nameof(ForceOverridePermissionDenied);
     }

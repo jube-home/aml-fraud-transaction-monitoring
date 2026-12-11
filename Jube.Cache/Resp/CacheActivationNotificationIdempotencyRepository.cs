@@ -55,5 +55,30 @@ namespace Jube.Cache.Resp
                     return true;
                 });
         }
+
+        public Task ReleaseAsync(int tenantRegistryId,
+            Guid entityAnalysisModelGuid,
+            Guid entityAnalysisModelActivationRuleGuid, Guid entityAnalysisModelInstanceEntryGuid)
+        {
+            return CacheDiagnostics.RecordAsync(
+                "CacheActivationNotificationIdempotencyRepository.ReleaseAsync", async () =>
+                {
+                    try
+                    {
+                        var respKey =
+                            $"ActivationNotificationIdempotency:{tenantRegistryId}:{entityAnalysisModelGuid:N}:{entityAnalysisModelActivationRuleGuid:N}";
+
+                        await resilientRespResilientRespDatabase
+                            .SetRemoveAsync(respKey, $"{entityAnalysisModelInstanceEntryGuid:N}")
+                            .ConfigureAwait(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error($"Cache RESP: Has created an exception as {ex}.");
+                    }
+
+                    return true;
+                });
+        }
     }
 }

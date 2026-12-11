@@ -16,7 +16,6 @@ using FluentValidation.Results;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Engine.AdvancedAnalytics.Interfaces;
@@ -260,8 +259,8 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                                                            iEvidenceB.CommonVariables),
                     Metrics = MetricComparisons(evidenceA as Models.AdvancedAnalyticsLogisticEvidence,
                         evidenceB as Models.AdvancedAnalyticsLogisticEvidence),
-                    WarningsOnlyInA = dtoA.WarningCodes.Except(dtoB.WarningCodes).ToArray(),
-                    WarningsOnlyInB = dtoB.WarningCodes.Except(dtoA.WarningCodes).ToArray()
+                    WarningsOnlyInA = [.. dtoA.WarningCodes.Except(dtoB.WarningCodes)],
+                    WarningsOnlyInB = [.. dtoB.WarningCodes.Except(dtoA.WarningCodes)]
                 };
 
                 op.Rows(2);
@@ -397,7 +396,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                 return ResultOf(model, version, previous, allocated, false, evidence);
             }
 
-            if (await instances.IsLiveAsync(model.AskJoobyAnalyticsInstanceId, ApprovalsRequiredResolver.Default, token)
+            if (await instances.IsLiveAsync(model.AskJoobyAnalyticsInstanceId, token)
                     .ConfigureAwait(false))
             {
                 throw new ConflictException(
@@ -509,19 +508,22 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                 ("TestRecall", m => m.Recall)
             };
 
-            return selectors.Select(s =>
-            {
-                var valueA = a?.TestMetrics == null ? null : s.Select(a.TestMetrics);
-                var valueB = b?.TestMetrics == null ? null : s.Select(b.TestMetrics);
-
-                return new AdvancedAnalyticsMetricComparisonDto
+            return
+            [
+                .. selectors.Select(s =>
                 {
-                    Name = s.Name,
-                    ValueA = valueA,
-                    ValueB = valueB,
-                    Difference = valueA.HasValue && valueB.HasValue ? valueB - valueA : null
-                };
-            }).ToList();
+                    var valueA = a?.TestMetrics == null ? null : s.Select(a.TestMetrics);
+                    var valueB = b?.TestMetrics == null ? null : s.Select(b.TestMetrics);
+
+                    return new AdvancedAnalyticsMetricComparisonDto
+                    {
+                        Name = s.Name,
+                        ValueA = valueA,
+                        ValueB = valueB,
+                        Difference = valueA.HasValue && valueB.HasValue ? valueB - valueA : null
+                    };
+                })
+            ];
         }
 
         internal Task<AdvancedAnalyticsChartSource?> GetChartSourceAsync(int versionId, CancellationToken token)
@@ -547,11 +549,13 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
 
                 if (version.AdvancedAnalyticsTrainingRunId.HasValue)
                 {
-                    roc = (await runCurves.ListByRunIdAsync(version.AdvancedAnalyticsTrainingRunId.Value,
-                            AdvancedAnalyticsCurve.Roc, AdvancedAnalyticsSplit.Test, token).ConfigureAwait(false))
-                        .Where(p => p.X.HasValue && p.Y.HasValue)
-                        .Select(p => new AdvancedAnalyticsRocPoint(p.X!.Value, p.Y!.Value, p.Threshold))
-                        .ToList();
+                    roc =
+                    [
+                        .. (await runCurves.ListByRunIdAsync(version.AdvancedAnalyticsTrainingRunId.Value,
+                                AdvancedAnalyticsCurve.Roc, AdvancedAnalyticsSplit.Test, token).ConfigureAwait(false))
+                            .Where(p => p.X.HasValue && p.Y.HasValue)
+                            .Select(p => new AdvancedAnalyticsRocPoint(p.X!.Value, p.Y!.Value, p.Threshold))
+                    ];
                 }
 
                 return new AdvancedAnalyticsChartSource(model.Name, version.VersionNumber, version.ModelJson,

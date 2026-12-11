@@ -19,7 +19,7 @@ The settings of each role are the ones the swarm file gives it, the chart's `val
 
 ## Install
 
-1. Provide Postgres with the pgvector extension and `pg_stat_statements` in `shared_preload_libraries`, with the roles from `Jube.Cluster/database.sh` (`jube_app`, `jube_reporting`, `jube_migration`, `jube_purge`), and a cache speaking the Resp protocol, such as Garnet.
+1. Provide Postgres with the pgvector extension and `pg_stat_statements` in `shared_preload_libraries`, with the roles from `Jube.Cluster/database.sh` (`jube_app`, `jube_reporting`, `jube_migration`, `jube_purge`), and a cache speaking the Resp protocol, such as Redis.
 2. Make a Kubernetes Secret with the following keys, each a file the application reads from `/run/secrets`: `ASK_JOOBY_API_KEY`, `JUBE_APP_PASSWORD`, `JUBE_REPORTING_PASSWORD`, `JUBE_MIGRATION_PASSWORD`, `JUBE_PURGE_PASSWORD`, `JWT_KEY`, `PASSWORD_HASHING_KEY`, `RESP_PASSWORD`, `API_HMAC_KEY`, `ENCRYPTION_KEY`, `CASE_SIMILARITY_HASHING_KEY`, `PASSWORD_ASYMMETRIC_ENCRYPTION_PRIVATE_KEY` and `PATRONI_ETCD3_PASSWORD`. `Jube.Cluster/secrets-init.sh` shows how the cluster makes them.
 3. Install, naming the image built or pulled, the database, the cache and the public address:
 
@@ -36,19 +36,31 @@ helm install jube ./Jube.Helm \
 
 The api and ui pods have an init container that waits for the jobs role to answer `/api/ready`, which it does only once the migration has finished, hence the first install settles by itself in a few minutes. Readiness, liveness and startup probes all use `/api/ready`, and pods are given 60 seconds to drain on SIGTERM, as [Orchestration](../../Concepts/Orchestration/index.html) describes.
 
+The chart sets the ingress-nginx annotation `nginx.ingress.kubernetes.io/proxy-body-size` to `16m`, which the pieces of a Preservation package need. With another ingress controller set its own request body limit to at least that.
+
+## The application schema
+
+The value `postgres.searchPath`, `jube,public` unless changed, is added to every connection string as `Search Path`. A new database holds the application in `jube`, and a database that already holds it in `public` is run there. An empty value leaves `Search Path` out, which places a new database in `public`.
+
 ## Read replicas
 
 Set `postgres.replicaHost` (and `replicaPort`) to send the reporting connection to a replica, as port 5433 of the swarm does. Left empty, reporting uses the primary.
+
+## Upload scanning
+
+[Upload scanning](../../Concepts/UploadScanning/index.html) is off by default. `uploadScan.scanner.enabled=true` deploys ClamAV with a cluster internal Service on 3310 and a NetworkPolicy that admits only the Jube pods, and sets `EnableUploadScan`, `UploadScanProvider`, `UploadScanHost` and `UploadScanMaxBytes` on the Jube roles. The scanner needs 3 to 4 GiB of memory. With `uploadScan.scanner.freshclam=false` it makes no outbound connection and scans with the signatures of the image. `uploadScan.scanner.existingClaim` keeps downloaded signatures on a claim.
+
+An ICAP gateway needs no chart object. Set `EnableUploadScan`, `UploadScanProvider: Icap`, `UploadScanHost` and the other `UploadScan` settings in `env.common`, and give secrets as `[@Token@]` references to keys of the Secret.
 
 ## What the chart does not include
 
 The chart deploys Jube and the R sandbox only, and the following are absent from it:
 
 * Patroni, etcd and HAProxy, for which a managed Postgres or an operator is to be used.
-* Garnet or Redis.
+* Redis.
 * jube-monitoring, as it reads the Docker socket, which Kubernetes does not offer.
 * The OpenTelemetry listener. `EnableOpenTelemetry` is False for the api and jobs roles, as in the swarm, and with no listener deployed it should be left so.
-* The Fluxnova process engine behind [Processes](../../Process/index.html). `EnableProcess` is left at its default of False, so Processes are off in a chart install.
+* The Fluxnova process engine behind [Processes](../../Configuration/Models/Processes/index.html). `EnableProcess` is left at its default of False, so Processes are off in a chart install.
 * A HorizontalPodAutoscaler and a PodDisruptionBudget.
 * Kerberos keytab mounts for Negotiate sign-in.
 * Pod anti-affinity.

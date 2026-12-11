@@ -29,6 +29,9 @@ namespace Jube.Data.Repository
     public class ApplicationLogEntryRepository(DbContext dbContext)
     {
         public const int ListTextLimit = 4000;
+        public const int LoggerNameLimit = 1024;
+        public const int ThreadContextLimit = 255;
+        public const int MessageLimit = 4096;
 
         public Task BulkCopyAsync(List<ApplicationLogEntry> models, CancellationToken token = default)
         {
@@ -82,7 +85,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     w.Message.ToLower().Contains(lowerSearch) || w.LoggerName.ToLower().Contains(lowerSearch) ||

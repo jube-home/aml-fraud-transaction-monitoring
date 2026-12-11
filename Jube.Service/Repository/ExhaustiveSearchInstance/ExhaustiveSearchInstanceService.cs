@@ -11,9 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using FluentValidation.Results;
+using Jube.BackgroundJobs;
 using Jube.Data.Helpers.Exceptions;
 using System.ComponentModel;
 using Jube.Data.Context;
+using Jube.Data.Naming;
 using Jube.Data.Repository;
 using Jube.Dto.ExhaustiveSearchInstance;
 using Jube.Dto.Filter;
@@ -25,8 +28,11 @@ using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.ExhaustiveSearchInstance;
 using Jube.Service.Exceptions.EntityApproval;
 using Jube.Service.Observability;
+using Jube.Service.Query.JobAwait;
+using Jube.Service.Repository.ExhaustiveSearchInstance.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
+using Jube.Validations;
 using Jube.Validations.Dependency;
 using Jube.Validations.ExhaustiveSearchInstance;
 using log4net;
@@ -44,6 +50,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
         private static readonly int[] writePermissions = [16];
         private readonly ILog auditLog;
         private readonly ModelEntityDeleteValidator deleteValidator;
+        private readonly ExhaustiveFilterFields filterFields;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly ExhaustiveSearchInstanceRepository repository;
@@ -65,6 +72,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             this.tenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
             repository = new ExhaustiveSearchInstanceRepository(dbContext, userName);
+            filterFields = new ExhaustiveFilterFields(dbContext, tenantRegistryId);
 
             validator = new ExhaustiveSearchInstanceDtoValidator(repository, strings,
                 new ExhaustiveInstanceDatasetRepository(dbContext, tenantRegistryId));
@@ -197,7 +205,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 EnsurePermitted(readPermissions, "ExhaustiveSearchInstance.ListByEntityAnalysisModelId");
 
                 var dtos = ExhaustiveSearchInstanceMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token)
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
                     .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
@@ -239,11 +247,18 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
         }
 
         [Description("Returns one Exhaustive Adaptation by its numeric identifier, scoped to the calling " +
-                     "user's tenant. Returns null when the row does not exist or is not visible to the caller.")]
+                     "user's tenant. Returns null when the row does not exist or is not visible to the caller. " +
+                     "To wait for training, pass waitSeconds: the call then answers when the StatusId is final " +
+                     "(16 Finished, 17 Finished no class available, 19 Stopped) or when the wait is over, " +
+                     "whichever is first, so there is no need to read it again and again. Training can take " +
+                     "many minutes; an Adaptation returned with another StatusId is still training, not failed.")]
         [ServiceOperation("ExhaustiveSearchInstanceGet", OperationKind.Read, Idempotent = true)]
         public async Task<ExhaustiveSearchInstanceDto?> GetByIdAsync(
             [Description("Numeric identifier of the Exhaustive Adaptation.")]
             int id,
+            [Description("How many seconds to wait for training to reach a final StatusId before answering; 0, the " +
+                         "default, answers at once. At most 150.")]
+            int waitSeconds = 0,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("ExhaustiveSearchInstance", "Get", userName,
@@ -257,7 +272,11 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             try
             {
                 EnsurePermitted(readPermissions, "ExhaustiveSearchInstance.Get");
-                var exhaustiveSearchInstance = await repository.GetByIdAsync(id, token).ConfigureAwait(false);
+
+                var exhaustiveSearchInstance = await JobAwaiter.WaitAsync(
+                    read => repository.GetByIdAsync(id, read),
+                    instance => instance is null || instance.StatusId is 16 or 17 or 19, waitSeconds, token)
+                    .ConfigureAwait(false);
 
                 if (exhaustiveSearchInstance == null)
                 {
@@ -566,7 +585,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
 
         [Description("Registers a new Exhaustive Adaptation under a Model in the caller's tenant, initially in " +
                      "status Awaiting Server, ready to be picked up for training by the background engine. Not " +
-                     "idempotent -- calling twice creates two rows.")]
+                     "idempotent -- calling twice creates two rows. To define the positive class by a filter, " +
+                     "supply FilterJson with Filter true.")]
         [ServiceOperation("ExhaustiveSearchInstanceCreate", OperationKind.Write, Idempotent = false)]
         public async Task<ExhaustiveSearchInstanceDto> InsertAsync(
             [Description("The Exhaustive Adaptation to create.")]
@@ -586,9 +606,9 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 ArgumentNullException.ThrowIfNull(model);
                 model.Id = 0;
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Create");
+                EscapeTokens(model);
 
-                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
+                var results = await ValidateWithFilterAsync(model, token).ConfigureAwait(false);
 
                 if (!results.IsValid)
                 {
@@ -604,6 +624,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 var saved = await repository
                     .InsertAsync(ExhaustiveSearchInstanceMapper.ToPoco(model), token)
                     .ConfigureAwait(false);
+
+                JobWakeSignal.Signal(JobWakeNames.ExhaustiveTraining);
 
                 op.Entity(saved.Id);
                 op.Version(saved.Version.GetValueOrDefault());
@@ -671,9 +693,9 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Validate");
+                EscapeTokens(model);
 
-                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
+                var results = await ValidateWithFilterAsync(model, token).ConfigureAwait(false);
                 op.Rows(results.Errors.Count);
 
                 return ValidationResultMapper.ToDto(results);
@@ -703,7 +725,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
         [ServiceOperation("ExhaustiveSearchInstanceUpdate", OperationKind.Write, Idempotent = true)]
         public async Task<ExhaustiveSearchInstanceDto> UpdateAsync(
             [Description("The Exhaustive Adaptation to update. Id selects the row; identity/tenant/audit/" +
-                         "training-status fields are server-owned and ignored.")]
+                         "training-status fields, FilterSql and FilterTokens are server-owned and ignored. " +
+                         "Supply FilterJson to change the filter.")]
             ExhaustiveSearchInstanceDto? model,
             CancellationToken token = default)
         {
@@ -719,9 +742,9 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.Update");
+                EscapeTokens(model);
 
-                var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
-                await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token).ConfigureAwait(false);
+                var results = await ValidateWithFilterAsync(model, token).ConfigureAwait(false);
 
                 if (!results.IsValid)
                 {
@@ -888,6 +911,110 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             {
                 op.Error(ex);
                 log.Error($"ExhaustiveSearchInstance.SetActive: unexpected failure id={id} user={userName}", ex);
+                throw;
+            }
+        }
+
+        [Description("Sets the monitoring threshold of an Exhaustive Adaptation in the caller's tenant: the score at " +
+                     "or above which its score counts as a breach. Null means 0.5. The change is a new version and " +
+                     "reaches the engine only when approved.")]
+        [ServiceOperation("ExhaustiveSearchInstanceSetMonitoringThreshold", OperationKind.Write, Idempotent = true)]
+        public async Task<ExhaustiveSearchInstanceDto> SetMonitoringThresholdAsync(
+            [Description("Id of the Exhaustive Adaptation.")]
+            int id,
+            [Description("The score at or above which the model's score counts as a breach; null means 0.5.")]
+            double? monitoringThreshold,
+            CancellationToken token = default)
+        {
+            using var op = OperationScope.Start("ExhaustiveSearchInstance", "SetMonitoringThreshold", userName,
+                tenantRegistryId, auditLog, log, serviceChangeBus);
+
+            if (log.IsDebugEnabled)
+            {
+                log.Debug($"ExhaustiveSearchInstance.SetMonitoringThreshold: entry id={id} user={userName}");
+            }
+
+            try
+            {
+                EnsurePermitted(writePermissions, "ExhaustiveSearchInstance.SetMonitoringThreshold");
+
+                if (monitoringThreshold is { } value && !double.IsFinite(value))
+                {
+                    throw new DtoValidationException(new ValidationResult(
+                    [
+                        new ValidationFailure(nameof(ExhaustiveSearchInstanceDto.MonitoringThreshold),
+                            strings[ExhaustiveSearchInstanceResources.MonitoringThresholdInvalid])
+                        {
+                            ErrorCode = "MonitoringThresholdInvalid"
+                        }
+                    ]));
+                }
+
+                ExhaustiveSearchInstancePoco saved;
+
+                try
+                {
+                    saved = await repository.SetMonitoringThresholdAsync(id, monitoringThreshold, userName, token)
+                        .ConfigureAwait(false);
+                }
+                catch (KeyNotFoundException ex)
+                {
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn(
+                            $"ExhaustiveSearchInstance.SetMonitoringThreshold: id={id} not found, locked, deleted, " +
+                            $"or not visible to tenant user={userName}");
+                    }
+
+                    throw new NotFoundException("The Exhaustive Adaptation was not found.", ex);
+                }
+
+                op.Entity(saved.Id);
+                op.Version(saved.Version.GetValueOrDefault());
+                op.Updated();
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info(
+                        $"ExhaustiveSearchInstance.SetMonitoringThreshold: Id={saved.Id} " +
+                        $"version->{saved.Version} user={userName}");
+                }
+
+                return ExhaustiveSearchInstanceMapper.ToDto(saved);
+            }
+            catch (ForbiddenException)
+            {
+                op.Outcome("forbidden");
+                throw;
+            }
+            catch (DtoValidationException)
+            {
+                op.Outcome("invalid");
+                throw;
+            }
+            catch (NotFoundException)
+            {
+                op.Outcome("notfound");
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                op.Outcome("cancelled");
+
+                if (log.IsDebugEnabled)
+                {
+                    log.Debug($"ExhaustiveSearchInstance.SetMonitoringThreshold: cancelled id={id} user={userName}");
+                }
+
+                throw;
+            }
+            catch (Exception ex)
+            {
+                op.Error(ex);
+
+                log.Error($"ExhaustiveSearchInstance.SetMonitoringThreshold: unexpected failure id={id} user={userName}",
+                    ex);
+
                 throw;
             }
         }
@@ -1203,6 +1330,68 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
         private static ApprovalRefusedException Refused(string message)
         {
             return new ApprovalRefusedException(message, [message]);
+        }
+
+        private static void EscapeTokens(ExhaustiveSearchInstanceDto model)
+        {
+            model.Name = TokenName.Escape(model.Name);
+        }
+
+        private async Task<ValidationResult> ValidateWithFilterAsync(ExhaustiveSearchInstanceDto model,
+            CancellationToken token)
+        {
+            model.FilterSql = null;
+            model.FilterTokens = null;
+
+            ExhaustiveFilterCompilation? compilation = null;
+
+            if (model.Filter && !string.IsNullOrWhiteSpace(model.FilterJson) &&
+                JsonText.IsAcceptable(model.FilterJson))
+            {
+                var fields = await filterFields.ResolveAsync(model, token).ConfigureAwait(false);
+                compilation = ExhaustiveFilterCompiler.Compile(model.FilterJson, fields);
+                model.FilterSql = compilation.Sql;
+                model.FilterTokens = compilation.Tokens;
+            }
+
+            var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
+
+            switch (compilation?.Outcome)
+            {
+                case ExhaustiveFilterOutcome.Empty:
+                    AddFilterFailure(results, ExhaustiveSearchInstanceResources.FilterJsonRequired,
+                        "FilterJsonNotEmpty");
+                    break;
+                case ExhaustiveFilterOutcome.Refused:
+                {
+                    AddFilterFailure(results, ExhaustiveSearchInstanceResources.FilterJsonNotCompilable,
+                        "FilterJsonNotCompilable");
+
+                    if (log.IsWarnEnabled)
+                    {
+                        log.Warn($"ExhaustiveSearchInstance.Filter: refused id={model.Id} user={userName} " +
+                                 $"reason={compilation.Reason}");
+                    }
+
+                    break;
+                }
+                case ExhaustiveFilterOutcome.Compiled:
+                case null:
+                default:
+                    break;
+            }
+
+            await ExhaustiveFilterSqlSchemaCheck.AppendAsync(results, model.FilterSql, token: token)
+                .ConfigureAwait(false);
+            ExhaustiveFilterFailures.Fold(results);
+
+            return results;
+        }
+
+        private void AddFilterFailure(ValidationResult results, string resource, string code)
+        {
+            results.Errors.Add(new ValidationFailure(nameof(ExhaustiveSearchInstanceDto.FilterJson),
+                strings[resource]) { ErrorCode = code });
         }
 
         private void EnsurePermitted(int[] specs, string op)

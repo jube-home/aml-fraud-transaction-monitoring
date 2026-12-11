@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 import { describe, expect, it } from 'vitest'
-import { histogramBars, peakOf, statisticsRows, type PayloadStatistics } from '../model'
+import { statisticsRows, type PayloadStatistics } from '../model'
 
 const statistics: PayloadStatistics = {
   columns: {
@@ -22,6 +22,13 @@ const statistics: PayloadStatistics = {
       median: 0,
       standardDeviation: 0,
       histogram: [],
+      count: 0,
+      firstQuartile: 0,
+      thirdQuartile: 0,
+      lowerWhisker: 0,
+      upperWhisker: 0,
+      outlierCount: 0,
+      outliers: [],
     },
     alpha: {
       min: 1,
@@ -33,6 +40,13 @@ const statistics: PayloadStatistics = {
         { bin: 1, frequency: 2 },
         { bin: 5, frequency: 8 },
       ],
+      count: 10,
+      firstQuartile: 3,
+      thirdQuartile: 7,
+      lowerWhisker: 1,
+      upperWhisker: 9,
+      outlierCount: 0,
+      outliers: [],
     },
   },
 }
@@ -51,6 +65,8 @@ describe('statisticsRows', () => {
     expect(alpha!.mean).toBe(5)
     expect(zeta!.mean).toBeNull()
     expect(zeta!.standardDeviation).toBeNull()
+    expect(zeta!.firstQuartile).toBeNull()
+    expect(zeta!.count).toBe(0)
   })
 
   it.each([[undefined], [null], [{ columns: {} }]])('gives no rows for %j', (value) => {
@@ -63,6 +79,7 @@ describe('statisticsRows', () => {
     })
 
     expect(rows[0]!.hasData).toBe(false)
+    expect(rows[0]!.outliers).toEqual([])
   })
 })
 
@@ -88,47 +105,5 @@ describe('statisticsRows labels', () => {
 
   it('ignores labels for columns that are not present', () => {
     expect(statisticsRows(statistics, { nope: 'Nope' })).toHaveLength(2)
-  })
-})
-
-describe('histogramBars', () => {
-  it('scales to the tallest bar and leaves a gap between bars', () => {
-    const bars = histogramBars(statistics.columns.alpha!.histogram, 20, 10)
-
-    expect(bars).toHaveLength(2)
-    expect(bars[1]).toMatchObject({ x: 10, y: 0, height: 10, width: 9 })
-    expect(bars[0]!.height).toBeCloseTo(2.5)
-  })
-
-  it('keeps a non-zero bar visible and a zero bar flat', () => {
-    const bars = histogramBars(
-      [
-        { bin: 0, frequency: 1 },
-        { bin: 1, frequency: 1000 },
-        { bin: 2, frequency: 0 },
-      ],
-      30,
-      10,
-    )
-
-    expect(bars[0]!.height).toBe(1)
-    expect(bars[2]!.height).toBe(0)
-  })
-
-  it('draws nothing for no buckets and copes with all-zero frequencies', () => {
-    expect(histogramBars([], 10, 10)).toEqual([])
-    expect(histogramBars([{ bin: 0, frequency: 0 }], 10, 10)[0]!.height).toBe(0)
-  })
-})
-
-describe('peakOf', () => {
-  it('finds the most frequent bucket, first one on a tie', () => {
-    expect(
-      peakOf([
-        { bin: 1, frequency: 3 },
-        { bin: 2, frequency: 3 },
-      ]),
-    ).toEqual({ bin: 1, frequency: 3 })
-    expect(peakOf([])).toBeUndefined()
   })
 })

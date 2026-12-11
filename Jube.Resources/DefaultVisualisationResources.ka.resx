@@ -1,0 +1,1542 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Executive.BoardComplianceOverview.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: დირექტორთა საბჭოს შესაბამისობის მიმოხილვა</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.Description" xml:space="preserve">
+        <value>ერთი გვერდი დირექტორთა საბჭოსთვის: აღმოჩენისა და საქმეების დამუშავების მდგომარეობა, ტრანზაქციებიდან დადასტურებულ საქმეებამდე გზა, ყოველთვიური ტენდენციები და წესები, რომლებიც ყველაზე მეტად შეიცვალა.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AnalystHourlyCost.Description" xml:space="preserve">
+        <value>ანალიტიკოსის ერთი საათის ღირებულება, რომლითაც ფასდება საქმეებზე დახარჯული დრო.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.MinutesPerCase.Description" xml:space="preserve">
+        <value>წუთების საშუალო რაოდენობა, რომელსაც ანალიტიკოსი ერთ საქმეზე ხარჯავს; გამოიყენება ანალიტიკოსის დატვირთვის შესაფასებლად.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Name" xml:space="preserve">
+        <value>მდგომარეობის ზოლი</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.HealthStrip.Description" xml:space="preserve">
+        <value>აღმოჩენისა და საქმეების დამუშავების ძირითადი მაჩვენებლები პერიოდისთვის, თითოეული წინა პერიოდთან შედარებით ცვლილებით და წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Name" xml:space="preserve">
+        <value>აღმოჩენის ძაბრი</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.DetectionFunnel.Description" xml:space="preserve">
+        <value>რამდენი ტრანზაქცია გახდა ალერტი, საქმე და დადასტურებული საქმე პერიოდში.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Name" xml:space="preserve">
+        <value>ალერტები, საქმეები და ცრუ დადებითი მაჩვენებელი თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.AlertsCasesAndFalsePositiveRateByMonth.Description" xml:space="preserve">
+        <value>გამოწვეული ალერტები, გახსნილი საქმეები და დახურული საქმეების წილი, რომლებიც ცრუ დადებითი აღმოჩნდა, თვეების მიხედვით.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Name" xml:space="preserve">
+        <value>დაუმუშავებელი საქმეები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.BacklogByMonth.Description" xml:space="preserve">
+        <value>ყოველ თვეში გახსნილი და დახურული საქმეები და რამდენი დარჩა ღია თვის ბოლოს.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Name" xml:space="preserve">
+        <value>შედეგების შემადგენლობა თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.OutcomeMixByMonth.Description" xml:space="preserve">
+        <value>როგორ გადაწყდა ყოველ თვეში დახურული საქმეები.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Name" xml:space="preserve">
+        <value>ეფექტიანობის ქულების ბარათი</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.EfficiencyScorecard.Description" xml:space="preserve">
+        <value>ანალიტიკოსის დატვირთვისა და ეფექტიანობის მაჩვენებლები, შეფასებული თქვენ მიერ მითითებული საათობრივი ღირებულებითა და ერთ საქმეზე დახარჯული წუთებით.</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Name" xml:space="preserve">
+        <value>უდიდესი ცვლილებები წესების მიხედვით</value>
+    </data>
+    <data name="Executive.BoardComplianceOverview.LargestMovementsByRule.Description" xml:space="preserve">
+        <value>წესები, რომელთა ალერტების მოცულობა წინა პერიოდთან შედარებით ყველაზე მეტად შეიცვალა.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: SLA და შეფერხების წერტილები</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.Description" xml:space="preserve">
+        <value>სად ელოდებიან საქმეები: ასაკი სტატუსების მიხედვით, რეაგირების დრო მიზნობრივ მაჩვენებლებთან შედარებით, ვერშესრულებული მიზნები, დრო თითოეულ სტატუსში, რიგები შემსრულებლების მიხედვით და მოახლოებული ვადები.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Name" xml:space="preserve">
+        <value>საყურადღებო სია</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.WatchList.Description" xml:space="preserve">
+        <value>მომსახურების დონის ის მაჩვენებლები, რომლებსაც ახლა ყველაზე მეტად სჭირდება ყურადღება, თითოეული წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Name" xml:space="preserve">
+        <value>ღია საქმეები ასაკისა და სტატუსის მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.OpenCasesByAgeAndStatus.Description" xml:space="preserve">
+        <value>ღია საქმეები დაჯგუფებული იმის მიხედვით, რა ხანია ღიაა და რომელ სტატუსშია.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Name" xml:space="preserve">
+        <value>რეაგირების დრო მიზნობრივ მაჩვენებლებთან შედარებით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ResponseTimesAgainstTargets.Description" xml:space="preserve">
+        <value>საქმეზე რეაგირების ტიპური დრო თითოეული მაჩვენებლის მიზანთან შედარებით.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Name" xml:space="preserve">
+        <value>ვერშესრულებული მიზნები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TargetsMissedByMonth.Description" xml:space="preserve">
+        <value>საქმეები, რომლებმაც ყოველ თვეში ვერ დააკმაყოფილეს მომსახურების დონის მიზანი.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Name" xml:space="preserve">
+        <value>დრო თითოეულ სტატუსში</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.TimeInEachStatus.Description" xml:space="preserve">
+        <value>საქმეების მიერ თითოეულ სტატუსში გატარებული დროის განაწილება: მინიმუმი, კვარტილები და მაქსიმუმი.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Name" xml:space="preserve">
+        <value>რიგი შემსრულებლის მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.QueueByAssignee.Description" xml:space="preserve">
+        <value>ღია საქმეები შემსრულებლის მიხედვით, რამდენი აჭარბებს მიზნობრივ ვადას და რა ხანია ელოდება უძველესი.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>დახურვები ანალიტიკოსისა და კვირის მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>საქმეები, რომლებიც თითოეულმა ანალიტიკოსმა დახურა ყოველ კვირაში.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Name" xml:space="preserve">
+        <value>ავტომატური ესკალაციები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.AutomaticEscalationsByMonth.Description" xml:space="preserve">
+        <value>საქმეები, რომლებიც სამუშაო პროცესმა ავტომატურად გადაიყვანა ზემდგომ დონეზე ყოველ თვეში.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Name" xml:space="preserve">
+        <value>საკონტროლო სიის ბარიერები და SLA დარღვევები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.ChecklistGatesAndSLABreachesByMonth.Description" xml:space="preserve">
+        <value>საკონტროლო სიის ბარიერები, რომლებმაც საქმეები შეაჩერა, და მომსახურების დონის დარღვევები, თვეების მიხედვით.</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Name" xml:space="preserve">
+        <value>მოახლოებული ვადები</value>
+    </data>
+    <data name="Executive.SLAAndBottlenecks.DeadlinesFallingDue.Description" xml:space="preserve">
+        <value>ღია საქმეები უახლოესი ვადებით და დარჩენილი საათებით.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: აღმოჩენის ეფექტიანობა და გეოგრაფია</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.Description" xml:space="preserve">
+        <value>რამდენად კარგად მუშაობს აღმოჩენა: ამოქმედებისა და დადასტურების მაჩვენებლები წესების მიხედვით, ალერტების მოცულობა, დადასტურებული თანხა ტიპოლოგიის მიხედვით, რეაგირების ამაღლება და თითოეული წესის მიმოხილვა.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Name" xml:space="preserve">
+        <value>აღმოჩენის შეჯამება</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.DetectionSummary.Description" xml:space="preserve">
+        <value>აღმოჩენის ძირითადი მაჩვენებლები პერიოდისთვის, თითოეული წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Name" xml:space="preserve">
+        <value>ამოქმედების მაჩვენებელი დადასტურების მაჩვენებელთან შედარებით წესების მიხედვით</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.HitRateAgainstConfirmedRateByRule.Description" xml:space="preserve">
+        <value>თითოეული წესისთვის: რამდენად ხშირად მუშაობს იგი იმასთან შედარებით, რამდენად ხშირად დასტურდება მისი ალერტები.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Name" xml:space="preserve">
+        <value>ალერტების მოცულობა წესისა და თვის მიხედვით</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.AlertVolumeByRuleAndMonth.Description" xml:space="preserve">
+        <value>ალერტები, რომლებიც თითოეულმა წესმა გამოიწვია ყოველ თვეში.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Name" xml:space="preserve">
+        <value>დადასტურებული თანხა ტიპოლოგიისა და თვის მიხედვით</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ConfirmedValueByTypologyAndMonth.Description" xml:space="preserve">
+        <value>დადასტურებული საქმეების თანხა ტიპოლოგიის მიხედვით, თვეების განაწილებით.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Name" xml:space="preserve">
+        <value>ალერტების რეაგირების ამაღლება</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ResponseElevationOfAlerts.Description" xml:space="preserve">
+        <value>რეაგირების ამაღლების განაწილება ალერტებზე ჰისტოგრამის სახით.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>ჩრდილოვანი წესები მოქმედ წესებთან შედარებით</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>რამდენად ემთხვევა ჩრდილოვანი წესები მოქმედ წესებს და რას დაამატებდნენ.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Name" xml:space="preserve">
+        <value>წესების გადახედვა</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.RuleReview.Description" xml:space="preserve">
+        <value>თითოეული წესი თავისი ალერტებით, საქმეებითა და დადასტურებებით და დასკვნით, სჭირდება თუ არა გადახედვა.</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Name" xml:space="preserve">
+        <value>ცრუ დადებითი მაჩვენებელი წესების მიხედვით 30, 90 და 365 დღეზე</value>
+    </data>
+    <data name="Executive.DetectionEffectivenessAndGeography.FalsePositiveRateByRuleOver3090And365Days.Description" xml:space="preserve">
+        <value>თითოეული წესის ცრუ დადებითი მაჩვენებელი სამ ფანჯარაში, რათა ჩანდეს, უმჯობესდება თუ არა.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: წესებისა და მოდელების მართვა</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Description" xml:space="preserve">
+        <value>კონტროლქვეშაა თუ არა წესები და მოდელები: ქულის სტაბილურობა, შემსრულებელ-შემმოწმებლის მთლიანობა, დამტკიცებები და გადახედვის თარიღები, წესების ამოქმედების მაჩვენებლები, AI ტრიაჟის ზედამხედველობა და ბექტესტები.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ReviewIntervalDays.Description" xml:space="preserve">
+        <value>დღეების რაოდენობა, რომლის შემდეგაც წესს ან მოდელს გადახედვა ესაჭიროება.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Name" xml:space="preserve">
+        <value>ქულის სტაბილურობა</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStability.Description" xml:space="preserve">
+        <value>მოდელის ქულების სტაბილურობის ძირითადი მაჩვენებლები წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Name" xml:space="preserve">
+        <value>შემსრულებელ-შემმოწმებლის მთლიანობა</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MakerCheckerIntegrity.Description" xml:space="preserve">
+        <value>შემოწმება, რომ ყველა კონტროლირებადი ცვლილება დაამტკიცა მისი შემსრულებლისგან განსხვავებულმა პირმა.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Name" xml:space="preserve">
+        <value>მართვის მატრიცა</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.GovernanceMatrix.Description" xml:space="preserve">
+        <value>ყველა წესი და მოდელი თავისი მდგომარეობით, ვერსიით, ბოლო დამტკიცებით, გადახედვის ვადით და დამტკიცების მომლოდინე ყველაფრით.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Name" xml:space="preserve">
+        <value>ცვლილებები თვისა და სახეობის მიხედვით</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ChangesByMonthAndKind.Description" xml:space="preserve">
+        <value>კონფიგურაციის ცვლილებები ყოველ თვეში ობიექტის სახეობის მიხედვით.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Name" xml:space="preserve">
+        <value>ქულის სტაბილურობა კვირების მიხედვით</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.ScoreStabilityByWeek.Description" xml:space="preserve">
+        <value>ქულის პოპულაციის სტაბილურობის ინდექსი ყოველ კვირაში.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Name" xml:space="preserve">
+        <value>წესის ამოქმედების მაჩვენებელი კვირების მიხედვით</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.RuleHitRateByWeek.Description" xml:space="preserve">
+        <value>რამდენად ხშირად ამოქმედდა თითოეული წესი იმასთან შედარებით, რა შეაფასა, კვირების მიხედვით.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Name" xml:space="preserve">
+        <value>AI ტრიაჟის ზედამხედველობა</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.AITriageOversight.Description" xml:space="preserve">
+        <value>AI ტრიაჟის რეკომენდაციები თვეების მიხედვით და რამდენი მიიღეს ან გააუქმეს ანალიტიკოსებმა.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Name" xml:space="preserve">
+        <value>მანქანური სწავლების მოდელები</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.MachineLearningModels.Description" xml:space="preserve">
+        <value>მანქანური სწავლების მოდელები თავისი სტატუსით, ქულით და ცდომილებათა მატრიცის მაჩვენებლებით.</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Name" xml:space="preserve">
+        <value>ბექტესტები</value>
+    </data>
+    <data name="Executive.RuleAndModelGovernance.Backtests.Description" xml:space="preserve">
+        <value>წესების ბექტესტის გაშვებები დასკანერებული ტრანზაქციებით, ამოქმედებებით, სიზუსტითა და სისრულით.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: სკრინინგის მიმოხილვა</value>
+    </data>
+    <data name="Executive.ScreeningOverview.Description" xml:space="preserve">
+        <value>სანქციებისა და სამეთვალყურეო სიების სკრინინგის მდგომარეობა: არსებული სიები, თითოეული წყაროს სიახლე, იმპორტის შედეგები, დამთხვევები ახლოობის მიხედვით და სკრინინგით გახსნილი საქმეები.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Name" xml:space="preserve">
+        <value>სკრინინგის შეჯამება</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningSummary.Description" xml:space="preserve">
+        <value>სანქციების სკრინინგის ძირითადი მაჩვენებლები პერიოდისთვის წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>სიაში შეტანილი ჩანაწერები წყაროს მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>რამდენ ჩანაწერს შეიცავს სანქციების ან სამეთვალყურეო სიის თითოეული წყარო.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Name" xml:space="preserve">
+        <value>წყაროს სიახლე</value>
+    </data>
+    <data name="Executive.ScreeningOverview.SourceFreshness.Description" xml:space="preserve">
+        <value>როდის მოხდა თითოეული წყაროს ბოლო წარმატებული იმპორტი და რამდენი იმპორტი ჩავარდა ბოლო დროს.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Name" xml:space="preserve">
+        <value>იმპორტის შედეგები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ImportResultsByMonth.Description" xml:space="preserve">
+        <value>სანქციების სიების იმპორტით წაკითხული მწკრივები ყოველ თვეში შედეგის მიხედვით.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>უარყოფილი მწკრივები მიზეზის მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>რატომ უარყო სიების იმპორტმა მწკრივები.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>დამთხვევები ახლოობის მანძილის მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>სკრინინგის დამთხვევები დაჯგუფებული იმის მიხედვით, რამდენად ახლოა თანხვედრა.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Name" xml:space="preserve">
+        <value>სკრინინგდაგავლილი ტრანზაქციები და დამთხვევები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.TransactionsScreenedAndHitsByMonth.Description" xml:space="preserve">
+        <value>სკრინინგდაგავლილი ტრანზაქციები და მათ მიერ გამოწვეული დამთხვევები თვეების მიხედვით.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Name" xml:space="preserve">
+        <value>სკრინინგის საქმეების შედეგები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.ScreeningOverview.OutcomesOfScreeningCasesByMonth.Description" xml:space="preserve">
+        <value>როგორ გადაწყდა სკრინინგით გახსნილი საქმეები, თვეების მიხედვით.</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>სკრინინგის კონფიგურაცია</value>
+    </data>
+    <data name="Executive.ScreeningOverview.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>როგორაა მოწყობილი თითოეული სკრინინგი: სკრინინგდაგავლილი ველი, ალგორითმი და ზღვრები.</value>
+    </data>
+    <data name="Executive.AuditReadiness.Name" xml:space="preserve">
+        <value>ხელმძღვანელობა: აუდიტისთვის მზადყოფნა</value>
+    </data>
+    <data name="Executive.AuditReadiness.Description" xml:space="preserve">
+        <value>რას მოითხოვდა აუდიტორი: მზადყოფნის შემოწმებები, ალერტები საქმეების გარეშე, დამტკიცების მომლოდინე წესები, მოქმედი გადაფარვები, კონფიგურაციის ცვლილებების ჟურნალი, ჩახშობები და სამართლებრივი დაკავებები.</value>
+    </data>
+    <data name="Executive.AuditReadiness.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Executive.AuditReadiness.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Name" xml:space="preserve">
+        <value>მზადყოფნის შემოწმებები</value>
+    </data>
+    <data name="Executive.AuditReadiness.ReadinessChecks.Description" xml:space="preserve">
+        <value>შემოწმებები, რომლებსაც აუდიტორი ჩაატარებდა, თითოეული წითელი, ყვითელი ან მწვანე შეფასებით.</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Name" xml:space="preserve">
+        <value>ალერტები და მათგან გახსნილი საქმეები</value>
+    </data>
+    <data name="Executive.AuditReadiness.AlertsAndTheCasesOpenedFromThem.Description" xml:space="preserve">
+        <value>თითოეული წესისთვის: ალერტები, რომლებმაც გამოიწვია და რომლებმაც არ გამოიწვია საქმე, დასკვნით.</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Name" xml:space="preserve">
+        <value>დამტკიცების მომლოდინე წესები</value>
+    </data>
+    <data name="Executive.AuditReadiness.RulesAwaitingApproval.Description" xml:space="preserve">
+        <value>წესები, რომელთა უახლესი ვერსია არ დამტკიცებულა, და რამდენი ხანია.</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Name" xml:space="preserve">
+        <value>მოქმედი გადაფარვები</value>
+    </data>
+    <data name="Executive.AuditReadiness.OverridesInForce.Description" xml:space="preserve">
+        <value>აქტიური გადაფარვები, რომლებიც გასაღებისთვის ცვლიან წესის ქმედებას, მომთხოვნისა და დამამტკიცებლის მითითებით.</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Name" xml:space="preserve">
+        <value>კონფიგურაციის ცვლილებათა ჟურნალი</value>
+    </data>
+    <data name="Executive.AuditReadiness.ConfigurationChangeLog.Description" xml:space="preserve">
+        <value>კონფიგურაციის ცვლილებაზე მიღებული ყველა დამტკიცების გადაწყვეტილება.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Name" xml:space="preserve">
+        <value>საქმის ჩახშობის მოთხოვნები</value>
+    </data>
+    <data name="Executive.AuditReadiness.CaseSuppressionRequests.Description" xml:space="preserve">
+        <value>საქმის ალერტების ჩახშობის მოთხოვნები მათი მდგომარეობითა და გადაწყვეტილების მიმღებით.</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Name" xml:space="preserve">
+        <value>დაწესებული და მოხსნილი სამართლებრივი დაკავებები</value>
+    </data>
+    <data name="Executive.AuditReadiness.LegalHoldsPlacedAndLifted.Description" xml:space="preserve">
+        <value>საქმეებზე დაწესებული სამართლებრივი დაკავებები და საქმეები, რომლებზეც ისინი მოიხსნა.</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Name" xml:space="preserve">
+        <value>ხარისხის შესამოწმებლად შერჩეული საქმეები თვეების მიხედვით</value>
+    </data>
+    <data name="Executive.AuditReadiness.CasesSampledForQualityReviewByMonth.Description" xml:space="preserve">
+        <value>დახურული საქმეები და რამდენი შეირჩა გადასახედად, თვეების მიხედვით.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Name" xml:space="preserve">
+        <value>წესები: აქტივაციის წესების ეფექტიანობა</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.Description" xml:space="preserve">
+        <value>როგორ იქცევა თითოეული აქტივაციის წესი: აქტივაციები და ამოქმედების მაჩვენებლები დროში, ალერტები წესის, კვირის დღისა და საათის მიხედვით, ყველაზე მეტი ალერტის მქონე სუბიექტები, უმოქმედო წესები და რეიტინგული ცხრილი.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleName.Description" xml:space="preserve">
+        <value>საჩვენებელი აქტივაციის წესი, ან % ყველა წესისთვის. სახელი შეიძლება შეიცავდეს % სიმბოლოს ჯოკერად.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Name" xml:space="preserve">
+        <value>აქტივაციები და ამოქმედების მაჩვენებელი დღეების მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ActivationsAndHitRateByDay.Description" xml:space="preserve">
+        <value>აქტივაციები და იმ შეფასებების წილი, რომლებმაც გამოიწვია აქტივაცია, დღეების მიხედვით.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Name" xml:space="preserve">
+        <value>ამოქმედების მაჩვენებელი წესების მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRule.Description" xml:space="preserve">
+        <value>შეფასებები, აქტივაციები და ამოქმედების მაჩვენებელი თითოეული წესისთვის.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Name" xml:space="preserve">
+        <value>ამოქმედების მაჩვენებელი წესისა და კვირის მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.HitRateByRuleAndWeek.Description" xml:space="preserve">
+        <value>თითოეული წესის ამოქმედების მაჩვენებელი ყოველ კვირაში.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Name" xml:space="preserve">
+        <value>ალერტები წესისა და დღის მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByRuleAndDay.Description" xml:space="preserve">
+        <value>ალერტები, რომლებიც თითოეულმა წესმა გამოიწვია ყოველ დღეს.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Name" xml:space="preserve">
+        <value>გადამწყვეტი წესი ყველა ამოქმედებასთან შედარებით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.PrevailingRuleAgainstAllFirings.Description" xml:space="preserve">
+        <value>რამდენჯერ იყო თითოეული წესი ალერტის გადამწყვეტი წესი იმასთან შედარებით, რამდენჯერ ამოქმედდა.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Name" xml:space="preserve">
+        <value>რეაგირების ამაღლება წესების მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.ResponseElevationByRule.Description" xml:space="preserve">
+        <value>თითოეული წესის ალერტების რეაგირების ამაღლების საშუალო და უმაღლესი მნიშვნელობა.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>ალერტები კვირის დღისა და საათის მიხედვით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.AlertsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>ალერტების სითბური რუკა კვირის დღისა და საათის მიხედვით.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>სუბიექტები ყველაზე მეტი ალერტით</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>სუბიექტები, რომლებმაც ყველაზე მეტი ალერტი გამოიწვიეს, წესისა და უახლესი ალერტის მითითებით.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Name" xml:space="preserve">
+        <value>წესები, რომლებიც არ ამოქმედებულა</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RulesThatDidNotFire.Description" xml:space="preserve">
+        <value>აქტიური წესები, რომლებმაც პერიოდში არც ერთი ალერტი არ გამოიწვია.</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Name" xml:space="preserve">
+        <value>წესების რეიტინგული ცხრილი</value>
+    </data>
+    <data name="Rules.ActivationRulePerformance.RuleLeagueTable.Description" xml:space="preserve">
+        <value>ყველა წესი დალაგებული ალერტების მიხედვით, ამოქმედების მაჩვენებლით, საქმეებითა და სიზუსტით.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Name" xml:space="preserve">
+        <value>წესები: შედეგები და სიზუსტე</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.Description" xml:space="preserve">
+        <value>რა მოუვიდა თითოეული წესის გამოწვეულ ალერტებს: სიზუსტე, დახურვის მიზეზები, დახურვამდე დრო, ცრუ დადებითებზე დაკარგული ანალიტიკოსის საათები, დადასტურებული თანხა და დაგროვილი სარგებელი.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.RuleName.Description" xml:space="preserve">
+        <value>საჩვენებელი აქტივაციის წესი, ან % ყველა წესისთვის. სახელი შეიძლება შეიცავდეს % სიმბოლოს ჯოკერად.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MinutesPerCase.Description" xml:space="preserve">
+        <value>წუთების საშუალო რაოდენობა, რომელსაც ანალიტიკოსი ერთ საქმეზე ხარჯავს; გამოიყენება ანალიტიკოსის დატვირთვის შესაფასებლად.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Name" xml:space="preserve">
+        <value>სიზუსტე წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByRule.Description" xml:space="preserve">
+        <value>თითოეული წესის დახურული საქმეების წილი, რომლებიც დადასტურდა.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Name" xml:space="preserve">
+        <value>დახურვის მიზეზები წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CloseReasonsByRule.Description" xml:space="preserve">
+        <value>რატომ დაიხურა თითოეული წესის საქმეები.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Name" xml:space="preserve">
+        <value>გახსნილი და დახურული საქმეები წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CasesOpenedAndClosedByRule.Description" xml:space="preserve">
+        <value>თითოეული წესისთვის გახსნილი და დახურული საქმეები.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Name" xml:space="preserve">
+        <value>დახურვამდე დღეების მედიანა წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.MedianDaysToCloseByRule.Description" xml:space="preserve">
+        <value>დღეების მედიანა, რაც დასჭირდა თითოეული წესის საქმეების დახურვას.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Name" xml:space="preserve">
+        <value>ცრუ დადებითებზე დახარჯული ანალიტიკოსის საათები წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.AnalystHoursSpentOnFalsePositivesByRule.Description" xml:space="preserve">
+        <value>ცრუ დადებითებზე დაკარგული ანალიტიკოსის საათების შეფასება თითოეული წესისთვის.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Name" xml:space="preserve">
+        <value>დადასტურებული თანხა წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.ConfirmedValueByRule.Description" xml:space="preserve">
+        <value>თითოეული წესისთვის საეჭვოდ დადასტურებული თანხა.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Name" xml:space="preserve">
+        <value>სიზუსტე თვეების მიხედვით ერთი წესისთვის</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.PrecisionByMonthForOneRule.Description" xml:space="preserve">
+        <value>არჩეული წესის სიზუსტე ყოველ თვეში.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Name" xml:space="preserve">
+        <value>დაგროვილი სარგებელი რეაგირების ამაღლების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.CumulativeGainsByResponseElevation.Description" xml:space="preserve">
+        <value>დადასტურებული აქტივობის რა ნაწილი ჩანს, თუ ალერტებს რეაგირების ამაღლების მიხედვით დავალაგებთ.</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Name" xml:space="preserve">
+        <value>შედეგები წესების მიხედვით</value>
+    </data>
+    <data name="Rules.OutcomesAndPrecision.OutcomesByRule.Description" xml:space="preserve">
+        <value>თითოეული წესის დახურული საქმეების შედეგები პირველი და ბოლო დახურვით.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Name" xml:space="preserve">
+        <value>წესები: თანხვედრა და ზედმეტობა</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.Description" xml:space="preserve">
+        <value>რომელი წესები იწვევს ერთსა და იმავე ალერტებს: ერთად ამოქმედებული წესები, მხოლოდ ერთი წესის გამოწვეული ალერტები და წესების წყვილები თანხვედრის მიხედვით, რათა გამოჩნდეს ზედმეტი წესები.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Name" xml:space="preserve">
+        <value>ერთად ამოქმედებული წესები</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulesThatFireTogether.Description" xml:space="preserve">
+        <value>რამდენად ხშირად ამოქმედდება წესების წყვილები ერთსა და იმავე ალერტზე.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Name" xml:space="preserve">
+        <value>ალერტები, რომლებიც მხოლოდ ამ წესმა გამოიწვია</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsOnlyThisRuleRaised.Description" xml:space="preserve">
+        <value>ალერტები, რომლებიც მხოლოდ ერთმა წესმა გამოიწვია, რაოდენობითა და წილით.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Name" xml:space="preserve">
+        <value>თითოეული წესის იმ ალერტების წილი, რომლებიც სხვა წესმაც დააფიქსირა</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.ShareOfEachRuleSAlertsAlsoCaughtByAnotherRule.Description" xml:space="preserve">
+        <value>თითოეული წესისთვის: მისი ალერტების წილი, რომელიც სხვა წესმაც გამოიწვია.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Name" xml:space="preserve">
+        <value>წესების წყვილები თანხვედრის მიხედვით</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.RulePairsRankedByOverlap.Description" xml:space="preserve">
+        <value>წესების წყვილები დალაგებული იმის მიხედვით, რამდენად ემთხვევა მათი ალერტები, დასკვნით.</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Name" xml:space="preserve">
+        <value>ალერტები ამოქმედებული წესების რაოდენობის მიხედვით</value>
+    </data>
+    <data name="Rules.OverlapAndRedundancy.AlertsByNumberOfRulesFired.Description" xml:space="preserve">
+        <value>რამდენი ალერტი გამოიწვია ერთმა, ორმა ან მეტმა წესმა.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Name" xml:space="preserve">
+        <value>წესები: ჩრდილოვანი რეჟიმი და დაზუსტების მტკიცებულებები</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.Description" xml:space="preserve">
+        <value>მტკიცებულებები წესის დასაზუსტებლად მოქმედებაში გაშვებამდე: ჩრდილოვანი წესების დამთხვევები, მათი თანხვედრა მოქმედ წესებთან, ბექტესტის შედეგები და ალერტების შედეგები წესების მიხედვით.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.RuleName.Description" xml:space="preserve">
+        <value>საჩვენებელი აქტივაციის წესი, ან % ყველა წესისთვის. სახელი შეიძლება შეიცავდეს % სიმბოლოს ჯოკერად.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Name" xml:space="preserve">
+        <value>ჩრდილოვანი დამთხვევები დღეების მიხედვით</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesByDay.Description" xml:space="preserve">
+        <value>თითოეული ჩრდილოვანი წესის დამთხვევები დღეების მიხედვით.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Name" xml:space="preserve">
+        <value>ჩრდილოვანი წესები მოქმედ წესებთან შედარებით</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowRulesAgainstLiveRules.Description" xml:space="preserve">
+        <value>რამდენად ემთხვევა ჩრდილოვანი წესები მოქმედ წესებს და რას დაამატებდნენ.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Name" xml:space="preserve">
+        <value>ჩრდილოვანი დამთხვევები სუბიექტებზე, რომლებიც მოგვიანებით დადასტურდა</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.ShadowMatchesOnEntitiesLaterConfirmed.Description" xml:space="preserve">
+        <value>ჩრდილოვანი წესების დამთხვევები სუბიექტებზე, რომლებზეც მოგვიანებით დადასტურებული საქმე გაჩნდა.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Name" xml:space="preserve">
+        <value>ბექტესტების რეესტრი</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestRegister.Description" xml:space="preserve">
+        <value>ყველა ბექტესტის გაშვება დასკანერებული მწკრივებით, ამოქმედებებით, სიზუსტითა და სისრულით.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Name" xml:space="preserve">
+        <value>ბექტესტის სიზუსტე და სისრულე ერთი წესისთვის</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.BacktestPrecisionAndRecallForOneRule.Description" xml:space="preserve">
+        <value>არჩეული წესის სიზუსტე და სისრულე მისი ბექტესტის გაშვებებზე.</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Name" xml:space="preserve">
+        <value>ხაზის ზემოთ: ალერტების შედეგები წესების მიხედვით</value>
+    </data>
+    <data name="Rules.ShadowAndTuningEvidence.AboveTheLineAlertOutcomesByRule.Description" xml:space="preserve">
+        <value>თითოეული წესის ალერტების შედეგები, რათა განისაზღვროს, სად დაწესდეს ხაზი.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Name" xml:space="preserve">
+        <value>წესები: კარიბჭე და შერჩევა</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.Description" xml:space="preserve">
+        <value>კარიბჭის წესები, რომლებიც განსაზღვრავს, რომელი ტრანზაქციები შეფასდეს, რამდენად ხშირად ემთხვევა და ჩატარებული საცდელი გაშვებები.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Name" xml:space="preserve">
+        <value>კარიბჭის წესების ნუსხა</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayRuleInventory.Description" xml:space="preserve">
+        <value>კარიბჭის წესები შერჩევის ზომით, ვერსიითა და აქტივაციებით.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Name" xml:space="preserve">
+        <value>კარიბჭის შეფასებები და დამთხვევები დღეების მიხედვით</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.GatewayEvaluationsAndMatchesByDay.Description" xml:space="preserve">
+        <value>კარიბჭის დამთხვევები და დამთხვევის მაჩვენებელი დღეების მიხედვით.</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Name" xml:space="preserve">
+        <value>საცდელი გაშვებები</value>
+    </data>
+    <data name="Rules.GatewayAndSampling.SampleExecutions.Description" xml:space="preserve">
+        <value>საცდელი გაშვებები პერიოდით, დაბრუნებული მწკრივებით, პასუხის დროითა და შედეგით.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Name" xml:space="preserve">
+        <value>მონიტორინგი: ტრანზაქციების მოცულობა</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.Description" xml:space="preserve">
+        <value>რამდენ ტრანზაქციას ხედავს პლატფორმა და როგორ არის განაწილებული დღის, კვირის დღისა და საათის მიხედვით, უმაღლესი რეაგირების ამაღლებითა და გამოყენებული ტეგებით.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Name" xml:space="preserve">
+        <value>ტრანზაქციები დღეების მიხედვით</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByDay.Description" xml:space="preserve">
+        <value>ყოველდღე მიღებული ტრანზაქციები.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Name" xml:space="preserve">
+        <value>ტრანზაქციები კვირის დღისა და საათის მიხედვით</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TransactionsByWeekdayAndHour.Description" xml:space="preserve">
+        <value>ტრანზაქციების სითბური რუკა კვირის დღისა და საათის მიხედვით.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Name" xml:space="preserve">
+        <value>რეაგირების ამაღლება დღეების მიხედვით</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.ResponseElevationByDay.Description" xml:space="preserve">
+        <value>ყოველდღიური ტრანზაქციები რეაგირების ამაღლების დიაპაზონების მიხედვით.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Name" xml:space="preserve">
+        <value>უმაღლესი რეაგირების ამაღლებები</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.HighestResponseElevations.Description" xml:space="preserve">
+        <value>ტრანზაქციები უმაღლესი რეაგირების ამაღლებით.</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Name" xml:space="preserve">
+        <value>გამოყენებული ტეგები დღეების მიხედვით</value>
+    </data>
+    <data name="Monitoring.TransactionVolumes.TagsAppliedByDay.Description" xml:space="preserve">
+        <value>ტრანზაქციებზე ყოველდღე გამოყენებული ტეგები.</value>
+    </data>
+    <data name="Monitoring.Entities.Name" xml:space="preserve">
+        <value>მონიტორინგი: სუბიექტები</value>
+    </data>
+    <data name="Monitoring.Entities.Description" xml:space="preserve">
+        <value>რომელი სუბიექტები იზიდავს ყველაზე მეტ ყურადღებას: ყველაზე მეტი ალერტი, ყველაზე მეტი საქმე და განმეორებითი საქმეები, ერთი სუბიექტის ტრანზაქციები და ალერტების ისტორია, აქტივაციის დამკვირვებლის არხი და რუკა.</value>
+    </data>
+    <data name="Monitoring.Entities.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Monitoring.Entities.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Monitoring.Entities.KeyValue.Description" xml:space="preserve">
+        <value>საძიებელი სუბიექტის გასაღები, მაგალითად ანგარიშის ან კლიენტის იდენტიფიკატორი.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Name" xml:space="preserve">
+        <value>სუბიექტები ყველაზე მეტი ალერტით</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostAlerts.Description" xml:space="preserve">
+        <value>სუბიექტები ყველაზე მეტი ალერტით და მონაწილე სხვადასხვა წესების რაოდენობა.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Name" xml:space="preserve">
+        <value>სუბიექტები ყველაზე მეტი საქმით</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithTheMostCases.Description" xml:space="preserve">
+        <value>სუბიექტები ყველაზე მეტი საქმით და რამდენი იყო ღია ან დადასტურებული.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Name" xml:space="preserve">
+        <value>სუბიექტები განმეორებითი საქმეებით</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesWithRepeatCases.Description" xml:space="preserve">
+        <value>სუბიექტები, რომლებსაც ერთზე მეტი საქმე ჰქონდათ, და დღეები მათ შორის.</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Name" xml:space="preserve">
+        <value>ერთი სუბიექტის ტრანზაქციები</value>
+    </data>
+    <data name="Monitoring.Entities.TransactionsForOneEntity.Description" xml:space="preserve">
+        <value>თქვენ მიერ შეყვანილი სუბიექტის ტრანზაქციები ამოქმედებული წესებით.</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Name" xml:space="preserve">
+        <value>ერთი სუბიექტის ალერტები თვეების მიხედვით</value>
+    </data>
+    <data name="Monitoring.Entities.AlertsForOneEntityByMonth.Description" xml:space="preserve">
+        <value>თქვენ მიერ შეყვანილი სუბიექტის ალერტები თვეების მიხედვით.</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Name" xml:space="preserve">
+        <value>პირველად დანახული სუბიექტები დღეების მიხედვით</value>
+    </data>
+    <data name="Monitoring.Entities.EntitiesFirstSeenByDay.Description" xml:space="preserve">
+        <value>ყოველდღე პირველად დანახული ახალი სუბიექტები.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Name" xml:space="preserve">
+        <value>აქტივაციის დამკვირვებლის არხი</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherFeed.Description" xml:space="preserve">
+        <value>აქტივაციის დამკვირვებლის მიერ დანახული უახლესი აქტივაციები.</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Name" xml:space="preserve">
+        <value>აქტივაციის დამკვირვებლის რუკა</value>
+    </data>
+    <data name="Monitoring.Entities.ActivationWatcherMap.Description" xml:space="preserve">
+        <value>აქტივაციის დამკვირვებლის მიერ დანახული აქტივაციები რუკაზე გამოსახული.</value>
+    </data>
+    <data name="Cases.Registers.Name" xml:space="preserve">
+        <value>საქმეები: რეესტრები</value>
+    </data>
+    <data name="Cases.Registers.Description" xml:space="preserve">
+        <value>საქმეთა მართვის სამუშაო რეესტრები: ღია საქმეები სტატუსის, ზოლისა და შეფასების მიხედვით, გახსნილი და დახურული საქმეები, ღია და დახურული საქმეების რეესტრები, დღიურის ჩანაწერები, გადახდის დაკავებები, სამართლებრივი დაკავებები და ხარისხის შერჩევები.</value>
+    </data>
+    <data name="Cases.Registers.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Cases.Registers.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Name" xml:space="preserve">
+        <value>ღია საქმეები სტატუსის მიხედვით</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByStatus.Description" xml:space="preserve">
+        <value>ღია საქმეები სამუშაო პროცესის სტატუსის მიხედვით.</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Name" xml:space="preserve">
+        <value>ღია საქმეები რისკის ზოლის მიხედვით</value>
+    </data>
+    <data name="Cases.Registers.OpenCasesByRiskLane.Description" xml:space="preserve">
+        <value>ღია საქმეები რისკის ზოლის მიხედვით.</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Name" xml:space="preserve">
+        <value>ღია საქმეების შეფასება</value>
+    </data>
+    <data name="Cases.Registers.RatingOfOpenCases.Description" xml:space="preserve">
+        <value>ღია საქმეები ანალიტიკოსის შეფასების მიხედვით.</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Name" xml:space="preserve">
+        <value>გახსნილი და დახურული საქმეები დღეების მიხედვით</value>
+    </data>
+    <data name="Cases.Registers.CasesOpenedAndClosedByDay.Description" xml:space="preserve">
+        <value>ყოველდღე გახსნილი და დახურული საქმეები.</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Name" xml:space="preserve">
+        <value>საქმეები წარმომშობი წესის მიხედვით</value>
+    </data>
+    <data name="Cases.Registers.CasesByOriginatingRule.Description" xml:space="preserve">
+        <value>საქმეები იმ წესის მიხედვით, რომელმაც ისინი გახსნა.</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Name" xml:space="preserve">
+        <value>ღია საქმეების რეესტრი</value>
+    </data>
+    <data name="Cases.Registers.OpenCaseRegister.Description" xml:space="preserve">
+        <value>ყველა ღია საქმე სტატუსით, ასაკით, შემსრულებლით, ზოლით, ვადითა და სამართლებრივი დაკავებით.</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Name" xml:space="preserve">
+        <value>დახურული საქმეების რეესტრი</value>
+    </data>
+    <data name="Cases.Registers.ClosedCaseRegister.Description" xml:space="preserve">
+        <value>დახურული საქმეები წესით, დამხურავით, ღია დროითა და მიზეზით.</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Name" xml:space="preserve">
+        <value>ვადამოსული დღიურის ჩანაწერები</value>
+    </data>
+    <data name="Cases.Registers.DiaryEntriesDue.Description" xml:space="preserve">
+        <value>საქმეებზე დაყენებული დღიურის ჩანაწერები, რომელთა დრო დადგა.</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Name" xml:space="preserve">
+        <value>მოქმედი გადახდის დაკავებები</value>
+    </data>
+    <data name="Cases.Registers.PaymentHoldsInForce.Description" xml:space="preserve">
+        <value>გადახდები, რომლებიც საქმის განხილვისას დაკავებულია, განხილვის ვადით.</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Name" xml:space="preserve">
+        <value>სამართლებრივი დაკავების რეესტრი</value>
+    </data>
+    <data name="Cases.Registers.LegalHoldRegister.Description" xml:space="preserve">
+        <value>სამართლებრივი დაკავების ქვეშ მყოფი საქმეები, ვინ დააწესა დაკავება და რატომ.</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Name" xml:space="preserve">
+        <value>ხარისხის შერჩევის რეესტრი</value>
+    </data>
+    <data name="Cases.Registers.QualitySampleRegister.Description" xml:space="preserve">
+        <value>დახურული საქმეები, რომლებიც ხარისხის შესამოწმებლად შეირჩა.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Name" xml:space="preserve">
+        <value>საქმეები: ანალიტიკოსების აქტივობა</value>
+    </data>
+    <data name="Cases.AnalystActivity.Description" xml:space="preserve">
+        <value>რას აკეთებენ ანალიტიკოსები: აქტივობა ტიპისა და დღის მიხედვით, გადახედვა სრულ გახსნასთან შედარებით, ქმედებები, დახურვები და ჩანაწერები ანალიტიკოსის მიხედვით, ყოველდღიური მიზნები, მიმდინარე ბლოკირებები, გადანაწილებები და ერთი საქმის აქტივობის ჟურნალი.</value>
+    </data>
+    <data name="Cases.AnalystActivity.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Cases.AnalystActivity.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseId.Description" xml:space="preserve">
+        <value>იმ საქმის იდენტიფიკატორი, რომლის აქტივობის ჟურნალიც ნაჩვენებია. 0 არაფერს აჩვენებს.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Name" xml:space="preserve">
+        <value>საქმის აქტივობა ტიპისა და დღის მიხედვით</value>
+    </data>
+    <data name="Cases.AnalystActivity.CaseActivityByTypeAndDay.Description" xml:space="preserve">
+        <value>საქმის მოვლენები ტიპის მიხედვით ყოველდღე.</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Name" xml:space="preserve">
+        <value>გადახედვები სრულ გახსნასთან შედარებით</value>
+    </data>
+    <data name="Cases.AnalystActivity.PeeksAgainstFullOpens.Description" xml:space="preserve">
+        <value>რამდენად ხშირად იყო საქმე მხოლოდ გადახედული და არა სრულად გახსნილი, დღეების მიხედვით.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Name" xml:space="preserve">
+        <value>ქმედებები ანალიტიკოსის მიხედვით</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActionsByAnalyst.Description" xml:space="preserve">
+        <value>თითოეული ანალიტიკოსის ქმედებები ტიპის მიხედვით.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Name" xml:space="preserve">
+        <value>დახურვები ანალიტიკოსისა და კვირის მიხედვით</value>
+    </data>
+    <data name="Cases.AnalystActivity.ClosuresByAnalystByWeek.Description" xml:space="preserve">
+        <value>საქმეები, რომლებიც თითოეულმა ანალიტიკოსმა დახურა ყოველ კვირაში.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Name" xml:space="preserve">
+        <value>ჩანაწერები ანალიტიკოსისა და სახეობის მიხედვით</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAnalystAndKind.Description" xml:space="preserve">
+        <value>თითოეული ანალიტიკოსის დაწერილი ჩანაწერები სახეობის მიხედვით.</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Name" xml:space="preserve">
+        <value>ჩანაწერები ქმედების მიხედვით</value>
+    </data>
+    <data name="Cases.AnalystActivity.NotesByAction.Description" xml:space="preserve">
+        <value>ჩანაწერები იმ ქმედების მიხედვით, რომელიც მათ დააფიქსირეს.</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Name" xml:space="preserve">
+        <value>ყოველდღიური დახურვები ყოველდღიურ მიზანთან შედარებით</value>
+    </data>
+    <data name="Cases.AnalystActivity.DailyClosuresAgainstTheDailyGoal.Description" xml:space="preserve">
+        <value>თითოეული ანალიტიკოსის დახურვების საშუალო რაოდენობა დღეში ყოველდღიურ მიზანთან შედარებით.</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Name" xml:space="preserve">
+        <value>მიმდინარე ბლოკირებები</value>
+    </data>
+    <data name="Cases.AnalystActivity.CurrentLocks.Description" xml:space="preserve">
+        <value>საქმეები, რომლებიც ახლა ანალიტიკოსს აქვს დაბლოკილი, და რამდენი ხანია.</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Name" xml:space="preserve">
+        <value>გადანაწილებები</value>
+    </data>
+    <data name="Cases.AnalystActivity.Allocations.Description" xml:space="preserve">
+        <value>საქმეები, რომლებიც ერთი პირიდან მეორეს გადაეცა.</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Name" xml:space="preserve">
+        <value>ერთი საქმის აქტივობის ჟურნალი</value>
+    </data>
+    <data name="Cases.AnalystActivity.ActivityLogForOneCase.Description" xml:space="preserve">
+        <value>ყველა მოვლენა იმ საქმეზე, რომლის იდენტიფიკატორსაც შეიყვანთ.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Name" xml:space="preserve">
+        <value>საქმეები: მიმდინარეობა და გადაცემები</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.Description" xml:space="preserve">
+        <value>როგორ მოძრაობს საქმეები სამუშაო პროცესში: გადასვლები სტატუსიდან სტატუსზე, დრო თითოეულ სტატუსში, ავტომატური ესკალაციები, საქმის ხანგრძლივობა, შეჩერებები, ხელახლა გახსნები და სამუშაო პროცესის ცვლილებები.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Name" xml:space="preserve">
+        <value>გადასვლები სტატუსიდან სტატუსზე</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.StatusToStatusTransitions.Description" xml:space="preserve">
+        <value>რამდენი საქმე გადავიდა თითოეული სტატუსიდან თითოეულ სხვა სტატუსში.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Name" xml:space="preserve">
+        <value>საქმეები, რომლებმაც თითოეული სტატუსი გაიარა</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CasesThatVisitedEachStatus.Description" xml:space="preserve">
+        <value>რამდენი საქმე გავიდა თითოეულ სტატუსში.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Name" xml:space="preserve">
+        <value>დრო თითოეულ სტატუსში</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.TimeInEachStatus.Description" xml:space="preserve">
+        <value>საქმეების მიერ თითოეულ სტატუსში გატარებული დროის განაწილება.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Name" xml:space="preserve">
+        <value>ავტომატური ესკალაციები სტატუსების მიხედვით</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.AutomaticEscalationsByStatus.Description" xml:space="preserve">
+        <value>ავტომატური ესკალაციები თითოეული სტატუსიდან.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Name" xml:space="preserve">
+        <value>საქმის ხანგრძლივობა</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.CaseLifetime.Description" xml:space="preserve">
+        <value>ჰისტოგრამა იმისა, რამდენ დღეს რჩება საქმე ღია.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Name" xml:space="preserve">
+        <value>შეჩერებული და ხელახლა გახსნილი საქმეები თვეების მიხედვით</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.SuspendedAndReopenedCasesByMonth.Description" xml:space="preserve">
+        <value>ყოველ თვეში შეჩერებული და ხელახლა გახსნილი საქმეები.</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Name" xml:space="preserve">
+        <value>სამუშაო პროცესის ცვლილებები</value>
+    </data>
+    <data name="Cases.FlowAndHandoffs.WorkflowChanges.Description" xml:space="preserve">
+        <value>საქმის ყოველი გადაყვანა სტატუსებს შორის და ვინ გააკეთა იგი.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Name" xml:space="preserve">
+        <value>საქმეები: ჩახშობები და გადაფარვები</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.Description" xml:space="preserve">
+        <value>აღმოჩენის კონტროლირებადი გამონაკლისები: ჩახშობის მოთხოვნები მდგომარეობისა და თვის მიხედვით, გადაწყვეტილებამდე დრო, ვადაგასვლის წინ მყოფი ჩახშობები, მათი უფრო ფართო გავლენა და მოქმედი გადაფარვები.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Name" xml:space="preserve">
+        <value>ჩახშობის მოთხოვნები მდგომარეობის მიხედვით</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByState.Description" xml:space="preserve">
+        <value>ჩახშობის მოთხოვნები მათი მდგომარეობის მიხედვით.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Name" xml:space="preserve">
+        <value>ჩახშობის მოთხოვნები თვეების მიხედვით</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionRequestsByMonth.Description" xml:space="preserve">
+        <value>ჩახშობის მოთხოვნები ყოველ თვეში მდგომარეობის მიხედვით.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Name" xml:space="preserve">
+        <value>ჩახშობაზე გადაწყვეტილებამდე საათები</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.HoursToDecideASuppression.Description" xml:space="preserve">
+        <value>ჰისტოგრამა იმ საათებისა, რაც დასჭირდა ჩახშობის მოთხოვნებზე გადაწყვეტილებას.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Name" xml:space="preserve">
+        <value>ჩახშობები, რომლებიც 30 დღეში იწურება</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.SuppressionsExpiringIn30Days.Description" xml:space="preserve">
+        <value>დამტკიცებული ჩახშობები, რომლებიც ოცდაათ დღეში მთავრდება.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Name" xml:space="preserve">
+        <value>ჩახშობების უფრო ფართო გავლენა</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.WiderImpactOfSuppressions.Description" xml:space="preserve">
+        <value>რამდენ სხვა ტრანზაქციასა და გასაღებს ფარავს თითოეული ჩახშობა.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Name" xml:space="preserve">
+        <value>მოქმედი გადაფარვები წესისა და ეფექტის მიხედვით</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesInForceByRuleAndEffect.Description" xml:space="preserve">
+        <value>მოქმედი გადაფარვები წესისა და ეფექტის მიხედვით, უახლოესი ვადაგასვლით.</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Name" xml:space="preserve">
+        <value>შექმნილი გადაფარვები თვეების მიხედვით</value>
+    </data>
+    <data name="Cases.SuppressionsAndOverrides.OverridesCreatedByMonth.Description" xml:space="preserve">
+        <value>ყოველ თვეში შექმნილი გადაფარვები.</value>
+    </data>
+    <data name="Screening.SanctionsLists.Name" xml:space="preserve">
+        <value>სკრინინგი: სანქციების სიები</value>
+    </data>
+    <data name="Screening.SanctionsLists.Description" xml:space="preserve">
+        <value>სანქციების სიები დეტალურად: ჩანაწერები წყაროს მიხედვით, იმპორტის გაშვებები და უარყოფილი მწკრივები, სტოპ-ტოკენები, დამთხვევები ახლოობისა და თვის მიხედვით და სკრინინგის კონფიგურაცია.</value>
+    </data>
+    <data name="Screening.SanctionsLists.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Screening.SanctionsLists.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Name" xml:space="preserve">
+        <value>სიაში შეტანილი ჩანაწერები წყაროს მიხედვით</value>
+    </data>
+    <data name="Screening.SanctionsLists.ListedEntriesBySource.Description" xml:space="preserve">
+        <value>რამდენ ჩანაწერს შეიცავს თითოეული წყარო.</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Name" xml:space="preserve">
+        <value>იმპორტით დამატებული და ამოღებული ჩანაწერები</value>
+    </data>
+    <data name="Screening.SanctionsLists.EntriesAddedAndRemovedByImport.Description" xml:space="preserve">
+        <value>თითოეული იმპორტით ჩამატებული, ამოღებული და უარყოფილი ჩანაწერები.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Name" xml:space="preserve">
+        <value>იმპორტის გაშვებები</value>
+    </data>
+    <data name="Screening.SanctionsLists.ImportRuns.Description" xml:space="preserve">
+        <value>სანქციების სიის თითოეული იმპორტი რაოდენობებით, ხანგრძლივობითა და შედეგით.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Name" xml:space="preserve">
+        <value>უარყოფილი მწკრივები მიზეზის მიხედვით</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRowsByReason.Description" xml:space="preserve">
+        <value>რატომ იქნა უარყოფილი სიის იმპორტის მწკრივები.</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Name" xml:space="preserve">
+        <value>უარყოფილი მწკრივები</value>
+    </data>
+    <data name="Screening.SanctionsLists.RejectedRows.Description" xml:space="preserve">
+        <value>იმპორტის მიერ უარყოფილი ცალკეული მწკრივები მიზეზით.</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Name" xml:space="preserve">
+        <value>სტოპ-ტოკენები</value>
+    </data>
+    <data name="Screening.SanctionsLists.StopTokens.Description" xml:space="preserve">
+        <value>სახელების სკრინინგისას უგულებელყოფილი სიტყვები კატეგორიის მიხედვით.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Name" xml:space="preserve">
+        <value>დამთხვევები ახლოობის მანძილის მიხედვით</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMatchDistance.Description" xml:space="preserve">
+        <value>სკრინინგის დამთხვევები იმის მიხედვით, რამდენად ახლოა თანხვედრა.</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Name" xml:space="preserve">
+        <value>დამთხვევები თვეების მიხედვით</value>
+    </data>
+    <data name="Screening.SanctionsLists.HitsByMonth.Description" xml:space="preserve">
+        <value>სკრინინგის დამთხვევები ყოველ თვეში.</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Name" xml:space="preserve">
+        <value>სკრინინგის კონფიგურაცია</value>
+    </data>
+    <data name="Screening.SanctionsLists.ScreeningConfiguration.Description" xml:space="preserve">
+        <value>როგორაა მოწყობილი თითოეული სკრინინგი: სკრინინგდაგავლილი ველი, ალგორითმი და ზღვრები.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Name" xml:space="preserve">
+        <value>კონფიგურაცია: ნუსხა და ცვლილებათა აუდიტი</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.Description" xml:space="preserve">
+        <value>რა არის გამართული და ვინ შეცვალა: კონფიგურაცია მოდელისა და სახეობის მიხედვით, ცვლილებები მომხმარებლის მიხედვით, დამტკიცებების რეესტრი, დამტკიცების მომლოდინე ელემენტები, დაბლოკილი კონფიგურაცია, მრიცხველები და სიები.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Name" xml:space="preserve">
+        <value>კონფიგურაცია მოდელისა და სახეობის მიხედვით</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ConfigurationByModelAndKind.Description" xml:space="preserve">
+        <value>რამდენ კონფიგურაციის ელემენტს შეიცავს თითოეული მოდელი სახეობის მიხედვით.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Name" xml:space="preserve">
+        <value>ცვლილებები მომხმარებლისა და თვის მიხედვით</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesByUserAndMonth.Description" xml:space="preserve">
+        <value>კონფიგურაციის ცვლილებები, რომლებიც თითოეულმა მომხმარებელმა შეიტანა ყოველ თვეში.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Name" xml:space="preserve">
+        <value>ცვლილებათა ჟურნალი</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangeLog.Description" xml:space="preserve">
+        <value>კონფიგურაციის უახლესი ცვლილებები ავტორის მითითებით.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Name" xml:space="preserve">
+        <value>დამტკიცებების რეესტრი</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ApprovalsRegister.Description" xml:space="preserve">
+        <value>კონფიგურაციის ცვლილებებზე მიღებული დამტკიცების გადაწყვეტილებები შენიშვნით.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Name" xml:space="preserve">
+        <value>დამტკიცების მომლოდინე ელემენტები სახეობის მიხედვით</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.AwaitingApprovalByKind.Description" xml:space="preserve">
+        <value>ცვლილებები, რომლებიც დამტკიცებას ელოდება, და რამდენი ხანია.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Name" xml:space="preserve">
+        <value>უარყოფილი და დაბრუნებული ცვლილებები</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RejectedAndReturnedChanges.Description" xml:space="preserve">
+        <value>ცვლილებები, რომლებიც უარყოფილი იქნა ან შემსრულებელს დაუბრუნდა.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Name" xml:space="preserve">
+        <value>წესის დამტკიცების ვადა თვეების მიხედვით</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RuleApprovalTurnaroundByMonth.Description" xml:space="preserve">
+        <value>წესების დამტკიცებაზე დახარჯული დროის განაწილება თვეების მიხედვით.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Name" xml:space="preserve">
+        <value>ცვლილებები, რომლებიც თავად შემსრულებელმა დაამტკიცა</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ChangesApprovedByTheirMaker.Description" xml:space="preserve">
+        <value>ცვლილებები, სადაც შემსრულებელმავე დაამტკიცა, რასაც მართვის წესები უნდა უშლიდეს ხელს.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Name" xml:space="preserve">
+        <value>არააქტიური და დაბლოკილი კონფიგურაცია</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.InactiveAndLockedConfiguration.Description" xml:space="preserve">
+        <value>კონფიგურაცია, რომელიც არააქტიურია ან დაბლოკილია.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Name" xml:space="preserve">
+        <value>მოთხოვნის ველები და ანგარიშგება</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.RequestFieldsAndReporting.Description" xml:space="preserve">
+        <value>მოთხოვნის მონაცემთა ველები და ხელმისაწვდომია თუ არა ისინი ანგარიშებისა და ძიებისთვის.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Name" xml:space="preserve">
+        <value>TTL მრიცხველების ნუსხა</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.TTLCounterInventory.Description" xml:space="preserve">
+        <value>ყველა სიცოცხლის ხანგრძლივობის მრიცხველი თავისი ფანჯრითა და მდგომარეობით.</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Name" xml:space="preserve">
+        <value>ვადაგასული სიები და მნიშვნელობები</value>
+    </data>
+    <data name="Configuration.InventoryAndChangeAudit.ListsAndValuesExpiring.Description" xml:space="preserve">
+        <value>სიები მნიშვნელობებით, რომლებიც მომდევნო ოცდაათ დღეში იწურება.</value>
+    </data>
+    <data name="Models.MachineLearning.Name" xml:space="preserve">
+        <value>მოდელები: მანქანური სწავლება</value>
+    </data>
+    <data name="Models.MachineLearning.Description" xml:space="preserve">
+        <value>მანქანური სწავლების მოდელები: Exhaustive ძიების მოდელები და მათი დაწინაურებული მოდელის ცდომილებათა მატრიცა, ROC მრუდი და ცვლადების კორელაცია, ასევე გაფართოებული ანალიტიკის სწავლების გაშვებები და მეტრიკები.</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Name" xml:space="preserve">
+        <value>Exhaustive მოდელები</value>
+    </data>
+    <data name="Models.MachineLearning.ExhaustiveModels.Description" xml:space="preserve">
+        <value>Exhaustive ძიების მოდელები სტატუსით, ქულითა და სწავლებიდან გასული დღეებით.</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Name" xml:space="preserve">
+        <value>დაწინაურებული მოდელის ცდომილებათა მატრიცა</value>
+    </data>
+    <data name="Models.MachineLearning.PromotedModelConfusionMatrix.Description" xml:space="preserve">
+        <value>პროგნოზირებული ფაქტობრივთან შედარებით დაწინაურებული მოდელისთვის.</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Name" xml:space="preserve">
+        <value>დაწინაურებული მოდელის ROC მრუდი</value>
+    </data>
+    <data name="Models.MachineLearning.ROCCurveOfThePromotedModel.Description" xml:space="preserve">
+        <value>დაწინაურებული მოდელის ROC მრუდი.</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Name" xml:space="preserve">
+        <value>ცვლადების კორელაცია შედეგთან</value>
+    </data>
+    <data name="Models.MachineLearning.VariableCorrelationWithTheOutcome.Description" xml:space="preserve">
+        <value>რამდენად ძლიერადაა თითოეული ცვლადი კორელირებული შედეგთან.</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Name" xml:space="preserve">
+        <value>თითოეული ცდის ქულა ძიების განმავლობაში</value>
+    </data>
+    <data name="Models.MachineLearning.ScoreOfEachTrialOverTheSearch.Description" xml:space="preserve">
+        <value>თითოეული ცდის ქულა ძიების განმავლობაში.</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Name" xml:space="preserve">
+        <value>პროგნოზირებული ფაქტობრივთან შედარებით</value>
+    </data>
+    <data name="Models.MachineLearning.PredictedAgainstActual.Description" xml:space="preserve">
+        <value>დაწინაურებული მოდელის პროგნოზირებული და ფაქტობრივი მნიშვნელობა.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Name" xml:space="preserve">
+        <value>გაფართოებული ანალიტიკის სწავლების გაშვებები</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsTrainingRuns.Description" xml:space="preserve">
+        <value>გაფართოებული ანალიტიკის ყველა სწავლების გაშვება სტატუსითა და პროგრესით.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Name" xml:space="preserve">
+        <value>გაფართოებული ანალიტიკის მეტრიკები გაშვების მიხედვით</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsMetricsByRun.Description" xml:space="preserve">
+        <value>არჩეული სწავლების გაშვების მეტრიკები.</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Name" xml:space="preserve">
+        <value>გაფართოებული ანალიტიკის ცვლადების მნიშვნელობა</value>
+    </data>
+    <data name="Models.MachineLearning.AdvancedAnalyticsVariableImportance.Description" xml:space="preserve">
+        <value>თითოეული ცვლადის მნიშვნელობა არჩეულ სწავლების გაშვებაში.</value>
+    </data>
+    <data name="Network.Graph.Name" xml:space="preserve">
+        <value>ქსელი: გრაფი</value>
+    </data>
+    <data name="Network.Graph.Description" xml:space="preserve">
+        <value>დაკავშირებული სუბიექტების ქსელური ანალიზი: თემები, აღმოჩენილი შაბლონები, ყველაზე დაკავშირებული კვანძები PageRank-ის მიხედვით, დადასტურებულ საქმეებთან ახლოს მყოფი კვანძები, წიბოები და კომპონენტების ზომები.</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Name" xml:space="preserve">
+        <value>თემები ზომისა და დადასტურების მაჩვენებლის მიხედვით</value>
+    </data>
+    <data name="Network.Graph.CommunitiesBySizeAndConfirmedRate.Description" xml:space="preserve">
+        <value>თემები ზომის მიხედვით იმასთან შედარებით, რამდენად ხშირად დადასტურდა მათი საქმეები.</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Name" xml:space="preserve">
+        <value>თემების რეიტინგული ცხრილი</value>
+    </data>
+    <data name="Network.Graph.CommunityLeagueTable.Description" xml:space="preserve">
+        <value>თემები დალაგებული სიმჭიდროვითა და დადასტურების მაჩვენებლით.</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Name" xml:space="preserve">
+        <value>შაბლონები სახეობისა და მდგომარეობის მიხედვით</value>
+    </data>
+    <data name="Network.Graph.PatternsByKindAndState.Description" xml:space="preserve">
+        <value>აღმოჩენილი შაბლონები სახეობისა და მდგომარეობის მიხედვით.</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Name" xml:space="preserve">
+        <value>აღმოჩენილი შაბლონები კვირების მიხედვით</value>
+    </data>
+    <data name="Network.Graph.PatternsDetectedByWeek.Description" xml:space="preserve">
+        <value>ყოველ კვირაში აღმოჩენილი შაბლონები.</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Name" xml:space="preserve">
+        <value>შაბლონების რეესტრი</value>
+    </data>
+    <data name="Network.Graph.PatternRegister.Description" xml:space="preserve">
+        <value>თითოეული აღმოჩენილი შაბლონი ქულით, წევრებითა და საქმით.</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Name" xml:space="preserve">
+        <value>ყველაზე დაკავშირებული კვანძები PageRank-ის მიხედვით</value>
+    </data>
+    <data name="Network.Graph.MostConnectedNodesByPageRank.Description" xml:space="preserve">
+        <value>ყველაზე დაკავშირებული კვანძები PageRank-ის მიხედვით დალაგებული, ახლოს მყოფი დადასტურებული საქმეებით.</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Name" xml:space="preserve">
+        <value>დადასტურებულ საქმეებთან ახლოს მყოფი კვანძები</value>
+    </data>
+    <data name="Network.Graph.NodesNearConfirmedCases.Description" xml:space="preserve">
+        <value>კვანძები დადასტურებულ საქმემდე მანძილის მიხედვით.</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Name" xml:space="preserve">
+        <value>წიბოები სახეობის მიხედვით</value>
+    </data>
+    <data name="Network.Graph.EdgesByKind.Description" xml:space="preserve">
+        <value>წიბოები სახეობის მიხედვით მათი ჯამური თანხით.</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Name" xml:space="preserve">
+        <value>კომპონენტების ზომები</value>
+    </data>
+    <data name="Network.Graph.ComponentSizes.Description" xml:space="preserve">
+        <value>ბმული კომპონენტების ზომების ჰისტოგრამა.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Name" xml:space="preserve">
+        <value>პლატფორმა: მდგომარეობა და წარმადობა</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.Description" xml:space="preserve">
+        <value>როგორ მუშაობს პლატფორმა: გამოძახებები, პასუხის დრო, დრო და მეხსიერება ეტაპების მიხედვით, რიგების ბალანსები, არქივატორის დროები და გაფრთხილებები, კვანძები და სინქრონიზაცია და ხელახალი დამუშავების გაშვებები.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Name" xml:space="preserve">
+        <value>გამოძახებები საათების მიხედვით</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.InvocationsByHour.Description" xml:space="preserve">
+        <value>გამოძახებები და ალერტები ყოველ საათში.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Name" xml:space="preserve">
+        <value>პასუხის დრო</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ResponseTime.Description" xml:space="preserve">
+        <value>საშუალო და ყველაზე ნელი პასუხის დრო ყოველდღე.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Name" xml:space="preserve">
+        <value>დახარჯული დრო ეტაპების მიხედვით</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.TimeSpentByStage.Description" xml:space="preserve">
+        <value>დამუშავების თითოეულ ეტაპზე დახარჯული დრო დღეების მიხედვით.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Name" xml:space="preserve">
+        <value>გამოყოფილი მეხსიერება ეტაპების მიხედვით</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.AllocatedMemoryByStage.Description" xml:space="preserve">
+        <value>დამუშავების თითოეული ეტაპის მიერ გამოყოფილი მეხსიერება.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Name" xml:space="preserve">
+        <value>რიგების ბალანსები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.QueueBalances.Description" xml:space="preserve">
+        <value>არქივისა და აქტივაციის დამკვირვებლის რიგების ბალანსები ყოველ საათში.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Name" xml:space="preserve">
+        <value>ფარული ასინქრონული ვადის გასვლები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ImplicitAsynchronousTimeouts.Description" xml:space="preserve">
+        <value>გამოძახებები, რომლებმაც ვადა გაასრულეს და ასინქრონულ რეჟიმზე გადავიდა.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Name" xml:space="preserve">
+        <value>არქივატორის ეტაპების დროები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverStageTimings.Description" xml:space="preserve">
+        <value>არქივატორის თითოეულ ეტაპზე დახარჯული დრო დღეების მიხედვით.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Name" xml:space="preserve">
+        <value>არქივატორისა და საქმის შექმნის გაფრთხილებები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ArchiverAndCaseCreationWarnings.Description" xml:space="preserve">
+        <value>არქივატორისა და საქმის შექმნის გაფრთხილებები.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Name" xml:space="preserve">
+        <value>კვანძები და სინქრონიზაცია</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.NodesAndSynchronisation.Description" xml:space="preserve">
+        <value>თითოეული კვანძი ბოლო გულისცემითა და ბოლო სინქრონიზაციით.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Name" xml:space="preserve">
+        <value>სინქრონიზაციის გრაფიკი</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.SynchronisationSchedule.Description" xml:space="preserve">
+        <value>მოთხოვნილი სინქრონიზაციები და როდისაა ისინი დაგეგმილი.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Name" xml:space="preserve">
+        <value>ხელახალი დამუშავების გაშვებები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ReprocessingRuns.Description" xml:space="preserve">
+        <value>ხელახალი დამუშავების გაშვებები შერჩეული, დამთხვეული და დამუშავებული მწკრივებით.</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Name" xml:space="preserve">
+        <value>ექსპორტი, იმპორტი, სნეპშოტები და შედარებები</value>
+    </data>
+    <data name="Platform.HealthAndPerformance.ExportsImportsSnapshotsAndComparisons.Description" xml:space="preserve">
+        <value>ჩატარებული ექსპორტი, იმპორტი, სნეპშოტები და შედარებები.</value>
+    </data>
+    <data name="Platform.ReportingUsage.Name" xml:space="preserve">
+        <value>პლატფორმა: ანგარიშგების გამოყენება</value>
+    </data>
+    <data name="Platform.ReportingUsage.Description" xml:space="preserve">
+        <value>როგორ გამოიყენება თავად დაფები: ანგარიშების გაშვებები დღისა და მომხმარებლის მიხედვით, ჩავარდნილი მონაცემთა წყაროები, ყველაზე ნელი მონაცემთა წყაროები და ისინი, რომლებიც არასოდეს გაშვებულა.</value>
+    </data>
+    <data name="Platform.ReportingUsage.From.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დაწყება დღევანდელი დღიდან.</value>
+    </data>
+    <data name="Platform.ReportingUsage.To.Description" xml:space="preserve">
+        <value>რამდენი დღით ადრეა პერიოდის დასრულება დღევანდელი დღიდან. 0 ნიშნავს დღეს.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Name" xml:space="preserve">
+        <value>გაშვებული ანგარიშები დღეების მიხედვით</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByDay.Description" xml:space="preserve">
+        <value>ანგარიშების გაშვებები ყოველდღე.</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Name" xml:space="preserve">
+        <value>გაშვებული ანგარიშები მომხმარებლის მიხედვით</value>
+    </data>
+    <data name="Platform.ReportingUsage.ReportsRunByUser.Description" xml:space="preserve">
+        <value>ანგარიშების გაშვებები თითოეული მომხმარებლის მიერ.</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Name" xml:space="preserve">
+        <value>ჩავარდნები მონაცემთა წყაროს მიხედვით</value>
+    </data>
+    <data name="Platform.ReportingUsage.FailuresByDatasource.Description" xml:space="preserve">
+        <value>მონაცემთა წყაროები, რომლებიც ჩავარდა, და რამდენჯერ.</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Name" xml:space="preserve">
+        <value>ყველაზე ნელი მონაცემთა წყაროები</value>
+    </data>
+    <data name="Platform.ReportingUsage.SlowestDatasources.Description" xml:space="preserve">
+        <value>მონაცემთა წყაროები დალაგებული გაშვების ხანგრძლივობის მიხედვით.</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Name" xml:space="preserve">
+        <value>მონაცემთა წყაროები, რომლებიც ფანჯარაში არ გაშვებულა</value>
+    </data>
+    <data name="Platform.ReportingUsage.DatasourcesNeverRunInTheWindow.Description" xml:space="preserve">
+        <value>მონაცემთა წყაროები, რომლებიც პერიოდში არ გაშვებულა.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Name" xml:space="preserve">
+        <value>საქმე: სამუშაო პროცესის დაფა</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Description" xml:space="preserve">
+        <value>ერთ საქმეზე ნაჩვენები დაფა: საქმე ერთი შეხედვით, მისი მომსახურების დონეები, სად არის სამუშაო პროცესში, რამ გახსნა, რა მოუვიდა, ჩანაწერები, მისი გასაღების ისტორია, სხვა საქმეები და ქსელური სიგნალები.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Name" xml:space="preserve">
+        <value>საქმე ერთი შეხედვით</value>
+    </data>
+    <data name="Case.WorkflowDashboard.CaseAtAGlance.Description" xml:space="preserve">
+        <value>საქმე სტატუსით, სამუშაო პროცესით, ასაკით, ზოლით, პრიორიტეტით, შემსრულებლითა და ვადით.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Name" xml:space="preserve">
+        <value>სამუშაო პროცესის მომსახურების დონეები</value>
+    </data>
+    <data name="Case.WorkflowDashboard.ServiceLevelsOfTheWorkflow.Description" xml:space="preserve">
+        <value>სამუშაო პროცესის თითოეული მომსახურების დონე გასული დროით მიზანთან შედარებით.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Name" xml:space="preserve">
+        <value>სად არის საქმე სამუშაო პროცესში</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhereTheCaseIsOnTheWorkflow.Description" xml:space="preserve">
+        <value>სამუშაო პროცესის სტატუსები მიმდინარე სტატუსის აღნიშვნით.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Name" xml:space="preserve">
+        <value>დრო სტატუსში და რა გადაიყვანს მას ზემდგომ დონეზე</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TimeInTheStatusAndWhatEscalatesIt.Description" xml:space="preserve">
+        <value>რა ხანია საქმე თავის სტატუსშია და რა გადაიყვანს მას ზემდგომ დონეზე.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Name" xml:space="preserve">
+        <value>რიგში პოზიცია</value>
+    </data>
+    <data name="Case.WorkflowDashboard.QueuePosition.Description" xml:space="preserve">
+        <value>საქმის ადგილი მისი სტატუსის რიგში.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Name" xml:space="preserve">
+        <value>წესი, რომელმაც საქმე გახსნა</value>
+    </data>
+    <data name="Case.WorkflowDashboard.RuleThatOpenedTheCase.Description" xml:space="preserve">
+        <value>წესი, რომელმაც საქმე გახსნა, და მისი დამტკიცება.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Name" xml:space="preserve">
+        <value>ტრანზაქცია, რომელმაც საქმე გახსნა</value>
+    </data>
+    <data name="Case.WorkflowDashboard.TransactionThatOpenedTheCase.Description" xml:space="preserve">
+        <value>ტრანზაქცია, რომელმაც საქმე გახსნა, თავისი წესებით, ტეგებითა და დამთხვევებით.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Name" xml:space="preserve">
+        <value>რა მოუვიდა საქმეს</value>
+    </data>
+    <data name="Case.WorkflowDashboard.WhatHappenedToTheCase.Description" xml:space="preserve">
+        <value>საქმის ყველა მოვლენა.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Name" xml:space="preserve">
+        <value>ჩანაწერები</value>
+    </data>
+    <data name="Case.WorkflowDashboard.Notes.Description" xml:space="preserve">
+        <value>საქმეზე დაწერილი ჩანაწერები.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Name" xml:space="preserve">
+        <value>ამ გასაღების ისტორია</value>
+    </data>
+    <data name="Case.WorkflowDashboard.HistoryOfThisKey.Description" xml:space="preserve">
+        <value>საქმის გასაღების ტრანზაქციები და ალერტები თვეების მიხედვით.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Name" xml:space="preserve">
+        <value>სხვა საქმეები ამ გასაღებისთვის</value>
+    </data>
+    <data name="Case.WorkflowDashboard.OtherCasesForThisKey.Description" xml:space="preserve">
+        <value>სხვა საქმეები იმავე გასაღებისთვის.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Name" xml:space="preserve">
+        <value>ქსელური სიგნალები ამ გასაღებისთვის</value>
+    </data>
+    <data name="Case.WorkflowDashboard.NetworkSignalsForThisKey.Description" xml:space="preserve">
+        <value>გრაფის სიგნალები საქმის გასაღებისთვის.</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Name" xml:space="preserve">
+        <value>ჩახშობები ამ საქმეზე</value>
+    </data>
+    <data name="Case.WorkflowDashboard.SuppressionsOnThisCase.Description" xml:space="preserve">
+        <value>საქმეზე ჩახშობის მოთხოვნები.</value>
+    </data>
+</root>

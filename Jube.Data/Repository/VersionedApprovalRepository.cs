@@ -83,7 +83,7 @@ namespace Jube.Data.Repository
             return existing;
         }
 
-        public async Task<TEntity> RetractAsync(int id, string note = null, int approvalsRequired = 1,
+        public async Task<TEntity> RetractAsync(int id, string note = null,
             CancellationToken token = default)
         {
             var existing = await LoadForMutationAsync(id, token).ConfigureAwait(false);
@@ -101,7 +101,7 @@ namespace Jube.Data.Repository
                 throw new InvalidOperationException("Only a rejected version can be retracted.");
             }
 
-            var baselineVersion = EntityApprovalResolver.EffectiveVersion(rows, currentVersion, approvalsRequired);
+            var baselineVersion = EntityApprovalResolver.EffectiveVersion(rows, currentVersion);
 
             if (!baselineVersion.HasValue)
             {
@@ -150,6 +150,8 @@ namespace Jube.Data.Repository
                 .Select(r => r.CreatedUser)
                 .Distinct(StringComparer.OrdinalIgnoreCase);
 
+            var carriedRequirement = EntityApprovalResolver.RequiredApprovals(rows, baselineVersionValue);
+
             await approvalRepository.InsertManyAsync(carriedApprovers.Select(approver => new EntityApproval
             {
                 EntityApprovalKindId = (int)Kind,
@@ -158,7 +160,8 @@ namespace Jube.Data.Repository
                 StateId = (int)EntityApprovalState.Approved,
                 CreatedUser = approver,
                 CreatedDate = DateTime.UtcNow,
-                CarriedForwardFromVersion = baselineVersionValue
+                CarriedForwardFromVersion = baselineVersionValue,
+                RequiredApprovals = carriedRequirement
             }), token).ConfigureAwait(false);
 
             return restored;
@@ -182,7 +185,7 @@ namespace Jube.Data.Repository
             var rows = await approvalRepository.GetRowsByKindAndEntityIdsAsync(Kind, [id], token)
                 .ConfigureAwait(false);
 
-            return rows.Where(r => r.EntityId == id).ToList();
+            return [.. rows.Where(r => r.EntityId == id)];
         }
 
         private static int VersionOf(TEntity entity)

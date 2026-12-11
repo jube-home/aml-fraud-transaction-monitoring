@@ -79,13 +79,13 @@ namespace Jube.App.Code.AskJooby
 
             var service = await AskJoobyConversationServiceFactory.CreateAsync(dbContext, userName,
                 dynamicEnvironment, log, localizers, serviceChangeBus, chatClient, validationChatClient,
-                embeddingGenerator, serviceProvider, token, true).ConfigureAwait(false);
+                embeddingGenerator, serviceProvider, token, true, true).ConfigureAwait(false);
 
             var modelName = chatClient.GetService<ChatClientMetadata>()?.DefaultModelId;
             var conversation = await service.CreateAutomatedConversationAsync(origin, token).ConfigureAwait(false);
             var streamed = new StringBuilder();
 
-            await foreach (var item in service.SendMessageAsync(conversation.Id, prompt, pageContext, null, token)
+            await foreach (var item in service.SendMessageAsync(conversation.Id, prompt, pageContext, token: token)
                                .ConfigureAwait(false))
             {
                 switch (item.Kind)
@@ -106,17 +106,14 @@ namespace Jube.App.Code.AskJooby
 
             var messages = await service.GetMessagesAsync(conversation.Id, token).ConfigureAwait(false);
 
-            var reply = messages.LastOrDefault(w => w.Kind == "Message" && w.Role == "Assistant")?.Text;
+            var reply = messages.LastOrDefault(w => w is { Kind: "Message", Role: "Assistant" })?.Text;
 
             var incomplete = await new AskJoobyRunRepository(dbContext)
                 .ExistsFailedByAskJoobyConversationIdAsync(conversation.Id, token).ConfigureAwait(false);
 
-            if (incomplete)
+            if (incomplete && log.IsWarnEnabled)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"CaseNarrativeAgent: a run of the AskJooby turn for user '{userName}' failed, so its answer does not rest on the facts of the case; conversation {conversation.Id}.");
-                }
+                log.Warn($"CaseNarrativeAgent: a run of the AskJooby turn for user '{userName}' failed, so its answer does not rest on the facts of the case; conversation {conversation.Id}.");
             }
 
             return new CaseNarrativeAnswer(string.IsNullOrWhiteSpace(reply) ? streamed.ToString() : reply,

@@ -18,5 +18,5 @@
 
 namespace Jube.Service.Process.DryRun.Models
 {
-    public sealed record ProcessDiagramParameter(string Name, string Value);
+    public sealed record ProcessDiagramParameter(string Name, string Value, string? Variable);
 }

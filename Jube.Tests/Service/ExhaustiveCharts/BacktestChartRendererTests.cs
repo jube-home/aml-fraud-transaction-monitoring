@@ -15,8 +15,8 @@ using System;
 using System.Linq;
 using System.Xml;
 using FluentAssertions;
-using Jube.Dto.Payload;
 using Jube.Service.Charts;
+using Jube.Service.Charts.Models;
 using Xunit;
 
 namespace Jube.Test.Service.ExhaustiveCharts
@@ -24,9 +24,9 @@ namespace Jube.Test.Service.ExhaustiveCharts
     [Trait("Category", "Service")]
     public sealed class BacktestChartRendererTests
     {
-        private static BacktestChartRequest Request(bool classDefined = true, params BacktestChartTag[] tags)
+        private static BacktestChartFigures Request(bool classDefined = true, params BacktestChartTag[] tags)
         {
-            return new BacktestChartRequest(false, 1000, 800, 120, 100, 80, 40, 20, 660, classDefined, tags);
+            return new BacktestChartFigures(false, 1000, 800, 120, 100, 80, 40, 20, 660, classDefined, tags);
         }
 
         private static void WellFormed(string svg)
@@ -42,7 +42,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
             WellFormed(svg);
             svg.Should().Contain("Read").And.Contain("Kept by the filter").And.Contain("Fired");
 
-            var empty = BacktestChartRenderer.Funnel(new BacktestChartRequest(false, 0, 0, 0, 0, 0, 0, 0, 0, false, []));
+            var empty = BacktestChartRenderer.Funnel(new BacktestChartFigures(false, 0, 0, 0, 0, 0, 0, 0, 0, false, []));
 
             WellFormed(empty);
         }
@@ -85,7 +85,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void InconsistentFiguresAreRefusedAndHostileTagNamesAreEscaped()
         {
-            var inconsistent = new BacktestChartRequest(false, 10, 20, 5, 0, 0, 0, 0, 0, false, []);
+            var inconsistent = new BacktestChartFigures(false, 10, 20, 5, 0, 0, 0, 0, 0, false, []);
 
             new Action(() => BacktestChartRenderer.Funnel(inconsistent)).Should().Throw<ArgumentException>();
             new Action(() => BacktestChartRenderer.Funnel(Request() with { Fired = -1 })).Should()

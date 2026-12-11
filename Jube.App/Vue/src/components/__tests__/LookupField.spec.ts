@@ -130,11 +130,109 @@ describe('LookupField', () => {
     expect(select().disabled).toBe(false)
   })
 
+  it('shows a stored value the rows no longer hold, marked as an error', async () => {
+    harness = await mountWith(LookupField, { ...base, modelValue: 9 })
+
+    expect(select().value).toBe('9')
+    expect(select().selectedOptions[0]!.textContent).toContain('9 (no longer exists)')
+    expect(select().className).toContain('select-error')
+  })
+
+  it('selects a stored value that is present without calling it gone', async () => {
+    harness = await mountWith(LookupField, { ...base, modelValue: 1 })
+
+    expect(select().options).toHaveLength(3)
+    expect(select().className).not.toContain('select-error')
+  })
+
+  it('offers the empty choice, enabled, when nothing is stored', async () => {
+    harness = await mountWith(LookupField, { ...base, modelValue: '' })
+
+    expect(select().value).toBe('')
+    expect(select().options[0]!.disabled).toBe(false)
+    expect(select().className).not.toContain('select-error')
+  })
+
   it('is disabled when the choices cannot be loaded', async () => {
     useApi.mockRejectedValue(new Error('refused'))
 
     harness = await mountWith(LookupField, base)
 
     expect(select().disabled).toBe(true)
+  })
+})
+
+describe('LookupField over ranges', () => {
+  const ranged: FormLookup = {
+    ...lookup,
+    textField: 'label',
+    valueField: 'minimum',
+    upperField: 'maximum',
+  }
+  const stored = { ...base, lookup: ranged }
+  const level = () => harness!.byTestId('field-currency-level') as HTMLInputElement
+
+  function type(value: string): void {
+    level().value = value
+    level().dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  beforeEach(() => {
+    useApi.mockResolvedValue([
+      { label: 'Review', minimum: 100, maximum: 199 },
+      { label: 'Decline', minimum: 500, maximum: 599 },
+    ])
+  })
+
+  it('shows no number until a range is chosen', async () => {
+    harness = await mountWith(LookupField, { ...stored, modelValue: 0 })
+
+    expect(select().options).toHaveLength(3)
+    expect(level()).toBeNull()
+  })
+
+  it('keeps a stored value inside a range, bounded by that range', async () => {
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 })
+
+    expect(select().value).toBe('100')
+    expect(level().value).toBe('150')
+    expect(level().min).toBe('100')
+    expect(level().max).toBe('199')
+  })
+
+  it('emits the minimum when a range is chosen', async () => {
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 }, ['update:modelValue'])
+
+    select().value = '500'
+    select().dispatchEvent(new Event('change', { bubbles: true }))
+
+    expect(harness.mounted.emitted['update:modelValue']).toEqual([[500]])
+  })
+
+  it('emits the typed value, held inside the range and whole', async () => {
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 }, ['update:modelValue'])
+
+    type('175')
+    type('900')
+    type('1')
+    type('120.7')
+    type('')
+
+    expect(harness.mounted.emitted['update:modelValue']).toEqual([
+      [175],
+      [199],
+      [100],
+      [120],
+      [100],
+    ])
+  })
+
+  it('draws no number for a lookup without ranges', async () => {
+    useApi.mockResolvedValue(rows)
+
+    harness = await mountWith(LookupField, { ...base, modelValue: 1 })
+
+    expect(select().value).toBe('1')
+    expect(level()).toBeNull()
   })
 })

@@ -38,10 +38,10 @@ export function useFormat() {
     }).format(typeof value === 'string' ? new Date(value) : value)
   }
 
-  function percent(value: number): string {
+  function percent(value: number, digits = 0): string {
     return new Intl.NumberFormat(intlTag(locale.value), {
       style: 'percent',
-      maximumFractionDigits: 0,
+      maximumFractionDigits: digits,
     }).format(value)
   }
 

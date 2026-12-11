@@ -17,7 +17,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
-using Jube.Cache.Resp.Models;
 using Jube.Cache.Resp.Serialization;
 using Jube.Data.Poco;
 using Jube.Dictionary;
@@ -27,6 +26,7 @@ using Jube.Test.Infrastructure;
 using MessagePack;
 using StackExchange.Redis;
 using Xunit;
+using CachePayloadLatest = Jube.Cache.Resp.Models.CachePayloadLatest;
 
 namespace Jube.Test.Cache.Resp
 {
@@ -74,7 +74,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 7;
+            const int tenant = 7;
             var model = Guid.NewGuid();
             var instanceEntryGuid = Guid.NewGuid();
             var referenceDate = new DateTime(2024, 6, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -107,7 +107,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 3;
+            const int tenant = 3;
             var model = Guid.NewGuid();
             var instanceEntryGuid = Guid.NewGuid();
             var referenceDate = DateTime.UtcNow;
@@ -128,7 +128,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 1;
+            const int tenant = 1;
             var model = Guid.NewGuid();
             const string key = "AccountId";
             var hashKey = $"PayloadLatest:{tenant}:{model:N}:{key}";
@@ -146,7 +146,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 1;
+            const int tenant = 1;
             var model = Guid.NewGuid();
             const string key = "AccountId";
             var hashKey = $"PayloadLatest:{tenant}:{model:N}:{key}";
@@ -165,7 +165,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 1;
+            const int tenant = 1;
             var model = Guid.NewGuid();
             const string key = "AccountId";
             var hashKey = $"PayloadLatest:{tenant}:{model:N}:{key}";
@@ -186,7 +186,7 @@ namespace Jube.Test.Cache.Resp
         {
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository("unused", fake, TestLog.NoOp);
-            var tenant = 9;
+            const int tenant = 9;
             var model = Guid.NewGuid();
             const string entryKey = "AccountId";
             const string entryKeyValue = "some-value";

@@ -101,7 +101,6 @@ const columns = computed<GridColumn[]>(() => [
         :direction="direction"
         :empty-text="t('ruleTools.explain.none')"
         :label="t('ruleTools.explain.values')"
-        auto-height
       />
     </template>
   </div>

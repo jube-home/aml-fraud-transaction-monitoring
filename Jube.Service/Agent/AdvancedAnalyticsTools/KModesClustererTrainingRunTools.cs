@@ -36,9 +36,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             "and treated as its own category, which is usually a sign that a continuous variable was fed in by " +
             "mistake. Clustering is unsupervised: give the rows inline, one array of numbers per case with NaN for a " +
             "missing value (filled with that column's most frequent training category); every column is a category " +
-            "that contributes to the mismatch count between rows, there is no label column. To follow the run, call " +
-            "GetAdvancedAnalyticsTrainingRunStatus with the returned run id until it reports Succeeded, Failed or " +
-            "Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never makes the resulting version " +
+            "that contributes to the mismatch count between rows, there is no label column. To get the outcome, call " +
+            "GetAdvancedAnalyticsTrainingRunResult with the returned run id: it waits for the run to finish and " +
+            "returns the result in one call, so there is no need to poll GetAdvancedAnalyticsTrainingRunStatus. " +
+            "Training never makes the resulting version " +
             "live.")]
         public Task<AdvancedAnalyticsTrainingSubmissionDto> SubmitKModesClustererTrainingAsync(
             [Description("Numeric identifier of the AskJooby Analytics instance that the run and its trained model " +

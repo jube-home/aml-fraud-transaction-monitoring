@@ -133,7 +133,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         }
 
         public static AskJoobyRunMonitorRowDto Row(AskJoobyRunMonitorTurn turn, GetAskJoobyRunMonitorTurnFactsQueryDto facts,
-            DateTime liveSince, IReadOnlyDictionary<int, string> tenantNames, int askCharacters)
+            DateTime liveSince, int askCharacters)
         {
             var root = turn.Root;
             var state = AskJoobyRunMonitorStates.Of(root.StatusId, root.StopReasonId,
@@ -148,13 +148,30 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 .Concat([root.LastActivityDate])
                 .Where(w => w != null).DefaultIfEmpty(null).Max();
 
+            var ownTools = turn.ToolCalls.Where(w => !AskJoobyRunPathBuilder.IsSpawnTool(w.ToolName)).ToList();
+            var slowest = ownTools.Where(w => w.DurationMs is > 0).OrderByDescending(o => o.DurationMs)
+                .ThenBy(o => o.Id).FirstOrDefault();
+
+            var verdict = turn.Events.LastOrDefault(l => l.KindId == (short)AskJoobyTurnEventKind.OnTaskVerdict);
+
             return new AskJoobyRunMonitorRowDto
             {
                 RootRunId = root.Id,
-                TenantRegistryId = root.TenantRegistryId,
-                TenantName = root.TenantRegistryId is { } tenant && tenantNames.TryGetValue(tenant, out var name)
-                    ? name
-                    : null,
+                ConversationId = root.ConversationId,
+                ModelMs = turn.ModelCalls.Sum(s => s.DurationMs ?? 0),
+                ToolMs = ownTools.Sum(s => s.DurationMs ?? 0),
+                FirstChunkMs = turn.ModelCalls.Where(w => w.RunId == root.Id).OrderBy(o => o.Id)
+                    .Select(s => s.FirstChunkMs).FirstOrDefault(),
+                SlowestTool = slowest?.ToolName,
+                SlowestToolMs = slowest?.DurationMs,
+                FailedToolCalls = turn.ToolCalls.Count(c => c.StatusId == (byte)AskJoobyToolCallStatus.Failed),
+                RepeatedToolCalls = turn.ToolCalls.GroupBy(g => (g.RunId, g.ToolName, g.Arguments))
+                    .Sum(s => s.Count() - 1),
+                GuardRejections = turn.GuardRejections.Count,
+                Verdict = OnTaskVerdictDetail.Addresses(verdict?.DetailJson),
+                Flagged = turn.Events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserFlag),
+                ResumeFromRunId = root.ResumeFromRunId,
+                Compacted = turn.Events.Any(a => a.KindId == (short)AskJoobyTurnEventKind.Compacted),
                 CreatedUser = root.CreatedUser,
                 CreatedDate = root.CreatedDate,
                 LastActivityDate = activity,

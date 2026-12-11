@@ -36,5 +36,9 @@ namespace Jube.Dto.Query.Graph
         [Key(2)]
         public int? Limit { get; set; }
 
+        [Description("Only patterns last detected at or after this UTC time; no lower bound when omitted.")]
+        [Key(3)]
+        public DateTime? From { get; set; }
+
     }
 }

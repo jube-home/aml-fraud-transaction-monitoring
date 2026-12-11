@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>თქვენ ავტორიზებული არ ხართ.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>თქვენ არ გაქვთ ამ მოდელის Archive Keys-ის წაკითხვის უფლება.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Archive Keys-თან ამის გაკეთება მხოლოდ პლატფორმის მფლობელს შეუძლია.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>Archive Keys-ის ჩანაწერი ვერ მოიძებნა.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>მოდელი ვერ მოიძებნა.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>Archive Keys-ის ხელახლა აგება მხოლოდ მაშინ შეიძლება, როცა ისინი ინდექსირებულია ან ჩავარდნილია.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>არ არის მონიშნული Archive Key-ად, ან ძრავს ჯერ არ უნახავს.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>ძალაში შედის დამტკიცებისა და ძრავის თითოეულ კვანძზე სინქრონიზაციის შემდეგ.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>რიგშია: Archive Keys მალე აიგება.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>Archive Keys შენდება: {0}%.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>Archive Keys-ის აგება გრძელდება იმ ადგილიდან, სადაც შეჩერდა: {0}%.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>Archive Keys აგებულია, დასრულდა {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>Archive Keys-ის აგება ჩავარდა. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>აღარ არის მონიშნული Archive Key-ად. უკვე აგებული გასაღებები შენარჩუნებულია.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>ერთმა ეტაპმა მონაცემთა ბაზის დაშვებულზე მეტი დრო მოითხოვა. გასაგრძელებლად აგება ხელახლა მოითხოვეთ.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>ერთი ტრანზაქციისთვის ერთი და იგივე გასაღები ორჯერ იქნა ნაპოვნი.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>მონაცემთა ბაზას რესურსები, მაგალითად დისკის ადგილი, მეხსიერება ან კავშირები, ამოეწურა.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>აგება შეჩერდა მონაცემთა ბაზის მოულოდნელი მდგომარეობის გამო.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>ველის ეს ტიპი არ არის ისეთი, რომელსაც Archive Keys აქვს.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>ველის guid სავალდებულოა.</value>
+  </data>
+</root>

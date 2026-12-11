@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.PreservationSnapshot
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107490000)]
-    public class SwapExportPeekYamlForJson : Migration
+    public class SwapExportPeekYamlForJson : AnnouncedMigration
     {
         public override void Up()
         {

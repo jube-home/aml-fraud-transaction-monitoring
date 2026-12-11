@@ -139,7 +139,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
         [Description("Renders a case workflow display: loads the case, the active display template and the case's " +
                      "workflow status (each restricted to the caller's tenant and roles), then returns the display " +
-                     "as an escaped HTML fragment drawn from the template, with [@ Case.x @] and [@ Payload.x @] " +
+                     "as an escaped HTML fragment drawn from the template, with [@Case.x@] and [@Payload.x@] " +
                      "style tokens, v-if, v-for and filters evaluated against the case's stored payload. Read only.")]
         [ServiceOperation("CaseWorkflowDisplayExecutionExecute", OperationKind.Read, Idempotent = true)]
         public async Task<string> ExecuteAsync(
@@ -175,7 +175,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 var (roots, dialect, _) = await RootsAsync(caseWorkflowDisplay.Sql, existingCase,
                     caseWorkflowStatus, payload, token).ConfigureAwait(false);
 
-                var rendered = Template(() => DatasourceTemplate.RenderForm(caseWorkflowDisplay.Html, roots,
+                var html = VersionOneTemplateReader.Effective(caseWorkflowDisplay.Html,
+                    caseWorkflowDisplay.TemplateDialectId);
+                var rendered = Template(() => DatasourceTemplate.RenderForm(html, roots,
                     new Dictionary<string, string?>(), true, dialect).Html);
 
                 op.Rows(1);
@@ -248,10 +250,12 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 var (roots, dialect, _) = await RootsAsync(caseWorkflowForm.Sql, existingCase, caseWorkflowStatus,
                     payload, token).ConfigureAwait(false);
 
+                var html = VersionOneTemplateReader.Effective(caseWorkflowForm.Html,
+                    caseWorkflowForm.TemplateDialectId);
                 var result = Template(() =>
                 {
-                    var schema = DatasourceTemplate.CompileForm(caseWorkflowForm.Html, dialect);
-                    var render = DatasourceTemplate.RenderForm(caseWorkflowForm.Html, roots,
+                    var schema = DatasourceTemplate.CompileForm(html, dialect);
+                    var render = DatasourceTemplate.RenderForm(html, roots,
                         model.Values ?? new Dictionary<string, string?>(), model.ReadOnly, dialect);
 
                     return new CaseWorkflowFormRenderResultDto
@@ -451,10 +455,10 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
             {
                 EnsurePermitted("CaseWorkflowDisplayExecution.TestSql");
 
-                if (!permissionValidation.Validate(CaseSqlGuard.RequiredPermissions.ToArray()))
+                if (!permissionValidation.Validate([..CaseSqlGuard.RequiredPermissions]))
                 {
                     throw new ForbiddenException(strings[CaseWorkflowDisplayExecutionResources.PermissionDenied],
-                        CaseSqlGuard.RequiredPermissions.ToArray());
+                        [..CaseSqlGuard.RequiredPermissions]);
                 }
 
                 var (existingCase, _, _) = await LoadAsync(model.CaseId, token).ConfigureAwait(false);
@@ -559,7 +563,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                     .GetByCaseWorkflowFormEntryIdActiveOnlyAsync(entry.Id, token).ConfigureAwait(false))
                 .Where(v => v.Name != null)
                 .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => (string?)g.First().Value, StringComparer.OrdinalIgnoreCase);
+                .ToDictionary(g => g.Key, string? (g) => g.First().Value, StringComparer.OrdinalIgnoreCase);
 
             var view = new CaseWorkflowFormEntryViewDto
             {
@@ -572,7 +576,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                     : null
             };
 
-            var template = string.IsNullOrWhiteSpace(entry.Template) ? form.Html : entry.Template;
+            var template = string.IsNullOrWhiteSpace(entry.Template)
+                ? VersionOneTemplateReader.Effective(form.Html, form.TemplateDialectId)
+                : entry.Template;
             var snapshot = !string.IsNullOrWhiteSpace(entry.Sql);
             var dialect = snapshot ? TemplateDialect.FormSql : TemplateDialect.Form;
 

@@ -1,8 +1,8 @@
 ---
 layout: default
 title: Waf Attack Log
-nav_order: 13
-parent: API
+nav_order: 11
+parent: Monitoring and Observability
 grand_parent: Concepts
 ---
 

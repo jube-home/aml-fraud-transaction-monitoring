@@ -151,7 +151,7 @@ test.describe('ValueGrid', () => {
     await expect(grid(page).locator('.tabulator-row')).toHaveCount(3)
     await expect(grid(page).getByText('gone')).toHaveCount(0)
     await expect(grid(page).getByText('leaving')).toBeVisible()
-    await expect(grid(page).getByText('Deletion awaiting approval')).toBeVisible()
+    await expect(grid(page).getByText('Deletion awaiting approval', { exact: true })).toBeVisible()
     await expect(grid(page).getByText('Awaiting approval', { exact: true })).toBeVisible()
     await expect(grid(page).getByText('20 Oct 2026, 10:30')).toBeVisible()
   })
@@ -233,14 +233,14 @@ test.describe('ValueGrid', () => {
     await open(page)
 
     await grid(page).getByTestId('grid-action-delete').first().click()
-    await expect(grid(page).getByTestId('value-confirm')).toBeVisible()
-    await grid(page).getByTestId('value-confirm-no').click()
+    await expect(grid(page).getByTestId('value-delete-dialog')).toBeVisible()
+    await grid(page).getByTestId('value-delete-cancel').click()
 
-    await expect(grid(page).getByTestId('value-confirm')).toBeHidden()
+    await expect(grid(page).getByTestId('value-delete-dialog')).toBeHidden()
     expect(calls).toHaveLength(0)
 
     await grid(page).getByTestId('grid-action-delete').first().click()
-    await grid(page).getByTestId('value-confirm-yes').click()
+    await grid(page).getByTestId('value-delete-confirm').click()
 
     await expect.poll(() => calls.length).toBe(1)
     expect(calls[0]).toMatch(/^DELETE \/api\/EntityAnalysisModelListValue\?id=1 /)
@@ -259,6 +259,31 @@ test.describe('ValueGrid', () => {
     expect(calls[0]).toContain('"entityId":2')
     expect(calls[0]).toContain('"version":2')
     expect(calls[0]).toContain('"note":"ok"')
+  })
+
+  test('offers the decision alone on a value awaiting it, and Delete in the tone of Edit', async ({
+    page,
+  }) => {
+    await stub(page)
+    await open(page)
+
+    const deciding = grid(page).locator('.tabulator-row', { hasText: 'bravo' })
+    const settled = grid(page).locator('.tabulator-row', { hasText: 'alpha' })
+
+    await expect(deciding.getByTestId('grid-action-approve')).toBeVisible()
+    await expect(deciding.getByTestId('grid-action-reject')).toHaveClass(/btn-error/)
+    await expect(deciding.getByTestId('grid-action-edit')).toHaveCount(0)
+    await expect(deciding.getByTestId('grid-action-delete')).toHaveCount(0)
+
+    await expect(settled.getByTestId('grid-action-edit')).toBeVisible()
+    await expect(settled.getByTestId('grid-action-delete')).not.toHaveClass(/btn-error/)
+    await expect(settled.getByTestId('grid-action-approve')).toHaveCount(0)
+
+    await settled.getByTestId('grid-action-delete').click()
+    await expect(grid(page).getByTestId('value-delete-dialog')).toContainText(
+      'sent to a checker, a second person, for approval',
+    )
+    await expect(grid(page).getByTestId('value-delete-confirm')).toHaveClass(/btn-error/)
   })
 
   test('approves everything pending in one go', async ({ page }) => {

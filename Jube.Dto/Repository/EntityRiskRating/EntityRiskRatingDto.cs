@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.ComponentModel;
 using MessagePack;
 
@@ -42,7 +41,7 @@ namespace Jube.Dto.Repository.EntityRiskRating
         [Key(3)]
         public int TierId { get; set; }
 
-        [Description("Optional numeric score alongside the tier.")]
+        [Description("The institution's own score, supplied by import only. Ignored on a proposal.")]
         [Key(4)]
         public double? Score { get; set; }
 
@@ -65,5 +64,9 @@ namespace Jube.Dto.Repository.EntityRiskRating
         [Description("When this version was made. Set by the service.")]
         [Key(9)]
         public DateTime CreatedDate { get; set; }
+
+        [Description("On the reviews due list, an open case on the key that the caller may see. Set by the service.")]
+        [Key(10)]
+        public int? OpenCaseId { get; set; }
     }
 }

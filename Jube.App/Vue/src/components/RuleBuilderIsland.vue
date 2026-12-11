@@ -23,7 +23,9 @@ import {
   type QueryBuilderRule,
   type QueryBuilderSettings,
 } from '../ruleBuilder/queryBuilderPlugin'
-import { argumentLabel, groupLabel, operatorLabel } from '../ruleBuilder/labels'
+import { queryBuilderTemplates } from '../ruleBuilder/queryBuilderTemplates'
+import { argumentLabel } from '../ruleBuilder/labels'
+import { islandOperators } from '../ruleBuilder/islandSettings'
 import { operatorOf, validateRuleValue, type ArgumentFailure } from '../ruleBuilder/ruleText'
 import type {
   BuilderFilter,
@@ -38,6 +40,7 @@ const props = defineProps<{
   operators: BuilderOperator[]
   context: RuleContext
   initialRules?: BuilderGroup
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -83,30 +86,45 @@ function failureMessage(failure: ArgumentFailure): string {
       return t('ruleBuilder.error.list', { argument })
     case 'field':
       return t('ruleBuilder.error.field', { argument })
+    case 'quotes':
+      return t('ruleBuilder.error.quotes', { argument })
+    case 'boolean':
+      return t('ruleBuilder.error.boolean', { argument })
+    case 'tooMany':
+      return t('ruleBuilder.error.tooMany', { argument })
+    case 'mixed':
+      return t('ruleBuilder.error.mixed', { argument })
+    case 'extra':
+      return t('ruleBuilder.error.extra', { argument })
     default:
       return t('ruleBuilder.error.controlCharacters', { argument })
   }
 }
 
 function settings(): QueryBuilderSettings {
-  const operatorLabels: Record<string, string> = {}
-  const groupLabels: Record<string, string> = {}
+  const { operators, operatorLabels, groupLabels } = islandOperators({ t, te }, props.operators)
 
-  const operators = props.operators.map((operator) => {
-    operatorLabels[operator.type] = operatorLabel({ t, te }, operator.type, operator.label)
-    groupLabels[operator.group] = groupLabel({ t, te }, operator.group)
-
-    return {
-      type: operator.type,
-      nb_inputs: operator.arguments.length,
-      multiple: false,
-      apply_to: ['string', 'number', 'datetime', 'boolean'],
-      optgroup: operator.group,
-    }
-  })
+  const frozen = props.readonly
+    ? {
+        default_rule_flags: {
+          filter_readonly: true,
+          operator_readonly: true,
+          value_readonly: true,
+          no_delete: true,
+        },
+        default_group_flags: {
+          condition_readonly: true,
+          no_add_rule: true,
+          no_add_group: true,
+          no_delete: true,
+        },
+      }
+    : {}
 
   return {
+    ...frozen,
     plugins: ['not-group'],
+    templates: queryBuilderTemplates,
     filters: props.filters,
     operators,
     icons: {
@@ -309,5 +327,6 @@ defineExpose({ getRules, validate, validationMessages, focusFirstError })
     class="rule-builder-island"
     data-testid="rule-builder"
     :aria-busy="!failed && !loaded"
+    :inert="readonly || undefined"
   ></div>
 </template>

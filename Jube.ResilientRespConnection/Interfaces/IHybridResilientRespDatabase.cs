@@ -50,6 +50,18 @@ namespace Jube.ResilientRespConnection.Interfaces
         Task<long> HashStringLengthAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None);
         Task<long> HashLengthAsync(RedisKey key, CommandFlags flags = CommandFlags.None);
 
+        Task<bool> KeyFieldSetAsync(RedisKey key, RedisValue field, RedisValue value, When when = When.Always,
+            CommandFlags flags = CommandFlags.None);
+
+        Task<RedisValue> KeyFieldGetAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None);
+
+        Task<RedisValue[]> KeyFieldGetAsync(RedisKey key, RedisValue[] fields,
+            CommandFlags flags = CommandFlags.None);
+
+        Task<long> KeyFieldLengthAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None);
+
+        Task<long> KeyFieldDeleteAsync(RedisKey key, RedisValue[] fields, CommandFlags flags = CommandFlags.None);
+
         IAsyncEnumerable<HashEntry> HashScanAsync(RedisKey key, RedisValue pattern = default, int pageSize = 250,
             long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None);
 

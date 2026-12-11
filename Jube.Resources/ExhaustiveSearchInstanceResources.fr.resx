@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>Le filtre utilise un champ, un opérateur ou une valeur qui n'est pas disponible pour ces données d'entraînement. Reconstruisez le filtre et enregistrez à nouveau.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>Le seuil de surveillance doit être un nombre.</value>
+  </data>
 </root>

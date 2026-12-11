@@ -15,6 +15,7 @@ using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Jube.App.Code.Authorization;
 using Jube.Data.Context;
 using Jube.Dto.Repository.VisualisationRegistryDatasourceExecutionLog;
 using Jube.Dto.Payload;
@@ -37,6 +38,7 @@ namespace Jube.App.Endpoints.Repository
         {
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequireLandlord()
                 .WithTags("VisualisationRegistryDatasourceExecutionLog");
 
             group.MapGet("", GetAsync)

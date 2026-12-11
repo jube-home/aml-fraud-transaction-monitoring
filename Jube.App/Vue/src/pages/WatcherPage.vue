@@ -121,58 +121,7 @@ useJoobyPageContext(() => ({ pageName: 'Watcher', state: 'readonly', record: und
     </ApiAlert>
 
     <template v-else>
-      <form
-        key="filter"
-        class="flex flex-wrap items-end gap-x-4 gap-y-2"
-        :aria-label="t('watcher.page.filter')"
-        data-testid="watcher-page-filter"
-        @submit.prevent="apply"
-      >
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('watcher.page.key') }}</span>
-          <input
-            v-model="draftKey"
-            type="text"
-            class="input input-sm"
-            autocomplete="off"
-            data-testid="watcher-page-key"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="label text-xs">{{ t('watcher.page.keyValue') }}</span>
-          <input
-            v-model="draftValue"
-            type="text"
-            class="input input-sm"
-            autocomplete="off"
-            data-testid="watcher-page-value"
-          />
-        </label>
-        <div class="flex items-center gap-2">
-          <button type="submit" class="btn btn-sm" data-testid="watcher-page-apply">
-            {{ t('watcher.page.apply') }}
-          </button>
-          <button
-            v-if="filtered"
-            key="clear"
-            type="button"
-            class="btn btn-sm btn-ghost"
-            data-testid="watcher-page-clear"
-            @click="clear"
-          >
-            {{ t('watcher.page.clearFilter') }}
-          </button>
-          <span
-            v-if="filtered"
-            key="badge"
-            class="badge badge-soft font-mono"
-            data-testid="watcher-page-filtered"
-            >{{ filterLabel }}</span
-          >
-        </div>
-      </form>
-
-      <h2 class="sr-only">{{ t('watcher.mapLabel') }}</h2>
+      <h2 key="heading" class="sr-only">{{ t('watcher.mapLabel') }}</h2>
 
       <ActivationWatcher
         :key="generation"
@@ -188,7 +137,59 @@ useJoobyPageContext(() => ({ pageName: 'Watcher', state: 'readonly', record: und
         :key-filter="state.key || undefined"
         :key-value-filter="state.keyValue || undefined"
         @view="view"
-      />
+      >
+        <template #filter>
+          <form
+            class="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-base-300 pb-3"
+            :aria-label="t('watcher.page.filter')"
+            data-testid="watcher-page-filter"
+            @submit.prevent="apply"
+          >
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('watcher.page.key') }}</span>
+              <input
+                v-model="draftKey"
+                type="text"
+                class="input input-sm"
+                autocomplete="off"
+                data-testid="watcher-page-key"
+              />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="label text-xs">{{ t('watcher.page.keyValue') }}</span>
+              <input
+                v-model="draftValue"
+                type="text"
+                class="input input-sm"
+                autocomplete="off"
+                data-testid="watcher-page-value"
+              />
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="submit" class="btn btn-sm" data-testid="watcher-page-apply">
+                {{ t('watcher.page.apply') }}
+              </button>
+              <button
+                v-if="filtered"
+                key="clear"
+                type="button"
+                class="btn btn-sm btn-ghost"
+                data-testid="watcher-page-clear"
+                @click="clear"
+              >
+                {{ t('watcher.page.clearFilter') }}
+              </button>
+              <span
+                v-if="filtered"
+                key="badge"
+                class="badge badge-soft font-mono"
+                data-testid="watcher-page-filtered"
+                >{{ filterLabel }}</span
+              >
+            </div>
+          </form>
+        </template>
+      </ActivationWatcher>
     </template>
   </section>
 </template>

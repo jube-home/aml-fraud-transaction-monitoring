@@ -25,21 +25,46 @@ using StackExchange.Redis;
 namespace Jube.ResilientRespConnection
 {
     public class ResilientRespDatabase(
-        IDatabase inner,
+        Func<IDatabase> database,
         IAsyncPolicy idempotentPolicy,
         IAsyncPolicy nonIdempotentPolicy,
-        string connectionString,
+        Func<string> connectionString,
         ILog log,
         bool hsetOffload)
         : IHybridResilientRespDatabase
     {
+        private readonly Func<IDatabase> database = database ?? throw new ArgumentNullException(nameof(database));
+
         private readonly IAsyncPolicy idempotentPolicy =
             idempotentPolicy ?? throw new ArgumentNullException(nameof(idempotentPolicy));
 
         private readonly IAsyncPolicy nonIdempotentPolicy =
             nonIdempotentPolicy ?? throw new ArgumentNullException(nameof(nonIdempotentPolicy));
 
-        private IDatabase UnderlyingDatabase { get; } = inner ?? throw new ArgumentNullException(nameof(inner));
+        public ResilientRespDatabase(
+            IDatabase inner,
+            IAsyncPolicy idempotentPolicy,
+            IAsyncPolicy nonIdempotentPolicy,
+            Func<string> connectionString,
+            ILog log,
+            bool hsetOffload)
+            : this(Fixed(inner), idempotentPolicy, nonIdempotentPolicy, connectionString, log, hsetOffload)
+        {
+        }
+
+        private IDatabase UnderlyingDatabase => database();
+
+        private static RedisKey FieldKey(RedisKey key, RedisValue field)
+        {
+            return $"{key}:{field}";
+        }
+
+        private static Func<IDatabase> Fixed(IDatabase inner)
+        {
+            ArgumentNullException.ThrowIfNull(inner);
+
+            return () => inner;
+        }
 
         public Task<bool> KeyExistsAsync(RedisKey key, CommandFlags flags = CommandFlags.None)
         {
@@ -220,15 +245,88 @@ namespace Jube.ResilientRespConnection
                 new Context());
         }
 
-        public IAsyncEnumerable<HashEntry> HashScanAsync(RedisKey key, RedisValue pattern = default,
-            int pageSize = 250, long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
+        public Task<bool> KeyFieldSetAsync(RedisKey key, RedisValue field, RedisValue value,
+            When when = When.Always, CommandFlags flags = CommandFlags.None)
         {
             if (hsetOffload)
             {
-                return PgHashScanAsync(key, pattern);
+                return PgHashSetAsync(key, field, value, when);
             }
 
-            return UnderlyingDatabase.HashScanAsync(key, pattern, pageSize, cursor, pageOffset, flags);
+            return idempotentPolicy.ExecuteAsync(_ =>
+                    UnderlyingDatabase.StringSetAsync(FieldKey(key, field), value, null, when, flags),
+                new Context());
+        }
+
+        public Task<RedisValue> KeyFieldGetAsync(RedisKey key, RedisValue field,
+            CommandFlags flags = CommandFlags.None)
+        {
+            if (hsetOffload)
+            {
+                return PgHashGetAsync(key, field);
+            }
+
+            return idempotentPolicy.ExecuteAsync(_ =>
+                    UnderlyingDatabase.StringGetAsync(FieldKey(key, field), flags),
+                new Context());
+        }
+
+        public Task<RedisValue[]> KeyFieldGetAsync(RedisKey key, RedisValue[] fields,
+            CommandFlags flags = CommandFlags.None)
+        {
+            if (hsetOffload)
+            {
+                return PgHashGetManyAsync(key, fields);
+            }
+
+            return idempotentPolicy.ExecuteAsync(_ =>
+                {
+                    var underlying = UnderlyingDatabase;
+
+                    return Task.WhenAll(fields.Select(field =>
+                        underlying.StringGetAsync(FieldKey(key, field), flags)));
+                },
+                new Context());
+        }
+
+        public Task<long> KeyFieldLengthAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None)
+        {
+            if (hsetOffload)
+            {
+                return PgHashStringLengthAsync(key, field);
+            }
+
+            return idempotentPolicy.ExecuteAsync(_ =>
+                    UnderlyingDatabase.StringLengthAsync(FieldKey(key, field), flags),
+                new Context());
+        }
+
+        public Task<long> KeyFieldDeleteAsync(RedisKey key, RedisValue[] fields,
+            CommandFlags flags = CommandFlags.None)
+        {
+            if (hsetOffload)
+            {
+                return PgHashDeleteManyAsync(key, fields);
+            }
+
+            return idempotentPolicy.ExecuteAsync(async _ =>
+                {
+                    var underlying = UnderlyingDatabase;
+
+                    var deleted = await Task.WhenAll(fields.Select(field =>
+                        underlying.KeyDeleteAsync(FieldKey(key, field), flags))).ConfigureAwait(false);
+
+                    return deleted.LongCount(wasDeleted => wasDeleted);
+                },
+                new Context());
+        }
+
+        public IAsyncEnumerable<HashEntry> HashScanAsync(RedisKey key, RedisValue pattern = default,
+            int pageSize = 250, long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
+        {
+            return hsetOffload
+                ? PgHashScanAsync(key, pattern)
+                : UnderlyingDatabase.HashScanAsync(key, pattern, pageSize, cursor, pageOffset, flags);
         }
 
         public IAsyncEnumerable<RedisKey> KeyScanAsync(RedisValue pattern, int pageSize = 250,
@@ -240,24 +338,24 @@ namespace Jube.ResilientRespConnection
         public IEnumerable<HashEntry> HashScan(RedisKey key, RedisValue pattern = default,
             int pageSize = 250, long cursor = 0, int pageOffset = 0, CommandFlags flags = CommandFlags.None)
         {
-            if (hsetOffload)
+            if (!hsetOffload)
             {
-                async Task<List<HashEntry>> CollectAsync()
-                {
-                    var results = new List<HashEntry>();
-
-                    await foreach (var entry in PgHashScanAsync(key, pattern))
-                    {
-                        results.Add(entry);
-                    }
-
-                    return results;
-                }
-
-                return CollectAsync().GetAwaiter().GetResult();
+                return UnderlyingDatabase.HashScan(key, pattern, pageSize, cursor, pageOffset, flags);
             }
 
-            return UnderlyingDatabase.HashScan(key, pattern, pageSize, cursor, pageOffset, flags);
+            return CollectAsync().GetAwaiter().GetResult();
+
+            async Task<List<HashEntry>> CollectAsync()
+            {
+                var results = new List<HashEntry>();
+
+                await foreach (var entry in PgHashScanAsync(key, pattern))
+                {
+                    results.Add(entry);
+                }
+
+                return results;
+            }
         }
 
         public Task<bool> SetAddAsync(RedisKey key, RedisValue value, CommandFlags flags = CommandFlags.None)
@@ -412,7 +510,7 @@ namespace Jube.ResilientRespConnection
         private async Task<ResilientNpgsqlConnection.ResilientNpgsqlConnection> OpenAsync(
             CancellationToken cancellationToken = default)
         {
-            var conn = new ResilientNpgsqlConnection.ResilientNpgsqlConnection(connectionString, log);
+            var conn = new ResilientNpgsqlConnection.ResilientNpgsqlConnection(connectionString(), log);
             await conn.OpenAsync(cancellationToken);
 
             return conn;
@@ -461,7 +559,7 @@ namespace Jube.ResilientRespConnection
             await using var cmd = new ResilientNpgsqlCommand(conn, sql);
             cmd.Parameters.AddWithValue("k", key.ToString());
             cmd.Parameters.AddWithValue("f", field.ToString());
-            cmd.Parameters.AddWithValue("v", (byte[]?)value ?? Array.Empty<byte>());
+            cmd.Parameters.AddWithValue("v", (byte[]?)value ?? []);
 
             return await cmd.ExecuteScalarAsync() is not null and not DBNull;
         }
@@ -494,7 +592,7 @@ namespace Jube.ResilientRespConnection
                 {
                     cmd.Parameters["k"].Value = key.ToString();
                     cmd.Parameters["f"].Value = e.Name.ToString();
-                    cmd.Parameters["v"].Value = (byte[]?)e.Value ?? Array.Empty<byte>();
+                    cmd.Parameters["v"].Value = (byte[]?)e.Value ?? [];
                     await cmd.ExecuteNonQueryAsync();
                 }
 
@@ -585,7 +683,7 @@ namespace Jube.ResilientRespConnection
                 lookup[f] = value;
             }
 
-            return fs.Select(f => lookup.TryGetValue(f, out var v) ? v : RedisValue.Null).ToArray();
+            return [..fs.Select(f => lookup.TryGetValue(f, out var v) ? v : RedisValue.Null)];
         }
 
         private async Task<long> PgHashLengthAsync(RedisKey key)
@@ -738,15 +836,15 @@ namespace Jube.ResilientRespConnection
                 var field = reader.GetString(0);
                 RedisValue value;
 
-                if (!await reader.IsDBNullAsync(1))
+                if (!await reader.IsDBNullAsync(1, token))
                 {
-                    value = (RedisValue)await reader.GetFieldValueAsync<byte[]>(1);
+                    value = (RedisValue)await reader.GetFieldValueAsync<byte[]>(1, token);
                 }
-                else if (!await reader.IsDBNullAsync(2))
+                else if (!await reader.IsDBNullAsync(2, token))
                 {
                     value = (RedisValue)reader.GetInt64(2).ToString();
                 }
-                else if (!await reader.IsDBNullAsync(3))
+                else if (!await reader.IsDBNullAsync(3, token))
                 {
                     value = (RedisValue)reader.GetDouble(3).ToString(CultureInfo.InvariantCulture);
                 }
@@ -764,14 +862,16 @@ namespace Jube.ResilientRespConnection
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
 
-            foreach (var server in UnderlyingDatabase.Multiplexer.GetServers())
+            var scanDatabase = UnderlyingDatabase;
+
+            foreach (var server in scanDatabase.Multiplexer.GetServers())
             {
                 if (!server.IsConnected || server.IsReplica)
                 {
                     continue;
                 }
 
-                await foreach (var key in server.KeysAsync(UnderlyingDatabase.Database, pattern, pageSize,
+                await foreach (var key in server.KeysAsync(scanDatabase.Database, pattern, pageSize,
                                    flags: flags).WithCancellation(token))
                 {
                     if (seen.Add(key.ToString()))
@@ -817,7 +917,7 @@ namespace Jube.ResilientRespConnection
             }
 
             return p
-                .Replace("\\", "\\\\")
+                .Replace(@"\", @"\\")
                 .Replace("%", "\\%")
                 .Replace("_", "\\_")
                 .Replace("*", "%")

@@ -13,7 +13,6 @@
 
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query;
 using Jube.Data.Query.GetEntityVersionHistoryQuery;
 using Jube.Data.Repository;
 using Jube.Resources;
@@ -160,26 +159,6 @@ namespace Jube.Service.Query.EntityAnalysisModelAbstractionRuleVersionHistory
             }
 
             return await query.LatestAsync(parentId, token).ConfigureAwait(false);
-        }
-
-        public async Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
-            CancellationToken token = default)
-        {
-            EnsurePermitted("EntityAnalysisModelAbstractionRuleVersionHistory.Compare");
-            var from = await query.ByIdAsync(fromId, token).ConfigureAwait(false);
-            var to = await query.ByIdAsync(toId, token).ConfigureAwait(false);
-
-            if (!await IsOwnedAsync(from, token).ConfigureAwait(false))
-            {
-                from = null;
-            }
-
-            if (!await IsOwnedAsync(to, token).ConfigureAwait(false))
-            {
-                to = null;
-            }
-
-            return VersionDiff.Compare(from, to);
         }
 
         [Description("Lists the saved versions of one Abstraction Rule in the caller's tenant, newest first and capped at "

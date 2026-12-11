@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>The value is not acceptable.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>That tenant does not exist.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>That setting can only be changed in the environment, and takes effect when the service restarts.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>That setting can only be changed for every tenant by a landlord.</value>
+    <value>Only a landlord can change that setting.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>A tenant may only tighten this limit. The value cannot be above {0}, which comes from the {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>global override</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>environment</value>

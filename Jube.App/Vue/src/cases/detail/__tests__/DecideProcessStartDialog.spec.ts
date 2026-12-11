@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -71,5 +71,86 @@ describe('DecideProcessStartDialog', () => {
 
     expect(ids[0]).toBeTruthy()
     expect(ids[1]).not.toBe(ids[0])
+  })
+
+  it('has the choice as its first field, names the case under the title and does not refetch on timers', async () => {
+    const timers = vi.spyOn(globalThis, 'setTimeout')
+
+    stub = stubApi([
+      [
+        'POST',
+        /\/api\/ProcessInstance\/Start$/,
+        () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
+      ],
+    ])
+    harness = await mountWith(
+      DecideProcessStartDialog,
+      {
+        open: true,
+        caseId: 9041,
+        initialKey: 'request-information',
+        startable: [
+          { definitionKey: 'request-information', definitionName: 'Request information' },
+        ],
+      },
+      ['close', 'choose'],
+    )
+
+    expect(harness.byTestId('case-process-start-dialog')!.querySelector('select, input')).toBe(
+      harness.byTestId('case-process-choice'),
+    )
+    expect(harness.byTestId('case-process-start-dialog-subtitle')!.textContent).toContain('9041')
+    expect(harness.byTestId('case-process-start-button')!.closest('footer')).not.toBeNull()
+
+    ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
+    await harness.settle()
+
+    expect(stub.calls.filter((c) => c.path.endsWith('/Start'))).toHaveLength(1)
+    expect(timers.mock.calls.map((call) => call[1])).not.toContain(2500)
+    timers.mockRestore()
+  })
+
+  it('reports the process chosen, starts nothing until Start and shows a refusal on the problem line', async () => {
+    stub = stubApi([
+      [
+        'POST',
+        /\/api\/ProcessInstance\/Start$/,
+        () => ({ status: 409, body: { message: 'Not from this status.' } }),
+      ],
+    ])
+    harness = await mountWith(
+      DecideProcessStartDialog,
+      {
+        open: true,
+        caseId: 9041,
+        initialKey: '',
+        startable: [
+          { definitionKey: 'request-information', definitionName: 'Request information' },
+        ],
+      },
+      ['close', 'choose'],
+    )
+
+    const choice = harness.byTestId('case-process-choice') as HTMLSelectElement
+    const start = harness.byTestId('case-process-start-button') as HTMLButtonElement
+
+    expect(start.disabled).toBe(true)
+
+    choice.value = 'request-information'
+    choice.dispatchEvent(new Event('change', { bubbles: true }))
+    await harness.settle()
+
+    expect(harness.mounted.emitted.choose).toEqual([['request-information']])
+    expect(stub.calls.filter((c) => c.path.endsWith('/Start'))).toHaveLength(0)
+
+    harness.mounted.setProps({ initialKey: 'request-information' })
+    await harness.settle()
+    start.click()
+    await harness.settle()
+
+    expect(harness.byTestId('case-process-start-dialog')!.textContent).toContain(
+      'Not from this status.',
+    )
+    expect(harness.mounted.emitted.close).toBeUndefined()
   })
 })

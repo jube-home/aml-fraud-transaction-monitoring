@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>آپ کی توثیق نہیں ہوئی۔</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>آپ کو اس شعبے کا ڈیفالٹ مواد فراہم کرنے یا ری سیٹ کرنے کی اجازت نہیں ہے۔</value>
+  </data>
+    <data name="AreaInvalid" xml:space="preserve">
+    <value>پلیٹ فارم ڈیفالٹ مواد کا یہ شعبہ فراہم نہیں کرتا۔</value>
+  </data>
+    <data name="AlreadyProvisioned" xml:space="preserve">
+    <value>اس شعبے کا ڈیفالٹ مواد اس ٹیننٹ کے لیے پہلے ہی فراہم کیا جا چکا ہے۔ اس کے بجائے ری سیٹ استعمال کریں۔</value>
+  </data>
+    <data name="NotProvisioned" xml:space="preserve">
+    <value>اس شعبے کا ڈیفالٹ مواد اس ٹیننٹ کے لیے ابھی فراہم نہیں کیا گیا۔ پہلے اسے فراہم کریں۔</value>
+  </data>
+    <data name="RoleNotFound" xml:space="preserve">
+    <value>آپ کا کردار نہیں ملا، اس لیے ڈیفالٹ مواد اسے عطا نہیں کیا جا سکا۔</value>
+  </data>
+    <data name="StateChanged" xml:space="preserve">
+    <value>ری سیٹ کے دوران ڈیفالٹ مواد تبدیل ہو گیا۔ نئی حالت دیکھیں اور دوبارہ کوشش کریں۔</value>
+  </data>
+    <data name="GuardDenied" xml:space="preserve">
+    <value>اس شعبے کے ڈیفالٹ مواد میں ایسی اجازتیں شامل ہیں جو آپ کے پاس خود نہیں ہیں، اس لیے آپ اسے فراہم یا ری سیٹ نہیں کر سکتے۔ ایسے صارف سے کروائیں جس کے پاس تمام اجازتیں ہوں۔</value>
+  </data>
+    <data name="GenericFailure" xml:space="preserve">
+    <value>ڈیفالٹ مواد لاگو نہیں کیا جا سکا۔ کچھ بھی تبدیل نہیں ہوا۔ وجہ لاگ میں درج ہے۔</value>
+  </data>
+</root>

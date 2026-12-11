@@ -21,7 +21,6 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
 
@@ -70,6 +69,36 @@ namespace Jube.Test.Observability
         }
 
         [Fact]
+        public void QuartilesWhiskersAndOutliersFollowTheValues()
+        {
+            var even = SummaryStatistics.Compute([1, 2, 3, 4, 5]);
+            var skewed = SummaryStatistics.Compute([1, 2, 3, 4, 100]);
+
+            even.Count.Should().Be(5);
+            even.FirstQuartile.Should().Be(2);
+            even.ThirdQuartile.Should().Be(4);
+            even.LowerWhisker.Should().Be(1);
+            even.UpperWhisker.Should().Be(5);
+            even.Outliers.Should().BeEmpty();
+            skewed.UpperWhisker.Should().Be(4);
+            skewed.OutlierCount.Should().Be(1);
+            skewed.Outliers.Should().Equal(100);
+        }
+
+        [Fact]
+        public void TheOutlierSampleIsBoundedAndKeepsTheExtremes()
+        {
+            var values = Enumerable.Repeat(0d, 10000).Concat(Enumerable.Range(1, 500).Select(i => (double)i)).ToArray();
+
+            var statistics = SummaryStatistics.Compute(values);
+
+            statistics.OutlierCount.Should().Be(500);
+            statistics.Outliers.Should().HaveCount(SummaryStatistics.MaximumOutliers);
+            statistics.Outliers[0].Should().Be(1);
+            statistics.Outliers[^1].Should().Be(500);
+        }
+
+        [Fact]
         public void TheRowCapNeverExceedsTheMaximumAndNeverRaisesARequest()
         {
             SummaryStatistics.Cap(int.MaxValue).Should().Be(SummaryStatistics.MaximumRows);
@@ -99,7 +128,7 @@ namespace Jube.Test.Observability
             var to = old.AddDays(1);
 
             var all = await repository.GetStatisticsAsync(from, to, null, null, 100000);
-            all.Columns["count"].Should().BeEquivalentTo(SummaryStatistics.Compute(Enumerable.Range(1, 30).Select(i => (double)i).ToArray()));
+            all.Columns["count"].Should().BeEquivalentTo(SummaryStatistics.Compute([.. Enumerable.Range(1, 30).Select(i => (double)i)]));
 
             var recent = await repository.GetStatisticsAsync(from, to, null, null, 10);
             recent.Columns["count"].Min.Should().Be(21, "only the ten most recent rows, 21 to 30, are read");
@@ -116,14 +145,14 @@ namespace Jube.Test.Observability
             var slow = db.OpenTelemetryMetric.Where(w => w.Instance == marker && Sql.Expr<bool>("(SELECT true FROM pg_sleep(4))"));
             var watch = Stopwatch.StartNew();
 
-            var rows = await slow.ToBoundedListAsync(db, default, 1);
+            var rows = await slow.ToBoundedListAsync(db, 1);
 
             rows.Should().BeEmpty();
             watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(3.5));
             SummaryStatistics.Build(new System.Collections.Generic.Dictionary<string, double[]> { ["x"] = [] })
                 .Columns["x"].Max.Should().Be(0);
 
-            var fast = await db.OpenTelemetryMetric.Where(w => w.Instance == marker).ToBoundedListAsync(db, default, 1);
+            var fast = await db.OpenTelemetryMetric.Where(w => w.Instance == marker).ToBoundedListAsync(db, 1);
             fast.Should().HaveCount(3, "an ordinary read is not touched by the timeout, and the previous command timeout is restored");
         }
     }

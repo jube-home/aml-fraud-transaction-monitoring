@@ -12,9 +12,9 @@ Forms are used to capture structured data and invoke certain automations using t
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Forms Journal tab of earlier versions is now the section of the case page titled Forms, which is described there as Structured forms for this workflow. The section is collapsed upon the case page being opened, and is expanded by clicking its title or its entry in the index of sections.
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). Forms are presented in the section of the case page titled Forms, which is described there as Structured forms for this workflow. The section is collapsed by clicking its title, and is expanded again by clicking its title or its entry in the index of sections.
 
-In keeping with the story of the case page being read only, a form is not filled in from the section. Each active Cases Workflow Form of the workflow is presented as a tile in the Decide pane, under Actions, titled with the name of the form, and clicking the tile opens the form in a lightbox to be completed and committed with Submit form.
+A form is not filled in within the section, but in a lightbox. The Form tile in the Start card of the Decide pane, or the Form button in the heading of this section, opens a lightbox in which each active Cases Workflow Form of the workflow is chosen by name, and the form is then drawn to be completed and committed with Submit form.
 
 {% comment %}SHOT id=case-management-working-case-form-journal-forms
      route=/cases
@@ -32,7 +32,7 @@ Every form submitted for the Case Key Value combination is listed, newest first,
 
 As with notes, the submissions roll up to the Case Key Value combination, so a form submitted on an earlier case of the key is read on every later case of it. Upon a form being submitted from the Decide pane, the message Form submitted is shown and the submission joins the head of the section, which must be expanded to see it.
 
-In earlier versions the journal was a hierarchical grid, in which a row was expanded to reveal the form element entries and values. The entries are no longer presented in that manner. Each submission is instead drawn as the form itself, read only, from the present layout of the form with the values captured in place. As the layout of a form may be changed after a submission has been made, the following applies:
+Each submission is drawn as the form itself, read only, from the present layout of the form with the values captured in place. As the layout of a form may be changed after a submission has been made, the following applies:
 
 * Values captured for which the present layout no longer has a field are listed beneath the form, under Values the form has no field for, such that nothing captured is lost from view.
 * Where the form can no longer be drawn, the reason is stated, in the sentence This form can no longer be drawn, followed by the reason and The values it holds are listed below, and the values held are listed instead.

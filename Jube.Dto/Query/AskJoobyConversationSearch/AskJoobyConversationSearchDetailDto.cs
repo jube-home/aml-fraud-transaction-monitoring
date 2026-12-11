@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using Jube.Dto.AskJoobyConversation;
+using Jube.Dto.Query.AskJoobyRunMonitor;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global
@@ -29,8 +30,24 @@ namespace Jube.Dto.Query.AskJoobyConversationSearch
         [Key(0)]
         public AskJoobyConversationSearchRowDto Summary { get; set; } = new();
 
-        [Description("Everything said and done in the conversation, oldest first, in the shape the chat replays.")]
+        [Description("Everything said and done in the conversation, oldest first, in the shape the chat replays. Empty for a caller who may not read conversations.")]
         [Key(1)]
         public List<AskJoobyConversationEntryDto> Entries { get; set; } = [];
+
+        [Description("True when the caller may read what was said: titles, transcripts, files and downloads.")]
+        [Key(2)]
+        public bool CanReadTranscript { get; set; }
+
+        [Description("True when the caller may read the turns: their state, cost, health and steps.")]
+        [Key(3)]
+        public bool CanReadTurns { get; set; }
+
+        [Description("True when the caller may read whole payloads and stop or steer a running turn.")]
+        [Key(4)]
+        public bool CanControl { get; set; }
+
+        [Description("The turns of the conversation, oldest first, each with its state, cost and health. Empty for a caller who may not read runs. When the conversation has more turns than the service returns at once, these are the latest.")]
+        [Key(5)]
+        public List<AskJoobyRunMonitorRowDto> Turns { get; set; } = [];
     }
 }

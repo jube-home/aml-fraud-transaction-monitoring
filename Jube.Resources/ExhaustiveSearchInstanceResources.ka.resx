@@ -120,4 +120,10 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
+    <data name="FilterJsonNotCompilable" xml:space="preserve">
+    <value>ფილტრი იყენებს ველს, ოპერატორს ან მნიშვნელობას, რომელიც ამ სასწავლო მონაცემებისთვის ხელმისაწვდომი არ არის. ააგეთ ფილტრი თავიდან და ხელახლა შეინახეთ.</value>
+  </data>
+    <data name="MonitoringThresholdInvalid" xml:space="preserve">
+    <value>მონიტორინგის ზღვარი რიცხვი უნდა იყოს.</value>
+  </data>
 </root>

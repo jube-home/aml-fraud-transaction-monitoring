@@ -138,5 +138,10 @@ namespace Jube.Dto.DotNetRuntimeMetric
             Description(
                 "Cumulative number of times a thread had to wait to enter a lock (Monitor) since process start -- a rising rate here points at lock contention as a cause of slowdown.")]
         [property: ListColumn(Order = 290, Format = GridFormat.Integer)]
-        long LockContentionCount);
+        long LockContentionCount,
+        [property: Key(31)] [property:
+            Description(
+                "ThreadPool worker threads busy at the moment of the sample: the maximum less those available. Read it beside ThreadPoolQueueLength -- a queue that stays above zero while this sits at or above the configured minimum thread count is thread pool starvation.")]
+        [property: ListColumn(Order = 155, Title = "Worker Threads Busy", Format = GridFormat.Integer)]
+        int ThreadPoolWorkerThreadsBusy);
 }

@@ -35,7 +35,7 @@ A: Yes. AES string encryption is available in inline scripts, inline functions a
 
 **Q: What security headers and protections are in place?**
 
-A: A seeded response-header table (X-Frame-Options, Referrer-Policy, Permissions-Policy, the Cross-Origin policies and a CSP), long HSTS, secure cookies (`SecureHttpCookie`), per-IP login rate limiting, optional lockout auto-expiry (`EnablePasswordLockoutReset`), an optional global HTTP rate limit (`EnableGlobalHttpRateLimit`, excluding Invoke) shared between nodes through the cache (`RateLimitBackplane`), parser depth guards, and a [Web Application Firewall](../Concepts/WebApplicationFirewall/index.html) layer that blocks SQL-injection-shaped input with 403.
+A: A demonstration response-header table (X-Frame-Options, Referrer-Policy, Permissions-Policy, the Cross-Origin policies and a CSP), long HSTS, secure cookies (`SecureHttpCookie`), per-IP login rate limiting, optional lockout auto-expiry (`EnablePasswordLockoutReset`), an optional global HTTP rate limit (`EnableGlobalHttpRateLimit`, excluding Invoke) shared between nodes through the cache (`RateLimitBackplane`), parser depth guards, and a [Web Application Firewall](../Concepts/WebApplicationFirewall/index.html) layer that blocks SQL-injection-shaped input with 403.
 
 **Q: How do roles and permissions work?**
 
@@ -47,7 +47,7 @@ A: Almost all data access goes through LINQ to DB with bind variables. The dynam
 
 **Q: How is the platform security-tested?**
 
-A: An in-house automated penetration-testing suite, being a dedicated xUnit category of roughly 6,000 cases run against a real Kestrel server and PostgreSQL, follows the OWASP API Security Top 10 (2023) and ASVS, with a generic every-route layer plus targeted suites for authorisation (BOLA), mass assignment and dynamic SQL. It runs in CI on every pull request, on pushes to master and weekly, with a findings policy, and is complemented by a nightly OWASP ZAP scan run against a production-shaped stack (with `EnableMockEndpoints` set to False, as it should be in any production deployment). See [Software Validations](../Concepts/SoftwareValidations/index.html).
+A: An in-house automated penetration-testing suite, being a dedicated xUnit category of roughly 6,000 cases run against a real Kestrel server and PostgreSQL, follows the OWASP API Security Top 10 (2023) and ASVS, with a generic every-route layer plus targeted suites for authorisation (BOLA), mass assignment and dynamic SQL. It runs in CI on every pull request into master, with a findings policy, and is complemented by an OWASP ZAP scan of a production-shaped stack on the same pull requests, which fails the build on any unexplained finding of medium risk or above (with `EnableMockEndpoints` set to False, as it should be in any production deployment). See [Software Validations](../Developers/SoftwareValidations/index.html).
 
 **Q: Is there any risk in the type names stored with a model topology?**
 

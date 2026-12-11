@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Service.Exceptions.Query.CaseBulk;
 using System;
 using System.Net;
@@ -45,6 +46,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseBulk");
 
             group.MapPost("Close", CloseAsync)
+                .RequirePermission(CaseService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseBulkResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -53,6 +55,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseBulkClose");
 
             group.MapPost("Reassign", ReassignAsync)
+                .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseBulkResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)

@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Diagnostics;
 using System.Threading;
 using Jube.Data.Poco;
 using Jube.DynamicEnvironment.Container;
@@ -46,6 +45,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 ThreadCount = process.Threads.Count,
                 ThreadPoolWorkerThreadsAvailable = workerAvailable,
                 ThreadPoolWorkerThreadsMax = workerMax,
+                ThreadPoolWorkerThreadsBusy = workerMax - workerAvailable,
                 ThreadPoolCompletionPortThreadsAvailable = completionPortAvailable,
                 ThreadPoolCompletionPortThreadsMax = completionPortMax,
                 ThreadPoolQueueLength = ThreadPool.PendingWorkItemCount,

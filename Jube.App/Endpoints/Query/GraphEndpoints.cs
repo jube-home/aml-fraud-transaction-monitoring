@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -42,6 +43,7 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("Graph");
 
             group.MapPost("Neighbourhood", NeighbourhoodAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphNeighbourhoodDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -51,6 +53,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphNeighbourhoodGet");
 
             group.MapPost("Explode", ExplodeAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphExplodeDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -60,6 +63,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphExplodeGet");
 
             group.MapPost("Edge/Transactions", EdgeTransactionsAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphEdgeTransactionsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -69,12 +73,14 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphEdgeTransactionsGet");
 
             group.MapGet("Explorations", ExplorationsAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .Produces<List<GraphExplorationDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("GraphExplorationList");
 
             group.MapPut("Explorations", ExplorationSaveAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphExplorationDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -84,6 +90,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphExplorationSave");
 
             group.MapDelete("Explorations/{id:int}", ExplorationDeleteAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -92,6 +99,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphExplorationDelete");
 
             group.MapPost("Render", RenderAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphRenderResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -101,6 +109,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphRenderSvg");
 
             group.MapPost("TimeStrip/Svg", TimeStripAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<string>(contentType: "image/svg+xml")
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -110,6 +119,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphTimeStripSvg");
 
             group.MapPost("Capture", CaptureAsync)
+                .RequirePermission(GraphService.CapturePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphCaptureResultDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -119,6 +129,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphCaptureCreate");
 
             group.MapPost("Paths", PathsAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphPathsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -128,6 +139,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphPathsGet");
 
             group.MapPost("Flow", FlowAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphFlowDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -137,6 +149,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphFlowGet");
 
             group.MapPost("Patterns/Search", PatternsAsync)
+                .RequirePermission(GraphAnalyticsService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<GraphPatternDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -145,6 +158,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphPatternList");
 
             group.MapGet("Patterns/{id:long}", PatternAsync)
+                .RequirePermission(GraphAnalyticsService.RequiredPermissions)
                 .Produces<GraphPatternDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -152,6 +166,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphPatternGet");
 
             group.MapPost("Patterns/{id:long}/Decide", PatternDecideAsync)
+                .RequirePermission(GraphAnalyticsService.ResolvePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphPatternDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -161,6 +176,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphPatternDecide");
 
             group.MapPost("Communities/Search", CommunitiesAsync)
+                .RequirePermission(GraphAnalyticsService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<GraphCommunityDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -168,6 +184,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphCommunityList");
 
             group.MapGet("Communities/{id:long}", CommunityAsync)
+                .RequirePermission(GraphAnalyticsService.RequiredPermissions)
                 .Produces<GraphCommunityDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -175,12 +192,14 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphCommunityGet");
 
             group.MapGet("Hubs", HubsAsync)
+                .RequirePermission(GraphAnalyticsService.RequiredPermissions)
                 .Produces<List<GraphNodeDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("GraphHubList");
 
             group.MapPost("Hubs/Override", HubOverrideAsync)
+                .RequirePermission(GraphAnalyticsService.ResolvePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphNodeDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -190,6 +209,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("GraphHubOverride");
 
             group.MapPost("Node", NodeAsync)
+                .RequirePermission(GraphService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<GraphNodeFactsDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
@@ -276,8 +296,8 @@ namespace Jube.App.Endpoints.Query
         {
             return ExecuteAsync("POST", $"{Base}/TimeStrip/Svg", httpContext, log, dynamicEnvironment,
                 stringLocalizerFactory, serviceChangeBus,
-                async service => Results.Content(await service.GetTimeStripSvgAsync(request.Query, request.Bins, request.Dark, token),
-                    "image/svg+xml"), token);
+                async service => ChartResponse.Svg(httpContext,
+                    await service.GetTimeStripSvgAsync(request.Query, request.Bins, request.Dark, token)), token);
         }
 
         private static Task<IResult> CaptureAsync([FromBody] GraphCaptureRequestDto request, HttpContext httpContext,

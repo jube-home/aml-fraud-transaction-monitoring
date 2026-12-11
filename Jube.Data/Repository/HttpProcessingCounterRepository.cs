@@ -91,7 +91,7 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id)
                 .Take(SummaryStatistics.Cap(statisticsCap));
 
-            var rows = await query.ToBoundedListAsync(dbContext, token).ConfigureAwait(false);
+            var rows = await query.ToBoundedListAsync(dbContext, token: token).ConfigureAwait(false);
 
             var model = rows.Select(s => (double)s.Model.GetValueOrDefault()).ToArray();
 

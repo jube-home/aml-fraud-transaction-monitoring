@@ -13,34 +13,91 @@
 
 namespace Jube.Service.Repository.Preservation
 {
+    using System.Collections.Concurrent;
+    using log4net;
+
     public sealed record PreservationLimits(
         long MaximumPackageBytes,
         long MaximumDecompressedBytes,
         int MaximumSnapshotsPerTenant,
         int MaximumSnapshotAgeDays,
         string? LegacyPackageSalt = null,
-        bool LegacyFixedInitialisationVectorEnabled = true)
+        bool LegacyFixedInitialisationVectorEnabled = true,
+        long MaximumExportBytes = 1_073_741_824,
+        long MaximumSynchronousBytes = 104_857_600,
+        long MaximumSnapshotBytes = 104_857_600,
+        int UploadChunkBytes = 8_388_608,
+        int MaximumPackagesHeld = 3,
+        int MaximumOperationsQueued = 4,
+        int PackageRetentionMinutes = 1440)
     {
-        public static PreservationLimits Default { get; } = new(104_857_600, 1_073_741_824, 200, 365);
+        public const long LargestByteLimit = 2_000_000_000;
+        public const int SmallestUploadChunkBytes = 1_048_576;
+        public const int LargestUploadChunkBytes = 33_554_432;
+
+        private static readonly ConcurrentDictionary<string, bool> clampsReported = new(StringComparer.Ordinal);
+
+        public static PreservationLimits Default { get; } = new(1_073_741_824, 1_073_741_824, 200, 365);
+
+        public TimeSpan PackageRetention => TimeSpan.FromMinutes(PackageRetentionMinutes);
+
+        public long SynchronousImportBytes => Math.Min(MaximumPackageBytes, MaximumSynchronousBytes);
+
+        public long SynchronousExportBytes => MaximumExportBytes == 0
+            ? 0
+            : Math.Min(MaximumExportBytes, MaximumSynchronousBytes);
 
         public static PreservationLimits FromEnvironment(DynamicEnvironment.DynamicEnvironment environment)
         {
-            return new PreservationLimits(
-                Read(environment, "PreservationImportMaxBytes", Default.MaximumPackageBytes, false),
-                Read(environment, "PreservationImportMaxDecompressedBytes", Default.MaximumDecompressedBytes, false),
-                (int)Math.Min(Read(environment, "PreservationSnapshotMaxPerTenant", Default.MaximumSnapshotsPerTenant,
-                    true), int.MaxValue),
-                (int)Math.Min(Read(environment, "PreservationSnapshotMaxAgeDays", Default.MaximumSnapshotAgeDays,
-                    true), int.MaxValue),
-                environment.AppSettings("PreservationSalt"),
-                !"False".Equals(environment.AppSettings("JempFileLegacyEncryptionFallback"),
-                    StringComparison.OrdinalIgnoreCase));
+            return FromSettings(environment.AppSettings);
         }
 
-        private static long Read(DynamicEnvironment.DynamicEnvironment environment, string key, long fallback,
-            bool zeroDisables)
+        internal static PreservationLimits FromSettings(Func<string, string?> setting)
         {
-            return long.TryParse(environment.AppSettings(key), out var value) && (value > 0 || zeroDisables && value == 0)
+            return new PreservationLimits(
+                ReadBytes(setting, "PreservationImportMaxBytes", Default.MaximumPackageBytes, false),
+                ReadBytes(setting, "PreservationImportMaxDecompressedBytes", Default.MaximumDecompressedBytes, false),
+                ReadCount(setting, "PreservationSnapshotMaxPerTenant", Default.MaximumSnapshotsPerTenant, true),
+                ReadCount(setting, "PreservationSnapshotMaxAgeDays", Default.MaximumSnapshotAgeDays, true),
+                setting("PreservationSalt"),
+                !"False".Equals(setting("JempFileLegacyEncryptionFallback"), StringComparison.OrdinalIgnoreCase),
+                ReadBytes(setting, "PreservationExportMaxBytes", Default.MaximumExportBytes, true),
+                ReadBytes(setting, "PreservationSynchronousMaxBytes", Default.MaximumSynchronousBytes, false),
+                ReadBytes(setting, "PreservationSnapshotMaxBytes", Default.MaximumSnapshotBytes, true),
+                (int)Math.Clamp(Read(setting, "PreservationUploadChunkBytes", Default.UploadChunkBytes, false),
+                    SmallestUploadChunkBytes, LargestUploadChunkBytes),
+                ReadCount(setting, "PreservationPackageMaxHeldPerTenant", Default.MaximumPackagesHeld, false),
+                ReadCount(setting, "PreservationOperationMaxQueuedPerTenant", Default.MaximumOperationsQueued, false),
+                ReadCount(setting, "PreservationPackageRetentionMinutes", Default.PackageRetentionMinutes, false));
+        }
+
+        private static long ReadBytes(Func<string, string?> setting, string key, long fallback, bool zeroDisables)
+        {
+            var value = Read(setting, key, fallback, zeroDisables);
+
+            if (value <= LargestByteLimit)
+            {
+                return value;
+            }
+
+            var log = LogManager.GetLogger(typeof(PreservationLimits));
+
+            if (clampsReported.TryAdd(key, true) && log.IsWarnEnabled)
+            {
+                log.Warn($"{key} is {value}, larger than one array can hold; {LargestByteLimit} is used instead.");
+            }
+
+            return LargestByteLimit;
+        }
+
+        private static int ReadCount(Func<string, string?> setting, string key, int fallback, bool zeroDisables)
+        {
+            return (int)Math.Min(Read(setting, key, fallback, zeroDisables), int.MaxValue);
+        }
+
+        private static long Read(Func<string, string?> setting, string key, long fallback, bool zeroDisables)
+        {
+            return long.TryParse(setting(key), out var value) && (value > 0 || zeroDisables && value == 0)
                 ? value
                 : fallback;
         }

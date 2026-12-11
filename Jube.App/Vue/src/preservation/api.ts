@@ -15,21 +15,14 @@ import { useApi, useApiDownload } from '../api/useApi'
 import type {
   Diff,
   ImportPreview,
-  ImportResult,
-  MoveOptions,
+  Operation,
+  OperationRequest,
+  PackageChunk,
   Snapshot,
   SnapshotRequest,
+  StoredPackage,
   Summary,
 } from './types'
-
-async function packageBody(file: File, password: string, skipInvalidProcessDefinitions: boolean) {
-  return {
-    password,
-    fileName: file.name,
-    package: new Uint8Array(await file.arrayBuffer()),
-    skipInvalidProcessDefinitions,
-  }
-}
 
 export const snapshotApi = {
   list: () => useApi<Snapshot[]>('/api/PreservationSnapshot', { query: { limit: 200 } }),
@@ -57,18 +50,45 @@ export const snapshotApi = {
 export const preservationApi = {
   summary: () => useApi<Summary>('/api/Preservation/Summary'),
 
-  exportPackage: (options: MoveOptions) =>
-    useApiDownload('/api/Preservation/Export', { method: 'POST', body: options }),
-
-  previewPackage: async (file: File, password: string, skipInvalidProcessDefinitions = false) =>
-    useApi<ImportPreview>('/api/Preservation/ImportPreview', {
+  createPackage: (fileName: string, sizeBytes: number, signal?: AbortSignal) =>
+    useApi<StoredPackage>('/api/PreservationPackage', {
       method: 'POST',
-      body: await packageBody(file, password, skipInvalidProcessDefinitions),
+      body: { fileName, sizeBytes },
+      signal,
     }),
 
-  importPackage: async (file: File, password: string, skipInvalidProcessDefinitions = false) =>
-    useApi<ImportResult>('/api/Preservation/Import', {
-      method: 'POST',
-      body: await packageBody(file, password, skipInvalidProcessDefinitions),
+  sendChunk: (
+    guid: string,
+    sequence: number,
+    content: Uint8Array,
+    sha256: string,
+    signal?: AbortSignal,
+  ) =>
+    useApi<StoredPackage>(`/api/PreservationPackage/${guid}/Chunk`, {
+      method: 'PUT',
+      body: { sequence, content, sha256 },
+      signal,
     }),
+
+  completePackage: (guid: string, signal?: AbortSignal) =>
+    useApi<StoredPackage>(`/api/PreservationPackage/${guid}/Complete`, { method: 'POST', signal }),
+
+  storedPackage: (guid: string, signal?: AbortSignal) =>
+    useApi<StoredPackage>(`/api/PreservationPackage/${guid}`, { signal }),
+
+  readChunk: (guid: string, sequence: number, signal?: AbortSignal) =>
+    useApi<PackageChunk>(`/api/PreservationPackage/${guid}/Chunk/${sequence}`, { signal }),
+
+  deletePackage: (guid: string) => useApi(`/api/PreservationPackage/${guid}`, { method: 'DELETE' }),
+
+  startOperation: (request: OperationRequest) =>
+    useApi<Operation>('/api/PreservationOperation', { method: 'POST', body: request }),
+
+  operation: (guid: string, waitSeconds: number, signal?: AbortSignal) =>
+    useApi<Operation>(`/api/PreservationOperation/${guid}`, { query: { waitSeconds }, signal }),
+
+  operations: () => useApi<Operation[]>('/api/PreservationOperation'),
+
+  cancelOperation: (guid: string) =>
+    useApi<Operation>(`/api/PreservationOperation/${guid}/Cancel`, { method: 'POST' }),
 }

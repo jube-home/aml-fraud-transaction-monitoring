@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Jube.Data.Naming;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Models;
@@ -53,8 +54,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         context.Services.DbContext, tenantRegistryId);
 
                     var instances = await instanceRepository
-                        .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key, context.ApprovalsRequired,
-                            context.Services.CancellationToken)
+                        .GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key, context.Services.CancellationToken)
                         .ConfigureAwait(false);
 
                     var shadow = new List<AdvancedAnalyticsModel>();
@@ -166,12 +166,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
             var rows = AdvancedAnalyticsEvidenceJson.Deserialise<List<AdvancedAnalyticsVariableRow>>(variablesJson);
 
-            if (rows == null)
-            {
-                throw new JsonException("The version variables json is empty.");
-            }
-
-            return rows;
+            return rows ?? throw new JsonException("The version variables json is empty.");
         }
 
         internal static AdvancedAnalyticsModel BuildAdvancedAnalyticsModel(
@@ -220,9 +215,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     Kind = recall.Kind,
                     Name = trainedModel.Name == null
                         ? $"AdvancedAnalytics_{trainedModel.Id}"
-                        : trainedModel.Name.Replace(" ", "_"),
+                        : TokenName.Escape(trainedModel.Name),
                     ResponsePayload = instance.ResponsePayload == 1,
                     ReportTable = instance.ReportTable == 1,
+                    MonitoringThreshold = instance.MonitoringThreshold,
                     Recall = recall.Predict,
                     Explain = recall.Explain
                 };

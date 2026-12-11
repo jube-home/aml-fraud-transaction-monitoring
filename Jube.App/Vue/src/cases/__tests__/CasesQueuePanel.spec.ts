@@ -12,6 +12,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { ApiError } from '../../api/useApi'
 import { mountWith, type Harness } from '../checklist/__tests__/support'
 import CasesQueuePanel from '../CasesQueuePanel.vue'
 import type { CasePage, CaseRow } from '../types'
@@ -134,5 +135,21 @@ describe('CasesQueuePanel load more', () => {
     ;(harness.byTestId('more') as HTMLElement).click()
 
     expect(await shownRows()).toBe('1,2,3,4,5,6')
+  })
+})
+
+describe('CasesQueuePanel refusals', () => {
+  it('says the firewall refused the find rather than that the cases could not be loaded', async () => {
+    page.mockRejectedValue(
+      new ApiError(403, 'Request blocked by a web application firewall signature.'),
+    )
+    harness = await mountWith(CasesQueuePanel, { workflow: 'wf-1' })
+
+    await vi.waitFor(
+      () => {
+        expect(harness!.byTestId('cases-list-failed')?.textContent).toContain('firewall')
+      },
+      { timeout: 4000 },
+    )
   })
 })

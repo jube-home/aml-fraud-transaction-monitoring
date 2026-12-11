@@ -27,7 +27,8 @@ namespace Jube.Data.Query.GetGraphBuildPairsQuery
             WITH defs AS (
                 SELECT d."Guid" AS "Def", d."KindId", d."FromKey", d."ToKey", d."AmountKey",
                        COALESCE(d."FromNodeKey", d."FromKey") AS "FromNodeKey", COALESCE(d."ToNodeKey", d."ToKey") AS "ToNodeKey",
-                       COALESCE(d."MinimumAmount", 0) AS "MinimumAmount", COALESCE(d."Restricted", 0) AS "Restricted"
+                       COALESCE(d."MinimumAmount", 0) AS "MinimumAmount", COALESCE(d."Restricted", 0) AS "Restricted",
+                       d."EntityAnalysisModelGuid" AS "Model"
                 FROM "GraphRegistryEdge" d
                 JOIN "GraphRegistry" r ON r."Id" = d."GraphRegistryId"
                 WHERE r."TenantRegistryId" = @tenant AND r."Active" = 1 AND COALESCE(r."Deleted", 0) = 0
@@ -46,7 +47,7 @@ namespace Jube.Data.Query.GetGraphBuildPairsQuery
             FROM unnest(@guids::uuid[]) AS g("Guid")
             JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = g."Guid"
             JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId" AND m."TenantRegistryId" = @tenant
-            JOIN defs d ON TRUE
+            JOIN defs d ON d."Model" IS NULL OR d."Model" = m."Guid"
             JOIN "ArchiveKey" f ON f."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND f."Key" = d."FromKey" AND f."Deleted" = 0
             JOIN "ArchiveKey" t ON t."EntityAnalysisModelInstanceEntryGuid" = g."Guid" AND t."Key" = d."ToKey" AND t."Deleted" = 0
             LEFT JOIN "ArchiveKey" am ON d."AmountKey" IS NOT NULL

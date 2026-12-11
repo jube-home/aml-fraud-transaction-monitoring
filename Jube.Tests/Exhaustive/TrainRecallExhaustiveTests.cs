@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Accord.Neuro;
 using FluentAssertions;
@@ -53,6 +52,7 @@ namespace Jube.Test.Exhaustive
         {
             var context = new Context();
             context.Services.Log = TestLog.NoOp;
+            context.Services.RespMessageQueueConnection = TestRespMessageQueues.Connection;
             context.Tasks.EntityAnalysisModelManager = new EntityAnalysisModelManager(context);
 
             foreach (var (modelId, instances) in models)

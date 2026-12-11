@@ -48,6 +48,12 @@
     <data name="ImportFailed" xml:space="preserve">
     <value>Nie udało się odczytać pliku do końca, więc import zapisano jako nieudany i nie usunięto żadnych wpisów.</value>
   </data>
+    <data name="ImportAlreadyActive" xml:space="preserve">
+    <value>Import pliku dla tego źródła już czeka lub trwa. Poczekaj na jego zakończenie.</value>
+  </data>
+    <data name="ImportNotFound" xml:space="preserve">
+    <value>Nie znaleziono importu.</value>
+  </data>
     <data name="FileTooLarge" xml:space="preserve">
     <value>Plik jest większy niż maksymalny dozwolony rozmiar {0} MiB.</value>
   </data>

@@ -16,6 +16,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { useFormat } from '../composables/useFormat'
 import type { Beat } from '../story/model'
 import {
@@ -38,6 +40,8 @@ const props = defineProps<{ path?: string }>()
 const emit = defineEmits<{ path: [text: string] }>()
 
 const { t } = useI18n()
+const childDirty = useDirtyScope()
+const discard = useDiscardAsk()
 const format = useFormat()
 
 const address = ref<ReplayAddress>({ kind: 'list' })
@@ -68,7 +72,7 @@ const beats = computed<Beat[]>(() => {
       id: 'replays',
       title: t('replay.title'),
       facts:
-        shown.value === undefined ? [] : [{ text: t('hierarchy.total', { count: shown.value }) }],
+        shown.value === undefined ? [] : [{ text: t('hierarchy.shown', { count: shown.value }) }],
     },
   ]
 
@@ -110,7 +114,9 @@ function show(next: ReplayAddress): void {
   emit('path', encodeReplayAddress(next))
 }
 
-function reopen(index: number): void {
+async function reopen(index: number): Promise<void> {
+  if (index < beats.value.length - 1 && childDirty.value && !(await discard())) return
+
   const beat = beats.value[index]
 
   if (beat?.id === 'replays') show({ kind: 'list' })

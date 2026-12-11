@@ -12,6 +12,7 @@
  */
 
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -23,8 +24,6 @@ using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Reactivity.Interfaces;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -109,7 +108,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                               .ConfigureAwait(false))?.EntityAnalysisModelId
                           ?? throw new NotFoundException("The workflow was not found.");
 
-            IReadOnlyDictionary<string, ArchiveFilterField> fields = string.IsNullOrWhiteSpace(job.FilterJson)
+            var fields = string.IsNullOrWhiteSpace(job.FilterJson)
                 ? new Dictionary<string, ArchiveFilterField>()
                 : await ArchiveFilterFields.LoadAsync(dbContext, job.RequestedUser, modelId, token)
                     .ConfigureAwait(false);
@@ -147,6 +146,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             foreach (var batch in guids.Chunk(BatchSize))
             {
+                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Batch", token).ConfigureAwait(false);
+
                 if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
                     return CaseKeyJournalTagJobState.Cancelled;
@@ -161,7 +162,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var before = result.Previous.Where(set => !now[set.Transaction].SequenceEqual(set.Tag)).ToList();
 
                 await new CaseKeyJournalTagJobRowRepository(dbContext).BulkInsertAsync(job.Id,
-                    before.Select(set => (set.Transaction, JsonConvert.SerializeObject(set.Tag))).ToList(), token)
+                    [.. before.Select(set => (set.Transaction, JsonConvert.SerializeObject(set.Tag)))], token)
                     .ConfigureAwait(false);
 
                 processed += batch.Length;
@@ -176,7 +177,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             return CaseKeyJournalTagJobState.Done;
         }
 
-        private async Task<CaseKeyJournalTagJobState> UndoAsync(DbContext dbContext,
+        private static async Task<CaseKeyJournalTagJobState> UndoAsync(DbContext dbContext,
             CaseKeyJournalTagJobRepository repository, CaseKeyJournalTagService service, CaseKeyJournalTagJob job,
             CancellationToken token)
         {
@@ -193,6 +194,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             while (true)
             {
+                await PlatformHoldGate.WaitWithinRunAsync("CaseKeyJournalTagJobRunner:Undo", token).ConfigureAwait(false);
+
                 if (await repository.IsCancelRequestedAsync(job.Id, token).ConfigureAwait(false))
                 {
                     return CaseKeyJournalTagJobState.Cancelled;

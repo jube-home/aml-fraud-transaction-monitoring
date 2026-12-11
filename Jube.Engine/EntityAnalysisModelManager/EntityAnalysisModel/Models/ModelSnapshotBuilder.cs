@@ -51,6 +51,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
             EntityAnalysisModelAbstractionCalculations = this.previous.EntityAnalysisModelAbstractionCalculations;
             EntityAnalysisModelInlineFunctions = this.previous.EntityAnalysisModelInlineFunctions;
             EntityAnalysisModelInlineScripts = this.previous.EntityAnalysisModelInlineScripts;
+            InlineScriptRegistrationGuids = this.previous.InlineScriptRegistrationGuids;
             EntityAnalysisModelTags = this.previous.EntityAnalysisModelTags;
             EntityAnalysisModelResponseElevationRanges = this.previous.EntityAnalysisModelResponseElevationRanges;
             DistinctSearchKeys = new Dictionary<string, DistinctSearchKey>(this.previous.DistinctSearchKeys);
@@ -77,6 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
         public List<EntityAnalysisModelInlineFunction> EntityAnalysisModelInlineFunctions { get; set; }
         public List<EntityAnalysisModelInlineScript> EntityAnalysisModelInlineScripts { get; set; }
+        public Dictionary<int, Guid> InlineScriptRegistrationGuids { get; set; }
         public List<EntityAnalysisModelTag> EntityAnalysisModelTags { get; set; }
         public List<EntityAnalysisModelResponseElevationRange> EntityAnalysisModelResponseElevationRanges { get; set; }
         public Dictionary<string, DistinctSearchKey> DistinctSearchKeys { get; set; }
@@ -157,7 +159,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                 EntityAnalysisModelAbstractionCalculations = EntityAnalysisModelAbstractionCalculations,
                 EntityAnalysisModelInlineFunctions = EntityAnalysisModelInlineFunctions,
                 EntityAnalysisModelInlineScripts = EntityAnalysisModelInlineScripts,
+                InlineScriptRegistrationGuids = InlineScriptRegistrationGuids,
                 EntityAnalysisModelTags = EntityAnalysisModelTags,
+                MonitoringThresholds = MonitoringThresholdDerivation.Derive(ExhaustiveModels, AdvancedAnalyticsModels,
+                    EntityAnalysisModelAdaptations),
                 EntityAnalysisModelResponseElevationRanges = EntityAnalysisModelResponseElevationRanges,
                 DistinctSearchKeys = DistinctSearchKeys,
                 ParseIndexCache = ParseIndexCache,

@@ -1,1 +1,2 @@
 src/generated/
+src/ruleBuilder/__tests__/doT.vendored.cjs

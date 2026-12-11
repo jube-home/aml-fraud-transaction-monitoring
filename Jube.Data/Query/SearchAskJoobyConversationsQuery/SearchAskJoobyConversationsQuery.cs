@@ -17,8 +17,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using LinqToDB.Data;
+using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 using Jube.Data.Query.SearchAskJoobyConversationsQuery.Models;
 
 namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
@@ -69,6 +69,43 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                                            ), ts_headline('english', coalesce(c."Title", ''), to_tsquery('english', @textQuery),
                                                   'StartSel=[[, StopSel=]]'))
                                            """;
+
+        private const string WithTurns = """
+                                         SELECT x.*, h."HealthLevelId", h."HealthEffortId", COALESCE(h."HealthFlags", 0) AS "HealthFlags",
+                                                COALESCE(h."LiveTurns", 0) AS "LiveTurns", COALESCE(k."InputTokens", 0) AS "InputTokens",
+                                                COALESCE(k."OutputTokens", 0) AS "OutputTokens",
+                                                COALESCE(k."CachedInputTokens", 0) AS "CachedInputTokens"
+                                         FROM (
+                                         {0}
+                                         ) x
+                                         LEFT JOIN LATERAL (
+                                             SELECT MAX(COALESCE(r."PeakHealthLevelId", r."HealthLevelId"))::smallint AS "HealthLevelId",
+                                                    MAX(COALESCE(r."PeakHealthEffortId", r."HealthEffortId"))::smallint AS "HealthEffortId",
+                                                    bit_or(COALESCE(r."HealthFlags", 0))::int AS "HealthFlags",
+                                                    (COUNT(*) FILTER (WHERE {1}))::int AS "LiveTurns"
+                                             FROM "AskJoobyRun" r
+                                             WHERE r."AskJoobyConversationId" = x."Id" AND r."ParentAskJoobyRunId" IS NULL
+                                         ) h ON TRUE
+                                         LEFT JOIN LATERAL (
+                                             SELECT SUM(COALESCE(m."InputTokens", 0))::bigint AS "InputTokens",
+                                                    SUM(COALESCE(m."OutputTokens", 0))::bigint AS "OutputTokens",
+                                                    SUM(COALESCE(m."CachedInputTokens", 0))::bigint AS "CachedInputTokens"
+                                             FROM "AskJoobyModelCall" m
+                                             JOIN "AskJoobyRun" r ON r."Id" = m."AskJoobyRunId"
+                                             WHERE r."AskJoobyConversationId" = x."Id"
+                                         ) k ON TRUE
+                                         ORDER BY x."Id" DESC
+                                         """;
+
+        private const string Ended = """
+                                     COALESCE(r."StopReasonId", 0) NOT IN (13, 14, 15, 17) AND COALESCE(r."StatusId", 1) NOT IN (1, 3, 4)
+                                     """;
+
+        private const string Unfinished = """
+                                          COALESCE(r."StopReasonId", 0) NOT IN (13, 14, 15, 17) AND COALESCE(r."StatusId", 1) = 1
+                                          """;
+
+        private const string Live = Unfinished + " AND COALESCE(r.\"LastActivityDate\", r.\"CreatedDate\") >= @liveSince";
 
         private static string Select(string excerpt)
         {
@@ -190,10 +227,92 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                 sql.Append("\n  AND ").Append(GuardRejected);
             }
 
+            var turn = TurnPredicate(filter, parameters);
+
+            if (turn.Length > 0)
+            {
+                sql.Append("\n  AND EXISTS (SELECT 1 FROM \"AskJoobyRun\" r WHERE r.\"AskJoobyConversationId\" = c.\"Id\"")
+                    .Append(" AND r.\"ParentAskJoobyRunId\" IS NULL").Append(turn).Append(')');
+            }
+
             sql.Append("\nORDER BY c.\"Id\" DESC LIMIT @take");
 
-            return dbContext.QueryToListAsync<SearchAskJoobyConversationsQueryDto>(sql.ToString(), token,
-                [.. parameters]);
+            if (!filter.WithTurns && turn.Length == 0)
+            {
+                return dbContext.QueryToListAsync<SearchAskJoobyConversationsQueryDto>(sql.ToString(), token,
+                    [.. parameters]);
+            }
+
+            parameters.Add(new DataParameter("liveSince", DateTime.SpecifyKind(filter.LiveSince, DateTimeKind.Unspecified)));
+
+            return dbContext.QueryToListAsync<SearchAskJoobyConversationsQueryDto>(
+                filter.WithTurns ? string.Format(WithTurns, sql, Live) : sql.ToString(), token, [.. parameters]);
+        }
+
+        private static string TurnPredicate(SearchAskJoobyConversationsQueryFilterDto filter,
+            List<DataParameter> parameters)
+        {
+            var sql = new StringBuilder();
+
+            switch (filter.TurnState)
+            {
+                case AskJoobyRunMonitorState.Live:
+                    sql.Append(" AND ").Append(Unfinished)
+                        .Append(" AND COALESCE(r.\"LastActivityDate\", r.\"CreatedDate\") >= @liveSince");
+                    break;
+                case AskJoobyRunMonitorState.Abandoned:
+                    sql.Append(" AND (r.\"StopReasonId\" = 17 OR (").Append(Unfinished)
+                        .Append(" AND COALESCE(r.\"LastActivityDate\", r.\"CreatedDate\") < @liveSince))");
+                    break;
+                case AskJoobyRunMonitorState.Stopped:
+                    sql.Append(" AND COALESCE(r.\"StopReasonId\", 0) <> 17")
+                        .Append(" AND (r.\"StatusId\" = 4 OR r.\"StopReasonId\" IN (14, 15))");
+                    break;
+                case AskJoobyRunMonitorState.Failed:
+                    sql.Append(" AND COALESCE(r.\"StopReasonId\", 0) NOT IN (14, 15, 17) AND COALESCE(r.\"StatusId\", 1) <> 4")
+                        .Append(" AND (r.\"StatusId\" = 3 OR r.\"StopReasonId\" = 13)");
+                    break;
+                case AskJoobyRunMonitorState.Completed:
+                    sql.Append(" AND ").Append(Ended).Append(" AND COALESCE(r.\"StopReasonId\", 1) = 1");
+                    break;
+                case AskJoobyRunMonitorState.WrappedUp:
+                    sql.Append(" AND ").Append(Ended).Append(" AND COALESCE(r.\"StopReasonId\", 1) <> 1");
+                    break;
+            }
+
+            if (filter.StopReasonId is { } stop)
+            {
+                sql.Append(" AND r.\"StopReasonId\" = @stopReasonId");
+                parameters.Add(new DataParameter("stopReasonId", (short)stop));
+            }
+
+            if (filter.HealthFlag is { } flag)
+            {
+                sql.Append(" AND (COALESCE(r.\"HealthFlags\", 0) & @healthFlag) <> 0");
+                parameters.Add(new DataParameter("healthFlag", flag));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.AgentType))
+            {
+                sql.Append(" AND r.\"AgentType\" = @agentType");
+                parameters.Add(new DataParameter("agentType", filter.AgentType));
+            }
+
+            if (filter.MinimumHealthLevelId is { } level)
+            {
+                sql.Append(" AND COALESCE(r.\"PeakHealthLevelId\", r.\"HealthLevelId\", 0) >= @minimumHealthLevelId");
+                parameters.Add(new DataParameter("minimumHealthLevelId", (short)level));
+            }
+
+            if (filter.MinimumHealthEffortId is not { } effort)
+            {
+                return sql.ToString();
+            }
+
+            sql.Append(" AND COALESCE(r.\"PeakHealthEffortId\", r.\"HealthEffortId\", 0) >= @minimumHealthEffortId");
+            parameters.Add(new DataParameter("minimumHealthEffortId", (short)effort));
+
+            return sql.ToString();
         }
     }
 }

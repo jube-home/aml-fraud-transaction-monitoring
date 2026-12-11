@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.BackgroundJobs.PlatformHold;
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using LinqToDB.Async;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Anomaly;
@@ -186,9 +186,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
         private static readonly TimeSpan trainingWarnAfter = TimeSpan.FromHours(6);
 
-        private BackgroundJob passJob => jobs.Register("AdvancedAnalyticsTrainingTask", trainingWarnAfter);
+        private BackgroundJob PassJob => jobs.Register("AdvancedAnalyticsTrainingTask", trainingWarnAfter);
 
-        private BackgroundJob runJob => jobs.Register("AdvancedAnalyticsTrainingRun", trainingWarnAfter, true);
+        private BackgroundJob RunJob => jobs.Register("AdvancedAnalyticsTrainingRun", trainingWarnAfter, true);
 
         public async Task StartAsync(CancellationToken token = default)
         {
@@ -210,7 +210,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             {
                 while (!token.IsCancellationRequested)
                 {
-                    using var passRun = passJob.Start();
+                    await PlatformHoldGate.WaitAsync("AdvancedAnalyticsTrainingTask", token).ConfigureAwait(false);
+
+                    using var passRun = PassJob.Start();
 
                     try
                     {
@@ -239,7 +241,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
                     passRun.Dispose();
 
-                    await Task.Delay(NextDelay(consecutiveErrors), token).ConfigureAwait(false);
+                    await JobWakeSignal.WaitAsync(JobWakeNames.AdvancedAnalyticsTraining, NextDelay(consecutiveErrors),
+                        token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
@@ -284,6 +287,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
                 try
                 {
+                    await PlatformHoldGate.WaitWithinRunAsync("AdvancedAnalyticsTrainingTask:Claim", token)
+                        .ConfigureAwait(false);
+
                     var claimContext = contextFactory();
 
                     try
@@ -331,7 +337,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             try
             {
                 var recovered = await AdvancedAnalyticsTrainingRunRepository
-                    .RecoverStaleAsync(context, now - settings.StaleThreshold, now, EngineStoppedError, token)
+                    .RecoverStaleAsync(context, PlatformHoldStale.Cutoff(now, settings.StaleThreshold), now, EngineStoppedError, token)
                     .ConfigureAwait(false);
 
                 if (recovered.Count > 0)
@@ -368,6 +374,11 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
         private async Task DrainAsync()
         {
+            if (PlatformHoldShutdown.SkipsStoreWork("AdvancedAnalyticsTrainingTask", log.Info))
+            {
+                return;
+            }
+
             try
             {
                 using var grace = new CancellationTokenSource(settings.ShutdownGrace);
@@ -386,7 +397,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
             self[0] = Task.Run(async () =>
             {
-                using var trainingRun = runJob.Start();
+                using var trainingRun = RunJob.Start();
 
                 try
                 {
@@ -1594,12 +1605,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 return linearSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error);
             }
 
-            if (kernelSupportVectorClassifierExecutor != null)
-            {
-                return kernelSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error);
-            }
-
-            return executor!.RecordTerminalAsync(runId, status, error);
+            return kernelSupportVectorClassifierExecutor != null
+                ? kernelSupportVectorClassifierExecutor.RecordTerminalAsync(runId, status, error)
+                : executor!.RecordTerminalAsync(runId, status, error);
         }
 
         private async Task MonitorAsync(int runId, CancellationTokenSource userStop, CancellationToken token)
@@ -1609,6 +1617,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 while (!token.IsCancellationRequested)
                 {
                     await Task.Delay(settings.HeartbeatInterval, token).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("AdvancedAnalyticsTrainingTask:Heartbeat", token)
+                        .ConfigureAwait(false);
 
                     var context = contextFactory();
 

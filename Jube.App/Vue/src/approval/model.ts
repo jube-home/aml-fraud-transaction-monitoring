@@ -59,6 +59,9 @@ export interface HistoryRow {
   returnNote: string
   pending: boolean
   currentRejected: boolean
+  rowId?: string
+  awaiting?: boolean
+  superseded?: boolean
 }
 
 export function field(row: VersionRow, name: string): unknown {
@@ -84,11 +87,11 @@ export function stateOf(status: ApprovalStatus): ApprovalState {
   return status.deleted ? 'deleted' : 'approved'
 }
 
-export function buildHistoryRows(
+function changeKindOf(
   status: ApprovalStatus,
   records: ApprovalRecord[],
   versions: VersionRow[],
-): HistoryRow[] {
+): (version: number, isCurrent: boolean) => ChangeKind {
   const deletedAt = new Set<number>()
   const retractedAt = new Set<number>()
   const resubmittedAt = new Set<number>()
@@ -103,7 +106,7 @@ export function buildHistoryRows(
     if (record.returnKindId === returnKind.resubmitted) resubmittedAt.add(record.entityVersion)
   }
 
-  const changeOf = (version: number, isCurrent: boolean): ChangeKind => {
+  return (version, isCurrent) => {
     if (resubmittedAt.has(version - 1)) return 'resubmitted'
     if (retractedAt.has(version - 1)) return 'retracted'
     if (isCurrent && status.deleted) return 'deletion'
@@ -113,6 +116,14 @@ export function buildHistoryRows(
 
     return 'update'
   }
+}
+
+export function buildHistoryRows(
+  status: ApprovalStatus,
+  records: ApprovalRecord[],
+  versions: VersionRow[],
+): HistoryRow[] {
+  const changeOf = changeKindOf(status, records, versions)
 
   const pending: HistoryRow[] = status.canApprove
     ? [
@@ -146,40 +157,89 @@ export function buildHistoryRows(
   ]
 }
 
+export function buildEntityHistoryRows(
+  status: ApprovalStatus,
+  records: ApprovalRecord[],
+  versions: VersionRow[],
+): HistoryRow[] {
+  const changeOf = changeKindOf(status, records, versions)
+  const recorded = buildHistoryRows({ ...status, canApprove: false }, records, versions)
+
+  const awaiting: HistoryRow[] =
+    status.pending && !status.draft
+      ? [
+          {
+            version: status.currentVersion,
+            change: changeOf(status.currentVersion, true),
+            decision: '',
+            by: status.makerUser ?? '',
+            when: '',
+            note: '',
+            returnNote: '',
+            pending: status.canApprove,
+            currentRejected: false,
+            awaiting: true,
+          },
+        ]
+      : []
+
+  const known = new Set([...awaiting, ...recorded].map((row) => row.version))
+
+  const superseded: HistoryRow[] = summariseVersions(versions)
+    .filter((summary) => !known.has(summary.version))
+    .map((summary) => ({
+      version: summary.version,
+      change: changeOf(summary.version, false),
+      decision: '',
+      by: summary.by,
+      when: summary.when,
+      note: '',
+      returnNote: '',
+      pending: false,
+      currentRejected: false,
+      superseded: true,
+    }))
+
+  return [...awaiting, ...recorded, ...superseded]
+    .sort((a, b) => b.version - a.version)
+    .map((row, index) => ({ ...row, rowId: `${row.version}-${index}` }))
+}
+
 export interface VersionSummary {
   version: number
   by: string
   when: string
-  id: number
-  previousId: number | null
 }
 
 export function summariseVersions(rows: VersionRow[]): VersionSummary[] {
-  const ordered = [...rows].sort(
-    (a, b) => Number(field(a, 'version')) - Number(field(b, 'version')),
-  )
-
-  return ordered.map((row, index) => ({
-    version: Number(field(row, 'version')),
-    by: String(field(row, 'createdUser') ?? ''),
-    when: String(field(row, 'createdDate') ?? ''),
-    id: Number(field(row, 'id')),
-    previousId: index > 0 ? Number(field(ordered[index - 1]!, 'id')) : null,
-  }))
+  return [...rows]
+    .sort((a, b) => Number(field(a, 'version')) - Number(field(b, 'version')))
+    .map((row) => ({
+      version: Number(field(row, 'version')),
+      by: String(field(row, 'createdUser') ?? ''),
+      when: String(field(row, 'createdDate') ?? ''),
+    }))
 }
 
-export interface FieldChange {
+export type ChangeOutcome = 'Created' | 'Deleted' | 'Restored' | 'Changed'
+
+export interface ChangeLine {
+  kind: 'Same' | 'Added' | 'Removed' | 'Gap'
+  text: string
+}
+
+export interface ApprovalChange {
   field: string
-  earlier: string
-  version: string
+  before: string
+  after: string
+  status: string
+  lines: ChangeLine[]
 }
 
-export function summariseChanges(rows: VersionRow[]): FieldChange[] {
-  return rows.map((row) => ({
-    field: String(field(row, 'propertyName') ?? ''),
-    earlier: String(field(row, 'fromValue') ?? ''),
-    version: String(field(row, 'toValue') ?? ''),
-  }))
+export interface ApprovalChangeSet {
+  outcome: ChangeOutcome
+  against: number | null
+  changes: ApprovalChange[]
 }
 
 export function refusalReasons(body: unknown, fallback: string): string[] {

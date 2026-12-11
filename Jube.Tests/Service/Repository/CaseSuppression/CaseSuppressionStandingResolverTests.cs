@@ -31,8 +31,40 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             new() { AppliedOverrideId = applied, RuleName = rule };
 
         private static GetCaseSuppressionOverrideStateQueryDto Row(int id, bool deleted = false,
-            DateTime? expiry = null, bool isRule = true) =>
-            new() { Id = id, IsRule = isRule, Deleted = deleted, DeleteExpiryDate = expiry };
+            DateTime? expiry = null, bool isRule = true, bool pending = false, bool rejected = false,
+            bool? inForce = null) =>
+            new()
+            {
+                Id = id, IsRule = isRule, Deleted = deleted, DeleteExpiryDate = expiry, Pending = pending,
+                Rejected = rejected, InForce = inForce ?? (!deleted && !pending && !rejected)
+            };
+
+        [Fact]
+        public void AnAppliedTargetWhoseOverrideAwaitsApprovalIsPendingAndARejectedOneIsRejected()
+        {
+            CaseSuppressionStandingResolver.ResolveTarget(CaseSuppressionState.Approved, now.AddDays(5), Target(1),
+                [Row(1, pending: true)], now).Should().Be(CaseSuppressionStanding.Pending);
+            CaseSuppressionStandingResolver.ResolveTarget(CaseSuppressionState.Approved, now.AddDays(5), Target(1),
+                [Row(1, rejected: true)], now).Should().Be(CaseSuppressionStanding.Rejected);
+        }
+
+        [Fact]
+        public void AnOverrideWhoseRemovalAwaitsApprovalIsStillInForce()
+        {
+            CaseSuppressionStandingResolver.ResolveTarget(CaseSuppressionState.Approved, now.AddDays(5), Target(1),
+                [Row(1, true, pending: true, inForce: true)], now).Should().Be(CaseSuppressionStanding.Approved);
+        }
+
+        [Fact]
+        public void ARequestIsRejectedOrPendingWhenAnyOfItsOverridesIs()
+        {
+            CaseSuppressionStandingResolver.Resolve(CaseSuppressionState.Approved,
+                    [CaseSuppressionStanding.Approved, CaseSuppressionStanding.Pending]).Should()
+                .Be(CaseSuppressionStanding.Pending);
+            CaseSuppressionStandingResolver.Resolve(CaseSuppressionState.Approved,
+                    [CaseSuppressionStanding.Pending, CaseSuppressionStanding.Rejected]).Should()
+                .Be(CaseSuppressionStanding.Rejected);
+        }
 
         [Theory]
         [InlineData(CaseSuppressionState.Pending, CaseSuppressionStanding.Pending)]

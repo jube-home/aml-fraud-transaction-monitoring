@@ -847,7 +847,7 @@ namespace Jube.Test.Service.EntityAnalysisModel
                 TenantRegistryId = 1,
                 CreatedUser = "Administrator",
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.EntityAnalysisModel.Where(w => w.Id == saved.Id).Set(s => s.ImportId, importId).UpdateAsync();
@@ -1078,21 +1078,6 @@ namespace Jube.Test.Service.EntityAnalysisModel
             var fetched = await service.GetByIdAsync(saved.Id);
             fetched!.Active.Should().BeTrue();
             fetched.Locked.Should().BeFalse();
-        }
-
-        [Fact]
-        public async Task FieldsWithNoBackingPocoColumnAreAlwaysDefaultOnReadAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            var dto = NewDto(UniqueName("Orphan"));
-            dto.EnableElasticsearchArchive = true;
-
-            var saved = await service.InsertAsync(dto);
-            createdIds.Add(saved.Id);
-
-            var fetched = await service.GetByIdAsync(saved.Id);
-            fetched!.EnableElasticsearchArchive.Should().BeFalse();
         }
 
         [Theory]

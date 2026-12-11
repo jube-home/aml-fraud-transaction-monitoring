@@ -12,17 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Plus } from 'lucide-vue-next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { mapApi, mapKey, mapPermission, type CaseState } from '../process/mapApi'
+import LoadMoreButton from '../components/LoadMoreButton.vue'
 import DataGrid from '../components/DataGrid.vue'
 import GridExportButtons from '../components/GridExportButtons.vue'
-import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import PanelCard from '../components/PanelCard.vue'
+import CasePeek from './CasePeek.vue'
+import type { GridActionEvent, GridColumn, GridExpandEvent } from '../components/dataGridTypes'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import { useFormat } from '../composables/useFormat'
 import { useToasts } from '../stores/toasts'
-import { useHotkey } from '../hotkeys/useHotkey'
+import { useEscapeLayer, useHotkey } from '../hotkeys/useHotkey'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import {
   caseCell,
@@ -35,6 +41,7 @@ import {
 } from './cells'
 import { asFilterSort, sortKeys } from './labels'
 import { buildFilterColumns } from './filterColumns'
+import CaseCreatePanel from './CaseCreatePanel.vue'
 import BulkCloseDialog from './BulkCloseDialog.vue'
 import BulkReassignDialog from './BulkReassignDialog.vue'
 import { bulkApi, bulkReassignPermission, skipSummary, type BulkResult } from './bulkApi'
@@ -45,16 +52,19 @@ import type { CasePage, CaseRow } from './types'
 import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{
+  workflow: string
   page: CasePage
   sort: number
   editable: boolean
   exporting: boolean
   loadingMore?: boolean
+  openCase?: number | null
 }>()
 
 const emit = defineEmits<{
   sort: [sort: number]
   peek: [caseId: number]
+  unpeek: [caseId: number]
   open: [caseId: number]
   edit: []
   exportCsv: []
@@ -68,6 +78,22 @@ const pagerLabels = usePagerLabels()
 const toasts = useToasts()
 const client = useQueryClient()
 const selection = useCaseSelection()
+const creating = ref(false)
+
+const createDirty = ref(false)
+const discard = useDiscardAsk()
+
+watch(
+  () => props.workflow,
+  () => (creating.value = false),
+)
+
+async function toggleCreate(): Promise<void> {
+  if (creating.value && createDirty.value && !(await discard())) return
+
+  createDirty.value = false
+  creating.value = !creating.value
+}
 const panel = ref<'close' | 'reassign' | null>(null)
 const me = useQuery(meQueryOptions)
 const processFilter = ref<'all' | 'waitingOnMe' | 'waitingOnOthers' | 'running'>('all')
@@ -268,12 +294,9 @@ const columns = computed<GridColumn[]>(() => {
       field: 'actions',
       title: t('cases.column.actions'),
       hiddenTitle: t('cases.column.actions'),
-      width: 150,
+      width: 130,
       pinned: true,
-      actions: () => [
-        { id: 'peek', label: t('cases.action.peek') },
-        { id: 'open', label: t('cases.action.open') },
-      ],
+      actions: () => [{ id: 'open', label: t('cases.action.open') }],
     },
   ]
 })
@@ -289,10 +312,36 @@ const shownSort = computed(() =>
 )
 
 function act(event: GridActionEvent): void {
-  const caseId = (event.row as CaseRow).caseId
+  emit('open', (event.row as CaseRow).caseId)
+}
 
-  if (event.id === 'peek') emit('peek', caseId)
-  else emit('open', caseId)
+const gridLabels = useGridExpandLabels()
+const expandLabels = computed(() => ({
+  ...gridLabels.value,
+  expand: t('cases.action.peek'),
+  collapse: t('cases.peek.close'),
+}))
+const initiallyPeeked = props.openCase ? [props.openCase] : []
+const peeked = ref(new Set<number>())
+
+function peeking(event: GridExpandEvent): void {
+  const caseId = Number(event.id)
+
+  if (!!event.host === peeked.value.has(caseId)) return
+
+  const next = new Set(peeked.value)
+
+  if (event.host) next.add(caseId)
+  else next.delete(caseId)
+
+  peeked.value = next
+
+  if (event.host) emit('peek', caseId)
+  else emit('unpeek', caseId)
+}
+
+function clickInList(selector: string): void {
+  document.querySelector<HTMLElement>(`[data-testid="cases-list"] ${selector}`)?.click()
 }
 
 const cursor = ref<number | null>(null)
@@ -311,12 +360,17 @@ function move(delta: 1 | -1): void {
 }
 
 function selectUnderCursor(): void {
-  document
-    .querySelector<HTMLInputElement>(
-      '[data-testid="cases-list"] .tabulator-row[aria-current] [data-testid="cases-select"]',
-    )
-    ?.click()
+  clickInList('.tabulator-row[aria-current] [data-testid="cases-select"]')
 }
+
+function peekUnderCursor(): void {
+  clickInList('.tabulator-row[aria-current] [data-testid="grid-expand"]')
+}
+
+useEscapeLayer(
+  () => clickInList('[data-testid="grid-reset"]'),
+  () => visibleIds.value.some((caseId) => peeked.value.has(caseId)),
+)
 
 const rowKeysFree = (): boolean =>
   visibleIds.value.length > 0 && !onInteractive(document.activeElement)
@@ -370,7 +424,7 @@ useHotkey({
   spec: 'p',
   labelKey: 'hotkeys.cases.rowPeek',
   groupKey: group,
-  handler: () => cursor.value !== null && emit('peek', cursor.value),
+  handler: peekUnderCursor,
   enabled: anyRows,
 })
 useHotkey({
@@ -388,84 +442,149 @@ function pick(event: Event): void {
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-2" data-testid="cases-list">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <p class="font-mono text-xs tabular-nums text-base-content/70" data-testid="cases-total">
-        {{
-          page.total > page.rows.length
-            ? t('cases.list.firstOf', { n: number(page.rows.length), total: number(page.total) })
-            : t('cases.list.all', { total: number(page.total) })
-        }}
-      </p>
-      <button
-        v-if="editable"
-        key="edit"
-        type="button"
-        class="btn btn-sm"
-        data-testid="cases-edit-search"
-        @click="emit('edit')"
-      >
-        {{ t('cases.list.editSearch') }}
-      </button>
-      <GridExportButtons
-        :disabled="page.rows.length === 0 || exporting"
-        @csv="emit('exportCsv')"
-        @excel="emit('exportExcel')"
-      />
-      <label v-if="showsProcess" class="flex items-center gap-2">
-        <span class="text-xs">{{ t('cases.process.filter') }}</span>
-        <select v-model="processFilter" class="select select-sm" data-testid="cases-process-filter">
-          <option value="all">{{ t('cases.process.all') }}</option>
-          <option value="waitingOnMe">{{ t('cases.process.waitingOnMe') }}</option>
-          <option value="waitingOnOthers">{{ t('cases.process.waitingOnOthers') }}</option>
-          <option value="running">{{ t('cases.process.running') }}</option>
-        </select>
-      </label>
-      <label class="flex items-center gap-2">
-        <span class="text-xs">{{ t('cases.sort.label') }}</span>
-        <select class="select select-sm" :value="shownSort" data-testid="cases-sort" @change="pick">
-          <option v-for="option in sorts" :key="option.value" :value="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
-    </div>
+  <section class="flex min-w-0 flex-col gap-4" data-testid="cases-list">
+    <PanelCard :title="t('cases.list.label')" :level="3" data-testid="cases-list-card">
+      <template #actions>
+        <div class="ms-auto flex flex-wrap justify-end gap-2" data-testid="cases-list-actions">
+          <button
+            v-if="editable"
+            key="edit"
+            type="button"
+            class="btn btn-sm"
+            data-testid="cases-edit-search"
+            @click="emit('edit')"
+          >
+            {{ t('cases.list.editSearch') }}
+          </button>
+          <GridExportButtons
+            :disabled="page.rows.length === 0 || exporting"
+            @csv="emit('exportCsv')"
+            @excel="emit('exportExcel')"
+          />
+          <button
+            type="button"
+            class="btn btn-sm btn-primary"
+            :aria-expanded="creating"
+            data-testid="cases-create"
+            @click="toggleCreate"
+          >
+            <Plus class="size-4" aria-hidden="true" />
+            {{ t('cases.create.button') }}
+          </button>
+        </div>
+      </template>
 
-    <div
-      v-if="selection.count.value > 0"
-      key="bulk"
-      class="flex flex-wrap items-center gap-2 rounded-box bg-base-200 p-2"
-      data-testid="cases-bulk-bar"
-    >
-      <span class="font-mono text-xs tabular-nums" data-testid="cases-bulk-count">{{
-        t('cases.bulk.selected', { count: number(selection.count.value) })
-      }}</span>
-      <button
-        type="button"
-        class="btn btn-sm"
-        data-testid="cases-bulk-close"
-        @click="panel = 'close'"
+      <CaseCreatePanel
+        v-if="creating"
+        key="create"
+        :workflow="workflow"
+        @created="(caseId) => emit('open', caseId)"
+        @dirty="(next) => (createDirty = next)"
+        @close="creating = false"
+      />
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-mono text-xs tabular-nums text-base-content/70" data-testid="cases-total">
+          {{
+            page.total > page.rows.length
+              ? t('cases.list.firstOf', { n: number(page.rows.length), total: number(page.total) })
+              : t('cases.list.all', { total: number(page.total) })
+          }}
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <label v-if="showsProcess" class="flex items-center gap-2">
+            <span class="text-xs">{{ t('cases.process.filter') }}</span>
+            <select
+              v-model="processFilter"
+              class="select select-sm"
+              data-testid="cases-process-filter"
+            >
+              <option value="all">{{ t('cases.process.all') }}</option>
+              <option value="waitingOnMe">{{ t('cases.process.waitingOnMe') }}</option>
+              <option value="waitingOnOthers">{{ t('cases.process.waitingOnOthers') }}</option>
+              <option value="running">{{ t('cases.process.running') }}</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="text-xs">{{ t('cases.sort.label') }}</span>
+            <select
+              class="select select-sm"
+              :value="shownSort"
+              data-testid="cases-sort"
+              @change="pick"
+            >
+              <option v-for="option in sorts" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div
+        v-if="selection.count.value > 0"
+        key="bulk"
+        class="flex flex-wrap items-center gap-2 rounded-box bg-base-200 p-2"
+        data-testid="cases-bulk-bar"
       >
-        {{ t('cases.bulk.close') }}
-      </button>
-      <button
-        v-if="canReassign"
-        type="button"
-        class="btn btn-sm"
-        data-testid="cases-bulk-reassign"
-        @click="panel = 'reassign'"
+        <span class="font-mono text-xs tabular-nums" data-testid="cases-bulk-count">{{
+          t('cases.bulk.selected', { count: number(selection.count.value) })
+        }}</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-testid="cases-bulk-close"
+          @click="panel = 'close'"
+        >
+          {{ t('cases.bulk.close') }}
+        </button>
+        <button
+          v-if="canReassign"
+          type="button"
+          class="btn btn-sm"
+          data-testid="cases-bulk-reassign"
+          @click="panel = 'reassign'"
+        >
+          {{ t('cases.bulk.reassign') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          data-testid="cases-bulk-clear"
+          @click="clearSelection()"
+        >
+          {{ t('cases.bulk.clear') }}
+        </button>
+      </div>
+
+      <DataGrid
+        :columns="columns"
+        :rows="visibleRows"
+        :empty-text="t('cases.list.empty')"
+        :label="t('cases.list.label')"
+        :page-size="100"
+        :pager-labels="pagerLabels"
+        row-key="caseId"
+        :mark="cursorMark"
+        :expand-labels="expandLabels"
+        :expanded-keys="initiallyPeeked"
+        @expand="peeking"
+        @action="act"
       >
-        {{ t('cases.bulk.reassign') }}
-      </button>
-      <button
-        type="button"
-        class="btn btn-sm btn-ghost"
-        data-testid="cases-bulk-clear"
-        @click="clearSelection()"
-      >
-        {{ t('cases.bulk.clear') }}
-      </button>
-    </div>
+        <template #summary="{ id }">
+          <CasePeek :case-id="Number(id)" @open="(caseId) => emit('open', caseId)" />
+        </template>
+      </DataGrid>
+
+      <LoadMoreButton
+        v-if="page.total > page.rows.length"
+        key="more"
+        :label="t('cases.list.loadMore', { n: number(page.total - page.rows.length) })"
+        :busy="loadingMore"
+        testid="cases-load-more"
+        @more="emit('more')"
+      />
+    </PanelCard>
 
     <BulkCloseDialog
       :open="panel === 'close'"
@@ -482,32 +601,5 @@ function pick(event: Event): void {
       @confirm="(toUser) => reassignSelected.mutate(toUser)"
       @cancel="panel = null"
     />
-
-    <div class="h-[max(18rem,calc(100dvh-31rem))] min-h-0">
-      <DataGrid
-        fill
-        :columns="columns"
-        :rows="visibleRows"
-        :empty-text="t('cases.list.empty')"
-        :label="t('cases.list.label')"
-        :page-size="100"
-        :pager-labels="pagerLabels"
-        row-key="caseId"
-        :mark="cursorMark"
-        @action="act"
-      />
-    </div>
-
-    <div v-if="page.total > page.rows.length" key="more" class="flex justify-center">
-      <button
-        type="button"
-        class="btn btn-sm"
-        :disabled="loadingMore"
-        data-testid="cases-load-more"
-        @click="emit('more')"
-      >
-        {{ t('cases.list.loadMore', { n: number(page.total - page.rows.length) }) }}
-      </button>
-    </div>
   </section>
 </template>

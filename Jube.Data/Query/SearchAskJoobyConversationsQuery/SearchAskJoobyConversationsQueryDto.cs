@@ -41,5 +41,19 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
         public string Excerpt { get; set; }
         public int? CaseId { get; set; }
         public long? ProcessInstanceId { get; set; }
+
+        public short? HealthLevelId { get; set; }
+
+        public short? HealthEffortId { get; set; }
+
+        public int HealthFlags { get; set; }
+
+        public int LiveTurns { get; set; }
+
+        public long InputTokens { get; set; }
+
+        public long OutputTokens { get; set; }
+
+        public long CachedInputTokens { get; set; }
     }
 }

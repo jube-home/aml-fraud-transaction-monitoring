@@ -1,8 +1,9 @@
 ---
 layout: default
-title: Orchestration
-nav_order: 9
-parent: Concepts
+title: Orchestration and Health
+nav_order: 2
+parent: Platform Operation
+grand_parent: Concepts
 ---
 
 # Orchestration
@@ -13,7 +14,7 @@ Jube is designed to be started, probed and stopped by an orchestrator, which is 
 
 SIGTERM is handled robustly via the centralisation of a cancellation token in the application. The application background tasks are all dismantled on the basis of instruction to the singular cancellation token. The application is designed to shut down very quickly and very safely to fully support dynamic scaling of the application with tooling such as Kubernetes or Docker Swarm.
 
-On cancellation all background tasks monitor for cancellation, and will gracefully exit if sensitive, otherwise cause immediate cancellation if inconsequential. In the case of background tasks that are responsible for draining concurrency queues, asynchronous database writes and the pruning of the Resp cache, these queues will be drained before cancellation (the application won't drop data on SIGTERM). On SIGTERM, in the event that a background task can't be stopped for reasons of draining, its name will be written out to console as a blocking task, about every second, for observability, as follows:
+On cancellation all background tasks monitor for cancellation, and will gracefully exit if sensitive, otherwise cause immediate cancellation if inconsequential. Work queued after a response is held in Resp and not in the instance: a consumer stopping with a batch in hand is given up to 30 seconds to finish it, and a batch left unacknowledged is returned to its queue and processed again (see [Message Queues](../Architecture/index.html#message-queues)). Other tasks that hold data to be written, and the pruning of the Resp cache, finish before cancellation. On SIGTERM, in the event that a background task can't be stopped for reasons of draining, its name will be written out to console as a blocking task, about every second, for observability, as follows:
 
 ```text
 Blocking task: <the name of the background task>

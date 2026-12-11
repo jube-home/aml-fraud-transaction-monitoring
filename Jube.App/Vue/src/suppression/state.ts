@@ -29,6 +29,25 @@ export const standing = {
 
 export const decision = { approved: 1, rejected: 2, retracted: 3, resubmitted: 4 } as const
 
+export const decideBlock = {
+  none: 0,
+  notPending: 1,
+  lapsed: 2,
+  ownRequest: 3,
+  alreadyApproved: 4,
+  noPermission: 5,
+} as const
+
+export const applyBlock = {
+  none: 0,
+  makerNotAUser: 1,
+  makerNotActive: 2,
+  makerInAnotherTenant: 3,
+  makerLacksPermission: 4,
+} as const
+
+export const forcePermissionId = 62
+
 export const path = { caseKey: 1, transaction: 2 } as const
 
 export const widerState = { counted: 1, notIndexed: 2 } as const

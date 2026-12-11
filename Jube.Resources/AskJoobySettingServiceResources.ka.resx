@@ -78,20 +78,14 @@
     <data name="ValueInvalid" xml:space="preserve">
     <value>მნიშვნელობა მიუღებელია.</value>
   </data>
-    <data name="TenantNotFound" xml:space="preserve">
-    <value>ეს ტენანტი არ არსებობს.</value>
-  </data>
     <data name="EnvironmentOnly" xml:space="preserve">
     <value>ეს პარამეტრი მხოლოდ გარემოში იცვლება და ძალაში შედის სერვისის გადატვირთვისას.</value>
   </data>
     <data name="LandlordOnly" xml:space="preserve">
-    <value>ეს პარამეტრი ყველა ტენანტისთვის მხოლოდ მეპატრონეს შეუძლია შეცვალოს.</value>
+    <value>ამ პარამეტრის შეცვლა მხოლოდ ლენდლორდს შეუძლია.</value>
   </data>
     <data name="TenantMayOnlyTighten" xml:space="preserve">
     <value>ტენანტს მხოლოდ ამ ზღვრის გამკაცრება შეუძლია. მნიშვნელობა ვერ გადააჭარბებს {0}-ს, რომელიც მოდის აქედან: {1}.</value>
-  </data>
-    <data name="SourceGlobal" xml:space="preserve">
-    <value>გლობალური ჩანაცვლება</value>
   </data>
     <data name="SourceEnvironment" xml:space="preserve">
     <value>გარემო</value>

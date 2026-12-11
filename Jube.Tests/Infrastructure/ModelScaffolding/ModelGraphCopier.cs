@@ -69,7 +69,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             await using (var command = new NpgsqlCommand(
                              "SELECT table_name, column_name, data_type, is_nullable, column_default, is_identity " +
-                             "FROM information_schema.columns WHERE table_schema = 'public'", connection, transaction))
+                             "FROM information_schema.columns WHERE table_schema = current_schema()", connection, transaction))
             await using (var reader = await command.ExecuteReaderAsync().ConfigureAwait(false))
             {
                 while (await reader.ReadAsync().ConfigureAwait(false))
@@ -89,7 +89,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             await using (var command = new NpgsqlCommand(
                              "SELECT cl.relname, a.attname, pl.relname, c.conname, array_length(c.conkey, 1) " +
                              "FROM pg_constraint c JOIN pg_class cl ON cl.oid = c.conrelid " +
-                             "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = 'public' " +
+                             "JOIN pg_namespace n ON n.oid = cl.relnamespace AND n.nspname = current_schema() " +
                              "JOIN pg_class pl ON pl.oid = c.confrelid " +
                              "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] " +
                              "WHERE c.contype = 'f'", connection, transaction))
@@ -167,6 +167,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             await ExecuteAsync(connection, transaction,
                 "CREATE TEMP TABLE _idmap (tbl text, oldid bigint, newid bigint) ON COMMIT DROP").ConfigureAwait(false);
+            await ExecuteAsync(connection, transaction,
+                "CREATE INDEX ON _idmap (tbl, oldid) INCLUDE (newid)").ConfigureAwait(false);
             await ExecuteAsync(connection, transaction,
                 "CREATE TEMP TABLE _guidmap (oldg uuid, newg uuid) ON COMMIT DROP").ConfigureAwait(false);
 
@@ -388,7 +390,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             var tables = new List<string>();
 
             await using var command = new NpgsqlCommand(
-                "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' " +
+                "SELECT table_name FROM information_schema.columns WHERE table_schema = current_schema() " +
                 $"AND column_name = 'EntityAnalysisModelGuid' AND data_type = 'uuid' AND table_name <> '{Root}'",
                 connection);
 

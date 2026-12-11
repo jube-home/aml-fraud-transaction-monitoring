@@ -26,6 +26,11 @@ namespace Jube.Process.Guard
         public const string Fluxnova = "http://fluxnova.finos.org/schema/1.0/bpmn";
         public const string XmlSchemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
         public const string XmlNamespaces = "http://www.w3.org/2000/xmlns/";
+        public const string Jube = "http://jube.io/schema/process/1.0";
+        public const string BoundVariable = "variable";
+        public const string VariablesProperty = "jube.variables";
+        public const string FormVariablesProperty = "jube.formVariables";
+        public const int MaximumDeclaredVariables = 100;
 
         public const string ToolFamily = "tool";
         public const string DueProperty = "jube.due";
@@ -88,6 +93,35 @@ namespace Jube.Process.Guard
             "variableMappingClass", "variableMappingDelegateExpression", "expressionLanguage"
         };
 
+        public static readonly IReadOnlySet<string> DecisionTypes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "string", "integer", "long", "double", "boolean", "date"
+        };
+
+        public static readonly IReadOnlySet<string> HitPolicies = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "UNIQUE", "FIRST", "ANY", "COLLECT", "RULE ORDER", "PRIORITY", "OUTPUT ORDER"
+        };
+
+        public static readonly IReadOnlySet<string> Aggregations = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "SUM", "MIN", "MAX", "COUNT"
+        };
+
+        public static readonly Regex Duration = new(
+            @"^P(?!$)(\d{1,6}Y)?(\d{1,6}M)?(\d{1,6}W)?(\d{1,6}D)?(T(?=\d)(\d{1,6}H)?(\d{1,6}M)?(\d{1,6}(\.\d{1,3})?S)?)?$",
+            RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+        public static readonly Regex Date = new(
+            @"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+\-]\d{2}:?\d{2})?$",
+            RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+        public static readonly Regex CyclePrefix = new(@"^R\d{0,6}/", RegexOptions.Compiled,
+            TimeSpan.FromSeconds(1));
+
+        public static readonly Regex Shown = new(@"^[A-Za-z_][A-Za-z0-9_.\-]{0,99}$", RegexOptions.Compiled,
+            TimeSpan.FromSeconds(1));
+
         public static readonly IReadOnlySet<string> DecisionResultMappings = new HashSet<string>(StringComparer.Ordinal)
         {
             "singleEntry", "singleResult", "collectEntries", "resultList"
@@ -100,21 +134,21 @@ namespace Jube.Process.Guard
 
         public static readonly Regex Name = new(@"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,99}$", RegexOptions.Compiled);
         public static readonly Regex Key = new(@"^[A-Za-z][A-Za-z0-9_\-]{0,63}$", RegexOptions.Compiled);
-        public static readonly Regex Identifier = new(@"^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+        public static readonly Regex Identifier = new("^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         public static readonly Regex Topic =
             new(@"^jube\.(?<family>agent|step|case|notify|decision|approval|tool)\.[A-Za-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
 
         public static readonly Regex FormKey =
-            new(@"^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            new("^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                 RegexOptions.Compiled);
 
         public static readonly Regex FormGuid =
-            new(@"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            new("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                 RegexOptions.Compiled);
 
         public static readonly Regex StartFormVariable =
-            new(@"^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+            new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         public static readonly Regex CandidateGroups =
             new(@"^[A-Za-z0-9 _.,\-]{1,200}$", RegexOptions.Compiled);

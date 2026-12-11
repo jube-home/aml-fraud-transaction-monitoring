@@ -55,9 +55,6 @@
     <data name="NameMaxLength" xml:space="preserve">
     <value>Nazwa może mieć co najwyżej {0} znaków.</value>
   </data>
-    <data name="NameNotIdentifier" xml:space="preserve">
-    <value>Nazwa musi zaczynać się od litery i zawierać tylko litery i cyfry, ponieważ reguły odczytują ją jako Svirfd.{Name}.{Member}.</value>
-  </data>
     <data name="NameAlreadyExists" xml:space="preserve">
     <value>Wpis o tej nazwie już istnieje w modelu.</value>
   </data>

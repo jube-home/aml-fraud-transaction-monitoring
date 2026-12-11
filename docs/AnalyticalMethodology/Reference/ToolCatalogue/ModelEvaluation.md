@@ -110,7 +110,7 @@ metrics and permutation importance.
 in this file accepts either inline `inputs`/`labels` or a `cachePointer` — a `Guid` pointing at a stored table in
 the Advanced Analytics training-data cache whose last column (or the column named by `labelColumn`) is the label —
 but never both at once. This is the same pointer mechanic documented for AskJooby's chat tools at
-[The data_pointer mechanic](../../../AskJooby/DataPointerCache.md): a bare `Guid` (no `tbl_` prefix) routes through
+[The data_pointer mechanic](../../../AskJooby/Tools/DataPointerCache.md): a bare `Guid` (no `tbl_` prefix) routes through
 `IAdvancedAnalyticsCachedTableReader` rather than the chat-tool cache, but the two pointer families share one read
 path, so a `Guid` minted by `AdvancedAnalyticsTrainingDataPut` can be handed straight to `"CompareModels"`,
 `"GridSearchHyperParameters"` or any other tool in this file exactly as it would be handed to `InspectDataSchema` or

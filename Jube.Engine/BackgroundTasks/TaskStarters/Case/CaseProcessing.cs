@@ -43,16 +43,12 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             ILog log,
             JsonSerializationHelper jsonSerializationHelper,
             EntityAnalysisModelInstanceEntryPayload payload = null,
+            bool throwOnFailure = false,
             CancellationToken token = default)
         {
             var dbContext =
                 DataConnectionDbContext.GetResilientDbContextDataConnection(
                     dynamicEnvironment.AppSettings("ConnectionString"), log);
-
-            async Task ReleaseConnectionAsync()
-            {
-                await dbContext.CloseAsync().ConfigureAwait(false);
-            }
 
             try
             {
@@ -159,6 +155,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                 }
                 else
                 {
+                    if (existing.EntityAnalysisModelInstanceEntryGuid ==
+                        createCase.EntityAnalysisModelInstanceEntryGuid)
+                    {
+                        log.Warn($"Case Creation: entry {createCase.EntityAnalysisModelInstanceEntryGuid} was " +
+                                 $"delivered again and its case already exists, so the status notification and " +
+                                 $"HTTP call are not sent again and may not have run the first time. Tenant " +
+                                 $"{createCase.TenantRegistryId}, case workflow {createCase.CaseWorkflowGuid}, " +
+                                 $"case key {createCase.CaseKey} with value {createCase.CaseKeyValue}, case " +
+                                 $"{existing.CaseId}.");
+                    }
+
                     try
                     {
                         await new MarkCaseChecklistStaleQuery(dbContext).ExecuteAsync([existing.CaseId], token)
@@ -186,7 +193,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                         await repositoryCasesWorkflowsStatus.GetByGuidAsync(model.CaseWorkflowStatusGuid, token)
                             .ConfigureAwait(false);
 
-                    if (existingCasesWorkflowsStatus.Priority < existing.Priority)
+                    if (existingCasesWorkflowsStatus == null)
+                    {
+                        log.Warn($"Case Creation: case workflow status {model.CaseWorkflowStatusGuid} is deleted or " +
+                                 $"unknown, so case {existing.CaseId} is not escalated for entry " +
+                                 $"{createCase.EntityAnalysisModelInstanceEntryGuid}.");
+                    }
+                    else if (existingCasesWorkflowsStatus.Priority < existing.Priority)
                     {
                         finalCasesWorkflowsStatus =
                             await repositoryCasesWorkflowsStatus.GetByGuidAsync(model.CaseWorkflowStatusGuid, token)
@@ -330,6 +343,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 log.Error($"Case Creation: error processing payload as {ex}.");
+
+                if (throwOnFailure)
+                {
+                    throw;
+                }
             }
             finally
             {
@@ -346,6 +364,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                 {
                     log.Info("Case Creation: closed the database connection.");
                 }
+            }
+
+            async Task ReleaseConnectionAsync()
+            {
+                await dbContext.CloseAsync().ConfigureAwait(false);
             }
         }
     }

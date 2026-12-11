@@ -25,10 +25,12 @@ import BpmnPreview from '../BpmnPreview.vue'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
 import { definitionFileName, downloadText } from '../download'
 import { authorPermission, processApi, processVersionKey } from '../processApi'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ versionId: number; backLabel: string }>()
 
 const emit = defineEmits<{ back: []; saved: [versionId: number] }>()
+const cards = useCollapsedCards()
 
 const { t } = useI18n()
 const me = useQuery(meQueryOptions)
@@ -64,7 +66,7 @@ const facts = computed<GridSummaryFact[]>(() => {
     },
     { label: t('process.runAs'), value: version.runAsUser ?? '—' },
     {
-      label: t('process.requiredPermissions'),
+      label: t('process.requiredPermissionsShort'),
       value: version.requiredPermissions.join(', ') || '—',
       mono: true,
     },
@@ -140,17 +142,17 @@ function download(): void {
         @close="emit('back')"
       />
 
-      <PanelCard :title="t('process.version')" compact>
+      <PanelCard compact>
         <GridRowSummary :facts="facts" :testid="`process-version-facts-${versionId}`" />
       </PanelCard>
 
       <details
         class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100"
         data-testid="process-source-toggle"
+        :open="cards.isOpen('processVersion:source')"
+        @toggle="cards.toggled('processVersion:source', $event)"
       >
-        <summary
-          class="collapse-title flex items-center gap-2 py-3 text-sm font-semibold text-primary"
-        >
+        <summary class="collapse-title flex items-center gap-2 py-3 text-sm heading-title">
           <FileCode2 class="size-4" aria-hidden="true" />
           {{ t('process.showSource') }}
         </summary>

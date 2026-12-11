@@ -69,4 +69,34 @@
     <data name="AlreadyHasActiveInstance" xml:space="preserve">
     <value>Ta reguła ponownego przetwarzania ma już niezakończone wystąpienie ponownego przetwarzania.</value>
   </data>
+  <data name="RuleInactive" xml:space="preserve">
+    <value>Reguła ponownego przetwarzania nie jest aktywna. Aktywuj ją i zapisz przed zleceniem przebiegu.</value>
+  </data>
+  <data name="ModelInactive" xml:space="preserve">
+    <value>Model tej reguły ponownego przetwarzania nie jest aktywny.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstance" xml:space="preserve">
+    <value>Przebieg ponownego przetwarzania reguły '{0}' na tym modelu nie został zakończony. Na modelu może być tylko jeden niezakończony przebieg.</value>
+  </data>
+  <data name="ModelAlreadyHasActiveInstanceUnnamed" xml:space="preserve">
+    <value>Przebieg ponownego przetwarzania innej reguły na tym modelu nie został zakończony. Na modelu może być tylko jeden niezakończony przebieg.</value>
+  </data>
+  <data name="FailureUnexpected" xml:space="preserve">
+    <value>Przebieg ponownego przetwarzania zatrzymał się z powodu nieoczekiwanego błędu. Zobacz dziennik silnika.</value>
+  </data>
+  <data name="FailureRuleNotLoaded" xml:space="preserve">
+    <value>Nie można było załadować reguły ponownego przetwarzania.</value>
+  </data>
+  <data name="FailureRuleEmptyOrUnparsed" xml:space="preserve">
+    <value>Reguła ponownego przetwarzania jest pusta lub nie można jej przeanalizować.</value>
+  </data>
+  <data name="FailureRuleNotCompiled" xml:space="preserve">
+    <value>Reguła ponownego przetwarzania nie kompiluje się.</value>
+  </data>
+  <data name="FailureRuleHasNoMatch" xml:space="preserve">
+    <value>Skompilowana reguła ponownego przetwarzania nie udostępnia funkcji Match.</value>
+  </data>
+  <data name="FailureIntervalNotValid" xml:space="preserve">
+    <value>Interwał ponownego przetwarzania jest nieprawidłowy.</value>
+  </data>
 </root>

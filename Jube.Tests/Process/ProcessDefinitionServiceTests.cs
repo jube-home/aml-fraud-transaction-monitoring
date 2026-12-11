@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -31,6 +30,8 @@ using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.UploadScan.Models;
+using Jube.UploadScan.Models;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
@@ -103,6 +104,27 @@ namespace Jube.Test.Process
             {
                 await dbContext.TenantRegistry.Where(w => tenantIds.Contains(w.Id)).DeleteAsync();
             }
+        }
+
+        [Fact]
+        public async Task ADocumentTheScanRefusesIsNeverStoredAsync()
+        {
+            var tenant = await SeedTenantAsync();
+            var author = await SeedUserAsync(tenant, 81, 1);
+            var refusing = (await ServiceAsync(author)).WithUploadScanGate(
+                new DelegateUploadScanGate((_, _) => UploadScanOutcome.Infected), localizers);
+
+            var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                refusing.UploadAsync(Upload(ProcessDocuments.Plain(id: "scanned"))));
+
+            refused.Result.Errors.Single().ErrorCode.Should().Be("FileRejectedByScanner");
+            (await refusing.ListAsync()).Should().BeEmpty();
+
+            var gate = new DelegateUploadScanGate();
+            var allowing = (await ServiceAsync(author)).WithUploadScanGate(gate, localizers);
+
+            (await allowing.UploadAsync(Upload(ProcessDocuments.Plain(id: "scanned")))).Accepted.Should().BeTrue();
+            gate.Requests.Single().Subject.Extension.Should().Be(".bpmn");
         }
 
         [Fact]
@@ -661,7 +683,7 @@ namespace Jube.Test.Process
 
         private static ProcessDefinitionUploadRequestDto Upload(string xml)
         {
-            return new ProcessDefinitionUploadRequestDto { Kind = 1, Name = "Review", Content = xml };
+            return new ProcessDefinitionUploadRequestDto { Kind = 1, Name = "Review", Content = xml, ProcessTypeId = 1 };
         }
 
         private static ProcessDefinitionSubmitRequestDto Submit(string runAsUser)

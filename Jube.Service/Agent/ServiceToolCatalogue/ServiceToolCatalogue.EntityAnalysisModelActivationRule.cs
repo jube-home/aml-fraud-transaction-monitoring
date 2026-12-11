@@ -32,7 +32,8 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     EntityAnalysisModelActivationRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleFilter", OperationKind.Read, true, false,
-                    "Returns the Activation Rules matching query builder JSON, keyset-paged and capped.",
+                    "Returns the Activation Rules matching query builder JSON, keyset-paged and capped." +
+                    " Rules whose name starts with Example on the demonstration model are worked examples of the rule language; filter Description for the construct wanted.",
                     EntityAnalysisModelActivationRuleService.ListPermissions),
                 new ServiceToolDescriptor(
                     "EntityAnalysisModelActivationRuleCount", OperationKind.Read, true, false,

@@ -23,8 +23,6 @@ using Jube.Service.Observability;
 using Jube.Service.Query.ArchiveKeyFields;
 using FluentValidation.Results;
 using Jube.Service.Query.ArchiveKeyFields.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
@@ -150,7 +148,7 @@ namespace Jube.Service.Query.CaseJournal
                 var resolution = modelId is null
                     ? await archiveKeys.ResolveAcrossTenantAsync(tenantRegistryId, drillName, drillValue, token)
                         .ConfigureAwait(false)
-                    : await archiveKeys.ResolveAsync(modelId.Value, drillName, drillValue, token).ConfigureAwait(false);
+                    : await archiveKeys.ResolveAsync(modelId.Value, drillName, drillValue, token: token).ConfigureAwait(false);
 
                 if (!resolution.Resolved && modelId is not null)
                 {

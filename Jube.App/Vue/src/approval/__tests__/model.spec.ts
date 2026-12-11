@@ -12,10 +12,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  buildEntityHistoryRows,
   buildHistoryRows,
   refusalReasons,
   stateOf,
-  summariseChanges,
   summariseVersions,
   type ApprovalRecord,
   type ApprovalStatus,
@@ -114,23 +114,15 @@ describe('buildHistoryRows', () => {
 })
 
 describe('summariseVersions', () => {
-  it('orders by version and links each to the one before', () => {
+  it('orders by version', () => {
     const rows = summariseVersions([
       { Version: 2, Id: 20, CreatedUser: 'b' },
       { Version: 1, Id: 10, CreatedUser: 'a' },
     ])
 
-    expect(rows.map((row) => [row.version, row.id, row.previousId])).toEqual([
-      [1, 10, null],
-      [2, 20, 10],
-    ])
-  })
-})
-
-describe('summariseChanges', () => {
-  it('reads the property and both values', () => {
-    expect(summariseChanges([{ propertyName: 'Name', fromValue: 'a', toValue: 'b' }])).toEqual([
-      { field: 'Name', earlier: 'a', version: 'b' },
+    expect(rows.map((row) => [row.version, row.by])).toEqual([
+      [1, 'a'],
+      [2, 'b'],
     ])
   })
 })
@@ -140,5 +132,54 @@ describe('refusalReasons', () => {
     expect(refusalReasons({ reasons: ['one', 'two'] }, 'x')).toEqual(['one', 'two'])
     expect(refusalReasons({ message: 'm' }, 'x')).toEqual(['m'])
     expect(refusalReasons(undefined, 'x')).toEqual(['x'])
+  })
+})
+
+describe('buildEntityHistoryRows', () => {
+  const versions = [
+    { id: 10, version: 1, createdUser: 'maker', createdDate: '2026-10-19T08:00:00Z' },
+    { id: 20, version: 2, createdUser: 'maker', createdDate: '2026-10-20T08:00:00Z' },
+    { id: 30, version: 3, createdUser: 'maker', createdDate: '2026-10-21T08:00:00Z' },
+  ]
+
+  it('merges the superseded versions into one list, a row for each version, newest first', () => {
+    const rows = buildEntityHistoryRows(
+      status({ currentVersion: 4, effectiveVersion: 3, pending: true }),
+      [record({ entityVersion: 3 })],
+      versions,
+    )
+
+    expect(
+      rows.map((row) => [row.version, row.superseded === true, row.awaiting === true]),
+    ).toEqual([
+      [4, false, true],
+      [3, false, false],
+      [2, true, false],
+      [1, true, false],
+    ])
+    expect(new Set(rows.map((row) => row.rowId)).size).toBe(4)
+  })
+
+  it('keeps the awaiting row for a user who cannot decide, without offering the decision', () => {
+    const [first] = buildEntityHistoryRows(status({ canApprove: false }), [], versions.slice(0, 1))
+
+    expect(first).toMatchObject({ version: 2, awaiting: true, pending: false })
+  })
+
+  it('offers the decision on the awaiting row only to a user who can approve', () => {
+    const [first] = buildEntityHistoryRows(status(), [], versions.slice(0, 1))
+
+    expect(first).toMatchObject({ version: 2, awaiting: true, pending: true })
+  })
+
+  it('does not repeat a version that has an approval record', () => {
+    const rows = buildEntityHistoryRows(
+      status({ pending: false, effectiveVersion: 2 }),
+      [record({ entityVersion: 1 }), record({ entityVersion: 2 })],
+      versions.slice(0, 2),
+    )
+
+    expect(rows.map((row) => row.version)).toEqual([2, 1])
+    expect(rows.every((row) => row.superseded !== true)).toBe(true)
   })
 })

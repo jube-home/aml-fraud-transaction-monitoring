@@ -49,18 +49,9 @@
     <value>That tool call does not exist.</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>That turn does not exist.</value>
+    <value>That run does not exist.</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>That tenant does not exist.</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>The state identifier is not one of 1 (Live), 2 (Completed), 3 (WrappedUp), 4 (Stopped), 5 (Failed) or 6 (Abandoned).</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>The stop reason identifier is not recognised.</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>The health badge identifier is not recognised.</value>
   </data>
 </root>

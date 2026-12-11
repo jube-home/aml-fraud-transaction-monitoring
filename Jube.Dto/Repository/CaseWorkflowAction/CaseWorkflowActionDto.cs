@@ -32,10 +32,10 @@ namespace Jube.Dto.Repository.CaseWorkflowAction
     [FormKeys(Id = nameof(Id), Parent = nameof(CaseWorkflowId), NaturalKey = nameof(Name))]
     [LockField(nameof(Locked))]
     [FormGroup("Identity", Order = 10)]
-    [FormGroup("HttpEndpoint", Order = 20, Collapsed = true)]
-    [FormGroup("Notification", Order = 30, Collapsed = true)]
-    [FormGroup("Sql", Order = 5, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("HttpEndpoint", Order = 20)]
+    [FormGroup("Notification", Order = 30)]
+    [FormGroup("Sql", Order = 15, Label = "SQL for the case")]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class CaseWorkflowActionDto : IUpdated, IActivatable, ILockable
     {
@@ -123,7 +123,7 @@ namespace Jube.Dto.Repository.CaseWorkflowAction
 
         [Description("Optional. A single SELECT run for a case, read only against the tenant's own rows, whose rows " +
                      "the layout and the notification and HTTP templates are drawn from, as rows, with tokens such " +
-                     "as [@ rows[0].Name @]. It may use the bound parameters @Id, the id of the case, and " +
+                     "as [@rows[0].Name@]. It may use the bound parameters @Id, the id of the case, and " +
                      "@CaseKeyValue. When empty, the earlier behaviour of drawing from the case's stored payload " +
                      "applies. Authoring SQL needs its own permission.")]
         [FormField(Group = "Sql", Order = 10, Widget = "code")]

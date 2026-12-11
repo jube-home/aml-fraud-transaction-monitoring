@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Translate } from '../../cases/duration'
 import { dueCell, taskColumns, taskRow, type TaskGridRow } from '../taskGrid'
 import type { ProcessTask } from '../taskApi'
+import { formatWhen } from '../instanceApi'
 
 const t: Translate = (key, params) =>
   params === undefined ? key : `${key}${JSON.stringify(params)}`
@@ -67,13 +68,13 @@ describe('taskRow', () => {
   it('formats the created time and shows no due text without a due date', () => {
     const row = taskRow(task(), context)
 
-    expect(row.createdText).toBe(new Date('2026-03-01T10:00:00Z').toLocaleString('en'))
+    expect(row.createdText).toBe(formatWhen('2026-03-01T10:00:00Z', 'en'))
     expect(row.dueText).toBe('')
   })
 
   it('shows the due date, or the word overdue when it has passed', () => {
     expect(taskRow(task({ dueDate: '2026-03-02T10:00:00Z' }), context).dueText).toBe(
-      new Date('2026-03-02T10:00:00Z').toLocaleString('en'),
+      formatWhen('2026-03-02T10:00:00Z', 'en'),
     )
     expect(taskRow(task({ dueDate: '2026-03-02T10:00:00Z', overdue: true }), context).dueText).toBe(
       'processTasks.overdue',

@@ -151,6 +151,25 @@ namespace Jube.Data.Repository
             return model;
         }
 
+        public async Task<ExhaustiveSearchInstancePromotedTrialInstance> InsertImportedAsync(
+            ExhaustiveSearchInstancePromotedTrialInstance model, CancellationToken token = default)
+        {
+            var carriedObject = model.Object;
+
+            model.CreatedDate ??= DateTime.UtcNow;
+            model.Id = await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
+
+            if (carriedObject is { Length: > 0 })
+            {
+                await dbContext.ExhaustiveSearchInstancePromotedTrialInstance
+                    .Where(w => w.Id == model.Id)
+                    .Set(s => s.Object, carriedObject)
+                    .UpdateAsync(token).ConfigureAwait(false);
+            }
+
+            return model;
+        }
+
         public async Task<IEnumerable<ExhaustiveSearchInstancePromotedTrialInstance>>
             GetByExhaustiveSearchInstanceTrialInstanceIdOrderByIdAsync(
                 int exhaustiveSearchInstanceTrialInstanceId, CancellationToken token = default)

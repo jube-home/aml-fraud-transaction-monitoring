@@ -16,77 +16,76 @@ using Jube.BackgroundJobs.Interfaces;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.BackgroundJobs;
+using Jube.BackgroundJobs.PlatformHold;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
-    public sealed class ClientAssetPublisher(ClientAssetStore store, ClientAssetCompressor compressor, ILog log, IBackgroundJobRegistry backgroundJobs) : IHostedService
+    public sealed class ClientAssetPublisher(
+        ClientAssetStore store,
+        ClientAssetCompressor compressor,
+        ILog log,
+        IBackgroundJobRegistry backgroundJobs)
     {
-        public Task StartAsync(CancellationToken cancellationToken)
+        public bool Prepare()
         {
-            var publishJob = backgroundJobs.Register("ClientAssetPublisher:Publish", oneShot: true);
-            var compressJob = backgroundJobs.Register("ClientAssetPublisher:Compress", oneShot: true);
+            backgroundJobs.Register("ClientAssetPublisher:Publish", oneShot: true);
+            backgroundJobs.Register("ClientAssetPublisher:Compress", oneShot: true);
 
-            _ = Task.Run(async () =>
-            {
-                publishJob.Started();
-                using var run = publishJob.Start();
-                Exception ended = null;
-
-                try
-                {
-                    await store.PublishAsync().ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    ended = ex;
-                    run.Failed(ex);
-
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn("Client assets: could not publish to the shared inventory.", ex);
-                    }
-                }
-                finally
-                {
-                    publishJob.Ended(ended);
-                }
-            }, CancellationToken.None);
-
-            _ = Task.Run(async () =>
-            {
-                compressJob.Started();
-                using var run = compressJob.Start();
-                Exception ended = null;
-
-                try
-                {
-                    await compressor.CompressAsync().ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    ended = ex;
-                    run.Failed(ex);
-
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn("Client assets: could not precompress.", ex);
-                    }
-                }
-                finally
-                {
-                    compressJob.Ended(ended);
-                }
-            }, CancellationToken.None);
-
-            return Task.CompletedTask;
+            return true;
         }
 
-        public Task StopAsync(CancellationToken cancellationToken)
+        public async Task StartPublishAsync(CancellationToken token)
         {
-            return Task.CompletedTask;
+            var job = backgroundJobs.Register("ClientAssetPublisher:Publish", oneShot: true);
+
+            using var run = job.Start();
+
+            try
+            {
+                await PlatformHoldGate.WaitWithinRunAsync("ClientAssetPublisher:Publish", token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                run.Skipped();
+
+                throw;
+            }
+
+            try
+            {
+                await store.PublishAsync().WaitAsync(token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+                run.Failed(ex);
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("Client assets: could not publish to the shared inventory.", ex);
+                }
+            }
+        }
+
+        public async Task StartCompressAsync(CancellationToken token)
+        {
+            var job = backgroundJobs.Register("ClientAssetPublisher:Compress", oneShot: true);
+
+            using var run = job.Start();
+
+            try
+            {
+                await compressor.CompressAsync().WaitAsync(token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+                run.Failed(ex);
+
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn("Client assets: could not precompress.", ex);
+                }
+            }
         }
     }
 }

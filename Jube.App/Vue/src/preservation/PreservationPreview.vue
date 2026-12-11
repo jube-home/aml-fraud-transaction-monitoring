@@ -19,6 +19,10 @@ import type { ImportPreview } from './types'
 defineProps<{ preview: ImportPreview }>()
 
 const { t } = useI18n()
+
+function flagKey(key: string): string {
+  return key === 'advancedAnalytics' ? 'askJoobyAnalytics' : key
+}
 </script>
 
 <template>
@@ -66,6 +70,21 @@ const { t } = useI18n()
         </ul>
       </div>
     </div>
+
+    <p v-if="preview.optionsRecorded" class="text-sm text-secondary" data-testid="preview-options">
+      {{
+        preview.options.length > 0
+          ? t('preservation.preview.options', {
+              options: preview.options
+                .map((key) => t(`preservation.flag.${flagKey(key)}`))
+                .join(', '),
+            })
+          : t('preservation.preview.optionsNone')
+      }}
+    </p>
+    <p v-else class="text-sm text-secondary" data-testid="preview-options-unrecorded">
+      {{ t('preservation.preview.optionsUnrecorded') }}
+    </p>
 
     <PreservationDiffView :diff="preview.diff" :caption="t('preservation.preview.title')" />
   </div>

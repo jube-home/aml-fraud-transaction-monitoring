@@ -20,12 +20,11 @@ import { useFormModels } from '../formModel/useFormModels'
 import type { PendingEntity } from './model'
 import type { StoryStep } from '../story/path'
 import GridRowSummary from '../components/GridRowSummary.vue'
-import PendingApprovalStep from '../models/PendingApprovalStep.vue'
 import RecordSummary from '../components/RecordSummary.vue'
 
-const props = defineProps<{ entity: PendingEntity; bound?: boolean }>()
+const props = defineProps<{ entity: PendingEntity }>()
 
-const emit = defineEmits<{ open: [steps: StoryStep[]]; changed: [] }>()
+const emit = defineEmits<{ open: [steps: StoryStep[]] }>()
 
 const forms = useFormModels()
 
@@ -51,7 +50,6 @@ const failed = computed(
 
 <template>
   <div class="flex min-w-0 flex-col gap-3">
-    <PendingApprovalStep :entity="entity" :bound="bound" @changed="emit('changed')" />
     <RecordSummary
       v-if="model && record.data.value"
       key="summary"

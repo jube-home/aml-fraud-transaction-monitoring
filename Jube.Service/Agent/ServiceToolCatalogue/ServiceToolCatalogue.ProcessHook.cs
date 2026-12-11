@@ -24,26 +24,35 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
             [
                 new ServiceToolDescriptor(
                     "ProcessHookList", OperationKind.Read, true, false,
-                    "Lists the process hooks: which platform event starts which process, the variable mapping, whether each is enabled, and its start rate and concurrency caps.",
+                    "Lists the case events: which platform event starts which process, the variable mapping, whether each is enabled, and its start rate and concurrency caps.",
                     ProcessHookService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessHookListEvents", OperationKind.Read, true, false,
-                    "Lists the platform events a process hook can listen to and the variables each event exposes to the process it starts.",
+                    "Lists the platform events a case event can listen to and the variables each event exposes to the process it starts.",
+                    ProcessHookService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessHookListProcesses", OperationKind.Read, true, false,
+                    "Lists the approved processes a case event can start or wake: case processes and processes with no type.",
+                    ProcessHookService.RequiredPermissions),
+                new ServiceToolDescriptor(
+                    "ProcessHookListByCaseWorkflowId", OperationKind.Read, true, false,
+                    "Lists the case events of one case workflow: those that belong to it and the older ones that " +
+                    "apply to every case workflow.",
                     ProcessHookService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessHookGet", OperationKind.Read, true, false,
-                    "Returns one process hook: the platform event it listens to, its scope, whether it starts " +
+                    "Returns one case event: the platform event it listens to, its case workflow, whether it starts " +
                     "a new instance or correlates a message into a waiting one, and the variable mapping.",
                     ProcessHookService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessHookSave", OperationKind.Write, false, false,
-                    "Creates a process hook, or updates the one whose id is given, so that a platform event (a " +
+                    "Creates a case event, or updates the one whose id is given, so that a platform event (a " +
                     "case created, a status changed and so on) starts a process or correlates a message into " +
-                    "one that is waiting.",
+                    "one that is waiting. A case workflow is required on create and is fixed afterwards.",
                     ProcessHookService.RequiredPermissions),
                 new ServiceToolDescriptor(
                     "ProcessHookDelete", OperationKind.Delete, false, true,
-                    "Permanently deletes a process hook, so the event no longer starts or correlates a " +
+                    "Permanently deletes a case event, so the event no longer starts or correlates a " +
                     "process.",
                     ProcessHookService.RequiredPermissions)
             ]);

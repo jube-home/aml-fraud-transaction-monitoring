@@ -18,7 +18,7 @@ The presentation of data by Case Key Value combinations is of profound importanc
 
 ## Where it lives
 
-Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Journal tab of earlier versions is now the grid titled Cases on this key, the first part of the section of the case page titled Events, which is described there as Everything that happened to this case and key. The same section presents the events of the key beneath, as described in [Working Case Event Journal](../WorkingCaseEventJournal/index.html).
+Navigate to a case record from the Cases page, as described in [Navigating Case Record](../WorkingNavigatingCaseRecord/index.html). The Case Journal is the grid titled Cases on this key, the first part of the section of the case page titled Events, which is described there as Everything that happened to this case and key. The same section presents the events of the key beneath, as described in [Working Case Event Journal](../WorkingCaseEventJournal/index.html).
 
 The Case Journal is not to be confused with the Journal section of the case page, which is the [Case Key Journal](../WorkingCaseKeyJournal/index.html) of transactions.
 
@@ -46,7 +46,7 @@ Cases on this key is the header of each case in grid row form, and given the gri
 
 The cases are listed from newest to oldest, at 25 cases to a page. The cases are matched on the Case Key and Case Key Value alone, henceforth where the same Case Key Value combination has had cases in more than one Case Workflow, all are listed, subject to the role of the user being granted the Case Workflow and the Cases Workflow Status of each case.
 
-In earlier versions the Case Id was a link which, upon click, would load that case into the case page, allowing for the navigation through the history of the Case Key Value combination where there are several cases. The Case Id is not a link in the grid at present, and to navigate to another case of the key its Case Id is placed in the address of the browser, taking the form `/cases/1234`.
+The Case Id is not a link in the grid, and to navigate to another case of the key its Case Id is placed in the address of the browser, taking the form `/cases/1234`.
 
 As the sections of the case page retrieve their information based on the Case Key Value combination, only the case record contents will change between one case of the key and another, such as the event \ transaction payload.
 

@@ -20,6 +20,7 @@ import DataGrid from '../components/DataGrid.vue'
 import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
 import { useFormat } from '../composables/useFormat'
+import { caseActionLocation } from './detail/caseLink'
 import { caseLabel } from './labels'
 import { suppressionApi } from '../suppression/api'
 import type { CaseSuppression } from '../suppression/types'
@@ -44,6 +45,16 @@ function waiting(created: string | null): string {
   return days < 1 ? t('suppression.panel.today') : t('suppression.panel.days', { n: days }, days)
 }
 
+function youCan(item: CaseSuppression): string {
+  if (item.canApprove) return t('suppression.panel.canApproveReject')
+
+  if (item.canDecide) return t('suppression.panel.canReject')
+
+  if (item.canRetract) return t('suppression.panel.canRetract')
+
+  return t('suppression.panel.canNone')
+}
+
 const columns = computed<GridColumn[]>(() => [
   {
     field: 'kind',
@@ -63,6 +74,7 @@ const columns = computed<GridColumn[]>(() => [
     format: (value) => (value ? dateTime(new Date(String(value))) : ''),
   },
   { field: 'waiting', title: t('suppression.panel.waiting'), width: 130 },
+  { field: 'youCan', title: t('suppression.panel.youCan'), width: 190 },
   {
     field: 'open',
     title: '',
@@ -86,13 +98,14 @@ const rows = computed(() =>
       .join(', '),
     caseCode: caseLabel(item.caseId),
     waiting: waiting(item.createdDate),
+    youCan: youCan(item),
   })),
 )
 
 function open(event: GridActionEvent): void {
   const item = event.row as CaseSuppression
 
-  void router.push({ path: `/cases/${item.caseId}`, query: { suppression: String(item.id) } })
+  void router.push(caseActionLocation(item.caseId, 'overrides', item.id))
 }
 </script>
 
@@ -110,7 +123,6 @@ function open(event: GridActionEvent): void {
         :rows="rows"
         :empty-text="t('suppression.panel.empty')"
         :label="t('suppression.panel.title')"
-        auto-height
         @action="open"
       />
     </div>

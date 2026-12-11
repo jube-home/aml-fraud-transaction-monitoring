@@ -31,7 +31,8 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
                     : EntityAnalysisModelOverrideKind.Suppress,
                 DeleteExpiryDate = source.DeleteExpiryDate,
                 OverrideId = source.OverrideId,
-                PendingRemoval = source.PendingRemoval
+                PendingRemoval = source.PendingRemoval,
+                EntityAnalysisModelId = source.EntityAnalysisModelId
             };
         }
 

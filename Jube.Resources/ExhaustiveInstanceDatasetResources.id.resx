@@ -108,4 +108,10 @@
     <data name="UploadTooLarge" xml:space="preserve">
         <value>File melebihi ukuran yang diizinkan.</value>
     </data>
+    <data name="UploadQueueFull" xml:space="preserve">
+        <value>Terlalu banyak unggahan yang sedang menunggu untuk dibaca. Tunggu hingga salah satunya selesai lalu unggah lagi.</value>
+    </data>
+  <data name="RowsNotCarried" xml:space="preserve">
+    <value>Baris dataset ini tidak dibawa saat paket dibuat, sehingga dataset ini tidak memiliki baris dan instance tidak dapat dilatih dengannya sampai berkas diunggah lagi.</value>
+  </data>
 </root>

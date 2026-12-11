@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Text.RegularExpressions;
 using FluentValidation;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.EntityAnalysisModelGraphRecall;
@@ -20,7 +19,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
 {
-    public sealed partial class EntityAnalysisModelGraphRecallDtoValidator : AbstractValidator<EntityAnalysisModelGraphRecallDto>
+    public sealed class EntityAnalysisModelGraphRecallDtoValidator : AbstractValidator<EntityAnalysisModelGraphRecallDto>
     {
         private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 64;
@@ -49,9 +48,6 @@ namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
                 .MaximumLength(MaxNameLength)
                 .WithMessage(_ => string.Format(localiser[EntityAnalysisModelGraphRecallResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("NameMaximumLength")
-                .Must(name => Identifier().IsMatch(name!))
-                .WithMessage(_ => localiser[EntityAnalysisModelGraphRecallResources.NameNotIdentifier])
-                .WithErrorCode("NameNotIdentifier")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
                     var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!, dto.EntityAnalysisModelId,
@@ -97,8 +93,5 @@ namespace Jube.Validations.Repository.EntityAnalysisModelGraphRecall
                 .WithMessage(_ => localiser[EntityAnalysisModelGraphRecallResources.CounterpartNotFound])
                 .WithErrorCode("CounterpartNotFound");
         }
-
-        [GeneratedRegex("^[A-Za-z][A-Za-z0-9]*$")]
-        private static partial Regex Identifier();
     }
 }

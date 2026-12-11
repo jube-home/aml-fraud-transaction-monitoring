@@ -13,6 +13,7 @@
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -24,8 +25,9 @@ namespace Jube.LoadTest
 {
     public sealed class LoadRunner(LoadSettings settings)
     {
-        private static readonly TimeSpan SampleInterval = TimeSpan.FromMinutes(1);
-        private readonly ConcurrentBag<double> allResponseTimesMs = new();
+        private static readonly TimeSpan sampleInterval = TimeSpan.FromMinutes(1);
+        private static readonly string[] emptyContainerColumns = ["", ""];
+        private readonly ConcurrentBag<double> allResponseTimesMs = [];
 
         private readonly ContainerStatsSampler containerStatsSampler =
             new(settings.ContainerRoles, settings.ContainerNamePatternsAreRegex);
@@ -47,6 +49,7 @@ namespace Jube.LoadTest
         private readonly Stopwatch swTotal = new();
         private readonly Lock windowLock = new();
         private int errors;
+        private long duplicatesAnswered;
         private int implicitTimeouts;
         private int implicitTimeoutsTotal;
         private int inFlightCount;
@@ -137,6 +140,8 @@ namespace Jube.LoadTest
 
             try
             {
+                string? previousPayload = null;
+
                 while (await timer.WaitForNextTickAsync(durationCts.Token))
                 {
                     var accountId = keyGenerator?.Next() ?? GetSecureRandomInt64(1, settings.KeyPoolSize + 1);
@@ -158,11 +163,19 @@ namespace Jube.LoadTest
                             .ToString("o"),
                         ["[@IP@]"] = ip,
                         ["[@DeviceId@]"] = deviceId,
-                        ["[@RandomProbability@]"] = randomProbability.ToString("F3")
+                        ["[@RandomProbability@]"] = randomProbability.ToString("F3", CultureInfo.InvariantCulture)
                     };
 
                     var payload = replacements.Aggregate(stringTemplate,
                         (current, kvp) => current.Replace(kvp.Key, kvp.Value));
+
+                    if (previousPayload != null && settings.DuplicateRate > 0
+                                                && random.NextDouble() < settings.DuplicateRate)
+                    {
+                        payload = previousPayload;
+                    }
+
+                    previousPayload = payload;
 
                     if (!await concurrencyGate.WaitAsync(0, durationCts.Token).ConfigureAwait(false))
                     {
@@ -273,7 +286,7 @@ namespace Jube.LoadTest
             }
         }
 
-        private static async Task<bool> SendToJubeAndAwaitResponseAsync(string payload, Uri uri, HttpClient client)
+        private async Task<bool> SendToJubeAndAwaitResponseAsync(string payload, Uri uri, HttpClient client)
         {
             var stringContent = new StringContent(
                 payload,
@@ -289,12 +302,26 @@ namespace Jube.LoadTest
 
             var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
 
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                Interlocked.Increment(ref duplicatesAnswered);
+
+                return false;
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 throw new Exception($"Request failed with status {response.StatusCode}");
             }
 
-            return TryReadImplicitAsyncTimedOut(await response.Content.ReadAsStringAsync());
+            var responseJson = await response.Content.ReadAsStringAsync();
+
+            if (responseJson.Contains("\"IdempotentReplayed\":true", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref duplicatesAnswered);
+            }
+
+            return TryReadImplicitAsyncTimedOut(responseJson);
         }
 
         private static bool TryReadImplicitAsyncTimedOut(string responseJson)
@@ -328,7 +355,7 @@ namespace Jube.LoadTest
             {
                 try
                 {
-                    await Task.Delay(SampleInterval, token);
+                    await Task.Delay(sampleInterval, token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -397,7 +424,7 @@ namespace Jube.LoadTest
 
                 try
                 {
-                    await Task.Delay(SampleInterval, token);
+                    await Task.Delay(sampleInterval, token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -436,15 +463,13 @@ namespace Jube.LoadTest
             {
                 if (sample == null || !sample.TryGetValue(role.Name, out var stat))
                 {
-                    return new[]
-                    {
-                        "", ""
-                    };
+                    return emptyContainerColumns;
                 }
 
                 return new[]
                 {
-                    stat.CpuPercent.ToString("F2"), stat.MemMiB.ToString("F1")
+                    stat.CpuPercent.ToString("F2", CultureInfo.InvariantCulture),
+                    stat.MemMiB.ToString("F1", CultureInfo.InvariantCulture)
                 };
             }));
         }
@@ -522,6 +547,8 @@ namespace Jube.LoadTest
             Console.WriteLine($"Dispatched:         {totalDispatched}");
             Console.WriteLine($"Succeeded:          {allTimes.Count}");
             Console.WriteLine($"Errors:             {totalDispatched - allTimes.Count}");
+
+            Console.WriteLine($"Duplicates answered: {Interlocked.Read(ref duplicatesAnswered)}");
 
             Console.WriteLine(
                 $"Implicit timeouts:  {implicitTimeoutsTotal} " +

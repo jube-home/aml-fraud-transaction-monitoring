@@ -23,6 +23,9 @@ import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import RefreshButton from '../components/RefreshButton.vue'
 import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { usePagerLabels } from '../composables/usePagerLabels'
 import { directionFor } from '../i18n'
 import { useToasts } from '../stores/toasts'
@@ -66,6 +69,23 @@ const rows = computed<ProcessTask[]>(() =>
 )
 
 const selected = ref<ProcessTask | null>(null)
+const actionsDirty = useDirtyScope()
+const discard = useDiscardAsk()
+const reassignUser = ref('')
+const reassignReason = ref('')
+const reassignDirty = computed(
+  () =>
+    selected.value !== null &&
+    (reassignUser.value.trim() !== '' || reassignReason.value.trim() !== ''),
+)
+
+useDirtyGuard(reassignDirty, () => t('crud.leave'))
+
+function select(task: ProcessTask | null): void {
+  reassignUser.value = ''
+  reassignReason.value = ''
+  selected.value = task
+}
 
 function caseLink(row: TaskGridRow, text: string, className: string, testId?: string): Element {
   const to = { name: 'caseDetail', params: { caseId: row.caseId } }
@@ -104,12 +124,26 @@ const mark = computed(() => ({
   values: selected.value === null ? [] : [selected.value.taskId],
 }))
 
-function onAction(event: GridActionEvent): void {
+async function onAction(event: GridActionEvent): Promise<void> {
   if (event.id !== 'open') return
 
   const taskId = (event.row as ProcessTask).taskId
 
-  selected.value = rows.value.find((row) => row.taskId === taskId) ?? null
+  if (taskId === selected.value?.taskId) {
+    selected.value = rows.value.find((row) => row.taskId === taskId) ?? null
+
+    return
+  }
+
+  if ((reassignDirty.value || actionsDirty.value) && !(await discard())) return
+
+  select(rows.value.find((row) => row.taskId === taskId) ?? null)
+}
+
+async function cancelSelected(): Promise<void> {
+  if (reassignDirty.value && !(await discard())) return
+
+  select(null)
 }
 const diagram = useQuery({
   queryKey: computed(() => [...taskKey, 'diagram', selected.value?.taskId] as const),
@@ -173,8 +207,6 @@ const release = useMutation({
   onError: (error) => toasts.apiError(error),
 })
 
-const reassignUser = ref('')
-const reassignReason = ref('')
 const canReassign = computed(
   () => selected.value !== null && hasPermission(me.data.value, reassignPermission),
 )
@@ -207,17 +239,19 @@ function submitReassign(): void {
 }
 
 function finished(): void {
-  selected.value = null
+  select(null)
 }
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="processTasks-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <ListTodo class="size-4" aria-hidden="true" />
-      {{ t('processTasks.title') }}
+    <div class="flex items-center gap-2">
+      <h1 class="flex items-center gap-2 text-lg heading-title">
+        <ListTodo class="size-4" aria-hidden="true" />
+        {{ t('processTasks.title') }}
+      </h1>
       <FieldHelp :label="t('processTasks.title')" :text="t('processTasks.hint')" />
-    </h1>
+    </div>
 
     <div
       v-if="me.isPending.value"
@@ -281,7 +315,6 @@ function finished(): void {
 
         <div v-if="rows.length > 0" class="min-w-0" data-testid="tasks-table">
           <DataGrid
-            auto-height
             :columns="gridColumns"
             :rows="gridRows"
             :direction="direction"
@@ -396,7 +429,7 @@ function finished(): void {
           :task="selected"
           cancellable
           @done="finished"
-          @cancel="selected = null"
+          @cancel="cancelSelected"
         />
       </PanelCard>
     </template>

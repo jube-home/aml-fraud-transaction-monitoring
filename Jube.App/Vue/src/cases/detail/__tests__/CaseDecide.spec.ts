@@ -25,7 +25,8 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import { itemState, slaState, type ChecklistOverride } from '../../checklist/types'
-import CaseDecide from '../CaseDecide.vue'
+import { activeCommands } from '../../../hotkeys/commands'
+import CaseDecide from './CaseActionsHarness.vue'
 import type { CaseDetail } from '../types'
 
 const record = {
@@ -82,9 +83,11 @@ async function mount(
     permitted?: boolean
     detail?: Partial<CaseDetail>
     put?: StubRoute[2]
+    routes?: StubRoute[]
   } = {},
 ): Promise<Harness> {
   const routes = [
+    ...(options.routes ?? []),
     ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: checklist })],
     ['GET', /^\/api\/Case\/9041$/, () => ({ status: 200, body: record })],
     ['PUT', /^\/api\/Case$/, options.put ?? (() => ({ status: 200, body: record }))],
@@ -137,10 +140,19 @@ describe('CaseDecide checklist tile', () => {
     expect(harness.byTestId('case-decide-tab-checklist')!.className).toContain('text-error')
   })
 
-  it('is absent when there is no checklist for the case', async () => {
+  it('is greyed with 0 available and opens nothing when there is no checklist for the case', async () => {
     harness = await mount(view([]))
 
-    expect(harness.byTestId('case-decide-tab-checklist')).toBeNull()
+    const tile = harness.byTestId('case-decide-tab-checklist') as HTMLButtonElement
+
+    expect(tile.disabled).toBe(true)
+    expect(tile.textContent).toContain('0 available')
+    expect(tile.parentElement!.getAttribute('data-tip')).toBe('This status has no checklist.')
+
+    tile.click()
+    await settle()
+
+    expect(harness.byTestId('checklist-dialog')?.hasAttribute('open') ?? false).toBe(false)
   })
 
   it('opens the checklist dialog', async () => {
@@ -198,7 +210,11 @@ describe('CaseDecide close gate', () => {
   })
 
   it('offers the override to a supervisor who is not the holder and opens its dialog', async () => {
-    harness = await mount(openView, { userName: 'sam', permitted: true })
+    harness = await mount(openView, {
+      userName: 'sam',
+      permitted: true,
+      detail: { locked: false, lockedUser: null },
+    })
 
     closeCase()
     await settle()
@@ -263,5 +279,99 @@ describe('CaseDecide reopen', () => {
     const put = stub!.calls.find((call) => call.method === 'PUT' && call.path === '/api/Case')
 
     expect((put?.body as { closedStatusId: number }).closedStatusId).toBe(0)
+  })
+})
+
+describe('CaseDecide panel', () => {
+  const formsAndMacros: StubRoute[] = [
+    [
+      'GET',
+      /CaseWorkflowForm\/ByCasesWorkflowGuidActiveOnly/,
+      () => ({ status: 200, body: [{ id: 4, name: 'A very long form name '.repeat(8) }] }),
+    ],
+    ['GET', /CaseWorkflowMacro\//, () => ({ status: 200, body: [{ id: 7, name: 'Escalate' }] })],
+  ]
+
+  it('is one panel of titled cards with no second layout', async () => {
+    harness = await mount(openView, { routes: formsAndMacros })
+
+    expect(harness.root.querySelectorAll('[data-testid="case-decide"]')).toHaveLength(1)
+    expect(harness.root.querySelector('[data-layout]')).toBeNull()
+    expect(harness.byTestId('case-decide')!.classList).toContain('@container')
+
+    for (const id of ['next-steps', 'record-card', 'decide-card', 'start-card', 'view-card']) {
+      expect(harness.byTestId(`case-decide-${id}`)!.querySelector('h3')).not.toBeNull()
+    }
+
+    expect(harness.byTestId('case-decide-next-steps-empty')).not.toBeNull()
+    expect(harness.byTestId('case-decide-tab-findings')!.textContent).toContain('Your findings')
+  })
+
+  it('shows the forms and macros as tiles without a collapse', async () => {
+    harness = await mount(openView, { routes: formsAndMacros })
+
+    expect(harness.byTestId('case-decide-forms-macros')).toBeNull()
+    expect(harness.byTestId('case-decide-tab-form')).not.toBeNull()
+    expect(harness.byTestId('case-decide-tab-macro')).not.toBeNull()
+    expect(harness.byTestId('case-form-choice')).toBeNull()
+    expect(harness.byTestId('case-macro-7')).toBeNull()
+    expect(harness.byTestId('case-decide-start-card')!.classList).toContain('min-w-0')
+  })
+
+  it('has Close as the last control of the Decide card', async () => {
+    harness = await mount(openView)
+
+    const controls = harness.byTestId('case-decide-decide-card')!.querySelectorAll('button')
+
+    expect(controls[controls.length - 1]).toBe(harness.byTestId('case-close'))
+  })
+})
+
+describe('CaseDecide overrides', () => {
+  const suppressions: StubRoute[] = [
+    ['GET', /CaseSuppression\/5$/, () => ({ status: 404 })],
+    [
+      'GET',
+      /CaseSuppression\/ByCase\/9041/,
+      () => ({
+        status: 200,
+        body: [
+          {
+            id: 5,
+            canDecide: true,
+            targets: [],
+            expiryDate: '2099-01-01T00:00:00Z',
+            standingId: 1,
+          },
+        ],
+      }),
+    ],
+  ]
+
+  it('is one tile carrying the count of requests to act on', async () => {
+    harness = await mount(openView, { routes: suppressions })
+    await settle()
+
+    expect(harness.byTestId('case-decide-tab-suppression')).toBeNull()
+    expect(harness.byTestId('case-decide-tab-suppress')).toBeNull()
+    expect(harness.byTestId('case-decide-tab-overrides-badge')!.textContent).toBe('1')
+
+    harness.byTestId('case-decide-tab-overrides')!.click()
+    await settle()
+
+    expect(harness.byTestId('case-overrides-dialog')!.hasAttribute('open')).toBe(true)
+  })
+
+  it('opens it on the requests from the approval command', async () => {
+    harness = await mount(openView, { routes: suppressions })
+    await settle()
+
+    activeCommands()
+      .find((command) => command.id === 'decide.suppression')!
+      .run()
+    await settle()
+
+    expect(harness.byTestId('case-overrides-dialog')!.hasAttribute('open')).toBe(true)
+    expect(harness.byTestId('overrides-requests')).not.toBeNull()
   })
 })

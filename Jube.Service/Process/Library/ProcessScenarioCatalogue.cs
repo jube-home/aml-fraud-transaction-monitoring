@@ -68,7 +68,7 @@ namespace Jube.Service.Process.Library
             new("two-reviews-then-decide", "Two reviews then decide", "A binding with two reviewers needed makes two different people approve before a status move is applied.",
                 [ProcessLibrary.DecisionTwoReviewsKey], "PRC-TWOREVIEW-1", ["PRC-TWOREVIEW-1"], ["Supervisor", "Administrator", "Reviewer"]),
             new("model-change-approval", "A model change approved by a process", "A change to a model is approved through a process in the Models page.",
-                [ProcessLibrary.ApprovalReviewKey], ProcessScenarioCatalogue.DemonstrationModelName, [], ["Administrator", "Reviewer"]),
+                [ProcessLibrary.ApprovalReviewKey], DemonstrationModelName, [], ["Administrator", "Reviewer"]),
             new("triage-with-a-decision-table", "Triage with a decision table", "A decision table routes a new case to a senior or standard review by priority.",
                 [ProcessLibrary.TriageNewCaseKey, ProcessLibrary.ReviewRoutingKey], "PRC-TRIAGE-1", ["PRC-TRIAGE-1"], ["Administrator"]),
             new("offered-processes-per-status", "Offered processes per status", "A status offers only the processes a designer chose, with a default for the workflow.",
@@ -96,7 +96,7 @@ namespace Jube.Service.Process.Library
             new("dormant-account-reactivation", "Dormant account reactivation", "Identity is verified and a different person approves reactivation.",
                 [ProcessScenarioLibrary.DormantAccountKey], "PRC-DORMANT-1", ["PRC-DORMANT-1"], ["Analyst", "Supervisor"]),
             new("model-change-control", "Model change control", "Two reviewers, a technical review then a risk sign-off, for a change to a model.",
-                [ProcessScenarioLibrary.ModelChangeControlKey], ProcessScenarioCatalogue.DemonstrationModelName, [], ["Administrator", "Reviewer"]),
+                [ProcessScenarioLibrary.ModelChangeControlKey], DemonstrationModelName, [], ["Administrator", "Reviewer"]),
             new("rule-tuning-approval", "Rule tuning approval", "Evidence is recorded and a different person approves, trials or rejects a rule change.",
                 [ProcessScenarioLibrary.RuleTuningKey], "PRC-TUNING-1", ["PRC-TUNING-1"], ["Analyst", "Supervisor"]),
             new("case-qa-sampling", "Case QA sampling", "A sampled case is scored and failures are corrected or coached.",
@@ -108,7 +108,9 @@ namespace Jube.Service.Process.Library
             new("intake-form-routing", "Form collects then routes", "A case form's answers become variables that a gateway routes on.",
                 [ProcessScenarioLibrary.IntakeFormKey], "PRC-INTAKE-1", ["PRC-INTAKE-1"], ["Analyst", "Supervisor"]),
             new("case-evidence-snapshot", "Automatic evidence snapshot", "A process with no person in it that reads two tools and finishes by itself.",
-                [ProcessScenarioLibrary.EvidenceSnapshotKey], "PRC-SNAPSHOT-1", ["PRC-SNAPSHOT-1"], ["Administrator"])
+                [ProcessScenarioLibrary.EvidenceSnapshotKey], "PRC-SNAPSHOT-1", ["PRC-SNAPSHOT-1"], ["Administrator"]),
+            new("language-model-case-summary", "A case summary from the language model", "One direct request to the language model, with tokens, a JSON answer to route on and an error path.",
+                [ProcessScenarioLibrary.LanguageModelSummaryKey], "PRC-SNAPSHOT-1", ["PRC-SNAPSHOT-1"], ["Administrator"])
         ];
 
         public static IReadOnlyList<string> LibraryKeys { get; } =
@@ -128,7 +130,8 @@ namespace Jube.Service.Process.Library
             ProcessScenarioLibrary.IntakeFormKey,
             ProcessScenarioLibrary.EvidenceSnapshotKey,
             ProcessScenarioLibrary.PaymentHoldKey,
-            ProcessScenarioLibrary.ModelChangeControlKey
+            ProcessScenarioLibrary.ModelChangeControlKey,
+            ProcessScenarioLibrary.LanguageModelSummaryKey
         ];
     }
 }

@@ -64,7 +64,7 @@ const holdMessages = computed(() => (holds.data.value ?? []).filter((hold) => ho
       class="flex min-w-0 flex-col gap-2"
       data-testid="case-hold-messages"
     >
-      <h4 class="text-sm font-semibold">{{ t('caseDetail.hold.messages') }}</h4>
+      <h4 class="text-sm heading-title">{{ t('caseDetail.hold.messages') }}</h4>
       <div
         v-for="hold in holdMessages"
         :key="hold.entityAnalysisModelInstanceEntryGuid"
@@ -97,7 +97,7 @@ const holdMessages = computed(() => (holds.data.value ?? []).filter((hold) => ho
             >{{ outcomeText(t, item.outcomeId) }}</span
           >
           <span class="badge badge-sm badge-ghost">{{ channelText(t, item.channelId) }}</span>
-          <h4 class="min-w-0 text-sm font-semibold">
+          <h4 class="min-w-0 text-sm heading-title">
             {{
               t('caseDetail.messages.from', {
                 kind: kindText(t, item.sourceKindId),

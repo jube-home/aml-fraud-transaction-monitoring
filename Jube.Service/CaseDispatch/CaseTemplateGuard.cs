@@ -12,6 +12,7 @@
  */
 
 using FluentValidation.Results;
+using Jube.Data.Reporting;
 using Jube.Service.Charts.Datasource.Exceptions;
 using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Template;
@@ -26,9 +27,17 @@ namespace Jube.Service.CaseDispatch
 
         private readonly DatasourceChartText chartText = new(chartStrings);
 
-        public void Append(ValidationResult results, string? html, string? sql)
+        public void Append(ValidationResult results, string? html, string? sql, string? storedHtml = null,
+            byte? storedTemplateDialectId = null)
         {
             if (string.IsNullOrWhiteSpace(html) || results.Errors.Any(e => e.PropertyName == Property))
+            {
+                return;
+            }
+
+            var versionOne = storedTemplateDialectId == VersionOneTemplateReader.VersionOne;
+
+            if (versionOne && VersionOneTemplateReader.Unchanged(html, storedHtml))
             {
                 return;
             }
@@ -40,10 +49,16 @@ namespace Jube.Service.CaseDispatch
             }
             catch (DatasourceChartException ex)
             {
-                results.Errors.Add(new ValidationFailure(Property, chartText.Describe(ex))
-                {
-                    ErrorCode = "TemplateInvalid"
-                });
+                results.Errors.Add(versionOne
+                    ? new ValidationFailure(Property,
+                        chartText.Message(DatasourceMessages.TemplateVersionOneChanged, chartText.Describe(ex)))
+                    {
+                        ErrorCode = "TemplateVersionOneChanged"
+                    }
+                    : new ValidationFailure(Property, chartText.Describe(ex))
+                    {
+                        ErrorCode = "TemplateInvalid"
+                    });
             }
         }
     }

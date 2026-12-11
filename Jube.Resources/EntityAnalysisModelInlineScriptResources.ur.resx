@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>منتخب ان لائن اسکرپٹ میں ایک عوامی پراپرٹی ہے جس کا نام سادہ ٹوکن نہیں ہے: {Names}۔ اسکرپٹ میں پراپرٹی کا نام حروف، ہندسوں اور انڈر اسکور سے بدلیں (ہندسے سے شروع نہ ہو)، کیونکہ اس کی آرکائیو کلید، کیس فیلڈز اور قواعد نام کو ٹوکن کے طور پر استعمال کرتے ہیں۔</value>
+  </data>
 </root>

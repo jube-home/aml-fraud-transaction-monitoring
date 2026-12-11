@@ -64,7 +64,7 @@
     <value>प्राथमिकता शून्य या उससे अधिक होनी चाहिए।</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>SLA शून्य से बड़ी पूर्ण मिनटों की संख्या होनी चाहिए, या खाली।</value>
+    <value>SLA शून्य से बड़ी पूर्ण संख्या होनी चाहिए, या खाली।</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>सत्यापन संदेश 500 वर्ण या उससे कम होना चाहिए।</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>विवरण {0} वर्णों से अधिक नहीं होना चाहिए।</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>दी गई इकाइयों में से एक चुनें।</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} से {1} तक की पूर्ण संख्या दर्ज करें।</value>
   </data>
 </root>

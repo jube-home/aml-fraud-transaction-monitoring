@@ -43,5 +43,6 @@ namespace Jube.Resources
         public const string NotificationSubjectMaxLength = nameof(NotificationSubjectMaxLength);
         public const string NotificationBodyMaxLength = nameof(NotificationBodyMaxLength);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string HoldPeriodHoursRange = nameof(HoldPeriodHoursRange);
     }
 }

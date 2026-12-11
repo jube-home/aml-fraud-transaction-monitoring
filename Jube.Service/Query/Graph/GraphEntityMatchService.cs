@@ -63,6 +63,8 @@ namespace Jube.Service.Query.Graph
 
         public static IReadOnlyList<int> RequiredPermissions => readPermissions;
 
+        public static IReadOnlyList<int> DecidePermissions => decidePermissions;
+
         public static Task<GraphEntityMatchService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token = default)

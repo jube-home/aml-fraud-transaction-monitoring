@@ -21,6 +21,7 @@ using Jube.Cache.Resp.Callback;
 using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.Engine.Helpers;
+using Jube.RespMessageQueue;
 using Jube.Svirfd;
 using Jube.TaskCancellation;
 
@@ -33,6 +34,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         private readonly TaskCoordinator taskCoordinator;
         private readonly CacheService cacheService;
         private SvirfdHost? svirfd;
+        private RespMessageQueueConnection? respMessageQueueConnection;
 
         private ModelEngineHost(Jube.DynamicEnvironment.DynamicEnvironment environment, TestLog log,
             Jube.Engine.Engine engine, CancellationTokenProvider cancellation, TaskCoordinator taskCoordinator,
@@ -50,6 +52,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public Jube.DynamicEnvironment.DynamicEnvironment Environment { get; }
         public TestLog Log { get; }
         public Jube.Engine.Engine Engine { get; }
+        public CacheService CacheService => cacheService;
         public SvirfdHost? Svirfd => svirfd;
 
         public static string RespConnectionString { get; } =
@@ -84,6 +87,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 Log.Warn($"ModelEngineHost: background tasks did not stop cleanly: {ex.Message}");
             }
 
+            respMessageQueueConnection?.Dispose();
             await cacheService.DisposeAsync().ConfigureAwait(false);
         }
 
@@ -100,7 +104,11 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 ["EnablePublicInvokeController"] = "True",
                 ["EnableMigration"] = "False",
                 ["EnableExhaustiveTraining"] = "False",
+                ["EnableAdvancedAnalyticsTraining"] = "False",
                 ["EnableReprocessing"] = "False",
+                ["EnableArchiveKeyReindex"] = "False",
+                ["EnableModelBenchmark"] = "False",
+                ["EnableRagCorpusSync"] = "False",
                 ["EnableSanctionLoader"] = "False",
                 ["EnableSvirfd"] = "False",
                 ["EnableCasesAutomation"] = "False",
@@ -150,7 +158,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             var cancellation = new CancellationTokenProvider();
             var taskCoordinator = new TaskCoordinator(cancellation, log);
 
-            var cacheService = new CacheService(RespConnectionString, environment.AppSettings("ConnectionString"), callbacks,
+            var cacheService = new CacheService(RespConnectionString, () => environment.AppSettings("ConnectionString"), callbacks,
                 int.Parse(environment.AppSettings("CallbackTimeout")), true, false, 50_000_000, false, false, false,
                 false, TimeSpan.FromDays(1), false, log);
 
@@ -169,13 +177,16 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 await svirfdHost.StartAsync(System.Threading.CancellationToken.None).ConfigureAwait(false);
             }
 
+            var respMessageQueueConnection =
+                RespMessageQueueConnectionFactory.Create(cacheService, environment, log);
+
             var engine = new Jube.Engine.Engine(environment, log, rabbitMqConnection, cacheService,
-                new JsonSerializationHelper(), taskCoordinator, new ImplicitAsyncInvocationTracker(log),
-                environment.AppSettings("ConnectionString"), null, null, svirfdHost);
+                respMessageQueueConnection, new JsonSerializationHelper(), taskCoordinator, new ImplicitAsyncInvocationTracker(log),
+                null, null, svirfdHost);
 
             var startTask = engine.StartAsync();
             var host = new ModelEngineHost(environment, log, engine, cancellation, taskCoordinator, cacheService,
-                startTask) { svirfd = svirfdHost };
+                startTask) { svirfd = svirfdHost, respMessageQueueConnection = respMessageQueueConnection };
 
             var deadline = DateTime.UtcNow + (readyTimeout ?? TimeSpan.FromSeconds(120));
 

@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import { useTemplateRef, watch } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
 import HotkeyHint from '../hotkeys/HotkeyHint.vue'
 import { isSubmitKey } from '../hotkeys/submitKey'
 
@@ -38,11 +38,24 @@ function onKeydown(event: KeyboardEvent): void {
   emit('confirm')
 }
 
+let opener: HTMLElement | null = null
+
 watch(
   () => props.open,
   (open) => {
-    if (open) dialog.value?.showModal()
-    else dialog.value?.close?.()
+    if (open) {
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      dialog.value?.showModal()
+    } else {
+      dialog.value?.close?.()
+
+      const back = opener
+
+      opener = null
+      void nextTick(() => {
+        if (back?.isConnected && back !== document.body) back.focus()
+      })
+    }
   },
   { flush: 'post' },
 )

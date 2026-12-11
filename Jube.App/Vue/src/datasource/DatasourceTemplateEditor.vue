@@ -14,20 +14,30 @@
 <script setup vapor lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { EditorState } from '@codemirror/state'
-import { EditorView } from '@codemirror/view'
+import { EditorView, placeholder as placeholderText } from '@codemirror/view'
 import { StreamLanguage } from '@codemirror/language'
 import { html } from '@codemirror/legacy-modes/mode/xml'
 import { basicSetup } from 'codemirror'
 import { editorLook } from './editorTheme'
-import { editorLimit } from './editorLimits'
+import { useEditorLimit } from './useEditorLimit'
+import { readOnlyGate, replaceDocument } from './editorSync'
 
-const props = defineProps<{ modelValue: string; label: string; readonly?: boolean }>()
+const props = defineProps<{
+  modelValue: string
+  label: string
+  readonly?: boolean
+  placeholder?: string
+}>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const host = ref<HTMLElement>()
 
 let view: EditorView | undefined
+
+const limit = useEditorLimit()
+
+const gate = readOnlyGate(props.readonly ?? false)
 
 onMounted(() => {
   if (!host.value) return
@@ -39,9 +49,10 @@ onMounted(() => {
       extensions: [
         basicSetup,
         EditorView.lineWrapping,
-        editorLimit(),
+        limit,
         StreamLanguage.define(html),
-        EditorState.readOnly.of(props.readonly ?? false),
+        ...(props.placeholder ? [placeholderText(props.placeholder)] : []),
+        gate.extension,
         EditorView.contentAttributes.of({ 'aria-label': props.label }),
         ...editorLook(),
         EditorView.updateListener.of((update) => {
@@ -60,9 +71,14 @@ onBeforeUnmount(() => {
 watch(
   () => props.modelValue,
   (value) => {
-    if (!view || value === view.state.doc.toString()) return
+    if (view) replaceDocument(view, value)
+  },
+)
 
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+watch(
+  () => props.readonly,
+  (value) => {
+    if (view) gate.set(view, value ?? false)
   },
 )
 </script>

@@ -41,7 +41,7 @@ namespace Jube.Dto.BackgroundQueuePerformanceCounter
         [property: Key(2)] [property:
             Description(
                 "Stable name of the queue, buffer, backlog or gauge, for example CaseNarrativeRefreshQueue, "
-                    + "GraphBuildQueue, WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses or "
+                    + "WafAttackCapture, ApplicationLogCapture, ProcessOutbox:Dead, AMQP:jubeProcesses or "
                     + "ConnectionPool:Busy. A row is written every minute even when the queue is empty.")]
         [property: ListColumn(Order = 20, Title = "Queue")]
         string Queue,

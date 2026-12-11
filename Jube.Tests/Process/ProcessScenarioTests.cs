@@ -64,7 +64,7 @@ namespace Jube.Test.Process
             return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
         }
 
-        private static string ScenarioDirectory => Path.Combine(Root(), "docs", "Process", "Scenarios");
+        private static string ScenarioDirectory => Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios");
 
         private static string PagePath(string slug)
         {
@@ -81,12 +81,22 @@ namespace Jube.Test.Process
             return ProcessLibrary.Definitions.Single(d => d.Key == key);
         }
 
-        private static ISet<string> LocaleValues()
+        private static HashSet<string> LocaleValues()
         {
             var json = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "locales", "en.json")));
 
-            return json.DescendantsAndSelf().OfType<JValue>().Where(v => v.Type == JTokenType.String)
+            var values = json.DescendantsAndSelf().OfType<JValue>().Where(v => v.Type == JTokenType.String)
                 .Select(v => (string)v!).ToHashSet(StringComparer.Ordinal);
+
+            foreach (var label in typeof(Jube.Dto.Forms.FormChildAttribute).Assembly.GetTypes()
+                         .SelectMany(t => t.GetCustomAttributes(typeof(Jube.Dto.Forms.FormChildAttribute), false))
+                         .Cast<Jube.Dto.Forms.FormChildAttribute>().Select(a => a.Label)
+                         .Where(l => !string.IsNullOrEmpty(l)))
+            {
+                values.Add(label);
+            }
+
+            return values;
         }
 
         [Fact]
@@ -156,10 +166,7 @@ namespace Jube.Test.Process
 
                 var classification = ProcessToolRegistry.Default.Classifications.SingleOrDefault(c => c.Name == name);
 
-                if (classification is not null)
-                {
-                    classification.Classification.Should().NotBe(ProcessToolClassification.Refused, $"{key}: {name}");
-                }
+                classification?.Classification.Should().NotBe(ProcessToolClassification.Refused, $"{key}: {name}");
 
                 boundaries.Should().Contain((string)task.Attribute("id")!, $"{key}: {name} needs an error boundary");
             }
@@ -224,14 +231,14 @@ namespace Jube.Test.Process
 
             foreach (var heading in new[]
                      {
-                         "## What this teaches", "## What is seeded", "## Walkthrough",
+                         "## What this teaches", "## The demonstration data", "## Walkthrough",
                          "## What to look at afterwards", "## How to reset"
                      })
             {
                 page.Should().Contain(heading);
             }
 
-            Regex.Matches(page, @"^\d+\. ", RegexOptions.Multiline).Count.Should().BeGreaterThan(3, slug);
+            Regex.Count(page, @"^\d+\. ", RegexOptions.Multiline).Should().BeGreaterThan(3, slug);
         }
 
         [Fact]

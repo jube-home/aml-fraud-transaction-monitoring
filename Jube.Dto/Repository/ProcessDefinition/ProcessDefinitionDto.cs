@@ -60,5 +60,10 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Description("When the definition was first uploaded. Read-only.")]
         [Key(8)]
         public DateTime? CreatedDate { get; set; }
+
+        [Description("What the process is for: 1 case, 2 approval, 3 Ask Jooby, 4 transaction; null when the process " +
+                     "has no type. Fixed once set.")]
+        [Key(9)]
+        public int? ProcessTypeId { get; set; }
     }
 }

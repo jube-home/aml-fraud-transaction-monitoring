@@ -23,9 +23,9 @@ CreateCase After                    VelocityDecline             AccountId = GRP7
 Process Before                      VelocityDecline             start at elevation 3                          cancelled, start at elevation 3               ProcessThresholdExample.OnlyStartForHighElevation
 ```
 
-## The seeded demonstration model
+## The demonstration model
 
-A model named **Inline Script Events (Demonstration)** is created by the migration `SeedInlineScriptEventsDemonstrationModel`, in the tenant of the example model. Every example on this page is in the EntityAnalysisInlineScript table under a name beginning `Event example:`, and every one is registered on that model, active and approved, with a description saying which event it handles. The model has its own Request XPaths, rules, counter, ranges and case workflow, named as the examples expect, so the events can be watched on a real invocation. Nothing else uses the model, and the example model is not changed.
+A model named **Inline Script Events (Demonstration)** is created by the migration `SeedDemonstration`, in the tenant of the example model. Every example on this page is in the EntityAnalysisInlineScript table under a name beginning `Event example:`, and every one is registered on that model, active and approved, with a description saying which event it handles. The model has its own Request XPaths, rules, counter, ranges and case workflow, named as the examples expect, so the events can be watched on a real invocation. Nothing else uses the model, and the example model is not changed.
 
 The Guid of the model is `48a58c49-e820-73f8-0cef-8aa325e47965`. Open **Models**, choose the model, and open **Inline Scripts** to see the registrations. To watch the events, post this request to `/api/Invoke/EntityAnalysisModel/48a58c49-e820-73f8-0cef-8aa325e47965`, with a new `TxnId` and the current time each time:
 
@@ -243,9 +243,9 @@ namespace Jube.Sandbox.Examples.Request
 | What it can do | In the Before phase, `e.Cancel = true` skips the stage, for the stages that may be skipped. In either phase the method may change the invocation through the context. |
 | Thread | Request thread |
 
-StageEvent is the general purpose event. It carries no value of its own, because the method has the whole invocation in the context and the stage it brackets is known. The stages are Parse, CheckIntegrityAndUpsert, Svirfd, InlineFunctions, InlineScripts, Gateway, CacheDbStorage, Sanctions, TtlCounters, Graph, AbstractionRulesWithSearchKeys, JoinReadTasks, AbstractionRulesWithoutSearchKeys, AbstractionCalculations, ExhaustiveAdaptation, AdvancedAnalyticsAdaptation, HttpAdaptation, Activation, JoinWriteTasks, WriteResponse and BuildArchivePayload, raised in that order. Sanctions, TtlCounters, Graph and AbstractionRulesWithSearchKeys run at the same time as one another, so their Before events are raised together before any of them starts, and their After events together once all have finished.
+StageEvent is the general purpose event. It carries no value of its own, because the method has the whole invocation in the context and the stage it brackets is known. The stages are Parse, Idempotency, CheckIntegrityAndUpsert, Svirfd, InlineFunctions, InlineScripts, Gateway, CacheDbStorage, Sanctions, TtlCounters, Graph, AbstractionRulesWithSearchKeys, JoinReadTasks, AbstractionRulesWithoutSearchKeys, AbstractionCalculations, ExhaustiveAdaptation, AdvancedAnalyticsAdaptation, HttpAdaptation, Activation, JoinWriteTasks, WriteResponse and BuildArchivePayload, raised in that order. Sanctions, TtlCounters, Graph and AbstractionRulesWithSearchKeys run at the same time as one another, so their Before events are raised together before any of them starts, and their After events together once all have finished.
 
-A stage that is skipped is not run at all, and the method that skipped it is responsible for whatever the stage would have produced. CheckIntegrityAndUpsert, JoinReadTasks, JoinWriteTasks, WriteResponse and BuildArchivePayload cannot be skipped: a request to skip one is ignored and a warning is logged. A StageEvent for the Before phase of Parse is refused when the Inline Script is loaded, since RequestEvent is the event for that moment.
+A stage that is skipped is not run at all, and the method that skipped it is responsible for whatever the stage would have produced. Idempotency, CheckIntegrityAndUpsert, JoinReadTasks, JoinWriteTasks, WriteResponse and BuildArchivePayload cannot be skipped: a request to skip one is ignored and a warning is logged. A StageEvent for the Before phase of Parse is refused when the Inline Script is loaded, since RequestEvent is the event for that moment.
 
 After Parse the Request XPath values are in the payload and nothing has used them yet, which makes it the place to correct them. The example makes the currency upper case before any rule reads it. The example is `Jube.Sandbox/Examples/Request/ParsedCurrencyExample.cs`:
 
@@ -956,7 +956,7 @@ namespace Jube.Sandbox.Examples.Activation
 }
 ```
 
-`e.Reprocessing` is true while the transaction is being reprocessed. The example does not evaluate any Activation Rule on reprocessing. The example is `Jube.Sandbox/Examples/Activation/ActivationRuleSkipExample.cs`:
+`e.Reprocessing` is true while the transaction is being reprocessed. Reprocessing does not stop a script from doing what it is written to do: a script that calls an outside system calls it again for every transaction replayed, unless it tests `e.Reprocessing`, and guarding that is for the author of the script. The example does not evaluate any Activation Rule on reprocessing. The example is `Jube.Sandbox/Examples/Activation/ActivationRuleSkipExample.cs`:
 
 ```csharp
 using System.Threading.Tasks;

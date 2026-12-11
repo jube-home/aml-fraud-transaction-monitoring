@@ -12,6 +12,7 @@
  */
 
 using Jube.Data.Poco;
+using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 
 namespace Jube.Service.Process
@@ -29,7 +30,7 @@ namespace Jube.Service.Process
                          .Select(s => s.Last()))
             {
                 if (latest.TaskDefinitionKey is not null
-                    && variables.TryGetValue(ProcessStepWorker.Prefix(latest.TaskDefinitionKey, "outcome"),
+                    && variables.TryGetValue(ProcessVariableNames.Prefix(latest.TaskDefinitionKey, "outcome"),
                         out var outcome)
                     && outcome.Raw is { } word
                     && RejectingWords.Contains(word.Trim(), StringComparer.OrdinalIgnoreCase))

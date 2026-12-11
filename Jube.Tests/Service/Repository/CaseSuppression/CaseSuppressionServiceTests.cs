@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using Jube.Dto.Options;
 using Jube.Dto.Overrides;
 using Jube.Dto.Repository.CaseSuppression;
@@ -60,12 +61,12 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 ["ApprovalsRequired"] = approvals.ToString()
             });
 
-        private Task<CaseSuppressionService> ServiceAsync(Jube.Data.Context.DbContext db, string? user,
+        private Task<CaseSuppressionService> ServiceAsync(Data.Context.DbContext db, string? user,
             int approvals = 1) =>
             CaseSuppressionService.CreateAsync(db, user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 Environment(approvals));
 
-        private Task<CaseSuppressionCandidatesService> CandidatesAsync(Jube.Data.Context.DbContext db, string? user) =>
+        private Task<CaseSuppressionCandidatesService> CandidatesAsync(Data.Context.DbContext db, string? user) =>
             CaseSuppressionCandidatesService.CreateAsync(db, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment());
 
@@ -97,9 +98,18 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             ]
         };
 
-        private async Task<(string Maker, string Approver)> UsersAsync(CaseSuppressionSeed seed)
+        private static async Task<(string Maker, string Approver)> UsersAsync(CaseSuppressionSeed seed)
         {
             return (await seed.UserAsync(1, 2), await seed.UserAsync(1, 70));
+        }
+
+        private async Task<CaseSuppressionDto> AppliedRequestAsync(CaseSuppressionSeed seed, string maker,
+            CaseSuppressionRequestDto? request = null)
+        {
+            await using var db = fx.GetDbContext();
+            var service = await ServiceAsync(db, maker);
+
+            return await service.RequestAsync(request ?? Transaction(seed));
         }
 
         private async Task<CaseSuppressionDto> RequestAsync(CaseSuppressionSeed seed, string maker,
@@ -108,7 +118,11 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
             var service = await ServiceAsync(db, maker, approvals);
 
-            return await service.RequestAsync(request ?? Transaction(seed));
+            var saved = await service.RequestAsync(request ?? Transaction(seed));
+
+            await CaseSuppressionAwaitingDecision.LeaveAsync(db, saved.Id);
+
+            return await service.GetByIdAsync(saved.Id);
         }
 
         private async Task<CaseSuppressionDto> DecideAsync(string approver, int id,
@@ -123,6 +137,116 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
         private Task<CaseSuppressionDto> ApproveAsync(string approver, int id, int approvals = 1) =>
             DecideAsync(approver, id, (s, d) => s.ApproveAsync(d), approvals);
+
+        private async Task DecideOverrideAsync(string checker, int overrideId, bool approve)
+        {
+            await using var db = fx.GetDbContext();
+
+            var approvals = await Jube.Service.EntityApproval.EntityApprovalService.CreateAsync(db, checker,
+                TestLog.NoOp, Data.Query.ApprovalRequirements.Defaults, new NullServiceChangeBus());
+
+            var kind = Data.Repository.Models.EntityApprovalKind.EntityAnalysisModelActivationRuleOverride;
+            var version = (await db.EntityAnalysisModelActivationRuleOverride.FirstAsync(w => w.Id == overrideId))
+                .Version ?? 1;
+
+            if (approve)
+            {
+                await approvals.ApproveAsync(kind, overrideId, version);
+            }
+            else
+            {
+                await approvals.RejectAsync(kind, overrideId, version, "Not justified");
+            }
+        }
+
+        [Fact]
+        public async Task ARequestCreatesItsOverridesAtOnceForTheMakerAndTheyDoNotActUntilApprovedAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, _) = await UsersAsync(seed);
+
+            var saved = await AppliedRequestAsync(seed, maker);
+
+            await using var db = fx.GetDbContext();
+            var rule = await db.EntityAnalysisModelActivationRuleOverride
+                .SingleAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid);
+
+            using var scope = new AssertionScope();
+            saved.StateId.Should().Be((int)CaseSuppressionState.Approved);
+            saved.StandingId.Should().Be((int)CaseSuppressionStanding.Pending,
+                "the override the request created is awaiting approval on its model");
+            saved.CanDecide.Should().BeFalse();
+            saved.Targets.Should().ContainSingle().Which.AppliedOverrideId.Should().Be(rule.Id);
+            rule.CreatedUser.Should().Be(maker);
+            rule.DeleteExpiryDate.Should().BeCloseTo(saved.ExpiryDate.UtcDateTime, TimeSpan.FromSeconds(1));
+            (await new Jube.Data.Repository.EntityAnalysisModelActivationRuleOverrideRepository(db)
+                    .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(seed.ModelGuid)).Should()
+                .NotContain(o => o.Id == rule.Id, "a pending suppression does not act");
+            (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task TheOverrideKeyIsStoredAsTheTokenOfTheRequestFieldOnTheSuppressionAndItsOverrideAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, _) = await UsersAsync(seed);
+
+            var spaced = Transaction(seed);
+            spaced.OverrideKey = $" {seed.IpKey} ";
+            var saved = await AppliedRequestAsync(seed, maker, spaced);
+
+            await using var db = fx.GetDbContext();
+
+            using var scope = new AssertionScope();
+            saved.OverrideKey.Should().Be(seed.IpKey);
+            (await db.CaseSuppression.FirstAsync(w => w.Id == saved.Id)).OverrideKey.Should().Be(seed.IpKey);
+            (await db.EntityAnalysisModelActivationRuleOverride.SingleAsync(w =>
+                w.EntityAnalysisModelGuid == seed.ModelGuid)).OverrideKey.Should().Be(seed.IpKey);
+
+            var raw = Transaction(seed);
+            raw.OverrideKey = $"{seed.IpKey} b";
+            await ((Func<Task>)(() => AppliedRequestAsync(seed, maker, raw))).Should()
+                .ThrowAsync<RefusedException>("the key is escaped to a token no request field of the model carries");
+        }
+
+        [Fact]
+        public async Task TheCaseShowsItsOverrideApprovedOrRejectedOnceTheModelsApprovalIsDecidedAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, _) = await UsersAsync(seed);
+            var checker = await seed.UserAsync(1, 44);
+
+            var approved = await AppliedRequestAsync(seed, maker);
+            await DecideOverrideAsync(checker, approved.Targets[0].AppliedOverrideId!.Value, true);
+
+            await using var db = fx.GetDbContext();
+            var service = await ServiceAsync(db, maker);
+
+            (await service.GetByIdAsync(approved.Id)).StandingId.Should()
+                .Be((int)CaseSuppressionStanding.Approved);
+            (await new Jube.Data.Repository.EntityAnalysisModelActivationRuleOverrideRepository(db)
+                    .GetApprovedByEntityAnalysisModelGuidOrderByIdAsync(seed.ModelGuid)).Should()
+                .Contain(o => o.Id == approved.Targets[0].AppliedOverrideId);
+
+            var request = CaseKey(seed);
+            var rejected = await AppliedRequestAsync(seed, maker, request);
+            await DecideOverrideAsync(checker, rejected.Targets[0].AppliedOverrideId!.Value, false);
+
+            (await service.GetByIdAsync(rejected.Id)).StandingId.Should()
+                .Be((int)CaseSuppressionStanding.Rejected);
+        }
+
+        [Fact]
+        public async Task TheMakerCannotApproveTheOverrideTheirOwnRequestCreatedAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var maker = await seed.UserAsync(1, 2, 44, 70);
+
+            var saved = await AppliedRequestAsync(seed, maker);
+
+            await ((Func<Task>)(() => DecideOverrideAsync(maker, saved.Targets[0].AppliedOverrideId!.Value, true)))
+                .Should().ThrowAsync<Jube.Service.Exceptions.EntityApproval.ApprovalRefusedException>();
+        }
 
         [Fact]
         public async Task CreateWithoutAUserOrAnUnknownTenantIsNotAuthenticatedAsync()
@@ -385,7 +509,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
 
             await db.CaseSuppression.Where(w => w.Id == saved.Id).Set(s => s.CreatedUser, withoutForce).UpdateAsync();
-            await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
+            (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>())
+                .Which.Message.Should().Contain(withoutForce).And.Contain("Apply Force Override")
+                .And.Contain("permission 62");
 
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
             (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
@@ -410,6 +536,12 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
             var maker = await seed.UserAsync(1, 2);
 
+            var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Task.Run(() => WriteAsync(i))));
+
+            results.Where((_, i) => i % 2 == 0).Should().OnlyContain(r => r == (int)CaseSuppressionSource.AskJooby);
+            results.Where((_, i) => i % 2 == 1).Should().OnlyContain(r => r == (int)CaseSuppressionSource.User);
+            AgentInvocationScope.Active.Should().BeFalse();
+
             async Task<int> WriteAsync(int index)
             {
                 var agent = index % 2 == 0;
@@ -421,12 +553,6 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
                 return (await service.RequestAsync(Transaction(seed, reason: $"concurrent {index}"))).SourceId;
             }
-
-            var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Task.Run(() => WriteAsync(i))));
-
-            results.Where((_, i) => i % 2 == 0).Should().OnlyContain(r => r == (int)CaseSuppressionSource.AskJooby);
-            results.Where((_, i) => i % 2 == 1).Should().OnlyContain(r => r == (int)CaseSuppressionSource.User);
-            AgentInvocationScope.Active.Should().BeFalse();
         }
 
         [Fact]
@@ -458,7 +584,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var approved = await ApproveAsync(approver, saved.Id);
 
             approved.StateId.Should().Be((int)CaseSuppressionState.Approved);
-            approved.StandingId.Should().Be((int)CaseSuppressionStanding.Approved);
+            approved.StandingId.Should().Be((int)CaseSuppressionStanding.Pending);
             approved.DecidedUser.Should().Be(approver);
             approved.Targets.Should().OnlyContain(t => t.AppliedOverrideId != null);
             approved.CanDecide.Should().BeFalse();
@@ -475,34 +601,6 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             rule.DeleteExpiryDate.Should().BeCloseTo(saved.ExpiryDate.UtcDateTime, TimeSpan.FromSeconds(1));
             model.OverrideKeyValue.Should().Be(seed.Ip);
             approved.Targets.Select(t => t.AppliedOverrideId).Should().BeEquivalentTo([rule.Id, model.Id]);
-        }
-
-        [Fact]
-        public async Task TwoApprovalsNeedTwoDifferentApproversAndNobodyApprovesTwiceAsync()
-        {
-            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
-            var maker = await seed.UserAsync(1, 2);
-            var first = await seed.UserAsync(1, 70);
-            var second = await seed.UserAsync(1, 70);
-            var saved = await RequestAsync(seed, maker, approvals: 2);
-
-            var one = await ApproveAsync(first, saved.Id, 2);
-
-            one.StateId.Should().Be((int)CaseSuppressionState.Pending);
-            one.ApprovalsRecorded.Should().Be(1);
-            one.ApprovalsRequired.Should().Be(2);
-            one.CanDecide.Should().BeFalse();
-            await ((Func<Task>)(() => ApproveAsync(first, saved.Id, 2))).Should().ThrowAsync<RefusedException>();
-
-            await using var db = fx.GetDbContext();
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
-                .Should().Be(0);
-
-            var two = await ApproveAsync(second, saved.Id, 2);
-
-            two.StateId.Should().Be((int)CaseSuppressionState.Approved);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
-                .Should().Be(1);
         }
 
         [Fact]
@@ -625,8 +723,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var versions = await (await ServiceAsync(db, maker)).GetVersionsAsync(saved.Id);
 
             versions.Select(v => v.StateId).Should()
-                .Equal((int)CaseSuppressionState.Pending, (int)CaseSuppressionState.Rejected);
-            versions.Select(v => v.Version).Should().Equal(1, 1);
+                .Equal((int)CaseSuppressionState.Pending, (int)CaseSuppressionState.Rejected,
+                    (int)CaseSuppressionState.Pending);
+            versions.Select(v => v.Version).Should().Equal(1, 1, 2);
 
             await ((Func<Task>)(async () => await (await ServiceAsync(db, nothing)).GetVersionsAsync(saved.Id)))
                 .Should().ThrowAsync<ForbiddenException>();
@@ -692,7 +791,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var shorter = Transaction(seed);
             shorter.ExpiryDate = DateTimeOffset.UtcNow.AddDays(9);
 
-            (await service.RequestAsync(shorter)).StateId.Should().Be((int)CaseSuppressionState.Pending);
+            (await service.RequestAsync(shorter)).StateId.Should().Be((int)CaseSuppressionState.Approved);
         }
 
         [Fact]
@@ -723,9 +822,13 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await DecideAsync(maker, saved.Id, (s, d) => s.RetractAsync(d));
             var again = await DecideAsync(maker, saved.Id, (s, d) => s.ResubmitAsync(d));
 
-            again.StandingId.Should().Be((int)CaseSuppressionStanding.Pending);
-            (await (await ServiceAsync(db, approver)).ListAwaitingAsync(200)).Should().Contain(s => s.Id == saved.Id);
-            (await ApproveAsync(approver, saved.Id)).StateId.Should().Be((int)CaseSuppressionState.Approved);
+            again.StateId.Should().Be((int)CaseSuppressionState.Approved);
+            again.StandingId.Should().Be((int)CaseSuppressionStanding.Pending,
+                "the override the resubmitted request created is awaiting approval on its model");
+            (await (await ServiceAsync(db, approver)).ListAwaitingAsync(200)).Should()
+                .NotContain(s => s.Id == saved.Id);
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+                .Should().Be(1);
         }
 
         [Fact]
@@ -750,11 +853,17 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
 
-            var force = await RequestAsync(seed, maker, Transaction(seed, 1));
+            await ((Func<Task>)(() => AppliedRequestAsync(seed, maker, Transaction(seed, 1)))).Should()
+                .ThrowAsync<RefusedException>();
 
-            await ((Func<Task>)(() => ApproveAsync(approver, force.Id))).Should().ThrowAsync<RefusedException>();
-            (await db.CaseSuppression.FirstAsync(w => w.Id == force.Id)).StateId.Should()
-                .Be((int)CaseSuppressionState.Pending);
+            var refused = await db.CaseSuppression.Where(w => w.CaseId == seed.Case.CaseId)
+                .OrderByDescending(o => o.Id).FirstAsync();
+
+            refused.Id.Should().NotBe(same.Id);
+            refused.StateId.Should().Be((int)CaseSuppressionState.Retracted,
+                "a request whose overrides cannot be created is kept so that it can be resubmitted");
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+                .Should().Be(1);
         }
 
         [Fact]
@@ -773,16 +882,13 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var again = await DecideAsync(maker, saved.Id, (s, d) => s.ResubmitAsync(d), note: "added evidence");
 
-            again.StateId.Should().Be((int)CaseSuppressionState.Pending);
+            again.StateId.Should().Be((int)CaseSuppressionState.Approved);
+            again.StandingId.Should().Be((int)CaseSuppressionStanding.Pending);
             again.Version.Should().Be(2);
-            again.ApprovalsRecorded.Should().Be(0);
-
-            var approved = await ApproveAsync(approver, saved.Id);
-
-            approved.StateId.Should().Be((int)CaseSuppressionState.Approved);
-            approved.Approvals.Select(a => a.DecisionId).Should().Equal(
-                (int)CaseSuppressionDecision.Rejected, (int)CaseSuppressionDecision.Resubmitted,
-                (int)CaseSuppressionDecision.Approved);
+            again.Targets.Should().OnlyContain(t => t.AppliedOverrideId != null);
+            again.Approvals.Select(a => a.DecisionId).Should().Equal(
+                (int)CaseSuppressionDecision.Rejected, (int)CaseSuppressionDecision.Resubmitted);
+            await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
 
             await using var db = fx.GetDbContext();
             (await db.CaseSuppressionVersion.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().BeGreaterThan(1);
@@ -893,11 +999,17 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         {
             await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
             var (maker, approver) = await UsersAsync(seed);
+            var checker = await seed.UserAsync(1, 44);
             var saved = await RequestAsync(seed, maker);
-            await ApproveAsync(approver, saved.Id);
+            var applied = await ApproveAsync(approver, saved.Id);
 
             await using var db = fx.GetDbContext();
             var service = await ServiceAsync(db, maker);
+
+            (await service.ListByCaseAsync(seed.Case.CaseId)).Single().StandingId.Should()
+                .Be((int)CaseSuppressionStanding.Pending);
+
+            await DecideOverrideAsync(checker, applied.Targets[0].AppliedOverrideId!.Value, true);
 
             (await service.ListByCaseAsync(seed.Case.CaseId)).Single().StandingId.Should()
                 .Be((int)CaseSuppressionStanding.Approved);
@@ -1065,8 +1177,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             services.AddSingleton(Environment());
             services.AddSingleton(new EngineJsonSerializationHelper());
 
-            var context = new ServiceAgentBindingContext(db, maker, services.BuildServiceProvider(),
-                CancellationToken.None, false, fx.ConnectionString);
+            var context = new ServiceAgentBindingContext(db, maker, services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
 
             var tools = PageAgentToolBinder.Bind(context,
                 ["CaseSuppressionRequest", "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues",
@@ -1109,14 +1220,14 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var provider = services.BuildServiceProvider();
 
             var makerTools = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(db, maker, provider, CancellationToken.None, false, fx.ConnectionString),
+                new ServiceAgentBindingContext(db, maker, provider, false, CancellationToken.None, fx.ConnectionString),
                 ["CaseSuppressionRetract", "CaseSuppressionResubmit"], TestLog.NoOp).ToList();
 
             makerTools.Select(t => t.Function.Name).Should()
                 .BeEquivalentTo("CaseSuppressionRetract", "CaseSuppressionResubmit");
 
             var approverTools = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(db, approver, provider, CancellationToken.None, false, fx.ConnectionString),
+                new ServiceAgentBindingContext(db, approver, provider, false, CancellationToken.None, fx.ConnectionString),
                 ["CaseSuppressionRetract"], TestLog.NoOp).ToList();
 
             var decision = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(new { id = saved.Id, note = "withdrawn" }));
@@ -1139,8 +1250,395 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var again = await db.CaseSuppression.SingleAsync(w => w.Id == saved.Id);
 
-            again.StateId.Should().Be((int)CaseSuppressionState.Pending);
+            again.StateId.Should().Be((int)CaseSuppressionState.Approved);
             again.Version.Should().Be(2);
+        }
+
+        private async Task SetPermissionAsync(string user, int permission, bool held)
+        {
+            await using var db = fx.GetDbContext();
+            var roleId = await db.RoleRegistry.Where(w => w.Name == user).Select(s => s.Id).FirstAsync();
+
+            await db.RoleRegistryPermission
+                .Where(w => w.RoleRegistryId == roleId && w.PermissionSpecificationId == permission)
+                .Set(s => s.Active, (byte)(held ? 1 : 0)).UpdateAsync();
+        }
+
+        private async Task SetMakerAsync(int id, string maker)
+        {
+            await using var db = fx.GetDbContext();
+
+            await db.CaseSuppression.Where(w => w.Id == id).Set(s => s.CreatedUser, maker).UpdateAsync();
+        }
+
+        private async Task NothingWasRecordedAsync(CaseSuppressionSeed seed, int id)
+        {
+            await using var db = fx.GetDbContext();
+
+            (await db.CaseSuppression.FirstAsync(w => w.Id == id)).StateId.Should()
+                .Be((int)CaseSuppressionState.Pending);
+            (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == id)).Should().Be(0);
+            (await db.EntityAnalysisModelOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+                .Should().Be(0);
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+                .Should().Be(0);
+            (await db.CaseSuppressionTarget.Where(w => w.CaseSuppressionId == id).ToListAsync())
+                .Should().OnlyContain(t => t.AppliedOverrideId == null);
+        }
+
+        private static string Text(string key) =>
+            localizers.Create(typeof(Resources.CaseSuppressionResources))[key];
+
+        [Fact]
+        public async Task ARequestWhoseMakerIsNotAUserIsRefusedNamingTheMakerAndRecordsNothingAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+            var ghost = $"Ghost {Guid.NewGuid():N}"[..14];
+            await SetMakerAsync(saved.Id, ghost);
+
+            var refused = (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should()
+                .ThrowAsync<RefusedException>()).Which;
+
+            refused.Message.Should().Be(string.Format(Text("MakerNotAUser"), ghost));
+            refused.Message.Should().Contain(ghost).And.Contain("not a user here").And.Contain("Reject it");
+            await NothingWasRecordedAsync(seed, saved.Id);
+        }
+
+        [Fact]
+        public async Task ARequestWhoseMakerIsLockedOrSwitchedOffIsRefusedAndRecordsNothingAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.UserRegistry.Where(w => w.Name == maker).Set(s => s.PasswordLocked, (byte)1).UpdateAsync();
+            }
+
+            var locked = (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should()
+                .ThrowAsync<RefusedException>()).Which;
+
+            locked.Message.Should().Be(string.Format(Text("MakerNotActive"), maker));
+            locked.Message.Should().Contain("locked or switched off").And.Contain("Restore the user");
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.UserRegistry.Where(w => w.Name == maker).Set(s => s.PasswordLocked, (byte)0)
+                    .Set(s => s.Active, (byte)0).UpdateAsync();
+            }
+
+            (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>())
+                .Which.Message.Should().Be(string.Format(Text("MakerNotActive"), maker));
+
+            await NothingWasRecordedAsync(seed, saved.Id);
+        }
+
+        [Fact]
+        public async Task ARequestWhoseMakerLostPermissionTwoIsRefusedNamingThePermissionAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+            await SetPermissionAsync(maker, 2, false);
+
+            var refused = (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should()
+                .ThrowAsync<RefusedException>()).Which;
+
+            refused.Message.Should().Be(string.Format(Text("MakerLacksPermission"), maker, "Read Write Suppression", 2));
+            refused.Message.Should().Contain("Read Write Suppression (permission 2)")
+                .And.Contain("Restore the permission and approve again, or reject it");
+            await NothingWasRecordedAsync(seed, saved.Id);
+        }
+
+        [Fact]
+        public async Task AnApprovalIsRefusedWhenTheMakerCannotApplyAndGoesThroughOnceTheyCanAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var maker = await seed.UserAsync(1, 2);
+            var first = await seed.UserAsync(1, 70);
+            var saved = await RequestAsync(seed, maker);
+            await SetPermissionAsync(maker, 2, false);
+
+            await ((Func<Task>)(() => DecideAsync(first, saved.Id, (s, d) => s.ApproveAsync(d), 2))).Should()
+                .ThrowAsync<RefusedException>();
+
+            await NothingWasRecordedAsync(seed, saved.Id);
+
+            await SetPermissionAsync(maker, 2, true);
+
+            (await DecideAsync(first, saved.Id, (s, d) => s.ApproveAsync(d))).StateId.Should()
+                .Be((int)CaseSuppressionState.Approved);
+        }
+
+        [Fact]
+        public async Task TheDetailTellsAnApproverWhyApproveIsBlockedAndRejectStillWorksAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+
+            var healthy = await DecideAsync(approver, saved.Id, (s, d) => s.GetByIdAsync(d.Id));
+
+            healthy.CanDecide.Should().BeTrue();
+            healthy.CanApprove.Should().BeTrue();
+            healthy.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.None);
+            healthy.DecideBlockId.Should().Be((int)CaseSuppressionDecideBlock.None);
+
+            await SetPermissionAsync(maker, 2, false);
+
+            var blocked = await DecideAsync(approver, saved.Id, (s, d) => s.GetByIdAsync(d.Id));
+
+            blocked.CanDecide.Should().BeTrue();
+            blocked.CanApprove.Should().BeFalse();
+            blocked.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.MakerLacksPermission);
+            blocked.ApplyBlockPermissionId.Should().Be(2);
+
+            await using var listing = fx.GetDbContext();
+            var awaiting = (await (await ServiceAsync(listing, approver)).ListAwaitingAsync(50))
+                .Single(r => r.Id == saved.Id);
+
+            awaiting.CanApprove.Should().BeFalse();
+            awaiting.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.MakerLacksPermission);
+
+            (await DecideAsync(approver, saved.Id, (s, d) => s.RejectAsync(d))).StateId.Should()
+                .Be((int)CaseSuppressionState.Rejected);
+        }
+
+        [Fact]
+        public async Task TheDetailTellsTheMakerAndANonApproverWhyTheyCannotDecideAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var reader = await seed.UserAsync(1);
+            var saved = await RequestAsync(seed, maker, approvals: 2);
+
+            var asMaker = await DecideAsync(maker, saved.Id, (s, d) => s.GetByIdAsync(d.Id), 2);
+            var asReader = await DecideAsync(reader, saved.Id, (s, d) => s.GetByIdAsync(d.Id), 2);
+
+            asMaker.CanApprove.Should().BeFalse();
+            asMaker.DecideBlockId.Should().Be((int)CaseSuppressionDecideBlock.OwnRequest);
+            asMaker.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.None);
+            asReader.DecideBlockId.Should().Be((int)CaseSuppressionDecideBlock.NoPermission);
+            asReader.CanApprove.Should().BeFalse();
+            asReader.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.None);
+            asReader.ApplyBlockPermissionId.Should().BeNull();
+
+            await DecideAsync(maker, saved.Id, (s, d) => s.RetractAsync(d), 2);
+
+            (await DecideAsync(approver, saved.Id, (s, d) => s.GetByIdAsync(d.Id), 2)).DecideBlockId.Should()
+                .Be((int)CaseSuppressionDecideBlock.NotPending);
+
+            var lapsed = await RequestAsync(seed, maker);
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.CaseSuppression.Where(w => w.Id == lapsed.Id)
+                    .Set(s => s.UpdatedDate, DateTime.UtcNow.AddDays(-400)).UpdateAsync();
+            }
+
+            (await DecideAsync(approver, lapsed.Id, (s, d) => s.GetByIdAsync(d.Id))).DecideBlockId.Should()
+                .Be((int)CaseSuppressionDecideBlock.Lapsed);
+        }
+
+        [Fact]
+        public async Task EveryEarlierRefusalKeepsItsMessageWhenTheMakerIsAlsoBlockedAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var maker = await seed.UserAsync(1, 2, 70);
+            var approver = await seed.UserAsync(1, 70);
+            var saved = await RequestAsync(seed, maker, approvals: 2);
+            await SetPermissionAsync(maker, 2, false);
+
+            (await ((Func<Task>)(() => DecideAsync(maker, saved.Id, (s, d) => s.ApproveAsync(d), 2))).Should()
+                .ThrowAsync<RefusedException>()).Which.Message.Should().Be(Text("OwnRequest"));
+
+            var other = await seed.UserAsync(1, 70);
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.CaseSuppression.Where(w => w.Id == saved.Id)
+                    .Set(s => s.ExpiryDate, DateTime.UtcNow.AddMinutes(-5)).UpdateAsync();
+            }
+
+            (await ((Func<Task>)(() => DecideAsync(other, saved.Id, (s, d) => s.ApproveAsync(d), 2))).Should()
+                .ThrowAsync<RefusedException>()).Which.Message.Should().Be(Text("ExpiryPassed"));
+
+            await using (var db = fx.GetDbContext())
+            {
+                await db.CaseSuppression.Where(w => w.Id == saved.Id)
+                    .Set(s => s.ExpiryDate, DateTime.UtcNow.AddDays(30))
+                    .Set(s => s.StateId, (int)CaseSuppressionState.Rejected).UpdateAsync();
+            }
+
+            (await ((Func<Task>)(() => DecideAsync(other, saved.Id, (s, d) => s.ApproveAsync(d), 2))).Should()
+                .ThrowAsync<RefusedException>()).Which.Message.Should().Be(Text("NotPending"));
+        }
+
+        [Fact]
+        public async Task ARefusalForTheMakersStandingIsAConflictWithTheCodeRefusedAndRecordsNothingAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+            await SetMakerAsync(saved.Id, $"Ghost {Guid.NewGuid():N}"[..14]);
+
+            var refused = (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should()
+                .ThrowAsync<RefusedException>()).Which;
+
+            refused.Code.Should().Be("Refused");
+            refused.Should().BeAssignableTo<ServiceException>();
+            await NothingWasRecordedAsync(seed, saved.Id);
+        }
+
+        [Fact]
+        public async Task RejectIsNeverBlockedByTheMakersStandingAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var saved = await RequestAsync(seed, maker);
+            await SetMakerAsync(saved.Id, $"Ghost {Guid.NewGuid():N}"[..14]);
+
+            var rejected = await DecideAsync(approver, saved.Id, (s, d) => s.RejectAsync(d), note: "Maker gone");
+
+            rejected.StateId.Should().Be((int)CaseSuppressionState.Rejected);
+
+            await using var db = fx.GetDbContext();
+            (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id
+                                                              && w.DecisionId == (int)CaseSuppressionDecision.Rejected))
+                .Should().Be(1);
+        }
+
+        [Fact]
+        public async Task ALandlordCannotApproveTheirOwnCaseRequestAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var landlord = await seed.UserAsync(1, 2, 70);
+
+            await using (var db = fx.GetDbContext())
+            {
+                var landlordTenant = await db.UserInTenant.Where(w => w.User == fx.Seed.LandlordUser)
+                    .Select(s => s.TenantRegistryId).FirstAsync();
+
+                await db.RoleRegistry.Where(w => w.Name == landlord).Set(s => s.TenantRegistryId, landlordTenant)
+                    .UpdateAsync();
+            }
+
+            var saved = await RequestAsync(seed, landlord);
+
+            await using (var db = fx.GetDbContext())
+            {
+                var asLandlord = await ServiceAsync(db, landlord);
+
+                (await asLandlord.GetByIdAsync(saved.Id)).CanDecide.Should().BeFalse();
+                (await ((Func<Task>)(() => asLandlord.ApproveAsync(new CaseSuppressionDecisionDto { Id = saved.Id })))
+                    .Should().ThrowAsync<RefusedException>()).Which.Message.Should().Be(Text("OwnRequest"));
+            }
+
+            await NothingWasRecordedAsync(seed, saved.Id);
+        }
+
+        [Fact]
+        public async Task AMakerWorkingInAnotherTenantIsRefusedAndNothingIsWrittenInEitherTenantAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var landlordMaker = await seed.UserAsync(1, 2);
+            var saved = await RequestAsync(seed, maker);
+            var fromLandlord = await RequestAsync(seed, landlordMaker, Transaction(seed, rule: false));
+
+            await using (var db = fx.GetDbContext())
+            {
+                var other = await db.UserInTenant.Where(w => w.User == fx.Seed.UserTenantB)
+                    .Select(s => s.TenantRegistryId).FirstAsync();
+                var landlordTenant = await db.UserInTenant.Where(w => w.User == fx.Seed.LandlordUser)
+                    .Select(s => s.TenantRegistryId).FirstAsync();
+
+                await db.UserInTenant.Where(w => w.User == maker).Set(s => s.TenantRegistryId, other).UpdateAsync();
+                await db.RoleRegistry.Where(w => w.Name == landlordMaker)
+                    .Set(s => s.TenantRegistryId, landlordTenant).UpdateAsync();
+                await db.UserInTenant.Where(w => w.User == landlordMaker).Set(s => s.TenantRegistryId, other)
+                    .UpdateAsync();
+            }
+
+            (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>())
+                .Which.Message.Should().Be(string.Format(Text("MakerInAnotherTenant"), maker));
+
+            (await ((Func<Task>)(() => ApproveAsync(approver, fromLandlord.Id))).Should()
+                .ThrowAsync<RefusedException>()).Which.Message.Should()
+                .Be(string.Format(Text("MakerInAnotherTenant"), landlordMaker))
+                .And.Contain("working in another tenant");
+
+            await NothingWasRecordedAsync(seed, saved.Id);
+            await NothingWasRecordedAsync(seed, fromLandlord.Id);
+
+            await using var check = fx.GetDbContext();
+            var detail = await (await ServiceAsync(check, approver)).GetByIdAsync(saved.Id);
+
+            detail.ApplyBlockId.Should().Be((int)CaseSuppressionApplyBlock.MakerInAnotherTenant);
+            detail.CanApprove.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task AnApprovedRequestCreatesTheSameOverrideRowTheOverridePageWouldAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (maker, approver) = await UsersAsync(seed);
+            var viaRequest = await RequestAsync(seed, maker, Transaction(seed, rule: false));
+            await ApproveAsync(approver, viaRequest.Id);
+
+            await using var db = fx.GetDbContext();
+            var direct = await Jube.Service.EntityAnalysisModelOverride.EntityAnalysisModelOverrideService.CreateAsync(
+                db, maker, TestLog.NoOp, localizers, new NullServiceChangeBus());
+            var expiry = viaRequest.ExpiryDate;
+            var dto = new Jube.Dto.EntityAnalysisModelOverride.EntityAnalysisModelOverrideDto
+            {
+                EntityAnalysisModelGuid = seed.ModelGuid, OverrideKey = seed.Case.CaseKey,
+                OverrideKeyValue = "direct-value", DeleteExpiryDate = expiry,
+                OverrideKind = EntityAnalysisModelOverrideKind.Suppress
+            };
+
+            await direct.InsertAsync(dto);
+            await direct.UpdateDeleteExpiryDateAsync(dto);
+
+            var rows = await db.EntityAnalysisModelOverride.Where(w => w.EntityAnalysisModelGuid == seed.ModelGuid)
+                .ToListAsync();
+            var requested = rows.Single(r => r.OverrideKeyValue == seed.Ip);
+            var viaPage = rows.Single(r => r.OverrideKeyValue == "direct-value");
+
+            var ignored = new HashSet<string>(["Id", "Guid", "OverrideKey", "OverrideKeyValue", "CreatedDate",
+                "UpdatedDate", "DeleteExpiryDate"]);
+
+            foreach (var property in typeof(Jube.Data.Poco.EntityAnalysisModelOverride).GetProperties()
+                         .Where(p => !ignored.Contains(p.Name)))
+            {
+                property.GetValue(requested).Should().Be(property.GetValue(viaPage), property.Name);
+            }
+
+            requested.DeleteExpiryDate.Should().BeCloseTo(viaPage.DeleteExpiryDate!.Value, TimeSpan.FromSeconds(1));
+        }
+
+        [Fact]
+        public async Task ARequestWhoseTargetsAreAlreadyInForceIsStillRefusedWhenTheMakerLostPermissionTwoAsync()
+        {
+            await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
+            var (firstMaker, approver) = await UsersAsync(seed);
+            var secondMaker = await seed.UserAsync(1, 2);
+
+            await ApproveAsync(approver, (await RequestAsync(seed, firstMaker)).Id);
+
+            var again = await RequestAsync(seed, secondMaker);
+            await SetPermissionAsync(secondMaker, 2, false);
+
+            (await ((Func<Task>)(() => ApproveAsync(approver, again.Id))).Should().ThrowAsync<RefusedException>())
+                .Which.Message.Should().Contain("Read Write Suppression (permission 2)");
+
+            await using var db = fx.GetDbContext();
+            (await db.CaseSuppression.FirstAsync(w => w.Id == again.Id)).StateId.Should()
+                .Be((int)CaseSuppressionState.Pending);
+            (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == again.Id)).Should().Be(0);
         }
 
         [Fact]
@@ -1156,8 +1654,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
             services.AddSingleton(Environment());
 
-            var context = new ServiceAgentBindingContext(db, approver, services.BuildServiceProvider(),
-                CancellationToken.None, false, fx.ConnectionString);
+            var context = new ServiceAgentBindingContext(db, approver, services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
 
             foreach (var name in new[] { "CaseSuppressionApprove", "CaseSuppressionReject" })
             {

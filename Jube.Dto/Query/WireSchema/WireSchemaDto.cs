@@ -63,5 +63,12 @@ namespace Jube.Dto.Query.WireSchema
                      "separate cacheable module. False makes it use the decoders it builds from this schema instead.")]
         [Key(7)]
         public bool GeneratedDecoders { get; set; } = true;
+
+        [Description("The value each request member takes when the client leaves it out, keyed by wire type name and " +
+                     "then by camel-cased member name. Only members whose DTO gives them a value other than the " +
+                     "default of their type are listed. An empty list, an empty dictionary and an empty object stand " +
+                     "for a new empty one.")]
+        [Key(8)]
+        public Dictionary<string, Dictionary<string, object>> Defaults { get; set; } = new();
     }
 }

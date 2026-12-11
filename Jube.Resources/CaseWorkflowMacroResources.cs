@@ -30,5 +30,7 @@ namespace Jube.Resources
         public const string NotificationDestinationRequired = nameof(NotificationDestinationRequired);
         public const string NotificationTypeIdInvalid = nameof(NotificationTypeIdInvalid);
         public const string ImageLocationInvalid = nameof(ImageLocationInvalid);
+        public const string SuccessMessageMaxLength = nameof(SuccessMessageMaxLength);
+        public const string FailureMessageMaxLength = nameof(FailureMessageMaxLength);
     }
 }

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,6 +18,7 @@ using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.InlineScriptEvents;
 using Svirfd;
+using Jube.TaskCancellation.TaskHelper;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
@@ -25,7 +27,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         public static async Task<Context> ExecuteSvirfdAsync(this Context context)
         {
             var stopwatch = Stopwatch.StartNew();
-            var startBytes = GC.GetAllocatedBytesForCurrentThread();
+            var startBytes = AllocationMeter.AllocatedBytes();
             var looked = 0;
 
             try
@@ -48,7 +50,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                     {
                         if (remote)
                         {
-                            if (lookup.RemoteEngineLookup && plan.RemoteLookupsEnabled)
+                            if (lookup.RemoteEngineLookup && plan.RemoteLookupsEnabled &&
+                                context.Effects.Allows(ReplayEffect.SvirfdRemoteLookup))
                             {
                                 record = await lookup
                                     .LookupAsync(address, plan.RemoteLookupsEnabled,
@@ -60,6 +63,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         {
                             record = null;
                         }
+                    }
+
+                    if (record == null && !before.Cancel && payload.ArchivedTransaction != null &&
+                        payload.ArchivedTransaction.Svirfd.TryGetValue(entity.Name, out var archivedRecord))
+                    {
+                        record = archivedRecord;
                     }
 
                     if (record != null)
@@ -91,7 +100,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 }
 
                 context.TraceLog(
-                    $"has looked up {looked} of {plan.Entities.Count} Svirfd entries{(lookup == null || !lookup.Enabled ? " with Svirfd disabled" : lookup.Ready ? $" in {lookup.Mode} mode{(remote && !plan.RemoteLookupsEnabled ? " with remote lookups switched off for the tenant" : string.Empty)}" : " before Svirfd was ready")}.");
+                    $"has looked up {looked} of {plan.Entities.Count} Svirfd entries{(lookup is not { Enabled: true } ? " with Svirfd disabled" : lookup.Ready ? $" in {lookup.Mode} mode{(remote && !plan.RemoteLookupsEnabled ? " with remote lookups switched off for the tenant" : string.Empty)}" : " before Svirfd was ready")}.");
             }
             catch (OperationCanceledException)
             {
@@ -119,7 +128,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         Items = new Dictionary<string, TaskPerformance>
                         {
                             ["Svirfd"] = new(microseconds,
-                                Math.Max(GC.GetAllocatedBytesForCurrentThread() - startBytes, 0))
+                                Math.Max(AllocationMeter.AllocatedBytes() - startBytes, 0))
                         }
                     };
                 }

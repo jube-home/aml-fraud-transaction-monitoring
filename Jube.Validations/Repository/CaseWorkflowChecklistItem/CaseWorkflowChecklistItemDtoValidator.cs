@@ -12,6 +12,8 @@
  */
 
 using FluentValidation;
+using Jube.Data.Helpers;
+using Jube.Validations.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowChecklistItem;
 using Jube.Resources;
@@ -59,12 +61,18 @@ namespace Jube.Validations.Repository.CaseWorkflowChecklistItem
                 .WithMessage(_ => localiser[CaseWorkflowChecklistItemResources.PriorityInvalid])
                 .WithErrorCode("PriorityInvalid");
 
-            When(p => p.SlaMinutes.HasValue, () =>
+            this.RuleForDuration(new DurationRule<CaseWorkflowChecklistItemDto>
             {
-                RuleFor(p => p.SlaMinutes)
-                    .Must(minutes => minutes > 0)
-                    .WithMessage(_ => localiser[CaseWorkflowChecklistItemResources.SlaMinutesInvalid])
-                    .WithErrorCode("SlaMinutesInvalid");
+                Name = "Sla",
+                Interval = p => p.SlaInterval,
+                Value = p => p.SlaValue,
+                Letters = ["n", "h", "d"],
+                WithinBounds = dto => IntervalDuration.WholeMinutes(dto.SlaInterval, dto.SlaValue) > 0,
+                BoundsCode = "SlaMinutesInvalid",
+                BoundsMessage = () => localiser[CaseWorkflowChecklistItemResources.SlaMinutesInvalid],
+                IntervalMessage = () => localiser[CaseWorkflowChecklistItemResources.DurationIntervalInvalid],
+                ValueMessage = (from, to) =>
+                    string.Format(localiser[CaseWorkflowChecklistItemResources.DurationValueOutOfRange], from, to)
             });
 
             RuleFor(p => p.ValidateMessage)

@@ -409,8 +409,10 @@ test.describe('AskJooby Analytics instances', () => {
       .getByTestId('grid-action-delete')
       .click()
 
-    await expect(page.getByTestId('analytics-confirm')).toContainText('Delete Fraud classifier?')
-    await page.getByTestId('analytics-confirm-yes').click()
+    await expect(page.getByTestId('analytics-delete-dialog')).toContainText(
+      'Delete Fraud classifier?',
+    )
+    await page.getByTestId('analytics-delete-confirm').click()
 
     await expect.poll(() => seen.deletes).toEqual(['/api/AskJoobyAnalyticsInstance/1'])
   })
@@ -563,13 +565,12 @@ test.describe('Advanced Analytics model story', () => {
     await expect(page.getByTestId('analytics-calibration')).toHaveCount(0)
   })
 
-  test('opens the diagram and the stored evidence from the index', async ({ page }) => {
+  test('shows the diagram and the stored evidence open, reachable from the index', async ({
+    page,
+  }) => {
     const seen = await stub(page)
     await open(page)
     await openModel(page)
-
-    await expect(page.getByTestId('analytics-diagram')).toHaveCount(0)
-    await expect(page.getByTestId('analytics-evidence')).toHaveCount(0)
 
     await page.getByTestId('canvas-index-looks').click()
     await page.getByTestId('canvas-index-evidence').click()

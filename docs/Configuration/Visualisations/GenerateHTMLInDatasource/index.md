@@ -15,7 +15,7 @@ For display that is not a grid, chart or map, the Template kind lays the rows ou
 A template is chosen in the Show as step of the Datasource builder, described in [Embed SQL and Generate Grid in Datasource](../EmbedSQLGenerateGridInDatasource/index.html), by switching on Show a chart and selecting Template as the Chart kind. An editor labelled Template is then presented in the place of the column roles. A template error is reported beneath the editor with its line and column, and the preview waits until the template is valid.
 
 {% comment %}SHOT id=visualisations-template-editor
-     route=/administration/visualisations
+     route=/visualisation
      steps=open-row:ExampleVisualisation, open-hub:Datasources, open-row:ExampleList, scroll-to:Show as
      frame=record
      state=the Show as step of the builder with Template selected as the Chart kind and the example list template in the Template editor, with the Preview step beneath drawing the list of rule names and their frequencies, the larger frequencies in the error colour
@@ -36,13 +36,13 @@ Take the following template:
 ```html
 <ul class="list">
   <li v-for="row in rows">
-    <span class="font-semibold">[@ row.ActivationRuleName @]</span>
-    <span class="[@ row.Frequency > 100 ? 'text-error' : 'text-secondary' @]">
-      [@ row.Frequency | number @]
+    <span class="font-semibold">[@row.ActivationRuleName@]</span>
+    <span class="[@row.Frequency > 100 ? 'text-error' : 'text-secondary'@]">
+      [@row.Frequency | number@]
     </span>
   </li>
 </ul>
-<p v-if="truncated">Showing the first [@ rowCount @] rows.</p>
+<p v-if="truncated">Showing the first [@rowCount@] rows.</p>
 ```
 
 The list item is repeated for each row returned, the value is coloured by the condition, and the note appears only when the result was cut off.
@@ -52,8 +52,8 @@ The list item is repeated for each row returned, the value is coloured by the co
 | Element    | Description                                                                                                                                                                                                                                                                                                                                                             |
 |------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Tags       | A fixed list of safe tags: `div span p h1` to `h6`, `ul ol li`, `strong em b i small`, `br hr`, `table thead tbody tfoot tr th td caption`, `section article header footer`, `dl dt dd`, `time code pre abbr mark sub sup`. `<template>` may wrap a `v-for` or `v-if` without adding a tag. Anything else, such as `script`, `style`, `a`, `img`, `iframe` or `svg`, is refused. |
-| Attributes | `class title role scope colspan rowspan datetime lang dir`, and `aria-` and `data-` attributes. Written plainly, or with a token in the value (`class="badge [@ row.Status @]"`). A value that is exactly one token leaves the attribute off when the result is null or false. The old colon binding (`:class`) is refused. `id`, `style`, links and event handlers are refused. |
-| Values     | `[@ expression @]` in text or in an attribute value. Every value is escaped, always, so row data can never add markup. Names, columns and filters are not case sensitive.                                                                                                                                                                                              |
+| Attributes | `class title role scope colspan rowspan datetime lang dir`, and `aria-` and `data-` attributes. Written plainly, or with a token in the value (`class="badge [@row.Status@]"`). A value that is exactly one token leaves the attribute off when the result is null or false. The old colon binding (`:class`) is refused. `id`, `style`, links and event handlers are refused. |
+| Values     | `[@expression@]` in text or in an attribute value. Every value is escaped, always, so row data can never add markup. Names, columns and filters are not case sensitive.                                                                                                                                                                                              |
 | Repeating  | `v-for="row in rows"` or `v-for="(row, index) in rows"`.                                                                                                                                                                                                                                                                                                                |
 | Choosing   | `v-if`, `v-else-if` and `v-else`. `v-else` and `v-else-if` must follow an element with `v-if` or `v-else-if`, and `v-for` and `v-if` cannot share an element (wrap the one in `<template>`).                                                                                                                                                                            |
 | Classes    | The styles of the platform, through `class`, as described below.                                                                                                                                                                                                                                                                                                        |

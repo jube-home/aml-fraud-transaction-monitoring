@@ -49,18 +49,9 @@
     <value>وہ ٹول کال موجود نہیں ہے۔</value>
   </data>
     <data name="TurnNotFound" xml:space="preserve">
-    <value>وہ ٹرن موجود نہیں ہے۔</value>
+    <value>وہ رن موجود نہیں ہے۔</value>
   </data>
     <data name="TenantNotFound" xml:space="preserve">
     <value>وہ ٹیننٹ موجود نہیں ہے۔</value>
-  </data>
-    <data name="StateInvalid" xml:space="preserve">
-    <value>حالت کا شناخت کنندہ 1 (Live)، 2 (Completed)، 3 (WrappedUp)، 4 (Stopped)، 5 (Failed) یا 6 (Abandoned) میں سے کوئی نہیں ہے۔</value>
-  </data>
-    <data name="StopReasonInvalid" xml:space="preserve">
-    <value>رکنے کی وجہ کا شناخت کنندہ تسلیم شدہ نہیں ہے۔</value>
-  </data>
-    <data name="HealthInvalid" xml:space="preserve">
-    <value>صحت کے بیج کا شناخت کنندہ تسلیم شدہ نہیں ہے۔</value>
   </data>
 </root>

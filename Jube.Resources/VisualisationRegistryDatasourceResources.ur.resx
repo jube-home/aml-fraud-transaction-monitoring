@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>قطار اسپین صفر یا اس سے زیادہ ہونا چاہیے۔</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>کالم کا آغاز صفر اور 1000 کے درمیان ہونا چاہیے۔</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>قطار کا آغاز صفر اور 1000 کے درمیان ہونا چاہیے۔</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>لے آؤٹ میں ایک سے 200 ٹائلیں ہونی چاہئیں، ہر ایک صرف ایک بار۔</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>چارٹ، گرڈ یا دونوں دکھائیں۔</value>
   </data>

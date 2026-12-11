@@ -242,5 +242,25 @@ namespace Jube.Test.AskJooby
                 .Should().OnlyContain(template => !template.Contains("{{"),
                     "an unresolved token would reach Postgres as a syntax error at best");
         }
+
+        [Theory]
+        [InlineData("ModelGovernanceRecord")]
+        [InlineData("ModelDriftObservation")]
+        public void TheGovernanceTablesAreRefusedByEveryDynamicSqlPath(string table)
+        {
+            var sql = $"SELECT * FROM \"{table}\"";
+            var allowed = DynamicSqlTableAccess.BuildAllowedTables("alice", _ => true);
+
+            PostgresSqlValidator.IsDeniedRelation(table).Should().BeTrue();
+            DynamicSqlTableAccess.RegisteredTables.Should().NotContain(table);
+            DynamicSqlTableAccess.BuildVisualisationAllowedTables("alice", _ => true).Keys.Should().NotContain(table);
+            DynamicSqlTableAccess.BuildTenantAllowedTables(1).Keys.Should().NotContain(table);
+
+            var raw = () => PostgresSqlValidator.AssertSelectOnly(sql, true);
+            var rewritten = () => PostgresSqlValidator.RewriteTableReferences(sql, allowed);
+
+            raw.Should().Throw<InvalidOperationException>();
+            rewritten.Should().Throw<InvalidOperationException>();
+        }
     }
 }

@@ -25,7 +25,8 @@ namespace Jube.Dto.Repository.Preservation
     public class PreservationSummarySectionDto
     {
         [Description("Which include switch the section belongs to: models, visualisations, roles, lists, " +
-                     "dictionaries, exhaustive, advancedAnalytics or approvals.")]
+                     "dictionaries, exhaustive, exhaustiveTrainingDetail, datasetUploadContent, advancedAnalytics, approvals, " +
+                     "processes or graphs.")]
         [Key(0)]
         public string Key { get; set; } = string.Empty;
 

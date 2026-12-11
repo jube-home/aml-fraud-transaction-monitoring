@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,16 +20,36 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("One engine process that has started, identified by a Guid and the instance name it runs under. Everything named Instance elsewhere in the observability tables refers back to this.")]
+    [PrimaryKeyConstraint("PK_EntityAnalysisInstance")]
+    [TableIndex("IX_EntityAnalysisInstance_Guid", ["Guid"], Unique = true)]
     public class EntityAnalysisInstance
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(2)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(3)] public string Instance { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(1)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(2)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string Instance { get; set; }
     }
 }

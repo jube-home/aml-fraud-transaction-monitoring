@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+        <value>ამ მოქმედების შესრულების უფლება არ გაქვთ.</value>
+    </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+        <value>ამ მოქმედებისთვის ტენანტში შესული უნდა იყოთ.</value>
+    </data>
+    <data name="NotFound" xml:space="preserve">
+        <value>შეჩერებული გადახდა ან მისი მოთხოვნა ვერ მოიძებნა.</value>
+    </data>
+    <data name="ModelRequired" xml:space="preserve">
+        <value>მოდელი სავალდებულოა.</value>
+    </data>
+    <data name="EntryRequired" xml:space="preserve">
+        <value>შეჩერებული ტრანზაქცია სავალდებულოა.</value>
+    </data>
+    <data name="ActionInvalid" xml:space="preserve">
+        <value>მოქმედება უნდა იყოს გამოშვება ან უარყოფა.</value>
+    </data>
+    <data name="ReasonRequired" xml:space="preserve">
+        <value>მიზეზი სავალდებულოა.</value>
+    </data>
+    <data name="ReasonTooLong" xml:space="preserve">
+        <value>მიზეზი 1000 სიმბოლოს არ უნდა აღემატებოდეს.</value>
+    </data>
+    <data name="NoReleaseHook" xml:space="preserve">
+        <value>მოდელის არცერთი დამტკიცებული აქტიური გამოშვების ჰუკი ამ გადახდას არ ამუშავებს, ამიტომ ის ვერ გამოვა.</value>
+    </data>
+    <data name="NotHeld" xml:space="preserve">
+        <value>გადახდა აღარ არის შეჩერებული, ამიტომ მისი გამოშვება ან უარყოფა შეუძლებელია.</value>
+    </data>
+    <data name="RequestExists" xml:space="preserve">
+        <value>ამ გადახდისთვის მოთხოვნა უკვე ღიაა.</value>
+    </data>
+    <data name="NotMaker" xml:space="preserve">
+        <value>ამის გაკეთება მხოლოდ მოთხოვნის ავტორს შეუძლია.</value>
+    </data>
+    <data name="NotApproved" xml:space="preserve">
+        <value>მოთხოვნა დამტკიცებული არ არის, ამიტომ არაფერი გამოძახებულა.</value>
+    </data>
+    <data name="NotRetractable" xml:space="preserve">
+        <value>შესრულებული მოთხოვნის გაუქმება შეუძლებელია.</value>
+    </data>
+    <data name="NotRejected" xml:space="preserve">
+        <value>ხელახლა გაგზავნა მხოლოდ უარყოფილ მოთხოვნას შეუძლია.</value>
+    </data>
+  <data name="FilterInvalid" xml:space="preserve">
+    <value>ფილტრის ერთ-ერთი მნიშვნელობა შემოთავაზებული არ არის.</value>
+  </data>
+</root>

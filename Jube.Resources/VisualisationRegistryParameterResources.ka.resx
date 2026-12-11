@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>აღწერა არ უნდა აღემატებოდეს {0} სიმბოლოს.</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>ეს სახელი ვერ იქნება გამოყენებული SQL-ში პარამეტრად.</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>სახელის შეცვლა შეუძლებელია, რადგან მას იყენებს ჩაკეტილი ფილა „{0}“.</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>ფილა „{0}“ უკვე იყენებს @{1}-ს გამოცხადების გარეშე, ამიტომ ამ სახელზე გადარქმევა შეცვლის იმას, რასაც ფილა კითხულობს.</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>ფილა „{0}“-ის SQL ვერ განახლდა ახალი სახელისთვის.</value>
+  </data>
 </root>

@@ -14,22 +14,19 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Data.Poco;
-using Jube.Data.Seeding;
 using Jube.Service.Query.AskJoobyRunMonitor;
 using Jube.Process.Guard;
 using Jube.Service.Process.Library;
 using Jube.Service.Process.Tools;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
@@ -44,22 +41,12 @@ namespace Jube.Test.AskJooby.Golden
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private const string Delimiter = "\"\"\"\"\"\"";
         private static readonly string[] seededUsers = ["Administrator", "Reviewer", "Supervisor", "Analyst"];
 
         private static IEnumerable<string> MigrationSql()
         {
-            var directory = Path.Combine(GoldenCorpus.RepositoryRoot(), "Jube.Migrations", "Branches", "DemonstrationSeed");
-
-            foreach (var file in Directory.GetFiles(directory, "SeedAskJoobyConversations*.cs").Order())
-            {
-                var parts = File.ReadAllText(file).Split(Delimiter);
-
-                for (var i = 1; i < parts.Length; i += 2)
-                {
-                    yield return parts[i];
-                }
-            }
+            yield return SeedScript.Read("SeedAskJoobyConversations");
+            yield return SeedScript.Read("SeedAskJoobyConversationsLive");
         }
 
         private async Task<List<AskJoobySeedProvenance>> SeedsAsync()
@@ -95,11 +82,13 @@ namespace Jube.Test.AskJooby.Golden
                     seed.Note.Should().Contain("Scripted", seed.SeedKey, "a scripted seed says so");
                 }
 
-                if (seed.ModeId == 1)
+                if (seed.ModeId != 1)
                 {
-                    seed.Note.Should().Contain("Live", seed.SeedKey, "a live seed says so");
-                    seed.Note.Should().NotContain("Scripted", seed.SeedKey, "a live seed is never described as scripted");
+                    continue;
                 }
+
+                seed.Note.Should().Contain("Live", seed.SeedKey, "a live seed says so");
+                seed.Note.Should().NotContain("Scripted", seed.SeedKey, "a live seed is never described as scripted");
             }
         }
 
@@ -144,11 +133,9 @@ namespace Jube.Test.AskJooby.Golden
 
             await using var db = fx.GetApplicationDbContext();
 
-            await db.ExecuteAsync(SeedAnchors.Sql);
-
             foreach (var statement in statements)
             {
-                await db.ExecuteAsync(statement);
+                await db.ExecuteAsync(SeedScript.Compose(statement));
             }
 
             (await CountsAsync()).Should().Be(before, "a seed finds the conversation it already placed and does nothing");

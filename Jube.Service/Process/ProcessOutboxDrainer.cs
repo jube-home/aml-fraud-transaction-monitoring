@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Concurrent;
+using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
@@ -237,6 +238,7 @@ namespace Jube.Service.Process
 
                     if (delivered)
                     {
+                        JobWakeSignal.Signal(JobWakeNames.ProcessWorker);
                         announcer?.AnnounceProcess(row.TenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
                     }
                 }
@@ -254,33 +256,38 @@ namespace Jube.Service.Process
                     case HookOutcome.Deferred:
                         deferred = true;
                         break;
+                    case HookOutcome.Skipped:
+                    default:
+                        break;
                 }
             }
 
-            if (kind == ProcessEventKind.ActivationRuleMatched
-                && available.TryGetValue("processDefinitionKey", out var keyValue)
-                && keyValue?.ToString() is { Length: > 0 } definitionKey)
+            if (kind != ProcessEventKind.ActivationRuleMatched
+                || !available.TryGetValue("processDefinitionKey", out var keyValue)
+                || keyValue?.ToString() is not { Length: > 0 } definitionKey)
             {
-                matched++;
+                return (matched, fired, deferred);
+            }
 
-                var ruleGuid = available.TryGetValue("activationRuleGuid", out var guidValue) ? guidValue : null;
-                var ruleDedupKey = $"rule:{ruleGuid}:ev:{row.Id}";
+            matched++;
 
-                if (await instances.GetByDedupKeyAsync(ruleDedupKey, token).ConfigureAwait(false) is null
-                    && await RuleCapacityReachedAsync(definitionKey, instances, engineTenant, token)
-                        .ConfigureAwait(false))
-                {
-                    deferred = true;
-                }
-                else
-                {
-                    await starter.StartAsync(new StartProcessCommand(definitionKey, row.BusinessKey, ruleDedupKey,
-                        ProcessEventVariables.Map(null, kind, available), null, null,
-                        HookId: null, OutboxId: row.Id, StartedVia: ProcessInstanceService.ActivationRuleStartedVia),
-                        token).ConfigureAwait(false);
+            var ruleGuid = available.GetValueOrDefault("activationRuleGuid");
+            var ruleDedupKey = $"rule:{ruleGuid}:ev:{row.Id}";
 
-                    fired++;
-                }
+            if (await instances.GetByDedupKeyAsync(ruleDedupKey, token).ConfigureAwait(false) is null
+                && await RuleCapacityReachedAsync(definitionKey, instances, engineTenant, token)
+                    .ConfigureAwait(false))
+            {
+                deferred = true;
+            }
+            else
+            {
+                await starter.StartAsync(new StartProcessCommand(definitionKey, row.BusinessKey, ruleDedupKey,
+                    ProcessEventVariables.Map(null, kind, available), null, null,
+                    HookId: null, OutboxId: row.Id, StartedVia: ProcessInstanceService.ActivationRuleStartedVia),
+                    token).ConfigureAwait(false);
+
+                fired++;
             }
 
             return (matched, fired, deferred);
@@ -326,7 +333,7 @@ namespace Jube.Service.Process
             ProcessHook hook, ProcessOutbox row, IReadOnlyDictionary<string, object?> variables,
             ProcessInstanceRepository instances, ProcessStarter starter, string engineTenant, CancellationToken token)
         {
-            var dedupKey = hook.DedupePerBusinessKey && hook.BindingId is null
+            var dedupKey = hook is { DedupePerBusinessKey: true, BindingId: null }
                 ? $"hook:{hook.Id}:bk:{row.BusinessKey}"
                 : $"hook:{hook.Id}:ev:{row.Id}";
 

@@ -103,9 +103,15 @@
     <value>ایسکلیشن ہدف کی ترجیح اس اسٹیٹس سے زیادہ مضبوط ہونی چاہیے، یعنی کم ترجیحی نمبر۔</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>اسٹیٹس میں زیادہ سے زیادہ قیام 1 اور 525600 منٹ کے درمیان ہونا چاہیے، یا ہدف نہ ہونے پر خالی چھوڑ دیں۔</value>
+    <value>اسٹیٹس میں زیادہ سے زیادہ قیام 1 منٹ سے 365 دن تک ہونا چاہیے، یا ہدف نہ ہونے پر خالی چھوڑ دیں۔</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>پیش کردہ اکائیوں میں سے ایک منتخب کریں۔</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>{0} سے {1} تک کوئی مکمل عدد درج کریں۔</value>
   </data>
 </root>

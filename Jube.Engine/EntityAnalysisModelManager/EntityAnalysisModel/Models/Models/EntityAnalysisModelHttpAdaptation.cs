@@ -47,16 +47,18 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
         public int Id { get; init; }
         public string Name { get; set; }
+        public Guid Guid { get; set; }
         public bool ResponsePayload { get; set; }
         public bool ReportTable { get; set; }
+        public double? MonitoringThreshold { get; set; }
         public double Priority { get; set; }
         public string BreakerKey { get; set; }
         public HttpResilienceOptions Resilience { get; set; }
 
         public string HttpEndpoint
         {
-            get { return uri.ToString(); }
-            set { uri = new Uri(value); }
+            get => uri.ToString();
+            set => uri = new Uri(value);
         }
 
         public static bool IsPlainPath(string endpoint)
@@ -107,12 +109,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
         private async Task<string> SendAsync(string body, ILog log, CancellationToken token)
         {
-            using var request = new HttpRequestMessage
-            {
-                Method = HttpMethod.Post,
-                RequestUri = uri,
-                Content = new StringContent(body, Encoding.UTF8, "application/json")
-            };
+            using var request = new HttpRequestMessage(HttpMethod.Post, uri);
+            request.Content = new StringContent(body, Encoding.UTF8, "application/json");
 
             using var task = await httpClient.SendAsync(request, HttpCompletionOption.ResponseContentRead, token)
                 .ConfigureAwait(false);

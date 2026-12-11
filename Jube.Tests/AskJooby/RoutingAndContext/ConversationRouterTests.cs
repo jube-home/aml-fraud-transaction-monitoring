@@ -13,13 +13,11 @@
 
 
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Routing;
-using Jube.AskJooby.Routing.Interfaces;
 using Jube.AskJooby.Routing.Models;
 using Jube.Test.AskJooby.Scenario;
 using Xunit;
@@ -48,7 +46,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"));
             var ledger = new ConversationRouterLedger();
 
-            var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, default, null, null,
+            var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, null, null,
                 ledger, null, After("model-risk"), new ExemplarEmbeddingCache());
 
             agent.Should().Be("model-risk");
@@ -60,12 +58,12 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         [Fact]
         public async Task AClearChangeOfSubjectIsStillRoutedToItsOwnAgentAsync()
         {
-            var ask = "Pull the cases from last week";
+            const string ask = "Pull the cases from last week";
             var embedder = new ScriptedEmbeddingGenerator().Toward(ask, "case-analyst", 0.92);
             var ledger = new ConversationRouterLedger();
 
             var agent = await AgentRouter.RouteAsync(ask, new ScriptedModelClient((_, _) => new ScriptStep.Text("x")),
-                embedder, agents, default, null, null, ledger, null, After("model-risk"),
+                embedder, agents, null, null, ledger, null, After("model-risk"),
                 new ExemplarEmbeddingCache());
 
             agent.Should().Be("case-analyst");
@@ -80,7 +78,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var ledger = new ConversationRouterLedger();
             var off = After("model-risk") with { StickyEnabled = false };
 
-            var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, default, null, null,
+            var agent = await AgentRouter.RouteAsync("yes, do that", chat, embedder, agents, null, null,
                 ledger, null, off, new ExemplarEmbeddingCache());
 
             agent.Should().Be("model-risk");
@@ -95,8 +93,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"), utilityText: "general");
             var off = After("model-risk", reply) with { StickyEnabled = false };
 
-            await AgentRouter.RouteAsync("please carry on with the analysis you described", chat, null, agents,
-                default, null, null, null, null, off, new ExemplarEmbeddingCache());
+            await AgentRouter.RouteAsync("please carry on with the analysis you described", chat, null, agents, null, null, null, null, off, new ExemplarEmbeddingCache());
 
             var prompt = chat.UtilityPrompts.Should().ContainSingle().Subject;
 
@@ -111,7 +108,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         {
             var chat = new ScriptedModelClient((_, _) => new ScriptStep.Text("unused"));
 
-            await AgentRouter.RouteAsync(Subject, chat, null, agents, default, null, null, null, null, null,
+            await AgentRouter.RouteAsync(Subject, chat, null, agents, null, null, null, null, null,
                 new ExemplarEmbeddingCache());
 
             chat.UtilityPrompts.Should().ContainSingle().Which.Should().NotContain("previous turn");
@@ -123,7 +120,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var ledger = new ConversationRouterLedger();
 
             var agent = await AgentRouter.RouteAsync("yes", new ScriptedModelClient((_, _) => new ScriptStep.Text("x")),
-                null, agents, default, null, null, ledger, null, After("general"), new ExemplarEmbeddingCache());
+                null, agents, null, null, ledger, null, After("general"), new ExemplarEmbeddingCache());
 
             ledger.Last!.Stage.Should().NotBe(AgentRoutingStage.Conversation);
             agent.Should().Be("general");

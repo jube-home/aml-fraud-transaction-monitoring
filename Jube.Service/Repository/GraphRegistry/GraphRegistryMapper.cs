@@ -12,6 +12,7 @@
  */
 
 using System.Diagnostics.CodeAnalysis;
+using Jube.Data.Helpers;
 using Jube.Dto.Repository.GraphRegistry;
 using RegistryPoco = Jube.Data.Poco.GraphRegistry;
 
@@ -33,6 +34,10 @@ namespace Jube.Service.Repository.GraphRegistry
                 DefaultLayoutId = registryPoco.DefaultLayoutId ?? 1,
                 DefaultHops = registryPoco.DefaultHops ?? 2,
                 DefaultWindowDays = registryPoco.DefaultWindowDays ?? 30,
+                DefaultWindowInterval = registryPoco.DefaultWindowValue is null
+                    ? IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Interval ?? registryPoco.DefaultWindowInterval ?? "d"
+                    : registryPoco.DefaultWindowInterval,
+                DefaultWindowValue = registryPoco.DefaultWindowValue ?? IntervalDuration.FromDays(registryPoco.DefaultWindowDays ?? 30)?.Value,
                 RenderCap = registryPoco.RenderCap ?? 150,
                 HubPolicyId = registryPoco.HubPolicyId ?? 1,
                 Guid = registryPoco.Guid,
@@ -46,7 +51,7 @@ namespace Jube.Service.Repository.GraphRegistry
             };
 
         public static List<GraphRegistryDto> ToDto(IEnumerable<RegistryPoco> source) =>
-            source.Select(registryPoco => ToDto(registryPoco)).ToList();
+            [.. source.Select(registryPoco => ToDto(registryPoco))];
 
         public static RegistryPoco ToPoco(GraphRegistryDto dto) => new()
         {
@@ -59,7 +64,9 @@ namespace Jube.Service.Repository.GraphRegistry
             ContextKindId = (byte)(dto.ContextKindId is 1 or 2 ? dto.ContextKindId : 1),
             DefaultLayoutId = (byte)dto.DefaultLayoutId,
             DefaultHops = (byte)dto.DefaultHops,
-            DefaultWindowDays = dto.DefaultWindowDays,
+            DefaultWindowDays = IntervalDuration.WholeDays(dto.DefaultWindowInterval, dto.DefaultWindowValue) ?? 30,
+            DefaultWindowInterval = dto.DefaultWindowInterval,
+            DefaultWindowValue = dto.DefaultWindowValue,
             RenderCap = dto.RenderCap,
             HubPolicyId = (byte)dto.HubPolicyId
         };

@@ -30,6 +30,7 @@ using LinqToDB.Async;
 using Xunit;
 using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 using Jube.Dto.Options;
+using Jube.Dto.Query.AskJoobyRunMonitor;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {
@@ -45,7 +46,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         private const string Other = "case-analyst-trend";
         private const string Stable = "case-analyst";
 
-        private readonly List<Jube.Data.Context.DbContext> opened = [];
+        private readonly List<Data.Context.DbContext> opened = [];
         private readonly TurnScenario scenario = new(fx);
 
         public Task InitializeAsync()
@@ -90,6 +91,16 @@ namespace Jube.Test.AskJooby.RunMonitor
             }
         }
 
+        private async Task<AskJoobyRunMonitorRowDto> OnlyRowAsync(string user)
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            var roots = await dbContext.AskJoobyRun
+                .Where(w => w.CreatedUser == user && w.ParentAskJoobyRunId == null).Select(s => s.Id).ToListAsync();
+
+            return (await (await MonitorAsync(user)).GetAsync(roots.Should().ContainSingle().Subject)).Summary;
+        }
+
         private async Task<AskJoobyRunMonitorService> MonitorAsync(string user)
         {
             await using (var dbContext = fx.GetDbContext())
@@ -120,7 +131,7 @@ namespace Jube.Test.AskJooby.RunMonitor
 
         private static ScriptStep.ToolCall Plan(params (string Step, string Specialist)[] steps)
         {
-            var list = steps.Select(s => (object)new Dictionary<string, object?>
+            var list = steps.Select(object (s) => new Dictionary<string, object?>
             {
                 ["step"] = s.Step, ["specialist"] = s.Specialist, ["check"] = "a result is returned"
             }).ToList();
@@ -145,10 +156,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             var turn = await scenario.RunAsync(client, new Dictionary<string, string>(), tenantId: tenant,
                 userName: user);
 
-            var monitor = await MonitorAsync(user);
-            var list = await monitor.ListAsync(null);
-
-            var row = list.Rows.Should().ContainSingle().Subject;
+            var row = await OnlyRowAsync(user);
 
             row.Ask.Should().Be(TurnScenario.DefaultAsk);
             row.StateId.Should().Be((int)AskJoobyRunMonitorState.Completed);
@@ -158,7 +166,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             row.ModelCalls.Should().BeGreaterThanOrEqualTo(2);
             row.Health.Should().BeEmpty();
 
-            var detail = await monitor.GetAsync(row.RootRunId);
+            var detail = await (await MonitorAsync(user)).GetAsync(row.RootRunId);
 
             detail.Nodes.Should().ContainSingle();
             detail.Path.HasPlan.Should().BeFalse();
@@ -176,7 +184,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyMaxModelCallsPerTurn"] = "4" },
                 tenantId: tenant, userName: user);
 
-            var row = (await (await MonitorAsync(user)).ListAsync(null)).Rows.Should().ContainSingle().Subject;
+            var row = await OnlyRowAsync(user);
 
             row.StateId.Should().Be((int)AskJoobyRunMonitorState.WrappedUp);
             row.StopReasonId.Should().Be((byte)TurnStopReason.IterationCap);
@@ -202,7 +210,7 @@ namespace Jube.Test.AskJooby.RunMonitor
             await scenario.RunAsync(client, new Dictionary<string, string>(), tenantId: tenant, userName: user);
 
             var monitor = await MonitorAsync(user);
-            var row = (await monitor.ListAsync(null)).Rows.Should().ContainSingle().Subject;
+            var row = await OnlyRowAsync(user);
             var detail = await monitor.GetAsync(row.RootRunId);
 
             detail.Path.HasPlan.Should().BeTrue(string.Join(", ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}")));

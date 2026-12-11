@@ -15,7 +15,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { Plus, X } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import { useJoobyContextStore } from '../stores/joobyContext'
 import { useJoobyWidgetStore } from './widgetState'
 import JoobyChat from './JoobyChat.vue'
@@ -113,31 +113,21 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     v-show="open"
     id="jooby-widget-panel"
     :aria-label="t('askJooby.widgetTitle')"
-    class="z-40 flex w-[24rem] shrink-0 flex-col gap-1.5 border-s border-base-300 bg-base-100 p-2 max-lg:fixed max-lg:end-0 max-lg:top-16 max-lg:bottom-0 max-lg:w-[min(24rem,100vw)] max-lg:shadow-lg"
+    class="absolute inset-y-0 end-0 z-40 flex w-[min(24rem,100%)] flex-col gap-1.5 overflow-hidden border-s border-base-300 bg-base-100 p-2 shadow-lg"
     data-testid="widget-panel"
   >
     <div class="flex items-center justify-between">
       <h2 ref="heading" tabindex="-1" class="font-semibold outline-none">
         {{ t('askJooby.widgetTitle') }}
       </h2>
-      <div class="flex gap-1">
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs btn-square"
-          :aria-label="t('askJooby.newConversation')"
-          @click="restart"
-        >
-          <Plus aria-hidden="true" class="size-4" />
-        </button>
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs btn-square"
-          :aria-label="t('askJooby.closeChat')"
-          @click="close"
-        >
-          <X aria-hidden="true" class="size-4" />
-        </button>
-      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-square"
+        :aria-label="t('askJooby.newConversation')"
+        @click="restart"
+      >
+        <Plus aria-hidden="true" class="size-4" />
+      </button>
     </div>
     <p
       class="badge badge-ghost badge-sm max-w-full justify-start truncate"

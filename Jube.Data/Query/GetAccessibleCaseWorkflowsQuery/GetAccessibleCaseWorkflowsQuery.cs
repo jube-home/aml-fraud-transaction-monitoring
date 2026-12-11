@@ -17,7 +17,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetAccessibleCaseWorkflowsQuery
@@ -39,10 +38,13 @@ namespace Jube.Data.Query.GetAccessibleCaseWorkflowsQuery
                                                                    && (r.Deleted == 0 || r.Deleted == null)
                                                                    && callerRole.Contains(r.RoleRegistryGuid)))
                 .OrderBy(o => o.EntityAnalysisModel.Name).ThenBy(o => o.Name)
-                .Select(s => new { s.Guid, s.Name, ModelName = s.EntityAnalysisModel.Name })
+                .Select(s => new
+                {
+                    s.Guid, s.Name, ModelName = s.EntityAnalysisModel.Name, ModelGuid = s.EntityAnalysisModel.Guid
+                })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return rows.Select(r => new AccessibleCaseWorkflow(r.Guid, r.Name, r.ModelName)).ToList();
+            return [..rows.Select(r => new AccessibleCaseWorkflow(r.Guid, r.Name, r.ModelName, r.ModelGuid))];
         }
     }
 }

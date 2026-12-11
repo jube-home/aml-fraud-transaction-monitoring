@@ -64,6 +64,7 @@ async function mountList() {
   }
 
   harness = await mountWith(CasesList, {
+    workflow: 'w1',
     page,
     sort: 1,
     editable: false,
@@ -77,12 +78,21 @@ async function mountList() {
 }
 
 describe('Cases list keyboard', () => {
-  it('moves the cursor with j and k, opens with Enter and peeks with p', async () => {
-    const { open, peek } = await mountList()
+  it('moves the cursor with j and k, opens with Enter and expands the peek with p', async () => {
+    const { open } = await mountList()
+    const expand = vi.fn()
+    const marked = document.createElement('div')
+    const button = document.createElement('button')
 
-    press('p')
+    marked.className = 'tabulator-row'
+    marked.setAttribute('aria-current', 'true')
+    button.dataset.testid = 'grid-expand'
+    button.addEventListener('click', expand)
+    marked.append(button)
+    document.body.append(harness!.root)
+    harness!.byTestId('cases-list')!.append(marked)
+
     press('Enter')
-    expect(peek).not.toHaveBeenCalled()
     expect(open).not.toHaveBeenCalled()
 
     press('j')
@@ -92,7 +102,7 @@ describe('Cases list keyboard', () => {
     press('Enter')
     await harness!.settle()
 
-    expect(peek).toHaveBeenCalledWith(11)
+    expect(expand).toHaveBeenCalledTimes(1)
     expect(open).toHaveBeenCalledWith(11)
   })
 

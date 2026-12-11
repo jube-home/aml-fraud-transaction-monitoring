@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>یہ قدر فہرست میں پہلے سے موجود ہے۔</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>قدر میں کاما نہیں ہو سکتا، کیونکہ کاما فہرست کی قدروں کو الگ کرتا ہے۔</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>ایک درست فہرست درکار ہے۔</value>
   </data>

@@ -14,8 +14,10 @@
 <script setup vapor lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { LogOut } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
+import { BookOpen, KeyRound, LogOut } from 'lucide-vue-next'
 import type { Me } from '../auth/me'
+import { documentationAddress } from '../layout/documentation'
 import { useSessionActions } from '../auth/session'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
@@ -30,9 +32,8 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
 <template>
   <button
     type="button"
-    class="btn btn-ghost btn-sm gap-2"
+    class="btn btn-ghost btn-sm gap-2 max-sm:px-1 [anchor-name:--account-menu]"
     popovertarget="account-menu"
-    style="anchor-name: --account-menu"
     data-testid="account-button"
   >
     <span class="avatar avatar-placeholder" aria-hidden="true">
@@ -46,8 +47,7 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
   <div
     id="account-menu"
     popover
-    class="dropdown dropdown-end card card-sm z-50 mt-2 w-72 bg-base-100 shadow-md"
-    style="position-anchor: --account-menu"
+    class="dropdown dropdown-end card card-sm z-50 mt-2 w-72 bg-base-100 shadow-md [position-anchor:--account-menu]"
   >
     <div class="card-body gap-3">
       <p class="text-sm">
@@ -58,6 +58,25 @@ const initials = computed(() => props.me.userName.slice(0, 2).toUpperCase())
         <ThemeSwitcher />
         <LocaleSwitcher />
       </div>
+      <RouterLink
+        v-if="props.me.canChangePassword"
+        :to="{ name: 'changePassword' }"
+        class="btn btn-sm justify-start"
+        data-testid="account-change-password"
+      >
+        <KeyRound aria-hidden="true" class="size-4" />
+        {{ t('changePassword.title') }}
+      </RouterLink>
+      <a
+        class="btn btn-sm justify-start"
+        :href="documentationAddress"
+        target="_blank"
+        rel="noopener"
+        data-testid="account-documentation"
+      >
+        <BookOpen aria-hidden="true" class="size-4" />
+        {{ t('shell.documentation') }}
+      </a>
       <button type="button" class="btn btn-sm justify-start" @click="signOut">
         <LogOut aria-hidden="true" class="size-4" />
         {{ t('shell.signOut') }}

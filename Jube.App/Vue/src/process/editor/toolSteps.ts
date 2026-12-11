@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+import { safeVariable } from './conditions'
 import type { ProcessTool } from '../toolApi'
 import type { NameValue } from './moddleAccess'
 
@@ -42,9 +43,7 @@ export function toolNameOf(topic: string | null | undefined): string | null {
     : null
 }
 
-export function safeVariable(activityId: string): string {
-  return activityId.replace(/[^A-Za-z0-9_]/g, '_')
-}
+export { safeVariable }
 
 export function outcomeVariable(stepId: string): string {
   return `${safeVariable(stepId)}_outcome`
@@ -77,37 +76,42 @@ export function groupTools(tools: ProcessTool[], query: string): ToolGroup[] {
   return [...groups.entries()].map(([name, list]) => ({ name, tools: list }))
 }
 
-const caseExpression = new RegExp(`^\\$\\{\\s*${caseVariable}\\s*\\}$`)
-const outcomeExpression = /^\$\{\s*([A-Za-z_][A-Za-z0-9_]*)_outcome\s*\}$/
-const variableExpression = /^\$\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}$/
+const outcomeSuffix = '_outcome'
 
-export function bindingOf(raw: string | undefined): ParameterBinding {
-  const text = raw ?? ''
+export function bindingOf(input: NameValue | undefined): ParameterBinding {
+  const variable = input?.variable ?? ''
 
-  if (caseExpression.test(text)) return { source: 'case', value: '' }
+  if (variable === caseVariable) return { source: 'case', value: '' }
 
-  const outcome = outcomeExpression.exec(text)
+  if (variable.endsWith(outcomeSuffix) && variable.length > outcomeSuffix.length)
+    return { source: 'choice', value: variable.slice(0, -outcomeSuffix.length) }
 
-  if (outcome !== null) return { source: 'choice', value: outcome[1]! }
+  if (variable !== '') return { source: 'variable', value: variable }
 
-  const variable = variableExpression.exec(text)
-
-  if (variable !== null) return { source: 'variable', value: variable[1]! }
-
-  return { source: 'value', value: text }
+  return { source: 'value', value: input?.value ?? '' }
 }
 
-export function rawOf(binding: ParameterBinding): string {
+function bound(name: string, variable: string): NameValue {
+  return variable === '' ? { name, value: '' } : { name, value: '', variable }
+}
+
+export function inputOf(name: string, binding: ParameterBinding): NameValue {
+  const chosen = binding.value.trim()
+
   switch (binding.source) {
     case 'case':
-      return `\${${caseVariable}}`
+      return bound(name, caseVariable)
     case 'choice':
-      return binding.value.trim() === '' ? '' : `\${${outcomeVariable(binding.value.trim())}}`
+      return bound(name, chosen === '' ? '' : outcomeVariable(chosen))
     case 'variable':
-      return binding.value.trim() === '' ? '' : `\${${binding.value.trim()}}`
+      return bound(name, chosen)
     default:
-      return binding.value
+      return { name, value: binding.value }
   }
+}
+
+export function isBlank(input: NameValue): boolean {
+  return input.value.trim() === '' && (input.variable ?? '') === ''
 }
 
 export const variablePattern = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
@@ -121,9 +125,9 @@ export function inputsFor(
 
     if (binding === undefined) return []
 
-    const raw = rawOf(binding)
+    const input = inputOf(parameter.name, binding)
 
-    return raw.trim() === '' && !parameter.required ? [] : [{ name: parameter.name, value: raw }]
+    return isBlank(input) && !parameter.required ? [] : [input]
   })
 }
 
@@ -134,7 +138,7 @@ export function bindingsFrom(
   return Object.fromEntries(
     tool.parameters.map((parameter) => [
       parameter.name,
-      bindingOf(inputs.find((input) => input.name === parameter.name)?.value),
+      bindingOf(inputs.find((input) => input.name === parameter.name)),
     ]),
   )
 }

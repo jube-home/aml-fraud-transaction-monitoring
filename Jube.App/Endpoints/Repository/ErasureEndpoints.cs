@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Microsoft.Extensions.Localization;
 using Jube.Service.Exceptions.Repository.Erasure;
 using System;
@@ -40,21 +41,25 @@ namespace Jube.App.Endpoints.Repository
             var group = endpoints.MapGroup(Base).RequireAuthorization().WithTags("Erasure");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(ErasureService.RequiredPermissions)
                 .Produces<List<ErasureRequestDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureList");
             group.MapPost("Preview", PreviewAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.RequestPermissions)
                 .Produces<ErasurePreviewDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasurePreview");
             group.MapPost("Request", RequestAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.RequestPermissions)
                 .Produces<ErasureRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureRequest");
             group.MapPost("Approve", ApproveAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.ApprovePermissions)
                 .Produces<ErasureRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -62,6 +67,7 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureApprove");
             group.MapPost("Reject", RejectAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.ApprovePermissions)
                 .Produces<ErasureRequestDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -69,12 +75,14 @@ namespace Jube.App.Endpoints.Repository
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureReject");
             group.MapPost("Retract/{guid:guid}", RetractAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.RequestPermissions)
                 .Produces<ErasureRequestDto>()
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureRetract");
             group.MapPost("Export", ExportAsync).ValidateAntiforgeryForCookieSessions()
+                .RequirePermission(ErasureService.RequestPermissions)
                 .Produces<SubjectExportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)

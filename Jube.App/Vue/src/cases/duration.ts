@@ -38,3 +38,20 @@ export function relativeText(
     ? t('cases.time.in', { duration: durationText(t, minutes, number) })
     : t('cases.time.overdue', { duration: durationText(t, minutes, number) })
 }
+
+export function clockText(
+  t: Translate,
+  minutes: number,
+  number: (value: number) => string,
+): string {
+  const total = Math.floor(Math.abs(minutes))
+  const unit = (key: string, n: number) => t(`cases.time.${key}`, { n: number(n) })
+
+  if (total < 60) return unit('minutes', total)
+
+  if (total < 1440) {
+    return `${unit('hours', Math.floor(total / 60))} ${unit('minutes', total % 60)}`
+  }
+
+  return `${unit('days', Math.floor(total / 1440))} ${unit('hours', Math.floor((total % 1440) / 60))}`
+}

@@ -12,6 +12,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
+import { EditorView } from '@codemirror/view'
 import { defineComponent, h, type Plugin } from 'vue'
 import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import { fieldControlsKey, type FieldControls } from '../../formModel/fieldControlsKey'
@@ -128,5 +129,119 @@ describe('SchemaField with a swapped control', () => {
     harness = await mountWith(SchemaField, { field, values: { definitionKey: 'review' } })
 
     expect((harness.byTestId('field-definitionKey') as HTMLInputElement).value).toBe('review')
+  })
+})
+
+describe('SchemaField with a swapped control on a switch', () => {
+  const toggle = { ...field, name: 'reportTable', label: 'Archive Key', type: 'boolean' }
+
+  it('keeps the switch and draws the control beneath it, relaying its change', async () => {
+    harness = await mountWith(
+      SchemaField,
+      { field: toggle, values: { reportTable: true } },
+      ['change'],
+      [providing({ reportTable: swapped })],
+    )
+
+    expect((harness.byTestId('field-reportTable') as HTMLInputElement).checked).toBe(true)
+    expect(harness.byTestId('swapped')).not.toBeNull()
+    expect(harness.root.textContent).toContain('Archive Key')
+  })
+
+  it('draws only the switch when no control is swapped in', async () => {
+    harness = await mountWith(SchemaField, { field: toggle, values: { reportTable: false } })
+
+    expect((harness.byTestId('field-reportTable') as HTMLInputElement).checked).toBe(false)
+    expect(harness.byTestId('swapped')).toBeNull()
+  })
+})
+
+describe('SchemaField with options and a lookup', () => {
+  it('lets the lookup supply the choices, keeping the options for labels elsewhere', async () => {
+    harness = await mountWith(SchemaField, {
+      field: {
+        ...field,
+        name: 'decisionKindId',
+        type: 'integer',
+        widget: 'select',
+        options: [
+          { key: 'Kind.Start', value: 0, label: 'Start a process' },
+          { key: 'Kind.Close', value: 1, label: 'Decide closing a case' },
+        ],
+        lookup: {
+          source: '/api/ProcessBinding/DecisionsByEntityGuid',
+          textField: 'name',
+          valueField: 'id',
+          parentField: 'entityGuid',
+          allowEmpty: false,
+          upperField: null,
+        },
+      },
+      values: { decisionKindId: 0, entityGuid: '' },
+    })
+
+    expect(harness.root.textContent).not.toContain('Decide closing a case')
+  })
+})
+
+describe('SchemaField with a SQL widget', () => {
+  const sql = { ...field, name: 'showSql', label: 'Show SQL', widget: 'sql' }
+
+  it('draws the SQL frame with the bound parameters and the typed value', async () => {
+    harness = await mountWith(SchemaField, { field: sql, values: { showSql: 'select true' } }, [
+      'change',
+    ])
+
+    const box = harness.byTestId('field-showSql')!
+
+    expect(box.querySelector('.cm-content')?.textContent).toBe('select true')
+    expect([...box.querySelectorAll('kbd')].map((key) => key.textContent)).toEqual([
+      '@Id',
+      '@CaseKeyValue',
+    ])
+    expect(box.querySelector('textarea')).toBeNull()
+    expect(harness.byTestId('case-sql-author-access')).not.toBeNull()
+  })
+
+  it('emits what is typed in the editor', async () => {
+    harness = await mountWith(SchemaField, { field: sql, values: { showSql: '' } }, ['change'])
+
+    const content = harness.byTestId('field-showSql')!.querySelector('.cm-content') as HTMLElement
+    const view = EditorView.findFromDOM(content)!
+
+    view.dispatch({ changes: { from: 0, insert: 'select false' } })
+    await harness.settle()
+
+    expect(harness.mounted.emitted.change).toEqual([['showSql', 'select false']])
+  })
+})
+
+describe('SchemaField for a name stored as a token', () => {
+  const tokenField = { ...field, name: 'name', label: 'Name', token: true } satisfies FormField
+
+  it('says how a typed name will be saved when escaping changes it', async () => {
+    harness = await mountWith(SchemaField, { field: tokenField, values: { name: 'Txn Amount' } })
+
+    expect(harness.byTestId('saved-as-name')?.textContent).toContain('Will be saved as Txn_Amount')
+  })
+
+  it('says nothing when the name is already a token', async () => {
+    harness = await mountWith(SchemaField, { field: tokenField, values: { name: 'Txn_Amount' } })
+
+    expect(harness.byTestId('saved-as-name')).toBeNull()
+  })
+
+  it('says nothing for a field that is not a token, nor for a read-only one', async () => {
+    harness = await mountWith(SchemaField, { field, values: { definitionKey: 'Txn Amount' } })
+
+    expect(harness.byTestId('saved-as-definitionKey')).toBeNull()
+
+    harness.unmount()
+    harness = await mountWith(SchemaField, {
+      field: { ...tokenField, readOnly: true },
+      values: { name: 'Txn Amount' },
+    })
+
+    expect(harness.byTestId('saved-as-name')).toBeNull()
   })
 })

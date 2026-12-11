@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220429125021)]
-    public class AddUserRoleRegistryTableIndex : Migration
+    public class AddUserRoleRegistryTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.GitHubIssueBranch139
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20263107180000)]
-    public class AddEntityAnalysisModelActivationRuleCounterHistoryTable : Migration
+    public class AddEntityAnalysisModelActivationRuleCounterHistoryTable : AnnouncedMigration
     {
         public override void Up()
         {

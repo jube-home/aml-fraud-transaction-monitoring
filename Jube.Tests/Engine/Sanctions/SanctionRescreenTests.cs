@@ -266,16 +266,16 @@ namespace Jube.Test.Engine.Sanctions
                 SanctionEntryHash = hash, CreatedDate = now, Deleted = 0
             };
 
-            var (inserted, insertOutcome) = await repository.UpsertAsync(Row("h1"), default, 11);
+            var (inserted, insertOutcome) = await repository.UpsertAsync(Row("h1"), 11);
             insertOutcome.Should().Be(SanctionEntryUpsertOutcome.Inserted);
             (await dbContext.SanctionEntry.SingleAsync(w => w.Id == inserted.Id)).LastImportId.Should().Be(11);
 
-            var (_, unchangedOutcome) = await repository.UpsertAsync(Row("h1"), default, 12);
+            var (_, unchangedOutcome) = await repository.UpsertAsync(Row("h1"), 12);
             unchangedOutcome.Should().Be(SanctionEntryUpsertOutcome.Unchanged);
             (await dbContext.SanctionEntry.SingleAsync(w => w.Id == inserted.Id)).LastImportId.Should().Be(11);
 
             await repository.DeleteAsync(inserted.Id, "test");
-            var (_, revivedOutcome) = await repository.UpsertAsync(Row("h1"), default, 13);
+            var (_, revivedOutcome) = await repository.UpsertAsync(Row("h1"), 13);
             revivedOutcome.Should().Be(SanctionEntryUpsertOutcome.Revived);
             (await dbContext.SanctionEntry.SingleAsync(w => w.Id == inserted.Id)).LastImportId.Should().Be(13);
 

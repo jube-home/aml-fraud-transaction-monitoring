@@ -18,7 +18,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { ShieldAlert } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import { useStoryPath } from '../composables/useStoryPath'
-import { emptyFilter, readConversationsPermission } from './conversationSearchApi'
+import { conversationsPermissions, emptyFilter } from './conversationSearchApi'
 import type { ConversationsView } from './conversationGrid'
 import ConversationStory from './ConversationStory.vue'
 
@@ -26,7 +26,9 @@ const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const { start, generation, remember } = useStoryPath()
 
-const allowed = computed(() => hasPermission(me.data.value, readConversationsPermission))
+const allowed = computed(() =>
+  conversationsPermissions.some((permission) => hasPermission(me.data.value, permission)),
+)
 
 const view = ref<ConversationsView>({ applied: { ...emptyFilter }, cursors: [null] })
 </script>

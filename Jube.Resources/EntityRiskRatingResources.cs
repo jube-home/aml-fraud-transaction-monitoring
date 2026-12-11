@@ -30,6 +30,7 @@ namespace Jube.Resources
         public const string RatingsMaxCount = nameof(RatingsMaxCount);
         public const string RequestAlreadyPending = nameof(RequestAlreadyPending);
         public const string RequestNotFound = nameof(RequestNotFound);
+        public const string CaseNotFound = nameof(CaseNotFound);
         public const string RequestNotPending = nameof(RequestNotPending);
         public const string RetractByAnotherUser = nameof(RetractByAnotherUser);
         public const string DecideOwnRequest = nameof(DecideOwnRequest);

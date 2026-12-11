@@ -75,16 +75,7 @@ namespace Jube.Data.Query.GetEntityVersionHistoryQuery
                 .FirstOrDefaultAsync(token);
         }
 
-        public async Task<IReadOnlyList<VersionFieldChange>> CompareAsync(int fromId, int toId,
-            CancellationToken token = default)
-        {
-            var from = await ByIdAsync(fromId, token);
-            var to = await ByIdAsync(toId, token);
-
-            return VersionDiff.Compare(from, to);
-        }
-
-        private IOrderedQueryable<TVersion> OrderByRecency(IQueryable<TVersion> query)
+        private static IOrderedQueryable<TVersion> OrderByRecency(IQueryable<TVersion> query)
         {
             return query.OrderByDescending(PropertySelector<int>(IdPropertyName));
         }
@@ -103,8 +94,11 @@ namespace Jube.Data.Query.GetEntityVersionHistoryQuery
         {
             var parameter = Expression.Parameter(typeof(TVersion), "x");
             var property = Expression.Property(parameter, CreatedDatePropertyName);
-            var fromConstant = Expression.Constant(from, property.Type);
-            var toConstant = Expression.Constant(to, property.Type);
+            var bounds = Expression.Constant(Tuple.Create(from, to));
+            var fromConstant = Expression.Convert(Expression.Property(bounds, nameof(Tuple<,>.Item1)),
+                property.Type);
+            var toConstant = Expression.Convert(Expression.Property(bounds, nameof(Tuple<,>.Item2)),
+                property.Type);
 
             var body = Expression.AndAlso(
                 Expression.GreaterThanOrEqual(property, fromConstant),

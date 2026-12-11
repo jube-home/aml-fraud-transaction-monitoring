@@ -69,4 +69,16 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>تفصیل {0} حروف سے زیادہ نہیں ہو سکتی۔</value>
   </data>
+    <data name="NameNotReferable" xml:space="preserve">
+    <value>یہ نام SQL میں پیرامیٹر کے طور پر استعمال نہیں کیا جا سکتا۔</value>
+  </data>
+    <data name="RenameLockedTile" xml:space="preserve">
+    <value>نام تبدیل نہیں کیا جا سکتا کیونکہ مقفل ٹائل "{0}" اسے استعمال کرتا ہے۔</value>
+  </data>
+    <data name="RenameTokenInUse" xml:space="preserve">
+    <value>ٹائل "{0}" پہلے ہی @{1} کو اعلان کیے بغیر استعمال کرتا ہے، اس لیے اس نام میں تبدیلی سے وہ ٹائل جو پڑھتا ہے وہ بدل جائے گا۔</value>
+  </data>
+    <data name="RenameTileNotRewritable" xml:space="preserve">
+    <value>نئے نام کے لیے ٹائل "{0}" کا SQL اپ ڈیٹ نہیں ہو سکا۔</value>
+  </data>
 </root>

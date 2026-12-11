@@ -25,6 +25,7 @@ namespace Jube.Resources
         public const string ArchiveNotFound = nameof(ArchiveNotFound);
         public const string LimitTooLarge = nameof(LimitTooLarge);
         public const string ResultUnavailable = nameof(ResultUnavailable);
+        public const string ChartUnavailable = nameof(ChartUnavailable);
         public const string OnlineTimeLimit = nameof(OnlineTimeLimit);
         public const string PendingLimitModel = nameof(PendingLimitModel);
         public const string PendingLimitTenant = nameof(PendingLimitTenant);

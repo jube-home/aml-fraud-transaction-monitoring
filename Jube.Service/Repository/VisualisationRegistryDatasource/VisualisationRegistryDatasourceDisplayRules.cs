@@ -47,7 +47,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
             List<IntrospectColumn> columns, VisualisationRegistryDatasourceIntrospectionRequestDto request)
         {
             var frame = new DatasourceFrame(
-                columns.Select(c => new DatasourceColumn(c.Name, c.Ordinal, c.DataTypeName, c.DataType)).ToList(),
+                [.. columns.Select(c => new DatasourceColumn(c.Name, c.Ordinal, c.DataTypeName, c.DataType))],
                 []);
 
             foreach (var kind in DatasourceChartKinds.All)
@@ -56,11 +56,11 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 {
                     DatasourceChartMappingResolver.Resolve(kind, frame, null);
 
-                    result.Kinds.Add(new DatasourceKindFitDto { KindId = (int)kind.Kind, FitsByPosition = true });
+                    result.Kinds.Add(new VisualisationRegistryDatasourceKindFitDto { KindId = (int)kind.Kind, FitsByPosition = true });
                 }
                 catch (DatasourceChartException ex)
                 {
-                    result.Kinds.Add(new DatasourceKindFitDto
+                    result.Kinds.Add(new VisualisationRegistryDatasourceKindFitDto
                     {
                         KindId = (int)kind.Kind,
                         FitsByPosition = false,
@@ -111,13 +111,15 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                     return;
                 }
 
-                if (!overrides.TryAdd((DatasourceChartRole)entry.RoleId, DatasourceInput.Maybe(entry.Columns) ?? []))
+                if (overrides.TryAdd((DatasourceChartRole)entry.RoleId, DatasourceInput.Maybe(entry.Columns) ?? []))
                 {
-                    result.MappingError = chartText.Message(DatasourceMessages.RoleAssignedTwice,
-                        DatasourceChartText.RoleTerm((DatasourceChartRole)entry.RoleId));
-
-                    return;
+                    continue;
                 }
+
+                result.MappingError = chartText.Message(DatasourceMessages.RoleAssignedTwice,
+                    DatasourceChartText.RoleTerm((DatasourceChartRole)entry.RoleId));
+
+                return;
             }
 
             try
@@ -126,7 +128,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
 
                 result.ResolvedMapping =
                 [
-                    .. selected.Roles.Where(r => mapping.Has(r.Role)).Select(r => new DatasourceResolvedRoleDto
+                    .. selected.Roles.Where(r => mapping.Has(r.Role)).Select(r => new VisualisationRegistryDatasourceResolvedRoleDto
                     {
                         RoleId = (int)r.Role,
                         Columns = [.. mapping.Many(r.Role)],
@@ -178,7 +180,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
         }
 
         internal (DatasourceDisplayKind? Kind, Dictionary<DatasourceChartRole, IReadOnlyList<string>> Mapping)
-            ValidatePreviewRequest(DatasourcePreviewRequestDto request)
+            ValidatePreviewRequest(VisualisationRegistryDatasourcePreviewRequestDto request)
         {
             var failures = new List<ValidationFailure>();
 
@@ -254,7 +256,7 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 }
             }
 
-            request.Card = DatasourceInput.Maybe(request.Card) ?? new DatasourceCardRequestDto();
+            request.Card = DatasourceInput.Maybe(request.Card) ?? new VisualisationRegistryDatasourceCardRequestDto();
             request.Card.Parameters = DatasourceInput.Maybe(request.Card.Parameters) ?? [];
 
             if (request.Card.Parameters.Any(p => DatasourceInput.Maybe(p) is null))
@@ -272,108 +274,125 @@ namespace Jube.Service.Repository.VisualisationRegistryDatasource
                 });
             }
 
-            if (failures.Count > 0)
-            {
-                throw new DtoValidationException(new ValidationResult(failures));
-            }
-
-            return (kind, mapping);
+            return failures.Count > 0
+                ? throw new DtoValidationException(new ValidationResult(failures))
+                : (kind, mapping);
         }
 
-        internal async Task<IReadOnlyDictionary<int, IReadOnlyList<string>>?> ResolveRoleColumnsAsync(
-            VisualisationRegistryDatasourceDto model, CancellationToken token)
+        internal async Task<(IReadOnlyDictionary<int, IReadOnlyList<string>>? RoleColumns,
+            IReadOnlyCollection<string>? GridHidden)> ResolveSeriesAsync(VisualisationRegistryDatasourceDto model,
+            CancellationToken token)
         {
             var entries = (DatasourceInput.Maybe(model.Mapping) ?? []).Where(e => e.Columns is { Count: > 0 }).ToList();
+            var hidden = (DatasourceInput.Maybe(model.GridHidden) ?? []).Distinct(StringComparer.Ordinal).ToList();
 
-            if (model.DisplayKindId == 0 && entries.Count == 0)
+            if (model.DisplayKindId == 0 && entries.Count == 0 && hidden.Count == 0)
             {
-                return null;
+                return (null, null);
             }
 
             var introspected = await new IntrospectQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(model.VisualisationRegistryId, model.Command!,
-                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString,
+                    dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString"),
                     log, allowedTables(), token).ConfigureAwait(false);
 
             var known = introspected.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-            var failures = new List<ValidationFailure>();
+            List<ValidationFailure> failures =
+            [
+                .. entries.SelectMany(e => e.Columns).Where(c => !known.Contains(c)).Distinct()
+                    .Select(name => new ValidationFailure(nameof(model.Mapping),
+                        chartText.Message(DatasourceMessages.MappingColumnUnknown, name))
+                    {
+                        ErrorCode = "MappingColumnUnknown"
+                    }),
+                .. hidden.Where(c => !known.Contains(c))
+                    .Select(name => new ValidationFailure(nameof(model.GridHidden),
+                        chartText.Message(DatasourceMessages.GridHiddenColumnUnknown, name))
+                    {
+                        ErrorCode = "GridHiddenColumnUnknown"
+                    })
+            ];
 
-            foreach (var name in entries.SelectMany(e => e.Columns).Where(c => !known.Contains(c)).Distinct())
+            if (failures.Count > 0 || !(model.DisplayKindId > 0))
             {
-                failures.Add(new ValidationFailure(nameof(model.Mapping),
-                    chartText.Message(DatasourceMessages.MappingColumnUnknown, name))
+                return SeriesOrThrow(failures, entries, hidden);
+            }
+
+            if (!DatasourceChartKinds.TryGet(model.DisplayKindId, out var kind))
+            {
+                failures.Add(new ValidationFailure(nameof(model.DisplayKindId),
+                    strings[VisualisationRegistryDatasourceResources.DisplayKindIdInvalid])
                 {
-                    ErrorCode = "MappingColumnUnknown"
+                    ErrorCode = "DisplayKindIdInvalid"
+                });
+
+                return SeriesOrThrow(failures, entries, hidden);
+            }
+
+            if (kind.Kind == DatasourceDisplayKind.Template)
+            {
+                try
+                {
+                    DatasourceTemplate.Validate(model.TemplateText);
+                }
+                catch (DatasourceChartException ex)
+                {
+                    failures.Add(new ValidationFailure(nameof(model.TemplateText), chartText.Describe(ex))
+                    {
+                        ErrorCode = "TemplateInvalid"
+                    });
+                }
+            }
+
+            var frame = new DatasourceFrame(
+            [
+                .. introspected.Select(c =>
+                    new DatasourceColumn(c.Name, c.Ordinal, c.DataTypeName, c.DataType))
+            ], []);
+
+            var overrides = entries.ToDictionary(e => (DatasourceChartRole)e.RoleId,
+                IReadOnlyList<string> (e) => e.Columns);
+
+            try
+            {
+                DatasourceChartMappingResolver.Resolve(kind, frame, overrides);
+            }
+            catch (DatasourceChartException ex)
+            {
+                failures.Add(new ValidationFailure(nameof(model.Mapping), chartText.Describe(ex))
+                {
+                    ErrorCode = "MappingUnsatisfied"
                 });
             }
 
-            if (failures.Count == 0 && model.DisplayKindId > 0)
-            {
-                if (!DatasourceChartKinds.TryGet(model.DisplayKindId, out var kind))
-                {
-                    failures.Add(new ValidationFailure(nameof(model.DisplayKindId),
-                        strings[VisualisationRegistryDatasourceResources.DisplayKindIdInvalid])
-                    {
-                        ErrorCode = "DisplayKindIdInvalid"
-                    });
-                }
-                else
-                {
-                    if (kind.Kind == DatasourceDisplayKind.Template)
-                    {
-                        try
-                        {
-                            DatasourceTemplate.Validate(model.TemplateText);
-                        }
-                        catch (DatasourceChartException ex)
-                        {
-                            failures.Add(new ValidationFailure(nameof(model.TemplateText), chartText.Describe(ex))
-                            {
-                                ErrorCode = "TemplateInvalid"
-                            });
-                        }
-                    }
-
-                    var frame = new DatasourceFrame(
-                        introspected.Select(c => new DatasourceColumn(c.Name, c.Ordinal, c.DataTypeName, c.DataType))
-                            .ToList(), []);
-
-                    var overrides = entries.ToDictionary(e => (DatasourceChartRole)e.RoleId,
-                        e => (IReadOnlyList<string>)e.Columns);
-
-                    try
-                    {
-                        DatasourceChartMappingResolver.Resolve(kind, frame, overrides);
-                    }
-                    catch (DatasourceChartException ex)
-                    {
-                        failures.Add(new ValidationFailure(nameof(model.Mapping), chartText.Describe(ex))
-                        {
-                            ErrorCode = "MappingUnsatisfied"
-                        });
-                    }
-                }
-            }
-
-            if (failures.Count > 0)
-            {
-                throw new DtoValidationException(new ValidationResult(failures));
-            }
-
-            return entries.ToDictionary(e => e.RoleId, e => (IReadOnlyList<string>)e.Columns);
+            return SeriesOrThrow(failures, entries, hidden);
         }
 
         internal async Task AttachMappingAsync(VisualisationRegistryDatasourceDto dto, CancellationToken token)
         {
-            var series = await new VisualisationRegistryDatasourceSeriesRepository(dbContext, userName)
-                .GetByVisualisationRegistryDatasourceIdAsync(dto.Id, token).ConfigureAwait(false);
+            var series = (await new VisualisationRegistryDatasourceSeriesRepository(dbContext, userName)
+                .GetByVisualisationRegistryDatasourceIdAsync(dto.Id, token).ConfigureAwait(false)).ToList();
 
-            dto.Mapping = series.Where(s => s.RoleId != null).GroupBy(s => s.RoleId!.Value).OrderBy(g => g.Key)
-                .Select(g => new DatasourceMappingEntryDto
-                {
-                    RoleId = g.Key,
-                    Columns = g.OrderBy(s => s.RoleOrder).Select(s => s.Name ?? string.Empty).ToList()
-                }).ToList();
+            dto.Mapping =
+            [
+                .. series.Where(s => s.RoleId != null).GroupBy(s => s.RoleId!.Value).OrderBy(g => g.Key)
+                    .Select(g => new VisualisationRegistryDatasourceMappingEntryDto
+                    {
+                        RoleId = g.Key,
+                        Columns = [.. g.OrderBy(s => s.RoleOrder).Select(s => s.Name ?? string.Empty)]
+                    })
+            ];
+
+            dto.GridHidden = [.. series.Where(s => s.GridHidden == 1).OrderBy(s => s.Ordinal).Select(s => s.Name ?? string.Empty)];
+        }
+
+        private static (IReadOnlyDictionary<int, IReadOnlyList<string>>? RoleColumns,
+            IReadOnlyCollection<string>? GridHidden) SeriesOrThrow(List<ValidationFailure> failures,
+                List<VisualisationRegistryDatasourceMappingEntryDto> entries, List<string> hidden)
+        {
+            return failures.Count > 0
+                ? throw new DtoValidationException(new ValidationResult(failures))
+                : (entries.ToDictionary(e => e.RoleId, IReadOnlyList<string> (e) => e.Columns), hidden);
         }
     }
 }

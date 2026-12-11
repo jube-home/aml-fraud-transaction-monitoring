@@ -40,6 +40,11 @@ namespace Jube.Service.Query.FormModel
                 return Activator.CreateInstance(type);
             }
 
+            if (typeof(Delegate).IsAssignableFrom(type))
+            {
+                return null;
+            }
+
             if (type.IsInterface)
             {
                 return typeof(DispatchProxy).GetMethods()

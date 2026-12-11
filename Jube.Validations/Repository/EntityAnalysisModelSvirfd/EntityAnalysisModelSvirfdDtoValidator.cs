@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Text.RegularExpressions;
 using FluentValidation;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.EntityAnalysisModelSvirfd;
@@ -20,7 +19,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
 {
-    public sealed partial class EntityAnalysisModelSvirfdDtoValidator : AbstractValidator<EntityAnalysisModelSvirfdDto>
+    public sealed class EntityAnalysisModelSvirfdDtoValidator : AbstractValidator<EntityAnalysisModelSvirfdDto>
     {
         private const int MaxDescriptionLength = 500;
         private const int MaxNameLength = 64;
@@ -49,9 +48,6 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
                 .MaximumLength(MaxNameLength)
                 .WithMessage(_ => string.Format(localiser[EntityAnalysisModelSvirfdResources.NameMaxLength], MaxNameLength))
                 .WithErrorCode("NameMaximumLength")
-                .Must(name => Identifier().IsMatch(name!))
-                .WithMessage(_ => localiser[EntityAnalysisModelSvirfdResources.NameNotIdentifier])
-                .WithErrorCode("NameNotIdentifier")
                 .MustAsync(async (dto, name, cancellation) =>
                 {
                     var existing = await repository.GetByNameEntityAnalysisModelIdAsync(name!, dto.EntityAnalysisModelId,
@@ -75,8 +71,5 @@ namespace Jube.Validations.Repository.EntityAnalysisModelSvirfd
                 .WithMessage(_ => localiser[EntityAnalysisModelSvirfdResources.RequestXPathNotIp])
                 .WithErrorCode("RequestXPathNotIp");
         }
-
-        [GeneratedRegex("^[A-Za-z][A-Za-z0-9]*$")]
-        private static partial Regex Identifier();
     }
 }

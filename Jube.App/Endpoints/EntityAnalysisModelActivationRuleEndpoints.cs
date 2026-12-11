@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -45,56 +46,67 @@ namespace Jube.App.Endpoints
                 .WithTags("EntityAnalysisModelActivationRule");
 
             group.MapGet("", GetAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ListPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleDto>>()
                 .WithName("EntityAnalysisModelActivationRuleGetAll");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", GetByEntityAnalysisModelIdAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
                 .Produces<List<EntityAnalysisModelActivationRuleDto>>()
                 .WithName("EntityAnalysisModelActivationRuleGetByEntityAnalysisModelId");
 
             group.MapGet("Processes", ProcessesAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
                 .Produces<List<ProcessBindingProcessDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("EntityAnalysisModelActivationRuleProcesses");
 
             group.MapGet("{id:int}", GetByIdAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.ReadPermissions)
                 .Produces<EntityAnalysisModelActivationRuleDto>()
                 .WithName("EntityAnalysisModelActivationRuleGetById");
 
             group.MapPost("", CreateAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .WithName("EntityAnalysisModelActivationRuleCreate");
 
             group.MapPost("SaveShadowVariant", SaveShadowVariantAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces<ShadowVariantResultDto>()
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("EntityAnalysisModelActivationRuleSaveShadowVariant");
 
             group.MapPut("", UpdateAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleUpdate");
 
             group.MapDelete("{id:int}", DeleteAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleDelete");
 
             group.MapPost("{id:int}/Reset", ResetCounterAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleReset");
 
             group.MapPost("{id:int}/Resubmit", ResubmitAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)
                 .WithName("EntityAnalysisModelActivationRuleResubmit");
 
             group.MapPost("{id:int}/Retract", RetractAsync)
+                .RequirePermission(EntityAnalysisModelActivationRuleService.WritePermissions)
                 .Produces((int)HttpStatusCode.OK)
                 .Produces<object>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NoContent)

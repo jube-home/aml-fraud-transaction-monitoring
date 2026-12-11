@@ -103,9 +103,15 @@
     <value>The escalation target must be a stronger priority than this status, meaning a lower Priority number.</value>
   </data>
     <data name="MaxDwellMinutesOutOfRange" xml:space="preserve">
-    <value>The max dwell minutes must be between 1 and 525600, or left empty for no target.</value>
+    <value>The longest stay must be from 1 minute to 365 days, or left empty for no target.</value>
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>The description must be {0} characters or fewer.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choose one of the units offered.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Enter a whole number from {0} to {1}.</value>
   </data>
 </root>

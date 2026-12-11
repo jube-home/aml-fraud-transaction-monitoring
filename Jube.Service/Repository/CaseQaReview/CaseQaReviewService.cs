@@ -26,7 +26,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using LinqToDB.Async;
 
 namespace Jube.Service.Repository.CaseQaReview
 {
@@ -256,6 +255,7 @@ namespace Jube.Service.Repository.CaseQaReview
                 }, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
+                op.Subject(model.CaseId);
                 op.Created();
             }
             catch (ForbiddenException)

@@ -57,11 +57,7 @@ const data = computed(() => instance.data.value)
 const version = computed(() => generationOf(data.value))
 const ready = computed(() => data.value !== undefined && hasResults(data.value.statusId))
 
-const { opened, pick } = useCanvasSections<SectionId>(
-  sectionIds,
-  { verdict: true, learned: true, live: true, detects: true, whatif: false, trials: false },
-  ready,
-)
+const { opened, pick } = useCanvasSections<SectionId>('exhaustive', sectionIds, ready)
 
 const items = computed(() => [
   { id: 'verdict', label: t('exhaustive.section.verdict') },
@@ -107,6 +103,22 @@ const activate = useMutation({
     queryClient.invalidateQueries({ queryKey: queryKeys.exhaustive(props.instanceId, 'instance') }),
 })
 
+const threshold = useMutation({
+  mutationFn: (value: number | null) =>
+    exhaustiveApi.setMonitoringThreshold(props.instanceId, value),
+  onSuccess: () => {
+    problems.value = []
+  },
+  onError: (error) => {
+    problems.value = describeApiError(error, {
+      failed: t('exhaustive.thresholdFailed'),
+      refused: t('exhaustive.refused'),
+    })
+  },
+  onSettled: () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.exhaustive(props.instanceId, 'instance') }),
+})
+
 function refresh(): void {
   problems.value = []
   void queryClient.invalidateQueries({ queryKey: ['exhaustive', props.instanceId] })
@@ -134,9 +146,10 @@ function refresh(): void {
         :busy="instance.isFetching.value"
         :stopping="stop.isPending.value"
         :can-activate="canActivate"
-        :activating="activate.isPending.value"
+        :activating="activate.isPending.value || threshold.isPending.value"
         @stop="stop.mutate()"
         @activate="activate.mutate"
+        @threshold="threshold.mutate"
         @refresh="refresh"
       />
 
@@ -192,9 +205,9 @@ function refresh(): void {
               group="Prescription"
               :version="version"
             />
-            <h4 class="text-sm font-semibold">{{ t('exhaustive.variables.title') }}</h4>
+            <h4 class="text-sm heading-title">{{ t('exhaustive.variables.title') }}</h4>
             <ExhaustiveVariables :instance-id="instanceId" :version="version" />
-            <h4 class="text-sm font-semibold">{{ t('exhaustive.learning.title') }}</h4>
+            <h4 class="text-sm heading-title">{{ t('exhaustive.learning.title') }}</h4>
             <ExhaustiveLearningCurve :instance-id="instanceId" :version="version" />
           </CanvasSection>
 

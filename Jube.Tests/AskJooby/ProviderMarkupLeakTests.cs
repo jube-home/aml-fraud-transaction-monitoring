@@ -11,6 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -18,6 +21,7 @@ using Jube.AskJooby.Observability;
 using Jube.AskJooby.Reasoning;
 using Microsoft.Extensions.AI;
 using Xunit;
+using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
 
 namespace Jube.Test.AskJooby
 {
@@ -146,6 +150,119 @@ namespace Jube.Test.AskJooby
             ProviderMarkup.Strip("tail" + SwallowedSpawn).Should().Be("tail");
             ProviderMarkup.IntendedToolName(SwallowedSpawn).Should().Be("SpawnAgent");
             ProviderMarkup.IntendedToolName(EndOfThinking).Should().BeNull();
+        }
+
+
+        public static IEnumerable<object[]> LeakForms()
+        {
+            yield return ["Checking. <tool_call>{\"name\": \"SearchRag\", \"arguments\": {\"q\": \"x\"}}</tool_call>", "Checking.", "SearchRag"];
+            yield return ["Checking. [TOOL_CALLS][{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
+            yield return ["Checking. <|tool_call|>[{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
+            yield return ["Checking. <function=SearchRag>{\"q\": \"x\"}</function>", "Checking.", "SearchRag"];
+            yield return ["Checking. <|tool_call_start|>[SearchRag(q=\"x\")]<|tool_call_end|>", "Checking.", "SearchRag"];
+            yield return ["Checking. ```tool_code\nprint(default_api.SearchRag(q=\"x\"))\n```", "Checking.", "SearchRag"];
+            yield return ["Checking. <|channel|>commentary to=functions.SearchRag <|constrain|>json<|message|>{}", "Checking.", "SearchRag"];
+        }
+
+        public static IEnumerable<object[]> OrdinaryText()
+        {
+            yield return ["If a < b and c > d then proceed."];
+            yield return ["| Id | Name |\n|---|---|\n| 1 | A |"];
+            yield return ["```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\"><rect/></svg>\n```"];
+            yield return ["```json\n{\"name\": \"x\", \"calls\": [1, 2]}\n```"];
+            yield return ["Use the [TOOL] list and the <b>bold</b> tag, or a function like f(x)."];
+        }
+
+        [Theory]
+        [MemberData(nameof(LeakForms))]
+        public void EveryLeakedFormIsRecognisedStrippedAndNamed(string leaked, string stripped, string name)
+        {
+            ProviderMarkup.Contains(leaked).Should().BeTrue();
+            ProviderMarkup.Strip(leaked).Should().Be(stripped);
+            ProviderMarkup.IntendedToolName(leaked).Should().Be(name);
+            ProviderMarkup.FabricationIndex(leaked, ["SearchRag"]).Should().Be(leaked.IndexOf(stripped, System.StringComparison.Ordinal) + stripped.Length + 1);
+        }
+
+        [Theory]
+        [MemberData(nameof(OrdinaryText))]
+        public void OrdinaryProseIsNeverTreatedAsALeak(string text)
+        {
+            ProviderMarkup.Contains(text).Should().BeFalse();
+            ProviderMarkup.Strip(text).Should().Be(text);
+            ProviderMarkup.IntendedToolName(text).Should().BeNull();
+            ProviderMarkup.FabricationIndex(text, ["SearchRag"]).Should().Be(-1);
+        }
+
+        [Fact]
+        public void AStreamHoldsBackOnlyWhatCouldStillBecomeAnAnchor()
+        {
+            ProviderMarkup.SafePrefixLength("Hello world", ["SearchRag"]).Should().Be(11);
+            ProviderMarkup.SafePrefixLength("Hello <tool_c", ["SearchRag"]).Should().Be(6);
+            ProviderMarkup.SafePrefixLength("Hello [TOOL_CA", null).Should().Be(6);
+            ProviderMarkup.SafePrefixLength("Hello <b>bold</b>", ["SearchRag"]).Should().Be(17);
+        }
+
+        [Theory]
+        [MemberData(nameof(LeakForms))]
+        public async Task AStreamedLeakIsHeldBackAndReaskedAcrossEveryChunkBoundaryAsync(string leaked, string stripped,
+            string name)
+        {
+            var chunks = Enumerable.Range(0, leaked.Length).Select(i => leaked[i].ToString()).ToArray();
+            var inner = new LeakingStream(chunks, ["Done."]);
+            var client = new ProviderMarkupChatClient(inner);
+
+            var updates = new List<ChatResponseUpdate>();
+
+            await foreach (var update in client.GetStreamingResponseAsync(
+                               [new ChatMessage(ChatRole.User, "go")],
+                               new ChatOptions { Tools = [AIFunctionFactory.Create(() => "x", "SearchRag")] }))
+            {
+                updates.Add(update);
+            }
+
+            var text = string.Concat(updates.Select(u => u.Text));
+
+            inner.Calls.Should().Be(2, "the leaked markup is a call that never happened, so the model is asked again");
+            ProviderMarkup.Contains(text).Should().BeFalse();
+            text.Should().StartWith(stripped).And.EndWith("Done.");
+        }
+
+        private sealed class LeakingStream(string[] first, string[] second) : IChatClient
+        {
+            public int Calls { get; private set; }
+
+            public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
+                CancellationToken cancellationToken = default)
+            {
+                throw new System.NotSupportedException();
+            }
+
+            public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+                IEnumerable<ChatMessage> messages, ChatOptions? options = null,
+                [EnumeratorCancellation] CancellationToken cancellationToken = default)
+            {
+                await Task.CompletedTask;
+                var chunks = Calls++ == 0 ? first : second;
+
+                foreach (var chunk in chunks)
+                {
+                    yield return new ChatResponseUpdate(ChatRole.Assistant, chunk);
+                }
+
+                yield return new ChatResponseUpdate(ChatRole.Assistant, string.Empty)
+                {
+                    FinishReason = ChatFinishReason.Stop
+                };
+            }
+
+            public object? GetService(System.Type serviceType, object? serviceKey = null)
+            {
+                return null;
+            }
+
+            public void Dispose()
+            {
+            }
         }
 
         private sealed class StringCapture

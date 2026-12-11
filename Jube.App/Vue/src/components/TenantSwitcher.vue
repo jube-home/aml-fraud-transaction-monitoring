@@ -133,23 +133,21 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <button
     type="button"
-    class="btn btn-sm gap-1.5 rounded-full"
+    class="btn btn-sm gap-1.5 rounded-full max-sm:px-2 [anchor-name:--tenant-panel]"
     popovertarget="tenant-panel"
-    style="anchor-name: --tenant-panel"
     :aria-label="currentName ? `${t('shell.tenant')}: ${currentName}` : t('shell.tenant')"
     :title="currentName"
     data-testid="tenant-switcher"
   >
     <Building2 aria-hidden="true" class="size-4 shrink-0" />
     <span class="hidden max-w-36 truncate sm:inline">{{ currentName }}</span>
-    <ChevronDown aria-hidden="true" class="size-3.5 shrink-0 opacity-70" />
+    <ChevronDown aria-hidden="true" class="size-3.5 shrink-0 opacity-70 max-sm:hidden" />
   </button>
   <div
     id="tenant-panel"
     ref="panel"
     popover
-    class="dropdown dropdown-end card card-sm z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-base-100 shadow-md"
-    style="position-anchor: --tenant-panel"
+    class="dropdown dropdown-end card card-sm z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-base-100 shadow-md [position-anchor:--tenant-panel]"
     @toggle="onToggle"
   >
     <div class="card-body gap-2">

@@ -24,7 +24,7 @@ using MessagePack;
 namespace Jube.Dto.CaptureQueueHealth
 {
     [GridEndpoint("CaptureQueueHealth", Title = "Capture queue health", DefaultSort = "createdDate")]
-    [GridFilter(Param = "queueId", Label = "Queue", Choices = ["1=ModelInvokeWarning", "2=CaseCreationWarning", "3=ArchiverWarning", "4=RespSentinelEvent", "5=RespConnectionEvent", "6=OpenTelemetryMetric"])]
+    [GridFilter(Param = "queueId", Label = "Queue", Choices = ["1=ModelInvokeWarning", "2=CaseCreationWarning", "3=ArchiverWarning", "4=RespSentinelEvent", "5=RespConnectionEvent", "6=OpenTelemetryMetric", "7=RespOrchestratorEvent"])]
     [MessagePackObject]
     public sealed record CaptureQueueHealthDto(
         [property: Key(0)] [property: Description("Server-assigned identifier of the row, most recent first when listed.")]

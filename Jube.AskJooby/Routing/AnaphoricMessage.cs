@@ -51,7 +51,7 @@ namespace Jube.AskJooby.Routing
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
         private static partial Regex ReferringPhrase();
 
-        [GeneratedRegex(@"[A-Za-z']+")]
+        [GeneratedRegex("[A-Za-z']+")]
         private static partial Regex WordPattern();
     }
 }

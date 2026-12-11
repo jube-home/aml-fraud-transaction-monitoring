@@ -12,32 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
+import ApiAlert from '../components/ApiAlert.vue'
+import DataGrid from '../components/DataGrid.vue'
+import EmptyState from '../components/EmptyState.vue'
+import FieldHelp from '../components/FieldHelp.vue'
+import GridSection from '../components/GridSection.vue'
+import LoadingBlock from '../components/LoadingBlock.vue'
+import type { GridActionEvent } from '../components/dataGridTypes'
+import { directionFor } from '../i18n'
+import * as grids from './statusGrid'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import {
-  Activity,
-  ClipboardCheck,
-  Gauge,
-  GitBranch,
-  Inbox,
-  Layers,
-  ListChecks,
-  MailX,
-  RotateCcw,
-  Send,
-  ShieldAlert,
-  Workflow,
-} from 'lucide-vue-next'
+import { ClipboardCheck, Gauge, Inbox, ListChecks } from 'lucide-vue-next'
 import { hasPermission, meQueryOptions } from '../auth/me'
 import DecisionWaitingPanel from '../models/DecisionWaitingPanel.vue'
-import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
 import { useToasts } from '../stores/toasts'
-import { definitionLabel } from './definitionName'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
 import { formatWhen } from './instanceApi'
+import type { ProcessMapLink } from './mapApi'
 import {
   searchApi,
   searchLink,
@@ -58,8 +55,12 @@ import {
   type Duration,
 } from './statusApi'
 
+defineProps<{ instances?: ProcessMapLink }>()
+
 const { t, locale } = useI18n()
 const toasts = useToasts()
+const expandLabels = useGridExpandLabels()
+const pagerLabels = usePagerLabels()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 
@@ -133,163 +134,199 @@ function span(seconds: number | null): string {
 
   return t(`processStatus.durations.${unit}`, { n: value })
 }
+
+const router = useRouter()
+const backlogRows = computed(() => (status.data.value?.backlog ?? []).map((row) => ({ ...row })))
+const deadRows = computed(() => (dead.data.value ?? []).map((row) => ({ ...row })))
+const emissionRows = computed(() => (emissions.data.value ?? []).map((row) => ({ ...row })))
+
+const direction = computed(() => directionFor(locale.value))
+const gridContext = computed(() => ({ t, locale: locale.value }))
+
+function statisticLink(row: StepStatistic, extra: Parameters<typeof searchLink>[0]) {
+  const to = target(row, extra)
+
+  return { href: router.resolve(to).href, open: () => void router.push(to) }
+}
+
+const backlogColumns = computed(() => grids.backlogColumns(gridContext.value, span))
+const deadColumns = computed(() =>
+  grids.deadColumns(gridContext.value, mayRequeue.value, requeue.isPending.value),
+)
+const emissionColumns = computed(() => grids.emissionColumns(gridContext.value))
+const definitionColumns = computed(() => grids.definitionColumns(gridContext.value))
+const definitionRows = computed(() => grids.definitionRows(status.data.value?.definitions ?? []))
+const stepColumns = computed(() => grids.stepColumns(gridContext.value, statisticLink, minutes))
+const childStepColumns = computed(() =>
+  grids.stepColumns(gridContext.value, statisticLink, minutes, t('processStatus.stepColumn')),
+)
+const stepRows = computed(() => {
+  const parents = new Map<string, StepStatistic & { key: string; steps: object[] }>()
+  const rows = statistics.data.value ?? []
+
+  for (const row of rows.filter((item) => item.stepName === ''))
+    parents.set(row.definitionKey, { ...row, key: `${row.definitionKey}/`, steps: [] })
+
+  for (const row of rows.filter((item) => item.stepName !== ''))
+    parents
+      .get(row.definitionKey)
+      ?.steps.push({ ...row, key: `${row.definitionKey}/${row.stepName}` })
+
+  return [...parents.values()]
+})
+
+function stepsOf(row: unknown): object[] {
+  return (row as { steps?: object[] } | undefined)?.steps ?? []
+}
+
+function stepTestId(data: object): string {
+  const row = data as StepStatistic
+
+  return `status-process-${row.definitionKey}-${row.stepName}`
+}
+
+function onDeadAction(event: GridActionEvent): void {
+  if (event.id === 'requeue') requeue.mutate((event.row as { id: number }).id)
+}
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col gap-4" data-testid="adminProcessStatus-page">
-    <h1 class="flex items-center gap-2 text-lg font-semibold">
-      <Activity class="size-4" aria-hidden="true" />
-      {{ t('processStatus.title') }}
-      <FieldHelp :label="t('processStatus.title')" :text="t('processStatus.hint')" />
-    </h1>
+  <section
+    class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]"
+    data-testid="adminProcessStatus-page"
+  >
+    <h1 class="sr-only">{{ t('processStatus.title') }}</h1>
 
-    <div
+    <ApiAlert
       v-if="me.isSuccess.value && !allowed"
       key="denied"
-      role="alert"
-      class="alert alert-error"
+      kind="denied"
       data-testid="status-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true" />
-      <span>{{ t('processStatus.denied') }}</span>
-    </div>
+      {{ t('processStatus.denied') }}
+    </ApiAlert>
 
-    <p
-      v-else-if="status.isError.value"
-      key="failed"
-      role="alert"
-      class="alert alert-error text-sm"
-      data-testid="status-failed"
-    >
+    <ApiAlert v-else-if="status.isError.value" key="failed" data-testid="status-failed">
       {{ t('processStatus.loadFailed') }}
-    </p>
+    </ApiAlert>
 
-    <div
+    <LoadingBlock
       v-else-if="me.isPending.value || (allowed && status.isPending.value)"
       key="loading"
-      class="flex flex-col gap-3"
-      role="status"
+      :blocks="['h-24', 'h-48']"
       data-testid="status-loading"
-    >
-      <span class="sr-only">{{ t('crud.loading') }}</span>
-      <div class="skeleton h-24 w-full"></div>
-      <div class="skeleton h-48 w-full"></div>
-    </div>
+    />
 
     <template v-else-if="status.data.value">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="min-w-0" data-testid="status-engine">
-          <StatCard :title="t('processStatus.engine')" small>
-            <span class="inline-flex items-center gap-2">
-              <span
-                class="inline-block size-3 rounded-full"
-                :class="engineHealthy(status.data.value.engine) ? 'bg-success' : 'bg-error'"
-                aria-hidden="true"
-              ></span>
-              {{
-                engineHealthy(status.data.value.engine)
-                  ? t('processStatus.healthy')
-                  : t('processStatus.unhealthy')
-              }}
-            </span>
-            <template #more>
-              <div class="stat-desc flex flex-wrap gap-x-2 whitespace-normal">
-                <span v-if="status.data.value.engine.version">
-                  {{ t('processStatus.version') }}: {{ status.data.value.engine.version }}
-                </span>
-                <span>{{
-                  t('processStatus.roundTrip', {
-                    ms: status.data.value.engine.roundTripMilliseconds,
-                  })
-                }}</span>
-              </div>
-              <p
-                v-if="status.data.value.engine.problem"
-                role="alert"
-                class="text-xs text-error"
-                data-testid="status-problem"
-              >
-                {{ status.data.value.engine.problem }}
-              </p>
-            </template>
-          </StatCard>
-        </div>
-
-        <div class="contents" data-testid="status-load">
-          <StatCard
-            v-if="status.data.value.load === null"
-            key="missing"
-            :title="t('processStatus.load')"
-            small
-          >
-            {{ t('processStatus.none') }}
-            <template #more>
-              <div class="stat-desc whitespace-normal">{{ t('processStatus.loadMissing') }}</div>
-            </template>
-          </StatCard>
-          <template v-else>
-            <StatCard :title="t('processStatus.active')">{{
-              status.data.value.load.activeInstances
-            }}</StatCard>
-            <StatCard :title="t('processStatus.completedDay')">
-              {{ status.data.value.load.completedLastDay }}
-            </StatCard>
-            <StatCard :title="t('processStatus.openIncidents')">
-              <span :class="status.data.value.load.openIncidents > 0 ? 'text-error' : ''">
-                {{ status.data.value.load.openIncidents }}
+      <PanelCard :level="2" compact data-testid="status-overview">
+        <template #actions>
+          <FieldHelp :label="t('processStatus.title')" :text="t('processStatus.hint')" />
+        </template>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="min-w-0" data-testid="status-engine">
+            <StatCard :title="t('processStatus.engine')" small>
+              <span class="inline-flex items-center gap-2">
+                <span
+                  class="inline-block size-3 rounded-full"
+                  :class="engineHealthy(status.data.value.engine) ? 'bg-success' : 'bg-error'"
+                  aria-hidden="true"
+                ></span>
+                {{
+                  engineHealthy(status.data.value.engine)
+                    ? t('processStatus.healthy')
+                    : t('processStatus.unhealthy')
+                }}
               </span>
               <template #more>
-                <div v-if="status.data.value.load.openIncidents > 0" class="stat-desc">
-                  <RouterLink class="link" :to="{ name: 'adminProcessInstances' }">
-                    {{ t('processStatus.viewInstances') }}
-                  </RouterLink>
+                <div class="stat-desc flex flex-wrap gap-x-2 whitespace-normal">
+                  <span v-if="status.data.value.engine.version">
+                    {{ t('processStatus.version') }}: {{ status.data.value.engine.version }}
+                  </span>
+                  <span>{{
+                    t('processStatus.roundTrip', {
+                      ms: status.data.value.engine.roundTripMilliseconds,
+                    })
+                  }}</span>
                 </div>
+                <p
+                  v-if="status.data.value.engine.problem"
+                  role="alert"
+                  class="text-xs text-error"
+                  data-testid="status-problem"
+                >
+                  {{ status.data.value.engine.problem }}
+                </p>
               </template>
             </StatCard>
-          </template>
+          </div>
+
+          <div class="contents" data-testid="status-load">
+            <StatCard
+              v-if="status.data.value.load === null"
+              key="missing"
+              :title="t('processStatus.load')"
+              small
+            >
+              {{ t('processStatus.none') }}
+              <template #more>
+                <div class="stat-desc whitespace-normal">{{ t('processStatus.loadMissing') }}</div>
+              </template>
+            </StatCard>
+            <template v-else>
+              <StatCard :title="t('processStatus.active')">{{
+                status.data.value.load.activeInstances
+              }}</StatCard>
+              <StatCard :title="t('processStatus.completedDay')">
+                {{ status.data.value.load.completedLastDay }}
+              </StatCard>
+              <StatCard :title="t('processStatus.openIncidents')">
+                <span :class="status.data.value.load.openIncidents > 0 ? 'text-error' : ''">
+                  {{ status.data.value.load.openIncidents }}
+                </span>
+                <template #more>
+                  <div
+                    v-if="instances && status.data.value.load.openIncidents > 0"
+                    class="stat-desc"
+                  >
+                    <a
+                      class="link"
+                      :href="instances.href"
+                      data-testid="status-view-instances"
+                      @click.left.exact.prevent="instances.open()"
+                    >
+                      {{ t('processStatus.viewInstances') }}
+                    </a>
+                  </div>
+                </template>
+              </StatCard>
+            </template>
+          </div>
         </div>
-      </div>
+      </PanelCard>
 
       <DecisionWaitingPanel />
 
-      <PanelCard
-        :title="t('processStatus.backlog')"
-        :level="2"
-        compact
-        data-testid="status-backlog"
-      >
-        <template #icon>
-          <Layers class="size-4" />
-        </template>
+      <GridSection :title="t('processStatus.backlog')" data-testid="status-backlog">
         <template #actions>
-          <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
+          <span class="badge badge-sm font-mono tabular-nums badge-primary">{{
             status.data.value.backlog.length
           }}</span>
         </template>
-        <p v-if="status.data.value.backlog.length === 0" key="none" class="text-sm text-secondary">
+        <EmptyState v-if="status.data.value.backlog.length === 0" key="none">
           {{ t('processStatus.noBacklog') }}
-        </p>
-        <div v-else key="table" class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processStatus.topic') }}</th>
-                <th>{{ t('processStatus.waiting') }}</th>
-                <th>{{ t('processStatus.locked') }}</th>
-                <th>{{ t('processStatus.oldestWait') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in status.data.value.backlog" :key="row.topic">
-                <td class="font-mono">{{ row.topic }}</td>
-                <td class="font-mono tabular-nums">{{ row.waiting }}</td>
-                <td class="font-mono tabular-nums">{{ row.locked }}</td>
-                <td>{{ span(row.oldestWaitingSeconds) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </PanelCard>
+        </EmptyState>
+        <DataGrid
+          v-else
+          key="table"
+          auto-height
+          :columns="backlogColumns"
+          :rows="backlogRows"
+          :direction="direction"
+          :empty-text="t('processStatus.noBacklog')"
+          :label="t('processStatus.backlog')"
+          row-key="topic"
+        />
+      </GridSection>
 
       <div class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3">
         <PanelCard :title="t('processStatus.queue')" :level="2" compact data-testid="status-queue">
@@ -372,15 +409,7 @@ function span(seconds: number | null): string {
         </PanelCard>
       </div>
 
-      <PanelCard
-        :title="t('processStatus.deadLetters')"
-        :level="2"
-        compact
-        data-testid="status-dead"
-      >
-        <template #icon>
-          <MailX class="size-4" />
-        </template>
+      <GridSection :title="t('processStatus.deadLetters')" data-testid="status-dead">
         <template #actions>
           <span
             class="badge badge-sm font-mono tabular-nums"
@@ -389,48 +418,22 @@ function span(seconds: number | null): string {
             {{ (dead.data.value ?? []).length }}
           </span>
         </template>
-        <p v-if="(dead.data.value ?? []).length === 0" key="none" class="text-sm text-secondary">
+        <EmptyState v-if="(dead.data.value ?? []).length === 0" key="none">
           {{ t('processStatus.noDead') }}
-        </p>
-        <div v-else key="table" class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processStatus.event') }}</th>
-                <th>{{ t('processStatus.businessKey') }}</th>
-                <th>{{ t('processStatus.attempts') }}</th>
-                <th>{{ t('processStatus.reason') }}</th>
-                <th>{{ t('processStatus.created') }}</th>
-                <th>
-                  <span class="sr-only">{{ t('processStatus.requeue') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in dead.data.value" :key="row.id">
-                <td>{{ t(`processStatus.eventKinds.${row.eventKind}`) }}</td>
-                <td class="font-mono">{{ row.businessKey }}</td>
-                <td class="font-mono tabular-nums">{{ row.attempts }}</td>
-                <td>{{ row.reasonCode }}</td>
-                <td>{{ formatWhen(row.createdDate, locale) }}</td>
-                <td class="text-end">
-                  <button
-                    v-if="mayRequeue"
-                    type="button"
-                    class="btn btn-xs btn-warning"
-                    :disabled="requeue.isPending.value"
-                    :data-testid="`requeue-${row.id}`"
-                    @click="requeue.mutate(row.id)"
-                  >
-                    <RotateCcw class="size-3" aria-hidden="true" />
-                    {{ t('processStatus.requeue') }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </PanelCard>
+        </EmptyState>
+        <DataGrid
+          v-else
+          key="table"
+          auto-height
+          :columns="deadColumns"
+          :rows="deadRows"
+          :direction="direction"
+          :empty-text="t('processStatus.noDead')"
+          :label="t('processStatus.deadLetters')"
+          row-key="id"
+          @action="onDeadAction"
+        />
+      </GridSection>
 
       <PanelCard
         v-if="(status.data.value.decisionLog?.outstanding ?? 0) > 0"
@@ -456,15 +459,7 @@ function span(seconds: number | null): string {
         </p>
       </PanelCard>
 
-      <PanelCard
-        :title="t('processStatus.emissions')"
-        :level="2"
-        compact
-        data-testid="status-emissions"
-      >
-        <template #icon>
-          <Send class="size-4" />
-        </template>
+      <GridSection :title="t('processStatus.emissions')" data-testid="status-emissions">
         <p class="text-sm">
           {{
             t('processStatus.emissionCounts', {
@@ -474,161 +469,87 @@ function span(seconds: number | null): string {
             })
           }}
         </p>
-        <p
-          v-if="(emissions.data.value ?? []).length === 0"
-          key="none"
-          class="text-sm text-secondary"
-        >
+        <EmptyState v-if="(emissions.data.value ?? []).length === 0" key="none">
           {{ t('processStatus.noEmissionProblems') }}
-        </p>
-        <div v-else key="table" class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processStatus.event') }}</th>
-                <th>{{ t('processStatus.businessKey') }}</th>
-                <th>{{ t('processStatus.outcome') }}</th>
-                <th>{{ t('processStatus.reason') }}</th>
-                <th>{{ t('processStatus.created') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in emissions.data.value" :key="row.id">
-                <td>{{ t(`processStatus.eventKinds.${row.eventKind}`) }}</td>
-                <td class="font-mono">{{ row.businessKey }}</td>
-                <td>{{ t(`processStatus.emissionStatuses.${row.status}`) }}</td>
-                <td>{{ row.reasonCode }}</td>
-                <td>{{ formatWhen(row.createdDate, locale) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </PanelCard>
+        </EmptyState>
+        <DataGrid
+          v-else
+          key="table"
+          auto-height
+          :columns="emissionColumns"
+          :rows="emissionRows"
+          :direction="direction"
+          :empty-text="t('processStatus.noEmissionProblems')"
+          :label="t('processStatus.emissions')"
+          row-key="id"
+        />
+      </GridSection>
 
-      <PanelCard
-        :title="t('processStatus.definitions')"
-        :level="2"
-        compact
-        data-testid="status-definitions"
-      >
-        <template #icon>
-          <Workflow class="size-4" />
-        </template>
+      <GridSection :title="t('processStatus.definitions')" data-testid="status-definitions">
         <template #actions>
-          <span class="badge badge-primary badge-sm font-mono tabular-nums">
-            {{ status.data.value.definitions.length }}
-          </span>
+          <span class="badge badge-sm font-mono tabular-nums badge-primary">{{
+            status.data.value.definitions.length
+          }}</span>
         </template>
-        <div class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processStatus.process') }}</th>
-                <th>{{ t('processStatus.approvedVersion') }}</th>
-                <th>{{ t('processStatus.instancesStarted') }}</th>
-                <th>{{ t('processStatus.lastStarted') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in status.data.value.definitions" :key="row.definitionKey">
-                <td :title="row.definitionKey">
-                  {{ definitionLabel(row.definitionName, row.definitionKey) }}
-                </td>
-                <td class="font-mono tabular-nums">{{ row.approvedVersion ?? '' }}</td>
-                <td class="font-mono tabular-nums">{{ row.instancesStarted }}</td>
-                <td>{{ formatWhen(row.lastStarted, locale) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </PanelCard>
+        <DataGrid
+          auto-height
+          :page-size="10"
+          :columns="definitionColumns"
+          :rows="definitionRows"
+          :direction="direction"
+          :empty-text="t('processStatus.none')"
+          :label="t('processStatus.definitions')"
+          row-key="definitionKey"
+        />
+      </GridSection>
 
-      <PanelCard
+      <GridSection
         v-if="mayStatistics"
         :title="t('processStatus.processSteps')"
-        :level="2"
-        compact
         data-testid="status-processes"
       >
-        <template #icon>
-          <GitBranch class="size-4" />
-        </template>
-        <p
+        <ApiAlert
           v-if="statistics.isError.value"
           key="failed"
-          role="alert"
-          class="alert alert-error text-sm"
           data-testid="status-processes-failed"
         >
           {{ t('processStatus.processStepsFailed') }}
-        </p>
-        <div
-          v-else-if="statistics.isPending.value"
-          key="loading"
-          class="skeleton h-32 w-full"
-          role="status"
-          :aria-label="t('crud.loading')"
-        ></div>
-        <p
-          v-else-if="(statistics.data.value ?? []).length === 0"
-          key="none"
-          class="text-sm text-secondary"
-        >
+        </ApiAlert>
+        <LoadingBlock v-else-if="statistics.isPending.value" key="loading" :blocks="['h-32']" />
+        <EmptyState v-else-if="(statistics.data.value ?? []).length === 0" key="none">
           {{ t('processStatus.noProcessSteps') }}
-        </p>
-        <div v-else key="table" class="max-w-full min-w-0 overflow-x-auto">
-          <table class="table table-sm">
-            <thead class="bg-base-200 text-base-content">
-              <tr>
-                <th>{{ t('processStatus.process') }}</th>
-                <th>{{ t('processStatus.stepColumn') }}</th>
-                <th>{{ t('processStatus.running') }}</th>
-                <th>{{ t('processStatus.completedDay') }}</th>
-                <th>{{ t('processStatus.overdueColumn') }}</th>
-                <th>{{ t('processStatus.incidentsColumn') }}</th>
-                <th>{{ t('processStatus.averageInStep') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="row in statistics.data.value"
-                :key="`${row.definitionKey}/${row.stepName}`"
-                :class="{ 'font-semibold': row.stepName === '' }"
-                :data-testid="`status-process-${row.definitionKey}-${row.stepName}`"
-              >
-                <td>{{ row.stepName === '' ? (row.definitionName ?? row.definitionKey) : '' }}</td>
-                <td :class="{ 'ps-6': row.stepName !== '' }">{{ row.stepName }}</td>
-                <td class="font-mono tabular-nums">
-                  <RouterLink v-if="row.running > 0" class="link" :to="target(row, {})">{{
-                    row.running
-                  }}</RouterLink>
-                  <span v-else>{{ row.running }}</span>
-                </td>
-                <td class="font-mono tabular-nums">{{ row.completedLast24Hours }}</td>
-                <td class="font-mono tabular-nums">
-                  <RouterLink
-                    v-if="row.overdue > 0"
-                    class="link"
-                    :to="target(row, { overdue: true })"
-                    >{{ row.overdue }}</RouterLink
-                  >
-                  <span v-else>{{ row.overdue }}</span>
-                </td>
-                <td class="font-mono tabular-nums">
-                  <RouterLink
-                    v-if="row.incidents > 0"
-                    class="link"
-                    :to="target(row, { hasIncident: true })"
-                    >{{ row.incidents }}</RouterLink
-                  >
-                  <span v-else>{{ row.incidents }}</span>
-                </td>
-                <td>{{ minutes(row.averageMinutesInStep) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </PanelCard>
+        </EmptyState>
+        <DataGrid
+          v-else
+          key="table"
+          auto-height
+          :page-size="25"
+          :pager-labels="pagerLabels"
+          :expand-labels="expandLabels"
+          :columns="stepColumns"
+          :rows="stepRows"
+          :direction="direction"
+          :empty-text="t('processStatus.noProcessSteps')"
+          :label="t('processStatus.processSteps')"
+          row-key="key"
+          :row-test-id="stepTestId"
+        >
+          <template #summary="{ row }">
+            <DataGrid
+              v-if="stepsOf(row).length > 0"
+              auto-height
+              :columns="childStepColumns"
+              :rows="stepsOf(row)"
+              :direction="direction"
+              :empty-text="t('processStatus.noProcessSteps')"
+              :label="t('processStatus.processSteps')"
+              row-key="key"
+              :row-test-id="stepTestId"
+            />
+            <EmptyState v-else>{{ t('processStatus.noProcessSteps') }}</EmptyState>
+          </template>
+        </DataGrid>
+      </GridSection>
     </template>
   </section>
 </template>

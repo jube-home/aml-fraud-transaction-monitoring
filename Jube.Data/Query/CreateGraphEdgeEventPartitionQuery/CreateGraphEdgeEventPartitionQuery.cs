@@ -42,7 +42,7 @@ namespace Jube.Data.Query.CreateGraphEdgeEventPartitionQuery
             try
             {
                 await dbContext.ExecuteAsync(
-                    $"create table if not exists public.\"{name}\" partition of public.\"GraphEdgeEvent\" " +
+                    $"create table if not exists \"{name}\" partition of \"GraphEdgeEvent\" " +
                     $"for values from ('{from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}') " +
                     $"to ('{to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}')", token).ConfigureAwait(false);
             }

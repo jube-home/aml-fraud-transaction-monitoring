@@ -94,7 +94,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 $"Payload:{context.EntityAnalysisModel.Instance.TenantRegistryId}:{context.EntityAnalysisModel.Instance.Guid:N}";
 
             var field = $"{context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid:N}";
-            var raw = await resp.HashGetAsync(payloadKey, field);
+            var raw = await resp.KeyFieldGetAsync(payloadKey, field);
 
             raw.HasValue.Should().BeTrue("InsertAsync should have written the reduced payload to this key/field");
             var unpacked = cacheService.CachePayloadRepository.Unpack((byte[])raw!);
@@ -115,7 +115,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.PendingWriteTasks.Should().BeEmpty();
             var tenant = context.EntityAnalysisModel.Instance.TenantRegistryId;
             var model = context.EntityAnalysisModel.Instance.Guid;
-            (await resp.HashLengthAsync($"Payload:{tenant}:{model:N}")).Should().Be(0);
+            (await resp.KeyFieldGetAsync($"Payload:{tenant}:{model:N}",
+                    $"{context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid:N}"))
+                .HasValue.Should().BeFalse();
             (await resp.HashLengthAsync($"PayloadLatest:{tenant}:{model:N}:AccountId")).Should().Be(0);
         }
 

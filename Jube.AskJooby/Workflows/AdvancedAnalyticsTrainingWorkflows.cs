@@ -118,9 +118,11 @@ namespace Jube.AskJooby.Workflows
                         + "not an output of it."),
                     new GraphWorkflowNode(
                         "observe-run",
-                        "Poll the run and read its evidence",
-                        "Poll GetAdvancedAnalyticsTrainingRunStatus by the run id until it reports Succeeded, "
-                        + "Failed or Cancelled, then call GetAdvancedAnalyticsTrainingRunResult. Training never "
+                        "Wait for the run and read its evidence",
+                        "Call GetAdvancedAnalyticsTrainingRunResult by the run id straight away: it waits until "
+                        + "the run reports Succeeded, Failed or Cancelled and returns the result in the same "
+                        + "call, so do not poll GetAdvancedAnalyticsTrainingRunStatus. A run that comes back "
+                        + "unfinished is still training, not failed; read it once more. Training never "
                         + "promotes a version to live; that is a separate decision behind a separate permission.",
                         ClassifierProbabilistic,
                         ["GetAdvancedAnalyticsTrainingRunStatus", "GetAdvancedAnalyticsTrainingRunResult"],
@@ -141,7 +143,7 @@ namespace Jube.AskJooby.Workflows
                 + "than committing to one algorithm before any of them have actually been tried.",
                 "One AskJooby Analytics instance and one resolved label/predictor set, carried unchanged into "
                 + "three independent classifier submissions -- one per classifier sub-kind (probabilistic, "
-                + "margin, tree-ensemble) -- each submitted and polled on its own, then weighed against the "
+                + "margin, tree-ensemble) -- each submitted and waited for on its own, then weighed against the "
                 + "other two on held-out metrics by a read-only comparison step.",
                 "Use when the ask is to trial several or many named models and pick the best, with no single "
                 + "algorithm named -- 'train a logistic regression model' or any other single-algorithm ask is "
@@ -246,9 +248,9 @@ namespace Jube.AskJooby.Workflows
                         + "work."),
                     new GraphWorkflowNode(
                         "observe-logistic-regression",
-                        "Poll the probabilistic-family run and read its evidence",
-                        "Poll by the run id until it reports Succeeded, Failed or Cancelled, then read the "
-                        + "result. Training never promotes a version to live.",
+                        "Wait for the probabilistic-family run and read its evidence",
+                        "Read the result by the run id, which waits until the run reports Succeeded, Failed "
+                        + "or Cancelled. Training never promotes a version to live.",
                         ClassifierProbabilistic,
                         ["GetAdvancedAnalyticsTrainingRunStatus", "GetAdvancedAnalyticsTrainingRunResult"],
                         ["LogisticRegressionEvidence"],
@@ -257,23 +259,23 @@ namespace Jube.AskJooby.Workflows
                         + "reports an opinion as a result."),
                     new GraphWorkflowNode(
                         "observe-neural-network-classifier",
-                        "Poll the margin-family run and read its evidence",
-                        "Same polling discipline as the probabilistic family, against this family's own run id.",
+                        "Wait for the margin-family run and read its evidence",
+                        "Same waiting discipline as the probabilistic family, against this family's own run id.",
                         ClassifierMargin,
                         ["GetAdvancedAnalyticsTrainingRunStatus", "GetAdvancedAnalyticsTrainingRunResult"],
                         ["NeuralNetworkClassifierEvidence"],
                         ["NeuralNetworkClassifierRunId"],
-                        "A run observed by the wrong family's agent, or not polled to a terminal status, "
+                        "A run observed by the wrong family's agent, or not waited for to a terminal status, "
                         + "leaves the final comparison short one real candidate."),
                     new GraphWorkflowNode(
                         "observe-random-forest-classifier",
-                        "Poll the tree-ensemble run and read its evidence",
-                        "Same polling discipline again, against the tree-ensemble family's own run id.",
+                        "Wait for the tree-ensemble run and read its evidence",
+                        "Same waiting discipline again, against the tree-ensemble family's own run id.",
                         ClassifierTrees,
                         ["GetAdvancedAnalyticsTrainingRunStatus", "GetAdvancedAnalyticsTrainingRunResult"],
                         ["RandomForestClassifierEvidence"],
                         ["RandomForestClassifierRunId"],
-                        "Comparing only two of the three candidates because the third was never polled to a "
+                        "Comparing only two of the three candidates because the third was never waited for to a "
                         + "terminal status quietly narrows 'pick the best of several' to 'pick the best of "
                         + "whichever finished first'."),
                     new GraphWorkflowNode(
@@ -300,7 +302,7 @@ namespace Jube.AskJooby.Workflows
                 + "before any family is submitted, because every submission is filed under the instance and "
                 + "reads the same cached rows. After that the three submissions are independent of one "
                 + "another and may be filed in any order -- they read the same cache pointer concurrently "
-                + "without competing for it -- but the comparison step needs every one of them polled to a "
+                + "without competing for it -- but the comparison step needs every one of them waited for to a "
                 + "terminal status first, because comparing on a run still in progress reports a guess as a "
                 + "result."),
             new(
@@ -384,9 +386,11 @@ namespace Jube.AskJooby.Workflows
                         + "evolution: it keeps growing and reshaping its own network in the background, "
                         + "swapping in challenger classifier families along the way, until more complexity "
                         + "stops scoring better, rather than picking one family once. A write, so it needs "
-                        + "the caller's explicit confirmation unless already given. Poll "
-                        + "ExhaustiveSearchInstanceGet until StatusId reaches a terminal value (16 Finished, "
-                        + "17 Finished no class available, or 19 Stopped) before treating it as done.",
+                        + "the caller's explicit confirmation unless already given. Read "
+                        + "ExhaustiveSearchInstanceGet with a waitSeconds, which waits until StatusId reaches "
+                        + "a terminal value (16 Finished, 17 Finished no class available, or 19 Stopped), "
+                        + "before treating it as done; an Adaptation returned with another StatusId is still "
+                        + "evolving, so wait once more or say that it is still training.",
                         ExhaustiveInstanceAuthor,
                         ["ExhaustiveSearchInstanceCreate", "ExhaustiveSearchInstanceGet"],
                         ["ExhaustiveSearchInstanceId"],
@@ -461,7 +465,7 @@ namespace Jube.AskJooby.Workflows
                         + "ensemble, AdaBoost or gradient boosting classifier. Submit one confirmatory run "
                         + "under the resolved instance id with the matching Submit tool, carrying the same "
                         + "cache pointer, label column and predictor names the comparison step used, then "
-                        + "poll it to a terminal status before reading its evidence -- CompareModels saves "
+                        + "wait for it to reach a terminal status before reading its evidence -- CompareModels saves "
                         + "nothing, so this is the first time the winning family is actually trained for real "
                         + "on this data.",
                         ClassifierTrees,
@@ -486,7 +490,7 @@ namespace Jube.AskJooby.Workflows
                         + "tree-augmented naive Bayes. Same discipline as the tree and ensemble alternative: "
                         + "submit one confirmatory run under the resolved instance id with the matching "
                         + "Submit tool, carrying the same cache pointer, label column and predictor names, "
-                        + "then poll it to a terminal status before reading its evidence.",
+                        + "then wait for it to reach a terminal status before reading its evidence.",
                         ClassifierProbabilistic,
                         [
                             "SubmitLogisticRegressionTraining", "SubmitNaiveBayesClassifierTraining",
@@ -507,8 +511,8 @@ namespace Jube.AskJooby.Workflows
                         "Only follow this step if the named winner is a linear or kernel support vector "
                         + "machine, k nearest neighbours or a neural network. Same discipline again: submit "
                         + "one confirmatory run under the resolved instance id with the matching Submit tool, "
-                        + "carrying the same cache pointer, label column and predictor names, then poll it to "
-                        + "a terminal status before reading its evidence.",
+                        + "carrying the same cache pointer, label column and predictor names, then wait for it to "
+                        + "reach a terminal status before reading its evidence.",
                         ClassifierMargin,
                         [
                             "SubmitLinearSupportVectorClassifierTraining",

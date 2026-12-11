@@ -30,17 +30,15 @@ namespace Jube.Dto.ExhaustiveSearchInstance
     [LockField(nameof(Locked))]
     [ExhaustiveDatasetEditor(Csv = nameof(ExhaustiveInstanceCsvId), Json = nameof(ExhaustiveInstanceJsonId),
         Source = nameof(DataSourceId), Status = nameof(StatusId))]
-    [ExhaustiveFilterEditor(FilterJson = nameof(FilterJson), FilterSql = nameof(FilterSql),
-        FilterTokens = nameof(FilterTokens), Source = nameof(DataSourceId), Csv = nameof(ExhaustiveInstanceCsvId),
-        Json = nameof(ExhaustiveInstanceJsonId))]
+    [ExhaustiveFilterEditor(FilterJson = nameof(FilterJson), Source = nameof(DataSourceId),
+        Csv = nameof(ExhaustiveInstanceCsvId), Json = nameof(ExhaustiveInstanceJsonId))]
     [FormGroup("Identity", Order = 10)]
     [FormGroup("Training Data", Order = 15)]
     [FormGroup("Anomaly Detection", Order = 20)]
     [FormGroup("Training Data Filter", Order = 30)]
-    [FormGroup("Categorical Variables", Order = 35)]
     [FormGroup("Output", Order = 40)]
-    [FormGroup("Training Status", Order = 50, Collapsed = true)]
-    [FormGroup("Audit", Order = 90, Collapsed = true)]
+    [FormGroup("Training Status", Order = 50)]
+    [FormGroup("Audit", Order = 90)]
     [MessagePackObject]
     public class ExhaustiveSearchInstanceDto : IUpdated, IActivatable, ILockable, ITreeChild, IGuidIdentified
     {
@@ -49,8 +47,10 @@ namespace Jube.Dto.ExhaustiveSearchInstance
         [Key(0)]
         public int EntityAnalysisModelId { get; set; }
 
-        [Description("Display name of this Exhaustive Adaptation. Unique within the Model (case-insensitive).")]
-        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Fraud classifier v1")]
+        [Description("Name of this Exhaustive Adaptation. Stored as a token, because the engine uses it as a key and rule code can refer to it: " +
+                     "every character other than a letter, a digit or _ becomes _, so Fraud classifier v1 is stored as Fraud_classifier_v1. " +
+                     "Unique within the Model (case-insensitive).")]
+        [FormField(Group = "Identity", Order = 10, Placeholder = "e.g. Fraud_classifier_v1", Token = true)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
         public string? Name { get; set; }
@@ -198,40 +198,38 @@ namespace Jube.Dto.ExhaustiveSearchInstance
                      "variables kept and dropped with reasons, components, score summary, threshold applied and " +
                      "every automatic candidate's evaluation. Server-written; any client supplied value is " +
                      "ignored. Read-only.")]
-        [FormField(Group = "Training Status", Order = 26, ReadOnly = true, Widget = "textarea")]
         [ListColumn(Hidden = true)]
         [Key(16)]
         public string? AnomalyReportJson { get; set; }
 
-        [Description("When true, positive class for supervised learning is instead defined by filtering the " +
-                     "Archive table with FilterSql -- a match on the filter is positive class, and the filter " +
-                     "is also used to negate the sample of negative class.")]
+        [Description("When true, positive class for supervised learning is instead defined by the filter rules " +
+                     "applied to the training data -- a match on the filter is positive class, and the filter " +
+                     "is also used to negate the sample of negative class. For an uploaded dataset the filter " +
+                     "defines the positive class and is needed unless Anomaly is on.")]
         [FormField(Group = "Training Data Filter", Order = 10, Widget = "switch")]
         [NewDefault(false)]
         [Key(17)]
         public bool Filter { get; set; }
 
-        [Description("The Query Builder JSON definition backing FilterSql. Required when Filter is true.")]
-        [FormField(Group = "Training Data Filter", Order = 20)]
+        [Description("The class definition as Query Builder JSON. A group is {\"condition\":\"AND\"|\"OR\"," +
+                     "\"rules\":[...]}; each rule has id (a completion name for the training source, from " +
+                     "CompletionsGetByEntityAnalysisModelId or CompletionsGetByExhaustiveInstanceDataset), " +
+                     "operator (equal, not_equal, less, less_or_equal, greater, greater_or_equal, in, not_in, " +
+                     "begins_with, contains or ends_with) and value. Required when Filter is true. The server " +
+                     "builds FilterSql and FilterTokens from it.")]
+        [FormField(Group = "Training Data Filter", Order = 20, Label = "Filter rules")]
         [VisibleWhen(nameof(Filter), true)]
         [RequiredWhen(nameof(Filter), true)]
         [Key(18)]
         public string? FilterJson { get; set; }
 
-        [Description("The compiled SQL predicate, derived from FilterJson, applied to the Archive table to " +
-                     "define positive class. Required when Filter is true. Not directly user-edited -- " +
-                     "generated by the Training Data Filter builder.")]
-        [FormField(Group = "Training Data Filter", Order = 30, ReadOnly = true)]
-        [VisibleWhen(nameof(Filter), true)]
-        [RequiredWhen(nameof(Filter), true)]
+        [Description("The SQL predicate that defines positive class, built by the server from FilterJson when " +
+                     "saved. Any supplied value is ignored. Read-only.")]
         [Key(19)]
         public string? FilterSql { get; set; }
 
-        [Description("The SQL parameter tokens for FilterSql, derived from FilterJson. Required when Filter is " +
-                     "true. Not directly user-edited -- generated by the Training Data Filter builder.")]
-        [FormField(Group = "Training Data Filter", Order = 40, ReadOnly = true)]
-        [VisibleWhen(nameof(Filter), true)]
-        [RequiredWhen(nameof(Filter), true)]
+        [Description("The SQL parameter tokens for FilterSql, built by the server from FilterJson when saved. " +
+                     "Any supplied value is ignored. Read-only.")]
         [Key(20)]
         public string? FilterTokens { get; set; }
 
@@ -239,7 +237,6 @@ namespace Jube.Dto.ExhaustiveSearchInstance
                      "variables for training, for example {\"enabled\":true,\"maxLevels\":25," +
                      "\"minLevelCount\":20,\"maxTotalIndicators\":200,\"exclude\":[\"Payload.Reference\"]," +
                      "\"include\":[]}. When absent or not enabled, string fields are ignored as before.")]
-        [FormField(Group = "Categorical Variables", Order = 10, Placeholder = "{\"enabled\":true,\"maxLevels\":25}")]
         [Key(21)]
         public string? CategoricalOptionsJson { get; set; }
 
@@ -364,5 +361,10 @@ namespace Jube.Dto.ExhaustiveSearchInstance
         [FormField(Group = "Audit", Order = 80, ReadOnly = true, Widget = "date")]
         [Key(40)]
         public DateTimeOffset? DeletedDate { get; set; }
+
+        [Description("The score at or above which this Exhaustive Adaptation's score counts as a breach, in monitoring and in ThresholdBreach. Leave empty for 0.5. A change is a new version and applies once approved.")]
+        [FormField(Group = "Output", Order = 30, Widget = "number", Label = "Monitoring threshold", Placeholder = "0.5")]
+        [Key(42)]
+        public double? MonitoringThreshold { get; set; }
     }
 }

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="Administrator.Name" xml:space="preserve">
+    <value>Administratör</value>
+  </data>
+    <data name="Administrator.Description" xml:space="preserve">
+    <value>Har alla behörigheter, nuvarande och sådana som plattformen lägger till, inklusive att tillhandahålla standardinnehållet. Tilldela sparsamt.</value>
+  </data>
+    <data name="ProcessReviewer.Name" xml:space="preserve">
+    <value>Processgranskare</value>
+  </data>
+    <data name="ProcessReviewer.Description" xml:space="preserve">
+    <value>Granskar processuppgifter och ärendena bakom dem. Har alla behörigheter utom att tillhandahålla standardinnehållet. Processuppgifter dirigeras till rollen med dess namn.</value>
+  </data>
+    <data name="ProcessSupervisor.Name" xml:space="preserve">
+    <value>Processövervakare</value>
+  </data>
+    <data name="ProcessSupervisor.Description" xml:space="preserve">
+    <value>Övervakar processuppgifter och eskaleringar. Har alla behörigheter utom att skriva processdefinitioner, administrera processkrokar, processövervakning, administration av Ask Jooby och att tillhandahålla standardinnehållet. Processuppgifter dirigeras till rollen med dess namn.</value>
+  </data>
+    <data name="ProcessAnalyst.Name" xml:space="preserve">
+    <value>Processanalytiker</value>
+  </data>
+    <data name="ProcessAnalyst.Description" xml:space="preserve">
+    <value>Processens första linje: arbetar med ärenden och etiketter, frigör spärrade betalningar, ser ärenderapporter och slutför processuppgifter. Processuppgifter dirigeras till rollen med dess namn.</value>
+  </data>
+    <data name="CaseAnalyst.Name" xml:space="preserve">
+    <value>Ärendeanalytiker</value>
+  </data>
+    <data name="CaseAnalyst.Description" xml:space="preserve">
+    <value>Utredare i första linjen: arbetar med ärenden, begär undertryckanden, etiketterar och lämnar ärenderapporter, ser instrumentpaneler, sanktioner och grafen, startar och slutför processer och använder Ask Jooby. Kan inte godkänna eller administrera.</value>
+  </data>
+    <data name="CaseSupervisor.Name" xml:space="preserve">
+    <value>Ärendeövervakare</value>
+  </data>
+    <data name="CaseSupervisor.Description" xml:space="preserve">
+    <value>Övervakar ärendeanalytiker: godkänner undertryckanden, ärenderapporter och riskbetyg för entiteter, frigör spärrade betalningar, åsidosätter checklistans spärr, tillämpar tvingande åsidosättanden, beslutar om betalningsspärrar och godkänner enligt fyra ögon-principen.</value>
+  </data>
+    <data name="ComplianceOfficer.Name" xml:space="preserve">
+    <value>Complianceansvarig</value>
+  </data>
+    <data name="ComplianceOfficer.Description" xml:space="preserve">
+    <value>Ansvarig för penningtvättsrapportering: arbetar med ärenden, lämnar och godkänner ärenderapporter, godkänner undertryckanden, riskbetyg och radering, begär export av personuppgifter, löser grafentiteter och godkänner enligt fyra ögon-principen.</value>
+  </data>
+    <data name="FraudAnalyst.Name" xml:space="preserve">
+    <value>Bedrägrianalytiker</value>
+  </data>
+    <data name="FraudAnalyst.Description" xml:space="preserve">
+    <value>Transaktionsbedrägeriutredare: arbetar med ärenden, begär undertryckanden, bevakar aktiveringar, ser grafen och IP-underrättelser, frigör spärrade betalningar, beslutar om betalningsspärrar och slutför processuppgifter.</value>
+  </data>
+    <data name="SanctionsOfficer.Name" xml:space="preserve">
+    <value>Sanktionshandläggare</value>
+  </data>
+    <data name="SanctionsOfficer.Description" xml:space="preserve">
+    <value>Granskningsspecialist: för sanktionsposter och källor, ser sanktioner, arbetar med ärendena de ger upphov till, lämnar ärenderapporter och slutför processuppgifter.</value>
+  </data>
+    <data name="ModelDesigner.Name" xml:space="preserve">
+    <value>Modelldesigner</value>
+  </data>
+    <data name="ModelDesigner.Description" xml:space="preserve">
+    <value>Utformar detekteringsmodellerna: modeller, begärans och inbäddade definitioner, HTTP-anpassningar, uttömmande sökning, avancerad analys, omprocessering, listor, ordböcker, räknare och etiketter. Synkroniserar motorn.</value>
+  </data>
+    <data name="RulesStrategyManager.Name" xml:space="preserve">
+    <value>Regel- och strategichef</value>
+  </data>
+    <data name="RulesStrategyManager.Description" xml:space="preserve">
+    <value>Äger detekteringsstrategin: gateway-, abstraktions- och aktiveringsregler, beräkningar, listor, ordböcker, räknare och etiketter, bakåttester och omprocessering. Synkroniserar motorn.</value>
+  </data>
+    <data name="ReadOnlyAuditor.Name" xml:space="preserve">
+    <value>Skrivskyddad revisor</value>
+  </data>
+    <data name="ReadOnlyAuditor.Description" xml:space="preserve">
+    <value>Tittar men ändrar aldrig: ser instrumentpaneler, sanktioner, bevakaren, räknare, väntande godkännanden, grafen, modellintegritet, ärenderapporter och processövervakning. Har ingen läs- och skrivbehörighet.</value>
+  </data>
+    <data name="DashboardViewer.Name" xml:space="preserve">
+    <value>Instrumentpanelsläsare</value>
+  </data>
+    <data name="DashboardViewer.Description" xml:space="preserve">
+    <value>Ser de instrumentpaneler som rollen beviljats, och inget annat.</value>
+  </data>
+    <data name="PlatformOperator.Name" xml:space="preserve">
+    <value>Plattformsoperatör</value>
+  </data>
+    <data name="PlatformOperator.Description" xml:space="preserve">
+    <value>Håller plattformen igång: synkroniserar motorn, ser bevakaren, räknare, Svirfd och modellintegritet, administrerar processincidenter och övervakning och importerar och exporterar genom bevarande.</value>
+  </data>
+</root>

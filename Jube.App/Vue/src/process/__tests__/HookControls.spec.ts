@@ -20,7 +20,6 @@ import {
 } from '../../cases/checklist/__tests__/support'
 import type { FormField } from '../../formModel/types'
 import { toMapping, toRows } from '../hookApi'
-import HookDefinitionControl from '../HookDefinitionControl.vue'
 import HookMappingControl from '../HookMappingControl.vue'
 
 let harness: Harness | undefined
@@ -36,36 +35,6 @@ afterEach(() => {
 function field(name: string, label: string): FormField {
   return { name, label } as FormField
 }
-
-const definitions: StubRoute = [
-  'GET',
-  /\/api\/ProcessDefinition$/,
-  () => ({
-    status: 200,
-    body: [
-      {
-        id: 1,
-        definitionKey: 'review',
-        kind: 1,
-        name: 'Review a case',
-        latestVersionNumber: 1,
-        latestStatus: 3,
-        approvedVersionNumber: 1,
-        createdUser: 'a',
-      },
-      {
-        id: 2,
-        definitionKey: 'draft-only',
-        kind: 1,
-        name: 'Draft only',
-        latestVersionNumber: 1,
-        latestStatus: 1,
-        approvedVersionNumber: null,
-        createdUser: 'a',
-      },
-    ],
-  }),
-]
 
 const events: StubRoute = [
   'GET',
@@ -84,63 +53,6 @@ async function choose(select: HTMLSelectElement, value: string): Promise<void> {
   select.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
-
-describe('HookDefinitionControl', () => {
-  it('offers the approved BPMN processes by name and keeps an unlisted saved key', async () => {
-    api = stubApi([definitions])
-    harness = await mountWith(HookDefinitionControl, {
-      field: field('definitionKey', 'Process'),
-      values: { definitionKey: 'gone-process' },
-    })
-
-    const select = harness.byTestId('field-definitionKey') as HTMLSelectElement
-
-    expect(Array.from(select.options).map((option) => option.value)).toEqual([
-      '',
-      'gone-process',
-      'review',
-    ])
-    expect(select.value).toBe('gone-process')
-  })
-
-  it('offers an empty choice and no draft process for a new hook', async () => {
-    api = stubApi([definitions])
-    harness = await mountWith(HookDefinitionControl, {
-      field: field('definitionKey', 'Process'),
-      values: { definitionKey: '' },
-    })
-
-    const select = harness.byTestId('field-definitionKey') as HTMLSelectElement
-
-    expect(Array.from(select.options).map((option) => option.textContent?.trim())).toEqual([
-      'Choose a process',
-      'Review a case',
-    ])
-  })
-
-  it('reports the process the user chose against its own field', async () => {
-    api = stubApi([definitions])
-    harness = await mountWith(
-      HookDefinitionControl,
-      { field: field('definitionKey', 'Process'), values: { definitionKey: '' } },
-      ['change'],
-    )
-    await choose(harness.byTestId('field-definitionKey') as HTMLSelectElement, 'review')
-
-    expect(harness.mounted.emitted.change).toEqual([['definitionKey', 'review']])
-  })
-
-  it('cannot be changed while the form is locked', async () => {
-    api = stubApi([definitions])
-    harness = await mountWith(HookDefinitionControl, {
-      field: field('definitionKey', 'Process'),
-      values: { definitionKey: 'review' },
-      disabled: true,
-    })
-
-    expect((harness.byTestId('field-definitionKey') as HTMLSelectElement).disabled).toBe(true)
-  })
-})
 
 describe('HookMappingControl', () => {
   const mapping = field('variableMapping', 'Variables passed to the process')
@@ -225,6 +137,17 @@ describe('HookMappingControl', () => {
     await harness.settle()
 
     expect(harness.root.querySelectorAll('[data-testid="hook-mapping-row"]')).toHaveLength(2)
+  })
+
+  it('says what is passed when nothing is named, and cannot add before the event exposes a variable', async () => {
+    api = stubApi([events])
+    harness = await mountWith(HookMappingControl, {
+      field: mapping,
+      values: { eventKind: 99, variableMapping: {} },
+    })
+
+    expect(harness.byTestId('hook-mapping-empty')).not.toBeNull()
+    expect((harness.byTestId('hook-add-mapping') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('cannot be edited while the form is locked', async () => {

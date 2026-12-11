@@ -37,6 +37,7 @@ export interface OverrideValue {
 
 export interface OverrideModel {
   name: string
+  entityAnalysisModelId: number
   entityAnalysisModelGuid: string
   hasOverride: boolean
   overrideKind: OverrideKind

@@ -60,5 +60,6 @@ namespace Jube.Resources
         public const string ProcessDefinitionKeyRequired = nameof(ProcessDefinitionKeyRequired);
         public const string ProcessDefinitionKeyMaxLength = nameof(ProcessDefinitionKeyMaxLength);
         public const string ProcessDefinitionKeyNotApproved = nameof(ProcessDefinitionKeyNotApproved);
+        public const string ProcessTypeMismatch = nameof(ProcessTypeMismatch);
     }
 }

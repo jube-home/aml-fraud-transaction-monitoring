@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,6 +29,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
     {
         public static async Task<Context> ExecuteHttpAdaptationsAsync(this Context context)
         {
+            if (!context.Effects.Allows(ReplayEffect.HttpAdaptationCall))
+            {
+                CarryArchivedHttpAdaptations(context);
+
+                return context;
+            }
+
             context.TraceLog($"will begin processing adaptations.");
 
             var stopwatch = Stopwatch.StartNew();
@@ -52,6 +60,36 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             context.TraceLog($"adaptations have concluded.");
 
             return context;
+        }
+
+        private static void CarryArchivedHttpAdaptations(Context context)
+        {
+            var payload = context.EntityAnalysisModelInstanceEntryPayload;
+            var archived = payload.ArchivedTransaction;
+
+            if (archived == null)
+            {
+                context.TraceLog(
+                    $"is reprocessing without an archived transaction, so there is no HTTP Adaptation value to carry over.");
+
+                return;
+            }
+
+            foreach (var (name, adaptation) in archived.HttpAdaptation)
+            {
+                payload.HttpAdaptation[name] = adaptation;
+            }
+
+            foreach (var modelAdaptation in context.Snapshot.EntityAnalysisModelAdaptations)
+            {
+                if (archived.HttpAdaptation.ContainsKey(modelAdaptation.Name))
+                {
+                    context.ArchiveHttpAdaptation(modelAdaptation);
+                }
+            }
+
+            context.TraceLog(
+                $"is reprocessing, so no HTTP Adaptation is called and {archived.HttpAdaptation.Count} archived HTTP Adaptation values are carried over unchanged.");
         }
 
         private static async Task IterateAndProcessAsync(Context context, Dictionary<string, TaskPerformance> items)

@@ -150,8 +150,23 @@
     <data name="ExpiryPassed" xml:space="preserve">
     <value>L’expiration est dépassée.</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>La personne qui a fait la demande ne détient plus l’autorisation nécessaire pour l’appliquer.</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} a fait cette demande mais n’est pas un utilisateur ici ; elle ne peut donc pas être appliquée. Rejetez-la et demandez qu’elle soit refaite depuis le dossier.</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} a fait cette demande mais est verrouillé ou désactivé ; elle ne peut donc pas être appliquée. Rétablissez l’utilisateur puis approuvez à nouveau, ou rejetez-la.</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} a fait cette demande mais travaille dans un autre locataire ; elle ne peut donc pas être appliquée. Approuvez à nouveau lorsque {0} sera de retour dans ce locataire, ou rejetez-la.</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} a fait cette demande mais ne détient plus {1} (autorisation {2}), nécessaire pour l’appliquer. Rétablissez l’autorisation puis approuvez à nouveau, ou rejetez-la.</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>Une autre suppression est déjà en vigueur pour {0} ; supprimez-la d’abord.</value>

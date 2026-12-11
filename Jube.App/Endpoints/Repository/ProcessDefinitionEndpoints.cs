@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -45,36 +46,42 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("ProcessDefinition");
 
             group.MapGet("", ListAsync)
+                .RequirePermission(ProcessDefinitionService.RequiredPermissions)
                 .Produces<List<ProcessDefinitionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionList");
 
             group.MapGet("{definitionId:int}/Versions", ListVersionsAsync)
+                .RequirePermission(ProcessDefinitionService.RequiredPermissions)
                 .Produces<List<ProcessDefinitionVersionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionListVersions");
 
             group.MapGet("Version/{versionId:int}", GetVersionAsync)
+                .RequirePermission(ProcessDefinitionService.RequiredPermissions)
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionGetVersion");
 
             group.MapGet("CaseForms", CaseFormsAsync)
+                .RequirePermission(ProcessDefinitionService.RequiredPermissions)
                 .Produces<List<ProcessCaseFormDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionCaseForms");
 
             group.MapGet("ElementTemplates", ElementTemplatesAsync)
+                .RequirePermission(ProcessDefinitionService.RequiredPermissions)
                 .Produces<string>(contentType: "application/json")
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionElementTemplates");
 
             group.MapPost("Upload", UploadAsync)
+                .RequirePermission(ProcessDefinitionService.AuthorPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionUploadResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -84,6 +91,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionUpload");
 
             group.MapPost("Version/{versionId:int}/Submit", SubmitAsync)
+                .RequirePermission(ProcessDefinitionService.AuthorPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -93,6 +101,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionSubmit");
 
             group.MapPost("Version/{versionId:int}/Retract", RetractAsync)
+                .RequirePermission(ProcessDefinitionService.AuthorPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -101,6 +110,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionRetract");
 
             group.MapPost("Version/{versionId:int}/Approve", ApproveAsync)
+                .RequirePermission(ProcessDefinitionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -110,6 +120,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionApprove");
 
             group.MapPost("Version/{versionId:int}/Reject", RejectAsync)
+                .RequirePermission(ProcessDefinitionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionVersionDto>()
                 .Produces((int)HttpStatusCode.Conflict)
@@ -119,6 +130,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessDefinitionReject");
 
             group.MapPost("{definitionId:int}/Retire", RetireAsync)
+                .RequirePermission(ProcessDefinitionService.ApprovePermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<ProcessDefinitionDto>()
                 .Produces((int)HttpStatusCode.Conflict)

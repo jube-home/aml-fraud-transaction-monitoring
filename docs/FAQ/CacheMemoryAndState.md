@@ -49,7 +49,7 @@ A: Yes, if the models share a common key. A rule in Model A can increment a coun
 
 **Q: Are TTL counters idempotent?**
 
-A: Not unless asked to be. Setting the `ActivationRuleIdempotency` Environment Variable to True, it being False by default, has TTL counter increments, case creation and notifications each applied at most once per transaction lifecycle, even under reprocessing or retry. The records that make this possible are extra writes to the cache, kept for as long as the payload of the transaction, which is why it is off unless wanted. See [Environment Variables](../Concepts/EnvironmentVariables/index.html).
+A: Not unless asked to be. Setting the `ActivationRuleIdempotency` Environment Variable to True, it being False by default, has TTL counter increments, case creation and notifications each applied at most once per transaction where a live request is retried and reuses the identifier of the transaction it took over. It has nothing to do with reprocessing: a replayed transaction never increments a TTL Counter, whether the setting is on or off, so there is no double count from reprocessing to guard against. See [Reprocessing](../Configuration/Reprocessing/index.html). The records that make this possible are extra writes to the cache, kept for as long as the payload of the transaction, which is why it is off unless wanted. See [Environment Variables](../Concepts/EnvironmentVariables/index.html).
 
 **Q: Can I have a counter grouped by two keys?**
 
@@ -73,15 +73,15 @@ A: No. It builds a distinct list of keys and only recalculates keys that have ne
 
 **Q: What is the cache?**
 
-A: Anything that speaks the Resp protocol, which is the wire protocol of Redis. Jube's own compose files run Garnet, both for the quickstart and for the cluster, and the settings are named for the protocol rather than the product (`RespConnectionString` and so on). Redis remains available as an alternative compose file in each case. See [Deploying with Docker](../GettingStarted/DeployingWithDocker/index.html) and the [Deployment Runbook](../GettingStarted/DeployingWithJubeCluster/DeploymentRunbook/index.html).
+A: Anything that speaks the Resp protocol, which is the wire protocol of Redis. Jube's own compose files run Redis, both for the quickstart and for the cluster, and the settings are named for the protocol rather than the product (`RespConnectionString` and so on). Redis is the only supported server; Garnet is an ambition, described under [Garnet](../Concepts/Architecture/index.html#garnet). See [Deploying with Docker](../GettingStarted/DeployingWithDocker/index.html) and the [Deployment Runbook](../GettingStarted/DeployingWithJubeCluster/DeploymentRunbook/index.html).
 
 **Q: What is the local cache?**
 
 A: A least-recently-used cache in each engine for immutable transaction payloads, up to a byte limit (`LocalCacheBytes`, 1 GB unless changed). It gives roughly a 30% speed-up and reduces load on the cache. Misses fall back to the cache, and a warm-up option (`LocalCacheFill`) refills it on container start. A couple of GB is generally enough; most implementations barely touch cache limits. See [Local LRU Cache](../Concepts/Cache/LocalLruCache/index.html).
 
-**Q: Can I use Redis or Valkey instead of Garnet?**
+**Q: Can I use Garnet or Valkey instead of Redis?**
 
-A: Anything RESP wire-compatible works. Garnet is what ships, Redis is kept as the alternative compose file, and Valkey is a drop-in replacement for Redis.
+A: Redis is the supported server and the one that ships. Garnet is an ambition, not supported today because its store log does not return disk space reliably (see [Garnet](../Concepts/Architecture/index.html#garnet)).
 
 **Q: Why use an in-memory cache rather than PostgreSQL for real-time?**
 
@@ -89,12 +89,20 @@ A: The real-time pipeline does no disk I/O. The cache gives tighter latency, whi
 
 **Q: Can PostgreSQL back the cache to reduce memory?**
 
-A: Yes. Setting `RespHsetOffloadToPostgres` to True, it being False by default, moves every hash operation (the payload hash structures) to the PostgreSQL table CacheSetHash, which is hash-partitioned on key into four partitions. The rest (pub/sub, journals) stays in the cache. This substantially reduces memory sizing, at the cost of needing good disk or NAS volumes; benchmark before committing. See [Cache Schema](../Concepts/Cache/CacheSchema/index.html).
+A: Yes. Setting `RespHsetOffloadToPostgres` to True, it being False by default, moves every hash operation, together with the cached payloads and invoke idempotency records, to the PostgreSQL table CacheSetHash, which is hash-partitioned on key into four partitions. The rest (queues, pub/sub, journals) stays in the cache. Invocations then fail while PostgreSQL is unavailable. This substantially reduces memory sizing, at the cost of needing good disk or NAS volumes; benchmark before committing. See [Cache Schema](../Concepts/Cache/CacheSchema/index.html).
 
 **Q: What is stored where in the cache?**
 
-A: Payloads are a hash keyed by transaction, serialised with MessagePack and LZ4 compression, with field names swapped for small integer indexes. A per-key journal (a sorted set) links keys such as account to transactions.
+A: Each payload is a string key of its own for the transaction, serialised with MessagePack and LZ4 compression, with field names swapped for small integer indexes. A per-key journal (a sorted set) links keys such as account to transactions. See [Cache Schema](../Concepts/Cache/CacheSchema/index.html).
+
+**Q: What moves to disk and what stays in memory?**
+
+A: On Redis nothing moves to disk: every key is held in memory, so size the memory for the longest outage. Cached payloads, invoke idempotency records and the bodies of queued messages are strings and are held in memory like the lists, sets, sorted sets and hashes.
+
+**Q: What happens while the database is unavailable?**
+
+A: With `RespHsetOffloadToPostgres` False, the invocation endpoints keep answering and the work that needs the database waits on queues in the cache until it returns. Other pages and APIs do not work, and an instance cannot be started. See [During a Database Outage](../Concepts/Architecture/index.html#during-a-database-outage).
 
 **Q: Is the cache durable, and what are the trade-offs?**
 
-A: Yes. The cluster deployment runs Garnet with an append-only file committed once a second, and recovery from it on start, which bounds worst-case loss to about one second of writes. The Redis alternative does the same with `appendfsync everysec`. Fsync-on-every-write closes even that window but, on Redis, cuts throughput by around 70%, so almost nobody runs it; the one-second exposure is normally documented and accepted as the lesser risk. For production, run replicas (the cluster has three, with a cluster manager promoting one should the primary be lost), keep the primary's volume on NAS so a lost host can be reconstituted, and ship backups off-host. Key eviction must never be allowed on the cache: on Redis, run `noeviction`.
+A: Yes. The cluster deployment runs Redis with an append-only file synced once a second (`appendfsync everysec`), and recovery from it on start, which bounds worst-case loss to about one second of writes. Fsync-on-every-write closes even that window but, on Redis, cuts throughput by around 70%, so almost nobody runs it; the one-second exposure is normally documented and accepted as the lesser risk. For production, run replicas (the cluster has three, with Sentinel promoting one should the master be lost), keep the primary's volume on NAS so a lost host can be reconstituted, and ship backups off-host. Key eviction must never be allowed on the cache: on Redis, run `noeviction`.

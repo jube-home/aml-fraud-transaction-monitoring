@@ -12,6 +12,7 @@
  */
 
 import type { GridBadge, GridColumn, GridTone } from '../components/dataGridTypes'
+import { actionButtonClass } from '../components/gridActionTones'
 
 export interface EntityRiskGridContext {
   t: (key: string) => string
@@ -25,10 +26,30 @@ export function tierBadge(value: unknown, context: EntityRiskGridContext): GridB
   return { label: context.t(`entityRisk.tiers.${Number(value)}`), tone: tierTone(Number(value)) }
 }
 
-export function dueColumns(context: EntityRiskGridContext): GridColumn[] {
-  const { t } = context
+export interface DueGridContext extends EntityRiskGridContext {
+  openCase?: (caseId: number) => void
+}
 
-  return [
+function openCaseCell(caseId: number | null | undefined, context: DueGridContext): Element {
+  const holder = document.createElement('div')
+
+  if (!caseId || !context.openCase) return holder
+
+  const button = document.createElement('button')
+
+  button.type = 'button'
+  button.className = actionButtonClass('edit')
+  button.textContent = context.t('entityRisk.openCase')
+  button.dataset.testid = `entity-risk-open-case-${caseId}`
+  button.addEventListener('click', () => context.openCase?.(caseId))
+  holder.append(button)
+
+  return holder
+}
+
+export function dueColumns(context: DueGridContext): GridColumn[] {
+  const { t } = context
+  const columns: GridColumn[] = [
     { field: 'keyName', title: t('entityRisk.keyName'), mono: true, minWidth: 160 },
     { field: 'keyValue', title: t('entityRisk.keyValue'), mono: true, minWidth: 200 },
     {
@@ -46,4 +67,16 @@ export function dueColumns(context: EntityRiskGridContext): GridColumn[] {
       format: (value) => (value ? String(value).slice(0, 10) : ''),
     },
   ]
+
+  if (context.openCase)
+    columns.push({
+      field: 'openCaseId',
+      title: '',
+      hiddenTitle: t('entityRisk.openCase'),
+      width: 140,
+      buttons: true,
+      draw: (row) => openCaseCell((row as { openCaseId?: number | null }).openCaseId, context),
+    })
+
+  return columns
 }

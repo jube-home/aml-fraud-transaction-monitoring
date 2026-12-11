@@ -19,6 +19,7 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Jube.BackgroundJobs.PlatformHold;
     using LinqToDB;
     using LinqToDB.Async;
 
@@ -27,13 +28,13 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
         public static readonly TimeSpan DefaultStaleAfter = TimeSpan.FromMinutes(30);
 
         public async Task<GetNextEntityAnalysisModelsReprocessingRuleInstanceQueryDto> ExecuteAsync(
-            int entityAnalysisModelId, CancellationToken token = default, TimeSpan? staleAfter = null)
+            int entityAnalysisModelId, TimeSpan? staleAfter = null, CancellationToken token = default)
         {
             await dbContext.BeginTransactionAsync(IsolationLevel.Serializable, token);
 
             try
             {
-                var cutoff = DateTime.UtcNow - (staleAfter ?? DefaultStaleAfter);
+                var cutoff = PlatformHoldStale.Cutoff(DateTime.UtcNow, staleAfter ?? DefaultStaleAfter);
 
                 await dbContext.EntityAnalysisModelReprocessingRuleInstance
                     .Where(w => (w.StatusId == 1 || w.StatusId == 2 || w.StatusId == 3)
@@ -44,6 +45,19 @@ namespace Jube.Data.Query.GetNextEntityAnalysisModelsReprocessingRuleInstanceQue
                                 && (w.StartedDate == null || w.StartedDate < cutoff))
                     .Set(s => s.StatusId, Convert.ToByte(0))
                     .UpdateAsync(token);
+
+                var running = await dbContext.EntityAnalysisModelReprocessingRuleInstance
+                    .AnyAsync(w => (w.StatusId == 1 || w.StatusId == 2 || w.StatusId == 3)
+                                   && (w.Deleted == 0 || w.Deleted == null)
+                                   && w.EntityAnalysisModelReprocessingRule.EntityAnalysisModelId ==
+                                   entityAnalysisModelId, token);
+
+                if (running)
+                {
+                    await dbContext.CommitTransactionAsync(token);
+
+                    return null;
+                }
 
                 var query = await dbContext.EntityAnalysisModelReprocessingRuleInstance
                     .Where(w => w.StatusId == 0

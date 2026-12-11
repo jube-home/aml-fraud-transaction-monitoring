@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -44,11 +45,13 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseHold");
 
             group.MapGet("ByCaseId/{caseId:int}", ListByCaseIdAsync)
+                .RequirePermission(CaseHoldService.RequiredPermissions)
                 .Produces<List<CaseHoldDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseHoldListByCaseId");
 
             group.MapPost("Release", ReleaseAsync)
+                .RequirePermission(CaseHoldService.RequiredDecisionPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseHoldDecisionResultDto>()
@@ -58,6 +61,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseHoldRelease");
 
             group.MapPost("Refuse", RefuseAsync)
+                .RequirePermission(CaseHoldService.RequiredDecisionPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<CaseHoldDecisionResultDto>()
@@ -71,29 +75,29 @@ namespace Jube.App.Endpoints.Query
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("GET ByCaseId", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.ListAsync(caseId, token)));
+            return RunAsync("GET ByCaseId", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.ListAsync(caseId, token)), token);
         }
 
         private static Task<IResult> ReleaseAsync([FromBody] CaseHoldDecisionDto model, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST Release", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.ReleaseAsync(model, token)));
+            return RunAsync("POST Release", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.ReleaseAsync(model, token)), token);
         }
 
         private static Task<IResult> RefuseAsync([FromBody] CaseHoldDecisionDto model, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             IServiceChangeBus bus, CancellationToken token)
         {
-            return RunAsync("POST Refuse", httpContext, log, dynamicEnvironment, localizers, bus, token,
-                async service => TypedResults.Ok(await service.RefuseAsync(model, token)));
+            return RunAsync("POST Refuse", httpContext, log, dynamicEnvironment, localizers, bus,
+                async service => TypedResults.Ok(await service.RefuseAsync(model, token)), token);
         }
 
         private static async Task<IResult> RunAsync(string what, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
-            IServiceChangeBus bus, CancellationToken token, Func<CaseHoldService, Task<IResult>> run)
+            IServiceChangeBus bus, Func<CaseHoldService, Task<IResult>> run, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 
@@ -152,11 +156,11 @@ namespace Jube.App.Endpoints.Query
             }
             catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
             {
-                return Jube.App.Code.DecisionResults.Pending(ex, what, user, log);
+                return DecisionResults.Pending(ex, what, user, log);
             }
             catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
             {
-                return Jube.App.Code.DecisionResults.Unavailable(ex, what, user, log);
+                return DecisionResults.Unavailable(ex, what, user, log);
             }
             catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
             {

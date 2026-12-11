@@ -140,6 +140,12 @@ namespace Jube.Dto.Query.FormModel
         [Key(26)]
         public List<FormConditionDto> EnabledWhen { get; set; } = [];
 
+        [Description("Whether the value is stored as a token, the form rule code and payload keys use: every " +
+                     "character other than a letter, a digit or _ becomes _. The form shows the stored form when " +
+                     "it differs from what was typed.")]
+        [Key(27)]
+        public bool Token { get; set; }
+
         public FormFieldDto Copy()
         {
             return (FormFieldDto)MemberwiseClone();

@@ -14,8 +14,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   effortClass,
+  effortGrades,
+  effortRank,
+  healthLevels,
   isQuiet,
   levelClass,
+  levelRank,
+  measureClass,
+  measurePercent,
   meterClass,
   meterValue,
   reasonText,
@@ -115,5 +121,30 @@ describe('turn health helpers', () => {
         subject: '',
       }),
     ).toContain('"value":"9"')
+  })
+})
+
+describe('grades and effort measures', () => {
+  it('ranks the levels and the effort grades from one, in the order the server numbers them', () => {
+    expect(healthLevels.map(levelRank)).toEqual([1, 2, 3])
+    expect(effortGrades.map(effortRank)).toEqual([1, 2, 3])
+    expect(levelRank('OffTrack')).toBe(3)
+    expect(effortRank('Heavy')).toBe(2)
+  })
+
+  it('fills the bar of a measure as a share of what counts as heavy, never past full', () => {
+    const measure = { code: 'EffortToolCalls', grade: 'Proportionate' as const }
+
+    expect(measurePercent({ ...measure, value: 5, heavy: 20 })).toBe(25)
+    expect(measurePercent({ ...measure, value: 20, heavy: 20 })).toBe(100)
+    expect(measurePercent({ ...measure, value: 90, heavy: 20 })).toBe(100)
+    expect(measurePercent({ ...measure, value: 0, heavy: 20 })).toBe(0)
+    expect(measurePercent({ ...measure, value: 9, heavy: 0 })).toBe(0)
+  })
+
+  it('colours the bar of a measure for its grade', () => {
+    expect(measureClass('Proportionate')).toBe('progress-success')
+    expect(measureClass('Heavy')).toBe('progress-warning')
+    expect(measureClass('Extreme')).toBe('progress-error')
   })
 })

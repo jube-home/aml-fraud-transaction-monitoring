@@ -32,6 +32,7 @@ namespace Jube.Resources
         public const string FilterSqlRequired = nameof(FilterSqlRequired);
         public const string FilterTokensRequired = nameof(FilterTokensRequired);
         public const string FilterJsonInvalid = nameof(FilterJsonInvalid);
+        public const string FilterJsonNotCompilable = nameof(FilterJsonNotCompilable);
         public const string CategoricalOptionsInvalid = nameof(CategoricalOptionsInvalid);
         public const string FilterSqlInvalid = nameof(FilterSqlInvalid);
         public const string FilterTokensInvalid = nameof(FilterTokensInvalid);
@@ -43,5 +44,6 @@ namespace Jube.Resources
         public const string DatasetNotPermitted = nameof(DatasetNotPermitted);
         public const string DatasetFilterRequired = nameof(DatasetFilterRequired);
         public const string DescriptionMaxLength = nameof(DescriptionMaxLength);
+        public const string MonitoringThresholdInvalid = nameof(MonitoringThresholdInvalid);
     }
 }

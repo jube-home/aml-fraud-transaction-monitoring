@@ -12,11 +12,13 @@
  */
 import { useApi } from '../api/useApi'
 import {
+  isDatasetUpload,
   kindOfFile,
   type Dataset,
   type DatasetKind,
   type DatasetMapping,
   type DatasetSummary,
+  type DatasetUpload,
 } from './model'
 
 const endpoints: Record<DatasetKind, string> = {
@@ -27,16 +29,20 @@ const endpoints: Record<DatasetKind, string> = {
 export const datasetApi = {
   list: () => useApi<DatasetSummary[]>('/api/ExhaustiveInstanceDataset'),
   get: (kind: DatasetKind, id: number) => useApi<Dataset>(`${endpoints[kind]}/${id}`),
-  upload: (file: File) => {
+  upload: async (file: File): Promise<DatasetUpload | undefined> => {
     const formData = new FormData()
 
     formData.append('files', file)
 
-    return useApi<Dataset>(`${endpoints[kindOfFile(file.name)]}/Upload`, {
-      method: 'POST',
-      formData,
-    })
+    const queued = await useApi<DatasetUpload | undefined>(
+      `${endpoints[kindOfFile(file.name)]}/Upload`,
+      { method: 'POST', formData },
+    )
+
+    return isDatasetUpload(queued) ? queued : undefined
   },
+  getUpload: (guid: string) =>
+    useApi<DatasetUpload>(`/api/ExhaustiveInstanceDatasetUpload/ByGuid/${guid}`),
   confirm: (kind: DatasetKind, mapping: DatasetMapping) =>
     useApi<Dataset>(`${endpoints[kind]}/Confirm`, { method: 'PUT', body: mapping }),
   remove: (kind: DatasetKind, id: number) =>

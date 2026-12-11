@@ -496,6 +496,19 @@ namespace Jube.Data.Repository
                 .FirstOrDefaultAsync(token);
         }
 
+        public Task<Case> GetLatestByCaseWorkflowIdCaseKeyCaseKeyValueAsync(int caseWorkflowId,
+            string caseKey, string caseKeyValue, CancellationToken token = default)
+        {
+            return dbContext.Case
+                .Where(w => tenantRegistryId.HasValue
+                            && w.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                            && w.CaseWorkflow.Id == caseWorkflowId
+                            && w.CaseKey == caseKey
+                            && w.CaseKeyValue == caseKeyValue)
+                .OrderByDescending(o => o.Id)
+                .FirstOrDefaultAsync(token);
+        }
+
         public Task<int> CountByCaseWorkflowGuidCaseKeyCaseKeyValueExceptIdOpenOnlyAsync(Guid caseWorkflowGuid,
             string caseKey, string caseKeyValue, int exceptId, CancellationToken token = default)
         {

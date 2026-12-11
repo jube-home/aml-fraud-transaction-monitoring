@@ -63,4 +63,7 @@
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
   </data>
+    <data name="InlineScriptPropertyNameNotToken" xml:space="preserve">
+    <value>Le script en ligne sélectionné contient une propriété publique dont le nom n'est pas un simple jeton : {Names}. Renommez la propriété dans le script avec des lettres, des chiffres et des tirets bas (sans commencer par un chiffre), car sa clé d'archive, ses champs de dossier et les règles utilisent le nom comme jeton.</value>
+  </data>
 </root>

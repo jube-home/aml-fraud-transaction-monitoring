@@ -23,7 +23,7 @@ namespace Jube.Migrations.Maintenance
         private const string FindSql = """
                                        SELECT s.relname
                                        FROM pg_stat_user_tables s
-                                       WHERE s.schemaname = 'public'
+                                       WHERE s.schemaname = current_schema()
                                          AND s.last_analyze IS NULL
                                          AND s.last_autoanalyze IS NULL
                                        ORDER BY s.relname
@@ -53,7 +53,7 @@ namespace Jube.Migrations.Maintenance
                 {
                     try
                     {
-                        using var analyse = new NpgsqlCommand($"ANALYZE public.\"{table.Replace("\"", "\"\"")}\"", connection);
+                        using var analyse = new NpgsqlCommand($"ANALYZE \"{table.Replace("\"", "\"\"")}\"", connection);
                         analyse.ExecuteNonQuery();
                         analysed++;
                     }

@@ -26,31 +26,22 @@
       - default
 
   resp:
-    image: "ghcr.io/microsoft/garnet:latest@sha256:f420f566c08c04cf89a6de05f158fa3000c5505c9edeb344aac5c034fc78a9e3"
+    image: "redis/redis-stack:7.4.0-v8@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7"
     container_name: "resp"
-    command:
-      - --port
-      - "6379"
-      - --bind
-      - 0.0.0.0
-      - --checkpointdir
-      - /data
-      - --aof
-      - --recover
-      - --aof-commit-freq
-      - "1000"
-      - --minthreads
-      - "4"
     volumes:
       - resp:/data
     ports:
       - "6379:6379"
+      - "8001:8001"
     networks:
       - default
+    environment:
+      REDIS_ARGS: --appendonly yes --save "" --auto-aof-rewrite-percentage 200 --auto-aof-rewrite-min-size 256mb --io-threads 4 --io-threads-do-reads yes --maxmemory ${RespMemory:-18gb} --maxmemory-policy noeviction
 
   jube:
     image: jube.app
     container_name: "jube"
+    stop_grace_period: 60s
     depends_on:
       postgres:
         condition: service_started
@@ -64,8 +55,9 @@
       - jube-r
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:5001
-      - ConnectionString=Host=postgres;Port=5432;Database=postgres;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;
-      - ReportConnectionString=Host=postgres;Port=5432;Database=postgres;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;
+      - AllowedHosts=${DockerComposeAllowedHosts:-localhost;127.0.0.1;[::1]}
+      - ConnectionString=Host=postgres;Port=5432;Database=postgres;Search Path=jube,public;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;
+      - ReportConnectionString=Host=postgres;Port=5432;Database=postgres;Search Path=jube,public;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;
       - JWTKey=$DockerComposeJWTKey
       - ApiHmacKey=$DockerComposeApiHmacKey
       - RespConnectionString=resp
@@ -75,6 +67,23 @@
       - SvirfdCacheDirectory=/var/lib/jube/svirfd
       - EnableAskJooby=${DockerComposeEnableAskJooby}
       - AskJoobyApiKey=${DockerComposeAskJoobyApiKey}
+      - AskJoobyApiEndpoint=${DockerComposeAskJoobyApiEndpoint:-https://openrouter.ai/api/v1}
+      - AskJoobyModel=${DockerComposeAskJoobyModel:-qwen/qwen3.8-27b}
+      - AskJoobyThinkingDialect=${DockerComposeAskJoobyThinkingDialect:-4}
+      - AskJoobyValidationApiEndpoint=${DockerComposeAskJoobyValidationApiEndpoint:-}
+      - AskJoobyValidationModel=${DockerComposeAskJoobyValidationModel:-qwen/qwen3.8-27b}
+      - AskJoobyValidationApiKey=${DockerComposeAskJoobyValidationApiKey:-}
+      - AskJoobyAiAnalysisApiEndpoint=${DockerComposeAskJoobyAiAnalysisApiEndpoint:-}
+      - AskJoobyAiAnalysisModel=${DockerComposeAskJoobyAiAnalysisModel:-qwen/qwen3.8-27b}
+      - AskJoobyAiAnalysisApiKey=${DockerComposeAskJoobyAiAnalysisApiKey:-}
+      - AskJoobyRerankerApiEndpoint=${DockerComposeAskJoobyRerankerApiEndpoint:-https://openrouter.ai/api/v1/rerank}
+      - AskJoobyRerankerModel=${DockerComposeAskJoobyRerankerModel:-qwen/qwen3-reranker-0.6b}
+      - AskJoobyRerankerApiKey=${DockerComposeAskJoobyRerankerApiKey:-}
+      - EnableRagCorpusSync=${DockerComposeEnableRagCorpusSync:-True}
+      - AskJoobyEmbeddingApiEndpoint=${DockerComposeAskJoobyEmbeddingApiEndpoint:-https://openrouter.ai/api/v1}
+      - AskJoobyEmbeddingModel=${DockerComposeAskJoobyEmbeddingModel:-baai/bge-m3}
+      - AskJoobyEmbeddingApiKey=${DockerComposeAskJoobyEmbeddingApiKey:-}
+      - EnableCaseNarratives=${DockerComposeEnableCaseNarratives:-False}
       - CaseNarrativeUsers=${DockerComposeCaseNarrativeUsers:-Administrator}
       - PasswordHashingKey=$DockerComposePasswordHashingKey
       - Log4NetLogLevel=ERROR
@@ -87,10 +96,30 @@
       - OpenTelemetryBackendEndpoint=http://jube-otel-listener:4318
       - RServerUrl=http://jube-r:8080
       - DockerMonitoringProxyUrl=http://jube-monitoring:8081
+      - EnableServiceChangeStream=${DockerComposeEnableServiceChangeStream:-True}
       - EnableProcess=${DockerComposeEnableProcess:-True}
       - ProcessEngineUrl=http://fluxnova:8080/engine-rest
       - ProcessEngineUser=jubesvc
       - ProcessEnginePassword=${DockerComposeProcessEnginePassword:-${DockerComposePostgresPassword}_Pw1}
+      - EnableUploadScan=${DockerComposeEnableUploadScan:-True}
+      - UploadScanProvider=${DockerComposeUploadScanProvider:-}
+      - UploadScanHost=${DockerComposeUploadScanHost:-upload-scanner}
+      - UploadScanPort=${DockerComposeUploadScanPort:-}
+      - UploadScanTimeoutMilliseconds=${DockerComposeUploadScanTimeoutMilliseconds:-}
+      - UploadScanConnectTimeoutMilliseconds=${DockerComposeUploadScanConnectTimeoutMilliseconds:-}
+      - UploadScanMaxBytes=${DockerComposeUploadScanMaxBytes:-134217728}
+      - UploadScanMaxConcurrent=${DockerComposeUploadScanMaxConcurrent:-}
+      - UploadScanTls=${DockerComposeUploadScanTls:-}
+      - UploadScanTlsCaFile=${DockerComposeUploadScanTlsCaFile:-}
+      - UploadScanTlsServerName=${DockerComposeUploadScanTlsServerName:-}
+      - UploadScanTlsClientCertificateFile=${DockerComposeUploadScanTlsClientCertificateFile:-}
+      - UploadScanTlsClientCertificatePassword=${DockerComposeUploadScanTlsClientCertificatePassword:-}
+      - UploadScanIcapService=${DockerComposeUploadScanIcapService:-}
+      - UploadScanIcapMethod=${DockerComposeUploadScanIcapMethod:-}
+      - UploadScanIcapHeaderName=${DockerComposeUploadScanIcapHeaderName:-}
+      - UploadScanIcapHeaderValue=${DockerComposeUploadScanIcapHeaderValue:-}
+      - EnableUploadScanProbe=${DockerComposeEnableUploadScanProbe:-}
+      - WaitUploadScanProbe=${DockerComposeWaitUploadScanProbe:-}
     volumes:
       - svirfd:/var/lib/jube/svirfd
     healthcheck:
@@ -98,7 +127,7 @@
       interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 30m
+      start_period: 10m
     ports:
       - "5001:5001"
     networks:
@@ -118,7 +147,7 @@
     entrypoint: ["/fluxnova/start.sh"]
     command: ["--rest", "--production"]
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres?currentSchema=jubeprocess
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres?currentSchema=fluxnova
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: $DockerComposePostgresPassword
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
@@ -126,9 +155,32 @@
       JAVA_OPTS: -Xms128m -Xmx384m
     volumes:
       - ./Jube.Process/engine/production.yml:/fluxnova/configuration/production.yml:ro
+    ports:
+      - "127.0.0.1:${PROCESS_ENGINE_PORT:-8090}:8080"
     mem_limit: 768m
     networks:
       - default
+
+  clamav:
+    image: "clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56"
+    container_name: "clamav"
+    restart: unless-stopped
+    environment:
+      - CLAMD_CONF_StreamMaxLength=130M
+      - CLAMD_CONF_MaxFileSize=130M
+      - CLAMD_CONF_MaxScanSize=400M
+      - CLAMD_CONF_AlertExceedsMax=yes
+      - CLAMD_CONF_ConcurrentDatabaseReload=no
+    volumes:
+      - uploadscanner:/var/lib/clamav
+    mem_limit: 4g
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      default:
+        aliases:
+          - upload-scanner
 
   jube-monitoring:
     image: jube.monitoring
@@ -137,7 +189,7 @@
       postgres:
         condition: service_started
     environment:
-      - ConnectionString=Host=postgres;Port=5432;Database=postgres;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=5;
+      - ConnectionString=Host=postgres;Port=5432;Database=postgres;Search Path=jube,public;Username=postgres;Password=$DockerComposePostgresPassword;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=5;
       - OpenTelemetryBackendEndpoint=http://jube-otel-listener:4318
       # Only reachable on the compose network (no host port mapping below) -- jube-app/jube-engine call
       # this for Docker container/host/event sampling and for the live DockerAdministrator agent tools,
@@ -192,4 +244,6 @@ volumes:
   resp:
     external: false
   svirfd:
+    external: false
+  uploadscanner:
     external: false

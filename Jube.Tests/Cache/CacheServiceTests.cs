@@ -12,10 +12,12 @@
  */
 
 using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache;
+using Jube.Cache.Orchestrator;
 using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure;
 using StackExchange.Redis;
@@ -53,6 +55,24 @@ namespace Jube.Test.Cache
             captured[0].Exception.Should().Be(exception.ToString());
 
             log.Entries.Should().ContainSingle(e => e.Level == "ERROR" && e.Message.Contains("connection failed"));
+        }
+
+        [Fact]
+        public void ConnectionFailedAndRestoredRaiseTheFailureSignal()
+        {
+            RespFailureSignal.TakeLatest();
+            var failed = new DnsEndPoint("signal-failed", 6379);
+            var restored = new DnsEndPoint("signal-restored", 6379);
+
+            CacheService.HandleConnectionFailed(new RespConnectionDiagnosticsCounters(), new TestLog(),
+                new ConnectionFailedEventArgs(new object(), failed, ConnectionType.Interactive,
+                    ConnectionFailureType.SocketClosed, null!, "physical"));
+            CacheService.HandleConnectionRestored(new RespConnectionDiagnosticsCounters(), new TestLog(),
+                new ConnectionFailedEventArgs(new object(), restored, ConnectionType.Interactive,
+                    ConnectionFailureType.None, null!, "physical"));
+
+            RespFailureSignal.TakeLatest().Select(signal => signal.Endpoint).Should()
+                .Contain([failed.ToString(), restored.ToString()]);
         }
 
         [Fact]
@@ -164,9 +184,9 @@ namespace Jube.Test.Cache
         public async Task TheRateLimitCounterStaysInTheRespServerAndExpiresEvenWhenHashesAreOffloadedToPostgresAsync()
         {
             var cache = new CacheService(Environment.GetEnvironmentVariable(RespFactAttribute.Variable)!,
-                Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? "unused",
+                () => Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? "unused",
                 new System.Collections.Concurrent.ConcurrentDictionary<Guid,
-                    System.Threading.Tasks.TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(), 3000, false,
+                    TaskCompletionSource<Jube.Cache.Resp.Callback.Callback>>(), 3000, false,
                 false, 50_000_000, false, false, false, true, TimeSpan.FromDays(1), false, TestLog.NoOp);
 
             var source = $"ZzTest{Guid.NewGuid():N}";

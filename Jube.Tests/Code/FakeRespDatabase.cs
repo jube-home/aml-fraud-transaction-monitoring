@@ -16,6 +16,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using Jube.ResilientRespConnection.Interfaces;
 using StackExchange.Redis;
@@ -27,12 +28,14 @@ public class FakeRespDatabase : DispatchProxy
     public ConcurrentDictionary<string, byte[]> Strings { get; set; } = new();
     public ConcurrentDictionary<string, ConcurrentDictionary<string, string>> Hashes { get; set; } = new();
     public ConcurrentBag<string> Expired { get; set; } = [];
+    public int[] Calls { get; set; } = new int[1];
 
     public static IHybridResilientRespDatabase Create(FakeRespDatabase shared)
     {
         var proxy = DispatchProxy.Create<IHybridResilientRespDatabase, FakeRespDatabase>();
         var fake = (FakeRespDatabase)(object)proxy;
 
+        fake.Calls = shared.Calls;
         fake.Strings = shared.Strings;
         fake.Hashes = shared.Hashes;
         fake.Expired = shared.Expired;
@@ -71,12 +74,14 @@ public class FakeRespDatabase : DispatchProxy
 
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
     {
+        Interlocked.Increment(ref Calls[0]);
+
         switch (targetMethod!.Name)
         {
             case "KeyExistsAsync":
                 return Task.FromResult(Strings.ContainsKey(args![0]!.ToString()!));
             case "StringSetAsync":
-                Strings[args![0]!.ToString()!] = ((byte[]?)(RedisValue)args[1]!) ?? [];
+                Strings[args![0]!.ToString()!] = (byte[]?)(RedisValue)args[1]! ?? [];
                 return Task.FromResult(true);
             case "StringGetAsync":
                 return Task.FromResult(Strings.TryGetValue(args![0]!.ToString()!, out var bytes)
@@ -97,7 +102,7 @@ public class FakeRespDatabase : DispatchProxy
 
                 return Task.FromResult(true);
             case "HashSet":
-                Hashes.GetOrAdd(args![0]!.ToString()!, _ => new ConcurrentDictionary<string, string>())
+                Hashes.GetOrAdd(args[0]!.ToString()!, _ => new ConcurrentDictionary<string, string>())
                     [args[1]!.ToString()!] = args[2]!.ToString()!;
 
                 return null;
@@ -119,7 +124,7 @@ public class FakeRespDatabase : DispatchProxy
 
                 return Task.FromResult(removed);
             case "HashDeleteAsync":
-                return Task.FromResult(Hashes.TryGetValue(args![0]!.ToString()!, out var holder)
+                return Task.FromResult(Hashes.TryGetValue(args[0]!.ToString()!, out var holder)
                                        && holder.TryRemove(args[1]!.ToString()!, out _));
             case "KeyExpireAsync":
                 Expired.Add(args![0]!.ToString()!);

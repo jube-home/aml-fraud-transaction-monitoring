@@ -37,5 +37,11 @@ namespace Jube.Dto.Repository.ProcessDefinition
                      "stored.")]
         [Key(2)]
         public string Content { get; set; } = string.Empty;
+
+        [Description("What the process is for: 1 case, 2 approval, 3 Ask Jooby, 4 transaction. Required for a new BPMN " +
+                     "process. For an existing one it must be absent or equal to the stored type, or sets the type of " +
+                     "a process that has none. Ignored for a decision table.")]
+        [Key(3)]
+        public int? ProcessTypeId { get; set; }
     }
 }

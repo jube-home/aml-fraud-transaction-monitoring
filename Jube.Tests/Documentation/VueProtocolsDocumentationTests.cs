@@ -39,7 +39,7 @@ namespace Jube.Test.Documentation
 
         private static string Page()
         {
-            return File.ReadAllText(Path.Combine(Root(), "docs", "Concepts", "VueProtocols", "index.md"));
+            return File.ReadAllText(Path.Combine(Root(), "docs", "Developers", "VueProtocols", "index.md"));
         }
 
         [Fact]

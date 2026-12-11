@@ -56,7 +56,7 @@ namespace Jube.Test.AskJooby
         {
             var warmer = new CountingEmbeddingGenerator();
 
-            var warmed = await AgentRouter.WarmExemplarCacheAsync(warmer, CancellationToken.None);
+            var warmed = await AgentRouter.WarmExemplarCacheAsync(warmer, token: CancellationToken.None);
 
             warmer.Requests.Should().BeLessThanOrEqualTo(1,
                 "warming is one batch of compile time constants, not one call per exemplar");
@@ -81,7 +81,7 @@ namespace Jube.Test.AskJooby
             var agentType = await AgentRouter.RouteAsync(
                 "What's a reasonable velocity threshold for this merchant category?",
                 new StubRoutingChatClient("model-admin"), new ThrowingEmbeddingGenerator(),
-                AgentDefinitions.Available(_ => true), CancellationToken.None, null, null, ledger);
+                AgentDefinitions.Available(_ => true), null, null, ledger, token: CancellationToken.None);
 
             agentType.Should().Be("model-admin",
                 "the embedding stage exists only to avoid paying for a model call, so its failure "
@@ -102,7 +102,8 @@ namespace Jube.Test.AskJooby
             await AgentRouter.RouteAsync(
                 "Please look up what the documentation says about TTL counters",
                 new StubRoutingChatClient("general"), new CountingEmbeddingGenerator(),
-                AgentDefinitions.Available(_ => true), CancellationToken.None, null, null, patternLedger);
+                AgentDefinitions.Available(_ => true), null, null, patternLedger,
+                token: CancellationToken.None);
 
             patternLedger.Last!.Stage.Should().Be(AgentRoutingStage.Pattern);
             patternLedger.Last!.AgentType.Should().Be("researcher");

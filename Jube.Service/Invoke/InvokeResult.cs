@@ -26,6 +26,17 @@ namespace Jube.Service.Invoke
         public bool HasJsonValue { get; private init; }
         public object? JsonValue { get; private init; }
         public bool IsForbid { get; private init; }
+        public IReadOnlyDictionary<string, string>? Headers { get; private set; }
+
+        public InvokeResult WithHeader(string name, string value)
+        {
+            Headers = new Dictionary<string, string>(Headers ?? new Dictionary<string, string>())
+            {
+                [name] = value
+            };
+
+            return this;
+        }
 
         public static InvokeResult Empty(int statusCode)
         {

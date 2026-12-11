@@ -11,12 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Migrations.Announcements;
 using FluentMigrator;
 
 namespace Jube.Migrations.Baseline
 {
     [Migration(20220429125024)]
-    public class AddVisualisationRegistryDatasourceSeriesTableIndex : Migration
+    public class AddVisualisationRegistryDatasourceSeriesTableIndex : AnnouncedMigration
     {
         public override void Up()
         {
@@ -68,48 +69,6 @@ namespace Jube.Migrations.Baseline
             {
                 VisualisationRegistryDatasourceId = 2,
                 Name = "PercentageContribution",
-                DataTypeId = 3
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 3,
-                Name = "MCC",
-                DataTypeId = 1
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 3,
-                Name = "Frequency",
-                DataTypeId = 2
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 3,
-                Name = "Sum",
-                DataTypeId = 3
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 4,
-                Name = "MCC",
-                DataTypeId = 1
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 4,
-                Name = "Frequency",
-                DataTypeId = 2
-            });
-
-            Insert.IntoTable("VisualisationRegistryDatasourceSeries").Row(new
-            {
-                VisualisationRegistryDatasourceId = 4,
-                Name = "Sum",
                 DataTypeId = 3
             });
         }

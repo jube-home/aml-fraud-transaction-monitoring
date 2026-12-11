@@ -20,9 +20,11 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
     using System.Threading.Tasks;
     using Context;
     using Dto.Options;
-    using GetArchiveKeyFieldsByEntityAnalysisModelIdQuery;
-    using LinqToDB;
+    using Extraction;
+    using GetCaseFieldCatalogueByEntityAnalysisModelIdQuery;
+    using GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Models;
     using LinqToDB.Async;
+    using Models;
 
     public class GetCaseWorkflowXPathByCaseWorkflowIdQuery
     {
@@ -68,8 +70,13 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
                 .Select(s => new
                 {
                     s.Name,
+                    s.XPath,
+                    s.Drill,
                     s.SourceKindId,
                     s.SourceGuid,
+                    s.SourceMemberId,
+                    s.CompositionKindId,
+                    s.Composition,
                     s.CaseWorkflow.EntityAnalysisModelId,
                     ConditionalRegularExpressionFormatting = s.ConditionalRegularExpressionFormatting == 1,
                     s.ConditionalFormatForeColor,
@@ -92,38 +99,72 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
                 return [];
             }
 
-            var fields = (await new GetArchiveKeyFieldsByEntityAnalysisModelIdQuery(dbContext)
-                    .ExecuteAsync(modelId.Value, token).ConfigureAwait(false))
-                .GroupBy(f => (f.Kind, f.Guid)).ToDictionary(g => g.Key, g => g.First());
+            var catalogue = await new GetCaseFieldCatalogueByEntityAnalysisModelIdQuery(dbContext)
+                .ExecuteAsync(modelId.Value, token).ConfigureAwait(false);
+            var fields = catalogue.GroupBy(f => (f.Guid, f.Member))
+                .ToDictionary(g => g.Key, g => g.First());
+            var byId = ExtractionExpression.ById(catalogue);
 
-            return rows.Select(s => s.SourceGuid.HasValue && s.SourceKindId.HasValue
-                              && fields.TryGetValue(((ArchiveKeySourceKind)s.SourceKindId.Value, s.SourceGuid.Value),
-                                  out var field)
-                    ? new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+            return rows
+                .Select(s =>
+                {
+                    var dto = s.CompositionKindId != 0
+                        ? Composed(ExtractionExpression.Compose((CompositionKind)s.CompositionKindId, s.Composition,
+                            byId))
+                        : s.SourceGuid.HasValue &&
+                          fields.TryGetValue((s.SourceGuid.Value, (ExtractionSourceMember)s.SourceMemberId),
+                              out var field)
+                            ? Single(field)
+                            : s.SourceGuid is null
+                                ? LegacyCaseWorkflowXPath.ToDto(s.Name, s.XPath, s.Drill)
+                                : null;
+
+                    if (dto is null)
                     {
-                        Name = s.Name,
-                        XPath = field.SelectTokenPath,
-                        Key = field.Name,
-                        DataTypeId = field.DataTypeId,
-                        ProcessingTypeId = field.ProcessingTypeId,
-                        SourceKindId = (int)field.Kind,
-                        SourceGuid = field.Guid,
-                        ConditionalRegularExpressionFormatting = s.ConditionalRegularExpressionFormatting,
-                        ConditionalFormatForeColor = s.ConditionalFormatForeColor,
-                        ConditionalFormatBackColor = s.ConditionalFormatBackColor,
-                        RegularExpression = s.RegularExpression,
-                        ForeRowColorScope = s.ForeRowColorScope,
-                        BackRowColorScope = s.BackRowColorScope,
-                        BoldLineFormatForeColor = s.BoldLineFormatForeColor,
-                        BoldLineFormatBackColor = s.BoldLineFormatBackColor,
-                        BoldLineMatched = s.BoldLineMatched,
-                        Drill = field.IsArchiveKey,
-                        RoleId = s.RoleId,
-                        Segment = s.Segment
+                        return null;
                     }
-                    : null)
+
+                    dto.Name = s.Name;
+                    dto.ConditionalRegularExpressionFormatting = s.ConditionalRegularExpressionFormatting;
+                    dto.ConditionalFormatForeColor = s.ConditionalFormatForeColor;
+                    dto.ConditionalFormatBackColor = s.ConditionalFormatBackColor;
+                    dto.RegularExpression = s.RegularExpression;
+                    dto.ForeRowColorScope = s.ForeRowColorScope;
+                    dto.BackRowColorScope = s.BackRowColorScope;
+                    dto.BoldLineFormatForeColor = s.BoldLineFormatForeColor;
+                    dto.BoldLineFormatBackColor = s.BoldLineFormatBackColor;
+                    dto.BoldLineMatched = s.BoldLineMatched;
+                    dto.RoleId = s.RoleId;
+                    dto.Segment = s.Segment;
+
+                    return dto;
+                })
                 .Where(dto => dto is not null)
                 .ToList();
+        }
+
+        private static GetCaseWorkflowXPathByCaseWorkflowIdQueryDto Single(CaseField field)
+        {
+            return new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+            {
+                XPath = field.SelectTokenPath,
+                Key = field.Key,
+                DataTypeId = field.DataTypeId,
+                ProcessingTypeId = field.ProcessingTypeId,
+                SourceKindId = (int)field.Kind,
+                SourceGuid = field.Guid,
+                SourceMemberId = (int)field.Member,
+                Drill = field.IsArchiveKey
+            };
+        }
+
+        private static GetCaseWorkflowXPathByCaseWorkflowIdQueryDto Composed(ExtractionExpression expression)
+        {
+            return new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+            {
+                DataTypeId = expression.DataTypeId,
+                Expression = expression
+            };
         }
     }
 }

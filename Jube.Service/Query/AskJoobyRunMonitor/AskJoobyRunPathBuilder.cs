@@ -93,7 +93,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                     }
             };
 
-            var repeatRefusals = items.Count(c => c.KindId == (int)AskJoobyRunMonitorPathItemKind.SpawnRefusal && c.Alignment == AlignmentRepeat);
+            var repeatRefusals = items.Count(c =>
+                c is { KindId: (int)AskJoobyRunMonitorPathItemKind.SpawnRefusal, Alignment: AlignmentRepeat });
 
             return new AskJoobyRunPathResult(path, alignments,
                 delegations.Count(c => c.Alignment is AlignmentOffPlan or AlignmentRepeat) + repeatRefusals,
@@ -256,13 +257,15 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         {
             foreach (var property in element.EnumerateObject())
             {
-                if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)
-                    && property.Value.ValueKind == JsonValueKind.String)
+                if (!string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)
+                    || property.Value.ValueKind != JsonValueKind.String)
                 {
-                    var value = property.Value.GetString();
-
-                    return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+                    continue;
                 }
+
+                var value = property.Value.GetString();
+
+                return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
             }
 
             return null;
@@ -432,24 +435,21 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 }));
             }
 
-            foreach (var revision in revisions)
-            {
-                items.Add((revision.CreatedDate ?? DateTime.MinValue, 0, revision.Number,
-                    new AskJoobyRunMonitorPathItemDto
-                    {
-                        KindId = (int)AskJoobyRunMonitorPathItemKind.Plan,
-                        Name = revision.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                        StatusId = (int)(revision.Accepted
-                            ? AskJoobyRunMonitorPathItemStatus.Completed
-                            : AskJoobyRunMonitorPathItemStatus.Refused),
-                        StartedDate = revision.CreatedDate,
-                        Alignment = AlignmentNone
-                    }));
-            }
+            items.AddRange(revisions.Select(revision => (revision.CreatedDate ?? DateTime.MinValue, 0,
+                revision.Number,
+                new AskJoobyRunMonitorPathItemDto
+                {
+                    KindId = (int)AskJoobyRunMonitorPathItemKind.Plan,
+                    Name = revision.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    StatusId = (int)(revision.Accepted
+                        ? AskJoobyRunMonitorPathItemStatus.Completed
+                        : AskJoobyRunMonitorPathItemStatus.Refused),
+                    StartedDate = revision.CreatedDate,
+                    Alignment = AlignmentNone
+                })));
 
-            foreach (var call in rootCalls.Where(w => w.ToolName != PlanTool && !spawnTools.Contains(w.ToolName)))
-            {
-                items.Add((call.CreatedDate ?? DateTime.MinValue, 1, call.Id, new AskJoobyRunMonitorPathItemDto
+            items.AddRange(rootCalls.Where(w => w.ToolName != PlanTool && !spawnTools.Contains(w.ToolName))
+                .Select(call => (call.CreatedDate ?? DateTime.MinValue, 1, call.Id, new AskJoobyRunMonitorPathItemDto
                 {
                     KindId = (int)AskJoobyRunMonitorPathItemKind.ToolCall,
                     Name = call.ToolName,
@@ -458,25 +458,22 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                     DurationMs = call.DurationMs,
                     StartedDate = call.CreatedDate,
                     Alignment = AlignmentNone
-                }));
-            }
+                })));
 
-            foreach (var delegation in delegations)
-            {
-                items.Add((delegation.Run.CreatedDate ?? DateTime.MinValue, 2, delegation.Run.Id,
-                    new AskJoobyRunMonitorPathItemDto
-                    {
-                        KindId = (int)AskJoobyRunMonitorPathItemKind.Delegation,
-                        Name = delegation.Run.AgentType,
-                        RunId = delegation.Run.Id,
-                        StatusId = ItemStatusOfRun(delegation.Run.StatusId),
-                        DurationMs = delegation.Run.DurationMs,
-                        StartedDate = delegation.Run.CreatedDate,
-                        Alignment = delegation.Alignment,
-                        PlanStepNumber = delegation.Step,
-                        Descendants = Descendants(delegation.Run.Id, runs)
-                    }));
-            }
+            items.AddRange(delegations.Select(delegation => (delegation.Run.CreatedDate ?? DateTime.MinValue, 2,
+                delegation.Run.Id,
+                new AskJoobyRunMonitorPathItemDto
+                {
+                    KindId = (int)AskJoobyRunMonitorPathItemKind.Delegation,
+                    Name = delegation.Run.AgentType,
+                    RunId = delegation.Run.Id,
+                    StatusId = ItemStatusOfRun(delegation.Run.StatusId),
+                    DurationMs = delegation.Run.DurationMs,
+                    StartedDate = delegation.Run.CreatedDate,
+                    Alignment = delegation.Alignment,
+                    PlanStepNumber = delegation.Step,
+                    Descendants = Descendants(delegation.Run.Id, runs)
+                })));
 
             var ordered = items.OrderBy(o => o.When).ThenBy(o => o.Order).ThenBy(o => o.Id).Select(s => s.Item)
                 .ToList();
@@ -530,6 +527,11 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
             }
 
             return total;
+        }
+
+        public static bool IsSpawnTool(string? toolName)
+        {
+            return toolName is not null && spawnTools.Contains(toolName);
         }
 
         public static int ToolStatusId(byte? statusId)

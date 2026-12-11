@@ -68,6 +68,11 @@ export function lookupSelected(choices: readonly LookupChoice[], value: unknown)
 
   if (exact) return String(exact.value)
 
+  const folded = text.toLowerCase()
+  const otherCase = choices.find((choice) => String(choice.value).toLowerCase() === folded)
+
+  if (otherCase) return String(otherCase.value)
+
   const number = typeof value === 'number' ? value : Number(value)
 
   if (!Number.isFinite(number)) return text

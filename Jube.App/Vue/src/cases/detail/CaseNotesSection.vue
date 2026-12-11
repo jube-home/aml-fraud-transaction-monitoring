@@ -16,6 +16,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { StickyNote } from 'lucide-vue-next'
 import ApiAlert from '../../components/ApiAlert.vue'
+import CaseActionLauncher from './CaseActionLauncher.vue'
 import TallySection from '../../components/TallySection.vue'
 import CaseNoteItem from './CaseNoteItem.vue'
 import { narrativeChains, timelineNotes } from './noteGroups'
@@ -75,6 +76,9 @@ const timeline = computed(() => timelineNotes(props.notes))
     >
       <template #icon>
         <StickyNote class="size-4" />
+      </template>
+      <template #actions>
+        <CaseActionLauncher action="note" density="button" place="notes" />
       </template>
       <ul
         v-if="timeline.length > 0"

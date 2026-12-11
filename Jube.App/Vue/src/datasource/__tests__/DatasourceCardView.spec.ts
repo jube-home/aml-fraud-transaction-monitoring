@@ -11,14 +11,37 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import { cardState, styleMode, type DatasourceCard } from '../types'
 import DatasourceCardView from '../DatasourceCardView.vue'
 
+const captured = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }))
+
+vi.mock('../../components/DataGrid.vue', async () => {
+  const Stub = (await import('../../test-support/gridStub')).gridStub((action) => action)
+
+  return {
+    default: defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        return () => {
+          captured.props = attrs
+
+          return h(Stub, attrs)
+        }
+      },
+    }),
+  }
+})
+
 let harness: Harness | undefined
 
-afterEach(() => harness?.unmount())
+afterEach(() => {
+  harness?.unmount()
+  captured.props = undefined
+})
 
 function card(stateId: number, message: string | null): DatasourceCard {
   return {
@@ -61,5 +84,28 @@ describe('DatasourceCardView', () => {
 
     expect(message.getAttribute('role')).toBe('alert')
     expect(message.className).toContain('alert-error')
+  })
+
+  it('shows the grid columns in the order the server delivers them and lets no one reorder them', async () => {
+    harness = await mountWith(DatasourceCardView, {
+      card: {
+        ...card(cardState.ready, null),
+        rowCount: 1,
+        grid: {
+          columns: [
+            { name: 'region', ordinal: 1, dataTypeId: 1 },
+            { name: 'note', ordinal: 3, dataTypeId: 1 },
+          ],
+          rows: [['North', 'quiet']],
+        },
+      },
+    })
+
+    const columns = captured.props!.columns as { field: string }[]
+
+    expect(columns.map((column) => column.field)).toEqual(['region', 'note'])
+    expect(captured.props!.rows).toEqual([{ region: 'North', note: 'quiet' }])
+    expect(captured.props!.movable).toBeUndefined()
+    expect(captured.props!.stateKey ?? captured.props!['state-key']).toBeUndefined()
   })
 })

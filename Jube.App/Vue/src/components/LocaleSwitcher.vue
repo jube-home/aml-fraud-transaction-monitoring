@@ -45,9 +45,8 @@ async function choose(next: string): Promise<void> {
 <template>
   <button
     type="button"
-    class="btn btn-sm gap-1.5 rounded-full"
+    class="btn btn-sm gap-1.5 rounded-full [anchor-name:--locale-menu]"
     popovertarget="locale-menu"
-    style="anchor-name: --locale-menu"
     :aria-label="`${current.short} ${t('prefs.language')}`"
     data-testid="locale-trigger"
   >
@@ -59,8 +58,7 @@ async function choose(next: string): Promise<void> {
     id="locale-menu"
     ref="panel"
     popover
-    class="dropdown dropdown-end menu z-50 mt-2 max-h-80 w-56 flex-nowrap overflow-y-auto rounded-box bg-base-100 p-2 shadow-md"
-    style="position-anchor: --locale-menu"
+    class="dropdown dropdown-end menu z-50 mt-2 max-h-80 w-56 flex-nowrap overflow-y-auto rounded-box bg-base-100 p-2 shadow-md [position-anchor:--locale-menu]"
   >
     <li v-for="language in languages" :key="language.code">
       <button

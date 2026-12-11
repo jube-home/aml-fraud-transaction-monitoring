@@ -14,10 +14,11 @@
 namespace Jube.Migrations.Baseline
 {
     using System;
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20220429124913)]
-    public class AddCaseWorkflowMacroTableIndex : Migration
+    public class AddCaseWorkflowMacroTableIndex : AnnouncedMigration
     {
         public override void Up()
         {

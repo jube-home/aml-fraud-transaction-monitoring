@@ -89,7 +89,7 @@ namespace Jube.Test.Engine.Sanctions
                         SanctionEntryHash = record.Hash,
                         CreatedDate = DateTime.UtcNow,
                         CreatedUser = DatabaseFixture.Prefix
-                    }, token).ConfigureAwait(false);
+                    }, token: token).ConfigureAwait(false);
                 },
                 null,
                 TestLog.NoOp).ConfigureAwait(false);

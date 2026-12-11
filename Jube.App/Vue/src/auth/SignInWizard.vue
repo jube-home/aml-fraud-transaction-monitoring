@@ -108,7 +108,7 @@ watch(busy, async (working) => {
 
 <template>
   <div v-if="checking" class="flex flex-col gap-4" role="status" data-testid="login-checking">
-    <h1 class="text-2xl font-semibold text-primary">{{ t('login.title') }}</h1>
+    <h1 class="text-2xl heading-title text-primary">{{ t('login.title') }}</h1>
     <p>{{ redirecting ? t('login.redirecting') : t('login.checking') }}</p>
     <div class="skeleton h-10 w-full"></div>
     <a
@@ -121,7 +121,7 @@ watch(busy, async (working) => {
     </a>
   </div>
   <div v-else-if="blocked" class="flex flex-col gap-4" data-testid="login-blocked">
-    <h1 class="text-2xl font-semibold text-primary">{{ t('login.title') }}</h1>
+    <h1 class="text-2xl heading-title text-primary">{{ t('login.title') }}</h1>
     <div role="alert" class="alert alert-error">
       <AlertCircle aria-hidden="true" class="size-5 shrink-0" />
       <span>{{ t('login.negotiateFailed') }}</span>
@@ -147,7 +147,7 @@ watch(busy, async (working) => {
       </li>
     </ul>
 
-    <h1 class="text-2xl font-semibold text-primary">{{ heading }}</h1>
+    <h1 class="text-2xl heading-title text-primary">{{ heading }}</h1>
 
     <p v-if="step === 'credentials'">{{ t('login.subtitle') }}</p>
     <p v-else-if="step === 'mfa'">{{ t('login.mfa.intro') }}</p>

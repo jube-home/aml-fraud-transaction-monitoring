@@ -11,59 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it, vi } from 'vitest'
-import type { InventoryRow } from '../governanceApi'
-import { actionsCell, inventoryColumns, statusCell, statusClass } from '../governanceGrid'
+import { describe, expect, it } from 'vitest'
+import { statusClass } from '../governanceGrid'
 
-const row: InventoryRow = {
-  kindId: 1,
-  modelGuid: 'a0000000-0000-0000-0000-000000000001',
-  name: 'Model',
-  recorded: true,
-  ownerUser: 'owner',
-  riskTierId: 2,
-  nextReviewDate: '2026-05-06T00:00:00Z',
-  reviewStatusId: 3,
-}
-
-describe('the governance inventory columns', () => {
-  it('maps a review status to its badge and keeps the test id of the status', () => {
+describe('the governance status badge', () => {
+  it('maps a review status to its badge', () => {
     expect([statusClass(4), statusClass(3), statusClass(2), statusClass(1)]).toEqual([
       'badge-error',
       'badge-warning',
       'badge-success',
       'badge-ghost',
     ])
-
-    const cell = statusCell(row, { t: (key) => key, edit: vi.fn() })
-
-    expect(cell.className).toContain('badge-warning')
-    expect(cell.dataset.testid).toBe(`governance-status-${row.modelGuid}`)
-  })
-
-  it('edits a row from its button and offers the card as a download link', () => {
-    const edit = vi.fn()
-    const cell = actionsCell(row, { t: (key) => key, edit })
-
-    ;(
-      cell.querySelector(`[data-testid="governance-edit-${row.modelGuid}"]`) as HTMLButtonElement
-    ).click()
-
-    const card = cell.querySelector(
-      `[data-testid="governance-card-${row.modelGuid}"]`,
-    ) as HTMLAnchorElement
-
-    expect(edit).toHaveBeenCalledWith(row)
-    expect(card.getAttribute('href')).toContain(`/Card/ByKindIdModelGuid/1/${row.modelGuid}`)
-    expect(card.hasAttribute('download')).toBe(true)
-  })
-
-  it('formats the kind, the tier and the review date', () => {
-    const columns = inventoryColumns({ t: (key) => key, edit: vi.fn() })
-
-    expect(columns[1]!.format!(1)).toBe('governance.kinds.1')
-    expect(columns[3]!.format!(null)).toBe('')
-    expect(columns[3]!.format!(2)).toBe('governance.tiers.2')
-    expect(columns[4]!.format!(row.nextReviewDate)).toBe('2026-05-06')
   })
 })

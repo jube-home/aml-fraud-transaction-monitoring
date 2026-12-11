@@ -20,7 +20,6 @@ import {
   FilePenLine,
   FilePlus,
   FlaskConical,
-  Maximize,
   Redo2,
   Save,
   ShieldAlert,
@@ -30,14 +29,18 @@ import {
 } from 'lucide-vue-next'
 import { queryKeys } from '../api/queryKeys'
 import { hasPermission, meQueryOptions } from '../auth/me'
+import DiagramZoom from '../components/DiagramZoom.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 import { permissionApi } from '../permissions/api'
 import { useToasts } from '../stores/toasts'
 import { definitionLabel } from './definitionName'
 import { downloadText } from './download'
 import ElementPropertiesPanel from './editor/ElementPropertiesPanel.vue'
 import TryItPanel from './editor/TryItPanel.vue'
+import type { TryItSaved, TryItTarget } from './editor/tryItApi'
 import {
   blankDiagram,
   guardKeyPattern,
@@ -54,7 +57,21 @@ import {
   type EditorFinding,
 } from './editor/findings'
 import { paletteTitleKeys } from './editor/paletteModule'
-import { writeProcessProps, readName, processBoOf } from './editor/moddleAccess'
+import { caseType, processTypes } from './editor/processType'
+import {
+  writeProcessProps,
+  writeProcessProperties,
+  readProcessProperties,
+  readName,
+  processBoOf,
+} from './editor/moddleAccess'
+import { hasTemplateDelimiter } from './editor/delimiters'
+import {
+  parseVariables,
+  serialiseVariables,
+  undeclaredVariableIn,
+  variablesProperty,
+} from './editor/processVariables'
 import { useBpmnModeler } from './editor/useBpmnModeler'
 import { useNotesOverlay } from './editor/useNotesOverlay'
 import { toolApi, toolsKey, triggerAddPermission } from './toolApi'
@@ -67,11 +84,16 @@ import {
   processVersionKey,
   statusApproved,
   statusClass,
+  type ProcessVersion,
 } from './processApi'
 
 const props = defineProps<{ hostedVersionId?: number }>()
 
-const emit = defineEmits<{ saved: [definitionId: number, versionId: number]; close: [] }>()
+const emit = defineEmits<{
+  saved: [definitionId: number, versionId: number]
+  close: []
+  hold: [holding: boolean]
+}>()
 
 defineSlots<{ footer?(): unknown; after?(): unknown }>()
 
@@ -158,6 +180,27 @@ const decisions = computed(() =>
     })),
 )
 
+const chosenType = ref<number | null>(null)
+
+const storedType = computed(() => {
+  const key = version.data.value?.definitionKey
+
+  return (
+    catalogue.value.find((definition) => definition.kind === 1 && definition.definitionKey === key)
+      ?.processTypeId ?? null
+  )
+})
+
+const typeKnown = computed(
+  () => !editing.value || (version.data.value !== undefined && definitions.isSuccess.value),
+)
+
+const processType = computed(() =>
+  editing.value ? (storedType.value ?? chosenType.value) : (chosenType.value ?? caseType),
+)
+
+const typeChoosable = computed(() => typeKnown.value && storedType.value === null)
+
 const container = ref<HTMLElement | null>(null)
 
 function titles(): Record<string, string> {
@@ -174,7 +217,19 @@ const name = ref('')
 const key = ref('')
 const keyTouched = ref(false)
 const guardFindings = ref<EditorFinding[]>([])
+const held = ref<ProcessVersion | null>(null)
+const cleanRevision = ref<number | null>(null)
+const dirty = computed(() => handle.revision.value !== cleanRevision.value)
 const started = ref(false)
+const discard = useDiscardAsk()
+const unsaved = computed(() => {
+  if (cleanRevision.value !== null && !dirty.value) return false
+  if (editing.value) return cleanRevision.value !== null && handle.canUndo.value
+
+  return name.value.trim() !== '' || key.value !== '' || handle.canUndo.value
+})
+
+useDirtyGuard(unsaved, () => t('crud.leave'))
 
 const notBpmn = computed(
   () => editing.value && version.data.value !== undefined && version.data.value.kind !== 1,
@@ -189,6 +244,8 @@ async function start(): Promise<void> {
   )
 
   if (!loaded || !editing.value) return
+
+  cleanRevision.value = handle.revision.value
 
   const loadedVersion = version.data.value!
 
@@ -234,6 +291,7 @@ const keyTaken = computed(
   () =>
     !editing.value &&
     key.value !== '' &&
+    held.value?.definitionKey !== key.value &&
     catalogue.value.some(
       (definition) => definition.kind === 1 && definition.definitionKey === key.value,
     ),
@@ -286,13 +344,94 @@ const localFindings = computed(() => {
   return orderFindings(lintElements(process === null ? rest : [process, ...rest]))
 })
 
+async function uploadDraft() {
+  const xml = await handle.exportXml()
+
+  if (xml === null) return null
+
+  if (hasTemplateDelimiter(xml))
+    return {
+      accepted: false,
+      version: null,
+      findings: [
+        {
+          code: 'DelimiterNotAllowed',
+          message: t('editor.lint.DelimiterInDocument'),
+          line: null,
+          column: null,
+        },
+      ],
+    }
+
+  return processApi.upload(
+    1,
+    name.value.trim(),
+    xml,
+    typeChoosable.value ? processType.value : null,
+  )
+}
+
+async function saveForTryIt(): Promise<TryItSaved | null> {
+  emit('hold', true)
+
+  const revision = handle.revision.value
+  const result = await uploadDraft()
+
+  if (result === null) {
+    toasts.info(t('editor.exportFailed'))
+
+    return null
+  }
+
+  guardFindings.value = orderFindings(mapFindings(result.findings, handle.exists))
+
+  if (!result.accepted || result.version === null)
+    return { versionId: null, findings: result.findings }
+
+  held.value = result.version
+  cleanRevision.value = revision
+
+  return { versionId: result.version.id, findings: result.findings }
+}
+
+function release(): void {
+  if (held.value !== null) void client.invalidateQueries({ queryKey: processKey })
+
+  emit('hold', false)
+}
+
+watch(tryOpen, (open) => {
+  if (!open && (held.value === null || !dirty.value)) release()
+})
+
+async function closeEditor(): Promise<void> {
+  if (unsaved.value) {
+    if (!(await discard())) return
+
+    cleanRevision.value = handle.revision.value
+  }
+
+  release()
+  emit('close')
+}
+
+const tryTarget = computed<TryItTarget>(() => {
+  const target = held.value?.id ?? versionId.value
+
+  return {
+    versionId: target,
+    dirty: dirty.value,
+    blocked: canSave.value ? null : t('editor.tryIt.saveBlocked'),
+    save: saveForTryIt,
+  }
+})
+
 const save = useMutation({
   mutationFn: async () => {
-    const xml = await handle.exportXml()
+    if (held.value !== null && !dirty.value)
+      return { accepted: true, version: held.value, findings: [] }
 
-    if (xml === null) return null
-
-    return processApi.upload(1, name.value.trim(), xml)
+    return uploadDraft()
   },
   onSuccess: (result) => {
     if (result === null) {
@@ -305,6 +444,9 @@ const save = useMutation({
 
     if (!result.accepted || result.version === null) return
 
+    held.value = null
+    cleanRevision.value = handle.revision.value
+    emit('hold', false)
     void client.invalidateQueries({ queryKey: processKey })
 
     const warnings = result.findings.filter((finding) => finding.isWarning === true).length
@@ -334,6 +476,21 @@ async function download(): Promise<void> {
 
 function findingText(finding: EditorFinding): string {
   return finding.message ?? t(`editor.lint.${finding.code}`, finding.params)
+}
+
+function declare(finding: EditorFinding): void {
+  const services = handle.services()
+  const root = handle.root.value
+  const name = undeclaredVariableIn(finding.message ?? '')
+
+  if (services === null || root === null || name === null) return
+
+  const declared = parseVariables(readProcessProperties(root)[variablesProperty])
+
+  writeProcessProperties(services, root, {
+    [variablesProperty]: serialiseVariables([...new Set([...declared, name])]),
+  })
+  guardFindings.value = guardFindings.value.filter((other) => other.id !== finding.id)
 }
 
 function show(finding: EditorFinding): void {
@@ -427,6 +584,13 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
         data-testid="editor-state"
       >
         {{ t('editor.stateNew') }}
+      </span>
+      <span
+        v-if="editing && storedType !== null"
+        class="badge badge-sm whitespace-nowrap"
+        data-testid="editor-type-fact"
+      >
+        {{ t(`process.types.${storedType}`) }}
       </span>
       <FieldHelp :label="heading" :text="t('editor.hint')" />
     </header>
@@ -527,6 +691,30 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
             </label>
           </div>
 
+          <div v-if="typeChoosable" class="flex flex-col gap-1" data-testid="editor-type">
+            <span class="label text-xs">{{ t('process.type') }}</span>
+            <div class="join flex-wrap" role="radiogroup" :aria-label="t('process.type')">
+              <input
+                v-for="type in processTypes"
+                :key="type"
+                type="radio"
+                name="editor-process-type"
+                class="btn btn-sm join-item"
+                :aria-label="t(`process.types.${type}`)"
+                :value="type"
+                :checked="processType === type"
+                :data-testid="`editor-type-${type}`"
+                @change="chosenType = type"
+              />
+            </div>
+            <p v-if="processType !== null" class="text-xs text-secondary">
+              {{ t(`process.typeHints.${processType}`) }}
+            </p>
+            <p v-if="editing" class="text-xs text-secondary" data-testid="editor-type-permanent">
+              {{ t('process.typePermanent') }}
+            </p>
+          </div>
+
           <p
             v-if="!editing && keyTaken"
             key="taken"
@@ -591,16 +779,6 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                 <button
                   type="button"
                   class="btn btn-sm join-item"
-                  :disabled="!ready"
-                  data-testid="editor-fit"
-                  @click="handle.fit()"
-                >
-                  <Maximize class="size-4" aria-hidden="true" />
-                  {{ t('editor.fit') }}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm join-item"
                   :class="{ 'btn-active': showNotes }"
                   :disabled="!ready"
                   :aria-pressed="showNotes"
@@ -611,6 +789,12 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
                 </button>
               </div>
+              <DiagramZoom
+                testid="editor-zoom"
+                @zoom-out="handle.zoomOut()"
+                @fit="handle.fit()"
+                @zoom-in="handle.zoomIn()"
+              />
               <button
                 type="button"
                 class="btn btn-sm"
@@ -677,6 +861,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                 :definition-key="key"
                 :saved="editing"
                 :can-add-triggers="canAddTriggers"
+                :process-type="processType"
               />
             </aside>
           </div>
@@ -701,50 +886,43 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
               t('editor.findingsNone')
             }}</span>
           </template>
-          <div role="tablist" class="tabs tabs-border">
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              :class="{ 'tab-active': !tryOpen }"
-              :aria-selected="!tryOpen"
-              data-testid="editor-tab-checks"
-              @click="tryOpen = false"
-            >
-              {{ t('editor.findings') }}
+          <p
+            v-if="localFindings.length === 0"
+            class="text-sm text-secondary"
+            data-testid="editor-findings-none"
+          >
+            {{ t('editor.findingsNone') }}
+          </p>
+          <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
+            <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
               <span
-                v-if="localFindings.length + guardFindings.length > 0"
-                class="badge badge-sm badge-warning ms-2"
+                class="badge badge-sm whitespace-nowrap"
+                :class="finding.isWarning ? 'badge-warning' : 'badge-error'"
               >
-                {{ localFindings.length + guardFindings.length }}
+                {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
               </span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              :class="{ 'tab-active': tryOpen }"
-              :aria-selected="tryOpen"
-              :disabled="!ready"
-              data-testid="editor-tab-try"
-              @click="tryOpen = true"
-            >
-              {{ t('editor.tryIt.button') }}
-            </button>
-          </div>
+              <button
+                v-if="finding.elementId !== null"
+                type="button"
+                class="link text-start"
+                :data-testid="`editor-finding-${finding.id}`"
+                @click="show(finding)"
+              >
+                {{ findingText(finding) }}
+              </button>
+              <span v-else>{{ findingText(finding) }}</span>
+            </li>
+          </ul>
 
-          <TryItPanel v-if="tryOpen && ready" :handle="handle" @close="tryOpen = false" />
-
-          <template v-else>
-            <p
-              v-if="localFindings.length === 0"
-              class="text-sm text-secondary"
-              data-testid="editor-findings-none"
-            >
-              {{ t('editor.findingsNone') }}
-            </p>
-            <ul v-else class="flex flex-col gap-1 text-sm" data-testid="editor-local-findings">
-              <li v-for="finding in localFindings" :key="finding.id" class="flex items-start gap-2">
+          <div
+            v-if="guardFindings.length > 0"
+            role="alert"
+            class="alert alert-error alert-soft flex-col items-start text-sm"
+            data-testid="editor-guard-findings"
+          >
+            <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
+            <ul class="flex flex-col gap-1">
+              <li v-for="finding in guardFindings" :key="finding.id" class="flex items-start gap-2">
                 <span
                   class="badge badge-sm whitespace-nowrap"
                   :class="finding.isWarning ? 'badge-warning' : 'badge-error'"
@@ -758,48 +936,31 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   :data-testid="`editor-finding-${finding.id}`"
                   @click="show(finding)"
                 >
-                  {{ findingText(finding) }}
+                  <code>{{ finding.code }}</code> {{ findingText(finding) }}
                 </button>
-                <span v-else>{{ findingText(finding) }}</span>
+                <span v-else
+                  ><code>{{ finding.code }}</code> {{ findingText(finding) }}</span
+                >
+                <button
+                  v-if="finding.code === 'VariableNotDeclared'"
+                  type="button"
+                  class="btn btn-xs"
+                  :data-testid="`editor-declare-${finding.id}`"
+                  @click="declare(finding)"
+                >
+                  {{ t('editor.declareVariable') }}
+                </button>
               </li>
             </ul>
-
-            <div
-              v-if="guardFindings.length > 0"
-              role="alert"
-              class="alert alert-error alert-soft flex-col items-start text-sm"
-              data-testid="editor-guard-findings"
-            >
-              <p class="font-semibold">{{ t('editor.guardSaid') }}</p>
-              <ul class="flex flex-col gap-1">
-                <li
-                  v-for="finding in guardFindings"
-                  :key="finding.id"
-                  class="flex items-start gap-2"
-                >
-                  <span
-                    class="badge badge-sm whitespace-nowrap"
-                    :class="finding.isWarning ? 'badge-warning' : 'badge-error'"
-                  >
-                    {{ finding.isWarning ? t('editor.warning') : t('editor.error') }}
-                  </span>
-                  <button
-                    v-if="finding.elementId !== null"
-                    type="button"
-                    class="link text-start"
-                    :data-testid="`editor-finding-${finding.id}`"
-                    @click="show(finding)"
-                  >
-                    <code>{{ finding.code }}</code> {{ findingText(finding) }}
-                  </button>
-                  <span v-else
-                    ><code>{{ finding.code }}</code> {{ findingText(finding) }}</span
-                  >
-                </li>
-              </ul>
-            </div>
-          </template>
+          </div>
         </PanelCard>
+
+        <TryItPanel
+          v-if="tryOpen && ready"
+          :handle="handle"
+          :target="tryTarget"
+          @close="tryOpen = false"
+        />
         <slot name="after" />
       </template>
     </div>
@@ -809,7 +970,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
       class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-box border-t border-base-300 bg-base-100 px-5 py-3"
     >
       <span
-        v-if="handle.canUndo.value"
+        v-if="handle.canUndo.value && dirty"
         key="dirty"
         class="flex items-center gap-2 text-sm font-medium"
         data-testid="editor-dirty"
@@ -827,7 +988,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           type="button"
           class="btn btn-sm btn-ghost"
           data-testid="editor-close"
-          @click="emit('close')"
+          @click="closeEditor"
         >
           <X class="size-4" aria-hidden="true" />
           {{ t('crud.close') }}

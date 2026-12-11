@@ -30,7 +30,7 @@ namespace Jube.AskJooby.Agents
         private const string AnLetters = "AEFHILMNORSX";
 
         private static readonly Regex tokenPattern =
-            new(@"[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+", RegexOptions.Compiled);
+            new("[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+", RegexOptions.Compiled);
 
         private static readonly Dictionary<string, (string Gerund, string Past, bool TakesArticle)> operations =
             new(StringComparer.Ordinal)
@@ -112,7 +112,8 @@ namespace Jube.AskJooby.Agents
                 ["Lookup"] = ("Looking up", "Looked up", true),
                 ["Retry"] = ("Retrying", "Retried", true),
                 ["Test"] = ("Testing", "Tested", true),
-                ["Record"] = ("Recording", "Recorded", true)
+                ["Record"] = ("Recording", "Recorded", true),
+                ["Summary"] = ("Summarising", "Summarised", true)
             };
 
         private static readonly Dictionary<string, string> acronyms = new(StringComparer.Ordinal)
@@ -166,7 +167,7 @@ namespace Jube.AskJooby.Agents
                 return null;
             }
 
-            if (AgentToolSentences.ByName.TryGetValue(toolName, out var sentence))
+            if (AgentToolSentences.byName.TryGetValue(toolName, out var sentence))
             {
                 return finished ? sentence.Finished : sentence.Starting;
             }
@@ -288,19 +289,17 @@ namespace Jube.AskJooby.Agents
 
             var first = words[0];
 
-            if (first.Length > 1 && first == first.ToUpperInvariant() && char.IsLetter(first[0]))
+            if (first.Length > 1 && string.Equals(first, first.ToUpperInvariant(), StringComparison.Ordinal)
+                                  && char.IsLetter(first[0]))
             {
                 return AnLetters.Contains(first[0]) ? "an" : "a";
             }
 
             var lower = first.ToLowerInvariant();
 
-            foreach (var exception in soundedConsonant)
+            if (soundedConsonant.Any(exception => lower.StartsWith(exception, StringComparison.Ordinal)))
             {
-                if (lower.StartsWith(exception, StringComparison.Ordinal))
-                {
-                    return "a";
-                }
+                return "a";
             }
 
             return "aeiou".Contains(char.ToLowerInvariant(first[0])) ? "an" : "a";
@@ -310,7 +309,7 @@ namespace Jube.AskJooby.Agents
         {
             var lower = word.ToLowerInvariant();
 
-            if (!lower.EndsWith("s", StringComparison.Ordinal))
+            if (!lower.EndsWith('s'))
             {
                 return false;
             }

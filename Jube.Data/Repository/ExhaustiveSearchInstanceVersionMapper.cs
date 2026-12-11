@@ -53,6 +53,7 @@ namespace Jube.Data.Repository
                 EntityAnalysisModel = source.EntityAnalysisModel,
                 AnomalyAlgorithmId = source.AnomalyAlgorithmId,
                 AnomalyParametersJson = source.AnomalyParametersJson,
+                MonitoringThreshold = source.MonitoringThreshold,
                 Description = source.Description,
                 AnomalyReportJson = source.AnomalyReportJson,
                 BaseRate = source.BaseRate,
@@ -118,6 +119,7 @@ namespace Jube.Data.Repository
                 BootstrapTo = version.BootstrapTo,
                 BootstrapWeightFactor = version.BootstrapWeightFactor,
                 ChallengerModelBaseProbability = version.ChallengerModelBaseProbability,
+                MonitoringThreshold = version.MonitoringThreshold,
                 Description = version.Description
             };
         }

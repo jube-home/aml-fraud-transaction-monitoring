@@ -18,18 +18,43 @@ namespace Jube.Data.Repository
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
+    using Jube.Data.Extensions;
     using Jube.Data.Helpers;
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
-    using Models;
 
     public class CaseSearchFilterRepository(DbContext dbContext, string userName, int tenantRegistryId)
     {
         private IQueryable<Guid> CallerRole => dbContext.UserRegistry
             .Where(w => w.Name == userName && (w.Deleted == 0 || w.Deleted == null))
             .Select(s => s.RoleRegistryGuid);
+
+        private async Task<CaseSearchFilter> UpdateVersionedAsync(CaseSearchFilter model, CancellationToken token)
+        {
+            var existing = await GetOwnedByGuidAsync(model.Guid, token);
+
+            if (existing == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<CaseSearchFilter>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            existing.Name = model.Name;
+            existing.FilterJson = model.FilterJson;
+            existing.SelectJson = model.SelectJson;
+            existing.SharedRoleRegistryGuid = model.SharedRoleRegistryGuid;
+            existing.UpdatedUser = userName;
+            existing.UpdatedDate = DateTime.UtcNow;
+            existing.Version += 1;
+
+            await dbContext.UpdateAsync(existing, token: token);
+
+            return existing;
+        }
 
         private IQueryable<CaseSearchFilter> InScope()
         {
@@ -60,31 +85,32 @@ namespace Jube.Data.Repository
         {
             var query = Visible();
 
-            if (caseWorkflowGuid.HasValue)
+            if (!caseWorkflowGuid.HasValue)
             {
-                var guid = caseWorkflowGuid.Value;
-                query = query.Where(w => w.CaseWorkflow.Guid == guid);
+                return query.LoadWith(w => w.CaseWorkflow).OrderBy(o => o.Name).ToListAsync(token);
             }
+
+            var guid = caseWorkflowGuid.Value;
+            query = query.Where(w => w.CaseWorkflow.Guid == guid);
 
             return query.LoadWith(w => w.CaseWorkflow).OrderBy(o => o.Name).ToListAsync(token);
         }
 
         public Task<CaseSearchFilter> GetVisibleByGuidAsync(Guid guid, CancellationToken token = default)
         {
-            return AsyncExtensions.FirstOrDefaultAsync(Visible().LoadWith(w => w.CaseWorkflow),
-                w => w.Guid == guid, token);
+            return Visible().LoadWith(w => w.CaseWorkflow).FirstOrDefaultAsync(w => w.Guid == guid, token);
         }
 
         public Task<CaseSearchFilter> GetOwnedByGuidAsync(Guid guid, CancellationToken token = default)
         {
-            return AsyncExtensions.FirstOrDefaultAsync(InScope().LoadWith(w => w.CaseWorkflow),
-                w => w.Guid == guid && w.CreatedUser == userName, token);
+            return InScope().LoadWith(w => w.CaseWorkflow)
+                .FirstOrDefaultAsync(w => w.Guid == guid && w.CreatedUser == userName, token);
         }
 
         public Task<CaseSearchFilter> GetOwnedByNameAsync(string name, int caseWorkflowId,
             CancellationToken token = default)
         {
-            var lowered = name.ToLower();
+            var lowered = name.ToLowerInvariant();
 
             return InScope().FirstOrDefaultAsync(w => w.CreatedUser == userName
                                                       && w.CaseWorkflowId == caseWorkflowId
@@ -129,28 +155,9 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<CaseSearchFilter> UpdateAsync(CaseSearchFilter model, CancellationToken token = default)
+        public Task<CaseSearchFilter> UpdateAsync(CaseSearchFilter model, CancellationToken token = default)
         {
-            var existing = await GetOwnedByGuidAsync(model.Guid, token);
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            existing.Name = model.Name;
-            existing.FilterJson = model.FilterJson;
-            existing.SelectJson = model.SelectJson;
-            existing.SharedRoleRegistryGuid = model.SharedRoleRegistryGuid;
-            existing.UpdatedUser = userName;
-            existing.UpdatedDate = DateTime.UtcNow;
-            existing.Version += 1;
-
-            await dbContext.UpdateAsync(existing, token: token);
-
-            return existing;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task<int> DeleteAsync(Guid guid, CancellationToken token = default)

@@ -83,7 +83,7 @@ test.describe('Sanctions search', () => {
     await page.goto('/sanctions')
 
     await expect(page.getByTestId('sanction-check')).toBeDisabled()
-    await expect(page.getByTestId('sanction-prompt')).toBeVisible()
+    await expect(page.getByTitle('Enter a name or phrase to search for.')).toBeVisible()
     expect(requests).toHaveLength(0)
 
     await page.getByTestId('sanction-text').fill('Ivan Petrov')

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,10 +45,11 @@ namespace Jube.App.Endpoints.Repository
 
             var packageLimit = (environment == null
                 ? PreservationLimits.Default
-                : PreservationLimits.FromEnvironment(environment)).MaximumPackageBytes / 3 * 4 + EnvelopeAllowance;
+                : PreservationLimits.FromEnvironment(environment)).SynchronousImportBytes / 3 * 4 + EnvelopeAllowance;
 
             var group = endpoints.MapGroup(Base)
                 .RequireAuthorization()
+                .RequirePermission(PreservationService.RequiredPermissions)
                 .WithTags("Preservation");
 
             group.MapPost("Import", ImportAsync)
@@ -74,6 +76,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapPost("Export", ExportAsync)
                 .Produces<FileResult>(contentType: "application/octet-stream")
+                .Produces<PreservationRefusalDto>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("PreservationExport");
         }
@@ -141,6 +144,24 @@ namespace Jube.App.Endpoints.Repository
                     Message = ex.Message,
                     DefinitionKey = ex.DefinitionKey,
                     Codes = [.. ex.FindingCodes]
+                });
+            }
+            catch (BeforeImportSnapshotFailedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code]
+                });
+            }
+            catch (PackageScanRefusedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code]
                 });
             }
             catch (InvalidPreservationFileException)
@@ -230,6 +251,15 @@ namespace Jube.App.Endpoints.Repository
             catch (NoFileException)
             {
                 return TypedResults.BadRequest();
+            }
+            catch (PackageScanRefusedPreservationException ex)
+            {
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code]
+                });
             }
             catch (InvalidPreservationFileException)
             {
@@ -327,6 +357,20 @@ namespace Jube.App.Endpoints.Repository
             catch (WeakPasswordException)
             {
                 return TypedResults.BadRequest();
+            }
+            catch (ExportRefusedPreservationException ex)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"POST {Base}/Export: 400 refused reason={ex.Reason} option={ex.OptionKey} user={user}");
+                }
+
+                return TypedResults.BadRequest(new PreservationRefusalDto
+                {
+                    Message = ex.Message,
+                    DefinitionKey = string.Empty,
+                    Codes = [ex.Code, ex.Reason.ToString(), ex.OptionKey]
+                });
             }
             catch (NotAuthenticatedException)
             {

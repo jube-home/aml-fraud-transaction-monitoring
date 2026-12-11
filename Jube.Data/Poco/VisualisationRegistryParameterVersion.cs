@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,32 +20,136 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("Audit history for VisualisationRegistryParameter. On update the superseded VisualisationRegistryParameter row is copied here before the live row is overwritten, so this holds previous states and never the current one, and the live row carries a Version one ahead of the newest row here. VisualisationRegistryParameterId points back at the live row. See VisualisationRegistryParameter for what the columns mean.")]
+    [PrimaryKeyConstraint("PK_VisualisationRegistryParameterVersion")]
+    [ForeignKeyConstraint("FK_VisualisationRegistryParameterVersion_VisualisationRegistryP", ["VisualisationRegistryParameterId"], "VisualisationRegistryParameter", ["Id"])]
     public class VisualisationRegistryParameterVersion
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public int? VisualisationRegistryParameterId { get; set; }
-        [Column] [Nullable] [Key(2)] public int? VisualisationRegistryId { get; set; }
-        [Column] [Nullable] [Key(3)] public string Name { get; set; }
-        [Column] [Nullable] [Key(4)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(5)] public byte? Locked { get; set; }
-        [Column] [Nullable] [Key(6)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(7)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(8)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(9)] public string UpdatedUser { get; set; }
-        [Column] [Nullable] [Key(10)] public byte? Deleted { get; set; }
-        [Column] [Nullable] [Key(11)] public string DeletedUser { get; set; }
-        [Column] [Nullable] [Key(12)] public DateTime? DeletedDate { get; set; }
-        [Column] [Nullable] [Key(13)] public int? InheritedId { get; set; }
-        [Column] [Nullable] [Key(14)] public int? Version { get; set; }
-        [Column] [Nullable] [Key(15)] public int? DataTypeId { get; set; }
-        [Column] [Nullable] [Key(16)] public string DefaultValue { get; set; }
-        [Column] [Nullable] [Key(17)] public byte? Required { get; set; }
-        [Column] [Nullable] [Key(18)] public Guid Guid { get; set; }
-        [Column] [Nullable] [Key(19)] public string Description { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(1)]
+        public int? VisualisationRegistryParameterId { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(2)]
+        public int? VisualisationRegistryId { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string Name { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [Key(4)]
+        public byte? Active { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Whether the entry is locked against editing in the user interface. Nullable smallint, not a boolean: 1 is locked, 0 or NULL is editable. Has no effect on runtime behaviour.")]
+        [Key(5)]
+        public byte? Locked { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(6)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(7)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(8)]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(9)]
+        public string UpdatedUser { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Soft-delete flag. Nullable smallint, not a boolean: a live row usually has NULL here rather than 0, and only a deleted row has 1. Always test (\"Deleted\" = 0 OR \"Deleted\" IS NULL) for live rows; testing \"Deleted\" = 0 alone silently returns nothing on live data.")]
+        [Key(10)]
+        public byte? Deleted { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(11)]
+        public string DeletedUser { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(12)]
+        public DateTime? DeletedDate { get; set; }
+
+        [Column(Order = 14)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(13)]
+        public int? InheritedId { get; set; }
+
+        [Column(Order = 15)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(14)]
+        public int? Version { get; set; }
+
+        [Column(Order = 16)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(15)]
+        public int? DataTypeId { get; set; }
+
+        [Column(Order = 17)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(16)]
+        public string DefaultValue { get; set; }
+
+        [Column(Order = 18)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(17)]
+        public byte? Required { get; set; }
+
+        [Column(Order = 19)]
+        [ColumnType("uuid")]
+        [Nullable]
+        [Key(18)]
+        public Guid Guid { get; set; }
+
+        [Column(Order = 20)]
+        [ColumnType("character varying(500)")]
+        [Nullable]
+        [ColumnComment("The Description the Visualisation Registry Parameter carried at the moment this superseded version was copied out of the live row in VisualisationRegistryParameter.")]
+        [Key(19)]
+        public string Description { get; set; }
     }
 }

@@ -34,7 +34,7 @@ const tabs = computed(() => [
 const current = computed(() => keys.find((key) => key === route.query.tab) ?? keys[0])
 
 function choose(key: string): void {
-  void router.replace({ query: { tab: key } })
+  void router.replace({ query: { ...route.query, tab: key } })
 }
 
 useJoobyPageContext(() => ({

@@ -20,6 +20,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
+using Jube.Dto.Options;
+using Newtonsoft.Json.Linq;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseWorkflowXPath;
 using Jube.Service.Agent.ServiceToolCatalogue;
@@ -54,6 +57,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdXPathIds = [];
+        private readonly List<long> createdArchiveIds = [];
         private readonly Dictionary<int, Guid> sources = new();
         private readonly List<int> createdWorkflowIds = [];
         private readonly List<int> createdModelIds = [];
@@ -108,6 +112,14 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
 
             await ArchiveKeySeed.CleanupAsync(dbContext, createdModelIds);
 
+            await dbContext.Archive.Where(w => createdArchiveIds.Contains(w.Id)).DeleteAsync();
+
+            var modelGuids = dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id))
+                .Select(w => w.Guid);
+
+            await dbContext.GetTable<Data.Poco.EntityAnalysisModelRole>()
+                .Where(w => modelGuids.Contains(w.EntityAnalysisModelGuid)).DeleteAsync();
+
             await dbContext.EntityAnalysisModel.Where(w => createdModelIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.UserInTenant.Where(w => createdUserNames.Contains(w.User)).DeleteAsync();
@@ -136,7 +148,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 TenantRegistryId = tenantRegistryId,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
             createdRoleRegistryIds.Add(roleId);
 
@@ -150,7 +162,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
 
             var userName = $"{DatabaseFixture.Prefix}UserXPath{label}{suffix}";
@@ -167,13 +179,13 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
 
             await dbContext.InsertAsync(new Data.Poco.UserInTenant
             {
                 User = userName,
-                TenantRegistryId = tenantRegistryId,
+                TenantRegistryId = tenantRegistryId
             });
 
             createdUserNames.Add(userName);
@@ -199,7 +211,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -221,7 +233,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -230,7 +242,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -244,11 +256,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
-        private async Task GrantXPathRoleAsync(DbContext dbContext, Guid caseWorkflowXPathGuid, string userName)
+        private static async Task GrantXPathRoleAsync(DbContext dbContext, Guid caseWorkflowXPathGuid, string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
@@ -260,7 +272,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -272,7 +284,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
             Locked = false,
             SourceGuid = sources.GetValueOrDefault(caseWorkflowId),
             BoldLineMatched = false,
-            ConditionalRegularExpressionFormatting = false,
+            ConditionalRegularExpressionFormatting = false
         };
 
         [Theory]
@@ -414,6 +426,36 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
             createdXPathIds.Add(first.Id);
 
             await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(ValidDto(workflowId, name)));
+        }
+
+        [Fact]
+        public async Task TheNameIsStoredAsItsTokenAndAnotherSpellingIsADuplicateAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var modelId = await CreateModelAsync(dbContext, userXPathA);
+            var workflowId = await CreateWorkflowAsync(dbContext, modelId, userXPathA);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+            var stem = $"{DatabaseFixture.Prefix}X{Guid.NewGuid():N}"[..20];
+
+            var saved = await service.InsertAsync(ValidDto(workflowId, $" {stem} merchant-name "));
+            createdXPathIds.Add(saved.Id);
+
+            saved.Name.Should().Be($"{stem}_merchant_name");
+            (await dbContext.CaseWorkflowXPath.Where(w => w.Id == saved.Id).Select(s => s.Name).FirstAsync())
+                .Should().Be($"{stem}_merchant_name");
+
+            var again = ValidDto(workflowId, saved.Name);
+            again.Id = saved.Id;
+            again.Version = saved.Version;
+            (await service.ValidateAsync(again)).Errors.Should().BeEmpty();
+
+            var updated = await service.UpdateAsync(again);
+            updated.Name.Should().Be($"{stem}_merchant_name");
+
+            (await service.ValidateAsync(ValidDto(workflowId, $"{stem}.merchant name"))).Errors
+                .Select(e => e.ErrorCode).Should().Contain("NameDuplicate");
+            await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(ValidDto(workflowId, $"{stem} merchant/name")));
         }
 
         [Fact]
@@ -580,7 +622,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
                 TenantRegistryId = 1,
                 CreatedUser = userXPathA,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowXPath.Where(w => w.Id == created.Id)
@@ -1080,6 +1122,291 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPath
 
             var oversized = await service.ListAsync(10_000);
             oversized.Items.Count.Should().BeLessThanOrEqualTo(200);
+        }
+
+        private const string RoundedAmount =
+            "{\"inputs\":[{\"id\":\"Payload.AmountUSD\"}],\"steps\":[{\"operator\":\"round\",\"value\":0}]}";
+
+        private static CaseWorkflowXPathDto Composed(int workflowId, CompositionKind kind, string? composition) => new()
+        {
+            CaseWorkflowId = workflowId,
+            Name = $"Derived{Guid.NewGuid():N}"[..20],
+            Active = true,
+            CompositionKindId = (int)kind,
+            Composition = composition
+        };
+
+        [Fact]
+        public async Task AComposedExtractionIsStoredWithoutASourceAndResolvedAtReadAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+            var model = Composed(workflowId, CompositionKind.Calculate, RoundedAmount);
+            model.SourceGuid = sources[workflowId];
+
+            var created = await service.InsertAsync(model);
+            createdXPathIds.Add(created.Id);
+            await GrantWorkflowRoleAsync(dbContext, workflowId, userXPathA);
+            await GrantXPathRoleAsync(dbContext, created.Guid, userXPathA);
+
+            var row = await dbContext.CaseWorkflowXPath.FirstAsync(w => w.Id == created.Id);
+            row.CompositionKindId.Should().Be((byte)CompositionKind.Calculate);
+            row.Composition.Should().Contain("round");
+            row.SourceGuid.Should().BeNull();
+            row.SourceKindId.Should().BeNull();
+
+            var resolved = (await new GetCaseWorkflowXPathByCaseWorkflowIdQuery(dbContext, userXPathA)
+                    .ExecuteAsync(await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).Select(w => w.Guid)
+                        .FirstAsync()))
+                .Single(x => x.Name == model.Name);
+            resolved.Drill.Should().BeFalse();
+            resolved.DataTypeId.Should().Be(3);
+            resolved.Select(JObject.Parse("{\"payload\":{\"AmountUSD\":12.6}}"))!.Value<long>().Should().Be(13);
+            resolved.Select(JObject.Parse("{\"payload\":{}}")).Should().BeNull();
+
+            created.Composition = null;
+            created.CompositionKindId = 0;
+            created.SourceGuid = sources[workflowId];
+            await service.UpdateAsync(created);
+
+            var versions = await dbContext.GetTable<Data.Poco.CaseWorkflowXPathVersion>()
+                .Where(w => w.CaseWorkflowXPathId == created.Id).ToListAsync();
+            versions.Should().Contain(v => v.CompositionKindId == (byte)CompositionKind.Calculate
+                                           && v.Composition.Contains("round"));
+        }
+
+        [Theory]
+        [InlineData(7, null, "CompositionKindInvalid")]
+        [InlineData(3, null, "CompositionNotEmpty")]
+        [InlineData(3, "[]", "CompositionInvalid")]
+        [InlineData(3, "{\"inputs\":[],\"steps\":[]}", "CompositionInputsInvalid")]
+        [InlineData(3, "{\"inputs\":[{\"id\":\"Payload.Nope\"}]}", "CompositionFieldUnknown")]
+        [InlineData(3, "{\"inputs\":[{\"id\":\"Payload.AmountUSD\"}],\"steps\":[{\"operator\":\"upper\"}]}",
+            "CompositionStepInvalid")]
+        [InlineData(4, "{\"cases\":[{\"when\":{\"condition\":\"AND\",\"rules\":[{\"id\":\"Payload.AmountUSD\"," +
+                       "\"operator\":\"contains\",\"value\":\"1\"}]},\"label\":\"x\"}]}", "CompositionCaseInvalid")]
+        [InlineData(2, "{\"inputs\":[{\"id\":\"Payload.AmountUSD\"}],\"separator\":\"aaaaaaaaaaaaaaaaaaaa\"}",
+            "CompositionTextInvalid")]
+        public async Task AnInvalidCompositionIsRefusedOnSaveAndPreviewAsync(int kind, string? composition, string code)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var saved = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.InsertAsync(Composed(workflowId, (CompositionKind)kind, composition)));
+            var previewed = await Assert.ThrowsAsync<DtoValidationException>(() => service.PreviewAsync(
+                new CaseWorkflowXPathPreviewRequestDto
+                {
+                    CaseWorkflowId = workflowId,
+                    CompositionKindId = kind,
+                    Composition = composition
+                }));
+
+            saved.Result.Errors.Should().ContainSingle(e => e.ErrorCode == code);
+            previewed.Result.Errors.Should().ContainSingle(e => e.ErrorCode == code);
+        }
+
+        [Fact]
+        public async Task PreviewEvaluatesTheCompositionAndMasksItWhenAPartIsEncryptedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            await SeedArchiveAsync(dbContext, modelId, "1.4", null, "2.6");
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+            var request = new CaseWorkflowXPathPreviewRequestDto
+            {
+                CaseWorkflowId = workflowId,
+                CompositionKindId = (int)CompositionKind.Calculate,
+                Composition = RoundedAmount
+            };
+
+            var preview = await service.PreviewAsync(request);
+
+            preview.Members.Should().ContainSingle(m => m.Coverage == 2);
+            preview.Result!.Coverage.Should().Be(2);
+            preview.Result.Samples.Should().Equal("1", "3");
+
+            await dbContext.EntityAnalysisModelRequestXpath.Where(w => w.EntityAnalysisModelId == modelId)
+                .Set(s => s.EncryptionId, (byte?)1).UpdateAsync();
+
+            var masked = await (await BuildServiceAsync(dbContext, userXPathA)).PreviewAsync(request);
+
+            masked.Result!.Masked.Should().BeTrue();
+            masked.Result.Samples.Should().BeEmpty();
+        }
+
+        private async Task SeedArchiveAsync(DbContext dbContext, int modelId, params string?[] amounts)
+        {
+            for (var i = 0; i < amounts.Length; i++)
+            {
+                createdArchiveIds.Add(await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
+                {
+                    Json = amounts[i] is null ? "{\"payload\":{}}" : $"{{\"payload\":{{\"AmountUSD\":{amounts[i]}}}}}",
+                    EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
+                    EntityAnalysisModelId = modelId,
+                    EntryKeyValue = "Preview",
+                    CreatedDate = DateTime.UtcNow.AddMinutes(-i),
+                    ReferenceDate = DateTime.UtcNow.AddMinutes(-i),
+                    Version = 1
+                }));
+            }
+        }
+
+        private async Task<(int WorkflowId, int ModelId)> PreviewWorkflowAsync(DbContext dbContext)
+        {
+            var modelId = await CreateModelAsync(dbContext, userXPathA);
+
+            return (await CreateWorkflowAsync(dbContext, modelId, userXPathA), modelId);
+        }
+
+        private CaseWorkflowXPathPreviewRequestDto PreviewRequest(int workflowId, int limit = 50) => new()
+        {
+            CaseWorkflowId = workflowId,
+            SourceGuid = sources[workflowId],
+            Limit = limit
+        };
+
+        [Fact]
+        public async Task PreviewCountsCoverageAndReturnsAtMostFiveDistinctSamplesNewestFirstAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            await SeedArchiveAsync(dbContext, modelId, "1", "1", null, "2", "3", "4", "5", "6");
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var preview = await service.PreviewAsync(PreviewRequest(workflowId));
+
+            preview.RowCount.Should().Be(8);
+            var member = preview.Members.Should().ContainSingle().Subject;
+            member.Coverage.Should().Be(7);
+            member.Samples.Should().Equal("1", "2", "3", "4", "5");
+            member.Path.Should().Be("payload.AmountUSD");
+            member.DataTypeId.Should().Be(3);
+            member.Masked.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task PreviewReadsOnlyTheNewestRowsUpToTheLimitAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            await SeedArchiveAsync(dbContext, modelId, "1", "2", "3");
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var preview = await service.PreviewAsync(PreviewRequest(workflowId, 2));
+
+            preview.RowCount.Should().Be(2);
+            preview.Members.Single().Samples.Should().Equal("1", "2");
+        }
+
+        [Fact]
+        public async Task PreviewReturnsNoValuesForAnEncryptedFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            await dbContext.EntityAnalysisModelRequestXpath.Where(w => w.EntityAnalysisModelId == modelId)
+                .Set(s => s.EncryptionId, (byte?)1).UpdateAsync();
+            await SeedArchiveAsync(dbContext, modelId, "7");
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var member = (await service.PreviewAsync(PreviewRequest(workflowId))).Members.Single();
+
+            member.Masked.Should().BeTrue();
+            member.Samples.Should().BeEmpty();
+            member.Coverage.Should().Be(1);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(51)]
+        public async Task PreviewWithALimitOutsideOneToFiftyThrowsValidationFailedAsync(int limit)
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var thrown = await Assert.ThrowsAsync<DtoValidationException>(() =>
+                service.PreviewAsync(PreviewRequest(workflowId, limit)));
+
+            thrown.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "LimitInclusiveBetween");
+        }
+
+        [Fact]
+        public async Task PreviewOfASourceThatIsNotAFieldOfTheModelThrowsValidationFailedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+            var request = PreviewRequest(workflowId);
+            request.SourceGuid = Guid.NewGuid();
+
+            var thrown = await Assert.ThrowsAsync<DtoValidationException>(() => service.PreviewAsync(request));
+
+            thrown.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "SourceNotFound");
+        }
+
+        [Fact]
+        public async Task PreviewOfAnotherTenantsWorkflowThrowsNotFoundAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            await SeedArchiveAsync(dbContext, modelId, "1");
+            var service = await BuildServiceAsync(dbContext, userXPathB);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => service.PreviewAsync(PreviewRequest(workflowId)));
+        }
+
+        [Fact]
+        public async Task PreviewWithoutPermissionThrowsForbiddenAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => service.PreviewAsync(PreviewRequest(workflowId)));
+        }
+
+        [Fact]
+        public async Task PreviewOfAModelGrantedToAnotherRoleThrowsNotFoundUntilTheCallersRoleIsGrantedAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, modelId) = await PreviewWorkflowAsync(dbContext);
+            var modelGuid = await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId).Select(w => w.Guid)
+                .FirstAsync();
+            await dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelRole
+            {
+                EntityAnalysisModelGuid = modelGuid, Guid = Guid.NewGuid(), RoleRegistryGuid = Guid.NewGuid(),
+                CreatedUser = DatabaseFixture.Prefix, CreatedDate = DateTime.UtcNow, Deleted = 0
+            });
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => service.PreviewAsync(PreviewRequest(workflowId)));
+
+            await dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelRole
+            {
+                EntityAnalysisModelGuid = modelGuid, Guid = Guid.NewGuid(),
+                RoleRegistryGuid = await dbContext.UserRegistry.Where(u => u.Name == userXPathA)
+                    .Select(u => u.RoleRegistryGuid).FirstAsync(),
+                CreatedUser = DatabaseFixture.Prefix, CreatedDate = DateTime.UtcNow, Deleted = 0
+            });
+
+            (await service.PreviewAsync(PreviewRequest(workflowId))).Members.Should().ContainSingle();
+        }
+
+        [Fact]
+        public async Task FieldsNameTheEntityAndMemberOfEveryFieldAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+            var (workflowId, _) = await PreviewWorkflowAsync(dbContext);
+            var service = await BuildServiceAsync(dbContext, userXPathA);
+
+            var fields = await service.FieldsAsync(workflowId);
+
+            fields.Should().OnlyContain(f => !string.IsNullOrEmpty(f.Entity) && !string.IsNullOrEmpty(f.MemberName));
+            fields.Single(f => f.Guid == sources[workflowId] && f.MemberId == 0).Entity.Should().Be("AmountUSD");
+            fields.Where(f => f.Group == "Model").Select(f => f.Entity).Distinct().Should().Equal("Model");
         }
     }
 }

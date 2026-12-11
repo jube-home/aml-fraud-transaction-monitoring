@@ -24,7 +24,6 @@ using Jube.Data.Context;
 using Jube.Data.Security;
 using Jube.BackgroundJobs;
 using log4net;
-using Microsoft.Extensions.Hosting;
 
 namespace Jube.App.Code
 {
@@ -32,62 +31,46 @@ namespace Jube.App.Code
         DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
         ILog log,
         IEnumerable<IRevocableConnectionRegistry> registries,
-        IBackgroundJobRegistry backgroundJobs) : BackgroundService
+        IBackgroundJobRegistry backgroundJobs)
     {
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        public bool Prepare()
         {
-            if (!int.TryParse(dynamicEnvironment.AppSettings("RevokedSessionCheckIntervalValue"),
-                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var intervalValue) || intervalValue <= 0)
-            {
-                return;
-            }
+            return IntervalValue() > 0;
+        }
 
+        public Task StartAsync(CancellationToken token)
+        {
             var job = backgroundJobs.Register("RevokedSessionSweeper:Sweep");
-            job.Started();
+            var window = ComputeWindow(dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), IntervalValue());
 
-            Exception ended = null;
-
-            try
+            return BackgroundJobLoop.RunAsync(job, window, window, async (run, cancellationToken) =>
             {
-                using var timer = new PeriodicTimer(ComputeWindow(
-                    dynamicEnvironment.AppSettings("RevokedSessionCheckInterval"), intervalValue));
-
-                while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+                try
                 {
-                    using var run = job.Start();
+                    var aborted = await SweepAsync(cancellationToken).ConfigureAwait(false);
 
-                    try
-                    {
-                        var aborted = await SweepAsync(stoppingToken).ConfigureAwait(false);
+                    run.Items(aborted);
 
-                        run.Items(aborted);
-
-                        if (aborted == 0)
-                        {
-                            run.Skipped();
-                        }
-                    }
-                    catch (OperationCanceledException)
+                    if (aborted == 0)
                     {
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        run.Failed(ex);
-                        log.Error("RevokedSessionSweeper: could not check open connections.", ex);
+                        run.Skipped();
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                ended = ex;
+                catch (Exception ex) when (ex is not OperationCanceledException ||
+                                           !cancellationToken.IsCancellationRequested)
+                {
+                    run.Failed(ex);
+                    log.Error("RevokedSessionSweeper: could not check open connections.", ex);
+                }
+            }, log, null, token);
+        }
 
-                throw;
-            }
-            finally
-            {
-                job.Ended(ended, stoppingToken.IsCancellationRequested);
-            }
+        private int IntervalValue()
+        {
+            return int.TryParse(dynamicEnvironment.AppSettings("RevokedSessionCheckIntervalValue"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : 0;
         }
 
         private static TimeSpan ComputeWindow(string interval, int intervalValue)

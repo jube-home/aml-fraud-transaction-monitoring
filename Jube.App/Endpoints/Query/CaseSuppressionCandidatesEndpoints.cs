@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.App.Code.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -43,12 +44,14 @@ namespace Jube.App.Endpoints.Query
                 .WithTags("CaseSuppressionCandidates");
 
             group.MapGet("Keys/ByCaseId/{caseId:int}", KeysAsync)
+                .RequirePermission(CaseSuppressionCandidatesService.RequiredPermissions)
                 .Produces<List<CaseSuppressionKeyDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("CaseSuppressionCandidatesListKeys");
 
             group.MapPost("Values", ValuesAsync)
+                .RequirePermission(CaseSuppressionCandidatesService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionValueDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -57,6 +60,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSuppressionCandidatesListValues");
 
             group.MapPost("Transactions", TransactionsAsync)
+                .RequirePermission(CaseSuppressionCandidatesService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionCandidateTransactionDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -65,6 +69,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSuppressionCandidatesListTransactions");
 
             group.MapPost("InForce", InForceAsync)
+                .RequirePermission(CaseSuppressionCandidatesService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<List<CaseSuppressionInForceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -72,6 +77,7 @@ namespace Jube.App.Endpoints.Query
                 .WithName("CaseSuppressionCandidatesListInForce");
 
             group.MapPost("ReasonDraft", ReasonDraftAsync)
+                .RequirePermission(CaseSuppressionCandidatesService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<CaseSuppressionReasonDraftDto>()
                 .Produces((int)HttpStatusCode.Forbidden)

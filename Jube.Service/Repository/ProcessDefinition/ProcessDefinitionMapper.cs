@@ -73,7 +73,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 LatestStatus = latest?.StatusId ?? 0,
                 ApprovedVersionNumber = approved?.VersionNumber,
                 CreatedUser = definition.CreatedUser,
-                CreatedDate = definition.CreatedDate
+                CreatedDate = definition.CreatedDate,
+                ProcessTypeId = definition.ProcessTypeId
             };
         }
 

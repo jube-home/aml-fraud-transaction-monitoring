@@ -96,4 +96,7 @@
     <data name="RatingChangedByAnotherUser" xml:space="preserve">
     <value>La notation a été modifiée par quelqu'un d'autre ; envoyez-la de nouveau.</value>
   </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>Le dossier est introuvable ou n'a pas de clé à noter.</value>
+  </data>
 </root>

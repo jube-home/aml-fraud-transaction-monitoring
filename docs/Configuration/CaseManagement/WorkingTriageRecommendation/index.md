@@ -34,19 +34,19 @@ The question it helps with is the one asked of every case on first opening it: i
 
 The triage agent is switched on by Environment Variables, described below, and runs in the background through [Ask Jooby](../../../AskJooby/index.html). Its work is then met in three places:
 
-* On the case page, navigated to from the Cases page, where a case having a recommendation presents the card titled Triage recommendation in the Decide pane, under On this case.
-* On the case page of a closed case picked for quality review, where the card titled Quality review is presented in the same place.
-* Through the menu at Administration, then Governance, then Agent replay, where a prompt and a model are measured against cases already decided.
+* On the case page, navigated to from the Cases page, where a case having a recommendation presents the tile titled Triage recommendation in the Decide pane, under Your view, which opens the lightbox of the same name.
+* On the case page of a closed case picked for quality review, where the tile titled Quality review is presented in the same place, opening the lightbox of the same name.
+* Through the menu at Administration, then Governance, then Case triage replay, where a prompt and a model are measured against cases already decided.
 
 {% comment %}SHOT id=case-triage-recommendation-card
      route=/cases
-     steps=open-demo-case, scroll-to:Triage recommendation
-     frame=section:Triage recommendation
-     state=the Decide pane of an open demonstration case with the Triage recommendation card of the seeded case 2 reading Recommends: not confirmed, with the rationale and the facts it cites
+     steps=open-demo-case, click:Triage recommendation
+     frame=dialog:Triage recommendation
+     state=the Triage recommendation lightbox of an open demonstration case, the demonstration case 2, reading Recommends: not confirmed, with the rationale and the facts it cites
      conveys=the agent states an outcome, why, and on what facts, and leaves the decision to the analyst
-     alt=The Triage recommendation card in the Decide pane recommending that the case is not confirmed, with its rationale and the facts it cites{% endcomment %}
+     alt=The Triage recommendation lightbox recommending that the case is not confirmed, with its rationale and the facts it cites{% endcomment %}
 
-![The Triage recommendation card in the Decide pane recommending that the case is not confirmed, with its rationale and the facts it cites](case-triage-recommendation-card.png)
+![The Triage recommendation lightbox recommending that the case is not confirmed, with its rationale and the facts it cites](case-triage-recommendation-card.png)
 
 ## Turning it on
 
@@ -64,11 +64,11 @@ Ask Jooby must be configured on the node. The job is safe to run on a cluster: a
 
 The Case Workflows to triage are named by Guid in the Environment Variable, and there is no switch for the purpose in the Case Workflow itself.
 
-In each cycle, and for each user named, the agent takes the cases of those Case Workflows that are open, or suspended while open, and that have a case key, beginning with the cases never triaged and then those triaged longest ago. A closed case is never triaged. A recommendation counts towards CaseTriageMaximumCases only where one was written, so cases skipped as unchanged cost nothing. Where the model returns something that cannot be read as an outcome with a reason, nothing is written for that case, a warning is logged, and the case is tried again in a later cycle. The same holds where any part of the turn failed, for example where the model provider limited the rate or refused a call part way through: an answer from such a turn does not rest on the facts of the case, however well formed it is, so no recommendation is written from it. A call that the provider cancels is likewise stepped over, and the cycle carries on with the next case.
+In each cycle, and for each user named, the agent takes the cases of those Case Workflows that are open, or suspended while open, and that have a case key, beginning with the cases never triaged and then those triaged longest ago. A closed case is never triaged. A recommendation counts towards CaseTriageMaximumCases only where one was written, so cases skipped as unchanged cost nothing. Where the model returns something that cannot be read as an outcome with a reason, nothing is written for that case, a warning is logged, and the case is tried again in a later cycle. The same holds where any part of the run failed, for example where the model provider limited the rate or refused a call part way through: an answer from such a run does not rest on the facts of the case, however well formed it is, so no recommendation is written from it. A call that the provider cancels is likewise stepped over, and the cycle carries on with the next case.
 
 ## What an analyst sees
 
-Where a case has no recommendation the card is absent altogether, there being no empty state, which is how every case appears while the feature is off. Where a case has a recommendation, the Triage recommendation card presents the outcome, as Recommends: confirmed, Recommends: not confirmed or Recommends: inconclusive, followed by the rationale, the cited facts as a short list, and the name of the model in small type at the foot. The help mark beside the title reads "An AI assistant read this case and recommends an outcome. It only recommends: nothing is closed or changed until a person decides, and you can accept it or override it with a reason."
+Where a case has no recommendation the tile is absent altogether, there being no empty state, which is how every case appears while the feature is off. Where a case has a recommendation, the tile in the Decide pane, under Your view, carries a state line, being the outcome followed by not decided, or Accepted or Overridden once decided, and selecting it opens the Triage recommendation lightbox, which presents the outcome, as Recommends: confirmed, Recommends: not confirmed or Recommends: inconclusive, followed by the rationale, the cited facts as a short list, and the name of the model in small type at the foot. The help mark beside the title reads "An AI assistant read this case and recommends an outcome. It only recommends: nothing is closed or changed until a person decides, and you can accept it or override it with a reason."
 
 The outcome is to be read as an opinion with its evidence attached and never as a score. The useful habit is to read the cited facts first and to check each against the Journal of the case, for a recommendation whose citations hold up is worth a great deal more than its headline.
 
@@ -79,15 +79,15 @@ The analyst decides the recommendation as follows:
 | Accept   | Records that the analyst accepts the recommendation.                                                               |
 | Override | Asks Why are you overriding it?, the reason being required and limited to 500 characters, then Record override.    |
 
-Upon Override being selected, the two buttons give way to a single line for the reason and a Record override button, which remains disabled until something other than spaces has been typed. Either decision is confirmed by the message Decision recorded, and the buttons are then replaced by a line of text.
+Upon Override being selected, the two buttons give way to a single line for the reason, a Back button and a Record override button, which remains disabled until something other than spaces has been typed. Either decision is confirmed by the message Decision recorded and the lightbox closes, the state line of the tile having changed. A refusal by the server is stated at the top of the lightbox, which stays open with the reason as typed, and closing it with a reason typed asks before the reason is discarded. A recommendation that is already decided is shown in the lightbox with the line of text and a Done button only.
 
-Either is recorded once, with the analyst and the time, and is thereafter shown in the card as "Accepted by Administrator." or as "Overridden by Administrator:" followed by the reason. When the facts of the case change, a new recommendation supersedes one that is pending, whereas one already decided is kept as history and continues to be shown until a newer recommendation is made. Accept and Override are available on a pending recommendation whether or not the case is held by the analyst.
+Either is recorded once, with the analyst and the time, and is thereafter shown in the lightbox as "Accepted by Administrator." or as "Overridden by Administrator:" followed by the reason. When the facts of the case change, a new recommendation supersedes one that is pending, whereas one already decided is kept as history and continues to be shown until a newer recommendation is made. Accept and Override are available on a pending recommendation whether or not the case is held by the analyst.
 
-Keep in mind that accepting does not close the case. For a confirmed or not confirmed recommendation on an open case, accepting opens the normal confirmation to close, with the note filled in from the rationale. The case is then closed in the usual way, where the checklist, lock and eligibility rules all apply, or the confirmation is cancelled and the case left open. Accepting an inconclusive recommendation opens nothing.
+Keep in mind that accepting does not close the case. For a confirmed or not confirmed recommendation on an open case, accepting replaces the lightbox with the normal confirmation to close, with the note filled in from the rationale. The case is then closed in the usual way, where the checklist, lock and eligibility rules all apply, or the confirmation is cancelled and the case left open. Accepting an inconclusive recommendation opens nothing.
 
 The note is filled in as "Triage recommendation accepted (confirmed):" followed by the rationale, cut to the 1,000 characters a closing note allows, and only where the note was empty, so anything already typed there is left alone. The reason for closing is not chosen on the analyst's behalf.
 
-By way of illustration, suppose the demonstration case on AccountId ACC-441, in First Line Review, has been triaged. The card might read Recommends: confirmed, with a rationale observing that a purchase was made in London forty minutes after one in Cairo, and cited facts naming those two transactions. An analyst who agrees selects Accept, sees Decision recorded, and is offered the confirmation Close C-1?, the number being that of the case, with the note already written, which may be confirmed, or cancelled should the case need to be escalated instead of closed. An analyst who knows the customer to be travelling selects Override, types the reason, selects Record override, and the card thereafter reads Overridden by, with the reason, for the next reader.
+By way of illustration, suppose the demonstration case on AccountId ACC-441, in First Line Review, has been triaged. The lightbox might read Recommends: confirmed, with a rationale observing that a purchase was made in London forty minutes after one in Cairo, and cited facts naming those two transactions. An analyst who agrees selects Accept, sees Decision recorded, and is offered the confirmation Close C-1?, the number being that of the case, with the note already written, which may be confirmed, or cancelled should the case need to be escalated instead of closed. An analyst who knows the customer to be travelling selects Override, types the reason, selects Record override, and the lightbox thereafter reads Overridden by, with the reason, for the next reader.
 
 The following refusals may be returned, each as a message on the page:
 
@@ -105,7 +105,7 @@ Each step is written to the Events of the case, as Triage recommendation made, T
 
 ### Seeing recommendations in the demonstration data
 
-A new installation carries eight recommendations that a live model (deepseek-v4.1-flash) wrote, so the card can be read, accepted and overridden before a model is connected. They were not typed in. The application's own triage job produced them on a copy of the demonstration data, a seeded user then decided two of them through the card's own API, and what the application stored was captured (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). All eight are on open cases of the example Case Workflow, found on the Cases page by the account stated:
+The demonstration data carries eight recommendations, two of them already decided, so the recommendation can be read, accepted and overridden before a model is connected. All eight are on open cases of the example Case Workflow, found on the Cases page by the account stated:
 
 | Account   | Recommended   | State                  | What the model made of it                                                                                              |
 |-----------|---------------|------------------------|------------------------------------------------------------------------------------------------------------------------|
@@ -120,8 +120,8 @@ A new installation carries eight recommendations that a live model (deepseek-v4.
 
 The following may be tried with them:
 
-* **Read a recommendation.** Open the case on ACC-S0047 and find the card titled Triage recommendation in the Decide pane. The outcome, the rationale and the cited facts are exactly as the model returned them.
-* **Decide one.** Signed in as Reviewer, accept a pending recommendation, or override it, upon which a reason is asked for and an override without one is refused. The card then states who decided and when.
+* **Read a recommendation.** Open the case on ACC-S0047 and select the tile titled Triage recommendation in the Decide pane. The outcome, the rationale and the cited facts are exactly as the model returned them.
+* **Decide one.** Signed in as Reviewer, accept a pending recommendation, or override it, upon which a reason is asked for and an override without one is refused. The lightbox then states who decided and when.
 * **See what a decision leaves behind.** The history of the case on ACC-441 shows the recommendation being made and then accepted, and that of ACC-778 shows it being overridden with the reason Reviewer gave. The override also picked that case for quality review, as described under Overrides and quality review below, and the demonstration data carries that too.
 * **Tell them from the earlier ones.** Nine recommendations entered for smoke testing remain on other cases, recognisable by a rationale that begins Recommendation seeded for smoke testing.
 
@@ -133,7 +133,7 @@ Cases are picked for quality review at random, at the quality review sample rate
 
 The draw is deterministic, so a case already picked at the base rate stays picked. A Case Workflow whose rate is zero is never boosted. By way of example, at the default sample rate of 0.05, being one case in twenty, an overridden case is drawn at 0.15, being roughly one in seven. Where the draw picks the case, the event Picked for quality review is written with the rate that applied.
 
-A case picked for review and then closed presents a Quality review card to anyone holding the case permission, other than the person having closed it. The reviewer judges the Handling of the case, as Pass, Fail or Not applicable, and, where the agent made a recommendation, the Triage recommendation in the same terms, with an optional comment. Reviews are append only, in the `CaseQaReview` table.
+A case picked for review and then closed presents a Quality review tile to anyone holding the case permission, other than the person having closed it. The reviewer judges the Handling of the case, as Pass, Fail or Not applicable, and, where the agent made a recommendation, the Triage recommendation in the same terms, with an optional comment. Reviews are append only, in the `CaseQaReview` table.
 
 ## Governance evidence
 
@@ -159,9 +159,11 @@ The model is given no tools, so it cannot look anything else up, and it is never
 
 This measures a prompt and a model on a fixed bundle of facts. It does not measure the live, tool using agent, which reads the case through the tools of Ask Jooby, and the tools of the live agent have no means of being confined to a moment in the past. That is deliberate: a bundle can be proven free of later information, whereas tools reading live data cannot.
 
-## The Agent replay page
+## The Case triage replay page
 
-Navigate through the menu to Administration, then Governance, then Agent replay. The page is read from the top downwards as a path: the list of replays, then the replay opened from it, then a single case of that replay. Each step taken stays above as a line that can be selected to go back, and the address of the page records where the user is, so that a replay or a case of a replay can be bookmarked or sent to a colleague.
+Navigate through the menu to Administration, then Governance, then Case triage replay. The page is read from the top downwards as a path: the list of replays, then the replay opened from it, then a single case of that replay. Each step taken stays above as a line that can be selected to go back, and the address of the page records where the user is, so that a replay or a case of a replay can be bookmarked or sent to a colleague.
+
+A line at the top of the page states what a replay is: the case triage agent run again over closed cases with the outcome hidden from it, so that what it recommended can be audited against what the analyst decided.
 
 ### The list of replays
 
@@ -260,6 +262,8 @@ Opening a case from Cases to audit presents it for a manual audit:
 | Audit finding     | Who was right: The agent was right, The analyst was right or Unclear. Save changes records it with the name of the user and the time. The finding can be changed, the name and time of whoever set it last being kept.        |
 | Audit notes       | Any number of notes, each of up to 2,000 characters, kept in the order written with the name of the user and the time. A note is added with Add note, and is never changed or removed.                                         |
 
+Beneath The case, Read the case here expands to present the case without the page being left: its lane and ranking, the evidence behind the ranking, the narrative, the time spent in each status and the history of its risk, what became of earlier cases on the same key, and the latest notes. It is the case as it stands today, and so includes what happened after the moment at which the agent was cut off. Nothing can be changed there, and Open navigates to the case itself, as Open the case does. The case is fetched only upon being expanded, at which point it is recorded on the case as having been looked at, in the same manner as a peek from the Cases page. Whether it is presented expanded is remembered for the user.
+
 Next to audit moves to the next case on which the two differed and that has no finding, in the order of the list, and is not presented when none remains. A replay that ran before reasons were kept states that the reason was not kept, and can still be audited from the case itself.
 
 A finding and a note change nothing on the case. They are a record of the audit, they are counted in the Audit figure of the replay, and they feed the last two recommendations above.
@@ -273,11 +277,11 @@ Only the cases that both replays scored are compared, and two replays are compar
 {% comment %}SHOT id=case-triage-agent-replay-page
      route=/administration/replay
      frame=page
-     state=the Agent replay page listing two completed replays of the same window, one with the built in prompt and one with a prompt under test, each with its figures and the number of disagreements waiting for an audit
+     state=the Case triage replay page listing two completed replays of the same window, one with the built in prompt and one with a prompt under test, each with its figures and the number of disagreements waiting for an audit
      conveys=a prompt is measured against decided cases, and the list says at a glance how each fared and how much is left to audit
-     alt=The Agent replay page with a list of replays showing the prompt, model, cases scored, agreement, missed risk, over-escalation and how many disagreements are waiting for an audit{% endcomment %}
+     alt=The Case triage replay page with a list of replays showing the prompt, model, cases scored, agreement, missed risk, over-escalation and how many disagreements are waiting for an audit{% endcomment %}
 
-![The Agent replay page with a list of replays showing the prompt, model, cases scored, agreement, missed risk, over-escalation and how many disagreements are waiting for an audit](case-triage-agent-replay-page.png)
+![The Case triage replay page with a list of replays showing the prompt, model, cases scored, agreement, missed risk, over-escalation and how many disagreements are waiting for an audit](case-triage-agent-replay-page.png)
 
 {% comment %}SHOT id=case-triage-agent-replay-record
      route=/administration/replay
@@ -301,7 +305,7 @@ Only the cases that both replays scored are compared, and two replays are compar
 
 ### Seeing it in the demonstration data
 
-A new installation carries two completed replays, so the page can be read, a case audited and two replays compared, before a model is connected. They are not invented figures. Both were run by the replay job itself, against a live model (deepseek-v4.1-flash), over the closed cases of a copy of the demonstration data, and what the job stored was captured, the reason and the cited facts of every answer included (see [Demonstration Data Captured from Real Use](../../../Testing/ExecutedSeedData.html)). Both cover the twenty days before they were run, with the cut-off at 60 minutes:
+The demonstration data carries two completed replays, with the reason and the cited facts of every answer, so the page can be read, a case audited and two replays compared before a model is connected. Both cover the twenty days before they were run, with the cut-off at 60 minutes:
 
 | Replay                                             | Prompt     | Cases | Scored | Agreed | Missed risk | Over-escalated | Inconclusive | Agreement |
 |----------------------------------------------------|------------|-------|--------|--------|-------------|----------------|--------------|-----------|
@@ -385,7 +389,9 @@ POST /api/CaseAgentReplay/Result/Note
 
 Reading, accepting and overriding a recommendation, and recording a quality review, requires permission 1, Read Write Case, and the case must be visible to the user. A case cannot be reviewed by the user having closed it.
 
-The Agent replay page and the replay API require permission 18, Read Write Case Workflow. A replay with no Case Workflow chosen covers every Case Workflow in the tenant that the person having requested it can access, and no other, and choosing a Case Workflow narrows it further. Access is checked again when the replay runs, so a replay never reads a Case Workflow that the requester has since lost. The notes shown to the model are limited to the tenant of the caller.
+The Case triage replay page and the replay API require permission 18, Read Write Case Workflow. A replay with no Case Workflow chosen covers every Case Workflow in the tenant that the person having requested it can access, and no other, and choosing a Case Workflow narrows it further. Access is checked again when the replay runs, so a replay never reads a Case Workflow that the requester has since lost. The notes shown to the model are limited to the tenant of the caller.
+
+Reading the case from within the audit of a result requires permission 1, Read Write Case, in addition. Without it the page states that the summary could not be loaded, and the finding and the notes can still be recorded.
 
 The results of a replay, and the audit of a result, are further limited to the Case Workflows that the user can access at the time of asking. A result of any other Case Workflow is left out of the results, and a request for its notes, or to record a finding or a note upon it, is answered as not found. Each finding and each note is written to the audit log with the name of the user.
 

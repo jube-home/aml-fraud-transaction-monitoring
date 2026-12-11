@@ -44,7 +44,9 @@ namespace Jube.Data.Repository
                 GatewaySample = source.GatewaySample,
                 Guid = source.Guid,
                 EvaluationCounter = source.EvaluationCounter,
-                Description = source.Description
+                Description = source.Description,
+                UpdatedDate = source.UpdatedDate,
+                UpdatedUser = source.UpdatedUser
             };
         }
 
@@ -67,14 +69,16 @@ namespace Jube.Data.Repository
                 InheritedId = version.InheritedId,
                 DeletedDate = version.DeletedDate,
                 Locked = version.Locked,
-                ActivationCounter = version.ActivationCounter.HasValue ? (long)version.ActivationCounter.Value : null,
+                ActivationCounter = version.ActivationCounter.HasValue ? version.ActivationCounter.Value : null,
                 ActivationCounterDate = version.ActivationCounterDate,
                 CoderRuleScript = version.CoderRuleScript,
                 RuleScriptTypeId = version.RuleScriptTypeId,
                 GatewaySample = version.GatewaySample,
                 Guid = version.Guid,
                 EvaluationCounter = version.EvaluationCounter,
-                Description = version.Description
+                Description = version.Description,
+                UpdatedDate = version.UpdatedDate,
+                UpdatedUser = version.UpdatedUser
             };
         }
     }

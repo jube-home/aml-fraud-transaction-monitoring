@@ -72,6 +72,15 @@
     <data name="RowSpanRange" xml:space="preserve">
     <value>Rentang baris harus nol atau lebih.</value>
   </data>
+    <data name="ColumnStartRange" xml:space="preserve">
+    <value>Awal kolom harus antara nol dan 1000.</value>
+  </data>
+    <data name="RowStartRange" xml:space="preserve">
+    <value>Awal baris harus antara nol dan 1000.</value>
+  </data>
+    <data name="LayoutTilesInvalid" xml:space="preserve">
+    <value>Tata letak harus mencantumkan satu hingga 200 ubin, masing-masing sekali.</value>
+  </data>
     <data name="DisplayRequired" xml:space="preserve">
     <value>Tampilkan diagram, kisi, atau keduanya.</value>
   </data>

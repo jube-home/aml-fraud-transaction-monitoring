@@ -64,7 +64,7 @@
     <value>La priorité doit être supérieure ou égale à zéro.</value>
   </data>
     <data name="SlaMinutesInvalid" xml:space="preserve">
-    <value>Le SLA doit être un nombre entier de minutes supérieur à zéro, ou vide.</value>
+    <value>Le SLA doit être un nombre entier supérieur à zéro, ou vide.</value>
   </data>
     <data name="ValidateMessageTooLong" xml:space="preserve">
     <value>Le message de validation doit comporter 500 caractères ou moins.</value>
@@ -98,5 +98,11 @@
   </data>
     <data name="DescriptionMaxLength" xml:space="preserve">
     <value>La description ne doit pas dépasser {0} caractères.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Choisissez l'une des unités proposées.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Saisissez un nombre entier de {0} à {1}.</value>
   </data>
 </root>

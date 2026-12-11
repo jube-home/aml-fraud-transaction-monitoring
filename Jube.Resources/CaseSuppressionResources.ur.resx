@@ -156,8 +156,23 @@
     <data name="RequestLapsed" xml:space="preserve">
     <value>درخواست بغیر فیصلے کے ختم ہو گئی۔ درخواست کنندہ سے کہیں کہ اسے واپس لے کر دوبارہ جمع کرائے۔</value>
   </data>
-    <data name="MakerNoLongerPermitted" xml:space="preserve">
-    <value>جس شخص نے درخواست کی تھی اس کے پاس اسے نافذ کرنے کی ضروری اجازت اب نہیں رہی۔</value>
+    <data name="MakerNotAUser" xml:space="preserve">
+    <value>{0} نے یہ درخواست کی تھی لیکن وہ یہاں صارف نہیں ہے، اس لیے اسے لاگو نہیں کیا جا سکتا۔ اسے مسترد کریں اور کیس سے دوبارہ درخواست کروائیں۔</value>
+  </data>
+    <data name="MakerNotActive" xml:space="preserve">
+    <value>{0} نے یہ درخواست کی تھی لیکن وہ مقفل یا بند ہے، اس لیے اسے لاگو نہیں کیا جا سکتا۔ صارف کو بحال کر کے دوبارہ منظور کریں، یا اسے مسترد کریں۔</value>
+  </data>
+    <data name="MakerInAnotherTenant" xml:space="preserve">
+    <value>{0} نے یہ درخواست کی تھی لیکن وہ کسی اور ٹیننٹ میں کام کر رہا ہے، اس لیے اسے لاگو نہیں کیا جا سکتا۔ {0} کے اس ٹیننٹ میں واپس آنے پر دوبارہ منظور کریں، یا اسے مسترد کریں۔</value>
+  </data>
+    <data name="MakerLacksPermission" xml:space="preserve">
+    <value>{0} نے یہ درخواست کی تھی لیکن اب اس کے پاس {1} (اجازت {2}) نہیں ہے جو اسے لاگو کرنے کے لیے درکار ہے۔ اجازت بحال کر کے دوبارہ منظور کریں، یا اسے مسترد کریں۔</value>
+  </data>
+    <data name="PermissionReadWriteSuppression" xml:space="preserve">
+    <value>Read Write Suppression</value>
+  </data>
+    <data name="PermissionApplyForceOverride" xml:space="preserve">
+    <value>Apply Force Override</value>
   </data>
     <data name="OverrideKindConflict" xml:space="preserve">
     <value>⁨{0}⁩ کے لیے ایک مختلف اوور رائیڈ پہلے ہی نافذ ہے؛ پہلے اسے ہٹائیں۔</value>

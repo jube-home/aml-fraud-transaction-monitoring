@@ -31,6 +31,10 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                     "Lists the server-side validators of the Forms of a Case Workflow, each paired to a template field by name.",
                     CaseWorkflowFormValidatorService.RequiredPermissions),
                 new ServiceToolDescriptor(
+                    "CaseWorkflowFormValidatorListByCaseWorkflowFormGuid", OperationKind.Read, true, false,
+                    "Lists the server-side validators of one Case Workflow Form, each paired to a template field by name.",
+                    CaseWorkflowFormValidatorService.RequiredPermissions),
+                new ServiceToolDescriptor(
                     "CaseWorkflowFormValidatorGet", OperationKind.Read, true, false,
                     "Returns one Case Workflow Form validator by Id.",
                     CaseWorkflowFormValidatorService.RequiredPermissions),

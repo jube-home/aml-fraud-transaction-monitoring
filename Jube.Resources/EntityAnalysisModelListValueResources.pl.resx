@@ -51,6 +51,9 @@
     <data name="ListValueDuplicate" xml:space="preserve">
     <value>Ta wartość już istnieje na liście.</value>
   </data>
+    <data name="ListValueDelimiter" xml:space="preserve">
+    <value>Wartość nie może zawierać przecinka, ponieważ przecinek oddziela wartości listy.</value>
+  </data>
     <data name="EntityAnalysisModelListIdInvalid" xml:space="preserve">
     <value>Wymagana jest prawidłowa lista.</value>
   </data>

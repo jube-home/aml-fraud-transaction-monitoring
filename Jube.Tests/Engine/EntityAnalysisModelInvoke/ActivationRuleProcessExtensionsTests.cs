@@ -11,12 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions;
+using Jube.RespMessageQueue.Models;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -30,7 +29,6 @@ using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.Test.Infrastructure;
 using Newtonsoft.Json;
-using RabbitMQ.Client;
 using Jube.Test.Engine.InlineScriptEvents;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
@@ -52,7 +50,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 JsonSerializationHelper = new JsonSerializationHelper()
             };
             model.Counters.MaxResponseElevation = 100;
-            model.ConcurrentQueues.PendingProcesses = new ConcurrentQueue<ActivationProcess>();
+            model.ConcurrentQueues.PendingProcesses = TestRespMessageQueues.Queue<ActivationProcess>(
+                RespMessageQueueName.Process, new RespMessageQueueOwner(7, model.Instance.Guid));
 
             return new Context
             {
@@ -106,8 +105,44 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 EnableReprocessing = true,
                 EnableResponseElevation = responseElevation > 0,
                 ResponseElevation = responseElevation,
-                ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _) => matched
+                ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => matched
             };
+        }
+
+        [RespFact]
+        public async Task AReleasedClaimLetsARetryOfTheSameEntryQueueItsProcessAgainAsync()
+        {
+            var context = NewContext(idempotency: "True");
+            context.Snapshot.ModelActivationRules.Add(NewRule());
+            var cacheService = TestCacheService.Create(out _);
+
+            await IterateAsync(context, cacheService);
+            (await ProcessesAsync(context)).Should().ContainSingle();
+            context.ActivationClaims.Should().ContainSingle();
+
+            await context.ReleaseActivationClaimsAsync();
+            context.EntityAnalysisModelInstanceEntryPayload.Activation.Clear();
+            await IterateAsync(context, cacheService);
+
+            (await ProcessesAsync(context)).Should().ContainSingle();
+        }
+
+        [RespFact]
+        public async Task WithoutActivationRuleIdempotencyNothingIsClaimedAsync()
+        {
+            var context = NewContext(idempotency: "False");
+            context.Snapshot.ModelActivationRules.Add(NewRule());
+
+            await IterateAsync(context);
+
+            (await ProcessesAsync(context)).Should().ContainSingle();
+            context.ActivationClaims.Should().BeEmpty();
+        }
+
+        private static Task<List<ActivationProcess>> ProcessesAsync(Context context)
+        {
+            return TestRespMessageQueues.TakeAllAsync(context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses,
+                context.QueueOwner());
         }
 
         private static void AddOverride(Context context, EntityAnalysisModelOverrideKind kind)
@@ -127,7 +162,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             return context.IterateAndProcessAsync(cacheService ?? TestCacheService.Create(out _), noAvailableModels);
         }
 
-        [Fact]
+        [RespFact]
         public async Task AMatchingRuleWithAProcessQueuesOneProcessCarryingTheRuleModelEntryAndFinalElevationAsync()
         {
             var context = NewContext();
@@ -136,7 +171,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            var process = context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().ContainSingle().Subject;
+            var process = (await ProcessesAsync(context)).Should().ContainSingle().Subject;
             process.TenantRegistryId.Should().Be(7);
             process.EntityAnalysisModelId.Should().Be(41);
             process.EntityAnalysisModelGuid.Should().Be(context.EntityAnalysisModel.Instance.Guid);
@@ -152,7 +187,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             process.ReferenceDate.Should().Be(new DateTime(2026, 11, 20, 8, 30, 0, DateTimeKind.Utc));
         }
 
-        [Fact]
+        [RespFact]
         public async Task AForcedRuleQueuesAProcessMarkedAsForcedAsync()
         {
             var context = NewContext();
@@ -161,11 +196,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().ContainSingle()
+            (await ProcessesAsync(context)).Should().ContainSingle()
                 .Which.Forced.Should().BeTrue();
         }
 
-        [Fact]
+        [RespFact]
         public async Task TheFinalElevationIsTheHighestAcrossAllRulesNotTheElevationAtTheTimeOfTheMatchAsync()
         {
             var context = NewContext();
@@ -174,11 +209,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().ContainSingle()
+            (await ProcessesAsync(context)).Should().ContainSingle()
                 .Which.ResponseElevation.Should().Be(9);
         }
 
-        [Theory]
+        [RespTheory]
         [InlineData(false, "review")]
         [InlineData(true, "")]
         public async Task ARuleWithoutTheSwitchOrWithABlankKeyQueuesNothingAsync(bool enableProcess, string key)
@@ -188,10 +223,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AShadowRuleNeverQueuesAProcessAsync()
         {
             var context = NewContext();
@@ -199,11 +234,11 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
             context.EntityAnalysisModelInstanceEntryPayload.ShadowActivation.Should().ContainKey("HighValue");
         }
 
-        [Fact]
+        [RespFact]
         public async Task ASuppressedRuleQueuesNothingAsync()
         {
             var context = NewContext();
@@ -213,10 +248,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await IterateAsync(context);
 
             context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("HighValue");
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AReprocessingRunQueuesNothingAsync()
         {
             var context = NewContext(reprocessingRuleInstanceId: 99);
@@ -225,10 +260,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await IterateAsync(context);
 
             context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("HighValue");
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Theory]
+        [RespTheory]
         [InlineData("False")]
         [InlineData("")]
         public async Task ADisabledProcessAppSettingQueuesNothingAsync(string enableProcess)
@@ -238,10 +273,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task ASecondInvokeOfTheSameEntryFailsTheIdempotencyClaimAndQueuesNothingMoreAsync()
         {
             var context = NewContext(idempotency: "True");
@@ -252,10 +287,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModelInstanceEntryPayload.Activation.Clear();
             await IterateAsync(context, cacheService);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().ContainSingle();
+            (await ProcessesAsync(context)).Should().ContainSingle();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AClaimedIdempotencyEntryQueuesNothingEvenForTheFirstInvokeInThisProcessAsync()
         {
             var context = NewContext(idempotency: "True");
@@ -270,10 +305,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context, cacheService);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task TheAmqpBranchPublishesTheProcessToTheJubeProcessesQueueAsync()
         {
             var context = NewContext(amqp: "True");
@@ -284,7 +319,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
             var message = published.Should().ContainSingle().Subject;
             message.Exchange.Should().BeEmpty();
             message.RoutingKey.Should().Be("jubeProcesses");
@@ -297,7 +332,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             process.ReferenceDate.Should().Be(new DateTime(2026, 11, 20, 8, 30, 0, DateTimeKind.Utc));
         }
 
-        [Fact]
+        [RespFact]
         public async Task AFailureQueueingAProcessIsLoggedAndNeverBreaksTheInvokeAsync()
         {
             var context = NewContext(amqp: "True");
@@ -310,7 +345,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModelInstanceEntryPayload.Activation.Should().ContainKey("HighValue");
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodCanVetoTheProcessOfAnActivationRuleAsync()
         {
             var context = NewContext();
@@ -323,10 +358,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().BeEmpty();
+            (await ProcessesAsync(context)).Should().BeEmpty();
         }
 
-        [Fact]
+        [RespFact]
         public async Task AnEventMethodThatDoesNotVetoLeavesTheProcessQueuedAsync()
         {
             var context = NewContext();
@@ -339,7 +374,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             await IterateAsync(context);
 
-            context.EntityAnalysisModel.ConcurrentQueues.PendingProcesses.Should().ContainSingle();
+            (await ProcessesAsync(context)).Should().ContainSingle();
         }
     }
 }

@@ -13,17 +13,23 @@
 
 namespace Jube.Data.Repository
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
+    using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
 
     public class SanctionEntryImportRepository(DbContext dbContext)
     {
+        private const short Pending = (short)SanctionEntryImportStatus.Pending;
+        private const short Running = (short)SanctionEntryImportStatus.Running;
+        private const short Failed = (short)SanctionEntryImportStatus.Failed;
+
         public async Task<IEnumerable<SanctionEntryImport>> GetAsync(CancellationToken token = default)
         {
             return await dbContext.SanctionEntryImport.ToListAsync(token).ConfigureAwait(false);
@@ -40,6 +46,44 @@ namespace Jube.Data.Repository
             return await dbContext.SanctionEntryImport
                 .Where(w => w.SanctionEntrySourceId == sanctionEntrySourceId)
                 .ToListAsync(token).ConfigureAwait(false);
+        }
+
+        public Task<SanctionEntryImport> GetByGuidAsync(Guid guid, CancellationToken token = default)
+        {
+            return dbContext.SanctionEntryImport.Where(w => w.Guid == guid).FirstOrDefaultAsync(token);
+        }
+
+        public Task<List<SanctionEntryImport>> GetOrderByIdDescAsync(int? sanctionEntrySourceId, int take,
+            CancellationToken token = default)
+        {
+            return dbContext.SanctionEntryImport
+                .Where(w => sanctionEntrySourceId == null || w.SanctionEntrySourceId == sanctionEntrySourceId)
+                .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
+        }
+
+        public Task<int> CountUploadsPendingOrRunningAsync(int sanctionEntrySourceId,
+            CancellationToken token = default)
+        {
+            return dbContext.SanctionEntryImport.CountAsync(w => w.SanctionEntrySourceId == sanctionEntrySourceId
+                                                                 && (w.StatusId == Pending
+                                                                     || (w.StatusId == Running && w.ClaimedBy != null)),
+                token);
+        }
+
+        public Task<int> UpdateHeartbeatAsync(int id, CancellationToken token = default)
+        {
+            return dbContext.SanctionEntryImport.Where(w => w.Id == id && w.StatusId == Running)
+                .Set(s => s.HeartbeatDate, DateTime.UtcNow).UpdateAsync(token);
+        }
+
+        public Task<int> UpdateStaleToFailedAsync(DateTime heartbeatBefore, string error,
+            CancellationToken token = default)
+        {
+            return dbContext.SanctionEntryImport
+                .Where(w => w.StatusId == Running && w.ClaimedBy != null
+                                                  && (w.HeartbeatDate == null || w.HeartbeatDate < heartbeatBefore))
+                .Set(s => s.StatusId, Failed).Set(s => s.Successful, (byte?)0).Set(s => s.ErrorMessage, error)
+                .Set(s => s.EndDate, DateTime.UtcNow).UpdateAsync(token);
         }
 
         public async Task<string> GetChangeMarkerAsync(CancellationToken token = default)

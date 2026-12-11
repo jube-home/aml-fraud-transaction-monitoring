@@ -26,5 +26,6 @@ namespace Jube.Data.Query.Models
         EntityApprovalState State,
         string CreatedUser,
         string Note,
-        string ReturnedNote);
+        string ReturnedNote,
+        int? RequiredApprovals = null);
 }

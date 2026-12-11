@@ -19,7 +19,7 @@ namespace Jube.Data.Repository
 {
     internal static class VersionMappers
     {
-        private static readonly Dictionary<(Type Entity, Type Version), Delegate> ToVersionByPair = new()
+        private static readonly Dictionary<(Type Entity, Type Version), Delegate> toVersionByPair = new()
         {
             [(typeof(AskJoobyAnalyticsInstance), typeof(AskJoobyAnalyticsInstanceVersion))] = (Func<AskJoobyAnalyticsInstance, AskJoobyAnalyticsInstanceVersion>)AskJoobyAnalyticsInstanceVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModel), typeof(EntityAnalysisModelVersion))] = (Func<EntityAnalysisModel, EntityAnalysisModelVersion>)EntityAnalysisModelVersionMapper.ToVersion,
@@ -32,6 +32,8 @@ namespace Jube.Data.Repository
             [(typeof(EntityAnalysisModelGatewayRule), typeof(EntityAnalysisModelGatewayRuleVersion))] = (Func<EntityAnalysisModelGatewayRule, EntityAnalysisModelGatewayRuleVersion>)EntityAnalysisModelGatewayRuleVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModelGraphRecall), typeof(EntityAnalysisModelGraphRecallVersion))] = (Func<EntityAnalysisModelGraphRecall, EntityAnalysisModelGraphRecallVersion>)EntityAnalysisModelGraphRecallVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModelHttpAdaptation), typeof(EntityAnalysisModelHttpAdaptationVersion))] = (Func<EntityAnalysisModelHttpAdaptation, EntityAnalysisModelHttpAdaptationVersion>)EntityAnalysisModelHttpAdaptationVersionMapper.ToVersion,
+            [(typeof(EntityAnalysisModelReleaseHook), typeof(EntityAnalysisModelReleaseHookVersion))] = (Func<EntityAnalysisModelReleaseHook, EntityAnalysisModelReleaseHookVersion>)EntityAnalysisModelReleaseHookVersionMapper.ToVersion,
+            [(typeof(EntityAnalysisModelHoldDecision), typeof(EntityAnalysisModelHoldDecisionVersion))] = (Func<EntityAnalysisModelHoldDecision, EntityAnalysisModelHoldDecisionVersion>)EntityAnalysisModelHoldDecisionVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModelInlineFunction), typeof(EntityAnalysisModelInlineFunctionVersion))] = (Func<EntityAnalysisModelInlineFunction, EntityAnalysisModelInlineFunctionVersion>)EntityAnalysisModelInlineFunctionVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModelInlineScript), typeof(EntityAnalysisModelInlineScriptVersion))] = (Func<EntityAnalysisModelInlineScript, EntityAnalysisModelInlineScriptVersion>)EntityAnalysisModelInlineScriptVersionMapper.ToVersion,
             [(typeof(EntityAnalysisModelList), typeof(EntityAnalysisModelListVersion))] = (Func<EntityAnalysisModelList, EntityAnalysisModelListVersion>)EntityAnalysisModelListVersionMapper.ToVersion,
@@ -46,7 +48,7 @@ namespace Jube.Data.Repository
             [(typeof(ExhaustiveSearchInstance), typeof(ExhaustiveSearchInstanceVersion))] = (Func<ExhaustiveSearchInstance, ExhaustiveSearchInstanceVersion>)ExhaustiveSearchInstanceVersionMapper.ToVersion
         };
 
-        private static readonly Dictionary<(Type Entity, Type Version), Delegate> ToEntityByPair = new()
+        private static readonly Dictionary<(Type Entity, Type Version), Delegate> toEntityByPair = new()
         {
             [(typeof(AskJoobyAnalyticsInstance), typeof(AskJoobyAnalyticsInstanceVersion))] = (Func<AskJoobyAnalyticsInstanceVersion, AskJoobyAnalyticsInstance>)AskJoobyAnalyticsInstanceVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModel), typeof(EntityAnalysisModelVersion))] = (Func<EntityAnalysisModelVersion, EntityAnalysisModel>)EntityAnalysisModelVersionMapper.ToEntity,
@@ -59,6 +61,8 @@ namespace Jube.Data.Repository
             [(typeof(EntityAnalysisModelGatewayRule), typeof(EntityAnalysisModelGatewayRuleVersion))] = (Func<EntityAnalysisModelGatewayRuleVersion, EntityAnalysisModelGatewayRule>)EntityAnalysisModelGatewayRuleVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModelGraphRecall), typeof(EntityAnalysisModelGraphRecallVersion))] = (Func<EntityAnalysisModelGraphRecallVersion, EntityAnalysisModelGraphRecall>)EntityAnalysisModelGraphRecallVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModelHttpAdaptation), typeof(EntityAnalysisModelHttpAdaptationVersion))] = (Func<EntityAnalysisModelHttpAdaptationVersion, EntityAnalysisModelHttpAdaptation>)EntityAnalysisModelHttpAdaptationVersionMapper.ToEntity,
+            [(typeof(EntityAnalysisModelReleaseHook), typeof(EntityAnalysisModelReleaseHookVersion))] = (Func<EntityAnalysisModelReleaseHookVersion, EntityAnalysisModelReleaseHook>)EntityAnalysisModelReleaseHookVersionMapper.ToEntity,
+            [(typeof(EntityAnalysisModelHoldDecision), typeof(EntityAnalysisModelHoldDecisionVersion))] = (Func<EntityAnalysisModelHoldDecisionVersion, EntityAnalysisModelHoldDecision>)EntityAnalysisModelHoldDecisionVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModelInlineFunction), typeof(EntityAnalysisModelInlineFunctionVersion))] = (Func<EntityAnalysisModelInlineFunctionVersion, EntityAnalysisModelInlineFunction>)EntityAnalysisModelInlineFunctionVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModelInlineScript), typeof(EntityAnalysisModelInlineScriptVersion))] = (Func<EntityAnalysisModelInlineScriptVersion, EntityAnalysisModelInlineScript>)EntityAnalysisModelInlineScriptVersionMapper.ToEntity,
             [(typeof(EntityAnalysisModelList), typeof(EntityAnalysisModelListVersion))] = (Func<EntityAnalysisModelListVersion, EntityAnalysisModelList>)EntityAnalysisModelListVersionMapper.ToEntity,
@@ -75,17 +79,17 @@ namespace Jube.Data.Repository
 
         public static TVersion ToVersion<TEntity, TVersion>(TEntity entity)
         {
-            return ((Func<TEntity, TVersion>)Resolve(ToVersionByPair, typeof(TEntity), typeof(TVersion)))(entity);
+            return ((Func<TEntity, TVersion>)Resolve(toVersionByPair, typeof(TEntity), typeof(TVersion)))(entity);
         }
 
         public static TEntity ToEntity<TEntity, TVersion>(TVersion version)
         {
-            return ((Func<TVersion, TEntity>)Resolve(ToEntityByPair, typeof(TEntity), typeof(TVersion)))(version);
+            return ((Func<TVersion, TEntity>)Resolve(toEntityByPair, typeof(TEntity), typeof(TVersion)))(version);
         }
 
         public static bool IsRegistered(Type entity, Type version)
         {
-            return ToVersionByPair.ContainsKey((entity, version)) && ToEntityByPair.ContainsKey((entity, version));
+            return toVersionByPair.ContainsKey((entity, version)) && toEntityByPair.ContainsKey((entity, version));
         }
 
         private static Delegate Resolve(Dictionary<(Type Entity, Type Version), Delegate> pairs, Type entity, Type version)

@@ -56,15 +56,15 @@ namespace Jube.Case.Outbound
         }
 
         public Task<DispatchResult> PostAsync(string url, string body, ILog log, string? headerName = null,
-            string? headerValue = null, CancellationToken token = default)
+            string? headerValue = null, Guid? idempotencyKey = null, CancellationToken token = default)
         {
-            return SendAsync(url, HttpMethod.Post, body, log, headerName, headerValue, token);
+            return SendAsync(url, HttpMethod.Post, body, log, headerName, headerValue, idempotencyKey, token);
         }
 
         public Task<DispatchResult> GetAsync(string url, ILog log, string? headerName = null,
-            string? headerValue = null, CancellationToken token = default)
+            string? headerValue = null, Guid? idempotencyKey = null, CancellationToken token = default)
         {
-            return SendAsync(url, HttpMethod.Get, null, log, headerName, headerValue, token);
+            return SendAsync(url, HttpMethod.Get, null, log, headerName, headerValue, idempotencyKey, token);
         }
 
         public async Task<HttpResponseMessage> OpenGetAsync(Uri uri, CancellationToken token = default)
@@ -83,7 +83,7 @@ namespace Jube.Case.Outbound
         }
 
         private async Task<DispatchResult> SendAsync(string url, HttpMethod method, string? body, ILog log,
-            string? headerName, string? headerValue, CancellationToken token)
+            string? headerName, string? headerValue, Guid? idempotencyKey, CancellationToken token)
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
             {
@@ -107,6 +107,12 @@ namespace Jube.Case.Outbound
                 {
                     using var request = new HttpRequestMessage(method, uri);
                     request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId.ToString());
+
+                    if (idempotencyKey is { } key
+                        && !string.Equals(headerName, "Idempotency-Key", StringComparison.OrdinalIgnoreCase))
+                    {
+                        request.Headers.TryAddWithoutValidation("Idempotency-Key", key.ToString());
+                    }
 
                     if (!string.IsNullOrEmpty(headerName) && !string.IsNullOrEmpty(headerValue))
                     {

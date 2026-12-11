@@ -14,6 +14,7 @@
 namespace Jube.Data.Repository
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
@@ -25,6 +26,17 @@ namespace Jube.Data.Repository
 
     public class EntityAnalysisModelSynchronisationNodeStatusEntryRepository(DbContext dbContext)
     {
+        public async Task<List<EntityAnalysisModelSynchronisationNodeStatusEntry>> GetLiveWithTenantAndInstanceAsync(
+            DateTime now, CancellationToken token = default)
+        {
+            var cutoff = EngineInstanceLiveness.CutoffFrom(now);
+
+            return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
+                .Where(w => w.Deleted == 0 && w.HeartbeatDate > cutoff && w.TenantRegistryId != null
+                            && w.Instance != null)
+                .ToListAsync(token).ConfigureAwait(false);
+        }
+
         public async Task UpsertSynchronisationAsync(
             EntityAnalysisModelSynchronisationNodeStatusEntry model, DateTime? synchronisedDate = null,
             CancellationToken token = default)

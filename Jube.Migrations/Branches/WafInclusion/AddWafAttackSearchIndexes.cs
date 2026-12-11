@@ -13,10 +13,11 @@
 
 namespace Jube.Migrations.Branches.WafInclusion
 {
+    using Announcements;
     using FluentMigrator;
 
     [Migration(20260924100400)]
-    public class AddWafAttackSearchIndexes : Migration
+    public class AddWafAttackSearchIndexes : AnnouncedMigration
     {
         private static readonly string[] trigramColumns =
             ["MatchedValue", "Route", "SignatureName", "Category", "MatchedField"];
@@ -26,7 +27,7 @@ namespace Jube.Migrations.Branches.WafInclusion
 
         public override void Up()
         {
-            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm;");
+            Execute.Sql("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;");
 
             foreach (var column in trigramColumns)
             {

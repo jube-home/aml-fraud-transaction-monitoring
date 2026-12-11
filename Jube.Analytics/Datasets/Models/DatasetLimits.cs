@@ -24,7 +24,8 @@ namespace Jube.Analytics.Datasets.Models
         int MaxColumns = 500,
         int MaxCellLength = 1024,
         int MaxHeaderLength = 128,
-        int MaxStoredTextLength = 64)
+        int MaxStoredTextLength = 64,
+        int MaxQueuedUploads = 8)
     {
         public static DatasetLimits Default { get; } = new();
     }

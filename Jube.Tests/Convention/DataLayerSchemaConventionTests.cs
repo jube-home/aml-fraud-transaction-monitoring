@@ -47,6 +47,8 @@ namespace Jube.Test.Convention
             "(?:\\bWITH\\s+(?:RECURSIVE\\s+)?|,\\s*|\\bAS\\s+)\\w+\\s*\\(((?:\\s*\"\\w+\"\\s*,?)+)\\)",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex jsonDocument = new("'\\{[^']*\\}'", RegexOptions.Compiled);
+
         private async Task<SqlSchemaSnapshot> SnapshotAsync()
         {
             var rows = await new GetPostgresSchemaSnapshotQuery(fx.ConnectionString).ExecuteAsync();
@@ -65,14 +67,6 @@ namespace Jube.Test.Convention
 
             return directory.Required().FullName;
         }
-
-        private static readonly HashSet<string> preservedLegacyMappings = new(StringComparer.Ordinal)
-        {
-            "EntityAnalysisModelSuppression",
-            "EntityAnalysisModelSuppressionVersion",
-            "EntityAnalysisModelActivationRuleSuppression",
-            "EntityAnalysisModelActivationRuleSuppressionVersion"
-        };
 
         private static string Identifier(string name)
         {
@@ -93,11 +87,6 @@ namespace Jube.Test.Convention
 
             foreach (var type in MappedTypes())
             {
-                if (preservedLegacyMappings.Contains(type.Name))
-                {
-                    continue;
-                }
-
                 var entity = MappingSchema.Default.GetEntityDescriptor(type);
                 var relation = snapshot.FindRelation(Identifier(entity.Name.Name));
 
@@ -169,8 +158,8 @@ namespace Jube.Test.Convention
 
                 foreach (var text in texts)
                 {
-                    unknown.AddRange(quoted.Matches(text).Select(m => m.Groups[1].Value)
-                        .Where(i => !known.Contains(i) && !local.Contains(i))
+                    unknown.AddRange(quoted.Matches(jsonDocument.Replace(text, "''")).Select(m => m.Groups[1].Value)
+                        .Where(i => !known.Contains(Identifier(i)) && !local.Contains(i))
                         .Distinct()
                         .Select(i => $"{Path.GetRelativePath(root, path)}: {i}"));
                 }

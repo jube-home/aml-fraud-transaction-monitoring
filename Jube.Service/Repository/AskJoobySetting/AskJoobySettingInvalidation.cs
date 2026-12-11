@@ -34,10 +34,10 @@ namespace Jube.Service.Repository.AskJoobySetting
             });
         }
 
-        public static Task AnnounceAsync(IServiceChangeBus serviceChangeBus, string actor, int? tenantRegistryId,
+        public static Task AnnounceAsync(IServiceChangeBus serviceChangeBus, string actor, int tenantRegistryId,
             CancellationToken token = default)
         {
-            return serviceChangeBus.PublishAsync(new ServiceChangeEvent(SettingChangeArea, tenantRegistryId ?? 0,
+            return serviceChangeBus.PublishAsync(new ServiceChangeEvent(SettingChangeArea, tenantRegistryId,
                 ServiceChangeKind.Updated, null, null, actor, DateTimeOffset.UtcNow, Guid.NewGuid().ToString("N")),
                 token);
         }

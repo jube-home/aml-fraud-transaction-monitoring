@@ -90,7 +90,7 @@ namespace Jube.Data.Repository
         }
 
         public async Task<IEnumerable<ExhaustiveSearchInstance>> GetByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, CancellationToken token = default, bool includeDeleted = false)
+            int entityAnalysisModelId, bool includeDeleted = false, CancellationToken token = default)
         {
             return await dbContext.ExhaustiveSearchInstance.Where(w =>
                     (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId || !tenantRegistryId.HasValue)
@@ -136,50 +136,10 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<ExhaustiveSearchInstance> UpdateAsync(ExhaustiveSearchInstance model,
+        public Task<ExhaustiveSearchInstance> UpdateAsync(ExhaustiveSearchInstance model,
             CancellationToken token = default)
         {
-            var existing = dbContext.ExhaustiveSearchInstance
-                .FirstOrDefault(w => w.Id
-                                     == model.Id
-                                     && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
-                                         !tenantRegistryId
-                                             .HasValue)
-                                     && (w.StatusId == 0 || w.StatusId == null)
-                                     && (w.Locked == 0 || w.Locked == null));
-
-            if (existing == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            if (!await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
-                    .ConfigureAwait(false))
-            {
-                throw new KeyNotFoundException();
-            }
-
-            OptimisticConcurrency.Verify(model.Version, existing.Version);
-
-            model.Version = existing.Version + 1;
-            model.Deleted = 0;
-            model.DeletedDate = null;
-            model.DeletedUser = null;
-            model.Guid = existing.Guid;
-            model.CreatedUser = userName;
-            model.CreatedDate = DateTime.UtcNow;
-
-            await dbContext.UpdateAsync(model, token: token).ConfigureAwait(false);
-
-            var audit = ExhaustiveSearchInstanceVersionMapper.ToVersion(existing);
-            audit.ExhaustiveSearchInstanceId = existing.Id;
-
-            if (existing.Deleted != 1)
-            {
-                await dbContext.InsertAsync(audit, token: token).ConfigureAwait(false);
-            }
-
-            return model;
+            return dbContext.InTransactionAsync(() => UpdateVersionedAsync(model, token), token);
         }
 
         public async Task<ExhaustiveSearchInstance> SetActiveAsync(int id, bool active,
@@ -211,6 +171,52 @@ namespace Jube.Data.Repository
 
             existing.Active = activeByte;
             existing.UpdatedDate = updatedDate;
+
+            return existing;
+        }
+
+        public async Task<ExhaustiveSearchInstance> SetMonitoringThresholdAsync(int id, double? monitoringThreshold,
+            string changedBy, CancellationToken token = default)
+        {
+            var existing = await GetByIdAsync(id, token).ConfigureAwait(false);
+
+            if (existing == null || existing.Deleted == 1 || existing.Locked == 1)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            if (Nullable.Equals(existing.MonitoringThreshold, monitoringThreshold))
+            {
+                return existing;
+            }
+
+            var version = existing.Version.GetValueOrDefault() + 1;
+            var now = DateTime.UtcNow;
+
+            await dbContext.InTransactionAsync(async () =>
+            {
+                await ArchiveAsync(existing, token).ConfigureAwait(false);
+
+                var records = await dbContext.ExhaustiveSearchInstance
+                    .Where(d => d.Id == id && d.Version == existing.Version)
+                    .Set(s => s.MonitoringThreshold, monitoringThreshold)
+                    .Set(s => s.Version, version)
+                    .Set(s => s.CreatedUser, changedBy)
+                    .Set(s => s.CreatedDate, now)
+                    .Set(s => s.UpdatedDate, now)
+                    .UpdateAsync(token).ConfigureAwait(false);
+
+                if (records == 0)
+                {
+                    throw new KeyNotFoundException();
+                }
+            }, token).ConfigureAwait(false);
+
+            existing.MonitoringThreshold = monitoringThreshold;
+            existing.Version = version;
+            existing.CreatedUser = changedBy;
+            existing.CreatedDate = now;
+            existing.UpdatedDate = now;
 
             return existing;
         }
@@ -391,7 +397,7 @@ namespace Jube.Data.Repository
                 .UpdateAsync(token);
         }
 
-        public async Task<bool> IsLiveAsync(int id, int approvalsRequired = 1, CancellationToken token = default)
+        public async Task<bool> IsLiveAsync(int id, CancellationToken token = default)
         {
             var current = await dbContext.ExhaustiveSearchInstance
                 .Where(w => w.Id == id
@@ -415,14 +421,13 @@ namespace Jube.Data.Repository
                 return false;
             }
 
-            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value,
-                approvalsRequired, token).ConfigureAwait(false);
+            var approved = await GetApprovedByEntityAnalysisModelIdOrderByIdAsync(current.EntityAnalysisModelId.Value, token).ConfigureAwait(false);
 
             return approved.Any(a => a.Id == id && a.Active == 1);
         }
 
         public async Task<IEnumerable<ExhaustiveSearchInstance>> GetApprovedByEntityAnalysisModelIdOrderByIdAsync(
-            int entityAnalysisModelId, int approvalsRequired = 1,
+            int entityAnalysisModelId,
             CancellationToken token = default)
         {
             var current = await dbContext.ExhaustiveSearchInstance
@@ -436,7 +441,50 @@ namespace Jube.Data.Repository
                     dbContext,
                     EntityApprovalKind.ExhaustiveSearchInstance,
                     nameof(ExhaustiveSearchInstanceVersion.ExhaustiveSearchInstanceId), tenantRegistryId)
-                .ExecuteAsync(current, approvalsRequired, token).ConfigureAwait(false);
+                .ExecuteAsync(current, token).ConfigureAwait(false);
+        }
+
+        private async Task<ExhaustiveSearchInstance> UpdateVersionedAsync(ExhaustiveSearchInstance model,
+            CancellationToken token)
+        {
+            var existing = dbContext.ExhaustiveSearchInstance
+                .FirstOrDefault(w => w.Id
+                                     == model.Id
+                                     && (w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId ||
+                                         !tenantRegistryId
+                                             .HasValue)
+                                     && (w.StatusId == 0 || w.StatusId == null)
+                                     && (w.Locked == 0 || w.Locked == null));
+
+            if (existing == null
+                || !await ParentModelVisibleAsync(model.EntityAnalysisModelId.GetValueOrDefault(), token)
+                    .ConfigureAwait(false))
+            {
+                throw new KeyNotFoundException();
+            }
+
+            await OptimisticConcurrency.ClaimAsync<ExhaustiveSearchInstance>(dbContext, existing.Id, model.Version,
+                existing.Version, token);
+
+            model.Version = existing.Version.GetValueOrDefault() + 1;
+            model.Deleted = 0;
+            model.DeletedDate = null;
+            model.DeletedUser = null;
+            model.Guid = existing.Guid;
+            model.CreatedUser = userName;
+            model.CreatedDate = DateTime.UtcNow;
+
+            await dbContext.UpdateAsync(model, token: token).ConfigureAwait(false);
+
+            var audit = ExhaustiveSearchInstanceVersionMapper.ToVersion(existing);
+            audit.ExhaustiveSearchInstanceId = existing.Id;
+
+            if (existing.Deleted != 1)
+            {
+                await dbContext.InsertAsync(audit, token: token).ConfigureAwait(false);
+            }
+
+            return model;
         }
 
         private async Task DeleteVersionedAsync(int id, CancellationToken token)

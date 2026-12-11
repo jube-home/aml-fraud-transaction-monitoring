@@ -12,6 +12,7 @@
  */
 
 using System;
+using Jube.Data.Schema;
 using LinqToDB.Mapping;
 using MessagePack;
 
@@ -19,25 +20,90 @@ namespace Jube.Data.Poco
 {
     [Table]
     [MessagePackObject]
+    [TableComment("One web application firewall signature: the pattern, what it scans, how long it may spend matching, and whether a match drops the request or merely records it.")]
+    [PrimaryKeyConstraint("PK_WafSignature")]
     public class WafSignature
     {
-        [Column]
+        [Column(Order = 1)]
+        [ColumnType("integer")]
+        [NotNull]
         [PrimaryKey]
         [Identity]
+        [ColumnIdentity(IdentityGeneration.Always)]
         [Key(0)]
         public int Id { get; set; }
 
-        [Column] [Nullable] [Key(1)] public string Name { get; set; }
-        [Column] [Nullable] [Key(2)] public string Category { get; set; }
-        [Column] [Nullable] [Key(3)] public string Description { get; set; }
-        [Column] [Nullable] [Key(4)] public string Pattern { get; set; }
-        [Column] [Nullable] [Key(5)] public int? TargetScope { get; set; }
-        [Column] [Nullable] [Key(6)] public int? MatchTimeoutMilliseconds { get; set; }
-        [Column] [Nullable] [Key(7)] public byte? Drop { get; set; }
-        [Column] [Nullable] [Key(8)] public byte? Active { get; set; }
-        [Column] [Nullable] [Key(9)] public DateTime? CreatedDate { get; set; }
-        [Column] [Nullable] [Key(10)] public string CreatedUser { get; set; }
-        [Column] [Nullable] [Key(11)] public DateTime? UpdatedDate { get; set; }
-        [Column] [Nullable] [Key(12)] public string UpdatedUser { get; set; }
+        [Column(Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(1)]
+        public string Name { get; set; }
+
+        [Column(Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(2)]
+        public string Category { get; set; }
+
+        [Column(Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(3)]
+        public string Description { get; set; }
+
+        [Column(Order = 5)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(4)]
+        public string Pattern { get; set; }
+
+        [Column(Order = 6)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(5)]
+        public int? TargetScope { get; set; }
+
+        [Column(Order = 7)]
+        [ColumnType("integer")]
+        [Nullable]
+        [Key(6)]
+        public int? MatchTimeoutMilliseconds { get; set; }
+
+        [Column(Order = 8)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [Key(7)]
+        public byte? Drop { get; set; }
+
+        [Column(Order = 9)]
+        [ColumnType("smallint")]
+        [Nullable]
+        [ColumnComment("Whether the entry participates at runtime. Nullable smallint, not a boolean: 1 is active, 0 is inactive, and NULL means it was never set and is treated as inactive. Independent of \"Deleted\" -- an active row can still be deleted, and a live row can be inactive.")]
+        [Key(8)]
+        public byte? Active { get; set; }
+
+        [Column(Order = 10)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(9)]
+        public DateTime? CreatedDate { get; set; }
+
+        [Column(Order = 11)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(10)]
+        public string CreatedUser { get; set; }
+
+        [Column(Order = 12)]
+        [ColumnType("timestamp without time zone")]
+        [Nullable]
+        [Key(11)]
+        public DateTime? UpdatedDate { get; set; }
+
+        [Column(Order = 13)]
+        [ColumnType("text")]
+        [Nullable]
+        [Key(12)]
+        public string UpdatedUser { get; set; }
     }
 }

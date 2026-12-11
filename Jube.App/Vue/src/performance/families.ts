@@ -79,6 +79,10 @@ export const performanceFamilies: PerformanceFamily[] = [
         titleKey: 'perfHub.area.BackgroundQueuePerformanceCounter',
       },
       {
+        area: 'RespMessageQueuePerformanceCounter',
+        titleKey: 'perfHub.area.RespMessageQueuePerformanceCounter',
+      },
+      {
         area: 'DynamicSqlPerformanceCounter',
         titleKey: 'perfHub.area.DynamicSqlPerformanceCounter',
       },
@@ -132,6 +136,9 @@ export const performanceFamilies: PerformanceFamily[] = [
       },
       { area: 'RespSentinelStatus', titleKey: 'perfHub.area.RespSentinelStatus' },
       { area: 'RespSentinelEvent', titleKey: 'perfHub.area.RespSentinelEvent' },
+      { area: 'RespOrchestratorQuorum', titleKey: 'perfHub.area.RespOrchestratorQuorum' },
+      { area: 'RespOrchestratorStatus', titleKey: 'perfHub.area.RespOrchestratorStatus' },
+      { area: 'RespOrchestratorEvent', titleKey: 'perfHub.area.RespOrchestratorEvent' },
       { area: 'RespConnectionEvent', titleKey: 'perfHub.area.RespConnectionEvent' },
       { area: 'RespCallCounter', titleKey: 'perfHub.area.RespCallCounter' },
       { area: 'CachePayloadRemovalBatch', titleKey: 'perfHub.area.CachePayloadRemovalBatch' },
